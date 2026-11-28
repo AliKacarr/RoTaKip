@@ -109,6 +109,11 @@
     transition: background 0.2s ease, border-color 0.2s ease;
 }
 
+.tesbihat-page .tesbihat-notification-button[hidden],
+html[data-native-app] .tesbihat-page .tesbihat-notification-button {
+    display: none;
+}
+
 .tesbihat-page .tesbihat-notification-button:hover {
     border-color: var(--tb-primary);
     background: var(--tb-tint);

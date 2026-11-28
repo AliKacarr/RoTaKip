@@ -42,7 +42,7 @@ const bundles = {
       'shared/share-modal.css',
       'shell/shell.css'
     ],
-    js: ['shared/third-party.js', 'shared/cookies.js'],
+    js: ['shared/native-app.js', 'shared/third-party.js', 'shared/cookies.js'],
     html: ['app-shell.html']
   },
   'group-common': {

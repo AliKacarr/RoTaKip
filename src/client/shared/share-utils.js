@@ -374,6 +374,10 @@ function showShareModalReady(modalId, titleText, imageUrl, blob, fileName, share
         downloadBtn.parentNode.replaceChild(newDownloadBtn, downloadBtn);
         
         newDownloadBtn.addEventListener('click', () => {
+            if (typeof window.rotakipSaveBlob === 'function') {
+                window.rotakipSaveBlob(blob, fileName);
+                return;
+            }
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;

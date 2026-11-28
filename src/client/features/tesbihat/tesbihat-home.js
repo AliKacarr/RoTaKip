@@ -251,6 +251,8 @@
     ns.home = {
         init() {
             elements = queryElements();
+            // Uygulamada web push çalışmadığı için zil gizlenir (native bildirimler sonraki aşamada).
+            if (window.isNativeApp?.() && elements.notificationButton) elements.notificationButton.hidden = true;
             bindEvents();
             ensureNotificationPanel();
             renderNotificationIcon(readPushState());

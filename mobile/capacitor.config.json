@@ -1,0 +1,20 @@
+{
+  "appId": "net.rotakip.app",
+  "appName": "RoTaKip",
+  "webDir": "www",
+  "backgroundColor": "#f4f4f9",
+  "server": {
+    "url": "https://rotakip.net/tesbihat",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "appendUserAgent": "RoTaKipApp"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "LIGHT"
+    }
+  }
+}

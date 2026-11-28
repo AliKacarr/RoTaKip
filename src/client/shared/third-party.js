@@ -174,6 +174,8 @@ window.scheduleGoogleAnalyticsAfterPrimaryContent = function scheduleGoogleAnaly
 
 window.loadOneSignalDeferred = async function loadOneSignalDeferred() {
     if (window.oneSignalDeferredLoadStarted) return;
+    // Android uygulamasında (WebView) web push yoktur; bildirimler native OneSignal ile eklenecek.
+    if (window.isNativeApp?.()) return;
     window.oneSignalDeferredLoadStarted = true;
 
     try {

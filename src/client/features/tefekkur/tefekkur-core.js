@@ -136,6 +136,10 @@
     };
 
     ns.downloadBlob = function downloadBlob(blob, fileName) {
+        if (typeof window.rotakipSaveBlob === 'function') {
+            window.rotakipSaveBlob(blob, fileName);
+            return;
+        }
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;

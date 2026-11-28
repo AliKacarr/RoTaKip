@@ -6,6 +6,7 @@ export default defineConfig([
   {
     ignores: [
       'node_modules/**',
+      'mobile/**',
       'whatsapp-analytics-bots/**',
       'public/**/*.min.js',
       'public/OneSignalSDK*.js',
