@@ -354,12 +354,6 @@
     outline-offset: 2px;
 }
 
-.tesbihat-notification-dialog .tesbihat-local-notification-message {
-    margin: 14px 0 0;
-    color: #475569;
-    font-size: 15px !important;
-}
-
 .tesbihat-notification-dialog .onesignal-customlink-container:empty::before {
     content: 'Bildirim ayarları yükleniyor…';
     color: #475569;

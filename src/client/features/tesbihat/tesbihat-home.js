@@ -187,12 +187,11 @@
         container.innerHTML = `
             <p class="tesbihat-local-notification-text">Her gün 09.00 ve 21.00'de ayet, hadis, dua veya Risale-i Nur hatırlatmaları alın:</p>
             <button type="button" class="tesbihat-local-notification-toggle" data-local-notification-toggle></button>
-            <p class="tesbihat-local-notification-message" role="status" hidden></p>
         `;
         updateLocalNotificationToggle();
     }
 
-    function updateLocalNotificationToggle({ busy = false, message = '' } = {}) {
+    function updateLocalNotificationToggle({ busy = false } = {}) {
         const toggle = notificationPanel?.querySelector('[data-local-notification-toggle]');
         if (!toggle) return;
         const enabled = getLocalNotifications()?.isEnabled() === true;
@@ -200,9 +199,6 @@
         toggle.setAttribute('aria-pressed', String(enabled));
         toggle.setAttribute('aria-busy', String(busy));
         toggle.disabled = busy;
-        const status = notificationPanel.querySelector('.tesbihat-local-notification-message');
-        status.textContent = message;
-        status.hidden = !message;
     }
 
     async function toggleLocalNotifications() {
@@ -211,15 +207,16 @@
         const enabling = !local.isEnabled();
         updateLocalNotificationToggle({ busy: true });
         const result = enabling ? await local.enable() : await local.disable();
-        let message = '';
+        updateLocalNotificationToggle();
         if (enabling && result.enabled) {
-            message = "Bildirimler açıldı. Her gün 09.00 ve 21.00'de gelecek.";
+            ns.toast('Bildirimler açıldı');
         } else if (result.reason === 'permission') {
-            message = 'Bildirim izni verilmedi. Telefonun Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.';
+            ns.toast('Bildirim izni verilmedi. Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.', 'error');
         } else if (result.reason === 'error') {
-            message = 'Bildirimler açılamadı. Lütfen tekrar deneyin.';
+            ns.toast('Bildirimler açılamadı. Lütfen tekrar deneyin.', 'error');
+        } else if (!enabling) {
+            ns.toast('Bildirimler kapatıldı');
         }
-        updateLocalNotificationToggle({ message });
     }
 
     // Panel sekme görünümünün dışında (body) durur: sekme geçiş animasyonu `position: fixed`
