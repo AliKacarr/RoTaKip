@@ -109,8 +109,7 @@
     transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.tesbihat-page .tesbihat-notification-button[hidden],
-html[data-native-app] .tesbihat-page .tesbihat-notification-button {
+.tesbihat-page .tesbihat-notification-button[hidden] {
     display: none;
 }
 
