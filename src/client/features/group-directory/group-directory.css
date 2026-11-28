@@ -32,14 +32,14 @@
 .tab-view-groups:not(.visible) .actions-section,
 .tab-view-groups:not(.visible) .groups-section {
     opacity: 0;
-    transform: translateY(16px);
+    transform: none;
     animation: none;
 }
 
 .tab-view-groups.visible .main-header,
 .tab-view-groups.visible .actions-section,
 .tab-view-groups.visible .groups-section {
-    animation: groups-directory-section-enter 0.5s ease-out both;
+    animation: groups-directory-section-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-view-groups.visible .actions-section {
@@ -53,17 +53,15 @@
 .tab-view-groups.visible.is-initial-route-reveal .main-header,
 .tab-view-groups.visible.is-initial-route-reveal .actions-section,
 .tab-view-groups.visible.is-initial-route-reveal .groups-section {
-    animation-duration: 0.6s;
+    animation-duration: 0.9s;
 }
 
 @keyframes groups-directory-section-enter {
     from {
         opacity: 0;
-        transform: translateY(16px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 

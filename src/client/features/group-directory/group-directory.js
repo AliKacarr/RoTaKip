@@ -445,7 +445,7 @@ class GroupsPage {
 
         } catch (error) {
             console.error('Error loading groups:', error);
-            this.showError('Failed to load groups. Please try again.');
+            this.showError('Gruplar yüklenirken hata oluştu. Lütfen internet bağlantınızı kontrol edin ve sayfayı yenileyin.');
             return { groups: [], hasMore: false };
         } finally {
             this.isLoading = false;

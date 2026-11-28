@@ -181,12 +181,12 @@ body.app-shell-body { padding-left: 132px; }
 .scroll-to-top-btn svg { width: 26px; height: 26px; }
 .tab-view {
   opacity: 0;
-  transform: translateY(16px);
+  transform: none;
 }
 .tab-view.visible { animation: tab-view-enter 380ms ease-out forwards; }
 @keyframes tab-view-enter {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .tab-view-okumalar {
   transform: none;
@@ -245,22 +245,22 @@ body.app-shell-body { padding-left: 132px; }
 .tab-view-articles:not(.visible) {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(16px);
+  transform: none;
   animation: none;
 }
 .tab-view-videos.visible,
 .tab-view-tefekkur.visible,
 .tab-view-articles.visible {
-  animation: global-tab-view-enter 0.4s ease-out both;
+  animation: global-tab-view-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .tab-view-videos.visible.is-initial-route-reveal,
 .tab-view-tefekkur.visible.is-initial-route-reveal,
 .tab-view-articles.visible.is-initial-route-reveal {
-  animation-duration: 0.6s;
+  animation-duration: 0.9s;
 }
 @keyframes global-tab-view-enter {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .initial-tab-loader {
