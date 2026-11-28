@@ -28,6 +28,64 @@
         SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {});
     }
 
+    // İnternetsiz kullanım: Tesbihat ve Tefekkür, public/offline-worker.js ile internet yokken de açılır.
+    // İşçi kurulunca kabuğu saklar; içerik (tefekkür metinleri/görselleri, seçili ilin aylık namaz vakitleri,
+    // yazı tipleri) sayfa açıldıktan sonra boşta ve en fazla OFFLINE_WARM_INTERVAL_MS'de bir tazelenir.
+    const OFFLINE_WORKER_URL = '/offline-worker.js';
+    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at';
+    const OFFLINE_WARM_INTERVAL_MS = 12 * 60 * 60 * 1000;
+    const PRAYER_LOCATION_KEY = 'rotakip:prayer-location'; // prayer-schedule.js
+    const DEFAULT_PRAYER_LOCATION_ID = 9541; // prayer-schedule.js (İstanbul merkez)
+
+    function readStorage(key) {
+        try {
+            return window.localStorage.getItem(key);
+        } catch (_error) {
+            return null;
+        }
+    }
+
+    function writeStorage(key, value) {
+        try {
+            window.localStorage.setItem(key, String(value));
+        } catch (_error) {
+            // Depolama kapalı: içerik bir sonraki açılışta yeniden tazelenir.
+        }
+    }
+
+    async function warmOfflineContent() {
+        if (navigator.onLine === false) return;
+        const lastWarm = Number(readStorage(OFFLINE_WARM_KEY)) || 0;
+        if (Date.now() - lastWarm < OFFLINE_WARM_INTERVAL_MS) return;
+        const registration = await navigator.serviceWorker.ready;
+        if (!registration.active) return;
+        const storedLocation = Number.parseInt(readStorage(PRAYER_LOCATION_KEY), 10);
+        registration.active.postMessage({
+            type: 'warm-offline-content',
+            prayerLocationId: Number.isInteger(storedLocation) && storedLocation > 0 ? storedLocation : DEFAULT_PRAYER_LOCATION_ID
+        });
+        writeStorage(OFFLINE_WARM_KEY, Date.now());
+    }
+
+    function setupOfflineSupport() {
+        if (!('serviceWorker' in navigator)) return;
+        const start = () => {
+            navigator.serviceWorker.register(OFFLINE_WORKER_URL)
+                .then(() => warmOfflineContent())
+                .catch(error => console.warn('İnternetsiz kullanım hazırlanamadı:', error));
+        };
+        // İlk açılıştaki yüklemeyle yarışmasın: sayfa yüklendikten sonra boşta başlar.
+        const startWhenIdle = () => {
+            if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 5000 });
+            else window.setTimeout(start, 2000);
+        };
+        // Seçili il sonradan değişirse yeni ilin vakitleri, istendiği anda işçi tarafından saklanır.
+        if (document.readyState === 'complete') startWhenIdle();
+        else window.addEventListener('load', startWhenIdle, { once: true });
+    }
+
+    setupOfflineSupport();
+
     // Uygulamada klavye açılınca WebView klavyenin üstüne kadar küçülür; sabit alt menü de klavyenin
     // üstüne çıkıp yazma alanını daraltır. Klavye açıkken `html[data-keyboard-open]` konur ve menü gizlenir
     // (shell.css). Klavye: bir yazı alanı odaktayken pencere yüksekliğinin belirgin biçimde azalması.

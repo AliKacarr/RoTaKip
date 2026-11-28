@@ -71,7 +71,9 @@
         const sequence = ++state.loadSequence;
         try {
             const payload = await ns.fetchJson(
-                `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=2`
+                // Ay boyu (sunucu en fazla 31 gün verir): uygulamada internetsiz de vakitler hesaplanabilsin.
+                // Adres biçimi public/offline-worker.js `prayerTimesUrl` ile aynı tutulur.
+                `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`
             );
             if (sequence !== state.loadSequence) return false;
             state.payload = payload;
@@ -99,7 +101,8 @@
                     state.reloadingForNewDay = false;
                 });
             }
-            return;
+            // Eldeki vakitler sonraki günleri de içerir: yenileme beklenirken (ya da internet yokken)
+            // bugünün vakti onlardan hesaplanmaya devam eder.
         }
         const previousIndex = state.schedule?.currentIndex;
         state.schedule = computeSchedule(now);

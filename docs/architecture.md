@@ -168,6 +168,15 @@ Modal kullanılmaz; video her zaman izleme sayfasında ya da Shorts akışında 
 - **Etkinlik günlüğü**: sekme içi bölüm geçişleri `videolar_bölüm_görüntüleme` eylemiyle (`section: videolar|izle|shorts|hesabim`) yazılır; sekmenin ilk akış görünümü ayrıca kaydedilmez. İzinli liste `activity.service.js` içindeki `VIDEO_SECTIONS` ile `videos-tab.js` içindeki `LOG_SECTIONS` birebir aynı kalmalıdır (bir test bunu doğrular).
 - **Günün Videosu**: Okumalar › Sayfam › Özetim kartının altındaki "Günün videosu" düğmesi (`okumalar-today.js`) `window.currentVideoData` üzerinden akıştaki ilk videoyu kullanır.
 
+## Android Uygulaması
+
+`mobile/` klasörü canlı siteyi (`https://rotakip.net/tesbihat`) açan Capacitor 8 uygulamasıdır (`net.rotakip.app`, kendi `package.json`'u var, kök eslint'in dışında). Site tarafındaki uyarlamalar `src/client/shared/native-app.js` içindedir ve yalnızca uygulamada çalışır (`window.isNativeApp()`):
+
+- **Paylaşım/indirme**: `navigator.share`/`canShare` native Share + Filesystem eklentileriyle değiştirilir; `window.rotakipSaveBlob` indirmeyi uygulamada paylaşım menüsüne çevirir.
+- **Açılış**: native açılış ekranı `app-shell.html`'deki satır içi betikle, Ro Ta Kip yükleyicisi (`#initialTabLoader`) hazır olunca kapanır (en geç 4 sn).
+- **Klavye**: klavye açıkken `html[data-keyboard-open]` konur, alt menü gizlenir.
+- **İnternetsiz kullanım**: `public/offline-worker.js` (Service Worker) yalnızca uygulamada kaydedilir. Tesbihat ve Tefekkür internetsiz açılır; Makaleler, Videolar ve gruplar internet ister. Sekme adreslerinde kabuk ağdan alınır, ağ yoksa (ya da 6 sn'de gelmezse) saklanan kabuk verilir. `?v=` paketleri önce önbellekten, `public/app/*.js`, parçalar, manifest ve Tesbihat/Tefekkür API'leri önce ağdan verilir. Görseller (`/quotes`, `/images`) ve yazı tipleri önce önbellekten verilir. Uygulama açıldıktan sonra boşta, en fazla 12 saatte bir `warm-offline-content` mesajıyla kabuk, Tefekkür metinleri, Risale görselleri (~150 adet), il listesi, seçili ilin 31 günlük namaz vakitleri ve yazı tipleri tazelenir. Tesbihat metinleri zaten `localStorage`'da (`tesbihat-store.js`) tutulur. Oturum gerektiren API'ler ve POST istekleri hiç saklanmaz. Kabuğa yeni bir `public/app/*.js` modülü, parça ya da Tesbihat/Tefekkür paketi eklenirse işçideki listeler (`APP_MODULES`, `SHELL_FRAGMENTS`, `OFFLINE_BUNDLES`) de güncellenmeli; önbelleğin yapısı değişirse `CACHE_NAME` sürümü artırılmalıdır.
+
 ## Build ve Test
 
 - `npm run build:assets`: `src/client` kaynaklarından minify edilmiş paketleri `public/` içine yazar ve manifesti günceller.
