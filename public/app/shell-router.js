@@ -695,6 +695,8 @@ async function navigate(url, options = {}) {
   const sequence = ++navigationSequence;
   keepInitialTabLoaderVisible();
   removeRouteTransitionLoader();
+  // Önceki gezinmeden kalan hata paneli (ör. internetsizken Okumalar) başka sekmeye geçince kalmasın.
+  tabContent.querySelector(':scope > .route-error')?.remove();
   const previousRouteName = activeRouteName;
   const isInitialNavigation = activeView === null;
   const route = resolveRoute(url.pathname);
