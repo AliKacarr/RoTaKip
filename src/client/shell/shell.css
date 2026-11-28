@@ -528,6 +528,12 @@ body.initial-tab-loading { overflow: hidden; }
   }
 }
 
+/* Android uygulaması: klavye açıkken alt menü ve yukarı çık düğmesi gizlenir (native-app.js). */
+html[data-keyboard-open] .app-navigation,
+html[data-keyboard-open] #scrollToTopBtn {
+  display: none;
+}
+
 @keyframes app-navigation-tap-fade {
   0% { opacity: 0; }
   42% { opacity: 1; }

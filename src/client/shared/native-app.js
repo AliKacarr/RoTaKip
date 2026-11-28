@@ -19,6 +19,51 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
+    // Uygulamanın açılış ekranı (kitap ikonu) sayfa gelene kadar ekranda tutulur. Bu dosya çalıştığında
+    // sayfanın Ro Ta Kip yükleyicisi (#initialTabLoader, HTML'de hazır) DOM'dadır; açılış ekranı soldurularak
+    // kapatılır ve yükleyici görünür. Açılış ekranı dururken WebView kare çizmediği için requestAnimationFrame
+    // beklenmez. Çağrı gelmezse uygulama açılış ekranını en geç 4 sn sonra kendisi kapatır (mobile/capacitor.config.json).
+    const SplashScreen = getPlugin('SplashScreen');
+    if (SplashScreen && typeof SplashScreen.hide === 'function') {
+        SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {});
+    }
+
+    // Uygulamada klavye açılınca WebView klavyenin üstüne kadar küçülür; sabit alt menü de klavyenin
+    // üstüne çıkıp yazma alanını daraltır. Klavye açıkken `html[data-keyboard-open]` konur ve menü gizlenir
+    // (shell.css). Klavye: bir yazı alanı odaktayken pencere yüksekliğinin belirgin biçimde azalması.
+    const EDITABLE_SELECTOR = [
+        'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="file"]):not([type="color"])',
+        'textarea',
+        '[contenteditable=""]',
+        '[contenteditable="true"]'
+    ].join(',');
+    const KEYBOARD_MIN_SHRINK = 120;
+    let viewportBaseline = { width: window.innerWidth, height: window.innerHeight };
+    let keyboardFocusTimer = 0;
+
+    function updateKeyboardState() {
+        const { innerWidth: width, innerHeight: height } = window;
+        if (width !== viewportBaseline.width) {
+            // Ekran döndü: yeni yön için ölçü baştan alınır.
+            viewportBaseline = { width, height };
+        } else if (height > viewportBaseline.height) {
+            viewportBaseline.height = height;
+        }
+        const editing = Boolean(document.activeElement?.matches?.(EDITABLE_SELECTOR));
+        const keyboardOpen = editing && viewportBaseline.height - height > KEYBOARD_MIN_SHRINK;
+        document.documentElement.toggleAttribute('data-keyboard-open', keyboardOpen);
+    }
+
+    function scheduleKeyboardStateUpdate() {
+        // Bir alandan diğerine geçerken odak bir anlığına body'ye düşer; menü yanıp sönmesin.
+        window.clearTimeout(keyboardFocusTimer);
+        keyboardFocusTimer = window.setTimeout(updateKeyboardState, 120);
+    }
+
+    window.addEventListener('resize', updateKeyboardState);
+    document.addEventListener('focusin', scheduleKeyboardStateUpdate);
+    document.addEventListener('focusout', scheduleKeyboardStateUpdate);
+
     function blobToBase64(blob) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();

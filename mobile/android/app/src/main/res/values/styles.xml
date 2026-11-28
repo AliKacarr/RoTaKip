@@ -16,7 +16,11 @@
     </style>
 
 
+    <!-- Açılış ekranı: site Ro Ta Kip yükleyicisini çizene kadar kitap ikonu sitenin zemin renginde
+         gösterilir; native-app.js SplashScreen.hide() ile kapatır (en geç 4 sn, capacitor.config.json). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">#f4f4f9</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

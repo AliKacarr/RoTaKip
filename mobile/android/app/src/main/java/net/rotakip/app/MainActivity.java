@@ -7,9 +7,10 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Sayfa ekranın tamamına çizilir; çentik/alt çubuk boşlukları sitedeki
-        // env(safe-area-inset-*) ile karşılanır (viewport-fit=cover).
-        EdgeToEdge.enable(this);
+        // Önce BridgeActivity açılış temasından uygulama temasına geçer; kenardan kenara çizim ondan
+        // sonra açılmalıdır. Daha önce açılırsa pencere açılış temasıyla (başlık çubuğu + gerilmiş
+        // açılış görseli) kurulur. Çentik/alt çubuk boşlukları sitedeki env(safe-area-inset-*) ile karşılanır.
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
     }
 }

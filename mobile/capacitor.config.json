@@ -15,6 +15,13 @@
     "SystemBars": {
       "insetsHandling": "css",
       "style": "LIGHT"
+    },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 4000,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#f4f4f9",
+      "showSpinner": false
     }
   }
 }
