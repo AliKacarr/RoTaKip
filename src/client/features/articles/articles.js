@@ -664,7 +664,11 @@
             } catch (error) {
                 console.warn('Daha fazla makale yüklenemedi:', error);
                 if (this.currentCategory === category) {
-                    this.showStatus('Daha fazla makale yüklenemedi.', { retry: true });
+                    // Uygulamada internetsizken yalnızca saklanan makaleler görünür (public/offline-worker.js).
+                    const message = navigator.onLine === false
+                        ? 'Daha fazla makale için internet bağlantısı gerekiyor.'
+                        : 'Daha fazla makale yüklenemedi.';
+                    this.showStatus(message, { retry: true });
                 }
                 return;
             } finally {

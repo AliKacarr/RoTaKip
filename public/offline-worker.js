@@ -1,7 +1,9 @@
 // RoTaKip Android uygulamasının internetsiz çalışma işçisi (Service Worker).
 // Yalnızca uygulamada kaydedilir (src/client/shared/native-app.js); web sitesinde kayıtlı değildir.
-// Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın. Uygulama kabuğu (app-shell.html,
-// public/app/*.js, paketler, parçalar, yazı tipleri) ve bu iki sekmenin herkese açık verileri saklanır.
+// Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın, Makaleler'de de kart listesi görünsün
+// (makalelerin kendisi başka sitede açılır; görselleri yerine /images/default-article.png gösterilir).
+// Uygulama kabuğu (app-shell.html, public/app/*.js, paketler, parçalar, yazı tipleri) ve bu sekmelerin
+// herkese açık verileri saklanır.
 // Oturum gerektiren grup/okuma API'leri, POST istekleri ve diğer siteler hiç saklanmaz (doğrudan ağa gider).
 'use strict';
 
@@ -29,13 +31,15 @@ const SHELL_FRAGMENTS = [
   '/fragments/footer.html',
   '/fragments/global-overlays.html',
   '/fragments/tesbihat.html',
-  '/fragments/tefekkur.html'
+  '/fragments/tefekkur.html',
+  '/fragments/articles.html'
 ];
 // Sekmeler kabukla birlikte bu paketlere ihtiyaç duyar (public/app/route-config.js ROUTE_ASSETS + COMMON_SCRIPTS).
 const OFFLINE_BUNDLES = [
   'shell.min.js', 'shell.min.css',
   'tesbihat.min.js', 'tesbihat.min.css',
-  'tefekkur.min.js', 'tefekkur.min.css'
+  'tefekkur.min.js', 'tefekkur.min.css',
+  'articles.min.js', 'articles.min.css'
 ];
 const FONT_STYLESHEETS = [
   'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css',
@@ -46,11 +50,16 @@ const FONT_HOSTS = new Set(['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.g
 // Tefekkür bölümlerinin verisi (src/server/modules/inspiration/tefekkur.service.js kategorileri).
 const TEFEKKUR_TEXT_CATEGORIES = ['ayet', 'hadis', 'dua', 'risale'];
 const TEFEKKUR_IMAGE_CATEGORIES = ['risale'];
+// articles.js loadPreview adresiyle aynı tutulur (PREVIEW_PER_CATEGORY = 4).
+const ARTICLES_PREVIEW_URL = '/api/articles/preview?perCategory=4';
 const OFFLINE_DATA_URLS = [
   '/esmaulhusna.json',
+  ARTICLES_PREVIEW_URL,
   '/api/prayer-locations',
   ...TEFEKKUR_TEXT_CATEGORIES.map(category => `/api/tefekkur/texts/${category}`)
 ];
+// Makale görselleri başka sitelerdedir ve saklanmaz; internetsizken kartlarda bu görsel çıkar (articles.js).
+const ARTICLE_FALLBACK_IMAGE = '/images/default-article.png';
 // prayer-schedule.js ile aynı adres biçimi; ay boyu vakitler internetsiz de kullanılabilsin diye 31 gün istenir.
 const prayerTimesUrl = locationId => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`;
 
@@ -62,7 +71,9 @@ const NETWORK_FIRST_PATTERNS = [
   /^\/esmaulhusna\.json$/,
   /^\/api\/prayer-locations$/,
   /^\/api\/prayer-times$/,
-  /^\/api\/tefekkur\/(?:texts|images)\/[\w-]+$/
+  /^\/api\/tefekkur\/(?:texts|images)\/[\w-]+$/,
+  // Makale listesi: önizleme ve kategori sayfaları (açıldıkça saklanır). Arama internet ister.
+  /^\/api\/articles(?:\/preview)?$/
 ];
 // İçeriği değişmeyen görseller önce saklanan sürümden verilir.
 const CACHE_FIRST_PATTERNS = [
@@ -322,6 +333,7 @@ async function warmOfflineContent({ prayerLocationId } = {}) {
   await cacheShell();
   await settleAll([
     ...OFFLINE_DATA_URLS.map(refresh),
+    cacheIfMissing(ARTICLE_FALLBACK_IMAGE),
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerTimesUrl(locationId)) : null,
     cacheFonts()
   ].filter(Boolean));

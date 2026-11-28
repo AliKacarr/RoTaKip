@@ -28,11 +28,12 @@
         SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {});
     }
 
-    // İnternetsiz kullanım: Tesbihat ve Tefekkür, public/offline-worker.js ile internet yokken de açılır.
+    // İnternetsiz kullanım: Tesbihat, Tefekkür ve Makaleler listesi, public/offline-worker.js ile internet yokken de açılır.
     // İşçi kurulunca kabuğu saklar; içerik (tefekkür metinleri/görselleri, seçili ilin aylık namaz vakitleri,
     // yazı tipleri) sayfa açıldıktan sonra boşta ve en fazla OFFLINE_WARM_INTERVAL_MS'de bir tazelenir.
     const OFFLINE_WORKER_URL = '/offline-worker.js';
-    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at';
+    // İşçinin indirdiği içerik listesi değişince sondaki sürüm artırılır: herkes 12 saati beklemeden yeniden indirir.
+    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at:2';
     const OFFLINE_WARM_INTERVAL_MS = 12 * 60 * 60 * 1000;
     const PRAYER_LOCATION_KEY = 'rotakip:prayer-location'; // prayer-schedule.js
     const DEFAULT_PRAYER_LOCATION_ID = 9541; // prayer-schedule.js (İstanbul merkez)

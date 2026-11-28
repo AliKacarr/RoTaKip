@@ -50,10 +50,12 @@
       cursor: pointer;
     }
     button:disabled { opacity: 0.7; }
+    /* Önce siteye bir kez daha gidilir; kart yalnızca o da başarısız olursa görünür. */
+    .card[hidden] { display: none; }
   </style>
 </head>
 <body>
-  <main class="card">
+  <main class="card" id="offlineCard" hidden>
     <div class="icon" aria-hidden="true">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="2" y1="2" x2="22" y2="22"></line>
@@ -70,14 +72,45 @@
     <button type="button" id="retryButton">Tekrar dene</button>
   </main>
   <script>
+    // Uygulama açılırken site isteği internetsiz düşerse Capacitor bu sayfayı (server.errorPath) açar.
+    // Uygulama daha önce internetle açıldıysa site telefonda saklıdır (public/offline-worker.js) ve
+    // siteye yeniden gidilince saklanan sürüm açılır. Bu yüzden önce bir kez kendiliğinden yeniden
+    // denenir; kart yalnızca bu deneme de bu sayfaya geri dönerse gösterilir (sonsuz döngü olmaz).
     (function () {
+      var card = document.getElementById('offlineCard');
       var button = document.getElementById('retryButton');
       var target = 'https://rotakip.net/tesbihat';
+      var RETRY_KEY = 'rotakip:offline-retry-at';
+      var RETRY_WINDOW_MS = 15000;
+
+      function readLastRetry() {
+        try {
+          return Number(window.sessionStorage.getItem(RETRY_KEY)) || 0;
+        } catch (_error) {
+          return Date.now();
+        }
+      }
+
+      function go() {
+        try {
+          window.sessionStorage.setItem(RETRY_KEY, String(Date.now()));
+        } catch (_error) {
+          // Depolama yoksa kendiliğinden deneme yapılmaz; kullanıcı düğmeyle dener.
+        }
+        window.location.replace(target);
+      }
+
       function retry() {
         button.disabled = true;
         button.textContent = 'Bağlanıyor…';
-        window.location.replace(target);
+        go();
       }
+
+      if (Date.now() - readLastRetry() > RETRY_WINDOW_MS) {
+        go();
+        return;
+      }
+      card.hidden = false;
       button.addEventListener('click', retry);
       window.addEventListener('online', retry);
     })();
