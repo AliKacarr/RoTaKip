@@ -13,6 +13,7 @@
     groupId: null,
     loading: null,
     loaded: false,
+    loadedFrom: null, // yüklenmiş aralığın ilk günü
     config: null,
     entries: new Map(), // `${userId}|${date}` -> { userId, date, values? }
     saveTimers: new Map(),
@@ -35,6 +36,7 @@
       groupId,
       loading: null,
       loaded: false,
+      loadedFrom: null,
       config: null,
       entries: new Map(),
       saveTimers: new Map(),
@@ -120,7 +122,10 @@
       if (!response.ok) throw new Error(data.error || 'Çetele yüklenemedi');
       if (state.groupId !== groupId) return null;
       state.config = data.config;
-      state.entries = new Map();
+      // Yenilemede, Bugün şeridi için daha önce alınmış eski günler korunur.
+      const olderEntries = [...state.entries].filter(([, entry]) => entry.date < from);
+      state.loadedFrom = state.loadedFrom && state.loadedFrom < from ? state.loadedFrom : from;
+      state.entries = new Map(olderEntries);
       (data.entries || []).forEach(entry => state.entries.set(entryKey(entry.userId, entry.date), entry));
       // Kaydedilmeyi bekleyen yerel değişiklikler sunucu verisinin üzerinde kalır.
       state.pending.forEach((changes, key) => {
@@ -136,6 +141,30 @@
       throw error;
     });
     return state.loading;
+  }
+
+  // Son 63 günden eski günler (Bugün şeridinde geçmiş haftalar): `from` gününe kadar olan eksik aralığı ekler.
+  // Yüklenmiş aralık küçülmez; ardışık çağrılar yalnız henüz alınmamış günleri ister.
+  async function loadOlder(from) {
+    ensureGroup();
+    const groupId = state.groupId;
+    if (!groupId) return;
+    await load();
+    if (state.groupId !== groupId || !state.loadedFrom || from >= state.loadedFrom) return;
+    const to = metrics().addDays(state.loadedFrom, -1);
+    const response = await fetch(`/api/cetele/${encodeURIComponent(groupId)}?from=${from}&to=${to}`, {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Çetele yüklenemedi');
+    if (state.groupId !== groupId) return;
+    (data.entries || []).forEach(entry => {
+      const key = entryKey(entry.userId, entry.date);
+      if (!state.entries.has(key)) state.entries.set(key, entry);
+    });
+    state.loadedFrom = from;
+    emit();
   }
 
   // ---- Okuma ---------------------------------------------------------------
@@ -352,6 +381,7 @@
 
   window.RoTaKipCetele = Object.freeze({
     load,
+    loadOlder,
     reset,
     setValue,
     setValues,

@@ -112,12 +112,22 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-.ct-chip:active {
+.ct-chip:active:not(:disabled) {
   transform: scale(0.94);
 }
 
-.ct-chip:hover {
+.ct-chip:hover:not(:disabled) {
   border-color: var(--ok-accent);
+}
+
+/* Düzenlenemeyen (salt okunur) günde seçenekler soluk, seçili değer okunur kalır */
+.ct-chip:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ct-chip.is-selected:disabled {
+  opacity: 0.85;
 }
 
 .ct-chip.is-selected {

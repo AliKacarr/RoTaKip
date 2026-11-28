@@ -225,6 +225,11 @@
   color: #9a6700;
 }
 
+.ok-entry-state.is-locked {
+  background: #f1f2f6;
+  color: var(--ok-muted);
+}
+
 .ok-entry-state.is-error {
   background: var(--ok-danger-tint);
   color: var(--ok-danger);

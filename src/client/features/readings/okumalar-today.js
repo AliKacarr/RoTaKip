@@ -16,7 +16,9 @@
   const WEEKDAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const WEEKDAY_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
   const STRIP_DAYS = 7;
-  const WEEKS_BACK = 8; // 8 hafta + bu hafta = 63 günden az: çetele deposunun yüklediği aralığın içinde
+  const WEEKS_BACK = 8; // ilk açılışta 8 hafta + bu hafta = 63 günden az: çetele deposunun yüklediği aralığın içinde
+  const WEEKS_STEP = 8; // şerit en eski haftaya yaklaşınca bu kadar hafta daha geriye açılır (eski günler çetele deposuna eklenir)
+  const MAX_WEEKS_BACK = 104;
   const CHART_DAYS = 30;
   const sheetForms = new Set();
 
@@ -141,7 +143,7 @@
   function formFor(root, userId) {
     let form = root._okEntryForm;
     if (!form || form.userId !== String(userId) || form.groupId !== window.groupid) {
-      form = { root, userId: String(userId), groupId: window.groupid, date: null, openCustom: new Set(), drafts: new Map(), invalid: null, signature: '' };
+      form = { root, userId: String(userId), groupId: window.groupid, date: null, openCustom: new Set(), drafts: new Map(), invalid: null, signature: '', weeksBack: WEEKS_BACK, extending: false, focusWeek: null, stripObserver: null };
       root._okEntryForm = form;
     }
     if (root.dataset.entryBound !== 'true') {
@@ -203,13 +205,25 @@
       </div>`;
   }
 
-  // Seçilebilir gün: gün şeridinde (son haftalar) bulunan, gelecek olmayan ve düzenlenebilen günler.
-  function isSelectableDay(date) {
-    return Boolean(date) && date <= metrics().todayKey() && isEditable(date) && weekPages().some(days => days.includes(date));
+  // Seçilebilir gün: gün şeridinde (son haftalar) bulunan ve gelecek olmayan günler. Düzenleme politikası
+  // geçmişi kapatsa bile gün açılıp görüntülenir; yazma canWrite ile engellenir (form salt okunur görünür).
+  function isSelectableDay(date, weeksBack = MAX_WEEKS_BACK) {
+    return Boolean(date) && date <= metrics().todayKey() && weekPages(weeksBack).some(days => days.includes(date));
+  }
+
+  // Seçili gün düzenlenemiyorsa form yalnız görüntülenir.
+  const isLocked = form => !isEditable(form.date);
+
+  // Seçilmek istenen gün şeridin gösterdiği haftalardan eskiyse şerit o güne kadar genişletilir.
+  function growWeeksFor(form, date) {
+    if (!isSelectableDay(date)) return;
+    while (form.weeksBack < MAX_WEEKS_BACK && !isSelectableDay(date, form.weeksBack)) form.weeksBack += WEEKS_STEP;
+    const oldest = weekPages(form.weeksBack)[0]?.[0];
+    if (oldest) cetele().loadOlder(oldest).catch(() => {});
   }
 
   function activeDate(form) {
-    if (isSelectableDay(form.date)) return form.date;
+    if (isSelectableDay(form.date, form.weeksBack)) return form.date;
     const days = editableDays();
     form.date = days.length ? days[days.length - 1] : metrics().todayKey();
     return form.date;
@@ -269,16 +283,15 @@
     return Array.from({ length: 7 }, (_, index) => metrics().addDays(start, index));
   }
 
-  // Düzenlenebilir günü olmayan eski haftalar gösterilmez (ör. üyeler yalnız dünü düzenleyebiliyorsa tek hafta kalır).
-  function weekPages() {
-    const today = metrics().todayKey();
-    const currentStart = weekOf(today)[0];
+  // Geçmiş haftalar düzenleme politikasından bağımsız gösterilir (düzenlenemeyen günler salt okunur açılır).
+  function weekPages(weeksBack = WEEKS_BACK) {
+    const currentStart = weekOf(metrics().todayKey())[0];
     const pages = [];
-    for (let back = WEEKS_BACK; back >= 0; back--) {
+    for (let back = weeksBack; back >= 0; back--) {
       const start = metrics().addDays(currentStart, -7 * back);
       pages.push(Array.from({ length: 7 }, (_, index) => metrics().addDays(start, index)));
     }
-    return pages.filter((days, index) => index === pages.length - 1 || days.some(date => date <= today && isEditable(date)));
+    return pages;
   }
 
   function isOwnForm(form) {
@@ -338,19 +351,60 @@
     const next = root.querySelector('[data-action="week-next"]');
     if (prev) prev.disabled = strip.scrollLeft <= 1;
     if (next) next.disabled = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 1;
+    // En eski haftaya yaklaşıldıysa daha eski haftalar eklenir.
+    if (strip.scrollLeft < strip.clientWidth * 1.5) extendWeeks(form);
   }
 
+  // Şeridi WEEKS_STEP hafta daha geriye açar; eski günlerin çetele verisi gelince şerit yeniden çizilir,
+  // kullanıcının baktığı hafta yerinde kalır.
+  function extendWeeks(form) {
+    if (form.extending || form.weeksBack >= MAX_WEEKS_BACK) return;
+    const next = Math.min(MAX_WEEKS_BACK, form.weeksBack + WEEKS_STEP);
+    form.extending = true;
+    const viewed = visibleWeek(form)[0];
+    cetele().loadOlder(weekPages(next)[0][0]).catch(error => console.warn('Eski haftalar yüklenemedi:', error)).finally(() => {
+      form.extending = false;
+      form.weeksBack = next;
+      form.focusWeek = viewed;
+      renderForm(form, { force: true });
+    });
+  }
+
+  // Açılışta (ve bölüm yeniden görünür olduğunda) seçili günün haftası, yani varsayılan olarak bu hafta gösterilir.
   function scrollToSelectedWeek(form) {
     const strip = form.root.querySelector('.ok-days');
     if (!strip) return;
     if (!strip.clientWidth) {
-      // Bölüm gizliyken ölçü alınamaz; görünür olunca syncForm yeniden dener.
+      // Bölüm gizliyken ölçü alınamaz; görünür olunca şerit gözlemcisi (watchStrip) yeniden dener.
       form.pendingWeekScroll = true;
       return;
     }
-    const page = strip.querySelector('.ok-day.is-selected')?.closest('.ok-week') || strip.lastElementChild;
+    let page = null;
+    if (form.focusWeek) {
+      page = strip.querySelector(`.ok-week[data-start="${form.focusWeek}"]`);
+      form.focusWeek = null;
+    }
+    page = page || strip.querySelector('.ok-day.is-selected')?.closest('.ok-week') || strip.lastElementChild;
     if (page) strip.scrollLeft = page.offsetLeft;
     form.pendingWeekScroll = false;
+  }
+
+  // Bölüm gizlenince tarayıcı şeridin kaydırmasını sıfırlar (en eski hafta görünür); yeniden görünür olunca
+  // seçili haftaya dönülür. Genişlik başka nedenle değişirse bakılan hafta korunur.
+  function watchStrip(form, strip) {
+    form.stripObserver?.disconnect();
+    form.stripObserver = null;
+    if (!strip || typeof ResizeObserver !== 'function') return;
+    let lastWidth = strip.clientWidth;
+    form.stripObserver = new ResizeObserver(() => {
+      const width = strip.clientWidth;
+      if (width === lastWidth) return;
+      if (width && !lastWidth) scrollToSelectedWeek(form);
+      else if (width) strip.scrollLeft = Math.round(strip.scrollLeft / lastWidth) * width;
+      lastWidth = width;
+      syncWeekView(form);
+    });
+    form.stripObserver.observe(strip);
   }
 
   function dayStateMarkup(form) {
@@ -369,13 +423,13 @@
         <button type="button" class="ok-week-nav" data-action="week-next" aria-label="Sonraki hafta"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
       </div>
       <div class="ok-days" role="group" aria-label="Gün seç">
-        ${weekPages().map(days => `
+        ${weekPages(form.weeksBack).map(days => `
           <div class="ok-week" data-start="${days[0]}">
             ${days.map(date => {
               const parsed = metrics().parseKey(date);
               const selected = date === form.date;
               const future = date > today;
-              const selectable = !future && isEditable(date);
+              const selectable = !future;
               return `
                 <button type="button" class="ok-day ${dayState(form.userId, date)}${selected ? ' is-selected' : ''}${date === today ? ' is-today' : ''}${future ? ' is-future' : ''}" data-date="${date}" aria-pressed="${selected}" aria-label="${esc(dateTitle(date))}"${selectable ? '' : ' disabled'}>
                   <span class="ok-day-name">${WEEKDAY_SHORT[parsed.getDay()]}</span>
@@ -418,19 +472,21 @@
   function numberFieldMarkup(form, field, value) {
     const hasValue = value !== undefined && value !== null;
     const zeroLabel = zeroChoiceLabel(field);
+    const locked = isLocked(form);
+    const lock = locked ? ' disabled' : '';
     const isCustomValue = hasValue && !field.options.includes(value) && !(zeroLabel && value === 0);
     const unreadChip = zeroLabel
       ? `<button type="button" class="ct-chip ct-chip-unread${value === 0 ? ' is-selected' : ''}" role="radio"
-          aria-checked="${value === 0}" data-value="0">${esc(zeroLabel)}</button>`
+          aria-checked="${value === 0}" data-value="0"${lock}>${esc(zeroLabel)}</button>`
       : '';
     // Hızlı seçimlerde 0 yazılmışsa ve "yapmadım" adı da varsa aynı hap iki kez çıkmasın.
     const chips = field.options.filter(option => !(option === 0 && zeroLabel)).map(option => `
       <button type="button" class="ct-chip${hasValue && value === option ? ' is-selected' : ''}" role="radio"
-        aria-checked="${hasValue && value === option}" data-value="${option}">${formatNumber(option)}</button>`).join('') + unreadChip;
+        aria-checked="${hasValue && value === option}" data-value="${option}"${lock}>${formatNumber(option)}</button>`).join('') + unreadChip;
     const customChip = isCustomValue
-      ? `<button type="button" class="ct-chip is-selected" role="radio" aria-checked="true" data-value="${value}">${formatNumber(value)}</button>`
+      ? `<button type="button" class="ct-chip is-selected" role="radio" aria-checked="true" data-value="${value}"${lock}>${formatNumber(value)}</button>`
       : '';
-    const customEditor = field.allowCustom
+    const customEditor = field.allowCustom && !locked
       ? (form.openCustom.has(field.key)
         ? `<span class="ct-custom">
             <input type="number" inputmode="decimal" min="0" max="${field.max}" step="${field.step}"
@@ -454,12 +510,13 @@
     return `
       <div class="ct-field ct-field-text${form.invalid?.has(field.key) && !value ? ' is-invalid' : ''}" data-key="${esc(field.key)}">
         <label class="ct-field-label" for="${esc(id)}">${esc(field.label)}${requiredMark(field)}</label>
-        <textarea id="${esc(id)}" rows="2" maxlength="280" data-text-input${field.required ? ' aria-required="true"' : ''} placeholder="Kısa not">${esc(value || '')}</textarea>
+        <textarea id="${esc(id)}" rows="2" maxlength="280" data-text-input${field.required ? ' aria-required="true"' : ''}${isLocked(form) ? ' readonly' : ''} placeholder="Kısa not">${esc(value || '')}</textarea>
       </div>`;
   }
 
   function statusMarkup(form) {
     const status = cetele().saveStateFor(form.userId, form.date);
+    if (isLocked(form)) return '<span class="ok-entry-state is-locked"><i class="fa-solid fa-lock" aria-hidden="true"></i> Yalnız görüntüleme</span>';
     if (isDirty(form)) return '<span class="ok-entry-state is-dirty">Kaydedilmedi</span>';
     if (status === 'saving' || status === 'pending') return '<span class="ok-entry-state">Kaydediliyor…</span>';
     if (status === 'saved') return '<span class="ok-entry-state is-saved"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydedildi</span>';
@@ -471,7 +528,7 @@
     const fields = cetele().activeFields();
     const date = activeDate(form);
     const signature = [
-      window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', date, metrics().todayKey(), editableDays().join(','), weekPages().map(days => days[0]).join(','),
+      window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', date, isLocked(form) ? 1 : 0, metrics().todayKey(), editableDays().join(','), weekPages(form.weeksBack).map(days => days[0]).join(','),
       fields.map(field => `${field.key}:${field.label}:${field.unit}:${field.options.join(',')}:${field.zeroLabel || ''}:${field.max}:${field.required ? 1 : 0}`).join(';'),
       [...form.openCustom].join(','),
       cetele().loaded
@@ -514,6 +571,7 @@
         frame = window.requestAnimationFrame(() => syncWeekView(form));
       }, { passive: true });
     }
+    watchStrip(form, strip);
     scrollToSelectedWeek(form);
     syncForm(form);
   }
@@ -549,7 +607,8 @@
     const saveButton = root.querySelector('[data-action="save"]');
     if (saveButton) saveButton.disabled = !dirty || saving;
     const clearButton = root.querySelector('[data-action="clear"]');
-    if (clearButton) clearButton.disabled = saving || !Object.keys(values).length;
+    if (clearButton) clearButton.disabled = saving || isLocked(form) || !Object.keys(values).length;
+    if (saveButton && isLocked(form)) saveButton.disabled = true;
     root.querySelectorAll('.ok-day[data-date]').forEach(day => {
       day.classList.remove('is-read', 'is-missed', 'is-filled', 'is-empty');
       day.classList.add(dayState(form.userId, day.dataset.date));
@@ -735,7 +794,10 @@
     const content = document.createElement('div');
     content.className = 'ok-entry ok-entry-sheet';
     const form = formFor(content, userId);
-    if (date) form.date = date;
+    if (date) {
+      form.date = date;
+      growWeeksFor(form, date);
+    }
     const sheet = window.RoTaKipBottomSheet.open({
       title: member.name,
       subtitle: 'Günlük kayıt',
@@ -775,6 +837,7 @@
       window.showNotification?.('Bu günün kaydı buradan açılamıyor', 'info');
       return;
     }
+    growWeeksFor(form, date);
     form.date = date;
     form.openCustom.clear();
     renderForm(form, { force: true });
