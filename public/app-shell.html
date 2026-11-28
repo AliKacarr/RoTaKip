@@ -140,6 +140,11 @@
   </button>
 
   <noscript>RoTaKip bölümlerini görüntülemek için JavaScript'i etkinleştirin.</noscript>
+  <script>
+    // Android uygulaması: açılış ekranı, Ro Ta Kip yükleyicisi (#initialTabLoader) ve stilleri hazır olur olmaz
+    // kapanır; shell paketlerinin inmesi beklenmez. Tarayıcıda Capacitor yoktur, bu satır hiçbir şey yapmaz.
+    try { window.Capacitor?.Plugins?.SplashScreen?.hide({ fadeOutDuration: 250 })?.catch?.(() => {}); } catch (_error) { /* açılış ekranı 4 sn sonra kendisi kapanır */ }
+  </script>
   <script type="module" src="/app/shell-router.js"></script>
 </body>
 </html>
