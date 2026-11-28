@@ -1,7 +1,11 @@
 package net.rotakip.app;
 
 import android.os.Bundle;
+import android.view.View;
 import androidx.activity.EdgeToEdge;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -9,8 +13,25 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Önce BridgeActivity açılış temasından uygulama temasına geçer; kenardan kenara çizim ondan
         // sonra açılmalıdır. Daha önce açılırsa pencere açılış temasıyla (başlık çubuğu + gerilmiş
-        // açılış görseli) kurulur. Çentik/alt çubuk boşlukları sitedeki env(safe-area-inset-*) ile karşılanır.
+        // açılış görseli) kurulur.
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        keepWebViewInsideSystemBars();
+    }
+
+    // Site tarayıcıda hiçbir zaman durum çubuğunun altına çizilmediği için üst kısmında o boşluğu bırakmaz.
+    // Sayfa, tarayıcıdaki gibi durum çubuğu ile alt sistem çubuğu (açıksa klavye) arasına yerleştirilir;
+    // bantlar pencere zemin rengiyle (styles.xml, #f4f4f9) boyanır. WebView'e kenar boşluğu verilmediği
+    // için sitede env(safe-area-inset-*) 0 olur. Capacitor'ın kendi hesabı kapalıdır
+    // (capacitor.config.json → SystemBars.insetsHandling: "disable").
+    private void keepWebViewInsideSystemBars() {
+        View decorView = getWindow().getDecorView();
+        ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(decorView);
     }
 }

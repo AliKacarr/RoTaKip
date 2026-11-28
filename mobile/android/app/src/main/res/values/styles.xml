@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Durum çubuğu ve alt sistem çubuğu bantlarının rengi (sitenin zemin rengi) -->
+        <item name="android:windowBackground">@color/rotakip_background</item>
     </style>
 
 
