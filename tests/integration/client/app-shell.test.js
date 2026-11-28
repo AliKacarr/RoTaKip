@@ -390,7 +390,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /tesbihat-list-heading::after|tesbihat-list-heading > i/);
   assert.equal((tesbihat.match(/data-open-location/g) || []).length, 1);
   assert.match(tesbihat, /data-view="location"[^>]*hidden[\s\S]*?id="tesbihatLocationSearch"[\s\S]*?id="tesbihatUseMyLocation"[\s\S]*?id="tesbihatLocationList"/);
-  assert.match(tesbihat, /data-view="types"[^>]*hidden[\s\S]*?data-tur="kisa"[\s\S]*?data-tur="uzun"[\s\S]*?data-tur="arapca-uzun"[\s\S]*?class="tesbihat-info-note"/);
+  assert.match(tesbihat, /data-view="types"[^>]*hidden[\s\S]*?data-tur="kisa"[\s\S]*?data-tur="uzun"[\s\S]*?data-tur="arapca-kisa"[\s\S]*?data-tur="arapca-uzun"[\s\S]*?class="tesbihat-info-note"/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*20px;/s);
   const tesbihatReader = readClient('features/tesbihat/tesbihat-reader.js');

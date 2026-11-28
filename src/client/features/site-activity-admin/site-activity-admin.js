@@ -211,7 +211,7 @@ function createRefreshButton(button) {
       /** Tesbihat kaydı → okunur cümle, örn. "Sabah namazı kısa tesbihatı açıldı" */
       function formatTesbihatEylem(log) {
         const vakitLabels = { sabah: 'Sabah', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' };
-        const turLabels = { kisa: 'kısa tesbihatı', uzun: 'uzun tesbihatı', 'arapca-uzun': 'Arapça uzun tesbihatı' };
+        const turLabels = { kisa: 'Türkçe kısa tesbihatı', uzun: 'Türkçe uzun tesbihatı', 'arapca-kisa': 'Arapça kısa tesbihatı', 'arapca-uzun': 'Arapça uzun tesbihatı' };
         const view = log.view != null ? String(log.view).trim() : '';
         const vakit = vakitLabels[log.vakit] ? vakitLabels[log.vakit] + ' namazı' : '';
         const tur = turLabels[log.tur] || '';

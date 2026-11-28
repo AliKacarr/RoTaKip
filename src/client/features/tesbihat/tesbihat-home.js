@@ -175,6 +175,53 @@
         renderStatus(snapshot);
     }
 
+    // Android uygulamasında bildirimler cihazda zamanlanır (shared/native-notifications.js); eklentisi
+    // olmayan eski uygulama sürümlerinde null döner ve zil gizli kalır.
+    function getLocalNotifications() {
+        const local = window.RoTaKipLocalNotifications;
+        return window.isNativeApp?.() && local?.isSupported() ? local : null;
+    }
+
+    // Uygulamada panelin içeriğini OneSignal yerine biz çizeriz; yazı ve düğme sitedeki Custom Link ile aynıdır.
+    function renderLocalNotificationContent(container) {
+        container.innerHTML = `
+            <p class="tesbihat-local-notification-text">Her gün 09.00 ve 21.00'de ayet, hadis, dua veya Risale-i Nur hatırlatmaları alın:</p>
+            <button type="button" class="tesbihat-local-notification-toggle" data-local-notification-toggle></button>
+            <p class="tesbihat-local-notification-message" role="status" hidden></p>
+        `;
+        updateLocalNotificationToggle();
+    }
+
+    function updateLocalNotificationToggle({ busy = false, message = '' } = {}) {
+        const toggle = notificationPanel?.querySelector('[data-local-notification-toggle]');
+        if (!toggle) return;
+        const enabled = getLocalNotifications()?.isEnabled() === true;
+        toggle.textContent = enabled ? '🔕 Bildirimleri Kapat' : '🔔 Bildirimleri Aç';
+        toggle.setAttribute('aria-pressed', String(enabled));
+        toggle.setAttribute('aria-busy', String(busy));
+        toggle.disabled = busy;
+        const status = notificationPanel.querySelector('.tesbihat-local-notification-message');
+        status.textContent = message;
+        status.hidden = !message;
+    }
+
+    async function toggleLocalNotifications() {
+        const local = getLocalNotifications();
+        if (!local) return;
+        const enabling = !local.isEnabled();
+        updateLocalNotificationToggle({ busy: true });
+        const result = enabling ? await local.enable() : await local.disable();
+        let message = '';
+        if (enabling && result.enabled) {
+            message = "Bildirimler açıldı. Her gün 09.00 ve 21.00'de gelecek.";
+        } else if (result.reason === 'permission') {
+            message = 'Bildirim izni verilmedi. Telefonun Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.';
+        } else if (result.reason === 'error') {
+            message = 'Bildirimler açılamadı. Lütfen tekrar deneyin.';
+        }
+        updateLocalNotificationToggle({ message });
+    }
+
     // Panel sekme görünümünün dışında (body) durur: sekme geçiş animasyonu `position: fixed`
     // öğelerin konumunu bozar. İçindeki kap, OneSignal Custom Link'inin yerleştiği yerdir ve
     // SDK yüklenmeden önce DOM'da hazır bulunması için başlangıçta (gizli) oluşturulur.
@@ -197,8 +244,13 @@
             </div>
         `;
         notificationPanel.addEventListener('click', event => {
-            if (event.target === notificationPanel || event.target.closest('[data-notification-close]')) closeNotificationPanel();
+            if (event.target === notificationPanel || event.target.closest('[data-notification-close]')) {
+                closeNotificationPanel();
+                return;
+            }
+            if (event.target.closest('[data-local-notification-toggle]')) toggleLocalNotifications();
         });
+        if (getLocalNotifications()) renderLocalNotificationContent(notificationPanel.querySelector('.onesignal-customlink-container'));
         document.body.appendChild(notificationPanel);
         return notificationPanel;
     }
@@ -211,6 +263,7 @@
 
     function openNotificationPanel() {
         const panel = ensureNotificationPanel();
+        if (getLocalNotifications()) updateLocalNotificationToggle();
         panel.hidden = false;
         document.addEventListener('keydown', onNotificationKeyDown, true);
         panel.querySelector('[data-notification-close]').focus({ preventScroll: true });
@@ -251,15 +304,18 @@
     ns.home = {
         init() {
             elements = queryElements();
-            // Uygulamada web push çalışmadığı için zil gizlenir (native bildirimler sonraki aşamada).
-            if (window.isNativeApp?.() && elements.notificationButton) elements.notificationButton.hidden = true;
+            // Uygulamada web push çalışmaz; bildirimler yerel olarak zamanlanır. Eklentisi olmayan eski sürümlerde zil gizlenir.
+            if (window.isNativeApp?.() && !getLocalNotifications() && elements.notificationButton) elements.notificationButton.hidden = true;
             bindEvents();
             ensureNotificationPanel();
             renderNotificationIcon(readPushState());
             // Olay dinleyicisi sayfa ömrü boyunca tek kez bağlanır; güncel düğmeye `elements` üzerinden ulaşır.
             if (!pushStateBound) {
                 pushStateBound = true;
-                window.addEventListener('rotakip:push-state', event => renderNotificationIcon(event.detail?.enabled));
+                window.addEventListener('rotakip:push-state', event => {
+                    renderNotificationIcon(event.detail?.enabled);
+                    if (getLocalNotifications() && notificationPanel?.hidden) updateLocalNotificationToggle();
+                });
             }
             if (typeof window.scheduleOneSignalLoad === 'function') window.scheduleOneSignalLoad();
         },

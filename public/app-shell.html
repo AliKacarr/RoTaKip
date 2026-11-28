@@ -10,6 +10,21 @@
   <link rel="icon" href="/images/favicon.webp" type="image/x-icon">
   <title id="page-title">RoTaKip</title>
   <script>
+    // Android uygulaması her zaman /tesbihat ile açılır; en son açık bırakılan sekme varsa oraya geçilir.
+    // Adres, aşağıdaki betikler ve shell-router okumadan önce değiştirilir (anahtar: navigation.js).
+    (() => {
+      if (!/RoTaKipApp/.test(navigator.userAgent)) return;
+      const location = window.location;
+      if (location.pathname.replace(/\/$/, '') !== '/tesbihat' || location.search || location.hash || window.history.length > 1) return;
+      try {
+        const saved = window.localStorage.getItem('rotakip:last-tab-path');
+        if (!saved || saved === '/tesbihat') return;
+        if (!/^\/(?:gruplar|tefekkur|videolar|makaleler|grup\/[^/?#]+\/?)$/i.test(saved)) return;
+        window.history.replaceState({}, '', saved);
+      } catch (_error) { /* localStorage kapalıysa varsayılan sekme açılır */ }
+    })();
+  </script>
+  <script>
     (() => {
       const path = window.location.pathname.replace(/\/$/, '') || '/';
       const selectedRoute = path === '/gruplar' || path.startsWith('/grup/')

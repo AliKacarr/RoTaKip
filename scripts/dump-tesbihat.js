@@ -13,7 +13,7 @@ const { MongoClient } = require('mongodb');
 
 const OUT_PATH = path.join(__dirname, 'data', 'tesbihat-icerik-kontrol.txt');
 const VAKIT_SIRASI = ['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi'];
-const TUR_SIRASI = ['arapca-uzun', 'uzun', 'kisa'];
+const TUR_SIRASI = ['arapca-uzun', 'arapca-kisa', 'uzun', 'kisa'];
 const BOLUM_ETIKETI = {
   ana: 'ANA TESBİHAT',
   'ozel-dua': 'ÖZEL DUA / SALAVAT',

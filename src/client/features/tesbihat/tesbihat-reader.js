@@ -199,7 +199,7 @@
     }
 
     function renderDocument(doc, vakit) {
-        const isArabic = doc.tur === 'arapca-uzun';
+        const isArabic = doc.tur === 'arapca-kisa' || doc.tur === 'arapca-uzun';
         const fragment = document.createDocumentFragment();
         groupByBolum(Array.isArray(doc.adimlar) ? doc.adimlar : []).forEach((group, index) => {
             if (index > 0) {

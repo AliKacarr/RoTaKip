@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim çubuğu simgesi (yerel sabah/akşam bildirimleri, capacitor.config.json → LocalNotifications.smallIcon).
+     Android bu simgeyi tek renk (beyaz) çizer; şekil uygulama ikonundaki açık kitaptır (mobile/assets/icon-foreground.png). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.68,7.27H5.46a1.17,1.17 0,0 0,-1.17 1.17v8.32a1.17,1.17 0,0 0,1.17 1.17h13.1a1.17,1.17 0,0 0,1.17 -1.17V8.44a1.17,1.17 0,0 0,-1.17 -1.17h-1.22" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,8.09C10.66,6.56 9.02,6.05 7.27,6.05a0.59,0.59 0,0 0,-0.59 0.59V15a0.59,0.59 0,0 0,0.59 0.59c1.87,0.04 3.39,0.81 4.73,1.99M12,8.09C13.34,6.56 14.98,6.05 16.73,6.05a0.59,0.59 0,0 1,0.59 0.59V15a0.59,0.59 0,0 1,-0.59 0.59c-1.87,0.04 -3.39,0.81 -4.73,1.99M12,8.09V17.93" />
+</vector>

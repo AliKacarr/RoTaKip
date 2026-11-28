@@ -12,6 +12,7 @@ import {
 import {
   configureNavigation,
   getRememberedReadingPath,
+  rememberLastTabPath,
   rememberReadingPath
 } from './navigation.js';
 import {
@@ -210,8 +211,14 @@ function hideRouteTransitionLoader(loader) {
 
 async function revealRouteAfterLoader(view, options = {}) {
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
-  if (options.useInitialTabLoader) await hideInitialTabLoader(options.sequence);
-  else if (options.transitionLoader) await hideRouteTransitionLoader(options.transitionLoader);
+  if (options.useInitialTabLoader) {
+    // Yükleyici solarken içerik de girer (çapraz geçiş); ardışık olursa aradaki ~1 sn boş beyaz ekran görünür.
+    const hiding = hideInitialTabLoader(options.sequence);
+    await revealRouteContent(view);
+    if (!await hiding) return false;
+    return true;
+  }
+  if (options.transitionLoader) await hideRouteTransitionLoader(options.transitionLoader);
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
   await revealRouteContent(view);
   return true;
@@ -858,6 +865,7 @@ async function navigate(url, options = {}) {
     if (sequence !== navigationSequence) return;
     if (previousRouteName !== route.name) logTabView(route);
     activeRouteName = route.name;
+    rememberLastTabPath(canonicalPath(route));
     if (revealAfterLifecycle) {
       await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, sequence });
     }

@@ -23,8 +23,9 @@
     ]);
 
     ns.TUR_LABELS = Object.freeze({
-        kisa: 'Kısa Tesbihat',
-        uzun: 'Uzun Tesbihat',
+        kisa: 'Türkçe Kısa Tesbihat',
+        uzun: 'Türkçe Uzun Tesbihat',
+        'arapca-kisa': 'Arapça Kısa Tesbihat',
         'arapca-uzun': 'Arapça Uzun Tesbihat'
     });
 

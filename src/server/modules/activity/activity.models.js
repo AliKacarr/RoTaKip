@@ -27,7 +27,7 @@ const siteActivityLogSchema = new mongoose.Schema({
   groupId: String,
   // tesbihat_görüntüleme ve tefekkur_bölüm_görüntüleme eylemlerinde: açılan sekme içi görünüm (data-view)
   view: String,
-  // Tesbihat görünümünde seçili vakit (sabah, ogle…) ve tür (kisa, uzun, arapca-uzun)
+  // Tesbihat görünümünde seçili vakit (sabah, ogle…) ve tür (kisa, uzun, arapca-kisa, arapca-uzun)
   vakit: String,
   tur: String,
   // tefekkur_bölüm_görüntüleme eyleminde: açılan bölüm (ayet, esma…) ve okuma biçimi (metin, resim);

@@ -1,6 +1,7 @@
 import { groupRoutePath, resolveRoute } from './route-config.js';
 
 const LAST_READING_PATH_KEY = 'rotakip:last-okumalar-path';
+const LAST_TAB_PATH_KEY = 'rotakip:last-tab-path';
 
 function persistentGet(key) {
   try { return localStorage.getItem(key); } catch (_error) { return null; }
@@ -59,6 +60,12 @@ export function rememberReadingPath(pathname) {
   const normalizedPath = normalizeReadingPath(pathname);
   if (!normalizedPath) return;
   persistentSet(LAST_READING_PATH_KEY, normalizedPath);
+}
+
+// Android uygulaması her zaman /tesbihat ile açılır; app-shell.html'deki açılış betiği bu anahtardaki
+// son sekmeye yönlendirir (anahtar adı iki yerde aynı olmalı).
+export function rememberLastTabPath(pathname) {
+  if (pathname) persistentSet(LAST_TAB_PATH_KEY, pathname);
 }
 
 export function getRememberedReadingPath() {

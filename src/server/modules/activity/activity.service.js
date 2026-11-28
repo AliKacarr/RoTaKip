@@ -28,7 +28,7 @@ const ALLOWED_SITE_ACTIONS = new Set([
 ]);
 const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader']);
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
-const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-uzun']);
+const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
 const TEFEKKUR_VIEWS = new Set(['slider', 'zikirmatik', 'radio', 'ilahi']);
 const TEFEKKUR_SECTIONS = new Set([

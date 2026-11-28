@@ -10,6 +10,7 @@ function registerInspirationRoutes(app, dependencies) {
     Hadis,
     Hatirlatma,
     Vecize,
+    getDailyNotificationBatch,
     publicPath
   } = dependencies;
 
@@ -163,7 +164,17 @@ function registerInspirationRoutes(app, dependencies) {
     }
   });
 
-
+  // Android uygulamasının yerel sabah/akşam bildirimleri: uygulama bu listeyi önceden indirip günlere dağıtır.
+  app.get('/api/notifications/daily', async (req, res) => {
+    try {
+      const notifications = await getDailyNotificationBatch(req.query.count);
+      res.set('Cache-Control', 'no-store');
+      res.json({ notifications });
+    } catch (error) {
+      console.error('Günlük bildirim içerikleri alınamadı:', error);
+      res.status(500).json({ error: 'Sunucu hatası' });
+    }
+  });
 }
 
 module.exports = {

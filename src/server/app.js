@@ -146,6 +146,7 @@ const routeDependencies = {
   ...validation,
   ERP_SKO_GROUP_SET,
   SITE_ACTIVITY_ADMIN_GROUP_ID,
+  getDailyNotificationBatch: inspirationService.getDailyNotificationBatch,
   getErpReadingsChangeVersion: erpService.getErpReadingsChangeVersion,
   handleLoginStreak,
   isProduction: sessionConfig.isProduction,

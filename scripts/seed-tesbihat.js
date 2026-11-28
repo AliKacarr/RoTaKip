@@ -1,5 +1,5 @@
 'use strict';
-// Tesbihat sekmesi için gösterilecek içerikleri (kısa / uzun / arapça uzun) kaynak
+// Tesbihat sekmesi için gösterilecek içerikleri (kısa / uzun / arapça kısa / arapça uzun) kaynak
 // metinden ayrıştırıp MongoDB'deki `tesbihatlar` koleksiyonuna yazar.
 //
 // Kullanım: node scripts/seed-tesbihat.js
@@ -14,11 +14,12 @@
 // Üretilen koleksiyon: tesbihatlar
 //   { vakit, tur, baslik, adimlar: [{ bolum, tur: 'turkce'|'arapca', metin }] }
 //   vakit: 'sabah' | 'ogle' | 'ikindi' | 'aksam' | 'yatsi'
-//   tur:   'kisa' | 'uzun' | 'arapca-uzun'
+//   tur:   'kisa' | 'uzun' | 'arapca-kisa' | 'arapca-uzun'
 //     - 'arapca-uzun': kaynak metindeki Arapça yazı aynen kullanılır.
 //     - 'uzun': aynı içerik, Arapça kısımların yerine Türkçe okunuşu (transliterasyonu) kullanılır.
 //     - 'kisa': 'uzun' ile aynıdır, fakar tesbihten sonraki dua bitince "Fa'lem ennehu" ile başlayan
 //       salavat ve Esma-i Hüsna duası bölümleri atlanır, doğrudan tesbihatın bitiriş sûresine geçilir.
+//     - 'arapca-kisa': 'kisa' ile aynı bölümler, 'arapca-uzun' metninden (Arapça yazı) alınır.
 //   bolum: 'ana' | 'ozel-dua' | 'esma' | 'kapanis-suresi' (yalnızca gruplama/gösterim amaçlı)
 
 require('dotenv').config();
@@ -331,8 +332,10 @@ function belgeleriOlustur() {
     const arapcaUzunAdimlar = adimlariCikar(hamSatirlar);
     const uzunAdimlar = arapcaUzunAdimlariUzuneDonustur(arapcaUzunAdimlar);
     const kisaAdimlar = kisaAdimlariCikar(uzunAdimlar);
+    const arapcaKisaAdimlar = kisaAdimlariCikar(arapcaUzunAdimlar);
 
     const baslik = VAKIT_BASLIKLARI[vakit];
+    belgeler.push({ vakit, tur: 'arapca-kisa', baslik: `${baslik} Tesbihatı (Arapça Kısa)`, adimlar: arapcaKisaAdimlar });
     belgeler.push({ vakit, tur: 'arapca-uzun', baslik: `${baslik} Tesbihatı (Arapça Uzun)`, adimlar: arapcaUzunAdimlar });
     belgeler.push({ vakit, tur: 'uzun', baslik: `${baslik} Tesbihatı (Uzun)`, adimlar: uzunAdimlar });
     belgeler.push({ vakit, tur: 'kisa', baslik: `${baslik} Tesbihatı (Kısa)`, adimlar: kisaAdimlar });

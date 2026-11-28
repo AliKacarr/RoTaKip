@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const mongoose = require('mongoose');
 
 const TESBIHAT_VAKITLERI = Object.freeze(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
-const TESBIHAT_TURLERI = Object.freeze(['kisa', 'uzun', 'arapca-uzun']);
+const TESBIHAT_TURLERI = Object.freeze(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 const PRAYER_TIME_FIELDS = Object.freeze(['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const DEFAULT_PRAYER_DAY_COUNT = 7;
 const MAX_PRAYER_DAY_COUNT = 31;
