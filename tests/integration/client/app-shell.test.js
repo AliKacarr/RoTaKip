@@ -68,7 +68,7 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.match(shell, /id="appNavigation"/);
   assert.equal((shell.match(/<a[^>]+data-route=/g) || []).length, 5);
   assert.doesNotMatch(shell, /app-navigation-brand/);
-  assert.match(shell, /data-route="okumalar"[\s\S]*?fa-regular fa-compass[\s\S]*?<span>Okumalar<\/span>/);
+  assert.match(shell, /data-route="okumalar"[\s\S]*?fa-regular fa-compass[\s\S]*?<span>Gruplar<\/span>/);
   assert.equal((shell.match(/class="app-navigation-icon"/g) || []).length, 5);
   assert.equal((shell.match(/app-navigation-icon-outline/g) || []).length, 5);
   assert.equal((shell.match(/app-navigation-icon-filled/g) || []).length, 5);
