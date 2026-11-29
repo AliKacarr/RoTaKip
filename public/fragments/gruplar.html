@@ -27,6 +27,22 @@
             </button>
         </div>
 
+        <!-- İlk kez gelen (hiçbir grubu olmayan) ziyaretçiye kısa yönlendirme -->
+        <aside id="groupsGuestGuide" class="guest-guide" aria-labelledby="groupsGuestGuideTitle" hidden>
+            <button type="button" id="groupsGuestGuideClose" class="guest-guide-close" aria-label="Rehberi kapat">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            <h2 id="groupsGuestGuideTitle" class="guest-guide-title">
+                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                Nasıl giriş yaparım?
+            </h2>
+            <ul class="guest-guide-list">
+                <li><strong>Grubunuzun üyesiyseniz:</strong> grubunuzun kartına dokunun, açılan sayfada <b>Giriş Yap</b>'ı seçin.</li>
+                <li><strong>Yeni katılmak istiyorsanız:</strong> grubun kartına dokunun, açılan sayfada <b>Gruba Katıl</b> ile istek gönderin.</li>
+                <li><strong>Davet kodunuz varsa:</strong> yukarıdaki <b>Davet Koduyla Katıl</b> düğmesini kullanın.</li>
+            </ul>
+        </aside>
+
         <!-- Groups Grid -->
         <div class="groups-section is-initial-loading">
             <div id="groupsGrid" class="groups-grid">

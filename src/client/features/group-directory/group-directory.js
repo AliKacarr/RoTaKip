@@ -86,7 +86,8 @@ const CONFIG = {
     TOAST_HIDE_DELAY_MS: 300,
     NEXT_TOAST_DELAY_MS: 2000,
     SCROLL_THRESHOLD_PX: 200,
-    MIN_LOAD_INTERVAL_MS: 600
+    MIN_LOAD_INTERVAL_MS: 600,
+    GUEST_GUIDE_DISMISSED_KEY: 'rotakip-groups-guide-dismissed'
 };
 
 function navigateFromGroupDirectory(path) {
@@ -134,11 +135,27 @@ class GroupsPage {
         // Debounce Timer
         this.searchTimeout = null;
 
+        // Kart alt şeridi genişliği değişince (döndürme, pencere boyutu) chip'ler yeniden sığdırılır.
+        // Yalnız genişlik izlenir: sığdırma yüksekliği değiştirir ve döngü oluşturmamalıdır.
+        const statsWidths = new WeakMap();
+        this.statsResizeObserver = typeof ResizeObserver === 'function'
+            ? new ResizeObserver(entries => entries.forEach(({ target, contentRect }) => {
+                if (statsWidths.get(target) === contentRect.width) return;
+                statsWidths.set(target, contentRect.width);
+                this.fitStatChips(target);
+            }))
+            : null;
+        // Yazı tipi geç yüklenirse chip genişlikleri değişir; bir kez yeniden ölçülür.
+        document.fonts?.ready?.then(() => {
+            document.querySelectorAll('#groupsGrid .group-stats').forEach(stats => this.fitStatChips(stats));
+        });
+
         this.ready = this.init();
     }
 
     async init() {
         this.bindEvents();
+        this.renderGuestGuide();
         this.setupInfiniteScroll();
         // Önce katılma isteklerini kontrol et, sonra grupları yükle
         await this.checkJoinRequestStatuses();
@@ -155,6 +172,7 @@ class GroupsPage {
 
             try {
                 await LocalStorageManager.refreshMemberships();
+                this.renderGuestGuide();
                 await this.checkJoinRequestStatuses();
 
                 const response = await fetch(
@@ -174,7 +192,8 @@ class GroupsPage {
                     amountType: item.amountType,
                     readingEditPolicy: item.readingEditPolicy,
                     autoMarkUnread: item.autoMarkUnread,
-                    userAuthority: item.authority
+                    userAuthority: item.authority,
+                    monthStats: item.monthStats
                 }));
                 const publicGroups = data.groups.filter(group => !userGroupIds.has(group.groupId));
                 const nextMemberCounts = new Map(
@@ -344,6 +363,14 @@ class GroupsPage {
 
         closeJoinModal.addEventListener('click', () => this.closeJoinModal());
         cancelJoin.addEventListener('click', () => this.closeJoinModal());
+        document.getElementById('groupsGuestGuideClose')?.addEventListener('click', () => {
+            try {
+                localStorage.setItem(CONFIG.GUEST_GUIDE_DISMISSED_KEY, '1');
+            } catch (error) {
+                console.warn('Rehber tercihi kaydedilemedi:', error);
+            }
+            document.getElementById('groupsGuestGuide')?.setAttribute('hidden', '');
+        });
         joinGroupForm.addEventListener('submit', this.handleJoinGroupRequest.bind(this));
         cancelJoinRequest.addEventListener('click', this.handleCancelJoinRequest.bind(this));
         goToHomePage.addEventListener('click', () => this.goToHomePage());
@@ -474,7 +501,8 @@ class GroupsPage {
                 amountType: item.amountType,
                 readingEditPolicy: item.readingEditPolicy,
                 autoMarkUnread: item.autoMarkUnread,
-                userAuthority: item.authority
+                userAuthority: item.authority,
+                monthStats: item.monthStats
             }));
 
             memberships.forEach(item => this.memberCounts.set(item.groupId, item.memberCount || 0));
@@ -614,6 +642,51 @@ class GroupsPage {
             noResults.style.display = 'none';
             if (noPublicGroups) noPublicGroups.style.display = 'none';
         }
+
+        this.updateSectionHeadings();
+    }
+
+    // Hiçbir grubu olmayan (ilk kez gelen) ziyaretçiye kartlardaki iki yolu anlatan kısa rehber.
+    renderGuestGuide() {
+        const guide = document.getElementById('groupsGuestGuide');
+        if (!guide) return;
+        let dismissed = false;
+        try {
+            dismissed = localStorage.getItem(CONFIG.GUEST_GUIDE_DISMISSED_KEY) === '1';
+        } catch (error) {
+            console.warn('Rehber tercihi okunamadı:', error);
+        }
+        guide.hidden = dismissed || LocalStorageManager.getMemberships().length > 0;
+    }
+
+    // Üyesi olunan gruplar varsa listeyi "Gruplarım" ve "Diğer gruplar" diye ayırır (aramada ayrılmaz).
+    updateSectionHeadings() {
+        const grid = document.getElementById('groupsGrid');
+        if (!grid) return;
+
+        const anchors = new Map();
+        if (!this.searchQuery) {
+            const cards = Array.from(grid.querySelectorAll('.group-card'));
+            const firstUserCard = cards.find(card => card.classList.contains('user-group'));
+            const firstOtherCard = cards.find(card => !card.classList.contains('user-group'));
+            if (firstUserCard && firstOtherCard) {
+                anchors.set(firstUserCard, 'Gruplarım');
+                anchors.set(firstOtherCard, 'Diğer gruplar');
+            }
+        }
+
+        // Başlıklar yeniden kurulmaz: yalnız yeri ya da metni değişenler değiştirilir (titreme olmasın).
+        grid.querySelectorAll('.groups-section-title').forEach(title => {
+            const next = title.nextElementSibling;
+            if (!next || anchors.get(next) !== title.textContent) title.remove();
+        });
+        anchors.forEach((text, card) => {
+            if (card.previousElementSibling?.classList.contains('groups-section-title')) return;
+            const title = document.createElement('h2');
+            title.className = 'groups-section-title';
+            title.textContent = text;
+            card.before(title);
+        });
     }
 
 
@@ -1164,6 +1237,8 @@ class GroupsPage {
         // Gizli grup için kilit ikonu (sadece kullanıcının grubu değilse)
         const lockIcon = isPrivate ? '<img src="/images/lock.webp" alt="Kilit" title="Gizli Grup" class="private-group-lock">' : '';
         
+        const monthStatChip = this.getMonthStatHtml(group);
+
         // Kullanıcının grubu için özel işaret - yetkiye göre
         let userGroupIcon = '';
         if (isUserGroup) {
@@ -1203,33 +1278,24 @@ class GroupsPage {
                 <i class="fas fa-users"></i>
                 <span class="member-count"><span class="memberCount">${memberCount}</span> üye</span>
             </div>
-            ${isUserGroup
-                ? '<button type="button" class="view-group-btn">Grubu Görüntüle</button>'
-                : this.getJoinButtonHtml(group)}
+            ${monthStatChip}
         </div>
     `;
 
-        // Gruba katıl butonu için event listener
-        if (!isUserGroup) {
-            const joinBtn = card.querySelector('.join-group-btn');
-            if (joinBtn) {
-                joinBtn.addEventListener('click', (e) => {
-                    e.stopPropagation(); // Kart tıklamasını engelle
-                    this.openJoinModal(group);
-                });
-            }
-        } else {
-            const viewGroupBtn = card.querySelector('.view-group-btn');
-            viewGroupBtn?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openGroup();
-            });
-        }
-
-        // Tüm gruplar için tıklama işlevi (private gruplar da dahil)
+        // Kartta düğme yok: kartın tamamı grubu açar (private gruplar da dahil). Giriş / katılma seçenekleri grup sayfasındadır.
         card.addEventListener('click', openGroup);
 
+        if (monthStatChip) this.statsResizeObserver?.observe(card.querySelector('.group-stats'));
+
         return card;
+    }
+
+    // Alt şeritteki iki chip yan yana sığmıyorsa ikincisi alt satıra düşmez: "Bu ay" öneki gizlenir (.is-compact).
+    fitStatChips(stats) {
+        const chips = stats.querySelectorAll('.stat-item');
+        if (chips.length < 2 || !stats.clientWidth) return;
+        stats.classList.remove('is-compact');
+        if (chips[1].offsetTop > chips[0].offsetTop) stats.classList.add('is-compact');
     }
 
     showLoading(show, reservePageSpace = false) {
@@ -1432,40 +1498,12 @@ class GroupsPage {
         }
     }
 
-    // Katılma butonu HTML'ini oluştur
-    getJoinButtonHtml(group) {
-        const joinRequestStatus = this.joinRequestStatuses.get(group.groupId);
-        
-        // Eğer istek varsa (pending, accepted, rejected) pending sınıfı kullan
-        if (joinRequestStatus || LocalStorageManager.hasJoinRequest(group.groupId)) {
-            return '<button class="join-group-btn pending"><i class="fas fa-times"></i> İptal Et</button>';
-        } else {
-            return '<button class="join-group-btn"><i class="fas fa-plus"></i> Gruba Katıl</button>';
-        }
-    }
-
-    // Belirli bir grubun butonunu güncelle
-    updateGroupButton(groupId) {
-        const groupCard = document.querySelector(`[data-group-id="${groupId}"]`);
-        if (!groupCard) return;
-
-        const joinBtn = groupCard.querySelector('.join-group-btn');
-        if (!joinBtn) return;
-
-        const group = this.groups.find(g => g.groupId === groupId);
-        if (!group) return;
-
-        const newButtonHtml = this.getJoinButtonHtml(group);
-        joinBtn.outerHTML = newButtonHtml;
-
-        // Yeni buton için event listener ekle
-        const newJoinBtn = groupCard.querySelector('.join-group-btn');
-        if (newJoinBtn) {
-            newJoinBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.openJoinModal(group);
-            });
-        }
+    // Grubun bu ayki okuması; henüz okuma yoksa (ya da veri gelmediyse) kartta hiç gösterilmez.
+    getMonthStatHtml(group) {
+        const total = Number(group.monthStats?.total) || 0;
+        if (total <= 0) return '';
+        const unit = group.amountType === 'dakika' ? 'dk' : 'sayfa';
+        return `<div class="stat-item"><i class="fas fa-book-open"></i><span class="member-count"><span class="stat-prefix">Bu ay </span><span class="memberCount">${total.toLocaleString('tr-TR')}</span> ${unit}</span></div>`;
     }
 
     // Katılma modalını aç
@@ -1607,9 +1645,6 @@ class GroupsPage {
                 
                 // UI'yi güncelle - başarı paneli göster
                 this.showSuccessPanel();
-                
-                // Grup kartını yenile (buton güncellenir)
-                this.updateGroupButton(this.currentJoinGroup.groupId);
             } else {
                 this.showErrorMessage(result.error || 'Katılma isteği gönderilemedi.');
             }
@@ -1648,10 +1683,7 @@ class GroupsPage {
                 
                 // Modal'ı kapat
                 this.closeJoinModal();
-                
-                // Grup kartını yenile (buton normal "Gruba Katıl" tasarımına döner)
-                this.updateGroupButton(targetGroup.groupId);
-                
+
                 this.showSuccessMessage('Katılma isteği iptal edildi.');
             } else {
                 this.showErrorMessage(result.error || 'Katılma isteği iptal edilemedi.');

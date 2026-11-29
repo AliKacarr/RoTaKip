@@ -611,13 +611,20 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(directory, /function navigateFromGroupDirectory\(path\)[\s\S]*?window\.navigateRoTaKip\(path\)/);
   assert.equal((directory.match(/navigateFromGroupDirectory\(`\/grup\//g) || []).length, 3);
   assert.match(directory, /const openGroup = \(\) =>[\s\S]*?navigateFromGroupDirectory\(`\/grup\/\$\{encodeURIComponent\(group\.groupId\)\}\/`\)/);
-  assert.match(directory, /isUserGroup[\s\S]*?class="view-group-btn"[\s\S]*?Grubu Görüntüle/);
-  assert.match(directory, /viewGroupBtn\?\.addEventListener\('click',[\s\S]*?e\.stopPropagation\(\)[\s\S]*?openGroup\(\)[\s\S]*?card\.addEventListener\('click', openGroup\)/);
+  // Kartta düğme yoktur: kartın tamamı grubu açar; üye sayısı ve bu ay okunan miktar gösterilir.
+  assert.doesNotMatch(directory, /view-group-btn|login-group-btn|join-group-btn|getJoinButtonHtml|updateGroupButton/);
+  assert.match(directory, /getMonthStatHtml\(group\)[\s\S]*?group\.monthStats\?\.total[\s\S]*?Bu ay /);
+  assert.match(directory, /Gruplarım[\s\S]*?Diğer gruplar/);
+  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Giriş Yap[\s\S]*?Gruba Katıl[\s\S]*?Davet Koduyla Katıl/);
+  assert.match(directory, /card\.addEventListener\('click', openGroup\)/);
+  // Üyesi olunan kartların sağ üstünde üye / yönetici rozeti; "bu ay" bilgisi oturum gruplarında da gelir.
+  assert.match(directory, /user-group-badge admin-badge[\s\S]*?user-group-badge member-badge[\s\S]*?\$\{userGroupIcon\}/);
+  assert.equal((directory.match(/monthStats: item\.monthStats/g) || []).length, 2);
+  assert.match(fs.readFileSync(path.join(projectRoot, 'src', 'server', 'modules', 'auth', 'auth.routes.js'), 'utf8'),/groupMonthStatsService[\s\S]*?getGroupMonthStats\(group\.groupId\)[\s\S]*?monthStats\s*\};/);
   assert.match(directoryStyles, /\.group-stats\s*\{[\s\S]*?position:\s*static/);
-  assert.match(directoryStyles, /\.join-group-btn,[\s\S]*?\.view-group-btn\s*\{[\s\S]*?position:\s*static/);
   assert.match(directoryStyles, /\.groups-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
   assert.match(directoryStyles, /@media \(max-width:\s*768px\)[\s\S]*?\.groups-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
-  assert.match(directoryStyles, /\/\* ==================== Viewport layout refinements ==================== \*\/[\s\S]*?@media \(max-width:\s*768px\)[\s\S]*?\.group-card\s*\{[^}]*min-height:\s*226px;[^}]*\}[\s\S]*?\.user-group-badge\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*\}[\s\S]*?\.user-group-badge i\s*\{[^}]*font-size:\s*12px;/s);
+  assert.match(directoryStyles, /\/\* ==================== Viewport layout refinements ==================== \*\/[\s\S]*?@media \(max-width:\s*768px\)[\s\S]*?\.group-card\s*\{[^}]*min-height:\s*220px;[^}]*\}/s);
   // Grup kur paneli telefonda alttan açılır; Gruba katıl penceresi her ekranda ortadaki dikdörtgen penceredir.
   assert.match(directoryStyles, /@media \(max-width: 768px\)\s*\{\s*\.tab-view-groups #createGroupModal\s*\{[^}]*align-items:\s*flex-end;[\s\S]*?\.tab-view-groups \.group-modal-content\s*\{[^}]*border-radius:\s*24px 24px 0 0;/);
   assert.doesNotMatch(directoryStyles, /\.tab-view-groups \.join-modal-content(?:::before)?\s*[,{][^}]*(?:border-radius:\s*24px 24px 0 0|mg-sheet-up)/);

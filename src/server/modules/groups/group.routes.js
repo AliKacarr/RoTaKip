@@ -28,6 +28,7 @@ function registerGroupRoutes(app, dependencies) {
     dropGroupCollections,
     generateGroupId,
     getGroupCollections,
+    groupMonthStatsService,
     ilahiReportLimiter,
     invalidateGroupSessions,
     isAllowedAvatarPath,
@@ -158,15 +159,24 @@ function registerGroupRoutes(app, dependencies) {
       // Toplam grup sayısını al
       const total = await UserGroup.countDocuments(finalFilter);
 
-      // Üye sayısı yanıtta gelir; istemci grup başına ayrı istek atmaz.
+      // Üye sayısı ve "bu ay" özeti yanıtta gelir; istemci grup başına ayrı istek atmaz.
       const withCounts = await Promise.all(groups.map(async group => {
+        let memberCount = 0;
         try {
           const { users } = getGroupCollections(group.groupId);
-          return { ...group, memberCount: await users.countDocuments(activeUserQuery()) };
+          memberCount = await users.countDocuments(activeUserQuery());
         } catch (error) {
           console.error(`Üye sayısı alınamadı (${group.groupId}):`, error);
-          return { ...group, memberCount: 0 };
         }
+        let monthStats = null;
+        try {
+          monthStats = groupMonthStatsService
+            ? await groupMonthStatsService.getGroupMonthStats(group.groupId)
+            : null;
+        } catch (error) {
+          console.error(`Grup aylık özeti alınamadı (${group.groupId}):`, error);
+        }
+        return { ...group, memberCount, monthStats };
       }));
 
       res.json({ groups: withCounts, total });

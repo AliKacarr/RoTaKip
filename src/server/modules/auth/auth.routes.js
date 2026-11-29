@@ -8,6 +8,7 @@ function registerAuthRoutes(app, dependencies) {
     USER_VISIBILITY_ACTIVE,
     activeUserQuery,
     getGroupCollections,
+    groupMonthStatsService,
     isProduction,
     isActiveUser,
     normalizeAmountType,
@@ -51,6 +52,16 @@ function registerAuthRoutes(app, dependencies) {
         membership.authority = user.authority;
         membership.visibility = USER_VISIBILITY_ACTIVE;
 
+        // Grup dizini kartındaki "bu ay" bilgisi; hesaplanamazsa kart onsuz çizilir.
+        let monthStats = null;
+        try {
+          monthStats = groupMonthStatsService
+            ? await groupMonthStatsService.getGroupMonthStats(group.groupId)
+            : null;
+        } catch (error) {
+          console.error(`Grup aylık özeti alınamadı (${group.groupId}):`, error);
+        }
+
         return {
           groupId: group.groupId,
           userId: membership.userId,
@@ -63,7 +74,8 @@ function registerAuthRoutes(app, dependencies) {
           readingEditPolicy: normalizeReadingEditPolicy(group.readingEditPolicy),
           autoMarkUnread: group.autoMarkUnread,
           inactiveMemberAction: normalizeInactiveMemberAction(group.inactiveMemberAction),
-          memberCount: await users.countDocuments(activeUserQuery())
+          memberCount: await users.countDocuments(activeUserQuery()),
+          monthStats
         };
       }));
 

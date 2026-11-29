@@ -35,6 +35,7 @@ const { registerVideoRoutes } = require('./modules/content/video.routes');
 const { createVideoService } = require('./modules/content/video.service');
 const groupModels = require('./modules/groups/group.models');
 const groupService = require('./modules/groups/group.service');
+const { createGroupMonthStatsService } = require('./modules/groups/group-month-stats.service');
 const groupSettings = require('./modules/groups/group-settings');
 const inactiveMemberPolicy = require('./modules/groups/inactive-member-policy');
 const { registerGroupRoutes } = require('./modules/groups/group.routes');
@@ -118,6 +119,12 @@ const readingSummaryService = createReadingSummaryService({
   shiftDateKey: dateTime.shiftDateKey
 });
 
+const groupMonthStatsService = createGroupMonthStatsService({
+  activeUserQuery: userVisibility.activeUserQuery,
+  getGroupCollections: groupModels.getGroupCollections,
+  istanbulDateKey: dateTime.istanbulDateKey
+});
+
 const routeDependencies = {
   ...activityModels,
   ...activityService,
@@ -128,6 +135,7 @@ const routeDependencies = {
   ...dropboxService,
   ...groupModels,
   ...groupService,
+  ...groupMonthStatsService,
   ...groupSettings,
   ...ilahiService,
   ...inactiveMemberPolicy,

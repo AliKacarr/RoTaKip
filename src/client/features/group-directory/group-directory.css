@@ -447,19 +447,138 @@
     margin-bottom: 0;
 }
 
+/* Alt bölüm: üye sayısı ve bu ay okunan miktar (kartın tamamı tıklanır, düğme yoktur). */
 .group-stats {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    position: static;
     flex-wrap: wrap;
+    gap: 8px;
+    position: static;
     margin: auto 0 0;
     border-top: 1px solid rgb(185 191 198 / 50%);
     width: auto;
     padding-top: 14px;
     z-index: 1;
 }
+
+/* Kullanıcının grupları: sağ üstte üye / yönetici rozeti */
+.user-group-badge {
+    position: absolute;
+    top: 5px;
+    right: 0px;
+    background: #3B82F6;
+    color: white;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+}
+
+.user-group-badge i {
+    font-size: 14px;
+}
+
+.user-group-badge.admin-badge {
+    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.user-group-badge.member-badge {
+    background: #3B82F6;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Üyesi olunan gruplar ile diğerlerini ayıran başlıklar */
+.groups-section-title {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #475569;
+}
+
+.groups-section-title:not(:first-child) {
+    margin-top: 8px;
+}
+
+/* İlk kez gelen ziyaretçi için rehber */
+.guest-guide {
+    position: relative;
+    margin-bottom: clamp(18px, 2.5vw, 26px);
+    padding: 16px 48px 16px 18px;
+    border: 1px solid #b9d0f5;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f3f8ff 0%, #eaf2ff 100%);
+    box-shadow: 0 4px 14px rgba(31, 65, 112, 0.07);
+}
+
+.guest-guide[hidden] {
+    display: none;
+}
+
+.guest-guide-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1d4ed8;
+}
+
+.guest-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3b4a60;
+}
+
+.guest-guide-list strong {
+    color: #1e293b;
+}
+
+.guest-guide-list b {
+    color: #1d4ed8;
+}
+
+.guest-guide-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #64748b;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.guest-guide-close:hover {
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+}
+
+
 
 .stat-item {
     display: flex;
@@ -474,6 +593,16 @@
     background: rgba(59, 130, 246, 0.08);
     border-radius: 12px;
     border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+/* Chip'ler yan yana sığmazsa "Bu ay" öneki gizlenir (group-directory.js fitStatChips) */
+.group-stats.is-compact .stat-prefix {
+    display: none;
+}
+
+/* "Bu ay" chip'i alt şeridin sağ köşesine yaslanır */
+.group-stats .stat-item + .stat-item {
+    margin-left: auto;
 }
 
 .stat-item:hover {
@@ -540,115 +669,6 @@
     transform: translateY(-5px) !important;
     box-shadow: 0 8px 25px rgba(59, 130, 246, 0.2) !important;
     border-color: #6494cf !important;
-}
-
-.user-group-badge {
-    position: absolute;
-    top: 5px;
-    right: 0px;
-    background: #3B82F6;
-    color: white;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    z-index: 10;
-}
-
-.user-group-badge i {
-    font-size: 14px;
-}
-
-.user-group-badge.admin-badge {
-    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.user-group-badge.member-badge {
-    background: #3B82F6;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Group Card Action Buttons */
-.join-group-btn,
-.view-group-btn {
-    color: white;
-    border: none;
-    border-radius: 12px;
-    min-height: 42px;
-    margin-left: auto;
-    padding: 9px 14px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: 0.3s ease;
-    position: static;
-    z-index: 10;
-    white-space: nowrap;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.join-group-btn {
-    background: linear-gradient(135deg, #4B8EF5 0%, #2563EB 100%);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-}
-
-.view-group-btn {
-    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
-}
-
-.join-group-btn:hover {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-    border-color: rgba(255, 255, 255, 0.3);
-}
-
-.view-group-btn:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(5, 150, 105, 0.42);
-    border-color: rgba(255, 255, 255, 0.3);
-}
-
-.join-group-btn i,
-.view-group-btn i {
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.join-group-btn.pending {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-}
-
-.join-group-btn.pending:hover {
-    transform: none;
-    box-shadow: none;
-}
-
-.join-group-btn:active,
-.view-group-btn:active {
-    transform: scale(0.98);
-    color: #e0e7ff;
-}
-
-.join-group-btn:focus-visible {
-    outline: 3px solid rgba(37, 99, 235, 0.35);
-    outline-offset: 2px;
-}
-
-.view-group-btn:focus-visible {
-    outline: 3px solid rgba(5, 150, 105, 0.35);
-    outline-offset: 2px;
 }
 
 /* Loading & No Results */
@@ -1980,7 +2000,7 @@ h3#joinGroupName{
     }
 
     .group-card {
-        min-height: 226px;
+        min-height: 220px;
         padding: 18px;
         border-radius: 16px;
     }
@@ -2014,10 +2034,25 @@ h3#joinGroupName{
         padding-top: 12px;
     }
 
-    .join-group-btn,
-    .view-group-btn {
+    /* Telefonda üye ve "bu ay" chip'leri alt şeridi kaplar; genişlikleri içeriğiyle orantılıdır (eşit değil) */
+    .group-stats .stat-item {
+        flex: 1 1 auto;
         min-width: 0;
         justify-content: center;
+        gap: 7px;
+        padding-inline: 8px;
+    }
+
+    .group-stats .stat-item:only-child {
+        flex: 0 0 auto;
+    }
+
+.guest-guide {
+        padding: 14px 44px 14px 16px;
+        border-radius: 14px;
+    }
+
+    .guest-guide-list {
         font-size: 14px;
     }
 
@@ -2328,8 +2363,8 @@ h3#joinGroupName{
 /* ==================== Grup kur (sağ altta yüzen düğme) ==================== */
 .create-group-fab {
     position: fixed;
-    right: 32px;
-    bottom: 28px;
+    right: 50px;
+    bottom: 40px;
     z-index: 900;
     display: inline-flex;
     align-items: center;
@@ -2368,11 +2403,6 @@ h3#joinGroupName{
 
 .tab-view-groups:not(.visible) .create-group-fab {
     visibility: hidden;
-}
-
-/* Son kart yüzen düğmenin altında kalmasın. */
-.tab-view-groups .groups-section {
-    padding-bottom: 72px;
 }
 
 @media (max-width: 1023px) {
