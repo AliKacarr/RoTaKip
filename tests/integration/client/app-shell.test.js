@@ -522,6 +522,11 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.doesNotMatch(readClient('features/articles/articles.js'), /setupCategories/);
   // Kategori listesi statik kartlardır; "Daha fazla yükle" düğmesi yoktur, kalan makaleler kaydırdıkça yüklenir.
   assert.match(articles, /class="articles-category-card"[^>]*data-slug="think-it"/);
+  // Makaleler sekmesinin teması yeşildir: kartlar beyaz, sol şerit ve ok sekmenin yeşil vurgusunu kullanır.
+  const articlesCss = readClient('features/articles/articles.css');
+  assert.doesNotMatch(articlesCss, /--cat-color|\.articles-category-card\[data-slug/);
+  assert.match(articlesCss, /\.articles-category-card\s*\{[^}]*border-left:\s*8px solid var\(--articles-accent\);[^}]*background:\s*#ffffff;/s);
+  assert.match(articlesCss, /\.articles-category-chevron\s*\{[^}]*color:\s*var\(--articles-accent\);/s);
   assert.doesNotMatch(articles, /loadMoreArticles|load-more|Daha Fazla Yükle|articles-bottom-bar/);
   assert.doesNotMatch(readClient('features/articles/articles.js'), /loadMoreArticles|load-more-btn/);
   assert.doesNotMatch(readClient('features/articles/articles.css'), /\.load-more-btn|\.category-btn/);

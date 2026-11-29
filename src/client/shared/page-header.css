@@ -19,7 +19,7 @@
   align-items: center;
   gap: 10px;
   min-height: 36px;
-  margin: calc(-1 * var(--ph-bleed-top)) calc(-1 * var(--ph-bleed-x)) 20px;
+  margin: calc(-1 * var(--ph-bleed-top)) calc(-1 * var(--ph-bleed-x)) 25px;
   padding: 9px var(--ph-bleed-x) 7px;
   box-sizing: content-box;
   color: #1f2430;
