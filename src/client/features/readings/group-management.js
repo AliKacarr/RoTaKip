@@ -1027,9 +1027,84 @@ function updateUserSelectDropdownForSingleUser(userId, newName) {
     });
 }
 
-// Seçili kullanıcıyı davet et
+// Seçili üyeye özel davet kodu oluştur. Üye kodu Gruplar › "Davet kodum var" bölümüne yazar;
+// mobil uygulamada bağlantı açılamadığı için davet bağlantı değil koddur.
+function formatInviteCode(code) {
+    const value = String(code || '');
+    return value.length === 8 ? `${value.slice(0, 4)} ${value.slice(4)}` : value;
+}
+
+function buildInviteCodeText({ groupName, inviteCode, userName }) {
+    const directoryUrl = `${window.location.origin}/gruplar`;
+    return `*${groupName}* okuma grubuna davetlisiniz${userName ? `, ${userName}` : ''}.
+
+RoTaKip'te *Gruplar › Davet kodum var* bölümüne şu kodu yazın:
+*${formatInviteCode(inviteCode)}*
+
+Kod size özeldir, 7 gün geçerlidir ve bir kez kullanılır.
+${directoryUrl}`;
+}
+
+async function copyInviteCodeText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch (_error) {
+        return false;
+    }
+}
+
+function showInviteCodeCard(data) {
+    const card = document.getElementById('inviteCodeCard');
+    const value = document.getElementById('inviteCodeValue');
+    const owner = document.getElementById('inviteCodeFor');
+    if (!card || !value) return;
+
+    const text = buildInviteCodeText(data);
+    if (owner) owner.textContent = `${data.userName || 'Üye'} için davet kodu`;
+    value.textContent = formatInviteCode(data.inviteCode);
+    card.hidden = false;
+
+    // Geri bildirim bildirim şeridiyle değil düğmenin üstünde verilir: mobilde şerit alt menünün
+    // hemen üstünde durduğu için kodu ve düğmeleri örterdi.
+    const copyBtn = document.getElementById('inviteCodeCopyBtn');
+    const shareBtn = document.getElementById('inviteCodeShareBtn');
+    const copyLabel = copyBtn?.querySelector('span');
+    const copyIcon = copyBtn?.querySelector('i');
+    let copiedTimer = null;
+    const flashCopied = () => {
+        if (!copyBtn || !copyLabel || !copyIcon) return;
+        copyLabel.textContent = 'Kopyalandı';
+        copyIcon.className = 'fa-solid fa-check';
+        copyBtn.classList.add('is-copied');
+        clearTimeout(copiedTimer);
+        copiedTimer = setTimeout(() => {
+            copyLabel.textContent = 'Kopyala';
+            copyIcon.className = 'fa-regular fa-copy';
+            copyBtn.classList.remove('is-copied');
+        }, 2000);
+    };
+    const copyText = async () => {
+        if (await copyInviteCodeText(text)) flashCopied();
+        else window.prompt('Davet metnini kopyalayın:', text);
+    };
+    if (copyBtn) copyBtn.onclick = copyText;
+    if (shareBtn) {
+        shareBtn.onclick = async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: `${data.groupName} daveti`, text });
+                    return;
+                } catch (error) {
+                    if (error && error.name === 'AbortError') return;
+                }
+            }
+            await copyText();
+        };
+    }
+}
+
 async function inviteSelectedUser() {
-    // Kullanıcı davet etme işlemini logla
     if (typeof logUnauthorizedAccess === 'function') {
         logUnauthorizedAccess('Kullanıcı davet etme');
     }
@@ -1048,17 +1123,14 @@ async function inviteSelectedUser() {
         return;
     }
 
-    // Kullanıcı adını al
-    const selectedUserName = userSelect.options[userSelect.selectedIndex].textContent;
+    const selectedUserName = userSelect.options[userSelect.selectedIndex].textContent.trim();
 
-    // Butonu devre dışı bırak
     inviteBtn.disabled = true;
     const originalText = inviteBtn.innerHTML;
     inviteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
     try {
-        // Davet token'ı oluştur
-        const response = await fetch(`/api/create-invite/${window.groupid}`, {
+        const response = await fetch(`/api/create-invite/${encodeURIComponent(window.groupid)}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -1066,48 +1138,21 @@ async function inviteSelectedUser() {
             body: JSON.stringify({ userId: selectedUserId })
         });
 
-        if (!response.ok) {
-            throw new Error('Davet token oluşturulamadı');
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.inviteCode) {
+            throw new Error(data.error || 'Davet kodu oluşturulamadı');
         }
 
-        const data = await response.json();
-        const { inviteToken, groupName } = data;
-
-        // Grup URL'lerini oluştur
-        const baseUrl = window.location.origin;
-        const quickLoginUrl = `${baseUrl}/grup/${encodeURIComponent(window.groupid)}/?quick-login&invite=${inviteToken}`;
-        // Davet metnini oluştur
-        const inviteText = `*${groupName} okuma grubu*
-
-*• Katılma linkiniz:*
-${quickLoginUrl}`;
-
-        // Panoya kopyala
-        await navigator.clipboard.writeText(inviteText);
-
-        // Web Share API'yi dene
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: `RoTaKip - ${groupName} Daveti`,
-                    text: inviteText,
-                });
-                showSuccessMessage(`${selectedUserName} için davet linki panoya kopyalandı!`);
-            } catch (shareError) {
-                showSuccessMessage(`${selectedUserName} için davet linki panoya kopyalandı!`);
-            }
-        } else {
-            showSuccessMessage(`${selectedUserName} için davet linki panoya kopyalandı!`);
-        }
-
-        // Seçimi temizle
+        showInviteCodeCard({
+            groupName: data.groupName,
+            inviteCode: data.inviteCode,
+            userName: data.userName || selectedUserName
+        });
         userSelect.value = '';
-
     } catch (error) {
         console.error('Davet hatası:', error);
-        showErrorMessage('Davet linki oluşturulamadı. Lütfen tekrar deneyin.');
+        showErrorMessage('Davet kodu oluşturulamadı. Lütfen tekrar deneyin.');
     } finally {
-        // Butonu eski haline döndür
         inviteBtn.disabled = false;
         inviteBtn.innerHTML = originalText;
     }
@@ -1734,6 +1779,7 @@ async function toggleReadyImagesModal() {
 // Hazır avatar seçeneklerini yükle
 async function loadAvatarOptions() {
     try {
+        window.avatarPicker?.showSkeleton(document.getElementById('avatarGrid'));
         const response = await fetch('/api/group-avatars');
         if (response.ok) {
             const avatars = await response.json();
@@ -1752,7 +1798,7 @@ async function loadAvatarOptions() {
                 return;
             }
 
-            avatars.forEach(avatar => {
+            avatars.forEach((avatar, index) => {
                 const avatarItem = document.createElement('div');
                 avatarItem.className = 'avatar-item';
                 avatarItem.dataset.avatarPath = avatar.path;
@@ -1763,6 +1809,8 @@ async function loadAvatarOptions() {
                         <i class="fa-solid fa-check"></i>
                     </div>
                 `;
+
+                window.avatarPicker?.decorate(avatarItem, index);
 
                 avatarItem.addEventListener('click', () => selectAvatar(avatar.path, avatarItem));
                 avatarGrid.appendChild(avatarItem);
@@ -2791,6 +2839,7 @@ async function loadAddUserAvatarOptions() {
 
     try {
         // userAvatars klasöründeki resimleri yükle
+        window.avatarPicker?.showSkeleton(avatarGrid);
         const response = await fetch('/api/user-avatars');
         const avatars = await response.json();
 
@@ -2802,6 +2851,8 @@ async function loadAddUserAvatarOptions() {
             avatarItem.innerHTML = `
                 <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
             `;
+
+            window.avatarPicker?.decorate(avatarItem, index);
 
             avatarItem.addEventListener('click', async function () {
                 const avatarPath = `/userAvatars/${avatar}`;

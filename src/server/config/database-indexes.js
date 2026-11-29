@@ -21,6 +21,12 @@ async function ensureInviteTtlIndex() {
       console.error('invites TTL index hatası:', retryErr.message);
     }
   }
+  // Davet kodu girildiğinde grup bilinmeden yalnız kod özetiyle aranır.
+  try {
+    await Invite.collection.createIndex({ inviteTokenHash: 1 }, { name: 'idx_invite_token_hash' });
+  } catch (err) {
+    console.error('invites kod index hatası:', err.message);
+  }
 }
 
 

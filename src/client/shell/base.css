@@ -64,7 +64,7 @@ h3 {
   display: flex;
   align-items: center;
   color: #444444;
-  font-size: 26px !important;
+  font-size: 20px !important;
   padding-bottom: 10px;
   border-bottom: 1px solid #44444430;
   width: 98%;
@@ -261,4 +261,83 @@ h3 {
 .scroll-fade-in.visible {
     opacity: 1;
     transform: none;
+}
+
+/* ==================== Avatar seçici pencereleri ====================
+   Pencere açılırken arka plan yumuşakça belirir; liste gelene kadar yer tutucular parıldar (avatarPicker.showSkeleton),
+   avatarlar sırayla yerine oturur ve her resim yüklendikçe soluk bir geçişle açılır (avatarPicker.decorate). */
+.ready-images-modal.show,
+.groups-directory-ready-images-modal.show {
+  animation: avatar-pick-backdrop 0.25s ease backwards;
+}
+
+.avatar-pick-skeleton {
+  width: 80px;
+  height: 80px;
+  max-width: 100%;
+  justify-self: center;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #eceef4 30%, #f8f9fc 50%, #eceef4 70%);
+  background-size: 200% 100%;
+  animation: avatar-pick-shimmer 1.3s linear infinite;
+}
+
+.avatar-pick-item {
+  position: relative;
+  /* `backwards`: gecikme sırasında başlangıç hali görünür, bitince normal (hover'ı bozmayan) stile döner. */
+  animation: avatar-pick-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.avatar-pick-item.avatar-pick-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #eceef4 30%, #f8f9fc 50%, #eceef4 70%);
+  background-size: 200% 100%;
+  animation: avatar-pick-shimmer 1.3s linear infinite;
+  pointer-events: none;
+}
+
+.avatar-pick-item:not(.is-loaded) img {
+  opacity: 0;
+}
+
+.avatar-pick-item.is-loaded img {
+  animation: avatar-pick-image-in 0.4s ease backwards;
+}
+
+@keyframes avatar-pick-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes avatar-pick-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes avatar-pick-image-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes avatar-pick-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ready-images-modal.show,
+  .groups-directory-ready-images-modal.show,
+  .avatar-pick-item,
+  .avatar-pick-item.is-loaded img {
+    animation: none;
+  }
+
+  .avatar-pick-skeleton,
+  .avatar-pick-item.avatar-pick-loading::before {
+    animation: none;
+  }
 }

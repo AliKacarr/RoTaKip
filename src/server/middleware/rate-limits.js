@@ -22,6 +22,12 @@ const accountCreationLimiter = createRateLimiter(
   10,
   'Çok fazla kayıt isteği gönderdiniz. Lütfen daha sonra tekrar deneyin.'
 );
+// Davet kodu 8 karakterdir; tahmin denemelerini yavaşlatmak için sıkı tutulur.
+const inviteCodeLimiter = createRateLimiter(
+  15 * 60 * 1000,
+  20,
+  'Çok fazla davet kodu denediniz. Lütfen biraz bekleyip tekrar deneyin.'
+);
 const publicLogLimiter = createRateLimiter(
   60 * 1000,
   60,
@@ -64,6 +70,7 @@ module.exports = {
   ilahiReportLimiter,
   ilahiSuggestionLimiter,
   imageProxyLimiter,
+  inviteCodeLimiter,
   locationLookupLimiter,
   loginLimiter,
   publicLogLimiter

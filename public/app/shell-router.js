@@ -761,8 +761,10 @@ async function navigate(url, options = {}) {
       const criticalScripts = isInviteOnboarding
         ? GROUP_COMMON_SCRIPTS
         : [...GROUP_COMMON_SCRIPTS, ...ROUTE_ASSETS[route.name].scripts];
+      // Karşılama formundaki "Avatar Seç" penceresinin (#userAvatarModal) yerleşimi management.min.css'tedir;
+      // yüklenmezse pencere sabit konumlanmaz, sayfa akışına düşüp ekran dışında kalır.
       const criticalStyles = isInviteOnboarding
-        ? ['group-common.min.css']
+        ? ['group-common.min.css', 'management.min.css']
         : ['group-common.min.css', ...ROUTE_ASSETS[route.name].styles];
       const viewPromise = isInviteOnboarding
         ? createFragmentView('/fragments/group-header.html', route.name)

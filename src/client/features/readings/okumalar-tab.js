@@ -258,8 +258,8 @@
     content.className = 'ok-invite-sheet';
     content.innerHTML = `
       <button type="button" class="ok-option" data-invite="member">
-        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
-        <span class="ok-option-text"><strong>Giriş bağlantısı gönder</strong><small>Üyeye kendi bağlantısını yolla</small></span>
+        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-link"></i></span>
+        <span class="ok-option-text"><strong>Davet kodu oluştur</strong><small>Üyeye özel kod; Gruplar › Davet kodum var'a yazar</small></span>
         <i class="fa-solid fa-chevron-right ok-option-chevron" aria-hidden="true"></i>
       </button>
       <button type="button" class="ok-option" data-invite="share">
@@ -276,7 +276,7 @@
     content.querySelector('[data-invite="member"]').addEventListener('click', () => {
       sheet.close();
       open('yonetim');
-      // Önceki panel kapanış animasyonunu bitirsin, sonra Giriş bağlantısı paneli açılsın.
+      // Önceki panel kapanış animasyonunu bitirsin, sonra Davet kodu paneli açılsın.
       window.setTimeout(() => window.openOkumalarManagePanel?.('invite'), 300);
     });
     content.querySelector('[data-invite="share"]').addEventListener('click', () => {

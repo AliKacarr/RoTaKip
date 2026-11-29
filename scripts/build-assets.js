@@ -12,8 +12,9 @@ const legacyAssetFiles = ['index.min.css', 'index.min.js'];
 const bundles = {
   'groups-directory': {
     sourceRoot: clientSourcePath,
-    css: ['features/group-directory/group-directory.css'],
-    js: ['features/group-directory/group-directory.js']
+    // Davet kodu paneli ortak alttan açılan paneli kullanır (Okumalar bundle'ında da var; ikinci kopya kendini atlar).
+    css: ['shared/bottom-sheet.css', 'features/group-directory/group-directory.css'],
+    js: ['shared/bottom-sheet.js', 'features/group-directory/group-directory.js']
   },
   'access-logs': {
     sourceRoot: path.join(clientSourcePath, 'features', 'activity-logs'),

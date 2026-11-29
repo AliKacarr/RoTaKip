@@ -583,6 +583,12 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.doesNotMatch(router, /createGroupDirectoryView|new DOMParser\(\)/);
   assert.match(router, /const viewPromise = createFragmentView\(route\.fragment, route\.name\)/);
   assert.match(directoryHtml, /class="main-container"[\s\S]*?id="groupsGrid"[\s\S]*?id="createGroupModal"/);
+  // Üstteki düğme davet koduyla katılır; grup kurmak sağ alttaki yüzen düğmeyle açılır.
+  assert.match(directoryHtml, /id="openCreateGroupBtn" class="create-btn">[\s\S]*?fa-link[\s\S]*?Davet Koduyla Katıl/);
+  assert.match(directoryHtml, /id="openGroupCreateFab" class="create-group-fab"[\s\S]*?Grup kur/);
+  assert.match(directory, /openCreateGroupBtn\.addEventListener\('click', \(\) => this\.openInviteCodeSheet\(\)\)[\s\S]*?openGroupCreateFab\?\.addEventListener\('click', \(\) => this\.openCreateModal\(\)\)/);
+  assert.match(directory, /fetch\('\/api\/invite-code\/resolve'[\s\S]*?window\.location\.assign\(`\/grup\/\$\{encodeURIComponent\(data\.groupId\)\}\/\?quick-login&invite=\$\{encodeURIComponent\(code\)\}`\)/);
+  assert.match(directoryStyles, /@media \(max-width:\s*640px\)\s*\{\s*\.create-group-fab\s*\{[^}]*bottom:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\) \+ 14px\)/);
   assert.doesNotMatch(directoryHtml, /<!DOCTYPE|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>)|id="appNavigation"|<script(?:\s|>)|class="site-footer"/i);
   assert.match(router, /activeView && activeView !== view\) activeView\.remove\(\)/);
   assert.match(router, /isPreparingGroupsFirstLoad = route\.name === 'groups' && !lifecycleCache\.has\(view\)[\s\S]*?classList\.toggle\('is-preparing-return', isPreparingGroupsFirstLoad\)[\s\S]*?tabContent\.appendChild\(view\)/);
@@ -654,6 +660,8 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(router, /criticalStyleLinks[\s\S]*?await waitForStyleApplication\(criticalStyleLinks\)[\s\S]*?await activateView\(route, preparedView\)/);
   assert.match(router, /if \(!groupViewPrepared\)[\s\S]*?await activateView\(route(?:, null, \{ keepVisible \})?\);[\s\S]*?if \(sequence !== navigationSequence\) return;[\s\S]*?setOkumalarStylesEnabled\(false\)/);
   assert.doesNotMatch(router, /activeLifecycle = null;\s*setOkumalarStylesEnabled\(route\.requiresGroup\)/);
+  // Davet karşılama formundaki Avatar Seç penceresi stilini management.min.css'ten alır.
+  assert.match(router, /const criticalStyles = isInviteOnboarding\s*\?\s*\['group-common\.min\.css', 'management\.min\.css'\]/);
   assert.match(router, /const criticalStyles = isInviteOnboarding[\s\S]*?: \['group-common\.min\.css', \.\.\.ROUTE_ASSETS\[route\.name\]\.styles\][\s\S]*?loadOkumalarStyles\(criticalStyles\)/);
   assert.match(router, /loadAssetGroup[\s\S]*?loadOkumalarStyles\(assets\.styles\)/);
   assert.match(router, /function resetOkumalarViewForGroup\(nextGroupId\)[\s\S]*?RoTaKipCetele\?\.reset\(nextGroupId\)[\s\S]*?viewCache\.get\('okumalar'\)[\s\S]*?lifecycleCache\.delete\(okumalarView\)[\s\S]*?groupWarmups\.clear\(\)/);
@@ -694,7 +702,7 @@ test('davet onboarding görünümü okuma verilerini ve bileşenlerini başlatma
   const adminModal = readClient('features/groups/admin-modal.js');
 
   assert.match(router, /function isInviteOnboardingRoute\(route, url\)[\s\S]*?route\?\.name === 'okumalar'[\s\S]*?searchParams\.has\('quick-login'\)[\s\S]*?searchParams\.get\('invite'\)/);
-  assert.match(router, /const criticalScripts = isInviteOnboarding[\s\S]*?GROUP_COMMON_SCRIPTS[\s\S]*?const criticalStyles = isInviteOnboarding[\s\S]*?\['group-common\.min\.css'\][\s\S]*?createFragmentView\('\/fragments\/group-header\.html', route\.name\)/);
+  assert.match(router, /const criticalScripts = isInviteOnboarding[\s\S]*?GROUP_COMMON_SCRIPTS[\s\S]*?const criticalStyles = isInviteOnboarding[\s\S]*?\['group-common\.min\.css', 'management\.min\.css'\][\s\S]*?createFragmentView\('\/fragments\/group-header\.html', route\.name\)/);
   assert.match(router, /const data = isInviteOnboarding \? null : await loadGroupData\(groupContext\)/);
   assert.match(router, /async function initOkumalarTab\(options = \{\}\)[\s\S]*?if \(options\.inviteOnboarding === true\)[\s\S]*?initializeGroupUi\(\)[\s\S]*?initializeGroupPage\(\)[\s\S]*?return \{[\s\S]*?readyForPrefetch: Promise\.resolve\(\)[\s\S]*?await loadOkumalarStyles/);
   assert.match(adminModal, /function handleWelcomeModalClose\(\)[\s\S]*?window\.location\.replace\('\/gruplar'\)[\s\S]*?window\.location\.replace\(cleanUrl\)/);

@@ -106,8 +106,8 @@
         <i class="fa-solid fa-chevron-right ok-manage-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="ok-manage-row" data-manage-panel="invite">
-        <i class="fa-solid fa-paper-plane ok-manage-icon" aria-hidden="true"></i>
-        <span class="ok-manage-text"><strong>Giriş bağlantısı gönder</strong><small>Üyeye kendi bağlantısını yolla</small></span>
+        <i class="fa-solid fa-link ok-manage-icon" aria-hidden="true"></i>
+        <span class="ok-manage-text"><strong>Davet kodu oluştur</strong><small>Üyeye özel giriş kodu</small></span>
         <i class="fa-solid fa-chevron-right ok-manage-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="ok-manage-row" data-manage-panel="requests">
@@ -270,11 +270,21 @@
     </div>
 
     <div class="ok-manage-panel new-user-invite-section" data-manage-body="invite">
+      <p class="invite-code-intro">Üyeyi seçip ona özel 8 karakterlik kod oluşturun. Üye kodu <strong>Gruplar › Davet kodum var</strong> bölümüne yazınca kendi adını ve şifresini belirleyip gruba girer.</p>
       <div class="invite-controls">
         <select id="userSelectForInvite" class="user-select-dropdown" aria-label="Üye seç">
           <option value="">Kullanıcı seçiniz...</option>
         </select>
-        <button type="button" class="invite-selected-btn ok-btn ok-btn-primary ok-btn-block" onclick="inviteSelectedUser()"><i class="fa-solid fa-share" aria-hidden="true"></i> <span>Bağlantıyı gönder</span></button>
+        <button type="button" class="invite-selected-btn ok-btn ok-btn-primary ok-btn-block" onclick="inviteSelectedUser()"><i class="fa-solid fa-link" aria-hidden="true"></i> <span>Kod oluştur</span></button>
+      </div>
+      <div class="invite-code-card" id="inviteCodeCard" hidden>
+        <span class="invite-code-for" id="inviteCodeFor"></span>
+        <strong class="invite-code-value" id="inviteCodeValue" aria-live="polite"></strong>
+        <small class="invite-code-note" id="inviteCodeNote">7 gün geçerli · tek kullanımlık · yalnız bu üyeye özel</small>
+        <div class="invite-code-actions">
+          <button type="button" class="ok-btn ok-btn-soft" id="inviteCodeCopyBtn"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span>Kopyala</span></button>
+          <button type="button" class="ok-btn ok-btn-primary" id="inviteCodeShareBtn"><i class="fa-solid fa-share" aria-hidden="true"></i> <span>Paylaş</span></button>
+        </div>
       </div>
     </div>
 

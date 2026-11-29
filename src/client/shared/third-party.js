@@ -40,6 +40,45 @@
         image.classList.add('is-loaded');
     }, true);
 
+    // Avatar seçici pencereleri (profil, grup, kullanıcı, katılma): pencere hemen açılır, liste gelene kadar
+    // parıldayan yer tutucular görünür; avatarlar sırayla belirir, her resim yüklendikçe yumuşakça açılır.
+    // Stiller shell/base.css içindeki `avatar-pick-*` sınıflarındadır.
+    const AVATAR_PICKER_EAGER_COUNT = 12;
+    window.avatarPicker = {
+        showSkeleton(grid, count = AVATAR_PICKER_EAGER_COUNT) {
+            if (!grid) return;
+            const placeholders = [];
+            for (let index = 0; index < count; index += 1) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'avatar-pick-skeleton';
+                placeholder.setAttribute('aria-hidden', 'true');
+                placeholder.style.animationDelay = `${index * 70}ms`;
+                placeholders.push(placeholder);
+            }
+            grid.replaceChildren(...placeholders);
+        },
+        // `item` içindeki <img> yüklenene kadar kutu yer tutucu olarak parıldar; hata olursa kutu kaldırılır.
+        decorate(item, index = 0) {
+            item.classList.add('avatar-pick-item', 'avatar-pick-loading');
+            item.style.animationDelay = `${Math.min(index, AVATAR_PICKER_EAGER_COUNT) * 35}ms`;
+            const image = item.querySelector('img');
+            const settle = () => {
+                item.classList.remove('avatar-pick-loading');
+                item.classList.add('is-loaded');
+            };
+            if (!image) {
+                settle();
+                return item;
+            }
+            image.decoding = 'async';
+            image.loading = index < AVATAR_PICKER_EAGER_COUNT ? 'eager' : 'lazy';
+            image.addEventListener('load', settle, { once: true });
+            image.addEventListener('error', () => item.remove(), { once: true });
+            if (image.complete && image.naturalWidth > 0) settle();
+            return item;
+        }
+    };
+
     window.safeExternalUrl = function safeExternalUrl(value, fallback = '') {
         if (typeof value !== 'string' || !value.trim()) return fallback;
         try {

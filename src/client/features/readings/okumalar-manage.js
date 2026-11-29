@@ -9,7 +9,7 @@
     info: 'Grup bilgileri',
     rules: 'Kurallar',
     add: 'Üye ekle',
-    invite: 'Giriş bağlantısı gönder',
+    invite: 'Davet kodu oluştur',
     requests: 'Katılma istekleri',
     logs: 'Etkinlik kayıtları'
   };

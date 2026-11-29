@@ -1,12 +1,18 @@
 'use strict';
 
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+const {
+  generateInviteCode,
+  hashInviteCode,
+  normalizeInviteCode
+} = require('./invite-code');
+
 function registerInvitationRoutes(app, dependencies) {
   const {
+    INVITE_TTL_MS,
     Invite,
     UserGroup,
     accountCreationLimiter,
@@ -16,8 +22,10 @@ function registerInvitationRoutes(app, dependencies) {
     deleteFromDropboxByUrl,
     getGroupCollections,
     invalidateUserSessions,
+    inviteCodeLimiter,
     isAllowedAvatarPath,
     isDropboxHostedUrl,
+    isSafeGroupId,
     isValidPassword,
     isValidText,
     normalizeFileName,
@@ -31,78 +39,113 @@ function registerInvitationRoutes(app, dependencies) {
 
   // 3.4. DAVET SİSTEMİ
   // ============================================================================
+  // Yönetici bir üye için 8 karakterlik kod üretir. Üye kodu Gruplar › "Davet kodum var"
+  // bölümüne yazar; kod grubu ve üyeyi bulur, üye kendi adını, üye adını ve şifresini belirler.
+  // Kod üyeye özeldir: herkesi gruba alan ortak bir kod yoktur.
 
-  // Davet oluşturma endpoint'i
+  async function findActiveInvite(rawCode, groupId = null) {
+    const code = normalizeInviteCode(rawCode);
+    if (!code) return null;
+    const query = { inviteTokenHash: hashInviteCode(code), expiresAt: { $gt: new Date() } };
+    if (groupId) query.groupId = groupId;
+    return Invite.findOne(query).lean();
+  }
+
+  async function createUniqueInviteCode() {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const code = generateInviteCode();
+      if (!(await Invite.exists({ inviteTokenHash: hashInviteCode(code) }))) return code;
+    }
+    throw new Error('Benzersiz davet kodu üretilemedi');
+  }
+
+  // Davet kodu oluşturma: üyenin önceki kodları geçersiz olur, yalnız son kod çalışır.
   app.post('/api/create-invite/:groupId', requireGroupAdmin, async (req, res) => {
     try {
       const { groupId } = req.params;
-      const { userId } = req.body;
+      const userId = typeof req.body?.userId === 'string' ? req.body.userId : '';
 
-      // Grup var mı kontrol et
       const group = await UserGroup.findOne({ groupId }).lean();
       if (!group) {
         return res.status(404).json({ error: 'Grup bulunamadı' });
       }
 
-      // Kullanıcı var mı kontrol et
       const { users } = getGroupCollections(groupId);
-      const user = await users.findOne({ _id: userId, ...activeUserQuery() }).lean();
+      const user = userId ? await users.findOne({ _id: userId, ...activeUserQuery() }).lean() : null;
       if (!user) {
         return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
       }
 
-      // Rastgele token oluştur (16 byte = 32 karakter hex)
-      const crypto = require('crypto');
-      const inviteToken = crypto.randomBytes(16).toString('hex');
-      const inviteTokenHash = crypto.createHash('sha256').update(inviteToken).digest('hex');
-
-
-      // Yeni davet oluştur
-      const invite = new Invite({
-        inviteTokenHash,
-        userId,
+      const inviteCode = await createUniqueInviteCode();
+      await Invite.deleteMany({ groupId, userId: String(user._id) });
+      const invite = await Invite.create({
+        inviteTokenHash: hashInviteCode(inviteCode),
+        userId: String(user._id),
         userName: user.name || '',
-        groupId
+        groupId,
+        expiresAt: new Date(Date.now() + INVITE_TTL_MS)
       });
-
-      await invite.save();
 
       res.json({
         success: true,
-        inviteToken,
+        inviteCode,
+        expiresAt: invite.expiresAt,
+        userName: user.name || '',
         groupName: group.groupName,
         groupId: group.groupId
       });
     } catch (error) {
-      console.error('Davet oluşturma hatası:', error);
-      res.status(500).json({ error: 'Davet oluşturulurken hata oluştu' });
+      console.error('Davet kodu oluşturma hatası:', error);
+      res.status(500).json({ error: 'Davet kodu oluşturulurken hata oluştu' });
     }
   });
 
-  // Davet doğrulama endpoint'i
-  app.get('/api/verify-invite/:groupId', async (req, res) => {
+  // Davet kodunu çözme: grup bilinmeden kodla grubu ve davet edilen üyeyi bulur.
+  app.post('/api/invite-code/resolve', inviteCodeLimiter, async (req, res) => {
     try {
-      const { groupId } = req.params;
-      const { invite } = req.query;
-
-      // GroupId'yi decode et
-      const decodedGroupId = decodeURIComponent(groupId);
-
-      if (!invite) {
-        return res.status(400).json({ error: 'Davet token\'ı gerekli' });
+      const rawCode = req.body?.code;
+      if (!normalizeInviteCode(rawCode)) {
+        return res.status(400).json({ error: 'Davet kodu 8 karakter olmalıdır' });
       }
 
-      // Token'ı hash'le
-      const crypto = require('crypto');
-      const inviteTokenHash = crypto.createHash('sha256').update(invite).digest('hex');
+      const invite = await findActiveInvite(rawCode);
+      if (!invite || !isSafeGroupId(invite.groupId)) {
+        return res.status(404).json({ error: 'Davet kodu geçersiz ya da süresi dolmuş' });
+      }
 
-      // Davet kaydını bul (used alanını kullanmıyoruz)
-      const inviteRecord = await Invite.findOne({
-        inviteTokenHash,
-        groupId: decodedGroupId,
-        expiresAt: { $gt: new Date() }
-      }).lean();
+      const group = await UserGroup.findOne({ groupId: invite.groupId }).lean();
+      const { users } = getGroupCollections(invite.groupId);
+      const user = group
+        ? await users.findOne({ _id: invite.userId, ...activeUserQuery() }).lean()
+        : null;
+      if (!group || !user) {
+        return res.status(404).json({ error: 'Davet kodu geçersiz ya da süresi dolmuş' });
+      }
 
+      res.json({
+        success: true,
+        groupId: group.groupId,
+        groupName: group.groupName,
+        groupImage: group.groupImage || null,
+        name: user.name || ''
+      });
+    } catch (error) {
+      console.error('Davet kodu çözme hatası:', error);
+      res.status(500).json({ error: 'Davet kodu kontrol edilirken hata oluştu' });
+    }
+  });
+
+  // Davet doğrulama endpoint'i (grup sayfası, kod ?invite= ile gelir)
+  app.get('/api/verify-invite/:groupId', inviteCodeLimiter, async (req, res) => {
+    try {
+      const decodedGroupId = req.params.groupId;
+      const { invite } = req.query;
+
+      if (!invite || typeof invite !== 'string') {
+        return res.status(400).json({ error: 'Davet kodu gerekli' });
+      }
+
+      const inviteRecord = await findActiveInvite(invite, decodedGroupId);
       if (!inviteRecord) {
         return res.status(404).json({ error: 'Geçersiz veya süresi dolmuş davet' });
       }
@@ -159,14 +202,9 @@ function registerInvitationRoutes(app, dependencies) {
         return res.status(400).json({ error: 'Geçersiz avatar seçimi' });
       }
 
-      const inviteTokenHash = crypto.createHash('sha256').update(inviteToken).digest('hex');
-      const invite = await Invite.findOne({
-        inviteTokenHash,
-        groupId,
-        expiresAt: { $gt: new Date() }
-      }).lean();
+      const invite = await findActiveInvite(inviteToken, groupId);
       if (!invite) {
-        return res.status(404).json({ error: 'Geçersiz davet linki' });
+        return res.status(404).json({ error: 'Davet kodu geçersiz ya da süresi dolmuş' });
       }
 
       // Kullanıcı bilgilerini al
@@ -239,7 +277,7 @@ function registerInvitationRoutes(app, dependencies) {
         );
       }
 
-      // Davet token'ını sil
+      // Kod tek kullanımlıktır
       await Invite.findByIdAndDelete(invite._id);
 
       // Grup bilgilerini al

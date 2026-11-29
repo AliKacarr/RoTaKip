@@ -626,7 +626,7 @@ window.initializeAdminModal = function initializeAdminModal() {
             // Get invite token from URL
             const inviteParams = getInviteParams();
             if (!inviteParams.hasInvite || !inviteParams.inviteToken) {
-                alert('Davet linki geçersiz.');
+                alert('Davet kodu geçersiz ya da süresi dolmuş.');
                 return;
             }
 
@@ -1317,6 +1317,7 @@ function closeProfileAvatarModal() {
 
 async function loadProfileAvatars() {
     try {
+        window.avatarPicker?.showSkeleton(document.getElementById('profileAvatarGrid'));
         const response = await fetch('/api/user-avatars');
         const avatars = await response.json();
         
@@ -1331,6 +1332,8 @@ async function loadProfileAvatars() {
             avatarItem.innerHTML = `
                 <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
             `;
+            
+            window.avatarPicker?.decorate(avatarItem, index);
             
             avatarItem.addEventListener('click', function() {
                 selectProfileAvatar(`/userAvatars/${avatar}`);
@@ -1759,6 +1762,7 @@ async function loadUserAvatarOptions() {
 
     try {
         // userAvatars klasöründeki resimleri yükle
+        window.avatarPicker?.showSkeleton(avatarGrid);
         const response = await fetch('/api/user-avatars');
         const avatars = await response.json();
         
@@ -1770,6 +1774,8 @@ async function loadUserAvatarOptions() {
             avatarItem.innerHTML = `
                 <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
             `;
+            
+            window.avatarPicker?.decorate(avatarItem, index);
             
             avatarItem.addEventListener('click', function() {
                 // Seçili avatar'ı profil önizlemesine uygula
@@ -1816,6 +1822,7 @@ async function loadGroupsAuthJoinAvatarOptions() {
     if (!avatarGrid) return;
 
     try {
+        window.avatarPicker?.showSkeleton(avatarGrid);
         const response = await fetch('/api/user-avatars');
         if (!response.ok) {
             throw new Error('Avatar listesi alınamadı');
@@ -1824,12 +1831,14 @@ async function loadGroupsAuthJoinAvatarOptions() {
         const avatars = await response.json();
         avatarGrid.innerHTML = '';
 
-        avatars.forEach(avatar => {
+        avatars.forEach((avatar, index) => {
             const avatarItem = document.createElement('div');
             avatarItem.className = 'avatar-item';
             avatarItem.innerHTML = `
-                <img src="/userAvatars/${avatar}" alt="${avatar}">
+                <img src=\"/userAvatars/${avatar}\" alt=\"${avatar}\">
             `;
+
+            window.avatarPicker?.decorate(avatarItem, index);
 
             avatarItem.addEventListener('click', function() {
                 const fileInputText = document.querySelector('#groupsAuthJoinModal .groups-auth-join-file-input-text');

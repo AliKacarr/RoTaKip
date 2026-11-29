@@ -443,7 +443,7 @@ async function validateGroup() {
       try {
         // Token doğrulama
         const encodedGroupId = encodeURIComponent(window.groupid);
-        const response = await fetch(`/api/verify-invite/${encodedGroupId}?invite=${inviteParams.inviteToken}`);
+        const response = await fetch(`/api/verify-invite/${encodedGroupId}?invite=${encodeURIComponent(inviteParams.inviteToken)}`);
         
         if (!response.ok) {
           // 404 veya başka hata - temiz grup linkine yönlendir

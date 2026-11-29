@@ -124,6 +124,7 @@ class GroupsPage {
         this.avatarsLoaded = false; // Avatar'ların yüklenip yüklenmediğini takip et
         this.adminAvatarsLoaded = false; // Admin avatar'larının yüklenip yüklenmediğini takip et
         this.createGroupStage = 1; // 1: Group Info, 2: Admin Info
+        this.inviteSheet = null; // Davet kodu paneli açıkken ikinci kez açılmaz
         this.isCreatingGroup = false; // Grup oluşturma isteği devam ediyor mu
         
         // Message Queue
@@ -225,7 +226,9 @@ class GroupsPage {
         clearSearch.addEventListener('click', this.clearSearch.bind(this));
 
         // Create group modal
+        // Üstteki düğme davet koduyla katılmayı, sağ alttaki yüzen düğme grup kurmayı açar.
         const openCreateGroupBtn = document.getElementById('openCreateGroupBtn');
+        const openGroupCreateFab = document.getElementById('openGroupCreateFab');
         const closeModal = document.getElementById('closeModal');
         const cancelCreate = document.getElementById('cancelCreate');
         const createGroupForm = document.getElementById('createGroupForm');
@@ -233,7 +236,8 @@ class GroupsPage {
         const nextToAdminInfo = document.getElementById('nextToAdminInfo');
         const backToGroupInfo = document.getElementById('backToGroupInfo');
 
-        openCreateGroupBtn.addEventListener('click', () => this.openCreateModal());
+        openCreateGroupBtn.addEventListener('click', () => this.openInviteCodeSheet());
+        openGroupCreateFab?.addEventListener('click', () => this.openCreateModal());
         closeModal.addEventListener('click', () => this.closeCreateModal());
         cancelCreate.addEventListener('click', () => this.closeCreateModal());
         createGroupForm.addEventListener('submit', this.handleCreateGroup.bind(this));
@@ -716,6 +720,92 @@ class GroupsPage {
         };
     }
 
+    // Davet kodu üyeye özeldir: yönetici Yönetim › "Davet kodu oluştur"dan üretir. Kod çözülünce grup
+    // sayfası ?quick-login&invite=<kod> ile açılır ve üye kendi adını, üye adını ve şifresini belirler.
+    openInviteCodeSheet() {
+        if (this.inviteSheet || !window.RoTaKipBottomSheet) return;
+
+        const form = document.createElement('form');
+        form.className = 'join-code-form';
+        form.noValidate = true;
+        form.innerHTML = `
+            <p class="join-code-intro">Grup yöneticinizin size özel verdiği <strong>8 karakterlik</strong> kodu yazın. Kodu girince grupta kendi adınızı ve şifrenizi belirlersiniz.</p>
+            <label class="join-code-field">
+                <span class="join-code-label">Davet kodu</span>
+                <input type="text" class="join-code-input" name="code" placeholder="ABCD 2345" maxlength="9"
+                    autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                    enterkeyhint="go">
+            </label>
+            <p class="join-code-hint">Kod 7 gün geçerlidir ve tek kullanımlıktır.</p>
+            <p class="join-code-error" role="alert" hidden></p>
+            <button type="submit" class="join-code-submit" disabled>Gruba katıl</button>`;
+
+        const input = form.querySelector('.join-code-input');
+        const submit = form.querySelector('.join-code-submit');
+        const errorText = form.querySelector('.join-code-error');
+        const readCode = () => input.value
+            .toLocaleUpperCase('en-US')
+            .replace(/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/g, '')
+            .slice(0, 8);
+        const showError = message => {
+            errorText.textContent = message;
+            errorText.hidden = !message;
+            input.classList.toggle('has-error', Boolean(message));
+        };
+        const resetSubmit = () => {
+            submit.disabled = false;
+            submit.textContent = 'Gruba katıl';
+        };
+
+        input.addEventListener('input', () => {
+            const code = readCode();
+            const formatted = code.length > 4 ? `${code.slice(0, 4)} ${code.slice(4)}` : code;
+            if (input.value !== formatted) input.value = formatted;
+            submit.disabled = code.length !== 8;
+            showError('');
+        });
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const code = readCode();
+            if (code.length !== 8 || submit.disabled) return;
+            submit.disabled = true;
+            submit.textContent = 'Kontrol ediliyor…';
+            showError('');
+            try {
+                const response = await fetch('/api/invite-code/resolve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.success) {
+                    showError(response.status === 404
+                        ? 'Bu kod geçersiz ya da süresi dolmuş. Yöneticinizden yeni bir kod isteyin.'
+                        : (data.error || 'Kod kontrol edilemedi. Lütfen tekrar deneyin.'));
+                    resetSubmit();
+                    input.focus();
+                    return;
+                }
+                submit.textContent = `${data.groupName || 'Grup'} açılıyor…`;
+                // Davet karşılama formu grup sayfasının ilk yüklemesinde kurulduğu için tam sayfa açılır.
+                window.location.assign(`/grup/${encodeURIComponent(data.groupId)}/?quick-login&invite=${encodeURIComponent(code)}`);
+            } catch (error) {
+                console.error('Davet kodu kontrol edilemedi:', error);
+                showError('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.');
+                resetSubmit();
+            }
+        });
+
+        this.inviteSheet = window.RoTaKipBottomSheet.open({
+            title: 'Grup daveti',
+            className: 'join-code-sheet',
+            content: form,
+            onClose: () => { this.inviteSheet = null; }
+        });
+        window.setTimeout(() => input.focus(), 260);
+    }
+
     openCreateModal() {
         const modal = document.getElementById('createGroupModal');
         modal.style.display = 'flex';
@@ -880,6 +970,7 @@ class GroupsPage {
         if (!avatarGrid) return;
 
         try {
+            window.avatarPicker?.showSkeleton(avatarGrid);
             const response = await fetch('/api/user-avatars');
             const avatars = await response.json();
             
@@ -889,6 +980,8 @@ class GroupsPage {
                 const avatarItem = document.createElement('div');
                 avatarItem.className = 'groups-directory-avatar-item';
                 avatarItem.innerHTML = `<img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">`;
+                
+                window.avatarPicker?.decorate(avatarItem, index);
                 
                 avatarItem.addEventListener('click', () => this.selectAdminAvatar(avatar));
                 avatarGrid.appendChild(avatarItem);
@@ -1200,6 +1293,7 @@ class GroupsPage {
     // Hazır avatar seçeneklerini yükle
     async loadAvatarOptions() {
         try {
+            window.avatarPicker?.showSkeleton(document.getElementById('groupsDirectoryAvatarGrid'));
             const response = await fetch('/api/group-avatars');
             if (response.ok) {
                 const avatars = await response.json();
@@ -1218,7 +1312,7 @@ class GroupsPage {
                     return;
                 }
                 
-                avatars.forEach(avatar => {
+                avatars.forEach((avatar, index) => {
                     const avatarItem = document.createElement('div');
                     avatarItem.className = 'groups-directory-avatar-item';
                     avatarItem.dataset.avatarPath = avatar.path;
@@ -1229,6 +1323,8 @@ class GroupsPage {
                             <i class="fa-solid fa-check"></i>
                         </div>
                     `;
+                    
+                    window.avatarPicker?.decorate(avatarItem, index);
                     
                     avatarItem.addEventListener('click', () => this.selectAvatar(avatar.path, avatarItem));
                     avatarGrid.appendChild(avatarItem);
@@ -1746,6 +1842,7 @@ class AvatarModalManager {
         if (!avatarGrid) return;
 
         try {
+            window.avatarPicker?.showSkeleton(avatarGrid);
             const response = await fetch('/api/user-avatars');
             const avatars = await response.json();
             
@@ -1755,6 +1852,8 @@ class AvatarModalManager {
                 const avatarItem = document.createElement('div');
                 avatarItem.className = 'groups-directory-avatar-item';
                 avatarItem.innerHTML = `<img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">`;
+                
+                window.avatarPicker?.decorate(avatarItem, index);
                 
                 avatarItem.addEventListener('click', () => this.selectJoinAvatar(avatar));
                 avatarGrid.appendChild(avatarItem);
