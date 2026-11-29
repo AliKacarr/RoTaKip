@@ -615,7 +615,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.doesNotMatch(directory, /view-group-btn|login-group-btn|join-group-btn|getJoinButtonHtml|updateGroupButton/);
   assert.match(directory, /getMonthStatHtml\(group\)[\s\S]*?group\.monthStats\?\.total[\s\S]*?Bu ay /);
   assert.match(directory, /Gruplarım[\s\S]*?Diğer gruplar/);
-  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Giriş Yap[\s\S]*?Gruba Katıl[\s\S]*?Davet Koduyla Katıl/);
+  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Okumalara hoş geldiniz[\s\S]*?Gruba Katıl[\s\S]*?Davet Koduyla Katıl/);
   assert.match(directory, /card\.addEventListener\('click', openGroup\)/);
   // Üyesi olunan kartların sağ üstünde üye / yönetici rozeti; "bu ay" bilgisi oturum gruplarında da gelir.
   assert.match(directory, /user-group-badge admin-badge[\s\S]*?user-group-badge member-badge[\s\S]*?\$\{userGroupIcon\}/);

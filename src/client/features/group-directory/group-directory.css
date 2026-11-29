@@ -512,40 +512,132 @@
 
 /* İlk kez gelen ziyaretçi için rehber */
 .guest-guide {
-    position: relative;
-    margin-bottom: clamp(18px, 2.5vw, 26px);
-    padding: 16px 48px 16px 18px;
-    border: 1px solid #b9d0f5;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #f3f8ff 0%, #eaf2ff 100%);
-    box-shadow: 0 4px 14px rgba(31, 65, 112, 0.07);
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.5);
+    animation: guest-guide-fade 0.5s ease 0.25s both;
 }
 
 .guest-guide[hidden] {
     display: none;
 }
 
-.guest-guide-title {
+@keyframes guest-guide-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes guest-guide-rise {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guest-guide,
+    .guest-guide-panel {
+        animation: none;
+    }
+}
+
+.guest-guide-panel {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    padding: 28px 22px 22px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #ffffff 0%, #eef4ff 100%);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    text-align: center;
+    animation: guest-guide-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.guest-guide-icon {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 0 8px;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #dbe8ff;
+    color: #1d4ed8;
+    font-size: 24px;
+}
+
+.guest-guide-title {
+    margin: 0 0 6px;
     padding: 0;
     border: 0;
-    font-size: 17px;
-    font-weight: 700;
-    color: #1d4ed8;
+    font-size: 22px;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.guest-guide-lead {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #64748b;
 }
 
 .guest-guide-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin: 0;
-    padding-left: 18px;
+    gap: 10px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
     font-size: 15px;
     line-height: 1.5;
+    text-align: left;
     color: #3b4a60;
+}
+
+.guest-guide-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.07);
+}
+
+.guest-guide-list li > i {
+    flex: 0 0 auto;
+    width: 22px;
+    margin-top: 3px;
+    text-align: center;
+    color: #1d4ed8;
+}
+
+.guest-guide-hint {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.guest-guide-ack {
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.guest-guide-ack:hover {
+    background: #1d4ed8;
 }
 
 .guest-guide-list strong {
@@ -2048,8 +2140,12 @@ h3#joinGroupName{
     }
 
 .guest-guide {
-        padding: 14px 44px 14px 16px;
-        border-radius: 14px;
+        padding: 12px;
+    }
+
+    .guest-guide-panel {
+        padding: 24px 16px 18px;
+        border-radius: 18px;
     }
 
     .guest-guide-list {

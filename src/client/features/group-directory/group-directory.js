@@ -363,13 +363,18 @@ class GroupsPage {
 
         closeJoinModal.addEventListener('click', () => this.closeJoinModal());
         cancelJoin.addEventListener('click', () => this.closeJoinModal());
-        document.getElementById('groupsGuestGuideClose')?.addEventListener('click', () => {
+        const dismissGuestGuide = () => {
             try {
                 localStorage.setItem(CONFIG.GUEST_GUIDE_DISMISSED_KEY, '1');
             } catch (error) {
                 console.warn('Rehber tercihi kaydedilemedi:', error);
             }
             document.getElementById('groupsGuestGuide')?.setAttribute('hidden', '');
+        };
+        document.getElementById('groupsGuestGuideClose')?.addEventListener('click', dismissGuestGuide);
+        document.getElementById('groupsGuestGuideAck')?.addEventListener('click', dismissGuestGuide);
+        document.getElementById('groupsGuestGuide')?.addEventListener('click', (event) => {
+            if (event.target === event.currentTarget) dismissGuestGuide();
         });
         joinGroupForm.addEventListener('submit', this.handleJoinGroupRequest.bind(this));
         cancelJoinRequest.addEventListener('click', this.handleCancelJoinRequest.bind(this));
@@ -656,7 +661,29 @@ class GroupsPage {
         } catch (error) {
             console.warn('Rehber tercihi okunamadı:', error);
         }
-        guide.hidden = dismissed || LocalStorageManager.getMemberships().length > 0;
+        this.guestGuideObserver?.disconnect();
+        this.guestGuideObserver = null;
+
+        if (dismissed || LocalStorageManager.getMemberships().length > 0) {
+            guide.hidden = true;
+            return;
+        }
+        if (!guide.hidden) return;
+
+        // Panel, Ro Ta Kip yükleyicisi kalkmadan açılırsa animasyonu yükleyicinin arkasında biter; bu yüzden beklenir.
+        const loaderActive = () => document.body.classList.contains('initial-tab-loading');
+        if (!loaderActive()) {
+            guide.hidden = false;
+            return;
+        }
+        const observer = new MutationObserver(() => {
+            if (loaderActive()) return;
+            observer.disconnect();
+            if (this.guestGuideObserver === observer) this.guestGuideObserver = null;
+            guide.hidden = false;
+        });
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        this.guestGuideObserver = observer;
     }
 
     // Üyesi olunan gruplar varsa listeyi "Gruplarım" ve "Diğer gruplar" diye ayırır (aramada ayrılmaz).

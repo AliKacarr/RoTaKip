@@ -28,19 +28,23 @@
         </div>
 
         <!-- İlk kez gelen (hiçbir grubu olmayan) ziyaretçiye kısa yönlendirme -->
-        <aside id="groupsGuestGuide" class="guest-guide" aria-labelledby="groupsGuestGuideTitle" hidden>
-            <button type="button" id="groupsGuestGuideClose" class="guest-guide-close" aria-label="Rehberi kapat">
-                <i class="fas fa-times" aria-hidden="true"></i>
-            </button>
-            <h2 id="groupsGuestGuideTitle" class="guest-guide-title">
-                <i class="fas fa-circle-info" aria-hidden="true"></i>
-                Nasıl giriş yaparım?
-            </h2>
-            <ul class="guest-guide-list">
-                <li><strong>Grubunuzun üyesiyseniz:</strong> grubunuzun kartına dokunun, açılan sayfada <b>Giriş Yap</b>'ı seçin.</li>
-                <li><strong>Yeni katılmak istiyorsanız:</strong> grubun kartına dokunun, açılan sayfada <b>Gruba Katıl</b> ile istek gönderin.</li>
-                <li><strong>Davet kodunuz varsa:</strong> yukarıdaki <b>Davet Koduyla Katıl</b> düğmesini kullanın.</li>
-            </ul>
+        <aside id="groupsGuestGuide" class="guest-guide" role="dialog" aria-modal="true" aria-labelledby="groupsGuestGuideTitle" hidden>
+            <div class="guest-guide-panel">
+                <button type="button" id="groupsGuestGuideClose" class="guest-guide-close" aria-label="Rehberi kapat">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+                <div class="guest-guide-icon" aria-hidden="true">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <h2 id="groupsGuestGuideTitle" class="guest-guide-title">Okumalara hoş geldiniz</h2>
+                <p class="guest-guide-lead">Okuma yolculuğunuza dostlarınızla birlikte çıkın, gelişiminizi beraber görün.</p>
+                <ul class="guest-guide-list">
+                    <li><i class="fas fa-pen-to-square" aria-hidden="true"></i><span>Günlük okumanızı ve alışkanlıklarınızı kaydedin.</span></li>
+                    <li><i class="fas fa-fire" aria-hidden="true"></i><span>Seri, lig ve sıralamayla birbirinizi motive edin.</span></li>
+                </ul>
+                <p class="guest-guide-hint">Başlamak için grubunuzun kartına dokunup <b>Giriş Yap</b>'ı seçin. Davet kodunuz varsa <b>Davet Koduyla Katıl</b>'ı kullanın.</p>
+                <button type="button" id="groupsGuestGuideAck" class="guest-guide-ack">Anladım</button>
+            </div>
         </aside>
 
         <!-- Groups Grid -->
