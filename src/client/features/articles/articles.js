@@ -199,6 +199,10 @@
                     this.retry();
                     return;
                 }
+                if (event.target.closest('[data-random-article]')) {
+                    this.openRandomArticle();
+                    return;
+                }
                 if (event.target.closest('[data-search-clear]')) {
                     this.clearSearch({ focus: true });
                     return;
@@ -370,6 +374,38 @@
             button.textContent = 'Yeniden dene';
             search.summary.replaceChildren('Arama yapılamadı. ', button);
             search.grid.hidden = false;
+        }
+
+        // ---------- Rastgele makale ----------
+
+        // Üst çubuktaki gazete düğmesi: önizlemesi hazır kategorilerden rastgele bir makaleyi açar.
+        // Önizleme sekme açılırken zaten hazırlandığından genelde beklemeden açılır.
+        async openRandomArticle() {
+            const button = this.page.querySelector('[data-random-article]');
+            if (button?.disabled) return;
+            if (button) button.disabled = true;
+            try {
+                try {
+                    await this.loadPreview();
+                } catch (_error) {
+                    // Önizleme alınamazsa elde olanlardan seçilir.
+                }
+                const pool = [];
+                this.entries.forEach(entry => {
+                    entry.articles.forEach(article => {
+                        if (window.safeExternalUrl(article.destination_url)) pool.push(article);
+                    });
+                });
+                if (!pool.length) {
+                    showShareToast('Şu an önerilecek makale bulunamadı.');
+                    return;
+                }
+                const article = pool[Math.floor(Math.random() * pool.length)];
+                logArticleAction('Rastgele makale');
+                window.open(window.safeExternalUrl(article.destination_url), '_blank', 'noopener');
+            } finally {
+                if (button) button.disabled = false;
+            }
         }
 
         // ---------- Veri ----------

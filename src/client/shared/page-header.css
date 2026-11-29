@@ -1,0 +1,136 @@
+/* Sekme ana sayfalarının ortak sabit üst çubuğu (Tesbihat, Tefekkür, Makaleler).
+   Ekranın en üstünde durur, içerik altından kayar. Solda büyük başlık, sağda sayfaya özel
+   düğmeler bulunur. Sayfalar `padding: 10px 20px` kullandığı için çubuk, kenar boşluklarını
+   negatif margin ile geri alarak ekran genişliğine yayılır (mobilde kabuk dolgusu da eklenir);
+   üst boşluğu ise kendi padding'i belirler, böylece başlık ekranın tepesine yakın durur.
+   Rengi sayfa `--ph-accent` değişkeniyle belirler. */
+
+.app-page-header {
+  --ph-accent: #2b67c4;
+  --ph-bleed-x: 20px;
+  --ph-bleed-top: 10px;
+  position: sticky;
+  /* Alt menüdeki -1px çözümüyle aynı: çubuk ekran kenarından 1px taşar; kaydırırken alt
+     piksel yuvarlaması üstte içeriğin 1px görünmesine ve titremeye yol açmasın. */
+  top: -1px;
+  /* Alt menü (9000) ve alttan açılan paneller (10050) bunun üstünde kalır. */
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: calc(-1 * var(--ph-bleed-top)) calc(-1 * var(--ph-bleed-x)) 20px;
+  padding: 9px var(--ph-bleed-x) 7px;
+  box-sizing: content-box;
+  color: #1f2430;
+  background: #fcfdfe;
+  box-shadow: 0 1px 0 rgba(36, 50, 70, 0.08);
+}
+
+/* Soldaki ☰ düğmesi site menüsünü açar (shared/app-menu.js). Çerçevesiz, sade bir ikon. */
+.app-page-header-menu {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: #1f2430;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.app-page-header-menu:hover {
+  background: rgba(31, 36, 48, 0.06);
+}
+
+.app-page-header-menu:active {
+  background: rgba(31, 36, 48, 0.1);
+}
+
+.app-page-header-menu:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ph-accent) 55%, #fff);
+  outline-offset: 2px;
+}
+
+/* Başlık çubuğu olan sayfalarda footer gösterilmez; aynı bağlantılar ☰ menüsündedir. */
+.app-shell-container:has(.tab-view.visible .app-page-header) #footerRoot {
+  display: none;
+}
+
+.app-page-header-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 26px !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-page-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-page-header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--ph-accent) 32%, #fff);
+  border-radius: 50%;
+  color: var(--ph-accent);
+  background: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.app-page-header-action[hidden] {
+  display: none;
+}
+
+.app-page-header-action:hover {
+  border-color: var(--ph-accent);
+  background: color-mix(in srgb, var(--ph-accent) 10%, #fff);
+}
+
+.app-page-header-action:active {
+  transform: scale(0.94);
+}
+
+.app-page-header-action:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ph-accent) 55%, #fff);
+  outline-offset: 2px;
+}
+
+/* Mobilde kabuk de dolgu taşır (üst 20px, yanlar clamp(12px, 4vw, 20px)); çubuk bunu da kapsar. */
+@media (max-width: 768px) {
+  .app-page-header {
+    --ph-bleed-x: calc(20px + clamp(12px, 4vw, 20px));
+    --ph-bleed-top: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-page-header-title {
+    font-size: 24px !important;
+  }
+}

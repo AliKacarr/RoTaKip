@@ -379,7 +379,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /\.tesbihat-hero-dates\s*\{[^}]*border-top/s);
   const tesbihatViews = Array.from(tesbihat.matchAll(/class="tesbihat-view" data-view="([a-z]+)"/g), match => match[1]);
   assert.deepEqual(tesbihatViews, ['home', 'location', 'types', 'reader']);
-  assert.match(tesbihat, /data-view="home"[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-bell[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?class="tesbihat-list-heading"[\s\S]*?id="tesbihatPrayerList"/);
+  assert.match(tesbihat, /data-view="home"[\s\S]*?class="app-page-header"[\s\S]*?<h2 class="app-page-header-title">Tesbihat<\/h2>[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-bell[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?class="tesbihat-list-heading"[\s\S]*?id="tesbihatPrayerList"/);
   const tesbihatHome = readClient('features/tesbihat/tesbihat-home.js');
   assert.match(tesbihatHome, /id = 'tesbihatNotificationPanel'[\s\S]*?onesignal-customlink-container[\s\S]*?document\.body\.appendChild\(notificationPanel\)/);
   assert.match(tesbihatHome, /window\.scheduleOneSignalLoad/);
@@ -427,6 +427,37 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(readClient('features/readings/reading-message-panels.css'), /kurdele\.webp/);
   assert.match(readClient('features/readings/reading-message-panels.css'), /dugum\.webp/);
   assert.doesNotMatch(readClient('features/readings/analytics/user-cards.css'), /league-promotion-message|weak-link-message/);
+});
+
+test('Tesbihat, Tefekkür ve Makaleler ana sayfaları ortak sayfa başlığıyla açılır', () => {
+  [
+    ['fragments/tesbihat.html', 'Tesbihat'],
+    ['fragments/tefekkur.html', 'Tefekkür'],
+    ['fragments/articles.html', 'Makaleler']
+  ].forEach(([file, title]) => {
+    const content = readPublic(file);
+    assert.equal((content.match(/class="app-page-header"/g) || []).length, 1, file);
+    assert.match(content, new RegExp(`data-view="home"[^>]*>\\s*<header class="app-page-header">\\s*<button type="button" class="app-page-header-menu" data-app-menu-open[^>]*aria-controls="appMenu"[\\s\\S]*?fa-bars[\\s\\S]*?<h2 class="app-page-header-title">${title}</h2>\\s*<div class="app-page-header-actions">`), file);
+  });
+  // Sağdaki düğmeler: Tesbihat zil, Tefekkür Kaydedilenler (yıldız), Makaleler rastgele makale (gazete).
+  assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurSavedButton" class="app-page-header-action" data-open-saved[\s\S]*?fa-solid fa-star/);
+  assert.match(readPublic('fragments/articles.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article[\s\S]*?fa-solid fa-newspaper/);
+  assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-open-saved\]'\)[\s\S]*?routeForSection\('kaydedilenler'\)/);
+  assert.match(readClient('features/articles/articles.js'), /closest\('\[data-random-article\]'\)[\s\S]*?openRandomArticle\(\)/);
+
+  // ☰ menüsü: global katmanlarda tek örnek, soldan kayan panel; footer bağlantılarını taşır.
+  const overlays = readPublic('fragments/global-overlays.html');
+  assert.match(overlays, /id="appMenu" class="app-menu" hidden[\s\S]*?data-app-menu-close[\s\S]*?role="dialog" aria-modal="true"[\s\S]*?Kısayollar[\s\S]*?Bizi takip edin[\s\S]*?Uygulamalarımız[\s\S]*?Kurumsal[\s\S]*?data-app-menu-cookies[\s\S]*?İletişime Geç/);
+  assert.match(overlays, /href="\/tefekkur\?bolum=kaydedilenler" data-app-menu-route/);
+  const menuCss = readClient('shared/app-menu.css');
+  assert.match(menuCss, /\.app-menu-panel\s*\{[^}]*transform:\s*translateX\(-104%\);/);
+  assert.match(menuCss, /\.app-menu\.is-open \.app-menu-panel\s*\{[^}]*transform:\s*translateX\(0\);/);
+  assert.match(readClient('shared/app-menu.js'), /\[data-app-menu-open\][\s\S]*?window\.navigateRoTaKip\(route\.getAttribute\('href'\)\)/);
+  const buildScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
+  assert.match(buildScript, /shell: \{[\s\S]*?'shared\/app-menu\.css'[\s\S]*?'shared\/app-menu\.js'/);
+  const pageHeaderCss = readClient('shared/page-header.css');
+  assert.match(pageHeaderCss, /\.app-page-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*-1px;/);
+  assert.match(pageHeaderCss, /\.app-page-header-action\[hidden\]\s*\{[^}]*display:\s*none;/);
 });
 
 test('global fragmentler grup içeriği taşımaz', () => {
@@ -615,7 +646,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.doesNotMatch(directory, /view-group-btn|login-group-btn|join-group-btn|getJoinButtonHtml|updateGroupButton/);
   assert.match(directory, /getMonthStatHtml\(group\)[\s\S]*?group\.monthStats\?\.total[\s\S]*?Bu ay /);
   assert.match(directory, /Gruplarım[\s\S]*?Diğer gruplar/);
-  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Okumalara hoş geldiniz[\s\S]*?Gruba Katıl[\s\S]*?Davet Koduyla Katıl/);
+  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Okumalara hoş geldiniz[\s\S]*?Giriş Yap[\s\S]*?Davet Koduyla Katıl[\s\S]*?id="groupsGuestGuideAck"/);
   assert.match(directory, /card\.addEventListener\('click', openGroup\)/);
   // Üyesi olunan kartların sağ üstünde üye / yönetici rozeti; "bu ay" bilgisi oturum gruplarında da gelir.
   assert.match(directory, /user-group-badge admin-badge[\s\S]*?user-group-badge member-badge[\s\S]*?\$\{userGroupIcon\}/);

@@ -1,0 +1,256 @@
+/* Üst çubuktaki ☰ düğmesiyle soldan açılan site menüsü (fragments/global-overlays.html).
+   Alt menü (9000) ve sabit üst çubuğun üstünde, alttan açılan paneller (10050) ve
+   bildirimlerin (10100) altında durur. Açılırken panel soldan kayar, zemin kararır. */
+
+.app-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+}
+
+.app-menu[hidden] {
+  display: none;
+}
+
+.app-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.app-menu-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: min(86vw, 360px);
+  box-sizing: border-box;
+  border-radius: 0 22px 22px 0;
+  color: #1f2430;
+  background: #fcfdfe;
+  box-shadow: 12px 0 36px rgba(15, 23, 42, 0.18);
+  transform: translateX(-104%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+}
+
+.app-menu.is-open .app-menu-backdrop {
+  opacity: 1;
+}
+
+.app-menu.is-open .app-menu-panel {
+  transform: translateX(0);
+}
+
+/* Menü açıkken sayfa arkada kaymaz. */
+body.app-menu-open {
+  overflow: hidden;
+}
+
+.app-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px 16px 20px;
+  border-bottom: 1px solid rgba(36, 50, 70, 0.08);
+}
+
+.app-menu-logo {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(36, 50, 70, 0.12);
+}
+
+.app-menu-brand {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.app-menu-brand strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.app-menu-brand small {
+  overflow: hidden;
+  color: #5b6472;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-menu-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #3c4452;
+  background: #eef0f5;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.app-menu-close:hover {
+  background: #e2e5ec;
+}
+
+.app-menu-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app-menu-section + .app-menu-section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(36, 50, 70, 0.06);
+}
+
+.app-menu-heading {
+  display: block;
+  width: auto;
+  margin: 10px 8px 4px;
+  padding: 0;
+  border: 0;
+  color: #7a8291;
+  font-size: 12px !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.app-menu-item {
+  --item-color: #2b67c4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 14px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.app-menu-item:hover {
+  background: color-mix(in srgb, var(--item-color) 8%, #fff);
+}
+
+.app-menu-item:active {
+  background: color-mix(in srgb, var(--item-color) 14%, #fff);
+}
+
+.app-menu-item:focus-visible,
+.app-menu-close:focus-visible,
+.app-menu-contact:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--item-color, #2b67c4) 45%, #fff);
+  outline-offset: 1px;
+}
+
+.app-menu-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--item-color);
+  background: color-mix(in srgb, var(--item-color) 13%, #fff);
+  font-size: 17px;
+}
+
+.app-menu-app-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+.app-menu-label {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.app-menu-label small {
+  overflow: hidden;
+  color: #6b7381;
+  font-size: 12.5px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-menu-trail {
+  flex: 0 0 auto;
+  color: #a3a9b4;
+  font-size: 12px;
+}
+
+.app-menu-contact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 14px 4px 0;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #1f56ad 0%, #4b87e4 100%);
+  box-shadow: 0 8px 18px rgba(43, 103, 196, 0.24);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.app-menu-contact:hover {
+  box-shadow: 0 10px 22px rgba(43, 103, 196, 0.3);
+  transform: translateY(-1px);
+}
+
+.app-menu-foot {
+  margin: 0;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(36, 50, 70, 0.06);
+  color: #8a91a0;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-menu-backdrop,
+  .app-menu-panel {
+    transition: none;
+  }
+}

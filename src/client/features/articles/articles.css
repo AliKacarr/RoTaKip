@@ -7,6 +7,10 @@
   padding: 10px 20px;
 }
 
+.articles .app-page-header {
+  --ph-accent: var(--articles-accent);
+}
+
 .articles-view[hidden],
 .articles-status[hidden],
 .articles-category-grid[hidden],

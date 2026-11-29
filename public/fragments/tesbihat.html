@@ -1,13 +1,22 @@
 <div class="tesbihat-page">
   <section class="tesbihat-view" data-view="home" aria-labelledby="tesbihatHomeTitle">
+    <header class="app-page-header">
+      <button type="button" class="app-page-header-menu" data-app-menu-open aria-label="Menüyü aç" aria-controls="appMenu" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+      <h2 class="app-page-header-title">Tesbihat</h2>
+      <div class="app-page-header-actions">
+        <button type="button" id="tesbihatNotificationButton" class="app-page-header-action tesbihat-notification-button" aria-label="Bildirimler" title="Bildirimler" aria-haspopup="dialog">
+          <i class="fa-solid fa-bell" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
     <div class="tesbihat-location-bar">
       <button type="button" class="tesbihat-change-location" data-open-location>
         <i class="fa-solid fa-location-dot tesbihat-change-location-pin" aria-hidden="true"></i>
         <span id="tesbihatCurrentLocation" class="tesbihat-change-location-name">Konum yükleniyor</span>
         <span class="tesbihat-change-location-action">Değiştir <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
-      </button>
-      <button type="button" id="tesbihatNotificationButton" class="tesbihat-notification-button" aria-label="Bildirimler" title="Bildirimler" aria-haspopup="dialog">
-        <i class="fa-solid fa-bell" aria-hidden="true"></i>
       </button>
     </div>
 
@@ -28,7 +37,7 @@
 
     <p id="tesbihatHomeStatus" class="tesbihat-status" role="status" hidden></p>
 
-    <h4 class="tesbihat-list-heading">Namaz Tesbihatları</h4>
+    <p class="tesbihat-list-heading">Namaz tesbihatları için bir vakit seçin</p>
     <ol id="tesbihatPrayerList" class="tesbihat-prayer-list"></ol>
   </section>
 

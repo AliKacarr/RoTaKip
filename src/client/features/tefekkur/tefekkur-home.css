@@ -1,3 +1,7 @@
+.tefekkur-page .app-page-header {
+    --ph-accent: var(--tf-accent);
+}
+
 .tefekkur-page .tefekkur-section-list {
     display: flex;
     flex-direction: column;

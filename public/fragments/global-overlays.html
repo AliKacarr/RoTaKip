@@ -20,3 +20,102 @@
     </div>
   </div>
 </div>
+
+<!-- Üst çubuktaki ☰ düğmesiyle soldan açılan site menüsü (src/client/shared/app-menu.js). -->
+<div id="appMenu" class="app-menu" hidden>
+  <div class="app-menu-backdrop" data-app-menu-close></div>
+  <aside class="app-menu-panel" role="dialog" aria-modal="true" aria-labelledby="appMenuTitle" tabindex="-1">
+    <div class="app-menu-head">
+      <img class="app-menu-logo" src="/images/favicon.webp" alt="" width="44" height="44" decoding="async">
+      <div class="app-menu-brand">
+        <strong id="appMenuTitle">RoTaKip</strong>
+        <small>Zikir, fikir, şükür</small>
+      </div>
+      <button type="button" class="app-menu-close" data-app-menu-close aria-label="Menüyü kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+
+    <nav class="app-menu-body" aria-label="Site menüsü">
+      <section class="app-menu-section">
+        <h3 class="app-menu-heading">Kısayollar</h3>
+        <a class="app-menu-item" href="/tefekkur?bolum=kaydedilenler" data-app-menu-route style="--item-color: #ff6b33;">
+          <span class="app-menu-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Kaydedilenler<small>Tefekkür'de yıldızladıkların</small></span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="/videolar?bolum=hesabim" data-app-menu-route style="--item-color: #e11d2a;">
+          <span class="app-menu-icon"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Video kütüphanem<small>Geçmiş, beğenilenler, kanallar</small></span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="/gruplar" data-app-menu-route style="--item-color: #2b67c4;">
+          <span class="app-menu-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Okuma grupları<small>Gruplarım ve keşfet</small></span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <section class="app-menu-section">
+        <h3 class="app-menu-heading">Bizi takip edin</h3>
+        <a class="app-menu-item" href="https://www.instagram.com/catikatimelazig/" target="_blank" rel="noopener noreferrer" style="--item-color: #d62976;">
+          <span class="app-menu-icon"><i class="fa-brands fa-instagram" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Instagram<small>@catikatimelazig</small></span>
+          <i class="fa-solid fa-arrow-up-right-from-square app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="https://www.youtube.com/c/%C3%87atikatim" target="_blank" rel="noopener noreferrer" style="--item-color: #e11d2a;">
+          <span class="app-menu-icon"><i class="fa-brands fa-youtube" aria-hidden="true"></i></span>
+          <span class="app-menu-label">YouTube<small>@Çatikatim</small></span>
+          <i class="fa-solid fa-arrow-up-right-from-square app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="https://open.spotify.com/show/1QIENVd5g588MS1eF1ZcKi" target="_blank" rel="noopener noreferrer" style="--item-color: #1db954;">
+          <span class="app-menu-icon"><i class="fa-brands fa-spotify" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Spotify<small>Ateizm Fikrine Cevaplar</small></span>
+          <i class="fa-solid fa-arrow-up-right-from-square app-menu-trail" aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <section class="app-menu-section">
+        <h3 class="app-menu-heading">Uygulamalarımız</h3>
+        <a class="app-menu-item app-menu-app" href="https://www.ateizmfikri.com/" target="_blank" rel="noopener noreferrer">
+          <img class="app-menu-app-icon" src="/images/app-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+          <span class="app-menu-label">Ateizm Fikrine Cevaplar<small>ateizmfikri.com</small></span>
+          <i class="fa-solid fa-arrow-up-right-from-square app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="https://play.google.com/store/apps/details?id=com.ateizmfikrinecevaplar&amp;hl=tr" target="_blank" rel="noopener noreferrer" style="--item-color: #01875f;">
+          <span class="app-menu-icon"><i class="fa-brands fa-google-play" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Google Play'den indir<small>Ateizm Fikrine Cevaplar</small></span>
+          <i class="fa-solid fa-arrow-up-right-from-square app-menu-trail" aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <section class="app-menu-section">
+        <h3 class="app-menu-heading">Kurumsal</h3>
+        <a class="app-menu-item" href="/politikalar/hakkimizda.html" style="--item-color: #5b6472;">
+          <span class="app-menu-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Hakkımızda</span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="/politikalar/gizlilik-politikasi.html" style="--item-color: #5b6472;">
+          <span class="app-menu-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Gizlilik Politikası</span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <a class="app-menu-item" href="/politikalar/cerez-politikasi.html" style="--item-color: #5b6472;">
+          <span class="app-menu-icon"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Çerez Politikası</span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="app-menu-item" data-app-menu-cookies style="--item-color: #5b6472;">
+          <span class="app-menu-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+          <span class="app-menu-label">Çerez tercihlerim</span>
+          <i class="fa-solid fa-chevron-right app-menu-trail" aria-hidden="true"></i>
+        </button>
+      </section>
+
+      <a class="app-menu-contact" href="mailto:alikacardev@gmail.com">
+        <i class="fa-regular fa-envelope" aria-hidden="true"></i><span>İletişime Geç</span>
+      </a>
+    </nav>
+
+    <p class="app-menu-foot">Çatı Katı Elazığ İlim ve Kültür Derneği &copy;</p>
+  </aside>
+</div>

@@ -41,9 +41,11 @@ const bundles = {
       'shared/footer.css',
       'shared/cookies.css',
       'shared/share-modal.css',
+      'shared/page-header.css',
+      'shared/app-menu.css',
       'shell/shell.css'
     ],
-    js: ['shared/native-app.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js'],
+    js: ['shared/native-app.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/app-menu.js'],
     html: ['app-shell.html']
   },
   'group-common': {

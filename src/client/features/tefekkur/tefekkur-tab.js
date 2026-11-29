@@ -190,6 +190,11 @@
                 ns.back();
                 return;
             }
+            // Üst çubuktaki yıldız, ana listedeki Kaydedilenler satırıyla aynı yere gider.
+            if (event.target.closest('[data-open-saved]')) {
+                ns.navigate(routeForSection('kaydedilenler'));
+                return;
+            }
             const row = event.target.closest('.tefekkur-section-row');
             if (row) {
                 ns.navigate(routeForSection(row.dataset.section));
