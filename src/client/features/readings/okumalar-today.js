@@ -166,7 +166,7 @@
   // Profil başlığının sağında güncel seri (0 ise gösterilmez).
   function streakBadgeMarkup(form) {
     const streak = metrics().currentStreak(recordsOf(form.userId));
-    return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>${formatNumber(streak)}<small> gün seri</small></span>` : '';
+    return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>${formatNumber(streak)}<small> gün<span class="ok-entry-streak-word"> seri</span></small></span>` : '';
   }
 
   // Profil başlığı: halkalı avatar (daire.webp), ad + düzenle simgesi, seri ve "Lig · okuma günü · günlük ortalama" alt satırı.
@@ -181,13 +181,14 @@
     const parts = [];
     if (league) parts.push(league.name);
     parts.push(`${formatNumber(total)} okuma günü`);
-    if (month.days > 0 && month.amount > 0) {
-      parts.push(`Günde ${formatNumber(Math.round(month.amount / month.days))} ${unit === 'dakika' ? 'dk' : unit || ''}`.trim());
-    }
+    const average = month.days > 0 && month.amount > 0
+      ? `Günde ${formatNumber(Math.round(month.amount / month.days))} ${unit === 'dakika' ? 'dk' : unit || ''}`.trim()
+      : '';
     const image = (member && member.profileImage) || (me && me.profileImage) || '';
     return {
       avatar: typeof window.safeImageSrc === 'function' ? window.safeImageSrc(image, '/images/default.png') : '/images/default.png',
-      subtitle: parts.join(' · ')
+      subtitle: parts.join(' · '),
+      average
     };
   }
 
@@ -200,6 +201,9 @@
             <p class="ok-entry-greeting-text"><strong>${esc(name)}</strong><button type="button" class="ok-entry-edit" data-action="open-profile" aria-label="Profili düzenle" title="Profili düzenle"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></p>
           </div>
           <p class="ok-entry-greeting-sub" data-slot="profile-sub">${esc(details.subtitle)}</p>
+        </div>
+        <div class="ok-entry-greeting-foot">
+          <span class="ok-entry-greeting-avg" data-slot="profile-avg">${esc(details.average)}</span>
           <span class="ok-entry-streak" data-slot="streak">${streakBadgeMarkup(form)}</span>
         </div>
       </div>`;
@@ -603,6 +607,11 @@
     if (subSlot) {
       const subtitle = profileDetails(form).subtitle;
       if (subSlot.textContent !== subtitle) subSlot.textContent = subtitle;
+    }
+    const avgSlot = root.querySelector('[data-slot="profile-avg"]');
+    if (avgSlot) {
+      const average = profileDetails(form).average;
+      if (avgSlot.textContent !== average) avgSlot.textContent = average;
     }
     const saveButton = root.querySelector('[data-action="save"]');
     if (saveButton) saveButton.disabled = !dirty || saving;

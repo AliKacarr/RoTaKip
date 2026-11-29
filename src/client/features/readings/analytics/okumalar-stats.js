@@ -207,6 +207,7 @@
     const columns = [];
     const months = [];
     let readDays = 0;
+    let totalDays = 0;
     let lastMonth = null;
     for (let week = 0; week < HEATMAP_WEEKS; week++) {
       const weekStart = metrics().addDays(start, week * 7);
@@ -224,6 +225,7 @@
           cells.push('<i class="is-future"></i>');
           continue;
         }
+        totalDays += 1;
         const record = byDate.get(date);
         let className = '';
         if (record && record.status === 'okudum') {
@@ -240,13 +242,16 @@
       <article class="ok-card ok-stats-card ok-stats-wide ok-heatmap">
         <div class="ok-card-head">
           <h3 class="ok-card-title">Son bir yıl</h3>
-          <span class="ok-card-aside">${readDays} gün</span>
         </div>
         <div class="ok-heat-scroll" data-heat-scroll>
           <div class="ok-heat">
             <div class="ok-heat-months" aria-hidden="true">${months.join('')}</div>
-            <div class="ok-heat-grid" role="img" aria-label="Son bir yılda ${readDays} gün okundu">${columns.join('')}</div>
+            <div class="ok-heat-grid" role="img" aria-label="Son bir yılda ${totalDays} günün ${readDays} günü okundu">${columns.join('')}</div>
           </div>
+        </div>
+        <div class="ok-cal-foot ok-heat-foot">
+          <span><strong>${readDays}/${totalDays}</strong> gün okundu</span>
+          <span class="ok-legend" aria-hidden="true">Az<i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i>Çok</span>
         </div>
       </article>`;
   }
@@ -552,7 +557,7 @@
         : `<span class="${classes.join(' ')}" title="${esc(label)}">${inner}</span>`);
     });
 
-    let foot = `<span>${doneDays} gün ${isRead ? 'okundu' : 'yapıldı'}${total > 0 ? ` · ${formatNumber(total)}${unit ? ` ${esc(unit)}` : ''}` : ''}</span>`;
+    let foot = `<span><strong>${doneDays}</strong> gün ${isRead ? 'okundu' : 'yapıldı'}${total > 0 ? ` · <strong>${formatNumber(total)}</strong>${unit ? ` ${esc(unit)}` : ''}` : ''}</span>`;
     if (loading) foot = '<span>Kayıtlar yükleniyor…</span>';
     if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-habit-retry>Tekrar dene</button></span>';
 

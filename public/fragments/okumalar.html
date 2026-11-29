@@ -31,6 +31,10 @@
 
 <section class="okumalar-bolum" id="okumalarBolumGrup" data-okumalar-bolum="grup" role="tabpanel" aria-labelledby="okumalarTabGrup" hidden>
 <div class="ok-ranking" id="okumalarRanking" hidden>
+  <div class="ok-ranking-titlebar">
+    <h2 class="ok-ranking-title">Liderlik panosu</h2>
+    <button type="button" class="ok-link" data-action="ladder">Tüm ligler <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+  </div>
   <div class="ok-ranking-head">
     <div class="ct-segment" role="group" aria-label="Sıralama ölçütü">
       <button type="button" class="ct-segment-btn" data-rank-mode="today" aria-pressed="false">Bugün</button>
@@ -38,7 +42,6 @@
       <button type="button" class="ct-segment-btn" data-rank-mode="past" aria-pressed="false">Geçmiş aylar</button>
       <button type="button" class="ct-segment-btn" data-rank-mode="total" aria-pressed="false">Toplam</button>
     </div>
-    <button type="button" class="ok-link" data-action="ladder">Tüm ligler <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
   </div>
   <!-- Misafir: bu ayın özeti + Gruba Katıl / Giriş Yap (user-cards.js doldurur) -->
   <article class="ok-card ok-guest-cta" id="okumalarGuestCta" hidden>

@@ -44,8 +44,10 @@
 /* Profil başlığı: lig halkalı avatar, ad + seri hapı, alt satırda lig · okuma günü · günlük ortalama */
 .ok-entry-greeting {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px 14px;
+  position: relative;
   margin: 0 0 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--ok-border);
@@ -88,12 +90,18 @@
   outline-offset: 2px;
 }
 
+/* Düzenle düğmesi profil başlığının sağ üst köşesinde durur. */
+.ok-entry-greeting .ok-entry-edit {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
 .ok-entry-edit {
   display: inline-grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  margin-left: 6px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -119,6 +127,7 @@
   display: grid;
   gap: 3px;
   min-width: 0;
+  padding-right: 34px;
 }
 
 .ok-entry-greeting-top {
@@ -158,9 +167,41 @@
   line-height: 1.35;
 }
 
+/* Avatarın altında tam genişlikte satır: "Günde 21 dk" solda, seri rozeti sağ köşede. */
+.ok-entry-greeting-foot {
+  container-type: inline-size;
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ok-border);
+}
+
+/* Yer daralınca "300 gün seri" yerine "300 gün" yazılır. */
+@container (max-width: 200px) {
+  .ok-entry-streak-word {
+    display: none;
+  }
+}
+
+.ok-entry-greeting-avg {
+  min-width: 0;
+  color: var(--ok-muted);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ok-entry-greeting-avg:empty {
+  display: none;
+}
+
 .ok-entry-streak {
-  justify-self: start;
-  margin-top: 3px;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .ok-entry-streak:empty {

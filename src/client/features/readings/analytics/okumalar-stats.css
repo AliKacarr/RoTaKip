@@ -374,6 +374,11 @@ button.ok-cal-cell:focus-visible {
   font-size: 15px;
 }
 
+.ok-cal-foot strong {
+  color: var(--ok-text);
+  font-weight: 700;
+}
+
 .ok-legend {
   display: inline-flex;
   align-items: center;

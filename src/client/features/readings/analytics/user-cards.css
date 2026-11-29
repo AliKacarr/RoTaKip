@@ -9,6 +9,21 @@
   display: none;
 }
 
+.ok-ranking-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ok-ranking-title {
+  margin: 4px 6px 0;
+  color: var(--ok-text);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 .ok-ranking-head {
   display: flex;
   flex-wrap: wrap;
@@ -304,6 +319,7 @@
 
 /* Misafir: yalnız "Bu ayın sıralaması" kartı; ölçüt anahtarı, ligler, mesajlar ve istatistikler giriş sonrası açılır. */
 .ok-ranking.is-guest .ok-ranking-head,
+.ok-ranking.is-guest .ok-ranking-titlebar .ok-link,
 #okumalarBolumGrup.is-guest #okumalarMessages,
 #okumalarBolumGrup.is-guest #okumalarStats {
   display: none;
