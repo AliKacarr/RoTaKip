@@ -99,13 +99,16 @@ img.rk-fade.is-loaded {
 }
 
 .okumalar-section-tab {
-  flex: 1 0 auto;
+  /* Sekmeler eşit genişlikte; içerik sığmazsa kendi genişliğine kadar büyür (track yatay kayar). */
+  flex: 1 1 0;
+  min-width: max-content;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   min-height: 42px;
   padding: 0 16px;
+  line-height: 1;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -139,13 +142,10 @@ img.rk-fade.is-loaded {
   box-shadow: 0 4px 12px rgba(78, 84, 200, 0.3);
 }
 
-/* Metin rengi göstergenin varışıyla birlikte değişir; gösterge gelmeden beyaza dönen etiket kaybolmasın. */
+/* Metin rengi göstergeyle aynı süre ve eğriyle, gecikmesiz değişir: gösterge kayarken yazı da onunla birlikte
+   griden beyaza (ve geri) döner; gösterge varınca yazı gri kalmaz. */
 .okumalar-sections-track.has-indicator .okumalar-section-tab {
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.okumalar-sections-track.has-indicator .okumalar-section-tab.is-active {
-  transition: color 0.2s ease 0.1s, transform 0.15s ease;
+  transition: color 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease;
 }
 
 /* Gösterge hazırsa seçili sekmenin kendi zemini şeffaflaşır; zemini gösterge taşır. */
@@ -159,8 +159,13 @@ img.rk-fade.is-loaded {
   outline-offset: 2px;
 }
 
+/* Font Awesome ikonlarının genişliği farklıdır; sabit kutu ikonları aynı eksende ortalar. */
 .okumalar-section-tab i {
+  flex: none;
+  width: 1.25em;
   font-size: 16px;
+  line-height: 1;
+  text-align: center;
 }
 
 /* ---- Bölüm kapsayıcısı -------------------------------------------------- */
@@ -613,12 +618,9 @@ img.rk-fade.is-loaded {
 }
 
 @media (max-width: 480px) {
-  .okumalar-section-tab i {
-    display: none;
-  }
-
   .okumalar-section-tab {
-    padding: 0 12px;
+    gap: 5px;
+    padding: 0 10px;
   }
 }
 

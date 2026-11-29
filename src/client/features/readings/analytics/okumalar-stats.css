@@ -315,12 +315,12 @@ button.ok-cal-cell:focus-visible {
 }
 
 .ok-cal-day {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .ok-cal-amount {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   opacity: 0.85;
 }
@@ -720,7 +720,7 @@ button.ok-cal-cell:focus-visible {
   }
 
   .ok-cal-day {
-    font-size: 15px;
+    font-size: 13px;
   }
 
   .ok-cal-amount {

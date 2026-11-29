@@ -4,6 +4,8 @@
  * lig ve seri bu alana göre hesaplanır. Yönetici Kur'an, Cevşen gibi yeni alanlar ekleyebilir.
  * Kaldırılan alan silinmez, arşivlenir; "Kaldırılan alanlar"dan geri eklenebilir.
  * Her alan "zorunlu" işaretlenebilir: üyeler günün kaydını, zorunlu alanlar dolmadan kaydedemez.
+ * Bütün sayı alışkanlıkları aynı biçimdedir: olumlu (yapıldı) ve olumsuz (yapılmadı) seçenekler; yönetici
+ * + ile sayı (miktar olarak kaydedilir) ya da yazı ("Okudum", "Kılmadım") seçenek ekler.
  * Her değişiklik (ayrıntı paneli, ekleme, silme, sıra) hemen kaydedilir; ayrı bir "kaydet" adımı yoktur.
  * Kayıt: PUT /api/cetele/:groupId/config
  */
@@ -19,13 +21,16 @@
   ];
   const READ_UNITS = [['sayfa', 'sayfa'], ['dakika', 'dakika']];
   const PRESETS = [
-    { key: 'kuran', label: 'Kur\'an-ı Kerim', icon: 'fa-book-quran', type: 'sayi', unit: 'sayfa', options: [1, 2, 5, 10, 20], step: 1, max: 604, allowCustom: true },
-    { key: 'cevsen', label: 'Cevşen', icon: 'fa-book-open', type: 'sayi', unit: 'bab', options: [1, 3, 5, 10, 25], step: 1, max: 100, allowCustom: true },
-    { key: 'namaz', label: 'Namaz', icon: 'fa-person-praying', type: 'sayi', unit: 'vakit', options: [1, 2, 3, 4, 5], step: 1, max: 5, allowCustom: false },
-    { key: 'tesbihat', label: 'Tesbihat', icon: 'fa-hands-praying', type: 'sayi', unit: 'vakit', options: [1, 2, 3, 4, 5], step: 1, max: 5, allowCustom: false },
-    { key: 'hizmet', label: 'Hizmet', icon: 'fa-hand-holding-heart', type: 'sayi', unit: 'saat', options: [0.5, 1, 2, 3], step: 0.5, max: 24, allowCustom: true },
-    { key: 'not', label: 'Günlük not', icon: 'fa-note-sticky', type: 'metin', unit: '', options: [], step: 1, max: 280, allowCustom: true }
+    { key: 'kuran', label: 'Kur\'an-ı Kerim', icon: 'fa-book-quran', type: 'sayi', unit: 'sayfa', positiveOptions: [1, 2, 5, 10, 20, 'Okudum'], negativeOptions: ['Okumadım'], step: 1, max: 604, allowCustom: true },
+    { key: 'cevsen', label: 'Cevşen', icon: 'fa-book-open', type: 'sayi', unit: 'bab', positiveOptions: [1, 3, 5, 10, 25, 'Okudum'], negativeOptions: ['Okumadım'], step: 1, max: 100, allowCustom: true },
+    { key: 'namaz', label: 'Namaz', icon: 'fa-person-praying', type: 'sayi', unit: 'vakit', positiveOptions: [1, 2, 3, 4, 5], negativeOptions: ['Kılmadım'], step: 1, max: 5, allowCustom: false },
+    { key: 'tesbihat', label: 'Tesbihat', icon: 'fa-hands-praying', type: 'sayi', unit: 'vakit', positiveOptions: [1, 2, 3, 4, 5], negativeOptions: ['Yapmadım'], step: 1, max: 5, allowCustom: false },
+    { key: 'hizmet', label: 'Hizmet', icon: 'fa-hand-holding-heart', type: 'sayi', unit: 'saat', positiveOptions: [0.5, 1, 2, 3], negativeOptions: [], step: 0.5, max: 24, allowCustom: true },
+    { key: 'not', label: 'Günlük not', icon: 'fa-note-sticky', type: 'metin', unit: '', positiveOptions: [], negativeOptions: [], step: 1, max: 280, allowCustom: true }
   ];
+  const MAX_CHOICES = 8;
+  const MAX_CHOICE_LENGTH = 20;
+  const STEPS = [1, 0.5, 0.25];
   let draft = null;
   let draftGroupId = null;
   let pending = 0; // sunucuya gitmeyi bekleyen/giden kayıt sayısı
@@ -46,7 +51,21 @@
   }
 
   function cloneField(field) {
-    return { ...field, options: [...(field.options || [])], archived: field.archived === true };
+    return {
+      ...field,
+      positiveOptions: [...(field.positiveOptions || [])],
+      negativeOptions: [...(field.negativeOptions || [])],
+      options: [...(field.options || [])],
+      archived: field.archived === true
+    };
+  }
+
+  const numbersOf = list => list.filter(item => typeof item === 'number');
+  const choiceText = option => (typeof option === 'number' ? formatNumber(option) : String(option));
+
+  // Sunucuyla aynı sıra: sayılar küçükten büyüğe, yazılar eklendiği sırayla.
+  function sortChoices(list) {
+    return [...numbersOf(list).sort((a, b) => a - b), ...list.filter(item => typeof item === 'string')];
   }
 
   // Okuma alanı (ilk açık alan) başta, arşivlenenler sonda tutulur.
@@ -60,9 +79,11 @@
 
   function fieldSummary(field) {
     if (field.type === 'metin') return 'kısa metin';
-    const options = field.options.length ? field.options.map(formatNumber).join(' · ') : 'serbest giriş';
-    const zero = field.zeroLabel ? ` · ${field.zeroLabel}` : '';
-    return `${field.unit || 'birimsiz'} · ${options}${zero}`;
+    const positive = field.positiveOptions || [];
+    const negative = field.negativeOptions || [];
+    const options = positive.length ? positive.map(choiceText).join(' · ') : 'serbest giriş';
+    const missed = negative.length ? ` · ${negative.map(choiceText).join(' · ')}` : '';
+    return `${field.unit || 'birimsiz'} · ${options}${missed}`;
   }
 
   function slugify(label) {
@@ -85,12 +106,12 @@
     return key;
   }
 
-  function parseOptions(text) {
-    return String(text || '')
-      .split(/,\s+|[\s;]+/)
-      .map(part => part.trim().replace(',', '.'))
-      .filter(Boolean)
-      .map(Number);
+  // Yöneticinin + ile yazdığı seçenek: yalnız rakamsa sayı (miktar), değilse yazı.
+  function parseChoice(text) {
+    const value = String(text || '').trim().replace(/\s+/g, ' ');
+    if (!value) return null;
+    if (/^\d+([.,]\d+)?$/.test(value)) return Number(value.replace(',', '.'));
+    return value;
   }
 
   // ---- Alan ekleme ve düzenleme --------------------------------------------
@@ -120,7 +141,7 @@
             <small>${activeKeys.has(preset.key) ? 'Eklendi' : esc(fieldSummary(preset))}</small>
           </button>`).join('')}
       </div>
-      <button type="button" class="ok-btn ok-btn-soft ok-btn-block" data-action="custom"><i class="fa-solid fa-pen" aria-hidden="true"></i> Kendi alışkanlığını oluştur</button>`;
+      <button type="button" class="ok-btn ok-btn-soft ok-btn-block" data-action="custom"><i class="fa-solid fa-pen" aria-hidden="true"></i> Yeni alışkanlık oluştur</button>`;
     const sheet = window.RoTaKipBottomSheet.open({
       title: 'Alışkanlık ekle',
       subtitle: 'Üyeler bu alışkanlığı her gün doldurur',
@@ -143,32 +164,55 @@
     });
   }
 
+  // Olumlu / olumsuz seçenek listesi: haplar (× ile kaldırılır) ve sonda + (yazı ya da sayı ekler).
+  function choiceListMarkup(kind, list, adding) {
+    const negative = kind === 'negative';
+    const items = list.map((option, index) => `
+      <span class="ct-chip ct-choice${negative ? ' ct-chip-negative' : ''}">
+        <span>${esc(choiceText(option))}</span>
+        <button type="button" class="ct-choice-remove" data-choice-remove="${index}" aria-label="${esc(choiceText(option))} seçeneğini kaldır"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </span>`).join('');
+    const add = adding
+      ? `<span class="ct-custom">
+          <input type="text" maxlength="${MAX_CHOICE_LENGTH}" data-choice-input aria-label="${negative ? 'Olumsuz' : 'Olumlu'} seçenek" placeholder="${negative ? 'Ör. Okumadım' : 'Ör. Okudum'}">
+          <button type="button" class="ct-chip ct-chip-ok" data-choice-ok>Ekle</button>
+        </span>`
+      : `<button type="button" class="ct-chip ct-chip-add" data-choice-add aria-label="${negative ? 'Olumsuz' : 'Olumlu'} seçenek ekle"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>`;
+    return `${items}${add}`;
+  }
+
   function openFieldSheet(index) {
     if (!window.RoTaKipBottomSheet) return;
     const isNew = index === null;
     const isRead = index === 0;
     const field = isNew
-      ? { key: '', label: '', type: 'sayi', unit: 'adet', options: [1, 2, 3, 5], step: 1, max: 100, allowCustom: true, zeroLabel: '', required: false, archived: false }
+      ? { key: '', label: '', type: 'sayi', unit: 'adet', positiveOptions: [1, 2, 3, 5], negativeOptions: [], step: 1, max: 100, allowCustom: true, required: false, archived: false }
       : draft.fields[index];
-    const typeLocked = !isNew && draft.existingKeys.has(field.key);
+    const typeLocked = isRead || (!isNew && draft.existingKeys.has(field.key));
     const units = isRead ? READ_UNITS : UNITS;
+    // Okuma alışkanlığı lig hesabında kullanıldığı için tam sayılıdır.
+    const steps = isRead ? [1] : STEPS;
+    const lists = {
+      positive: sortChoices(field.positiveOptions || []),
+      negative: sortChoices(field.negativeOptions || [])
+    };
+    const adding = { positive: false, negative: false };
     const content = document.createElement('form');
     content.className = 'ct-field-form';
     content.noValidate = true;
     content.innerHTML = `
-      ${isRead ? '<p class="ct-form-note"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Lig ve seri bu alışkanlığa göre hesaplanır. Doldurulan her gün bir okuma günü sayılır.</p>' : ''}
+      ${isRead ? '<p class="ct-form-note"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Lig ve seri bu alışkanlığa göre hesaplanır. Olumlu seçenek seçilen her gün bir okuma günü sayılır.</p>' : ''}
       <label class="ct-form-row">
         <span>Ad</span>
         <input type="text" name="label" maxlength="30" required value="${esc(field.label)}" placeholder="${isRead ? 'Kitap okuma' : 'Ör. Kur\'an-ı Kerim'}" data-autofocus>
       </label>
-      ${isRead ? '' : `
-        <label class="ct-form-row">
-          <span>Tür</span>
-          <select name="type" ${typeLocked ? 'disabled' : ''}>
-            <option value="sayi" ${field.type === 'sayi' ? 'selected' : ''}>Sayı</option>
-            <option value="metin" ${field.type === 'metin' ? 'selected' : ''}>Kısa metin</option>
-          </select>
-        </label>`}
+      <label class="ct-form-row">
+        <span>Tür</span>
+        <select name="type" ${typeLocked ? 'disabled' : ''}>
+          <option value="sayi" ${field.type === 'sayi' ? 'selected' : ''}>Sayı</option>
+          <option value="metin" ${field.type === 'metin' ? 'selected' : ''}>Kısa metin</option>
+        </select>
+      </label>
       <div class="ct-number-settings">
         <label class="ct-form-row">
           <span>Birim</span>
@@ -176,27 +220,25 @@
             ${units.map(([value, label]) => `<option value="${value}" ${field.unit === value ? 'selected' : ''}>${label}</option>`).join('')}
           </select>
         </label>
-        <label class="ct-form-row">
-          <span>Hızlı seçimler <small>(boşlukla ayırın)</small></span>
-          <input type="text" name="options" inputmode="decimal" value="${esc(field.options.map(formatNumber).join(' '))}" placeholder="5 10 20 30">
+        <div class="ct-form-row ct-choice-row">
+          <span>Olumlu seçenekler <small>(metin veya sayı olarak)</small></span>
+          <div class="ct-choice-list" data-choices="positive"></div>
+        </div>
+        <div class="ct-form-row ct-choice-row">
+          <span>Olumsuz seçenekler <small>(metin veya sayı olarak)</small></span>
+          <div class="ct-choice-list" data-choices="negative"></div>
+        </div>
+        <label class="ct-form-check">
+          <input type="checkbox" name="allowCustom" ${field.allowCustom ? 'checked' : ''}>
+          <span>Seçenekler dışında farklı değer girilebilsin</span>
         </label>
-        <label class="ct-form-row">
-          <span>${isRead ? 'Okumadım' : '"Yapmadım"'} seçeneğinin adı <small>(${isRead ? 'boşsa "Okumadım"' : 'isteğe bağlı'})</small></span>
-          <input type="text" name="zeroLabel" maxlength="20" value="${esc(field.zeroLabel || '')}" placeholder="${isRead ? 'Ör. Yapmadım' : 'Ör. Kılmadım'}">
-        </label>
-        ${isRead ? '' : `
-          <label class="ct-form-check">
-            <input type="checkbox" name="allowCustom" ${field.allowCustom ? 'checked' : ''}>
-            <span>Hızlı seçimler dışında değer girilebilsin</span>
-          </label>`}
         <div class="ct-form-pair ct-custom-limits">
-          ${isRead ? '' : `
-            <label class="ct-form-row">
-              <span>Adım</span>
-              <select name="step">
-                ${[1, 0.5, 0.25].map(step => `<option value="${step}" ${field.step === step ? 'selected' : ''}>${formatNumber(step)}</option>`).join('')}
-              </select>
-            </label>`}
+          <label class="ct-form-row">
+            <span>Adım</span>
+            <select name="step">
+              ${steps.map(step => `<option value="${step}" ${field.step === step ? 'selected' : ''}>${formatNumber(step)}</option>`).join('')}
+            </select>
+          </label>
           <label class="ct-form-row">
             <span>Üst sınır</span>
             <input type="number" name="max" min="1" max="99999" step="any" value="${field.max}">
@@ -220,18 +262,83 @@
       className: 'ok-sheet',
       content
     });
+    const error = content.querySelector('.ct-form-error');
+    const showError = message => {
+      error.textContent = message;
+      error.hidden = false;
+    };
     const numberSettings = content.querySelector('.ct-number-settings');
     const typeSelect = content.elements.type;
-    const currentType = () => (typeSelect ? typeSelect.value : 'sayi');
-    const syncType = () => { numberSettings.hidden = currentType() === 'metin'; };
-    typeSelect?.addEventListener('change', syncType);
+    const syncType = () => { numberSettings.hidden = typeSelect.value === 'metin'; };
+    typeSelect.addEventListener('change', syncType);
     syncType();
-    // Adım ve üst sınır yalnız serbest değer girişini sınırlar; yalnız hızlı seçim varsa gösterilmez.
+    // Adım ve üst sınır yalnız serbest değer girişini sınırlar; yalnız seçenekler varsa gösterilmez.
     const limits = content.querySelector('.ct-custom-limits');
     const allowCustomInput = content.elements.allowCustom;
-    const syncLimits = () => { limits.hidden = Boolean(allowCustomInput) && !allowCustomInput.checked; };
-    allowCustomInput?.addEventListener('change', syncLimits);
+    const syncLimits = () => { limits.hidden = !allowCustomInput.checked; };
+    allowCustomInput.addEventListener('change', syncLimits);
     syncLimits();
+
+    const renderList = (kind, focus = false) => {
+      const container = content.querySelector(`[data-choices="${kind}"]`);
+      container.innerHTML = choiceListMarkup(kind, lists[kind], adding[kind]);
+      if (focus) container.querySelector(adding[kind] ? '[data-choice-input]' : '[data-choice-add]')?.focus();
+    };
+    // Açık "ekle" kutusundaki yazıyı listeye ekler. Hata varsa mesajı döndürür; boşsa kutuyu kapatır.
+    const commitChoice = kind => {
+      const input = content.querySelector(`[data-choices="${kind}"] [data-choice-input]`);
+      if (!input) return '';
+      const choice = parseChoice(input.value);
+      if (choice === null) {
+        adding[kind] = false;
+        renderList(kind, true);
+        return '';
+      }
+      const positive = kind === 'positive';
+      if (typeof choice === 'number' && (!Number.isFinite(choice) || choice < 0 || (positive && choice === 0))) {
+        return positive ? 'Olumlu sayı seçenekleri 0\'dan büyük olmalı.' : 'Sayı seçenekleri 0 ya da daha büyük olmalı.';
+      }
+      if (typeof choice === 'string' && choice.length > MAX_CHOICE_LENGTH) return `Seçenekler en çok ${MAX_CHOICE_LENGTH} karakter olabilir.`;
+      if ([...lists.positive, ...lists.negative].includes(choice)) return `"${choiceText(choice)}" zaten bir seçenek.`;
+      if (lists[kind].length >= MAX_CHOICES) return `En çok ${MAX_CHOICES} ${positive ? 'olumlu' : 'olumsuz'} seçenek olabilir.`;
+      lists[kind] = sortChoices([...lists[kind], choice]);
+      adding[kind] = false;
+      renderList(kind, true);
+      error.hidden = true;
+      return '';
+    };
+    content.querySelectorAll('[data-choices]').forEach(container => {
+      const kind = container.dataset.choices;
+      renderList(kind);
+      container.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.choiceRemove !== undefined) {
+          lists[kind].splice(Number(button.dataset.choiceRemove), 1);
+          renderList(kind);
+        } else if (button.dataset.choiceAdd !== undefined) {
+          adding[kind] = true;
+          renderList(kind, true);
+        } else if (button.dataset.choiceOk !== undefined) {
+          const message = commitChoice(kind);
+          if (message) showError(message);
+        }
+      });
+      container.addEventListener('keydown', event => {
+        if (!event.target.matches('[data-choice-input]')) return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          const message = commitChoice(kind);
+          if (message) showError(message);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          adding[kind] = false;
+          renderList(kind, true);
+        }
+      });
+    });
+
     const deleteButton = content.querySelector('[data-action="delete-field"]');
     deleteButton?.addEventListener('click', async () => {
       const note = content.querySelector('.ct-delete-note');
@@ -249,46 +356,56 @@
         return;
       }
       deleteButton.disabled = false;
-      const error = content.querySelector('.ct-form-error');
-      error.textContent = result.error;
-      error.hidden = false;
+      showError(result.error);
     });
     content.addEventListener('submit', async event => {
       event.preventDefault();
-      const error = content.querySelector('.ct-form-error');
-      const showError = message => {
-        error.textContent = message;
-        error.hidden = false;
-      };
       const label = content.elements.label.value.trim().replace(/\s+/g, ' ');
-      const type = currentType();
+      const type = typeSelect.value;
       const required = content.elements.required.checked;
       if (!label) return showError('Alışkanlık adı gerekli.');
       let next;
       if (type === 'metin') {
-        next = { key: field.key, label, type, unit: '', options: [], step: 1, max: 280, allowCustom: true, zeroLabel: '', required, archived: false };
+        next = { key: field.key, label, type, unit: '', positiveOptions: [], negativeOptions: [], options: [], step: 1, max: 280, allowCustom: true, required, archived: false };
       } else {
-        const options = [...new Set(parseOptions(content.elements.options.value))].sort((a, b) => a - b);
-        const allowCustom = isRead ? true : content.elements.allowCustom.checked;
+        // "Ekle"ye basılmadan bırakılan yazı da seçenek olarak alınır.
+        for (const kind of ['positive', 'negative']) {
+          const message = commitChoice(kind);
+          if (message) return showError(message);
+        }
+        const positiveOptions = sortChoices(lists.positive);
+        const negativeOptions = sortChoices(lists.negative);
+        const numbers = [...numbersOf(positiveOptions), ...numbersOf(negativeOptions)];
+        const allowCustom = allowCustomInput.checked;
         const fitsStep = (value, size) => Math.abs(value / size - Math.round(value / size)) < 1e-9;
-        let step = isRead ? 1 : Number(content.elements.step.value);
+        let step = Number(content.elements.step.value);
         let max = Number(content.elements.max.value);
         if (!allowCustom) {
-          // Serbest giriş kapalıyken adım ve üst sınır hızlı seçimlerden türetilir.
-          if (options.some(option => !Number.isFinite(option) || option < 0)) return showError('Hızlı seçimler geçerli sayılar olmalı.');
-          step = [1, 0.5, 0.25].find(size => options.every(option => fitsStep(option, size)));
-          if (!step) return showError('Hızlı seçimler en çok 0,25 hassasiyetinde olabilir.');
-          max = Math.max(step, ...options);
+          // Serbest giriş kapalıyken adım ve üst sınır sayı seçeneklerinden türetilir.
+          step = steps.find(size => numbers.every(number => fitsStep(number, size)));
+          if (!step) return showError(isRead ? 'Okuma alışkanlığında sayı seçenekleri tam sayı olmalı.' : 'Sayı seçenekleri en çok 0,25 hassasiyetinde olabilir.');
+          max = Math.max(step, ...numbers);
         }
         const onStep = value => fitsStep(value, step);
         if (!Number.isFinite(max) || max < step || max > 99999 || !onStep(max)) return showError('Üst sınır adıma uygun bir sayı olmalı.');
-        if (options.length > 8) return showError('En çok 8 hızlı seçim olabilir.');
-        if (options.some(option => !Number.isFinite(option) || option < 0 || option > max || !onStep(option))) {
-          return showError('Hızlı seçimler 0 ile üst sınır arasında ve adıma uygun olmalı.');
+        if (numbers.some(number => number > max || !onStep(number))) {
+          return showError(isRead && step === 1 ? 'Sayı seçenekleri tam sayı ve üst sınırdan küçük olmalı.' : 'Sayı seçenekleri üst sınırdan küçük ve adıma uygun olmalı.');
         }
-        const zeroLabel = content.elements.zeroLabel.value.trim().replace(/\s+/g, ' ');
-        if (!allowCustom && !options.length && !zeroLabel) return showError('Hızlı seçim ya da serbest giriş olmalı.');
-        next = { key: field.key, label, type, unit: content.elements.unit.value, options, step, max, allowCustom, zeroLabel, required, archived: false };
+        if (!allowCustom && !positiveOptions.length) return showError('En az bir olumlu seçenek ekleyin ya da farklı değer girilebilsin.');
+        next = {
+          key: field.key,
+          label,
+          type,
+          unit: content.elements.unit.value,
+          positiveOptions,
+          negativeOptions,
+          options: numbersOf(positiveOptions),
+          step,
+          max,
+          allowCustom,
+          required,
+          archived: false
+        };
       }
       error.hidden = true;
       const submitButton = content.querySelector('button[type="submit"]');

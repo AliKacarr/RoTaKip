@@ -351,12 +351,13 @@
       list.forEach(user => {
         cetele.entriesForUser(user._id).forEach(entry => {
           if (String(entry.date).slice(0, 7) !== month) return;
-          const value = Number(entry.values?.[field.key]);
-          // 0 = "yapmadım" bildirimi: toplama katkısı yok, yapılan gün sayılmaz.
-          if (!Number.isFinite(value) || value <= 0) return;
-          total += value;
+          // Olumsuz seçenek: yapılan gün sayılmaz. Olumlu yazı seçeneği ("Kıldım"): gün sayılır, toplama katkısı yok.
+          const habit = cetele.habitOf(entry.values?.[field.key]);
+          if (!habit || !habit.done) return;
           days += 1;
-          byUser.set(String(user._id), (byUser.get(String(user._id)) || 0) + value);
+          if (habit.amount === null) return;
+          total += habit.amount;
+          byUser.set(String(user._id), (byUser.get(String(user._id)) || 0) + habit.amount);
         });
       });
       const top = [...byUser.entries()].sort((a, b) => b[1] - a[1])[0];
@@ -456,18 +457,19 @@
     return month < fallback ? month : fallback;
   }
 
-  // { done, missed, amount, text } ya da boş gün için null.
+  // { done, missed, amount, text, choice } ya da boş gün için null. choice: seçilen yazı seçeneği.
   function habitDayOf(value, isRead) {
     if (isRead) {
       if (!value || !value.status) return null;
-      if (value.status === 'okumadım') return { missed: true };
-      return value.status === 'okudum' ? { done: true, amount: amountOf(value) } : null;
+      const choice = typeof value.choice === 'string' && value.choice ? value.choice : null;
+      if (value.status === 'okumadım') return { missed: true, choice };
+      return value.status === 'okudum' ? { done: true, amount: amountOf(value), choice } : null;
     }
-    if (value === undefined || value === null || value === '') return null;
-    if (typeof value === 'string') return { done: true, text: value };
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    return number > 0 ? { done: true, amount: number } : { missed: true };
+    const habit = window.RoTaKipCetele?.habitOf(value);
+    if (!habit) return null;
+    if (habit.text) return { done: true, text: habit.text };
+    if (!habit.done) return { missed: true, choice: habit.choice };
+    return { done: true, amount: habit.amount, choice: habit.choice };
   }
 
   function habitCalendarCard(config) {
@@ -518,7 +520,7 @@
 
     const unit = isRead ? amountUnit() : (field.unit || '');
     const doneWord = isRead ? 'okudu' : 'yapıldı';
-    const missedWord = field.zeroLabel ? field.zeroLabel.toLocaleLowerCase('tr') : (isRead ? 'okumadı' : 'yapılmadı');
+    const missedWord = isRead ? 'okumadı' : 'yapılmadı';
     const days = [];
     for (let day = 1; day <= daysInMonth; day++) {
       const date = `${monthKey}-${String(day).padStart(2, '0')}`;
@@ -540,15 +542,16 @@
       if (date === today) classes.push('is-today');
       if (future) classes.push('is-future');
       let detail = 'boş';
-      if (info && info.missed) detail = missedWord;
+      if (info && info.missed) detail = info.choice ? info.choice.toLocaleLowerCase('tr') : missedWord;
       else if (info && info.done) {
         detail = doneWord;
         if (amount !== null) detail += `, ${formatNumber(amount)}${unit ? ` ${unit}` : ''}`;
+        else if (info.choice) detail += `: ${info.choice}`;
         else if (info.text) detail += `: ${info.text.length > 60 ? `${info.text.slice(0, 60)}…` : info.text}`;
       }
       let mark = '';
       if (amount !== null) mark = `<span class="ok-cal-amount">${formatNumber(amount)}</span>`;
-      else if (info && info.text) mark = '<span class="ok-cal-amount">✓</span>';
+      else if (info && info.done) mark = '<span class="ok-cal-amount">✓</span>';
       else if (info && info.missed) mark = '<span class="ok-cal-amount">✕</span>';
       const inner = `<span class="ok-cal-day">${day}</span>${mark}`;
       const label = `${day} ${metrics().MONTH_NAMES[month - 1]}: ${detail}`;

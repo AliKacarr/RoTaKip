@@ -1,7 +1,7 @@
 /*
  * Okumalar › Bugün bölümü.
- * - Giriş kartı: okuma alanı (ilk alan, varsayılan "Kitap okuma") için hızlı seçimler (5, 10, 20…);
- *   altında grubun diğer alanları. Değişiklikler önce taslakta (form.drafts) tutulur; "Kaydet" hepsini
+ * - Giriş kartı: okuma alanı (ilk alan, varsayılan "Kitap okuma") ve altında grubun diğer alanları; hepsi
+ *   aynı biçimde olumlu (5, 10, Okudum…) ve olumsuz (Okumadım…) seçenek hapları ve isteğe bağlı serbest sayı. Değişiklikler önce taslakta (form.drafts) tutulur; "Kaydet" hepsini
  *   tek seferde yazar, "Temizle" tüm alanları boşaltır. Zorunlu alanlar (field.required) kayıtta denetlenir.
  *   Grup düzenleme aralığı izin veriyorsa önceki günler de seçilebilir.
  * - Özetim: bu ay, toplam, lig ilerlemesi ve son 30 günün çubuk grafiği.
@@ -265,7 +265,7 @@
   function setDraft(form, field, value) {
     const saved = cetele().valuesFor(form.userId, form.date)[field.key];
     const draft = { ...(form.drafts.get(form.date) || {}) };
-    if (value === saved || (value === null && isBlank(saved))) delete draft[field.key];
+    if (cetele().sameValue(value, saved) || (value === null && isBlank(saved))) delete draft[field.key];
     else draft[field.key] = value;
     if (Object.keys(draft).length) form.drafts.set(form.date, draft);
     else form.drafts.delete(form.date);
@@ -413,8 +413,8 @@
 
   function dayStateMarkup(form) {
     const reading = cetele().readingOf(form.userId, form.date);
-    if (reading?.status === 'okudum') return '<span class="is-read"><i class="fa-regular fa-circle-check" aria-hidden="true"></i> Okudum</span>';
-    if (reading?.status === 'okumadım') return `<span class="is-missed"><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i> ${esc(zeroChoiceLabel(cetele().readField()))}</span>`;
+    if (reading?.status === 'okudum') return `<span class="is-read"><i class="fa-regular fa-circle-check" aria-hidden="true"></i> ${esc(reading.choice || 'Okudum')}</span>`;
+    if (reading?.status === 'okumadım') return `<span class="is-missed"><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i> ${esc(reading.choice || 'Okumadım')}</span>`;
     return '';
   }
 
@@ -452,21 +452,48 @@
       </div>`;
   }
 
-  // Okuma alanında 0 değeri "Okumadım" demektir (okuma durumu 'okumadım').
   function isReadField(field) {
     return field.key === cetele().readField()?.key;
   }
 
-  // 0 değerli "yapmadım" seçeneğinin adı: yöneticinin verdiği ad. Okuma alanında boşsa "Okumadım" olur
-  // (her zaman vardır); diğer alanlarda boşsa seçenek yoktur ('').
-  function zeroChoiceLabel(field) {
-    const label = String(field.zeroLabel || '');
-    return isReadField(field) ? label || 'Okumadım' : label;
+  // Alışkanlığın hapları: önce olumlu, sonra olumsuz seçenekler (her alışkanlıkta aynı biçim).
+  // Hapın değeri: olumlu sayı → sayı (miktar), yazı → { done, choice }, olumsuz sayı → { done: false, amount }.
+  function choiceChips(field) {
+    const chip = (option, done) => (typeof option === 'number'
+      ? { done, label: formatNumber(option), value: done ? option : { done: false, amount: option } }
+      : { done, label: String(option), value: { done, choice: String(option) } });
+    return [
+      ...(field.positiveOptions || []).map(option => chip(option, true)),
+      ...(field.negativeOptions || []).map(option => chip(option, false))
+    ];
+  }
+
+  // Değere karşılık gelen hapın sırası; yoksa -1. Seçenek adı saklanmamış eski değerler
+  // (0 = yapmadım, miktarsız okudum) aynı yöndeki ilk yazı seçeneğine düşer.
+  function selectedChipIndex(field, value) {
+    if (value === undefined || value === null) return -1;
+    const chips = choiceChips(field);
+    const exact = chips.findIndex(chip => cetele().sameValue(chip.value, value));
+    if (exact >= 0) return exact;
+    const habit = cetele().habitOf(value);
+    if (!habit || habit.choice || habit.amount !== null) return -1;
+    return chips.findIndex(chip => chip.done === habit.done && typeof chip.value === 'object' && chip.value.choice);
+  }
+
+  // Seçeneklerde karşılığı olmayan değerin (serbest sayı, adı değişmiş eski seçenek) hap adı.
+  function valueLabel(field, value) {
+    const habit = cetele().habitOf(value);
+    if (!habit) return '';
+    if (habit.choice) return habit.choice;
+    if (habit.amount !== null) return formatNumber(habit.amount);
+    if (isReadField(field)) return habit.done ? 'Okudum' : 'Okumadım';
+    return habit.done ? 'Yapıldı' : 'Yapılmadı';
   }
 
   function fieldValueText(field, value) {
-    if (value === undefined || value === null) return esc(field.unit);
-    return value === 0 && zeroChoiceLabel(field) ? esc(zeroChoiceLabel(field)) : withUnit(value, field.unit);
+    const habit = cetele().habitOf(value);
+    if (!habit) return esc(field.unit);
+    return habit.amount !== null && !habit.choice ? withUnit(habit.amount, field.unit) : esc(valueLabel(field, value));
   }
 
   function requiredMark(field) {
@@ -475,20 +502,16 @@
 
   function numberFieldMarkup(form, field, value) {
     const hasValue = value !== undefined && value !== null;
-    const zeroLabel = zeroChoiceLabel(field);
     const locked = isLocked(form);
     const lock = locked ? ' disabled' : '';
-    const isCustomValue = hasValue && !field.options.includes(value) && !(zeroLabel && value === 0);
-    const unreadChip = zeroLabel
-      ? `<button type="button" class="ct-chip ct-chip-unread${value === 0 ? ' is-selected' : ''}" role="radio"
-          aria-checked="${value === 0}" data-value="0"${lock}>${esc(zeroLabel)}</button>`
-      : '';
-    // Hızlı seçimlerde 0 yazılmışsa ve "yapmadım" adı da varsa aynı hap iki kez çıkmasın.
-    const chips = field.options.filter(option => !(option === 0 && zeroLabel)).map(option => `
-      <button type="button" class="ct-chip${hasValue && value === option ? ' is-selected' : ''}" role="radio"
-        aria-checked="${hasValue && value === option}" data-value="${option}"${lock}>${formatNumber(option)}</button>`).join('') + unreadChip;
-    const customChip = isCustomValue
-      ? `<button type="button" class="ct-chip is-selected" role="radio" aria-checked="true" data-value="${value}"${lock}>${formatNumber(value)}</button>`
+    const selectedIndex = selectedChipIndex(field, value);
+    const chips = choiceChips(field).map((chip, index) => `
+      <button type="button" class="ct-chip${chip.done ? '' : ' ct-chip-negative'}${index === selectedIndex ? ' is-selected' : ''}" role="radio"
+        aria-checked="${index === selectedIndex}" data-chip="${index}"${lock}>${esc(chip.label)}</button>`).join('');
+    // Seçeneklerde karşılığı olmayan değer (serbest sayı ya da kaldırılmış seçenek) seçili hap olarak görünür.
+    const extraLabel = hasValue && selectedIndex < 0 ? valueLabel(field, value) : '';
+    const customChip = extraLabel
+      ? `<button type="button" class="ct-chip is-selected${cetele().habitOf(value)?.done ? '' : ' ct-chip-negative'}" role="radio" aria-checked="true" data-chip="extra" data-label="${esc(extraLabel)}"${lock}>${esc(extraLabel)}</button>`
       : '';
     const customEditor = field.allowCustom && !locked
       ? (form.openCustom.has(field.key)
@@ -533,7 +556,7 @@
     const date = activeDate(form);
     const signature = [
       window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', date, isLocked(form) ? 1 : 0, metrics().todayKey(), editableDays().join(','), weekPages(form.weeksBack).map(days => days[0]).join(','),
-      fields.map(field => `${field.key}:${field.label}:${field.unit}:${field.options.join(',')}:${field.zeroLabel || ''}:${field.max}:${field.required ? 1 : 0}`).join(';'),
+      fields.map(field => `${field.key}:${field.label}:${field.unit}:${JSON.stringify(field.positiveOptions || [])}:${JSON.stringify(field.negativeOptions || [])}:${field.allowCustom ? 1 : 0}:${field.max}:${field.required ? 1 : 0}`).join(';'),
       [...form.openCustom].join(','),
       cetele().loaded
     ].join('|');
@@ -629,13 +652,16 @@
       if (field.type !== 'sayi') return;
       const fieldValue = values[field.key];
       const hasValue = fieldValue !== undefined && fieldValue !== null;
-      const chipValues = Array.from(fieldElement.querySelectorAll('.ct-chip[data-value]')).map(chip => Number(chip.dataset.value));
-      if (hasValue && !chipValues.includes(fieldValue)) {
+      const index = selectedChipIndex(field, fieldValue);
+      const extra = fieldElement.querySelector('.ct-chip[data-chip="extra"]');
+      const extraLabel = hasValue && index < 0 ? valueLabel(field, fieldValue) : '';
+      // Seçeneklerde olmayan değer geldiyse (ya da gittiyse) alan yeniden çizilir.
+      if ((extra ? extra.dataset.label : '') !== extraLabel) {
         form.signature = '';
         return;
       }
-      fieldElement.querySelectorAll('.ct-chip[data-value]').forEach(chip => {
-        const selected = hasValue && Number(chip.dataset.value) === fieldValue;
+      fieldElement.querySelectorAll('.ct-chip[data-chip]').forEach(chip => {
+        const selected = chip.dataset.chip === 'extra' || Number(chip.dataset.chip) === index;
         chip.classList.toggle('is-selected', selected);
         chip.setAttribute('aria-checked', String(selected));
       });
@@ -692,7 +718,7 @@
     form.invalid = null;
     form.openCustom.clear();
     void cetele().setValues(form.userId, date, changes);
-    if (changes[readKey] > 0) celebrate(form, before, date);
+    if (cetele().habitOf(changes[readKey])?.done) celebrate(form, before, date);
     renderForm(form, { force: true });
   }
 
@@ -739,11 +765,17 @@
     const fieldElement = target.closest('.ct-field');
     const field = fieldElement && cetele().activeFields().find(item => item.key === fieldElement.dataset.key);
     if (!field) return;
-    if (target.dataset.value !== undefined) {
-      const value = Number(target.dataset.value);
-      const current = displayValues(form, form.date)[field.key];
+    if (target.dataset.chip !== undefined) {
       // Seçili hapa yeniden dokunmak alanı boşaltır.
-      setNumberField(form, field, current === value ? null : value);
+      if (target.dataset.chip === 'extra') {
+        setNumberField(form, field, null);
+        return;
+      }
+      const index = Number(target.dataset.chip);
+      const chip = choiceChips(field)[index];
+      if (!chip) return;
+      const current = displayValues(form, form.date)[field.key];
+      setNumberField(form, field, selectedChipIndex(field, current) === index ? null : chip.value);
     } else if (action === 'custom') {
       form.openCustom.add(field.key);
       renderForm(form, { force: true });
@@ -758,8 +790,8 @@
     form.openCustom.delete(field.key);
     if (raw !== '') {
       const value = Number(raw);
-      if (!Number.isFinite(value) || value < 0 || value > field.max || !isOnStep(value, field.step)) {
-        window.showNotification?.(`${field.label} için 0–${formatNumber(field.max)} arasında geçerli bir değer girin`, 'error');
+      if (!Number.isFinite(value) || value <= 0 || value > field.max || !isOnStep(value, field.step)) {
+        window.showNotification?.(`${field.label} için 0'dan büyük, en çok ${formatNumber(field.max)} olan geçerli bir değer girin`, 'error');
         form.openCustom.add(field.key);
         return;
       }

@@ -133,11 +133,11 @@ test('alan listesi doğrulanır; ilk alan okuma alanıdır, kaldırılan eski al
   assert.match(validateCeteleFields([{ ...previous[0], archived: true }, KURAN]).error, /İlk alışkanlık lig/);
   assert.match(validateCeteleFields([HIZMET]).error, /İlk alışkanlık lig/);
   assert.match(validateCeteleFields([previous[0], { ...KURAN }, { ...KURAN }]).error, /Aynı anahtar/);
-  assert.match(validateCeteleFields([previous[0], { ...NAMAZ, options: [0, 1, 2, 3, 4, 5, 6, 7, 8], max: 10 }]).error, /en çok 8/);
+  assert.match(validateCeteleFields([previous[0], { ...NAMAZ, positiveOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9], max: 10 }]).error, /en çok 8 olumlu/);
   assert.match(validateCeteleFields([{ ...previous[0], label: '' }]).error, /Alışkanlık adı/);
   assert.match(validateCeteleFields([previous[0], { ...KURAN, key: 'Kuran!' }]).error, /anahtarı/);
   assert.match(validateCeteleFields([previous[0], { ...KURAN, type: 'metin' }], previous).error, /türü sonradan/);
-  assert.match(validateCeteleFields([previous[0], { ...HIZMET, options: [0, 0.3] }]).error, /hızlı seçimleri/);
+  assert.match(validateCeteleFields([previous[0], { ...HIZMET, options: [0, 0.3] }]).error, /olumlu seçenekleri geçersiz/);
   assert.match(validateCeteleFields([]).error, /En az bir/);
 });
 
@@ -385,13 +385,63 @@ test('okuma alanı zorunluyken 0 ("Okumadım") dolu sayılır', async () => {
   assert.equal((await ceteleService.saveEntry({ ...base, values: { kitap: 0, namaz: 2 } })).status, 200);
 });
 
-test('"Yapmadım" seçeneği (zeroLabel) olan alışkanlıkta 0 değeri kabul edilir, olmayanda hızlı seçim dışı sayılır', () => {
-  const withZero = { ...NAMAZ, zeroLabel: 'Kılmadım', required: true };
-  const validated = validateCeteleFields([defaultCeteleFields()[0], withZero]);
-  assert.equal(validated.error, undefined);
-  assert.equal(validated.fields[1].zeroLabel, 'Kılmadım');
-  assert.deepEqual(sanitizeEntryValues(validated.fields, { namaz: 0 }).values, { namaz: 0 });
-  assert.match(sanitizeEntryValues([defaultCeteleFields()[0], NAMAZ], { namaz: 0 }).error, /hızlı seçimlerden/);
-  assert.match(validateCeteleFields([defaultCeteleFields()[0], { ...NAMAZ, zeroLabel: 'x'.repeat(21) }]).error, /en çok 20 karakter/);
-  assert.equal(validateCeteleFields([defaultCeteleFields()[0], { ...NAMAZ, zeroLabel: '  Kılmadım  ' }]).fields[1].zeroLabel, 'Kılmadım');
+test('eski biçim (options + zeroLabel) olumlu/olumsuz seçeneklere çevrilir; okuma alanına Okudum/Okumadım eklenir', () => {
+  const legacyRead = { key: 'kitap', label: 'Kitap okuma', type: 'sayi', unit: 'sayfa', options: [5, 10], step: 1, max: 9999, allowCustom: true, zeroLabel: '' };
+  const config = getCeteleConfig({ ceteleFields: [legacyRead, { ...NAMAZ, zeroLabel: 'Kılmadım' }, KURAN] });
+  assert.deepEqual(config.fields[0].positiveOptions, [5, 10, 'Okudum']);
+  assert.deepEqual(config.fields[0].negativeOptions, ['Okumadım']);
+  assert.deepEqual(config.fields[1].positiveOptions, [1, 2, 3, 4, 5]);
+  assert.deepEqual(config.fields[1].negativeOptions, ['Kılmadım']);
+  assert.deepEqual(config.fields[2].negativeOptions, []);
+  // Kaydedilmiş listeler olduğu gibi kullanılır (okuma alanında da zorunlu seçenek yoktur).
+  const saved = getCeteleConfig({ ceteleFields: [{ ...legacyRead, positiveOptions: [5], negativeOptions: [] }] });
+  assert.deepEqual(saved.fields[0].positiveOptions, [5]);
+  assert.deepEqual(saved.fields[0].negativeOptions, []);
+});
+
+test('olumlu/olumsuz seçenekler sayı ya da yazı olabilir ve doğrulanır', () => {
+  const read = defaultCeteleFields()[0];
+  const namaz = { ...NAMAZ, positiveOptions: [5, 1, '  Kıldım  '], negativeOptions: ['Kılmadım', 0] };
+  const { fields, error } = validateCeteleFields([read, namaz]);
+  assert.equal(error, undefined);
+  assert.deepEqual(fields[1].positiveOptions, [1, 5, 'Kıldım']);
+  assert.deepEqual(fields[1].negativeOptions, [0, 'Kılmadım']);
+  assert.deepEqual(fields[1].options, [1, 5]);
+  assert.match(validateCeteleFields([read, { ...namaz, positiveOptions: [0] }]).error, /olumlu seçenekleri geçersiz/);
+  assert.match(validateCeteleFields([read, { ...namaz, negativeOptions: ['x'.repeat(21)] }]).error, /1-20 karakter/);
+  assert.match(validateCeteleFields([read, { ...namaz, negativeOptions: ['Kıldım'] }]).error, /hem olumlu hem olumsuz/);
+  assert.match(validateCeteleFields([read, { ...namaz, positiveOptions: [], allowCustom: false }]).error, /olumlu seçenek ya da serbest giriş/);
+  // Okuma alanında Okudum/Okumadım kaldırılabilir.
+  assert.equal(validateCeteleFields([{ ...read, positiveOptions: [5, 10], negativeOptions: [] }]).error, undefined);
+});
+
+test('seçilen sayı miktar, yazı seçeneği durum + ad olarak kaydedilir', () => {
+  const namaz = { ...NAMAZ, positiveOptions: [1, 5, 'Kıldım'], negativeOptions: ['Kılmadım', 0] };
+  const { fields } = validateCeteleFields([defaultCeteleFields()[0], namaz]);
+  assert.deepEqual(sanitizeEntryValues(fields, {
+    kitap: { done: true, choice: 'Okudum' },
+    namaz: { done: false, choice: 'Kılmadım' }
+  }).values, { kitap: { done: true, choice: 'Okudum' }, namaz: { done: false, choice: 'Kılmadım' } });
+  assert.deepEqual(sanitizeEntryValues(fields, { namaz: 5 }).values, { namaz: 5 });
+  assert.deepEqual(sanitizeEntryValues(fields, { namaz: { done: true, amount: 5 } }).values, { namaz: 5 });
+  assert.deepEqual(sanitizeEntryValues(fields, { namaz: { done: false, amount: 0 } }).values, { namaz: { done: false, amount: 0 } });
+  assert.match(sanitizeEntryValues(fields, { namaz: 3 }).error, /seçeneklerden biri/);
+  assert.match(sanitizeEntryValues(fields, { namaz: { done: true, choice: 'Kılmadım' } }).error, /geçersiz/);
+  assert.match(sanitizeEntryValues(fields, { namaz: { done: false, amount: 2 } }).error, /geçersiz/);
+  // Eski "Yapmadım" değeri (0) olumsuz seçenek varsa kabul edilir.
+  assert.deepEqual(sanitizeEntryValues(fields, { namaz: 0 }).values, { namaz: 0 });
+  assert.match(sanitizeEntryValues([defaultCeteleFields()[0], NAMAZ], { namaz: 0 }).error, /Namaz/);
+
+  assert.deepEqual(readingStatusForEntry('kitap', { kitap: { done: true, choice: 'Okudum' } }), { status: 'okudum', amount: null, choice: 'Okudum' });
+  assert.deepEqual(readingStatusForEntry('kitap', { kitap: { done: false, choice: 'Okumadım' } }), { status: 'okumadım', amount: null, choice: 'Okumadım' });
+});
+
+test('okuma alanında yazı seçeneği okuma satırına choice olarak yazılır, sayı seçilince silinir', async () => {
+  const { group, collections, ceteleService } = createWorld();
+  const base = { group, userId: USER_A, date: '2026-11-27' };
+  await ceteleService.saveEntry({ ...base, values: { kitap: { done: true, choice: 'Okudum' } } });
+  const row = collections.readingStatuses.documents[0];
+  assert.deepEqual({ status: row.status, choice: row.choice, hasAmount: 'amount' in row }, { status: 'okudum', choice: 'Okudum', hasAmount: false });
+  await ceteleService.saveEntry({ ...base, values: { kitap: 20 } });
+  assert.deepEqual({ status: row.status, amount: row.amount, hasChoice: 'choice' in row }, { status: 'okudum', amount: 20, hasChoice: false });
 });

@@ -34,7 +34,7 @@
 }
 
 .tesbihat-page .tesbihat-hero-countdown strong {
-    font-size: 58px;
+    font-size: 50px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -43,7 +43,7 @@
 
 .tesbihat-page .tesbihat-hero-countdown small {
     margin-left: 0.15em;
-    font-size: 28px;
+    font-size: 25px;
     font-weight: 600;
     opacity: 0.75;
 }

@@ -8,6 +8,8 @@
 
 .ok-today-col {
   display: grid;
+  /* Tek sütun `minmax(0, 1fr)`: aksi halde kart min-content genişliğinde kalıp sütundan taşar ve yan karta biner. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
 }

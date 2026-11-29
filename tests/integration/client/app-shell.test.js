@@ -1260,9 +1260,12 @@ test('Bugün bölümü oturuma bağlıdır; okuma alanı tek dokunuşla girilir 
   assert.match(today, /if \(entry\) entry\.hidden = !user;\s*if \(mine\) mine\.hidden = !user;/);
   assert.doesNotMatch(today, /renderGroupToday|okumalarGroupToday/);
   assert.match(today, /window\.openOkumalarMemberEntry = /);
-  // Okuma alanı diğer günlük alanlarla aynı hap düğmelerle (5, 10, 20… ve Okumadım) tek kartta yazılır; ayrı sayı girişi yoktur.
+  // Okuma alanı diğer günlük alanlarla aynı hap düğmelerle tek kartta yazılır; ayrı sayı girişi yoktur.
+  // Her alışkanlığın hapları aynı biçimdedir: önce olumlu, sonra olumsuz seçenekler (sayı ya da yazı).
   assert.match(today, /fields\.map\(\(field, index\)[\s\S]*?numberFieldMarkup\(form, field, values\[field\.key\]\)/);
-  assert.match(today, /ct-chip-unread[\s\S]*?data-value="0"/);
+  assert.match(today, /function choiceChips\(field\)[\s\S]*?field\.positiveOptions[\s\S]*?field\.negativeOptions/);
+  assert.match(today, /ct-chip-negative[\s\S]*?data-chip="\$\{index\}"/);
+  assert.doesNotMatch(today, /zeroLabel|doneLabel/);
   assert.doesNotMatch(today, /data-main-input|data-step=|data-quick=|ok-main/);
   // Değişiklikler taslakta tutulur; "Kaydet" hepsini tek seferde yazar, "Temizle" tüm alanları boşaltır.
   assert.match(today, /function setNumberField\(form, field, value\) \{\s*if \(!canWrite\(form\.date\)\) return;\s*setDraft\(form, field, value\);/);
@@ -1482,11 +1485,12 @@ test('her grup tek günlük çetele kullanır: ilk alan okuma (lig) alanıdır, 
   assert.match(sections, /addEventListener\('rotakip:cetele-config-changed'/);
 
   // İlk açık alan okuma alanıdır; yoksa başa "Kitap okuma" gelir (sunucuyla aynı kural).
-  assert.match(store, /function derivedConfig\(\)[\s\S]*?if \(!isReadFieldCandidate\(fields\.find\(field => !field\.archived\)\)\) fields\.unshift\(defaultReadField\(\)\)/);
+  assert.match(store, /function derivedConfig\(\)[\s\S]*?const readRaw = isReadFieldCandidate\(firstActive\) \? firstActive : null;[\s\S]*?if \(!readRaw\) fields\.unshift\(defaultReadField\(\)\)/);
   assert.match(store, /label: 'Kitap okuma'/);
   assert.match(store, /function readField\(\) \{\s*return activeFields\(\)\[0\];/);
   // Okuma değeri okuma kayıtlarından okunur; eski okuma grubu geçmişi aynen görünür.
-  assert.match(store, /function readValueOf\(userId, date\)[\s\S]*?reading\.status === 'okumadım' \? 0 : reading\.amount/);
+  // Sayı seçildiyse miktar, yazı seçeneği seçildiyse { done, choice } (okumadım → done: false).
+  assert.match(store, /function readValueOf\(userId, date\)[\s\S]*?if \(reading\.status === 'okudum' && reading\.amount !== null\) return reading\.amount;[\s\S]*?done: reading\.status === 'okudum'/);
   // Otomatik kayıt: kısa bir beklemeyle günün değerleri PUT edilir; okuma alanı yalnız değiştiyse gönderilir.
   assert.match(store, /const SAVE_DELAY_MS = 700;/);
   assert.match(store, /if \(hasRead\) values\[field\.key\] = state\.pendingReads\.get\(key\);[\s\S]*?method: 'PUT'[\s\S]*?JSON\.stringify\(\{ userId, date, values \}\)/);

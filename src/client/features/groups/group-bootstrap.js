@@ -902,7 +902,9 @@ window.initializeGroupPage = async function initializeGroupPage() {
 
         // UI güncellemelerinden çağrılacak: hem cache’i hem dizi’yi günceller
         // Manuel tıklamada amount yalnızca açıkça verilirse yazılır
-        applyLocalUpdate(userId, date, status, amount) {
+        // choice verilirse (çetele formu; null dahil) satır tam olarak yazılır: seçilen yazı seçeneği saklanır
+        // ve miktar gönderilmediyse önceki miktar korunmaz. Verilmezse eski davranış (yalnız durum değişir).
+        applyLocalUpdate(userId, date, status, amount, choice) {
           const uid = String(userId);
           const statKey = this._statKey(uid, date);
           const indexedPosition = this.statRecordIndex.get(statKey);
@@ -917,9 +919,11 @@ window.initializeGroupPage = async function initializeGroupPage() {
 
           if (status) {
             const newObj = { userId, date, status };
+            const explicit = choice !== undefined;
+            if (explicit && choice) newObj.choice = String(choice);
             if (hasAmount) {
               newObj.amount = amountNum;
-            } else if (status === 'okudum' && idx >= 0) {
+            } else if (!explicit && status === 'okudum' && idx >= 0) {
               const prevAmount = Number(this.stats[idx].amount);
               if (Number.isFinite(prevAmount)) newObj.amount = prevAmount;
             }

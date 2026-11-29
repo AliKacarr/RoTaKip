@@ -206,7 +206,20 @@
 /* ---------- Koleksiyonlar (Beğenilenler / Kaydedilenler) ---------- */
 
 .videos-collections {
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+}
+
+.videos-collections > .videos-block-title {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+  .videos-collections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
 }
 
 .videos-collection {

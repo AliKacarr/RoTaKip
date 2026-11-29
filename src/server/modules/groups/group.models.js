@@ -23,11 +23,15 @@ const {
 
 // Çetele (günlük rutin) alanı. Değerler kayıtlarda alan anahtarıyla tutulur; etiket
 // değişse de geçmiş kayıtlar bozulmaz. Kaldırılan alan silinmez, arşivlenir.
+// positiveOptions / negativeOptions: olumlu ve olumsuz seçenekler (sayı ya da kısa yazı).
+// Bu listeler yoksa (eski kayıt) options + zeroLabel'dan türetilir (cetele.service getCeteleConfig).
 const ceteleFieldSchema = new mongoose.Schema({
   key: { type: String, required: true },
   label: { type: String, required: true },
   type: { type: String, enum: [...VALID_CETELE_FIELD_TYPES], default: 'sayi' },
   unit: { type: String, default: '' },
+  positiveOptions: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+  negativeOptions: { type: [mongoose.Schema.Types.Mixed], default: undefined },
   options: { type: [Number], default: [] },
   step: { type: Number, default: 1 },
   max: { type: Number, default: 99999 },
@@ -86,12 +90,15 @@ const readingStatusSchema = new mongoose.Schema({
   date: String,
   status: String,
   amount: { type: Number, required: false },
+  // Alışkanlığın yazı seçeneği seçildiyse adı ("Okudum", "Okumadım"…); sayı seçilirse amount kullanılır.
+  choice: { type: String, required: false },
   // Son yazan siteyse yazma anı, ERP'yse formun gönderim anı. ERP senkronu, formdan daha yeni
   // bir site düzenlemesini ezmemek için kullanır; eski satırlarda yoktur (form kazanır).
   updatedAt: { type: Date, required: false }
 });
 
-// Çetele kaydı: kişi başına günde bir kayıt; values = { alanAnahtarı: sayı | metin }.
+// Çetele kaydı: kişi başına günde bir kayıt; values = { alanAnahtarı: sayı | metin | { done, choice?, amount? } }
+// (sayı > 0: olumlu miktar; nesne: yazı seçeneği ya da olumsuz sayı seçeneği; 0: eski "yapmadım").
 // Okuma alanının değeri burada değil readingstatuses koleksiyonunda tutulur.
 const ceteleEntrySchema = new mongoose.Schema({
   userId: String,

@@ -60,17 +60,41 @@
 
   function defaultReadField() {
     const unit = typeof window.getCurrentAmountType === 'function' ? window.getCurrentAmountType() : 'sayfa';
-    return { key: 'kitap', label: 'Kitap okuma', type: 'sayi', unit, options: [5, 10, 20, 30, 50], step: 1, max: 9999, allowCustom: true, archived: false };
+    return {
+      key: 'kitap', label: 'Kitap okuma', type: 'sayi', unit,
+      positiveOptions: [5, 10, 20, 30, 50, 'Okudum'], negativeOptions: ['Okumadım'], options: [5, 10, 20, 30, 50],
+      step: 1, max: 9999, allowCustom: true, archived: false
+    };
+  }
+
+  // Sunucudaki cloneField ile aynı kural: olumlu/olumsuz listeleri olmayan eski tanım options + zeroLabel'dan
+  // türetilir (okuma alanına Okudum/Okumadım eklenir).
+  function withChoiceLists(field, isRead) {
+    const copy = { ...field, archived: field.archived === true };
+    if (field.type !== 'sayi') return { ...copy, positiveOptions: [], negativeOptions: [] };
+    if (Array.isArray(field.positiveOptions) || Array.isArray(field.negativeOptions)) {
+      return { ...copy, positiveOptions: [...(field.positiveOptions || [])], negativeOptions: [...(field.negativeOptions || [])] };
+    }
+    const numbers = (field.options || []).map(Number).filter(Number.isFinite);
+    const positive = [...new Set(numbers.filter(number => number > 0))].sort((a, b) => a - b);
+    const zeroLabel = String(field.zeroLabel || '').trim();
+    let negative = [];
+    if (zeroLabel) negative = [zeroLabel];
+    else if (isRead) negative = ['Okumadım'];
+    else if (numbers.includes(0)) negative = [0];
+    if (isRead) positive.push('Okudum');
+    return { ...copy, positiveOptions: positive, negativeOptions: negative };
   }
 
   // Sunucudaki getCeteleConfig ile aynı kural: ilk açık alan okuma alanı olamıyorsa başa Kitap okuma gelir.
   // Yükleme öncesinde (ya da misafirde) grup bilgisindeki alanlardan türetilir.
   function derivedConfig() {
     const group = window.currentGroupData || {};
-    const fields = Array.isArray(group.ceteleFields)
-      ? group.ceteleFields.map(field => ({ ...field, options: [...(field.options || [])], archived: field.archived === true }))
-      : [];
-    if (!isReadFieldCandidate(fields.find(field => !field.archived))) fields.unshift(defaultReadField());
+    const raw = Array.isArray(group.ceteleFields) ? group.ceteleFields : [];
+    const firstActive = raw.find(field => field && field.archived !== true);
+    const readRaw = isReadFieldCandidate(firstActive) ? firstActive : null;
+    const fields = raw.map(field => withChoiceLists(field, field === readRaw));
+    if (!readRaw) fields.unshift(defaultReadField());
     return {
       fields,
       readField: fields.find(field => !field.archived).key
@@ -174,7 +198,8 @@
     return store && store.groupId === window.groupid ? store : null;
   }
 
-  // { status: 'okudum' | 'okumadım', amount: number | null } ya da null.
+  // { status: 'okudum' | 'okumadım', amount: number | null, choice: string | null } ya da null.
+  // choice: seçilen yazı seçeneği ("Okudum", "Okumadım"…); sayı seçildiyse amount.
   function readingOf(userId, date) {
     const store = dataStore();
     if (!store) return null;
@@ -183,27 +208,66 @@
     const amount = Number(record.amount);
     return {
       status: record.status,
-      amount: record.status === 'okudum' && record.amount !== null && record.amount !== '' && Number.isFinite(amount) ? amount : null
+      amount: record.amount !== null && record.amount !== undefined && record.amount !== '' && Number.isFinite(amount) ? amount : null,
+      choice: typeof record.choice === 'string' && record.choice ? record.choice : null
     };
   }
 
-  // Okuma alanının sayısal değeri: okudum + miktar → miktar, okumadım → 0, miktarsız okudum / boş → null.
+  // ---- Değer biçimi -------------------------------------------------------
+  // Sayı alışkanlığının değeri: sayı > 0 → olumlu miktar; { done, choice } → yazı seçeneği;
+  // { done: false, amount } → olumsuz sayı seçeneği. Eski kayıtta 0 olumsuz demektir.
+
+  // Değerin anlamı: { done, amount, choice } ya da boşsa null. Metin alışkanlığında { done: true, text }.
+  function habitOf(raw) {
+    if (raw === undefined || raw === null || raw === '') return null;
+    if (typeof raw === 'string') return { done: true, amount: null, choice: null, text: raw };
+    if (raw === true) return { done: true, amount: null, choice: null };
+    if (typeof raw === 'object') {
+      const amount = Number(raw.amount);
+      return {
+        done: raw.done === true,
+        amount: raw.amount !== undefined && raw.amount !== null && Number.isFinite(amount) ? amount : null,
+        choice: typeof raw.choice === 'string' && raw.choice ? raw.choice : null
+      };
+    }
+    const number = Number(raw);
+    if (!Number.isFinite(number)) return null;
+    return number > 0 ? { done: true, amount: number, choice: null } : { done: false, amount: null, choice: null };
+  }
+
+  // Aynı seçim mi (sayı ya da { done, amount?, choice? }).
+  function sameValue(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    return a.done === b.done && (a.amount ?? null) === (b.amount ?? null) && (a.choice ?? null) === (b.choice ?? null);
+  }
+
+  // Okuma alanının değeri, okuma satırından: okudum + miktar → miktar; diğerleri { done, amount?, choice? }.
   function readValueOf(userId, date) {
     const reading = readingOf(userId, date);
     if (!reading) return null;
-    return reading.status === 'okumadım' ? 0 : reading.amount;
+    if (reading.status === 'okudum' && reading.amount !== null) return reading.amount;
+    const value = { done: reading.status === 'okudum' };
+    if (!value.done && reading.amount !== null) value.amount = reading.amount;
+    if (reading.choice) value.choice = reading.choice;
+    return value;
   }
 
   function applyReadingLocally(userId, date, reading) {
     const store = dataStore();
     if (!store || typeof store.applyLocalUpdate !== 'function') return;
-    store.applyLocalUpdate(String(userId), date, reading ? reading.status : '', reading ? reading.amount : null);
+    store.applyLocalUpdate(String(userId), date, reading ? reading.status : '', reading ? reading.amount : null, reading ? reading.choice || null : null);
     window.schedulePostToggleUiRefresh?.(String(userId));
   }
 
   function readingForValue(value) {
-    if (value === null || value === undefined || value === '') return null;
-    return Number(value) > 0 ? { status: 'okudum', amount: Number(value) } : { status: 'okumadım', amount: null };
+    const habit = habitOf(value);
+    if (!habit) return null;
+    return {
+      status: habit.done ? 'okudum' : 'okumadım',
+      amount: habit.amount,
+      choice: habit.choice
+    };
   }
 
   // ---- Değerler ------------------------------------------------------------
@@ -390,6 +454,8 @@
     valuesFor,
     readingOf,
     readValueOf,
+    habitOf,
+    sameValue,
     entriesForUser,
     isFilled,
     activeFields,

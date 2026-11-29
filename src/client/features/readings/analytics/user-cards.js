@@ -207,10 +207,16 @@
     if (!cetele || !cetele.loaded) return '';
     const values = cetele.getEntry(userId, metrics().todayKey())?.values;
     if (!values) return '';
+    // Yalnız olumlu değerler: miktar varsa "Kur'an 5 sayfa", yazı seçeneğiyse "Namaz ✓".
     return cetele.extraFields()
-      .filter(field => field.type === 'sayi' && Number.isFinite(Number(values[field.key])) && Number(values[field.key]) > 0)
+      .filter(field => field.type === 'sayi' && cetele.habitOf(values[field.key])?.done)
       .slice(0, 3)
-      .map(field => `${esc(field.label)} ${formatNumber(values[field.key])}${field.unit ? ` ${esc(field.unit)}` : ''}`)
+      .map(field => {
+        const habit = cetele.habitOf(values[field.key]);
+        return habit.amount === null
+          ? `${esc(field.label)} ✓`
+          : `${esc(field.label)} ${formatNumber(habit.amount)}${field.unit ? ` ${esc(field.unit)}` : ''}`;
+      })
       .join(' · ');
   }
 

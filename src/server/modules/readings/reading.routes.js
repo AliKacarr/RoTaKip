@@ -102,7 +102,7 @@ function registerReadingRoutes(app, dependencies) {
           .sort({ name: 1 })
           .lean(),
         readingStatuses.find({})
-          .select('userId date status amount -_id')
+          .select('userId date status amount choice -_id')
           .batchSize(50000)
           .lean()
       ]);

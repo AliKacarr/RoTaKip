@@ -5,8 +5,13 @@
  * - Alanlar UserGroup.ceteleFields içinde gruba özeldir. En az bir alan vardır;
  *   ilk açık alan "okuma alanı"dır (varsayılan "Kitap okuma"): lig, seri ve sıralama
  *   bu alana göre hesaplanır.
- * - Okuma alanının değeri readingstatuses_<groupId> içinde tutulur (değer > 0 → okudum
- *   + miktar, 0 → okumadım, boş → satır yok). Eski okuma kayıtları da buradadır.
+ * - Her sayı alışkanlığının aynı biçimde olumlu (positiveOptions: yapıldı) ve olumsuz
+ *   (negativeOptions: yapılmadı) seçenekleri vardır; her seçenek sayı (miktar) ya da kısa yazıdır
+ *   ("Okudum", "Kılmadım"…). allowCustom açıksa seçenekler dışında da (olumlu) bir sayı girilebilir.
+ * - Kayıt değeri: sayı > 0 → olumlu + miktar; { done, choice } → yazı seçeneği; { done: false, amount }
+ *   → olumsuz sayı seçeneği. Eski kayıtlarda 0 = olumsuz (eski "Yapmadım"/zeroLabel).
+ * - Okuma alanının değeri readingstatuses_<groupId> içinde tutulur (olumlu → okudum, olumsuz →
+ *   okumadım; sayı amount'ta, yazı seçeneği choice'ta). Eski okuma kayıtları da buradadır.
  * - Diğer alanların değerleri cetele_<groupId> koleksiyonunda kişi + gün başına tek belgedir.
  */
 
@@ -22,7 +27,7 @@ const READ_FIELD_UNITS = new Set(['sayfa', 'dakika']);
 const VALID_STEPS = new Set([1, 0.5, 0.25]);
 const FIELD_KEY_PATTERN = /^[a-z][a-z0-9-]{1,23}$/;
 const DEFAULT_READ_FIELD_KEY = 'kitap';
-const MAX_ZERO_LABEL_LENGTH = 20;
+const MAX_CHOICE_LENGTH = 20;
 
 function defaultReadField(unit = 'sayfa', key = DEFAULT_READ_FIELD_KEY) {
   return {
@@ -30,27 +35,60 @@ function defaultReadField(unit = 'sayfa', key = DEFAULT_READ_FIELD_KEY) {
     label: 'Kitap okuma',
     type: 'sayi',
     unit: READ_FIELD_UNITS.has(unit) ? unit : 'sayfa',
+    positiveOptions: [5, 10, 20, 30, 50, 'Okudum'],
+    negativeOptions: ['Okumadım'],
     options: [5, 10, 20, 30, 50],
     step: 1,
     max: 9999,
     allowCustom: true,
-    zeroLabel: '',
     required: false,
     archived: false
   };
 }
 
-function cloneField(field) {
+function cleanText(value) {
+  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
+}
+
+const numbersOf = list => list.filter(item => typeof item === 'number');
+const textsOf = list => list.filter(item => typeof item === 'string');
+
+// Olumlu/olumsuz listeleri olmayan eski alan tanımı: options (sayılar) + zeroLabel ("Yapmadım").
+// Okuma alanında eskiden "Okumadım" hep vardı; yeni biçimde "Okudum" da varsayılan seçenektir.
+function legacyChoiceLists(field, isRead) {
+  const numbers = Array.isArray(field.options) ? field.options.map(Number).filter(Number.isFinite) : [];
+  const positive = [...new Set(numbers.filter(number => number > 0))].sort((a, b) => a - b);
+  const negative = [];
+  const zeroLabel = cleanText(field.zeroLabel).slice(0, MAX_CHOICE_LENGTH);
+  if (zeroLabel) negative.push(zeroLabel);
+  else if (isRead) negative.push('Okumadım');
+  else if (numbers.includes(0)) negative.push(0);
+  if (isRead) positive.push('Okudum');
+  return { positive, negative };
+}
+
+function cloneField(field, isRead = false) {
+  const isNumber = field.type === 'sayi';
+  const hasLists = Array.isArray(field.positiveOptions) || Array.isArray(field.negativeOptions);
+  const legacy = isNumber && !hasLists ? legacyChoiceLists(field, isRead) : null;
+  let positive = [];
+  let negative = [];
+  if (legacy) ({ positive, negative } = legacy);
+  else if (isNumber) {
+    positive = [...(field.positiveOptions || [])];
+    negative = [...(field.negativeOptions || [])];
+  }
   return {
     key: field.key,
     label: field.label,
     type: field.type,
     unit: field.unit || '',
-    options: Array.isArray(field.options) ? [...field.options] : [],
+    positiveOptions: positive,
+    negativeOptions: negative,
+    options: numbersOf(positive),
     step: field.step,
     max: field.max,
     allowCustom: field.allowCustom !== false,
-    zeroLabel: typeof field.zeroLabel === 'string' ? field.zeroLabel : '',
     required: field.required === true,
     archived: field.archived === true
   };
@@ -93,8 +131,11 @@ function uniqueKey(fields, base) {
 // Alan kaydı yoksa ya da ilk açık alan okuma alanı olamıyorsa başa "Kitap okuma" eklenir.
 function getCeteleConfig(group) {
   const unit = group?.amountType === 'dakika' ? 'dakika' : 'sayfa';
-  const fields = Array.isArray(group?.ceteleFields) ? group.ceteleFields.map(cloneField) : [];
-  if (!isValidReadFieldDefinition(activeFields(fields)[0])) {
+  const raw = Array.isArray(group?.ceteleFields) ? group.ceteleFields : [];
+  const firstActive = raw.find(field => field && field.archived !== true);
+  const readRaw = isValidReadFieldDefinition(firstActive) ? firstActive : null;
+  const fields = raw.map(field => cloneField(field, field === readRaw));
+  if (!readRaw) {
     fields.unshift(defaultReadField(unit, uniqueKey(fields, DEFAULT_READ_FIELD_KEY)));
   }
   return {
@@ -103,11 +144,35 @@ function getCeteleConfig(group) {
   };
 }
 
+// Bir seçenek listesini doğrular: sayılar (küçükten büyüğe) önce, yazılar verildiği sırayla.
+function parseChoiceList(list, { label, kind, positive, max, step }) {
+  if (list.length > MAX_OPTIONS) return { error: `"${label}" alışkanlığında en çok ${MAX_OPTIONS} ${kind} seçenek olabilir` };
+  const numbers = [];
+  const texts = [];
+  for (const item of list) {
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item) || item < 0 || (positive && item === 0) || item > max || !isStepMultiple(item, step)) {
+        return { error: `"${label}" alışkanlığının ${kind} seçenekleri geçersiz` };
+      }
+      if (!numbers.includes(item)) numbers.push(item);
+    } else if (typeof item === 'string') {
+      const text = cleanText(item);
+      if (!text || text.length > MAX_CHOICE_LENGTH) {
+        return { error: `"${label}" alışkanlığındaki seçenekler 1-${MAX_CHOICE_LENGTH} karakter olmalıdır` };
+      }
+      if (!texts.includes(text)) texts.push(text);
+    } else {
+      return { error: `"${label}" alışkanlığının ${kind} seçenekleri geçersiz` };
+    }
+  }
+  return { choices: [...numbers.sort((a, b) => a - b), ...texts] };
+}
+
 function normalizeFieldInput(raw) {
   if (!raw || typeof raw !== 'object') return { error: 'Alışkanlık bilgisi geçersiz' };
   const key = String(raw.key || '').trim();
   if (!FIELD_KEY_PATTERN.test(key)) return { error: 'Alışkanlık anahtarı geçersiz' };
-  const label = typeof raw.label === 'string' ? raw.label.trim().replace(/\s+/g, ' ') : '';
+  const label = cleanText(raw.label);
   if (!label || label.length > MAX_LABEL_LENGTH) {
     return { error: `Alışkanlık adı 1-${MAX_LABEL_LENGTH} karakter olmalıdır` };
   }
@@ -118,7 +183,7 @@ function normalizeFieldInput(raw) {
 
   if (type === 'metin') {
     return {
-      field: { key, label, type, unit: '', options: [], step: 1, max: MAX_TEXT_LENGTH, allowCustom: true, zeroLabel: '', required, archived }
+      field: { key, label, type, unit: '', positiveOptions: [], negativeOptions: [], options: [], step: 1, max: MAX_TEXT_LENGTH, allowCustom: true, required, archived }
     };
   }
 
@@ -130,23 +195,47 @@ function normalizeFieldInput(raw) {
   if (!Number.isFinite(max) || max < step || max > MAX_NUMBER || !isStepMultiple(max, step)) {
     return { error: `"${label}" alışkanlığının üst sınırı geçersiz` };
   }
-  const options = Array.isArray(raw.options) ? raw.options.map(Number) : [];
-  if (options.length > MAX_OPTIONS) return { error: `"${label}" alışkanlığında en çok ${MAX_OPTIONS} hızlı seçim olabilir` };
-  if (options.some(option => !Number.isFinite(option) || option < 0 || option > max || !isStepMultiple(option, step))) {
-    return { error: `"${label}" alışkanlığının hızlı seçimleri geçersiz` };
+  // Eski biçim (options + zeroLabel) de kabul edilir.
+  const hasLists = Array.isArray(raw.positiveOptions) || Array.isArray(raw.negativeOptions);
+  let rawPositive;
+  let rawNegative;
+  if (hasLists) {
+    rawPositive = Array.isArray(raw.positiveOptions) ? raw.positiveOptions : [];
+    rawNegative = Array.isArray(raw.negativeOptions) ? raw.negativeOptions : [];
+  } else {
+    const rawOptions = Array.isArray(raw.options) ? raw.options.map(Number) : [];
+    const zeroLabel = cleanText(raw.zeroLabel);
+    rawPositive = rawOptions.filter(option => option !== 0);
+    if (zeroLabel) rawNegative = [zeroLabel];
+    else rawNegative = rawOptions.includes(0) ? [0] : [];
   }
-  const uniqueOptions = [...new Set(options)].sort((a, b) => a - b);
+  const context = { label, max, step };
+  const positive = parseChoiceList(rawPositive, { ...context, kind: 'olumlu', positive: true });
+  if (positive.error) return { error: positive.error };
+  const negative = parseChoiceList(rawNegative, { ...context, kind: 'olumsuz', positive: false });
+  if (negative.error) return { error: negative.error };
+  if (positive.choices.some(choice => negative.choices.includes(choice))) {
+    return { error: `"${label}" alışkanlığında bir seçenek hem olumlu hem olumsuz olamaz` };
+  }
   const allowCustom = raw.allowCustom !== false;
-  // "Kılmadım" / "Yapmadım" gibi, kişinin o gün alışkanlığı yapmadığını bildirdiği isteğe bağlı seçenek (değer 0).
-  const zeroLabel = typeof raw.zeroLabel === 'string' ? raw.zeroLabel.trim().replace(/\s+/g, ' ') : '';
-  if (zeroLabel.length > MAX_ZERO_LABEL_LENGTH) {
-    return { error: `"${label}" alışkanlığındaki "yapılmadı" seçeneği en çok ${MAX_ZERO_LABEL_LENGTH} karakter olabilir` };
-  }
-  if (!allowCustom && uniqueOptions.length === 0 && !zeroLabel) {
-    return { error: `"${label}" alışkanlığında hızlı seçim ya da özel giriş olmalıdır` };
+  if (!allowCustom && positive.choices.length === 0) {
+    return { error: `"${label}" alışkanlığında olumlu seçenek ya da serbest giriş olmalıdır` };
   }
   return {
-    field: { key, label, type, unit, options: uniqueOptions, step, max, allowCustom, zeroLabel, required, archived }
+    field: {
+      key,
+      label,
+      type,
+      unit,
+      positiveOptions: positive.choices,
+      negativeOptions: negative.choices,
+      options: numbersOf(positive.choices),
+      step,
+      max,
+      allowCustom,
+      required,
+      archived
+    }
   };
 }
 
@@ -179,6 +268,39 @@ function validateCeteleFields(input, previousFields = []) {
   return { fields };
 }
 
+function toNumber(raw) {
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string' && raw.trim() !== '') return Number(raw.replace(',', '.'));
+  return NaN;
+}
+
+// Sayı alışkanlığının tek değerini doğrular. Sayı → olumlu miktar; { done, choice } → yazı seçeneği;
+// { done: false, amount } → olumsuz sayı seçeneği. 0 (eski "Yapmadım") olumsuz seçenek varsa kabul edilir.
+function sanitizeNumberValue(field, raw) {
+  const invalid = { error: `${field.label} için geçersiz değer` };
+  const positive = field.positiveOptions || [];
+  const negative = field.negativeOptions || [];
+  const positiveAmount = number => {
+    if (!Number.isFinite(number) || number < 0 || number > field.max || !isStepMultiple(number, field.step)) return invalid;
+    if (number === 0) return negative.length ? { value: 0 } : invalid;
+    if (!field.allowCustom && !positive.includes(number)) {
+      return { error: `${field.label} için seçeneklerden biri seçilmelidir` };
+    }
+    return { value: number };
+  };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return positiveAmount(toNumber(raw));
+  if (typeof raw.done !== 'boolean') return invalid;
+  if (typeof raw.choice === 'string') {
+    const choice = cleanText(raw.choice);
+    if (!textsOf(raw.done ? positive : negative).includes(choice)) return invalid;
+    return { value: { done: raw.done, choice } };
+  }
+  const amount = toNumber(raw.amount);
+  if (raw.done) return positiveAmount(amount);
+  if (!numbersOf(negative).includes(amount)) return invalid;
+  return { value: { done: false, amount } };
+}
+
 // Kayıt değerlerini alan tanımlarına göre temizler. Boş bırakılan alan kaydedilmez.
 function sanitizeEntryValues(fields, values) {
   if (!values || typeof values !== 'object' || Array.isArray(values)) {
@@ -196,31 +318,33 @@ function sanitizeEntryValues(fields, values) {
       if (text) result[field.key] = text;
       continue;
     }
-    const number = typeof raw === 'number' ? raw : Number(String(raw).replace(',', '.'));
-    if (!Number.isFinite(number) || number < 0 || number > field.max || !isStepMultiple(number, field.step)) {
-      return { error: `${field.label} için geçersiz değer` };
-    }
-    const isZeroChoice = number === 0 && Boolean(field.zeroLabel);
-    if (!field.allowCustom && !field.options.includes(number) && !isZeroChoice) {
-      return { error: `${field.label} için hızlı seçimlerden biri seçilmelidir` };
-    }
-    result[field.key] = number;
+    const { value, error } = sanitizeNumberValue(field, raw);
+    if (error) return { error };
+    result[field.key] = value;
   }
   return { values: result };
 }
 
 // Okuma alanının değerinden okuma satırını üretir. null: o gün için satır olmamalı.
+// { status, amount } ve yazı seçeneği seçildiyse choice.
 function readingStatusForEntry(readField, values) {
   if (!readField || !values || !Object.hasOwn(values, readField)) return null;
-  const value = Number(values[readField]);
-  if (!Number.isFinite(value)) return null;
+  const raw = values[readField];
+  if (raw && typeof raw === 'object') {
+    const amount = !raw.done && Number.isFinite(raw.amount) ? Math.min(MAX_NUMBER, Math.round(raw.amount)) : null;
+    const reading = { status: raw.done ? 'okudum' : 'okumadım', amount };
+    if (typeof raw.choice === 'string' && raw.choice) reading.choice = raw.choice;
+    return reading;
+  }
+  const value = Number(raw);
+  if (raw === null || raw === '' || !Number.isFinite(value)) return null;
   if (value > 0) return { status: 'okudum', amount: Math.min(MAX_NUMBER, Math.round(value)) };
   return { status: 'okumadım', amount: null };
 }
 
 // Gün için en az bir değer varsa zorunlu alanların hepsi dolu olmalıdır.
 // Boş gün (hiç değer yok) kayıt sayılmaz; temizlemek serbesttir.
-// Okuma alanında 0 ("Okumadım") da dolu sayılır.
+// Olumsuz seçenek ("Okumadım", "Kılmadım") de dolu sayılır.
 function missingRequiredFields(fields, hasValue) {
   const present = activeFields(fields).map(field => ({ field, filled: hasValue(field) }));
   if (!present.some(item => item.filled)) return [];
@@ -264,11 +388,13 @@ function createCeteleService(dependencies) {
       await readingStatuses.deleteOne({ userId, date });
       return null;
     }
-    const updatedAt = new Date();
-    const update = reading.amount === null
-      ? { $set: { userId, date, status: reading.status, updatedAt }, $unset: { amount: 1 } }
-      : { $set: { userId, date, status: reading.status, amount: reading.amount, updatedAt } };
-    await readingStatuses.updateOne({ userId, date }, update, { upsert: true });
+    const $set = { userId, date, status: reading.status, updatedAt: new Date() };
+    const $unset = {};
+    if (reading.amount === null) $unset.amount = 1;
+    else $set.amount = reading.amount;
+    if (reading.choice) $set.choice = reading.choice;
+    else $unset.choice = 1;
+    await readingStatuses.updateOne({ userId, date }, { $set, $unset }, { upsert: true });
     return reading;
   }
 
@@ -285,7 +411,7 @@ function createCeteleService(dependencies) {
       const existingEntry = await ceteleEntries.findOne({ userId, date }).select('values').lean();
       const existingReading = Object.hasOwn(values, config.readField)
         ? null
-        : await readingStatuses.findOne({ userId, date }).select('status amount').lean();
+        : await readingStatuses.findOne({ userId, date }).select('status').lean();
       const missing = missingRequiredFields(config.fields, field => {
         if (Object.hasOwn(values, field.key)) return Object.hasOwn(cleanValues, field.key);
         if (field.key === config.readField) return Boolean(existingReading);
