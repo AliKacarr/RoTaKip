@@ -11,6 +11,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Uygulamaya özel eklentiler super.onCreate'ten önce kaydedilmelidir.
+        registerPlugin(LocationSettingsPlugin.class);
         // Önce BridgeActivity açılış temasından uygulama temasına geçer; kenardan kenara çizim ondan
         // sonra açılmalıdır. Daha önce açılırsa pencere açılış temasıyla (başlık çubuğu + gerilmiş
         // açılış görseli) kurulur.

@@ -6,6 +6,8 @@
   position: fixed;
   inset: 0;
   z-index: 10040;
+  /* Yatay kaydırma menüyü kapatmak için JS'e bırakılır; dikey kaydırma listede kalır. */
+  touch-action: pan-y;
 }
 
 .app-menu[hidden] {
@@ -117,7 +119,15 @@ body.app-menu-open {
   overscroll-behavior: contain;
 }
 
-.app-menu-section + .app-menu-section {
+/* touch-action kaydırılabilir kapsayıcıdan öteye miras geçmez; panelin içindeki her öğede
+   yatay hareket tarayıcıya değil kapatma kaydırmasına kalsın. Bağlantılar sürüklenmesin. */
+.app-menu-panel,
+.app-menu-panel * {
+  touch-action: pan-y;
+  -webkit-user-drag: none;
+}
+
+.app-menu-section +.app-menu-section {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid rgba(36, 50, 70, 0.06);

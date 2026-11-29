@@ -215,6 +215,11 @@
             entries = null;
             notify();
         });
+        // Tesbihat'taki "Günün Ayeti" kartı (tesbihat-daily.js) aynı listeye yazınca bu olayı yayar.
+        window.addEventListener('rotakip:tefekkur-favorites-changed', () => {
+            entries = null;
+            notify();
+        });
     }
 
     ns.favorites = {

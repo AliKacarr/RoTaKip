@@ -602,6 +602,9 @@ test('global sekmeler ilk geçişten önce içerikleriyle birlikte arka planda h
   assert.match(router, /function preloadOkumalarAssets\(\)[\s\S]*?OKUMALAR_BACKGROUND_ASSETS[\s\S]*?preloadBundle\(fileName, 'script'\)[\s\S]*?preloadBundle\(fileName, 'style'\)/);
   assert.match(router, /if \(!route\.requiresGroup && !isInitialNavigation && !hasReadyCachedView\(route\)\)[\s\S]*?await warmGlobalTab\(route\)/);
   assert.match(router, /const isFirstWarmActivation = warmedViews\.delete\(activeView\)/);
+  // Arka planda başka bir adreste hazırlanan sekme ilk açılışta da yeniden senkronlanır (?bolum=... kaybolmaz).
+  assert.match(router, /const warmUrl = currentUrlKey\(\);[\s\S]*?warmedUrls\.set\(view, warmUrl\)/);
+  assert.match(router, /isFirstWarmActivation = warmedViews\.delete\(activeView\) && warmedUrls\.get\(activeView\) === currentUrlKey\(\)/);
   assert.match(articles, /this\.ready = this\.init\(\)/);
   assert.match(articles, /async init\(\)[\s\S]*?await window\.articlesManager\.ready/);
 });
@@ -1162,7 +1165,11 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(routeConfig, /tesbihat:\s*\{ scripts:\s*\['tesbihat\.min\.js'\], styles:\s*\['tesbihat\.min\.css'\] \}/);
   assert.match(router, /tesbihat:\s*window\.RoTaKipTesbihatTab/);
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
-  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'location-picker\.css', 'tesbihat-reader\.css'\][\s\S]*?'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
+  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'location-picker\.css', 'tesbihat-reader\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
+  assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'tefekkur-share\.js'/);
+  // Günün Ayeti kartı: vakit listesinin altında, Tefekkür metinlerinden tarihe göre seçilir.
+  assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatPrayerList"[\s\S]*?id="tesbihatDaily"[\s\S]*?Günün Ayeti[\s\S]*?Günün Hadisi[\s\S]*?Günün Vecizesi[\s\S]*?data-daily-action="share"[\s\S]*?data-daily-action="copy"[\s\S]*?data-daily-action="download"[\s\S]*?data-daily-action="save"/);
+  assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /\/api\/tefekkur\/texts\/[\s\S]*?dayNumber\(dateKey\) % items\.length/);
   const tesbihatTab = readClient('features/tesbihat/tesbihat-tab.js');
   assert.match(tesbihatTab, /window\.RoTaKipTesbihatTab = \{\s*prepareBeforeReveal: true/);
   assert.match(tesbihatTab, /params\.has\('konum'\)[\s\S]*?view: 'reader', vakit, tur[\s\S]*?view: 'types', vakit/);

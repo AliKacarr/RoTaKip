@@ -39,6 +39,36 @@
 
     <p class="tesbihat-list-heading">Namaz tesbihatları için bir vakit seçin</p>
     <ol id="tesbihatPrayerList" class="tesbihat-prayer-list"></ol>
+
+    <section id="tesbihatDaily" class="tesbihat-daily" aria-label="Günün içerikleri">
+      <div class="tesbihat-daily-tabs" role="tablist" aria-label="Günün içerikleri">
+        <span class="tesbihat-daily-tab-indicator" aria-hidden="true"></span>
+        <button type="button" id="tesbihatDailyTabAyet" class="tesbihat-daily-tab" role="tab" data-daily-tab="ayet" aria-selected="true" aria-controls="tesbihatDailyPanel">Günün Ayeti</button>
+        <button type="button" id="tesbihatDailyTabHadis" class="tesbihat-daily-tab" role="tab" data-daily-tab="hadis" aria-selected="false" aria-controls="tesbihatDailyPanel" tabindex="-1">Günün Hadisi</button>
+        <button type="button" id="tesbihatDailyTabRisale" class="tesbihat-daily-tab" role="tab" data-daily-tab="risale" aria-selected="false" aria-controls="tesbihatDailyPanel" tabindex="-1">Günün Vecizesi</button>
+      </div>
+
+      <div id="tesbihatDailyPanel" class="tesbihat-daily-panel" role="tabpanel" aria-labelledby="tesbihatDailyTabAyet" aria-busy="true">
+        <div class="tesbihat-daily-body">
+          <figure class="tesbihat-daily-quote">
+            <blockquote id="tesbihatDailyText" class="tesbihat-daily-text"></blockquote>
+            <figcaption id="tesbihatDailySource" class="tesbihat-daily-source" hidden></figcaption>
+          </figure>
+          <div class="tesbihat-daily-message" hidden>
+            <p id="tesbihatDailyMessage"></p>
+            <button type="button" class="tesbihat-daily-retry" data-daily-retry hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tesbihat-daily-actions" role="group" aria-label="Günün içeriği işlemleri">
+        <button type="button" class="tesbihat-daily-action" data-daily-action="share" aria-label="Paylaş" title="Paylaş"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>
+        <button type="button" class="tesbihat-daily-action" data-daily-action="copy" aria-label="Metni kopyala" title="Metni kopyala"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+        <button type="button" class="tesbihat-daily-action" data-daily-action="download" aria-label="Görsel olarak indir" title="Görsel olarak indir"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+        <button type="button" class="tesbihat-daily-action" data-daily-action="save" aria-label="Kaydet" title="Kaydet" aria-pressed="false"><i class="fa-regular fa-star" aria-hidden="true"></i></button>
+        <button type="button" class="tesbihat-daily-action" data-daily-action="open" aria-label="Tefekkür'de Ayet bölümünü aç" title="Tefekkür'de Ayet bölümünü aç"><i class="fa-solid fa-book-quran" aria-hidden="true"></i></button>
+      </div>
+    </section>
   </section>
 
   <section class="tesbihat-view" data-view="location" aria-labelledby="tesbihatLocationTitle" hidden>

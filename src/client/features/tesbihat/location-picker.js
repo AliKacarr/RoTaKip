@@ -224,6 +224,18 @@
 
         setGeoLoading(true);
         try {
+            // Android uygulamasında konum izni verilmiş olsa bile telefonun konum servisi kapalıysa
+            // tarayıcı API'si sessizce başarısız olur; önce kullanıcıdan servisi açması istenir.
+            const locationSettings = window.isNativeApp?.() ? window.Capacitor?.Plugins?.LocationSettings : null;
+            if (locationSettings?.ensureEnabled) {
+                const state = await locationSettings.ensureEnabled().catch(() => ({ enabled: true }));
+                if (!state.enabled) {
+                    ns.toast(state.opened
+                        ? 'Konumu açtıktan sonra uygulamaya dönüp "Konumumu bul"a tekrar basın.'
+                        : 'Konum kapalı. Telefonun konumunu açın ya da listeden seçin.', 'error');
+                    return;
+                }
+            }
             const position = await getPosition();
             // Koordinatlar ilçe tespiti için yeterli hassasiyete (~1 km) yuvarlanarak gönderilir.
             const latitude = position.coords.latitude.toFixed(2);

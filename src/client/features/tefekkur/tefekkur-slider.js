@@ -1,6 +1,7 @@
 (function () {
     const ns = window.RoTaKipTefekkur;
     const POSITION_STORAGE_PREFIX = 'rotakip:tefekkur-position:';
+    const FOCUS_STORAGE_KEY = 'rotakip:tefekkur-focus';
     // Parmak hareketi en az bu kadar yatay ilerlerse kaydırma olarak algılanır.
     const DRAG_START_DISTANCE = 10;
     const SWIPE_MIN_DISTANCE = 60;
@@ -106,6 +107,19 @@
     function readStoredPosition(key, total) {
         const stored = Number.parseInt(ns.readStorage(POSITION_STORAGE_PREFIX + key), 10);
         return Number.isInteger(stored) && stored >= 0 && stored < total ? stored : 0;
+    }
+
+    // Başka bir sekmenin (Tesbihat › Günün Ayeti) bu okuyucuda açtırmak istediği kartın anahtarı.
+    // Yalnız ilgili bölümün anahtarıyla başlıyorsa alınır; başka bölümün isteği kendi açılışına kalır.
+    function takeFocusKey(sourceKey) {
+        const focusKey = ns.readStorage(FOCUS_STORAGE_KEY) || '';
+        if (!focusKey.startsWith(`${sourceKey}:`)) return '';
+        try {
+            window.localStorage.removeItem(FOCUS_STORAGE_KEY);
+        } catch (_error) {
+            // Depolama kapalıysa istek zaten hiç yazılamamıştır.
+        }
+        return focusKey;
     }
 
     function currentItem() {
@@ -710,8 +724,13 @@
         chip.querySelector('span').textContent = state.chip === 'index' ? 'Liste' : 'Rastgele';
         chip.setAttribute('aria-label', state.chip === 'index' ? `${source.label} listesini aç` : 'Rastgele bir içeriğe geç');
 
+        // Tesbihat'taki "Günün Ayeti" kartı belirli bir kartı açtırabilir: kart anahtarı bir kez okunur ve silinir.
+        const focusKey = source.reload ? '' : takeFocusKey(key);
+
         // Kaydedilenler (`reload`) her açılışta güncel kayıtlarla yeniden okunur.
         if (!source.reload && state.sourceKey === key && state.status === 'ready') {
+            const focused = focusKey ? state.items.findIndex(item => item.key === focusKey) : -1;
+            if (focused >= 0) state.index = focused;
             render();
             return;
         }
@@ -725,7 +744,8 @@
             if (sequence !== state.sequence) return;
             state.items = items;
             // Kaydedilenler en yeni kayıttan başlar; diğer bölümler kaldığı karttan devam eder.
-            state.index = source.reload ? 0 : readStoredPosition(key, items.length);
+            const focused = focusKey ? items.findIndex(item => item.key === focusKey) : -1;
+            state.index = source.reload ? 0 : focused >= 0 ? focused : readStoredPosition(key, items.length);
             state.status = 'ready';
         } catch (error) {
             if (sequence !== state.sequence) return;

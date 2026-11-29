@@ -106,6 +106,96 @@
         if (event.target.closest('a[href]')) closeMenu({ restoreFocus: false });
     });
 
+    // Menü açıkken (panel, zemin — her yerde) sola kaydırmak menüyü kapatır; panel parmağı izler.
+    const SWIPE_LOCK_PX = 10;
+    const SWIPE_CLOSE_PX = 70;
+    const SWIPE_CLOSE_VELOCITY = 0.5; // px/ms
+    let swipe = null;
+    let swallowClick = false;
+
+    function resetSwipeStyles(menu) {
+        const panel = menu.querySelector('.app-menu-panel');
+        const backdrop = menu.querySelector('.app-menu-backdrop');
+        if (panel) {
+            panel.style.transition = '';
+            panel.style.transform = '';
+        }
+        if (backdrop) {
+            backdrop.style.transition = '';
+            backdrop.style.opacity = '';
+        }
+    }
+
+    function onSwipeStart(event) {
+        const menu = getMenu();
+        if (!menu || menu.hidden || !menu.classList.contains('is-open')) return;
+        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        if (!event.target.closest('#appMenu')) return;
+        swipe = {
+            id: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            startTime: event.timeStamp,
+            dx: 0,
+            dragging: false,
+            panelWidth: menu.querySelector('.app-menu-panel')?.offsetWidth || 320
+        };
+    }
+
+    function onSwipeMove(event) {
+        if (!swipe || event.pointerId !== swipe.id) return;
+        const menu = getMenu();
+        if (!menu) return;
+        const dx = event.clientX - swipe.startX;
+        const dy = event.clientY - swipe.startY;
+        if (!swipe.dragging) {
+            if (Math.abs(dy) > SWIPE_LOCK_PX && Math.abs(dy) > Math.abs(dx)) {
+                swipe = null; // dikey kaydırma: menü listesi kayar
+                return;
+            }
+            if (dx > -SWIPE_LOCK_PX) return;
+            swipe.dragging = true;
+            const panel = menu.querySelector('.app-menu-panel');
+            const backdrop = menu.querySelector('.app-menu-backdrop');
+            if (panel) panel.style.transition = 'none';
+            if (backdrop) backdrop.style.transition = 'none';
+            try { menu.setPointerCapture(event.pointerId); } catch (_error) { /* yoksay */ }
+        }
+        swipe.dx = Math.min(0, dx);
+        const panel = menu.querySelector('.app-menu-panel');
+        const backdrop = menu.querySelector('.app-menu-backdrop');
+        if (panel) panel.style.transform = `translateX(${swipe.dx}px)`;
+        if (backdrop) backdrop.style.opacity = String(Math.max(0, 1 - Math.abs(swipe.dx) / swipe.panelWidth));
+    }
+
+    function onSwipeEnd(event) {
+        if (!swipe || event.pointerId !== swipe.id) return;
+        const menu = getMenu();
+        const { dragging, dx, startTime } = swipe;
+        swipe = null;
+        if (!dragging || !menu) return;
+        swallowClick = true;
+        window.setTimeout(() => { swallowClick = false; }, 0);
+        const velocity = Math.abs(dx) / Math.max(1, event.timeStamp - startTime);
+        resetSwipeStyles(menu);
+        if (event.type !== 'pointercancel'
+            && (Math.abs(dx) > SWIPE_CLOSE_PX || (Math.abs(dx) > SWIPE_LOCK_PX * 2 && velocity > SWIPE_CLOSE_VELOCITY))) {
+            closeMenu();
+        }
+    }
+
+    document.addEventListener('pointerdown', onSwipeStart);
+    document.addEventListener('pointermove', onSwipeMove);
+    document.addEventListener('pointerup', onSwipeEnd);
+    document.addEventListener('pointercancel', onSwipeEnd);
+    // Kaydırma bitince tarayıcının üreteceği tıklama (örn. bir bağlantı) yutulur.
+    document.addEventListener('click', event => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+
     // Geri tuşu / sekme değişimi gibi gezinmelerde menü açık kalmaz.
     window.addEventListener('popstate', () => closeMenu({ restoreFocus: false }));
 })();

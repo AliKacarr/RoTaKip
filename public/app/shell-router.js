@@ -53,6 +53,10 @@ document.body.appendChild(backgroundViewRoot);
 const viewCache = new Map();
 const lifecycleCache = new WeakMap();
 const warmedViews = new WeakSet();
+// Arka planda hazırlanan sekmenin hangi adreste hazırlandığı. Sekme o adrese göre çizilir; ilk açılışta adres
+// değişmişse (ör. /tesbihat'ta hazırlanan Tefekkür, /tefekkur?bolum=ayet olarak açılırsa) sekme yeniden senkronlanmalıdır.
+const warmedUrls = new WeakMap();
+const currentUrlKey = () => `${window.location.pathname}${window.location.search}`;
 const globalWarmups = new Map();
 const groupWarmups = new Map();
 const okumalarStyleLinks = new Set();
@@ -576,6 +580,8 @@ function warmGlobalTab(route) {
   if (globalWarmups.has(route.name)) return globalWarmups.get(route.name);
 
   const warmup = (async () => {
+    // Adres hazırlığın başında alınır: sekmeler adresi başlangıçta okur, hazırlık sürerken gezinilirse fark yakalanır.
+    const warmUrl = currentUrlKey();
     await loadBundleStyles(ROUTE_ASSETS[route.name].styles);
     const view = await getView(route);
     if (view !== activeView && view.parentNode !== backgroundViewRoot) {
@@ -584,6 +590,7 @@ function warmGlobalTab(route) {
     const lifecycle = await initGlobalTab(route);
     lifecycleCache.set(view, lifecycle);
     warmedViews.add(view);
+    warmedUrls.set(view, warmUrl);
     return lifecycle;
   })().catch(error => {
     globalWarmups.delete(route.name);
@@ -830,7 +837,8 @@ async function navigate(url, options = {}) {
     }
     const hasCachedLifecycle = lifecycleCache.has(activeView);
     if (hasCachedLifecycle) activeLifecycle = lifecycleCache.get(activeView);
-    const isFirstWarmActivation = warmedViews.delete(activeView);
+    const isFirstWarmActivation = warmedViews.delete(activeView) && warmedUrls.get(activeView) === currentUrlKey();
+    warmedUrls.delete(activeView);
     const resumeBeforeReveal = hasCachedLifecycle
       && !isFirstWarmActivation
       && activeLifecycle?.prepareBeforeReveal === true

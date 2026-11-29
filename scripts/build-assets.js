@@ -113,12 +113,15 @@ const bundles = {
   },
   tesbihat: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tesbihat'),
-    css: ['tesbihat-base.css', 'tesbihat-home.css', 'location-picker.css', 'tesbihat-reader.css'],
+    css: ['tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'location-picker.css', 'tesbihat-reader.css'],
+    // Günün Ayeti kartının paylaşım görseli Tefekkür ile ortak çiziciden gelir (shared/quote-card.js).
     js: [
+      '../../shared/quote-card.js',
       'tesbihat-utils.js',
       'tesbihat-store.js',
       'prayer-schedule.js',
       'tesbihat-home.js',
+      'tesbihat-daily.js',
       'location-picker.js',
       'tesbihat-reader.js',
       'tesbihat-tab.js'
@@ -145,6 +148,7 @@ const bundles = {
     css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-tools.css', 'tefekkur-ilahi.css'],
     js: [
       'tefekkur-core.js',
+      '../../shared/quote-card.js',
       'tefekkur-share.js',
       'tefekkur-slider.js',
       'tefekkur-zikirmatik.js',

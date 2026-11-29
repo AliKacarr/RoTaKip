@@ -1,0 +1,285 @@
+/* Namaz vakitleri listesinin altındaki "Günün Ayeti / Hadisi / Vecizesi" kartı (tesbihat-daily.js). */
+.tesbihat-page .tesbihat-daily {
+    margin-top: 22px;
+    padding: 14px 22px 10px;
+    border: 1.5px solid #9dbbea;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--tb-card-shadow);
+}
+
+.tesbihat-page .tesbihat-daily-tabs {
+    --daily-tab-index: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+
+/* Alttaki çizgi tek parçadır; sekme değişince yeni sekmenin altına kayar (ilk çizimde kaymaz). */
+.tesbihat-page .tesbihat-daily-tab-indicator {
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    width: calc((100% - 8px) / 3);
+    height: 3px;
+    pointer-events: none;
+    transform: translateX(calc(var(--daily-tab-index) * (100% + 4px)));
+}
+
+.tesbihat-page .tesbihat-daily-tab-indicator::after {
+    content: "";
+    display: block;
+    width: 30px;
+    height: 100%;
+    margin: 0 auto;
+    border-radius: 3px;
+    background: var(--tb-primary);
+}
+
+.tesbihat-page .tesbihat-daily-tabs.is-animated .tesbihat-daily-tab-indicator {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tesbihat-page .tesbihat-daily-tab {
+    position: relative;
+    min-height: 46px;
+    padding: 6px 4px 14px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--tb-muted);
+    background: transparent;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.tesbihat-page .tesbihat-daily-tab:hover {
+    color: var(--tb-text);
+}
+
+.tesbihat-page .tesbihat-daily-tab.is-active {
+    color: var(--tb-text);
+    font-weight: 700;
+}
+
+.tesbihat-page .tesbihat-daily-tab:focus-visible,
+.tesbihat-page .tesbihat-daily-action:focus-visible,
+.tesbihat-page .tesbihat-daily-retry:focus-visible {
+    outline: 3px solid var(--tb-primary-light);
+    outline-offset: 2px;
+}
+
+/* Panel yalnızca kırpıcıdır: içerik değişince yüksekliği tesbihat-daily.js animasyonla taşır. */
+.tesbihat-page .tesbihat-daily-panel {
+    overflow: hidden;
+}
+
+.tesbihat-page .tesbihat-daily-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 22px 6px 12px;
+    text-align: center;
+}
+
+.tesbihat-page .tesbihat-daily-quote {
+    width: 100%;
+    margin: 0;
+}
+
+.tesbihat-page .tesbihat-daily-quote[hidden] {
+    display: none;
+}
+
+.tesbihat-page .tesbihat-daily-text {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--tb-text);
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.tesbihat-page .tesbihat-daily-source {
+    margin-top: 14px;
+    color: var(--tb-muted);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tesbihat-page .tesbihat-daily-source[hidden] {
+    display: none;
+}
+
+/* Yüklenirken metin yerine iki satırlık yer tutucu görünür. */
+.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0;
+}
+
+.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::before,
+.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::after {
+    content: "";
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #eef1f5 0%, #f7f9fb 50%, #eef1f5 100%);
+    background-size: 200% 100%;
+    animation: tesbihat-daily-shimmer 1.4s ease-in-out infinite;
+}
+
+.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::before {
+    width: 86%;
+}
+
+.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::after {
+    width: 58%;
+}
+
+@keyframes tesbihat-daily-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+.tesbihat-page .tesbihat-daily-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.tesbihat-page .tesbihat-daily-message[hidden] {
+    display: none;
+}
+
+.tesbihat-page .tesbihat-daily-message p {
+    margin: 0;
+    color: var(--tb-muted);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.tesbihat-page .tesbihat-daily-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1.5px solid #9dbbea;
+    border-radius: 999px;
+    color: var(--tb-primary-dark);
+    background: var(--tb-tint-soft);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-daily-retry[hidden] {
+    display: none;
+}
+
+.tesbihat-page .tesbihat-daily-actions {
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+    padding-top: 6px;
+}
+
+.tesbihat-page .tesbihat-daily-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--tb-primary);
+    background: transparent;
+    font-size: 22px;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.tesbihat-page .tesbihat-daily-action:hover:not(:disabled) {
+    color: var(--tb-primary-dark);
+    background: var(--tb-tint);
+}
+
+.tesbihat-page .tesbihat-daily-action:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+.tesbihat-page .tesbihat-daily-action[data-daily-action="save"].is-active {
+    color: #f2a900;
+}
+
+@media (max-width: 768px) {
+    .tesbihat-page .tesbihat-daily {
+        margin-top: 18px;
+        padding: 10px 12px 6px;
+        border-radius: 16px;
+    }
+
+    .tesbihat-page .tesbihat-daily-tab {
+        min-height: 42px;
+        font-size: 15px;
+    }
+
+    .tesbihat-page .tesbihat-daily-body {
+        min-height: 100px;
+        padding: 18px 6px 8px;
+    }
+
+    .tesbihat-page .tesbihat-daily-text {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    .tesbihat-page .tesbihat-daily-source {
+        margin-top: 12px;
+        font-size: 15px;
+    }
+
+    .tesbihat-page .tesbihat-daily-action {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tesbihat-page .tesbihat-daily-tab {
+        font-size: 14px;
+    }
+
+    .tesbihat-page .tesbihat-daily-text {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-page .tesbihat-daily-tabs.is-animated .tesbihat-daily-tab-indicator,
+    .tesbihat-page .tesbihat-daily-tab,
+    .tesbihat-page .tesbihat-daily-action {
+        transition: none;
+    }
+
+    .tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::before,
+    .tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::after {
+        animation: none;
+    }
+}

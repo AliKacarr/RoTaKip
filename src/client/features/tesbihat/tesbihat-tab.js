@@ -73,8 +73,10 @@
         document.querySelectorAll('.tesbihat-page > .tesbihat-view').forEach(view => {
             view.hidden = view.dataset.view !== route.view;
         });
-        if (route.view === 'home') ns.home.render();
-        else if (route.view === 'types') ns.reader.showTypes(route.vakit);
+        if (route.view === 'home') {
+            ns.home.render();
+            ns.daily.render();
+        } else if (route.view === 'types') ns.reader.showTypes(route.vakit);
         else if (route.view === 'reader') await ns.reader.showReader(route.vakit, route.tur);
         if (sequence === renderSequence) logTesbihatView(route);
     }
@@ -102,6 +104,7 @@
 
     async function initialize() {
         ns.home.init();
+        ns.daily.init();
         ns.locationPicker.init();
         ns.reader.init();
         document.querySelector('.tesbihat-page').addEventListener('click', event => {
