@@ -508,6 +508,379 @@ button.ok-cal-cell:focus-visible {
   cursor: pointer;
 }
 
+/* ---- Alışkanlık çizelgesi (Sayfam: alışkanlıklar, Grup: üyeler) -------------- */
+.ok-tracker-grid {
+  --ok-tracker-cell: 46px;
+  --ok-tracker-mark: 34px;
+}
+
+.ok-tracker-head {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ok-tracker-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+/* Başarı oranı etiketi solda, gün gezinmesi sağda (Sayfam ve Grup). */
+.ok-tracker-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.ok-tracker-controls .ok-tracker-nav {
+  flex: none;
+  margin-left: 0;
+}
+
+/* Sayfam: başarı oranı etiketi gezinmenin solunda, yüzdesi hemen altındaki gün başlıkları satırının solundadır.
+   İkisi tek blok gibi okunsun diye aynı soldan hizalıdır (satır dolgusu 10px), etiket gezinme satırının alt
+   kenarına, yüzde gün numaralarının bulunduğu bantta durur ve aralarında yalnız birkaç piksel kalır. */
+.ok-tracker-controls .ok-tracker-corner {
+  flex: 1 1 0;
+  padding-left: 8px;
+}
+
+.ok-tracker-controls.is-summary {
+  margin-bottom: 4px;
+}
+
+/* Etiket gezinmeyle, yüzde gün başlıklarıyla aynı yatay eksende (dikey ortalı) durur; ok düğmeleri biraz
+   küçültülerek iki satır birbirine yaklaştırılır. */
+.ok-tracker-controls.is-summary .ok-icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.ok-tracker-controls.is-summary + .ok-tracker-table {
+  margin-top: 0;
+}
+
+.ok-tracker-corner.is-label {
+  align-self: center;
+}
+
+.ok-tracker-corner.is-label small {
+  color: var(--ok-text);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ok-tracker-headrow .ok-tracker-corner.is-value {
+  justify-content: center;
+}
+
+.ok-tracker-corner.is-value strong {
+  color: var(--ok-accent);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Grup: başlığın altında tam genişlikte alışkanlık seçici (sığmayan ad üç nokta ile kısalır). */
+.ok-tracker-field {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ok-tracker-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  color: var(--ok-muted);
+  line-height: 1.15;
+}
+
+/* Yüzde, yanındaki gün numaralarıyla aynı alt çizgide durur. */
+.ok-tracker-headrow .ok-tracker-corner {
+  align-self: stretch;
+  justify-content: flex-end;
+}
+
+.ok-tracker-corner small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ok-tracker-corner strong {
+  color: var(--ok-text);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ok-tracker-range {
+  min-width: 92px;
+  color: var(--ok-text);
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ok-tracker-table {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  touch-action: pan-y;
+}
+
+.ok-tracker-body {
+  display: grid;
+  gap: 8px;
+}
+
+.ok-tracker-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--ok-tracker-days, 7), var(--ok-tracker-cell));
+  align-items: center;
+  min-height: 58px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--ok-border);
+  border-radius: 14px;
+  background: var(--ok-surface);
+  box-shadow: 0 2px 6px rgba(36, 50, 70, 0.05);
+}
+
+.ok-tracker-row.is-me {
+  border-color: color-mix(in srgb, var(--ok-tracker-color, var(--ok-accent)) 35%, #fff);
+  background: color-mix(in srgb, var(--ok-tracker-color, var(--ok-accent)) 5%, #fff);
+}
+
+.ok-tracker-headrow {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ok-tracker-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ok-muted);
+  line-height: 1.15;
+}
+
+.ok-tracker-day small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ok-tracker-day strong {
+  color: var(--ok-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ok-tracker-day.is-today,
+.ok-tracker-day.is-today strong {
+  color: var(--ok-accent);
+}
+
+.ok-tracker-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ok-tracker-color, var(--ok-accent));
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: left;
+}
+
+button.ok-tracker-label {
+  cursor: pointer;
+}
+
+button.ok-tracker-label:hover .ok-tracker-name {
+  text-decoration: underline;
+}
+
+button.ok-tracker-label:focus-visible,
+button.ok-tracker-cell:focus-visible {
+  outline: 3px solid var(--ok-tracker-color, var(--ok-accent));
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* Uzun ad iki satıra kadar kayar, sonrası kesilir. */
+.ok-tracker-name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.ok-tracker-ring {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.ok-tracker-ring-text {
+  fill: var(--ok-tracker-color, var(--ok-accent));
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+.ok-tracker-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ok-tracker-ring-track {
+  stroke: color-mix(in srgb, var(--ok-tracker-color, var(--ok-accent)) 16%, #fff);
+}
+
+.ok-tracker-ring-fill {
+  stroke: var(--ok-tracker-color, var(--ok-accent));
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s ease;
+}
+
+.ok-tracker-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ok-text);
+  font: inherit;
+}
+
+button.ok-tracker-cell {
+  cursor: pointer;
+}
+
+.ok-tracker-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--ok-tracker-mark);
+  height: var(--ok-tracker-mark);
+  border-radius: 50%;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+button.ok-tracker-cell:hover .ok-tracker-mark {
+  transform: scale(1.1);
+}
+
+button.ok-tracker-cell:active .ok-tracker-mark {
+  transform: scale(0.92);
+}
+
+.ok-tracker-mark svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Miktar dolu dairede beyaz; miktarsız "yapıldı" açık zeminde satır renginde tik. */
+.ok-tracker-cell.is-done .ok-tracker-mark {
+  background: color-mix(in srgb, var(--ok-tracker-color, var(--ok-accent)) 16%, #fff);
+  color: var(--ok-tracker-color, var(--ok-accent));
+}
+
+.ok-tracker-cell.is-done.has-amount .ok-tracker-mark {
+  background: var(--ok-tracker-color, var(--ok-accent));
+  color: #fff;
+}
+
+.ok-tracker-cell.is-done .ok-tracker-mark svg {
+  stroke-width: 2.8;
+}
+
+.ok-tracker-amount {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ok-tracker-cell.is-long .ok-tracker-amount {
+  font-size: 11px;
+}
+
+.ok-tracker-cell.is-empty .ok-tracker-mark {
+  color: #c3c7d1;
+}
+
+.ok-tracker-cell.is-missed .ok-tracker-mark {
+  background: var(--ok-danger-tint);
+  color: var(--ok-danger);
+}
+
+/* Bugün henüz girilmemiş: boş halka */
+.ok-tracker-cell.is-pending .ok-tracker-mark {
+  border: 2.5px solid #cfd3dc;
+}
+
+button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
+  border-color: var(--ok-tracker-color, var(--ok-accent));
+}
+
+.ok-tracker-cell.is-loading .ok-tracker-mark {
+  width: calc(var(--ok-tracker-mark) - 10px);
+  height: calc(var(--ok-tracker-mark) - 10px);
+  background: #eceef3;
+  animation: ok-tracker-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes ok-tracker-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.ok-tracker-foot {
+  margin-top: 10px;
+}
+
+.ok-tracker-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.ok-tracker-legend .ok-tracker-cell {
+  --ok-tracker-mark: 20px;
+  height: auto;
+}
+
+.ok-tracker-legend .ok-tracker-cell + .ok-tracker-cell,
+.ok-tracker-legend .ok-tracker-cell:not(:first-child) {
+  margin-left: 8px;
+}
+
 /* ---- Yıllık görünüm --------------------------------------------------------- */
 .ok-heat-scroll {
   overflow-x: auto;
@@ -765,16 +1138,102 @@ button.ok-cal-cell:focus-visible {
   .ok-cal-amount {
     font-size: 10px;
   }
+
+  .ok-tracker-grid {
+    --ok-tracker-cell: 42px;
+    --ok-tracker-mark: 32px;
+  }
+
+  .ok-tracker-row {
+    min-height: 54px;
+    padding-left: 8px;
+  }
+
+  .ok-tracker-headrow {
+    min-height: 0;
+  }
+
+  .ok-tracker-label {
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .ok-tracker-ring {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Telefonda 5 gün gösterilir (okumalar-stats.js weekDayCount). */
+@media (max-width: 480px) {
+  .ok-tracker-grid {
+    --ok-tracker-cell: 38px;
+    --ok-tracker-mark: 30px;
+  }
+
+  .ok-tracker-row {
+    padding-right: 2px;
+  }
+
+  .ok-tracker-cell {
+    height: 48px;
+  }
+
+  .ok-tracker-label {
+    font-size: 15px;
+  }
+
+  .ok-tracker-range {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .ok-tracker-ring {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ok-tracker-label {
+    gap: 6px;
+  }
+
+  .ok-tracker-corner small {
+    font-size: 14px;
+  }
+
+  .ok-tracker-corner strong {
+    font-size: 16px;
+  }
+
+  .ok-tracker-corner.is-label small {
+    font-size: 16px;
+  }
+
+  .ok-tracker-corner.is-value strong {
+    font-size: 26px;
+  }
+
+  .ok-tracker-legend {
+    display: none;
+  }
+
+  /* Açıklama gizliyken, mesajı da yoksa alt satır hiç yer kaplamaz. */
+  .ok-tracker-foot:not(.has-message) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ok-habit-calendar.is-stepping .ok-cal-grid:not(.ok-cal-weekdays),
-  .ok-habit-calendar.is-stepping .ok-habit-month-label {
+  .ok-habit-calendar.is-stepping .ok-habit-month-label,
+  .ok-tracker-cell.is-loading .ok-tracker-mark {
     animation: none;
   }
 
   button.ok-cal-cell:hover,
   button.ok-cal-cell:active,
+  button.ok-tracker-cell:hover .ok-tracker-mark,
+  button.ok-tracker-cell:active .ok-tracker-mark,
   .ok-icon-btn:active:not(:disabled) {
     transform: none;
   }

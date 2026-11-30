@@ -80,6 +80,22 @@ function registerCeteleRoutes(app, dependencies) {
     }
   });
 
+  // Alışkanlık çizelgesinin tüm zaman başarı oranı: `before` gününden önceki kayıtların üye × alan özeti.
+  app.get('/api/cetele/:groupId/summary', requireGroupAuth, async (req, res) => {
+    try {
+      const before = String(req.query.before || '');
+      if (!isValidReadingDate(before)) return res.status(400).json({ error: 'Geçersiz tarih' });
+      const group = await loadGroup(req, res);
+      if (!group) return;
+      const result = await ceteleService.summarizeEntries({ group, before });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(result);
+    } catch (error) {
+      console.error('Çetele özeti alınamadı:', error);
+      res.status(500).json({ error: 'Çetele özeti alınamadı' });
+    }
+  });
+
   app.put('/api/cetele/:groupId/entry', requireSelfOrAdmin, async (req, res) => {
     try {
       const target = await prepareWrite(req, res);

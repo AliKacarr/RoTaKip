@@ -463,6 +463,8 @@
     extraFields,
     get config() { return config(); },
     get loaded() { return state.loaded && state.groupId === window.groupid; },
+    // Diğer alanlar için yüklenmiş aralığın ilk günü (loadOlder ile geriye genişler); yüklenmediyse null.
+    get loadedFrom() { return state.groupId === window.groupid ? state.loadedFrom : null; },
     saveStateFor(userId, date) { return state.saveStates.get(entryKey(userId, date)) || null; },
     setConfig(next) {
       ensureGroup();

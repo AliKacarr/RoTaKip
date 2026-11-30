@@ -485,6 +485,49 @@ function createCeteleService(dependencies) {
     };
   }
 
+  // Alışkanlık çizelgesinin tüm zaman başarı oranı için: `before` gününden önceki kayıtlarda her üye ve
+  // okuma dışı alan için ilk kayıt günü ile "yapıldı" gün sayısı. İstemci `before` ve sonrasını kendi
+  // deposundan ekler (anlık düzenlemeler de böylece sayılır). "Yapıldı" kuralı istemcideki
+  // RoTaKipCetele.habitOf ile aynıdır: sayı > 0, boş olmayan metin, true ya da { done: true }.
+  async function summarizeEntries({ group, before }) {
+    const config = configFor(group);
+    const { ceteleEntries } = getGroupCollections(group.groupId);
+    const value = '$kv.v';
+    const doneExpression = {
+      $switch: {
+        branches: [
+          { case: { $in: [{ $type: value }, ['double', 'int', 'long', 'decimal']] }, then: { $gt: [value, 0] } },
+          { case: { $eq: [{ $type: value }, 'string'] }, then: { $gt: [{ $strLenCP: value }, 0] } },
+          { case: { $eq: [{ $type: value }, 'bool'] }, then: value },
+          { case: { $eq: [{ $type: value }, 'object'] }, then: { $eq: [`${value}.done`, true] } }
+        ],
+        default: false
+      }
+    };
+    const rows = await ceteleEntries.aggregate([
+      { $match: { date: { $lt: before } } },
+      { $project: { userId: 1, date: 1, kv: { $objectToArray: { $ifNull: ['$values', {}] } } } },
+      { $unwind: '$kv' },
+      { $match: { 'kv.k': { $ne: config.readField }, 'kv.v': { $ne: null } } },
+      {
+        $group: {
+          _id: { userId: '$userId', key: '$kv.k' },
+          first: { $min: '$date' },
+          done: { $sum: { $cond: [doneExpression, 1, 0] } }
+        }
+      }
+    ]);
+    return {
+      before,
+      stats: rows.map(row => ({
+        userId: String(row._id.userId),
+        key: row._id.key,
+        first: row.first,
+        done: row.done
+      }))
+    };
+  }
+
   // Alanlar. Grubun okuma birimi (amountType) ilk alanın birimine eşitlenir.
   async function updateConfig({ group, body }) {
     const config = configFor(group);
@@ -514,6 +557,7 @@ function createCeteleService(dependencies) {
       deleteEntry,
       listEntries,
       saveEntry,
+      summarizeEntries,
       updateConfig
     }
   };

@@ -22,6 +22,14 @@
   font-size: 21px;
   font-weight: 800;
   line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ok-ranking-title i {
+  color: #f5a623;
+  font-size: 0.9em;
 }
 
 .ok-ranking-head {

@@ -296,7 +296,7 @@ test('çetele rotaları her grupta çalışır; tarih ve düzenleme aralığın�
   const app = registerWithWorld(world);
   assert.ok(app.routes.has('GET /api/cetele/:groupId'));
   assert.ok(app.routes.has('PUT /api/cetele/:groupId/config'));
-  assert.equal(app.routes.has('GET /api/cetele/:groupId/summary'), false);
+  assert.ok(app.routes.has('GET /api/cetele/:groupId/summary'));
   const member = { userId: USER_A, authority: 'member' };
 
   // Hiç alan ayarı yapılmamış (eski okuma) grubunda da okuma girilebilir.
@@ -329,6 +329,39 @@ test('çetele rotaları her grupta çalışır; tarih ve düzenleme aralığın�
   });
   assert.equal(config.statusCode, 200);
   assert.deepEqual(config.body.config.fields.map(field => field.key), ['kitap', 'kuran']);
+});
+
+test('çetele özeti: before öncesi kayıtları okuma alanı hariç üye × alan olarak toplar', async () => {
+  const world = createWorld(multiFieldGroup());
+  let pipeline = null;
+  world.collections.ceteleEntries.aggregate = async stages => {
+    pipeline = stages;
+    return [
+      { _id: { userId: USER_A, key: 'kuran' }, first: '2025-03-01', done: 40 },
+      { _id: { userId: USER_B, key: 'namaz' }, first: '2026-01-10', done: 7 }
+    ];
+  };
+  const app = registerWithWorld(world);
+
+  const invalid = await callRoute(app, 'GET /api/cetele/:groupId/summary', {
+    params: { groupId: 'demo' }, query: { before: 'dün' }, auth: { userId: USER_A, authority: 'member' }
+  });
+  assert.equal(invalid.statusCode, 400);
+
+  const result = await callRoute(app, 'GET /api/cetele/:groupId/summary', {
+    params: { groupId: 'demo' }, query: { before: '2026-09-26' }, auth: { userId: USER_A, authority: 'member' }
+  });
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(result.body, {
+    before: '2026-09-26',
+    stats: [
+      { userId: USER_A, key: 'kuran', first: '2025-03-01', done: 40 },
+      { userId: USER_B, key: 'namaz', first: '2026-01-10', done: 7 }
+    ]
+  });
+  // Yalnız before öncesi; okuma alanı (readingstatuses'tan sayılır) dışarıda bırakılır.
+  assert.deepEqual(pipeline[0], { $match: { date: { $lt: '2026-09-26' } } });
+  assert.deepEqual(pipeline.find(stage => stage.$match && stage.$match['kv.k'])?.$match['kv.k'], { $ne: 'kitap' });
 });
 
 test('zorunlu alan: alan tanımında korunur, arşivlenince kalkar', () => {
