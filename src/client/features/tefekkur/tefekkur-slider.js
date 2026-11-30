@@ -6,6 +6,7 @@
     const DRAG_START_DISTANCE = 10;
     const SWIPE_MIN_DISTANCE = 60;
     const SWIPE_MIN_VELOCITY = 0.45;
+    const REVEAL_IMAGE_WAIT = 700;
     const LONG_TEXT_LENGTH = 280;
     const VERY_LONG_TEXT_LENGTH = 700;
 
@@ -25,6 +26,7 @@
         index: 0,
         status: 'idle',
         sequence: 0,
+        revealId: 0,
         animating: false,
         transition: null,
         adopt: null,
@@ -148,10 +150,32 @@
         }
     }
 
+    // Bölüm ilk açıldığında kart bir kerede belirmesin: resim çözülene kadar (en çok REVEAL_IMAGE_WAIT) gizli
+    // tutulur, sonra yumuşakça görünür. Başka bir render gelirse (geçiş, yeni bölüm) bekleyen belirme iptal olur.
+    async function revealSlide() {
+        const { slide } = state.elements;
+        if (state.status !== 'ready' || !canAnimate() || !slide.firstElementChild) return;
+        const id = ++state.revealId;
+        slide.style.opacity = '0';
+        const image = slide.querySelector('img');
+        if (image && !(image.complete && image.naturalWidth > 0)) {
+            await Promise.race([
+                image.decode().catch(() => {}),
+                new Promise(resolve => window.setTimeout(resolve, REVEAL_IMAGE_WAIT))
+            ]);
+        }
+        if (id !== state.revealId) return;
+        const fade = slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        slide.style.opacity = '';
+        await fade.finished.catch(() => {});
+    }
+
     function renderSlide() {
         const { slide } = state.elements;
         const item = currentItem();
         removeNeighbor();
+        state.revealId++;
+        slide.style.opacity = '';
         slide.style.transform = '';
         if (state.status === 'loading') {
             slide.className = 'tefekkur-slide is-loading';
@@ -315,6 +339,8 @@
     }
 
     const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    // Buton/kaydırma geçişi için daha yumuşak başlangıç ve bitiş.
+    const TRANSITION_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
     function stageWidth() {
         return state.elements.stage.clientWidth || window.innerWidth;
@@ -368,11 +394,20 @@
     // Süren geçişi hemen bitirir: animasyonlar iptal edilir, çıkan kart kaldırılır. Hedef kart geçişin
     // başında zaten gerçek karta yerleştirildiği için burada yalnız görsel kalıntılar temizlenir.
     // Böylece hızlı art arda basışlar/kaydırmalar animasyonun bitmesini beklemeden yeni geçişi başlatabilir.
-    function finishTransition(run = state.transition) {
+    // keepLeaver: art arda basışlarda çıkan kart aniden silinmez; kendi animasyonunu bitirip kaybolur.
+    function finishTransition(run = state.transition, { keepLeaver = false } = {}) {
         if (!run || run.done) return;
         run.done = true;
-        run.animations.forEach(animation => animation.cancel());
-        run.leaver.remove();
+        run.animations.forEach(animation => {
+            if (keepLeaver && animation === run.leaverAnimation) return;
+            animation.cancel();
+        });
+        if (keepLeaver && run.leaverAnimation) {
+            const leaver = run.leaver;
+            run.leaverAnimation.finished.catch(() => {}).then(() => leaver.remove());
+        } else {
+            run.leaver.remove();
+        }
         if (state.transition === run) {
             state.transition = null;
             state.animating = false;
@@ -382,7 +417,7 @@
     // Gelen komşu kartın içeriği geçişin başında gerçek karta taşınır; resim yeniden çözülmez.
     // Çıkan kart, yerinde kalan bir kopya olarak kayıp gider. Gerçek kart baştan son yerleşimindedir:
     // sahne yüksekliği değişse bile geçişin sonunda kartın yerinden oynaması (titreme) olmaz.
-    function startTransition(nextIndex, direction, fromOffset, neighbor) {
+    function startTransition(nextIndex, direction, fromOffset, neighbor, carry = null) {
         const { slide, stage } = state.elements;
         const width = stageWidth();
         const incoming = neighbor.el.firstElementChild;
@@ -404,15 +439,16 @@
             width: `${slideRect.width}px`,
             height: `${slideRect.height}px`
         });
-        const outgoing = slide.cloneNode(true);
-        outgoing.removeAttribute('id');
-        outgoing.removeAttribute('aria-live');
+        // Çıkan kartın içeriği kopyalanmaz, olduğu gibi taşınır: kopya resim yeniden çözülürken (decoding=async)
+        // bir an boş çizilip eski görselin birden kaybolmasına yol açıyordu. Gerçek kartın içeriği
+        // hemen ardından render() ile gelen kartın içeriğiyle değişir.
+        const outgoing = createElement('article', slide.className);
         outgoing.classList.remove('is-dragging');
-        outgoing.style.transform = '';
+        outgoing.replaceChildren(...slide.childNodes);
         leaver.appendChild(outgoing);
         stage.appendChild(leaver);
 
-        const stageBefore = stageRect.height;
+        const stageBefore = carry ? carry.stageHeight : stageRect.height;
         state.adopt = incoming;
         state.index = nextIndex;
         render();
@@ -420,21 +456,28 @@
         renderCounter(nextIndex);
 
         // Kalan mesafe kısaldıkça süre de kısalır; kart parmağın bıraktığı yerden devam eder.
-        const duration = Math.round(270 + 150 * Math.max(0, 1 - Math.abs(fromOffset) / width));
-        const options = { duration, easing: SLIDE_EASING, fill: 'forwards' };
+        const duration = Math.round(360 + 160 * Math.max(0, 1 - Math.abs(fromOffset) / width));
+        const options = { duration, easing: TRANSITION_EASING, fill: 'forwards' };
         // Gelen kart komşunun durduğu yükseklikten başlar (sahne eski yüksekliğindeyken ortalanmıştı).
         const finalTop = slide.getBoundingClientRect().top;
         const lift = incomingTop - finalTop;
+        // Kayarken hafif solma/belirme geçişi yumuşatır; art arda basışta kartın o anki saydamlığından devam edilir.
+        const leaverOpacity = carry ? carry.opacity : 1;
+        const leaverAnimation = leaver.animate([
+            { transform: `translateX(${fromOffset}px)`, opacity: leaverOpacity },
+            { transform: `translateX(${-direction * width}px)`, opacity: 0.35 }
+        ], options);
         const run = {
             target: nextIndex,
             done: false,
             leaver,
+            leaverAnimation,
             animations: [
                 slide.animate([
-                    { transform: `translate(${direction * width + fromOffset}px, ${lift}px)` },
-                    { transform: 'translate(0, 0)' }
+                    { transform: `translate(${direction * width + fromOffset}px, ${lift}px)`, opacity: 0.55 },
+                    { transform: 'translate(0, 0)', opacity: 1 }
                 ], options),
-                leaver.animate(slideKeyframes(fromOffset, -direction * width), options)
+                leaverAnimation
             ]
         };
         // Sahne yüksekliği iki kart arasında değişiyorsa ani sıçrama yerine geçiş süresince akıcı değişir.
@@ -444,7 +487,7 @@
             run.animations.push(stage.animate([
                 { flexBasis: `${stageBefore - inset}px` },
                 { flexBasis: `${stageAfter - inset}px` }
-            ], { duration, easing: SLIDE_EASING }));
+            ], { duration, easing: TRANSITION_EASING }));
         }
         return run;
     }
@@ -452,7 +495,21 @@
     // direction: +1 sonraki (içerik sola kayar), -1 önceki (içerik sağa kayar)
     async function goTo(nextIndex, { fromOffset = 0 } = {}) {
         const total = state.items.length;
-        finishTransition();
+        // Süren geçiş varken (art arda basış) kartın o anki konumu ve saydamlığı alınır; yeni geçiş
+        // oradan devam eder, kart ani sıçramaz. Çıkan kart kendi animasyonunu bitirir.
+        const running = state.transition && !state.transition.done ? state.transition : null;
+        let carry = null;
+        if (running && !fromOffset && canAnimate()) {
+            const { slide, stage } = state.elements;
+            const style = window.getComputedStyle(slide);
+            const matrix = style.transform && style.transform !== 'none' ? new DOMMatrixReadOnly(style.transform) : null;
+            carry = {
+                offset: matrix ? matrix.m41 : 0,
+                opacity: Number.parseFloat(style.opacity) || 1,
+                stageHeight: stage.getBoundingClientRect().height
+            };
+        }
+        finishTransition(running, { keepLeaver: Boolean(carry) });
         if (state.animating || state.status !== 'ready' || nextIndex === state.index || nextIndex < 0 || nextIndex >= total) {
             if (fromOffset) snapBack(fromOffset);
             return;
@@ -464,7 +521,7 @@
             render();
             return;
         }
-        const run = startTransition(nextIndex, direction, fromOffset, neighbor);
+        const run = startTransition(nextIndex, direction, fromOffset || carry?.offset || 0, neighbor, carry);
         state.transition = run;
         state.animating = true;
         await Promise.all(run.animations.map(animation => animation.finished.catch(() => {})));
@@ -732,6 +789,7 @@
             const focused = focusKey ? state.items.findIndex(item => item.key === focusKey) : -1;
             if (focused >= 0) state.index = focused;
             render();
+            revealSlide();
             return;
         }
         state.sourceKey = key;
@@ -754,6 +812,7 @@
             state.sourceKey = null;
         }
         render();
+        revealSlide();
     }
 
     ns.slider = {
