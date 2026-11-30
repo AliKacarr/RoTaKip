@@ -380,7 +380,27 @@ async function initializeGroupUi() {
   if (typeof window.initializeAdminModal === 'function') window.initializeAdminModal();
 }
 
+// Bölümlerin ihtiyaç duyduğu arka plan parçaları: Sayfam ve Grubum istatistik paketini, Yönetim yönetim paketini bekler.
+const OKUMALAR_SECTION_PARTS = Object.freeze({
+  bugun: ['statistics'],
+  grup: ['statistics'],
+  yonetim: ['management']
+});
+// Bölüm hazır olana kadar yükleyici en çok bu kadar tutulur; yavaş bağlantıda bölüm iskelet kartlarla açılır.
+const OKUMALAR_SECTION_WAIT_MS = 1500;
+
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return { promise, resolve };
+}
+
 function runOkumalarBackgroundWork(options = {}) {
+  const parts = { statistics: deferred(), management: deferred() };
+  const settlePart = (name, promise) => Promise.resolve(promise).finally(() => {
+    parts[name].resolve();
+    window.dispatchEvent(new CustomEvent('rotakip:okumalar-part-ready', { detail: { part: name } }));
+  });
   const run = async () => {
     const loadAssetGroup = (label, assets) => Promise.allSettled([
       loadOkumalarStyles(assets.styles),
@@ -433,21 +453,34 @@ function runOkumalarBackgroundWork(options = {}) {
         if (typeof window.loadReadingStats === 'function') return window.loadReadingStats(refreshOptions);
       }]
     ];
-    return Promise.allSettled(tasks.map(([label, task]) => {
-      if (typeof task !== 'function') return Promise.resolve();
-      return Promise.resolve()
-        .then(() => task())
-        .catch(error => console.warn(`${label} arka planda hazırlanamadı:`, error));
-    })).finally(() => {
+    const running = new Map(tasks.map(([label, task]) => [label, Promise.resolve()
+      .then(() => task())
+      .catch(error => console.warn(`${label} arka planda hazırlanamadı:`, error))]));
+    // Parça, çizimleri de bitince hazır sayılır (bölüm boş görünmesin).
+    settlePart('management', running.get('grup yönetimi'));
+    settlePart('statistics', Promise.allSettled(['liderlik panosu', 'okuma istatistikleri'].map(label => running.get(label))));
+    return Promise.allSettled(running.values()).finally(() => {
       if (typeof window.scheduleOneSignalLoad === 'function') window.scheduleOneSignalLoad();
     });
   };
 
-  return new Promise(resolve => {
+  const all = new Promise(resolve => {
     const start = () => window.setTimeout(() => resolve(run()), 0);
     if (document.visibilityState === 'visible') window.requestAnimationFrame(start);
     else start();
   });
+  return {
+    all,
+    // Açık bölümün parçaları; en çok `timeoutMs` beklenir.
+    waitForSection(section, timeoutMs = OKUMALAR_SECTION_WAIT_MS) {
+      const needed = (OKUMALAR_SECTION_PARTS[section] || []).map(name => parts[name].promise);
+      if (!needed.length) return Promise.resolve();
+      return Promise.race([
+        Promise.all(needed),
+        new Promise(resolve => window.setTimeout(resolve, timeoutMs))
+      ]);
+    }
+  };
 }
 
 // Sekme açılışları yalnızca site yöneticisinin etkinlik kayıtlarında görünür.
@@ -511,15 +544,18 @@ async function initOkumalarTab(options = {}) {
   }
   await prepareReadingPrimaryContent();
   revealReadingPrimaryContent();
-  const readyForPrefetch = runOkumalarBackgroundWork();
+  const background = runOkumalarBackgroundWork();
+  // Yükleyici, açılan bölümün kartları (sıralama, istatistik, yönetim listesi) çizilene kadar kalır; böylece sayfa
+  // yarım açılıp altta footer görünmez, kartlar sonradan "çat" diye eklenmez.
+  await background.waitForSection(window.RoTaKipOkumalarSections?.active);
   return {
     prepareBeforeReveal: true,
-    readyForPrefetch,
+    readyForPrefetch: background.all,
     async resume() {
       window.RoTaKipOkumalarSections?.syncFromUrl();
       window.updateOkumalarHeroMeta?.();
       await prepareReadingPrimaryContent();
-      this.readyForPrefetch = runOkumalarBackgroundWork({ animateRefresh: true });
+      this.readyForPrefetch = runOkumalarBackgroundWork({ animateRefresh: true }).all;
     }
   };
 }
@@ -622,6 +658,8 @@ function warmGroupRoute(route, url) {
   prefetchGroupData(route.groupId);
   preloadFragment(route.fragment);
   preloadFragment('/fragments/common-overlays.html');
+  // İstatistik ve yönetim paketleri de baştan istenir; bölüm açılırken hazır olurlar.
+  preloadOkumalarAssets().catch(() => {});
   const ceteleLoaded = window.RoTaKipCetele?.loaded === true && window.groupid === route.groupId;
   if (ceteleLoaded) return;
   resolveGroupContext(route.groupId)

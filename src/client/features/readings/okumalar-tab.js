@@ -137,6 +137,71 @@
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  // ---- Bölüm hazırlığı (iskelet kartlar) ------------------------------------
+  // Sıralama/istatistik ve yönetim kodları arka planda gelir. Kodu henüz gelmemiş bölüm boş ya da yarım görünmesin
+  // (altında footer belirmesin) diye yerine iskelet kartlar konur; kod gelince bölüm tek parça, yumuşakça açılır.
+  const SECTION_READY = {
+    bugun: () => typeof window.renderOkumalarStats === 'function',
+    grup: () => typeof window.renderOkumalarRanking === 'function' && typeof window.renderOkumalarStats === 'function',
+    yonetim: () => document.querySelector('.main-area.ok-manage')?.dataset.managementBound === 'true'
+  };
+
+  function skeletonCard(rows, options = {}) {
+    const lines = Array.from({ length: rows }, (_, index) => `
+      <span class="ok-skel-row">
+        ${options.avatar ? '<span class="ok-skel-dot"></span>' : ''}
+        <span class="ok-skel-text"><span class="ok-skel-line" style="width: ${[72, 58, 66, 50, 62, 54][index % 6]}%"></span>${options.twoLine ? '<span class="ok-skel-line is-thin" style="width: 38%"></span>' : ''}</span>
+      </span>`).join('');
+    return `<div class="ok-card ok-skel-card">${options.title ? '<span class="ok-skel-line is-title"></span>' : ''}${lines}${options.block ? '<span class="ok-skel-block"></span>' : ''}</div>`;
+  }
+
+  const SKELETONS = {
+    bugun: () => skeletonCard(0, { title: true, block: true }),
+    grup: () => skeletonCard(5, { title: true, avatar: true }) + skeletonCard(0, { title: true, block: true }),
+    yonetim: () => skeletonCard(1, { title: true }) + skeletonCard(6, { avatar: true, twoLine: true })
+  };
+
+  function ensureSkeleton(panel, section) {
+    const host = section === 'bugun' ? panel.querySelector('.ok-today-side') : panel;
+    if (!host || host.querySelector(':scope > .ok-skeleton')) return;
+    const skeleton = document.createElement('div');
+    skeleton.className = 'ok-skeleton';
+    skeleton.setAttribute('aria-hidden', 'true');
+    skeleton.innerHTML = SKELETONS[section]();
+    host.appendChild(skeleton);
+  }
+
+  function revealPanel(panel) {
+    if (prefersReducedMotion()) return;
+    panel.classList.remove('is-revealing');
+    void panel.offsetWidth;
+    panel.classList.add('is-revealing');
+    panel.addEventListener('animationend', () => panel.classList.remove('is-revealing'), { once: true });
+  }
+
+  // Bölümlerin bekleme durumunu günceller; açık bölüm şimdi hazır olduysa çizip yumuşakça gösterir.
+  function syncPending() {
+    document.querySelectorAll('.okumalar-bolum').forEach(panel => {
+      const section = panel.dataset.okumalarBolum;
+      const ready = SECTION_READY[section] ? SECTION_READY[section]() : true;
+      const wasPending = panel.classList.contains('is-pending');
+      if (!ready) {
+        ensureSkeleton(panel, section);
+        panel.classList.add('is-pending');
+        panel.setAttribute('aria-busy', 'true');
+        return;
+      }
+      panel.classList.remove('is-pending');
+      panel.removeAttribute('aria-busy');
+      if (wasPending && section === activeSection && !panel.hidden) {
+        onSectionShown(section);
+        revealPanel(panel);
+      }
+    });
+  }
+
+  window.addEventListener('rotakip:okumalar-part-ready', () => syncPending());
+
   function apply(section, options = {}) {
     const target = SECTIONS.includes(section) ? section : DEFAULT_SECTION;
     const previous = activeSection;
@@ -159,6 +224,7 @@
       }
     });
     positionIndicator();
+    syncPending();
     document.querySelectorAll('.okumalar-bolum').forEach(panel => {
       panel.hidden = panel.dataset.okumalarBolum !== target;
       if (changed && previous && !panel.hidden) animateSectionEnter(panel, previous, target);

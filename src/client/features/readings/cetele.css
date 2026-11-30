@@ -1,5 +1,9 @@
 /* Günlük çetele: diğer alanların hap seçimleri, ortak anahtarlar ve Yönetim › Günlük alanlar */
 
+.ct-loading-skeleton {
+  margin: 0;
+}
+
 .ct-loading {
   margin: 6px 0;
   color: var(--ok-muted);

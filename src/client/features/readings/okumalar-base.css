@@ -210,6 +210,98 @@ img.rk-fade.is-revealing {
   overflow-x: clip;
 }
 
+/* ---- Bölüm hazırlanırken iskelet kartlar (okumalar-tab.js is-pending) ----
+   Grubum ve Yönetim'de gerçek kartlar kodları gelene kadar gizlenir, yerlerinde iskelet durur; Sayfam'da yalnız
+   istatistik sütununa iskelet eklenir. Bölüm bekliyorken footer gösterilmez (yarım sayfanın altında belirmesin). */
+.ok-skeleton {
+  display: none;
+}
+
+.okumalar-bolum.is-pending .ok-skeleton {
+  display: grid;
+  gap: 14px;
+}
+
+.okumalar-bolum.is-pending:not([data-okumalar-bolum="bugun"]) > :not(.ok-skeleton) {
+  display: none !important;
+}
+
+.app-shell-container:has(.tab-view-okumalar .okumalar-bolum.is-pending:not([hidden])) #footerRoot {
+  visibility: hidden;
+}
+
+.ok-skel-card {
+  display: grid;
+  gap: 16px;
+}
+
+.ok-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ok-skel-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+.ok-skel-line,
+.ok-skel-dot,
+.ok-skel-block {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(100deg, #eceef4 30%, #f6f7fa 50%, #eceef4 70%) 0 0 / 220% 100%;
+  animation: ok-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.ok-skel-line {
+  height: 14px;
+}
+
+.ok-skel-line.is-thin {
+  height: 10px;
+}
+
+.ok-skel-line.is-title {
+  width: 46%;
+  height: 20px;
+}
+
+.ok-skel-dot {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ok-skel-block {
+  height: 180px;
+  border-radius: 14px;
+}
+
+@keyframes ok-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Kodu sonradan gelen bölüm tek parça, yumuşakça belirir. */
+.okumalar-bolum.is-revealing {
+  animation: ok-section-reveal 0.36s ease-out both;
+}
+
+@keyframes ok-section-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes ok-section-enter {
   from {
     opacity: 0;
@@ -650,7 +742,11 @@ img.rk-fade.is-revealing {
     transition: none;
   }
 
-  .okumalar-bolum.is-entering {
+  .okumalar-bolum.is-entering,
+  .okumalar-bolum.is-revealing,
+  .ok-skel-line,
+  .ok-skel-dot,
+  .ok-skel-block {
     animation: none;
   }
 }

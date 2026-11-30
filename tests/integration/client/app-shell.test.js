@@ -1161,7 +1161,10 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(router, /function revealReadingPrimaryContent\(\)[\s\S]*?messagePanels\.hidden = false/);
   assert.doesNotMatch(router, /function runOkumalarBackgroundWork\(options = \{\}\)[\s\S]*?\['okuma mesajları'/);
   assert.match(router, /Promise\.allSettled\(tasks\.map/);
-  assert.match(okumalarInit, /await prepareReadingPrimaryContent\(\);\s*revealReadingPrimaryContent\(\);\s*const readyForPrefetch = runOkumalarBackgroundWork\(\)/);
+  assert.match(okumalarInit, /await prepareReadingPrimaryContent\(\);\s*revealReadingPrimaryContent\(\);\s*const background = runOkumalarBackgroundWork\(\);[\s\S]*?await background\.waitForSection\(window\.RoTaKipOkumalarSections\?\.active\)/);
+  // Açılan bölümün parçası (istatistik / yönetim) çizilince olay yayılır; bölüm iskeletten gerçek kartlara geçer.
+  assert.match(router, /OKUMALAR_SECTION_PARTS[\s\S]*?bugun: \['statistics'\][\s\S]*?yonetim: \['management'\]/);
+  assert.match(router, /rotakip:okumalar-part-ready/);
   assert.match(router, /activeLifecycle\?\.readyForPrefetch[\s\S]*?schedulePrefetch\(route\)/);
   assert.match(okumalarInit, /monthShareModal/);
   assert.match(routeConfig, /tesbihat:\s*\{ scripts:\s*\['tesbihat\.min\.js'\], styles:\s*\['tesbihat\.min\.css'\] \}/);
