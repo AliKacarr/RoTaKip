@@ -1063,6 +1063,7 @@ function showInviteCodeCard(data) {
     const text = buildInviteCodeText(data);
     if (owner) owner.textContent = `${data.userName || 'Üye'} için davet kodu`;
     value.textContent = formatInviteCode(data.inviteCode);
+    card.classList.remove('is-loading', 'is-error');
     card.hidden = false;
 
     // Geri bildirim bildirim şeridiyle değil düğmenin üstünde verilir: mobilde şerit alt menünün
@@ -1104,11 +1105,33 @@ function showInviteCodeCard(data) {
     }
 }
 
-async function inviteSelectedUser() {
+async function requestInviteCode(userId, fallbackUserName) {
     if (typeof logUnauthorizedAccess === 'function') {
         logUnauthorizedAccess('Kullanıcı davet etme');
     }
 
+    const response = await fetch(`/api/create-invite/${encodeURIComponent(window.groupid)}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ userId })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.inviteCode) {
+        throw new Error(data.error || 'Davet kodu oluşturulamadı');
+    }
+
+    showInviteCodeCard({
+        groupName: data.groupName,
+        inviteCode: data.inviteCode,
+        userName: data.userName || fallbackUserName
+    });
+}
+
+// Panelden (Yönetim › Davet kodu oluştur) üye seçilerek kod üretilir.
+async function inviteSelectedUser() {
     const userSelect = document.getElementById('userSelectForInvite');
     const inviteBtn = document.querySelector('.invite-selected-btn');
 
@@ -1130,24 +1153,7 @@ async function inviteSelectedUser() {
     inviteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
     try {
-        const response = await fetch(`/api/create-invite/${encodeURIComponent(window.groupid)}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ userId: selectedUserId })
-        });
-
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok || !data.inviteCode) {
-            throw new Error(data.error || 'Davet kodu oluşturulamadı');
-        }
-
-        showInviteCodeCard({
-            groupName: data.groupName,
-            inviteCode: data.inviteCode,
-            userName: data.userName || selectedUserName
-        });
+        await requestInviteCode(selectedUserId, selectedUserName);
         userSelect.value = '';
     } catch (error) {
         console.error('Davet hatası:', error);
@@ -1158,24 +1164,37 @@ async function inviteSelectedUser() {
     }
 }
 
-// Üye satırındaki "davet kodu" düğmesi: Davet panelini açar, üyeyi seçer ve kodu hemen üretir.
-function inviteMemberFromRow(userId) {
-    const userSelect = document.getElementById('userSelectForInvite');
-    if (!userSelect) {
-        showErrorMessage('Davet sistemi bulunamadı!');
-        return;
-    }
+// Üye satırındaki "davet kodu" düğmesi: kişi belli olduğundan panelde üye seçimi gösterilmez,
+// kod hemen o üye için üretilir.
+async function inviteMemberFromRow(userId, userName) {
     if (typeof window.openOkumalarManagePanel === 'function') {
         window.openOkumalarManagePanel('invite');
     }
+    const panel = document.querySelector('[data-manage-body="invite"]');
     const card = document.getElementById('inviteCodeCard');
-    if (card) card.hidden = true;
-    userSelect.value = String(userId);
-    if (userSelect.value !== String(userId)) {
-        showErrorMessage('Bu üye için davet kodu oluşturulamaz (pasif olabilir).');
-        return;
+    const owner = document.getElementById('inviteCodeFor');
+    const value = document.getElementById('inviteCodeValue');
+    if (panel) panel.classList.add('is-member-invite');
+
+    // Kart baştan tam boyutuyla görünür; kod sonradan gelir, panel yüksekliği değişmez.
+    if (card && owner && value) {
+        card.hidden = false;
+        card.classList.remove('is-error');
+        card.classList.add('is-loading');
+        owner.textContent = `${userName || 'Üye'} için davet kodu`;
+        value.textContent = '•••• ••••';
     }
-    void inviteSelectedUser();
+
+    try {
+        await requestInviteCode(userId, userName);
+    } catch (error) {
+        console.error('Davet hatası:', error);
+        if (card && value) {
+            card.classList.add('is-error');
+            value.textContent = '—';
+        }
+        showErrorMessage('Davet kodu oluşturulamadı. Lütfen tekrar deneyin.');
+    }
 }
 
 // renderUserList için debounce mekanizması
@@ -1378,7 +1397,7 @@ function performRenderUserList() {
                 inviteButton.title = 'Davet kodu oluştur';
                 inviteButton.setAttribute('aria-label', `${user.name} için davet kodu oluştur`);
                 inviteButton.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span>Davet kodu</span>';
-                inviteButton.addEventListener('click', () => inviteMemberFromRow(String(user._id)));
+                inviteButton.addEventListener('click', () => inviteMemberFromRow(String(user._id), user.name));
                 metaRow.appendChild(inviteButton);
 
                 userCardColumn.appendChild(metaRow);

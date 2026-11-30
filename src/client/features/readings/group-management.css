@@ -696,6 +696,12 @@
   color: var(--ok-muted);
 }
 
+/* Üye satırından açıldığında kişi belli: seçim ve açıklama gizlenir, yalnız kod gösterilir */
+.is-member-invite .invite-controls,
+.is-member-invite .invite-code-intro {
+  display: none;
+}
+
 /* Oluşturulan kod: büyük, harf aralıklı; altında kopyala / paylaş */
 .invite-code-card {
   display: grid;
@@ -711,6 +717,27 @@
 
 .invite-code-card[hidden] {
   display: none;
+}
+
+/* Kod gelmeden önce kart aynı boyutta durur; değerler soluk, düğmeler pasif */
+.invite-code-card.is-loading .invite-code-value,
+.invite-code-card.is-loading .invite-code-note {
+  opacity: 0.35;
+  animation: inviteCodePulse 1.1s ease-in-out infinite;
+}
+
+.invite-code-card.is-loading .invite-code-actions {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.invite-code-card.is-error .invite-code-value,
+.invite-code-card.is-error .invite-code-note {
+  animation: none;
+}
+
+@keyframes inviteCodePulse {
+  50% { opacity: 0.15; }
 }
 
 .invite-code-for {

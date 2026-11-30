@@ -64,6 +64,8 @@
   function openPanel(name) {
     const body = panel(name);
     if (!body || !window.RoTaKipBottomSheet) return;
+    // Davet paneli üye satırından açılırsa üye seçimi gizlenir; her açılışta sıfırlanır.
+    if (name === 'invite') body.classList.remove('is-member-invite');
     const sheet = window.RoTaKipBottomSheet.open({
       title: PANEL_TITLES[name] || '',
       className: 'ok-sheet ok-manage-sheet',
