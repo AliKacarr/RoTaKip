@@ -1,12 +1,12 @@
 // ==================== Videolar: önizlemeli akış ====================
 // Tüm kanalların (önerilmeyenler hariç) en yeni videoları listelenir; abone olunan kanal varsa sunucu
 // her sayfanın çoğunu onlardan doldurur. 5 saniye izlenmiş videolar en üstte önerilmez: önce izlenmemişler gelir, onlar bitince (liste hemen sona ermesin diye) izlenmişler en yeniden
-// başlayarak eklenir; izlenen kısım kırmızı ilerleme çubuğuyla görünür. Shorts rafı 3. karttan sonra
-// ve ardından her 12 kartta bir tekrar eder (raflar arasında aynı short gösterilmez).
+// başlayarak eklenir; izlenen kısım kırmızı ilerleme çubuğuyla görünür. Akış sırası: 4 kart → Shorts rafı
+// → 2 kart → "Gözlerini dinlendir" → sonra her 4 kartta bir Shorts rafı (raflar arasında aynı short gösterilmez).
 // Üstteki çiplerle tek bir kanala süzülebilir. Görünürdeki kart sessiz olarak önizlenir; önizlemede
 // toplam 10 saniye oynayan video "izlendi" sayılır. Shorts rafı ekrandayken ilk kutusu sessizce
-// ilk 5 saniyesini döngüler (izlendi sayılmaz, ilerleme çizgisi gösterilmez). "Tümü"nde 9. karttan
-// sonra bir kez "Gözlerini dinlendir" alanı çıkar: Tefekkür'deki İlahiler ve iki canlı radyoya geçiş.
+// ilk 5 saniyesini döngüler (izlendi sayılmaz, ilerleme çizgisi gösterilmez). "Gözlerini dinlendir" alanı
+// (yalnız bir kez) Tefekkür'deki İlahiler ve iki canlı radyoya geçiştir.
 
 (function () {
     const ns = window.RoTaKipVideos;
@@ -16,12 +16,12 @@
     const MAX_AUTO_PAGES = 4;
     // Yenilemede sıra öncekiyle aynı çıkarsa en fazla bu kadar kez yeniden karıştırılır.
     const REFRESH_RESHUFFLE_TRIES = 5;
-    // İlk Shorts rafı 3. karttan sonra, sonrakiler her 12 kartta bir (yalnız "Tümü" seçiliyken) eklenir.
-    const SHELF_AFTER = 3;
-    const SHELF_EVERY = 12;
+    // Yalnız "Tümü" seçiliyken: ilk Shorts rafı 4. karttan, "Gözlerini dinlendir" alanı (bir kez) 6. karttan
+    // sonra gelir; ardından her 4 kartta bir yine Shorts rafı eklenir (10., 14., 18. …).
+    const SHELF_AFTER = 4;
+    const SHELF_EVERY = 4;
     const SHELF_SIZE = 4;
-    // "Tefekkür'de dinle" alanı akışta yalnız bir kez, bu karttan sonra (yalnız "Tümü" seçiliyken) gösterilir.
-    const LISTEN_AFTER = 9;
+    const LISTEN_AFTER = 6;
     const LISTEN_ITEMS = Object.freeze([
         { section: 'ilahi', title: 'İlahiler', text: 'Huzur veren ilahiler', icon: 'fa-solid fa-music', tone: 'ilahi' },
         { section: 'kuran-radyo', title: 'Kur\'an Radyo', text: 'Diyanet canlı yayın', icon: 'fa-solid fa-tower-broadcast', tone: 'kuran', live: true },
@@ -483,10 +483,12 @@
             return fresh.length;
         },
 
-        // Raf yerleri: 3. karttan sonra ve ardından her SHELF_EVERY kartta bir (kanal süzgecinde raf yok).
+        // Raf yerleri: SHELF_AFTER. karttan sonra, sonra dinleme alanından itibaren her SHELF_EVERY kartta bir
+        // (kanal süzgecinde raf yok).
         isShelfSlot() {
-            if (this.channelId || this.cardCount < SHELF_AFTER) return false;
-            return (this.cardCount - SHELF_AFTER) % SHELF_EVERY === 0;
+            if (this.channelId) return false;
+            if (this.cardCount === SHELF_AFTER) return true;
+            return this.cardCount > LISTEN_AFTER && (this.cardCount - LISTEN_AFTER) % SHELF_EVERY === 0;
         },
 
         // Dinleme alanı akış başına yalnız bir kez eklenir (kanal süzgecinde gösterilmez).
