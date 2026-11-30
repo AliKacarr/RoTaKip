@@ -845,8 +845,11 @@ window.initializeAdminModal = function initializeAdminModal() {
     };
 
     // Handle user login form submission
+    // Hızlı çift dokunuşta ikinci istek başlamaz (iki kez "Hoş geldin" bildirimi çıkmasın).
+    let loginInFlight = false;
     groupsAuthLoginForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        if (loginInFlight) return;
         const username = groupsAuthLoginName.value.trim();
         const password = groupsAuthLoginPassword.value;
 
@@ -860,6 +863,7 @@ window.initializeAdminModal = function initializeAdminModal() {
             return;
         }
 
+        loginInFlight = true;
         try {
             const groupId = getGroupIdFromUrl();
             const response = await fetch('/api/admin-login', {
@@ -971,6 +975,8 @@ window.initializeAdminModal = function initializeAdminModal() {
             if (typeof logUnauthorizedAccess === 'function') {
             logUnauthorizedAccess('Başarısız Yönetici girişi denemesi');
             }
+        } finally {
+            loginInFlight = false;
         }
     });
 

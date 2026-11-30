@@ -73,6 +73,8 @@ function waitForLayoutPaint() {
 // Giriş serisi artırıldığında bildirim göster
 window.showStreakNotification = function showStreakNotification(name, streak) {
   console.log('Giriş serisi artırıldı4');
+  // Önceki karşılama bildirimi hâlâ ekrandaysa üst üste ikinci bir tane eklenmez.
+  document.querySelectorAll('.toast-streak').forEach(existing => existing.remove());
   const toast = document.createElement('div');
   toast.className = 'toast toast-streak';
   toast.innerHTML = `

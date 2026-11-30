@@ -144,7 +144,7 @@ img.rk-fade.is-loaded {
 
 /* Metin rengi göstergeyle aynı süre ve eğriyle, gecikmesiz değişir: gösterge kayarken yazı da onunla birlikte
    griden beyaza (ve geri) döner; gösterge varınca yazı gri kalmaz. */
-.okumalar-sections-track.has-indicator .okumalar-section-tab {
+.okumalar-sections-track.is-animated .okumalar-section-tab {
   transition: color 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease;
 }
 

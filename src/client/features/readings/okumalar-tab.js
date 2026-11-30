@@ -49,11 +49,12 @@
     const nav = document.getElementById('okumalarSections');
     const wasHidden = Boolean(nav && nav.hidden);
     if (nav) nav.hidden = guest;
+    // Yönetim sekmesi, gösterge konumlanmadan önce açılır; yoksa şerit sonradan genişler ve gösterge kayarak yeniden boyutlanır.
+    const adminTab = document.getElementById('okumalarTabYonetim');
+    if (adminTab) adminTab.hidden = !isAdmin();
     if (guest && activeSection && activeSection !== 'grup') apply('grup', { keepScroll: true, scrollTab: false });
     // Misafir giriş yapınca Grup'tan Sayfam'a (Bugün) geçilir; adres de buna göre güncellenir.
     else if (!guest && wasHidden) open(DEFAULT_SECTION, { replace: true, keepScroll: true, scrollTab: false });
-    const adminTab = document.getElementById('okumalarTabYonetim');
-    if (adminTab) adminTab.hidden = !isAdmin();
     const inviteButton = document.getElementById('okumalarInviteButton');
     // Davet yalnız yöneticiler içindir.
     if (inviteButton) inviteButton.hidden = !isAdmin();
@@ -95,7 +96,9 @@
 
   // Seçili sekmenin arkasındaki kayan gösterge. Sekme şeridi gizliyken (ölçü yok) gösterge kapanır ve
   // seçili sekme kendi zeminini kullanır; ilk konumlandırma geçişsizdir, sonrakiler kayarak olur.
-  function positionIndicator() {
+  // options.snap: ölçü değişimi (şerit görünür oldu, sekme eklendi, yazı tipi yüklendi) göstergeyi kaydırmadan yerine koyar;
+  // yalnız sekme seçimi değişince gösterge kayar.
+  function positionIndicator(options = {}) {
     const track = document.querySelector('.okumalar-sections-track');
     if (!track) return;
     const tab = track.querySelector('.okumalar-section-tab.is-active');
@@ -103,8 +106,14 @@
       track.classList.remove('has-indicator', 'is-animated');
       return;
     }
+    const snap = options.snap === true && track.classList.contains('is-animated');
+    if (snap) track.classList.remove('is-animated');
     track.style.setProperty('--ok-tab-x', `${tab.offsetLeft}px`);
     track.style.setProperty('--ok-tab-w', `${tab.offsetWidth}px`);
+    if (snap) {
+      void track.offsetWidth;
+      track.classList.add('is-animated');
+    }
     if (track.classList.contains('has-indicator')) return;
     track.classList.add('has-indicator');
     window.requestAnimationFrame(() => {
@@ -186,7 +195,7 @@
     bound = true;
     if (typeof ResizeObserver === 'function') {
       // Şerit görünür olunca, Yönetim sekmesi açılınca ya da yazı tipi yüklenince gösterge yeniden hizalanır.
-      const observer = new ResizeObserver(positionIndicator);
+      const observer = new ResizeObserver(() => positionIndicator({ snap: true }));
       observer.observe(track);
       tabs().forEach(tab => observer.observe(tab));
     }
