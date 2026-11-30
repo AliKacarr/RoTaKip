@@ -20,7 +20,7 @@
   gap: 10px;
   min-height: 36px;
   margin: calc(-1 * var(--ph-bleed-top)) calc(-1 * var(--ph-bleed-x)) 25px;
-  padding: 9px var(--ph-bleed-x) 7px;
+  padding: 12px var(--ph-bleed-x) 10px;
   box-sizing: content-box;
   color: #1f2430;
   background: #fcfdfe;

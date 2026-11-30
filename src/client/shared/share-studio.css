@@ -1,0 +1,1314 @@
+/* Paylaşım görseli penceresi ("Paylaşım Tasarla", share-studio.js). Tefekkür ve Tesbihat paketlerinde yer alır.
+   Pencere body'ye eklenir; sekme geçiş animasyonları `position: fixed` konumunu bozmasın.
+   Telefonda tam ekran: üstte önizleme, altta araç paneli; masaüstünde iki sütun. */
+.share-studio-backdrop {
+    /* Vurgu rengi pencereyi açan bölümün rengidir (share-studio.js `--ss-accent` satır içi verir; tefekkur-base.css
+       bölüm renkleriyle aynı); bölümü belli olmayan yerlerde mavi. Dolgu rengi beyaz yazı okunsun diye koyulaştırılır. */
+    --ss-accent: #2b67c4;
+    --ss-accent-dark: color-mix(in srgb, var(--ss-accent) 78%, #000);
+    --ss-accent-tint: color-mix(in srgb, var(--ss-accent) 12%, #fff);
+    --ss-accent-soft: color-mix(in srgb, var(--ss-accent) 25%, transparent);
+    --ss-fill: color-mix(in srgb, var(--ss-accent) 88%, #000);
+    --ss-ink: #111827;
+    --ss-muted: #6b7280;
+    --ss-border: #e2e5ea;
+    --ss-panel: #f4f5f7;
+    --ss-chip: #e8eaee;
+    position: fixed;
+    inset: 0;
+    /* Tefekkür pencerelerinin (10050) üstünde, bildirimin (10100) altında. */
+    z-index: 10070;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.6);
+    animation: share-studio-fade 0.18s ease-out both;
+}
+
+.share-studio {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1000px;
+    height: min(90dvh, 820px);
+    overflow: hidden;
+    border-radius: 22px;
+    color: var(--ss-ink);
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    outline: none;
+    animation: share-studio-pop 0.22s ease-out both;
+}
+
+.share-studio button,
+.share-studio input {
+    font-family: inherit;
+}
+
+.share-studio :is(button, input, label):focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+/* --- Üst çubuk --- */
+.share-studio-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+}
+
+.share-studio-header h2 {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.share-studio-badge {
+    overflow: hidden;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: var(--ss-accent-dark);
+    background: var(--ss-accent-tint);
+    font-size: 13px;
+    text-overflow: ellipsis;
+}
+
+.share-studio-icon-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ss-ink);
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.share-studio-icon-button:hover,
+.share-studio-pill-button:hover {
+    background: var(--ss-chip);
+}
+
+.share-studio-icon-button[data-studio-action="copy"] {
+    background: var(--ss-panel);
+    font-size: 17px;
+}
+
+.share-studio-pill-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ss-ink);
+    background: var(--ss-panel);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.share-studio-pill-button i {
+    color: var(--ss-accent);
+}
+
+.share-studio-main {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    min-height: 0;
+}
+
+/* --- Önizleme --- */
+.share-studio-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 20px 16px;
+}
+
+.share-studio-preview {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    container-type: size;
+}
+
+/* Çerçeve görselin oranındadır (--ratio = genişlik / boy) ve alana sığar; tam ekran düğmesi köşesinde durur.
+   Kapsayıcı birimlerini bilmeyen tarayıcılarda alanı kaplar, görsel `object-fit` ile sığar. */
+.share-studio-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    width: min(100cqw, 100cqh * var(--ratio, 0.5625));
+    height: min(100cqh, 100cqw / var(--ratio, 0.5625));
+}
+
+.share-studio-preview.is-empty .share-studio-frame {
+    visibility: hidden;
+}
+
+.share-studio-frame canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+}
+
+.share-studio-preview.is-empty::before,
+.share-studio-preview.is-busy:not(.is-empty)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 3px solid var(--ss-accent-soft);
+    border-top-color: var(--ss-accent);
+    border-radius: 50%;
+    animation: share-studio-spin 0.8s linear infinite;
+}
+
+/* Ayar değişirken eski önizleme yerinde kalır; dönen gösterge yalnız biraz gecikirse belirir. */
+.share-studio-preview.is-busy:not(.is-empty)::after {
+    z-index: 1;
+    opacity: 0;
+    animation: share-studio-spin 0.8s linear infinite, share-studio-fade 0.2s ease-out 0.35s forwards;
+}
+
+.share-studio-expand {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.45);
+    font-size: 15px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+}
+
+.share-studio-note {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: #7c2d12;
+    background: #fff4e5;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.share-studio-note[hidden] {
+    display: none;
+}
+
+/* --- Araç paneli --- */
+.share-studio-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 0 0 0;
+    background: var(--ss-panel);
+}
+
+.share-studio-tools {
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 10px;
+}
+
+.share-studio-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 72px;
+    padding: 8px 6px;
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    color: var(--ss-ink);
+    background: var(--ss-chip);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.share-studio-tool[hidden] {
+    display: none;
+}
+
+.share-studio-tool:hover {
+    background: #dfe2e7;
+}
+
+.share-studio-tool.is-active,
+.share-studio-tool[aria-expanded="true"] {
+    border-color: var(--ss-accent);
+    color: var(--ss-accent-dark);
+    background: #dfe2e7;
+}
+
+.share-studio-tool.is-disabled {
+    color: #a3a9b3;
+    background: #eceef1;
+}
+
+.share-studio-tool-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    font-size: 20px;
+}
+
+.share-studio-tool-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.share-studio-tool-label i {
+    font-size: 11px;
+}
+
+.share-studio-shape {
+    box-sizing: border-box;
+    display: inline-block;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+}
+
+.share-studio-shape[data-shape="dikey"] { width: 15px; height: 24px; }
+.share-studio-shape[data-shape="kare"] { width: 20px; height: 20px; }
+.share-studio-shape[data-shape="yatay"] { width: 24px; height: 15px; }
+
+.share-studio-shape.is-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 24px;
+    border: 0;
+    font-size: 17px;
+}
+
+/* Boyut menüsü */
+.share-studio-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-width: 210px;
+    padding: 6px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
+    animation: share-studio-pop 0.16s ease-out both;
+}
+
+.share-studio-menu button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ss-ink);
+    background: transparent;
+    font-size: 17px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.share-studio-menu button:hover {
+    background: var(--ss-panel);
+}
+
+.share-studio-menu button .share-studio-shape {
+    flex: 0 0 auto;
+}
+
+.share-studio-menu button span:not(.share-studio-shape) {
+    flex: 1 1 auto;
+}
+
+.share-studio-menu button small {
+    color: var(--ss-muted);
+    font-size: 13px;
+}
+
+.share-studio-menu button.is-selected {
+    font-weight: 700;
+    background: var(--ss-accent-tint);
+}
+
+/* Segment (Renkler / Görseller, Türkçe / Arapça, hizalama) */
+.share-studio-segment {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--ss-chip);
+}
+
+.share-studio-segment button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ss-ink);
+    background: transparent;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share-studio-segment button.is-active {
+    color: #fff;
+    background: var(--ss-fill);
+}
+
+.share-studio-segment.is-compact button {
+    min-height: 42px;
+    font-size: 15px;
+}
+
+.share-studio-background[hidden] {
+    display: none;
+}
+
+.share-studio-background {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+/* Masaüstünde şerit çok satırlı olur, boşluğu doldurur ve dikey kayar; telefonda (≤768) yatay kayar. */
+.share-studio-strip {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    min-height: 96px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.share-studio-strip.is-colors {
+    min-height: 64px;
+}
+
+.share-studio-color,
+.share-studio-picture {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background-color: #d8dde5;
+    background-position: center;
+    background-size: cover;
+    cursor: pointer;
+}
+
+.share-studio-color {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+}
+
+.share-studio-color.is-add {
+    border: 2px solid #9aa1ab;
+    color: var(--ss-ink);
+    background: #fff;
+    font-size: 20px;
+}
+
+.share-studio-picture {
+    flex-direction: column;
+    width: 72px;
+    height: 96px;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.share-studio-picture.is-add,
+.share-studio-picture.is-all,
+.share-studio-picture.is-blur {
+    gap: 6px;
+    border: 1.5px solid #c9ced6;
+    color: var(--ss-ink);
+    background: #fff;
+    font-size: 12px;
+    text-align: center;
+}
+
+.share-studio-picture.is-add {
+    font-size: 22px;
+}
+
+.share-studio-picture.is-all i,
+.share-studio-picture.is-blur i {
+    font-size: 20px;
+}
+
+.share-studio-picture.is-add input,
+.share-studio-gallery-add input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.share-studio-picture.is-add:focus-within,
+.share-studio-gallery-add:focus-within {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+.share-studio-picture > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.share-studio-picture-name {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 12px 4px 5px;
+    overflow: hidden;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+    line-height: 1.2;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.share-studio-picture.is-blur .share-studio-picture-name {
+    position: static;
+    padding: 0;
+    color: var(--ss-ink);
+    background: none;
+}
+
+.share-studio-check {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    display: none;
+    color: #fff;
+    font-size: 20px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    transform: translate(-50%, -50%);
+}
+
+.share-studio-color.is-selected,
+.share-studio-picture.is-selected {
+    box-shadow: 0 0 0 2px var(--ss-panel), 0 0 0 4px var(--ss-accent);
+}
+
+.share-studio-color.is-selected .share-studio-check,
+.share-studio-picture.is-selected .share-studio-check {
+    display: block;
+}
+
+.share-studio-picture.is-selected::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* Karartma ve boyut kaydırıcıları */
+.share-studio input[type="range"] {
+    width: 100%;
+    accent-color: var(--ss-fill);
+    cursor: pointer;
+}
+
+/* Eylemler */
+.share-studio-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.share-studio-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 0 12px;
+    border: 1.5px solid var(--ss-border);
+    border-radius: 16px;
+    color: var(--ss-ink);
+    background: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.share-studio-action:hover {
+    background: #f9fafb;
+}
+
+.share-studio-action.is-primary {
+    border-color: var(--ss-fill);
+    color: #fff;
+    background: var(--ss-fill);
+}
+
+.share-studio-action.is-primary:hover {
+    background: var(--ss-accent-dark);
+}
+
+/* --- Alt sayfalar (Yazı, Vurgu, Renk Seç, Arka Plan) --- */
+.share-studio.has-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: rgba(15, 23, 42, 0.18);
+    animation: share-studio-fade 0.18s ease-out both;
+}
+
+.share-studio-sheet {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    width: 420px;
+    max-height: calc(100% - 64px);
+    border-radius: 24px 24px 0 0;
+    background: #fff;
+    box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.2);
+    animation: share-studio-rise 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.share-studio-sheet.is-text,
+.share-studio-sheet.is-backgrounds {
+    height: calc(100% - 64px);
+}
+
+.share-studio-sheet-handle {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 5px;
+    margin: 10px auto 0;
+    border-radius: 3px;
+    background: #d1d5db;
+}
+
+.share-studio-sheet-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 22px 8px;
+}
+
+.share-studio-sheet-header h3 {
+    margin: 0;
+    width: 100%;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.share-studio-sheet-header p {
+    margin: 4px 0 0;
+    color: var(--ss-muted);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.share-studio-sheet-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 8px 22px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.share-studio-range-icon {
+    flex: 0 0 auto;
+    color: var(--ss-muted);
+    font-size: 18px;
+}
+
+.share-studio-sheet-body > * {
+    flex-shrink: 0;
+}
+
+.share-studio-sheet-footer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #f0f1f4;
+}
+
+.share-studio-done {
+    flex: 1 1 auto;
+    min-height: 52px;
+    border: 0;
+    border-radius: 16px;
+    color: #fff;
+    background: var(--ss-fill);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.share-studio-sheet.is-highlight .share-studio-done,
+.share-studio-sheet.is-color .share-studio-done,
+.share-studio-sheet.is-dim .share-studio-done {
+    flex: 0 0 auto;
+    min-width: 120px;
+    margin-left: auto;
+}
+
+.share-studio-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ss-ink);
+    background: transparent;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share-studio-link:hover {
+    background: var(--ss-panel);
+}
+
+.share-studio-group-label {
+    margin: 6px 0 -4px;
+    color: var(--ss-muted);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Yazı */
+.share-studio-sample {
+    padding: 18px 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--ss-border);
+    border-radius: 18px;
+    background: var(--ss-panel);
+    line-height: 1.5;
+    text-align: center;
+    word-break: break-word;
+}
+
+.share-studio-sample.is-arabic {
+    line-height: 1.8;
+}
+
+.share-studio-size-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.share-studio-size-head output {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--ss-chip);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.share-studio-size-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.share-studio-size-step {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    color: #4b5563;
+    background: transparent;
+    font-size: 26px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.share-studio-size-step.is-small {
+    font-size: 15px;
+}
+
+.share-studio-switches {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.share-studio-switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share-studio-switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.share-studio-switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: #cbd2dc;
+    transition: background 0.2s ease;
+}
+
+.share-studio-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
+}
+
+.share-studio-switch input:checked + .share-studio-switch-track {
+    background: var(--ss-fill);
+}
+
+.share-studio-switch input:checked + .share-studio-switch-track::after {
+    transform: translateX(18px);
+}
+
+.share-studio-switch input:focus-visible + .share-studio-switch-track {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+.share-studio-font-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.share-studio-font-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 56px 12px 18px;
+    border: 1.5px solid var(--ss-border);
+    border-radius: 18px;
+    color: var(--ss-ink);
+    background: #fafafb;
+    text-align: left;
+    cursor: pointer;
+}
+
+.share-studio-font-card.is-selected {
+    border-color: var(--ss-accent);
+    background: var(--ss-accent-tint);
+}
+
+.share-studio-font-name {
+    font-size: 22px;
+    line-height: 1.3;
+}
+
+.share-studio-font-name small {
+    color: var(--ss-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.share-studio-font-sample {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ss-muted);
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.share-studio-font-sample.is-arabic {
+    align-self: stretch;
+    color: #374151;
+    font-size: 24px;
+    line-height: 1.7;
+    text-align: right;
+}
+
+.share-studio-font-card .share-studio-check {
+    top: 50%;
+    right: 14px;
+    left: auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ss-fill);
+    font-size: 14px;
+    line-height: 30px;
+    text-align: center;
+    text-shadow: none;
+    transform: translateY(-50%);
+}
+
+.share-studio-font-card.is-selected .share-studio-check {
+    display: block;
+}
+
+/* Vurgu */
+.share-studio-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.share-studio-word {
+    min-height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ss-ink);
+    background: var(--ss-chip);
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share-studio-word.is-selected {
+    color: #fff;
+    background: var(--ss-fill);
+}
+
+/* Renk Seç */
+.share-studio-color-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 84px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 18px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.share-studio-hsl {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 8px 0;
+}
+
+.share-studio .share-studio-hsl input[type="range"] {
+    --track: linear-gradient(90deg, #000, #fff);
+    height: 34px;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.share-studio .share-studio-hsl input.is-hue {
+    --track: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.share-studio-hsl input[type="range"]::-webkit-slider-runnable-track {
+    height: 30px;
+    border-radius: 15px;
+    background: var(--track);
+}
+
+.share-studio-hsl input[type="range"]::-moz-range-track {
+    height: 30px;
+    border-radius: 15px;
+    background: var(--track);
+}
+
+.share-studio-hsl input[type="range"]::-webkit-slider-thumb {
+    width: 34px;
+    height: 34px;
+    margin-top: -2px;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.share-studio-hsl input[type="range"]::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Arka Plan (Tümünü Gör) */
+.share-studio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 10px;
+}
+
+.share-studio-grid .share-studio-picture {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+}
+
+.share-studio-grid.is-colors {
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    justify-items: center;
+}
+
+.share-studio-removable {
+    position: relative;
+    display: inline-flex;
+}
+
+.share-studio-grid > .share-studio-removable > .share-studio-picture {
+    width: 100%;
+}
+
+.share-studio-grid:not(.is-colors) > .share-studio-removable {
+    display: block;
+}
+
+.share-studio-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: #374151;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.share-studio-gallery-add {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    border: 1.5px solid #c9ced6;
+    border-radius: 16px;
+    background: var(--ss-panel);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.share-studio-empty {
+    margin: 0;
+    color: var(--ss-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Tam ekran önizleme */
+.share-studio-viewer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(5, 7, 12, 0.94);
+    animation: share-studio-fade 0.18s ease-out both;
+}
+
+.share-studio-viewer canvas {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+}
+
+.share-studio-viewer-close {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: 14px;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+@keyframes share-studio-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes share-studio-pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes share-studio-rise {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+}
+
+@keyframes share-studio-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .share-studio-main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .share-studio-controls {
+        overflow: visible;
+        border-radius: 26px 26px 0 0;
+    }
+
+    .share-studio-sheet {
+        left: 0;
+        width: auto;
+    }
+
+    .share-studio-background {
+        flex: 0 0 auto;
+    }
+
+    .share-studio-strip {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        margin: 0 -16px;
+        padding: 4px 16px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-padding: 0 16px;
+        scrollbar-width: none;
+    }
+
+    .share-studio-strip::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .share-studio-backdrop {
+        padding: 0;
+    }
+
+    .share-studio {
+        max-width: none;
+        height: 100%;
+        border-radius: 0;
+        animation-name: share-studio-rise;
+    }
+
+    .share-studio-header {
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 4px;
+    }
+
+    .share-studio-header h2 {
+        font-size: 17px;
+    }
+
+    .share-studio-stage {
+        padding: 4px 16px 12px;
+    }
+
+    .share-studio-controls {
+        gap: 10px;
+        padding: 14px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .share-studio-strip {
+        margin: 0 -14px;
+        padding: 4px 14px;
+    }
+
+    .share-studio-tool {
+        min-height: 64px;
+    }
+
+    .share-studio-sheet {
+        max-height: calc(100% - 48px);
+    }
+
+    .share-studio-sheet.is-backgrounds {
+        height: calc(100% - 48px);
+    }
+
+    /* Yazı ayarlanırken önizleme üstte görünür kalır. */
+    .share-studio-sheet.is-text {
+        height: 64%;
+    }
+
+    .share-studio-sheet-header,
+    .share-studio-sheet-body,
+    .share-studio-sheet-footer {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .share-studio-badge {
+        display: none;
+    }
+
+    .share-studio-tool {
+        font-size: 14px;
+    }
+
+    .share-studio-segment button {
+        min-height: 42px;
+        font-size: 15px;
+    }
+
+    .share-studio-color {
+        width: 50px;
+        height: 50px;
+    }
+
+    .share-studio-picture {
+        width: 66px;
+        height: 88px;
+    }
+
+    .share-studio-action {
+        min-height: 50px;
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .share-studio-backdrop,
+    .share-studio,
+    .share-studio-sheet,
+    .share-studio-menu {
+        animation: none;
+    }
+}

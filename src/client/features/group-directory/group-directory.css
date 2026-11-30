@@ -2275,19 +2275,32 @@ h3#joinGroupName{
     }
 }
 
-/* Keep fixed dialogs above the bottom application navigation. */
+/* Keep fixed dialogs above the bottom application navigation. Menü `bottom: -1px` ile durduğu için
+   görünen yüksekliği 80px / 58px'tir; pencere tam onun üst kenarına oturur (arada boşluk kalmaz). */
 @media (max-width: 1023px) {
     .tab-view-groups .modal,
     .tab-view-groups .groups-directory-ready-images-modal {
         top: 0;
-        bottom: calc(81px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
         height: auto;
     }
 
     .tab-view-groups .group-modal-content,
     .tab-view-groups .join-modal-content,
     .tab-view-groups .groups-directory-ready-images-modal-content {
-        max-height: calc(100dvh - 81px - env(safe-area-inset-bottom, 0px) - 24px);
+        max-height: calc(100dvh - 80px - env(safe-area-inset-bottom, 0px) - 24px);
+    }
+
+    /* Uygulamada klavye açıkken alt menü gizlenir; pencere de klavyenin üstüne iner. */
+    html[data-keyboard-open] .tab-view-groups .modal,
+    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal {
+        bottom: 0;
+    }
+
+    html[data-keyboard-open] .tab-view-groups .group-modal-content,
+    html[data-keyboard-open] .tab-view-groups .join-modal-content,
+    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal-content {
+        max-height: calc(100dvh - 24px);
     }
 }
 
@@ -2300,13 +2313,24 @@ h3#joinGroupName{
 
     .tab-view-groups .modal,
     .tab-view-groups .groups-directory-ready-images-modal {
-        bottom: calc(59px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     }
 
     .tab-view-groups .group-modal-content,
     .tab-view-groups .join-modal-content,
     .tab-view-groups .groups-directory-ready-images-modal-content {
-        max-height: calc(100dvh - 59px - env(safe-area-inset-bottom, 0px) - 24px);
+        max-height: calc(100dvh - 58px - env(safe-area-inset-bottom, 0px) - 24px);
+    }
+
+    html[data-keyboard-open] .tab-view-groups .modal,
+    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal {
+        bottom: 0;
+    }
+
+    html[data-keyboard-open] .tab-view-groups .group-modal-content,
+    html[data-keyboard-open] .tab-view-groups .join-modal-content,
+    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal-content {
+        max-height: calc(100dvh - 24px);
     }
 }
 

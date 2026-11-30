@@ -461,8 +461,8 @@
         return `${slug}-${state.dateKey}.png`;
     }
 
-    // Paylaşım görseli kart gösterilince boşta hazırlanır: iOS Safari, dokunuştan sonra uzun süren işler
-    // bitene kadar paylaşım menüsünü açmaya izin vermez.
+    // İndir düğmesinin hazır (varsayılan) görseli kart gösterilince boşta hazırlanır; uygulamada indirme
+    // paylaşım menüsünü açtığından iOS/Android'in dokunuş süresi sınırına takılmaz.
     function prepareFile(category, pick) {
         const key = itemKey(category, pick);
         if (!state.files.has(key)) {
@@ -514,35 +514,18 @@
         }
     }
 
-    async function shareCurrent() {
+    // Paylaş, Tefekkür'deki gibi görsel penceresini açar (shared/share-studio.js): boyut, yazı ve arka plan
+    // ayarlanıp önizlenir; oradan kopyalanır, galeriye kaydedilir ya da paylaşılır.
+    function shareCurrent() {
         if (!state.shown) return;
         const { category, pick } = state.shown;
-        const text = composeText(pick);
-        let file = null;
-        try {
-            file = await prepareFile(category, pick);
-        } catch (error) {
-            console.warn('Paylaşım görseli hazırlanamadı:', error);
-        }
-        if (typeof navigator.share === 'function') {
-            const canShareFile = file && (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] }));
-            // Görsel hazırsa yalnız görsel gider; yazı yalnızca görsel paylaşılamazsa gönderilir.
-            const data = canShareFile ? { files: [file] } : { title: `RoTaKip · ${CATEGORIES[category].label}`, text };
-            try {
-                await navigator.share(data);
-                return;
-            } catch (error) {
-                if (error?.name === 'AbortError') return;
-                console.warn('Paylaşım menüsü açılamadı:', error);
-            }
-        }
-        // Paylaşım menüsü olmayan tarayıcılarda metin panoya kopyalanır.
-        try {
-            await copyText(text);
-            ns.toast('Metin panoya kopyalandı; dilediğiniz yere yapıştırabilirsiniz');
-        } catch (_error) {
-            ns.toast('Paylaşılamadı', 'error');
-        }
+        window.RoTaKipShareStudio.open({
+            item: { text: pick.text, caption: pick.source || '' },
+            label: CATEGORIES[category].label,
+            fileName: fileName(category),
+            section: category,
+            toast: ns.toast
+        });
     }
 
     function openInTefekkur() {

@@ -667,8 +667,10 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   // Grup kur paneli telefonda alttan açılır; Gruba katıl penceresi her ekranda ortadaki dikdörtgen penceredir.
   assert.match(directoryStyles, /@media \(max-width: 768px\)\s*\{\s*\.tab-view-groups #createGroupModal\s*\{[^}]*align-items:\s*flex-end;[\s\S]*?\.tab-view-groups \.group-modal-content\s*\{[^}]*border-radius:\s*24px 24px 0 0;/);
   assert.doesNotMatch(directoryStyles, /\.tab-view-groups \.join-modal-content(?:::before)?\s*[,{][^}]*(?:border-radius:\s*24px 24px 0 0|mg-sheet-up)/);
-  assert.match(directoryStyles, /@media \(max-width:\s*1023px\)[\s\S]*?bottom:\s*calc\(81px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(directoryStyles, /@media \(max-width:\s*640px\)[\s\S]*?bottom:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  // Pencereler alt menünün görünen üst kenarına oturur (menü -1px ile durduğu için 80px / 58px).
+  assert.match(directoryStyles, /@media \(max-width:\s*1023px\)[\s\S]*?\.tab-view-groups \.modal,[^{]*\{[^}]*bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(directoryStyles, /@media \(max-width:\s*640px\)[\s\S]*?\.tab-view-groups \.modal,[^{]*\{[^}]*bottom:\s*calc\(58px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(directoryStyles, /html\[data-keyboard-open\] \.tab-view-groups \.modal,[^{]*\{\s*bottom:\s*0;/);
   assert.match(directoryHtml, /class="groups-directory-ready-images-btn"[\s\S]*?avatar-picker-sparkle[^>]*>✨<[\s\S]*?Avatar seç/);
   assert.equal((directoryHtml.match(/✨/g) || []).length, 3);
   assert.match(directoryHtml, /class="groups-directory-form-group"/);
@@ -1165,8 +1167,26 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(routeConfig, /tesbihat:\s*\{ scripts:\s*\['tesbihat\.min\.js'\], styles:\s*\['tesbihat\.min\.css'\] \}/);
   assert.match(router, /tesbihat:\s*window\.RoTaKipTesbihatTab/);
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
-  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'location-picker\.css', 'tesbihat-reader\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
-  assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'tefekkur-share\.js'/);
+  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'location-picker\.css', 'tesbihat-reader\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
+  assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
+  assert.match(buildAssets, /'tefekkur-ilahi\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
+  // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.
+  assert.match(readClient('features/tefekkur/tefekkur-share.js'), /RoTaKipShareStudio\.open\(/);
+  assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /RoTaKipShareStudio\.open\(/);
+  const shareStudio = readClient('shared/share-studio.js');
+  for (const format of ['dikey', 'kare', 'yatay', 'otomatik', 'orijinal']) assert.match(shareStudio, new RegExp(`'${format}'`));
+  assert.match(shareStudio, /data-studio-action="copy"[\s\S]*?data-studio-action="save"[\s\S]*?data-studio-action="share"/);
+  // Hazır arka plan fotoğrafları: quote-card.js'teki her grup sayısı kadar görsel + önizleme vardır ve künyesi tutulur.
+  const backgroundsDir = path.join(projectRoot, 'public', 'images', 'share-backgrounds');
+  const pictureGroups = [...readClient('shared/quote-card.js').matchAll(/\{ key: '([a-z]+)', label: '[^']+', count: (\d+) \}/g)];
+  assert.ok(pictureGroups.length >= 8);
+  const credits = JSON.parse(fs.readFileSync(path.join(backgroundsDir, 'credits.json'), 'utf8'));
+  for (const [, group, count] of pictureGroups) {
+    for (let index = 1; index <= Number(count); index++) {
+      for (const suffix of ['.webp', '-thumb.webp']) assert.ok(fs.existsSync(path.join(backgroundsDir, `${group}-${index}${suffix}`)), `${group}-${index}${suffix}`);
+      assert.ok(credits.some(entry => entry.file === `${group}-${index}.webp` && entry.source), `${group}-${index} künyesi`);
+    }
+  }
   // Günün Ayeti kartı: vakit listesinin altında, Tefekkür metinlerinden tarihe göre seçilir.
   assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatPrayerList"[\s\S]*?id="tesbihatDaily"[\s\S]*?Günün Ayeti[\s\S]*?Günün Hadisi[\s\S]*?Günün Vecizesi[\s\S]*?data-daily-action="share"[\s\S]*?data-daily-action="copy"[\s\S]*?data-daily-action="download"[\s\S]*?data-daily-action="save"/);
   assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /\/api\/tefekkur\/texts\/[\s\S]*?dayNumber\(dateKey\) % items\.length/);

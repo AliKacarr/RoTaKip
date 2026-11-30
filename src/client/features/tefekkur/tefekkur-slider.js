@@ -321,11 +321,6 @@
                 image.src = item.image;
             }
         });
-        const item = currentItem();
-        if (!item) return;
-        const prepare = () => ns.share.prepareFile(item, item.badge || state.label).catch(() => {});
-        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prepare, { timeout: 1500 });
-        else window.setTimeout(prepare, 300);
     }
 
     function render() {
@@ -697,7 +692,11 @@
         prev.addEventListener('click', () => step(-1));
         next.addEventListener('click', () => step(1));
         copy.addEventListener('click', copyCurrent);
-        share.addEventListener('click', () => ns.share.shareItem(currentItem(), { label: currentItem()?.badge || state.label }));
+        share.addEventListener('click', () => {
+            const item = currentItem();
+            // Kaydedilenlerde kart kendi bölümünü taşır; paylaşım penceresi o bölümün rengini alır.
+            ns.share.shareItem(item, { label: item?.badge || state.label, section: item?.section || state.section });
+        });
         chip.addEventListener('click', () => {
             if (state.chip === 'index') openIndexSheet();
             else jumpRandom();
@@ -716,7 +715,7 @@
         document.addEventListener('keydown', event => {
             if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-            if (!isActive() || document.querySelector('.tefekkur-sheet-backdrop')) return;
+            if (!isActive() || document.querySelector('.tefekkur-sheet-backdrop, .share-studio-backdrop')) return;
             if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
             event.preventDefault();
             step(event.key === 'ArrowRight' ? 1 : -1);

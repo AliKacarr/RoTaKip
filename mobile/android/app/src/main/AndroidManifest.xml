@@ -6,6 +6,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:requestLegacyExternalStorage="true"
         android:theme="@style/AppTheme">
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
@@ -39,4 +40,6 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- Zikirmatik / tesbihat titreşimi (navigator.vibrate) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Paylaşım görseli "Galeriye kaydet" (Pictures/RoTaKip). Android 11+ kendi görsellerini izinsiz yazar. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 </manifest>

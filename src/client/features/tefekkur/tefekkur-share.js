@@ -1,7 +1,5 @@
 (function () {
     const ns = window.RoTaKipTefekkur;
-    const MAX_PREPARED_FILES = 6;
-    const preparedFiles = new Map();
 
     function absoluteUrl(url) {
         return new URL(url, window.location.href).href;
@@ -16,102 +14,24 @@
         ].filter(Boolean).join('\n');
     }
 
-    async function fetchImageFile(item) {
-        const response = await fetch(item.image);
-        if (!response.ok) throw new Error('Görsel indirilemedi.');
-        const blob = await response.blob();
-        const name = item.name || `tefekkur.${(blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`;
-        return new File([blob], name, { type: blob.type || 'image/jpeg' });
+    function slugify(value) {
+        return String(value || '')
+            .toLocaleLowerCase('tr-TR')
+            .replace(/ı/g, 'i')
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
     }
 
-    // Paylaşım dosyası slayt gösterilirken arka planda hazırlanır. iOS Safari, kullanıcı
-    // dokunuşundan sonra uzun süren işler bitene kadar paylaşım menüsünü açmaya izin vermez.
-    function prepareFile(item, label) {
-        if (!item) return Promise.resolve(null);
-        const key = item.key;
-        if (preparedFiles.has(key)) return preparedFiles.get(key);
-        const promise = (item.image ? fetchImageFile(item) : window.RoTaKipQuoteCard.render(item, label))
-            .catch(error => {
-                preparedFiles.delete(key);
-                throw error;
-            });
-        preparedFiles.set(key, promise);
-        while (preparedFiles.size > MAX_PREPARED_FILES) {
-            preparedFiles.delete(preparedFiles.keys().next().value);
-        }
-        return promise;
-    }
-
-    function openFallbackSheet({ item, text, file, label }) {
-        const shareTarget = text || absoluteUrl(item.image);
-        ns.openSheet({
-            title: label ? `${label} · Paylaş` : 'Paylaş',
-            className: 'is-share',
-            labelId: 'tefekkurShareTitle',
-            render(body, close) {
-                body.innerHTML = `
-                    <div class="tefekkur-share-options">
-                        <button type="button" data-share="whatsapp" data-autofocus><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp'ta paylaş</span></button>
-                        <button type="button" data-share="x"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i><span>X'te paylaş</span></button>
-                        ${file ? '<button type="button" data-share="download"><i class="fa-solid fa-download" aria-hidden="true"></i><span>Görseli indir</span></button>' : ''}
-                        ${text ? '<button type="button" data-share="copy"><i class="fa-regular fa-copy" aria-hidden="true"></i><span>Metni kopyala</span></button>' : ''}
-                    </div>
-                `;
-                body.addEventListener('click', async event => {
-                    const option = event.target.closest('[data-share]')?.dataset.share;
-                    if (!option) return;
-                    if (option === 'whatsapp') {
-                        window.open(`https://wa.me/?text=${encodeURIComponent(shareTarget)}`, '_blank', 'noopener');
-                    } else if (option === 'x') {
-                        const tweet = shareTarget.length > 260 ? `${shareTarget.slice(0, 257)}…` : shareTarget;
-                        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank', 'noopener');
-                    } else if (option === 'download') {
-                        ns.downloadBlob(file, file.name);
-                    } else if (option === 'copy') {
-                        try {
-                            await ns.copyText(text);
-                            ns.toast('Panoya kopyalandı');
-                        } catch (_error) {
-                            ns.toast('Kopyalanamadı', 'error');
-                        }
-                    }
-                    close();
-                });
-            }
-        });
-    }
-
-    async function shareItem(item, { label }) {
+    // Paylaş düğmesi görsel penceresini açar (shared/share-studio.js): kullanıcı boyutu, yazıyı ve arka planı
+    // ayarlar, önizler; oradan kopyalar, galeriye kaydeder ya da paylaşır.
+    function shareItem(item, { label, section = '' }) {
         if (!item) return;
-        const text = item.image ? '' : composeText(item);
-        let file = null;
-        try {
-            file = await prepareFile(item, label);
-        } catch (error) {
-            console.warn('Paylaşım görseli hazırlanamadı:', error);
-        }
-
-        if (typeof navigator.share === 'function') {
-            const data = { title: `RoTaKip · ${label}` };
-            const canShareFile = file && (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] }));
-            if (canShareFile) {
-                // Görsel hazırsa yalnız görsel gider; yazı yalnızca görsel oluşturulamazsa paylaşılır.
-                data.files = [file];
-                delete data.title;
-            } else if (text) {
-                data.text = text;
-            } else {
-                data.url = absoluteUrl(item.image);
-            }
-            try {
-                await navigator.share(data);
-                return;
-            } catch (error) {
-                if (error?.name === 'AbortError') return;
-                console.warn('Paylaşım menüsü açılamadı:', error);
-            }
-        }
-        openFallbackSheet({ item, text, file, label });
+        const fileName = item.image
+            ? (item.name || 'tefekkur.jpg')
+            : `${slugify(label) || 'tefekkur'}-${slugify(item.title || '').slice(0, 40) || 'rotakip'}.png`;
+        window.RoTaKipShareStudio.open({ item, label, fileName, section, toast: ns.toast });
     }
 
     // Dosyası olmayan, yalnız bağlantı içeren paylaşım (ör. ilahi videosu).
@@ -197,7 +117,6 @@
     ns.share = {
         composeText,
         copyItem,
-        prepareFile,
         shareItem,
         shareLink
     };

@@ -99,8 +99,19 @@
     const KEYBOARD_MIN_SHRINK = 120;
     let viewportBaseline = { width: window.innerWidth, height: window.innerHeight };
     let keyboardFocusTimer = 0;
+    // Yeni uygulama sürümü (MainActivity) klavyenin açılacağını/kapanacağını animasyon başlarken
+    // `rotakip:keyboard` olayıyla bildirir; WebView klavyeyle birlikte kare kare küçüldüğü için yükseklik
+    // tahmini o zaman kullanılmaz (menü animasyonun ortasında değil, başında gizlenir/gösterilir).
+    let nativeKeyboardEvents = false;
+
+    window.addEventListener('rotakip:keyboard', (event) => {
+        nativeKeyboardEvents = true;
+        window.clearTimeout(keyboardFocusTimer);
+        document.documentElement.toggleAttribute('data-keyboard-open', Boolean(event.detail?.open));
+    });
 
     function updateKeyboardState() {
+        if (nativeKeyboardEvents) return;
         const { innerWidth: width, innerHeight: height } = window;
         if (width !== viewportBaseline.width) {
             // Ekran döndü: yeni yön için ölçü baştan alınır.
@@ -184,6 +195,33 @@
             throw error;
         }
     }
+
+    // "Galeriye kaydet": görsel paylaşılan depolamadaki Pictures/RoTaKip klasörüne yazılır; Android 11+ dosyayı
+    // kendiliğinden galeriye ekler. Android 9 ve öncesinde depolama izni istenir (manifest: WRITE_EXTERNAL_STORAGE,
+    // maxSdkVersion 29), Android 10'da requestLegacyExternalStorage gerekir. Yazılamazsa false döner; çağıran
+    // paylaşım menüsüne (rotakipSaveBlob) düşer.
+    window.rotakipSaveImageToGallery = async function rotakipSaveImageToGallery(blob, fileName) {
+        const Filesystem = getPlugin('Filesystem');
+        if (!Filesystem) return false;
+        try {
+            if (typeof Filesystem.requestPermissions === 'function') {
+                const status = await Filesystem.requestPermissions();
+                if (status?.publicStorage && status.publicStorage !== 'granted') return false;
+            }
+            const extension = blob.type === 'image/jpeg' ? 'jpg' : 'png';
+            const name = safeFileName(fileName, 0).replace(/\.[a-z0-9]+$/i, '') || `rotakip-${Date.now()}`;
+            await Filesystem.writeFile({
+                path: `Pictures/RoTaKip/${name}-${Date.now()}.${extension}`,
+                data: await blobToBase64(blob),
+                directory: 'EXTERNAL_STORAGE',
+                recursive: true
+            });
+            return true;
+        } catch (error) {
+            console.warn('Görsel galeriye kaydedilemedi:', error);
+            return false;
+        }
+    };
 
     if (getPlugin('Share')) {
         try {

@@ -78,7 +78,9 @@ const NETWORK_FIRST_PATTERNS = [
 // İçeriği değişmeyen görseller önce saklanan sürümden verilir.
 const CACHE_FIRST_PATTERNS = [
   /^\/quotes\//,
-  /^\/images\//
+  /^\/images\//,
+  // Paylaşım görseli yazı tipleri (fonts/share) ve Arapça yazı tipi; kullanıldıkça saklanır.
+  /^\/fonts\//
 ];
 
 self.addEventListener('install', event => {
