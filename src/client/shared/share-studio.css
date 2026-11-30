@@ -664,15 +664,25 @@
 }
 
 .share-studio-sheet-handle {
+    position: relative;
     flex: 0 0 auto;
     width: 44px;
     height: 5px;
     margin: 10px auto 0;
     border-radius: 3px;
     background: #d1d5db;
+    touch-action: none;
+}
+
+/* Tutamaç ince olduğu için parmakla tutması kolay, geniş bir dokunma alanı. */
+.share-studio-sheet-handle::before {
+    content: "";
+    position: absolute;
+    inset: -10px -60px -6px;
 }
 
 .share-studio-sheet-header {
+    touch-action: none;
     display: flex;
     flex: 0 0 auto;
     align-items: flex-start;

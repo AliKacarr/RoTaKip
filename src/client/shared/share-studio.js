@@ -737,8 +737,55 @@
             view.sheet = { name, element, render, returnFocus: document.activeElement };
             dialog.appendChild(element);
             dialog.classList.add('has-sheet');
+            enableSheetDrag(element);
             render(element.querySelector('.share-studio-sheet-body'), element);
             (element.querySelector('[data-autofocus]') || element.querySelector('button, input'))?.focus({ preventScroll: true });
+        }
+
+        // Sayfa tutamacından ya da başlığından aşağı çekilince parmağı izler; yeterince çekilirse veya hızlı bırakılırsa kapanır.
+        function enableSheetDrag(element) {
+            let drag = null;
+            const release = () => {
+                element.style.transition = 'transform 0.2s ease-out';
+                element.style.transform = '';
+            };
+            element.addEventListener('pointerdown', event => {
+                if (event.button > 0 || !event.target.closest('.share-studio-sheet-handle, .share-studio-sheet-header') || event.target.closest('button, a, input')) return;
+                drag = { id: event.pointerId, startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, velocity: 0, offset: 0 };
+                element.style.animation = 'none';
+                element.style.transition = 'none';
+                element.setPointerCapture?.(event.pointerId);
+            });
+            element.addEventListener('pointermove', event => {
+                if (!drag || event.pointerId !== drag.id) return;
+                drag.offset = Math.max(0, event.clientY - drag.startY);
+                const elapsed = Math.max(1, event.timeStamp - drag.lastTime);
+                drag.velocity = (event.clientY - drag.lastY) / elapsed;
+                drag.lastY = event.clientY;
+                drag.lastTime = event.timeStamp;
+                element.style.transform = `translateY(${drag.offset}px)`;
+            });
+            const finish = event => {
+                if (!drag || event.pointerId !== drag.id) return;
+                const { offset, velocity } = drag;
+                drag = null;
+                if (offset > element.offsetHeight * 0.3 || (offset > 30 && velocity > 0.6)) {
+                    element.style.transition = 'transform 0.2s ease-in';
+                    element.style.transform = 'translateY(100%)';
+                    window.setTimeout(() => {
+                        if (view.sheet?.element === element) closeSheet();
+                    }, 200);
+                } else {
+                    release();
+                }
+            };
+            element.addEventListener('pointerup', finish);
+            element.addEventListener('pointercancel', event => {
+                if (drag && event.pointerId === drag.id) {
+                    drag = null;
+                    release();
+                }
+            });
         }
 
         function refreshSheet() {
