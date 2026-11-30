@@ -42,11 +42,8 @@
 
     function queryElements() {
         return {
-            typesView: document.querySelector('.tesbihat-view[data-view="types"]'),
-            typesTitle: document.getElementById('tesbihatTypesTitle'),
             readerView: document.querySelector('.tesbihat-view[data-view="reader"]'),
             readerTitle: document.getElementById('tesbihatReaderTitle'),
-            readerSubtitle: document.getElementById('tesbihatReaderSubtitle'),
             content: document.getElementById('tesbihatReaderContent'),
             resetButton: document.getElementById('tesbihatResetCounters'),
             vibrationButton: document.getElementById('tesbihatVibrationToggle'),
@@ -308,11 +305,7 @@
     }
 
     function bindEvents() {
-        const { typesView, content, resetButton, vibrationButton, fontButtons } = state.elements;
-        typesView.addEventListener('click', event => {
-            const option = event.target.closest('.tesbihat-type-option');
-            if (option) ns.navigate({ view: 'reader', vakit: typesView.dataset.vakit, tur: option.dataset.tur });
-        });
+        const { content, resetButton, vibrationButton, fontButtons } = state.elements;
         content.addEventListener('click', event => {
             const ring = event.target.closest('.tesbihat-ring');
             if (ring) {
@@ -365,18 +358,12 @@
             applyVibrationState();
             bindEvents();
         },
-        showTypes(vakit) {
-            const meta = ns.findVakit(vakit);
-            state.elements.typesView.dataset.vakit = vakit;
-            state.elements.typesTitle.textContent = `${meta.label} Namazı Tesbihatı`;
-        },
         showReader(vakit, tur) {
             const meta = ns.findVakit(vakit);
-            const { readerView, readerTitle, readerSubtitle } = state.elements;
+            const { readerView, readerTitle } = state.elements;
             readerView.dataset.vakit = vakit;
             readerView.dataset.tur = tur;
             readerTitle.textContent = `${meta.label} Namazı`;
-            readerSubtitle.textContent = ns.TUR_LABELS[tur];
             return loadDocument(vakit, tur);
         }
     };

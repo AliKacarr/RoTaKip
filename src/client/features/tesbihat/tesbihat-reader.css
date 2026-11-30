@@ -1,87 +1,3 @@
-.tesbihat-page .tesbihat-type-options {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.tesbihat-page .tesbihat-type-option {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    width: 100%;
-    padding: 18px 20px 18px 18px;
-    border: 1px solid color-mix(in srgb, var(--vakit-color, var(--tb-primary)) 28%, #fff);
-    border-radius: 16px;
-    color: var(--tb-text);
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-    box-shadow: 0 8px 22px color-mix(in srgb, var(--vakit-color, var(--tb-primary)) 14%, transparent);
-    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.tesbihat-page .tesbihat-type-option:hover {
-    border-color: var(--vakit-color, var(--tb-primary));
-    background: var(--vakit-wash, var(--tb-tint-soft));
-    transform: translateY(-2px);
-}
-
-.tesbihat-page .tesbihat-type-option:focus-visible {
-    outline: 3px solid var(--vakit-color, var(--tb-primary-light));
-    outline-offset: 2px;
-}
-
-.tesbihat-page .tesbihat-type-option-icon {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
-    color: var(--vakit-dark, var(--tb-primary));
-    background: var(--vakit-tint, var(--tb-tint));
-    font-size: 26px;
-}
-
-.tesbihat-page .tesbihat-type-option-text {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
-.tesbihat-page .tesbihat-type-option-text strong {
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.tesbihat-page .tesbihat-type-option-text small {
-    color: var(--tb-muted);
-    font-size: 16px;
-    font-weight: 500;
-}
-
-.tesbihat-page .tesbihat-type-option-chevron {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    color: var(--vakit-dark, var(--tb-primary));
-    background: var(--vakit-tint, var(--tb-tint));
-    font-size: 16px;
-    transition: background 0.2s ease, color 0.2s ease;
-}
-
-.tesbihat-page .tesbihat-type-option:hover .tesbihat-type-option-chevron {
-    color: #fff;
-    background: var(--vakit-color, var(--tb-primary));
-}
-
 /* Okuyucu: başlık, yapışkan araç çubuğudur; uzun listede de yazı boyutu ve sıfırlama erişilebilir kalır. */
 .tesbihat-page .tesbihat-view[data-view="reader"] {
     --tesbihat-font-scale: 1;
@@ -114,16 +30,6 @@
     font-size: 20px;
     font-weight: 700;
     line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.tesbihat-page .tesbihat-reader-bar-titles p {
-    margin: 2px 0 0;
-    overflow: hidden;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 15px;
-    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -494,37 +400,6 @@
 }
 
 @media (max-width: 768px) {
-    .tesbihat-page .tesbihat-type-options {
-        gap: 10px;
-    }
-
-    .tesbihat-page .tesbihat-type-option {
-        gap: 12px;
-        padding: 14px 14px 14px 12px;
-        border-radius: 14px;
-    }
-
-    .tesbihat-page .tesbihat-type-option-icon {
-        width: 50px;
-        height: 50px;
-        border-radius: 14px;
-        font-size: 22px;
-    }
-
-    .tesbihat-page .tesbihat-type-option-text strong {
-        font-size: 18px;
-    }
-
-    .tesbihat-page .tesbihat-type-option-text small {
-        font-size: 14px;
-    }
-
-    .tesbihat-page .tesbihat-type-option-chevron {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
-    }
-
     .tesbihat-page .tesbihat-reader-bar {
         gap: 8px;
         margin-bottom: 14px;
@@ -539,10 +414,6 @@
 
     .tesbihat-page .tesbihat-reader-bar-titles h4 {
         font-size: 16px;
-    }
-
-    .tesbihat-page .tesbihat-reader-bar-titles p {
-        font-size: 13px;
     }
 
     .tesbihat-page .tesbihat-reader-actions {
@@ -624,15 +495,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tesbihat-page .tesbihat-type-option,
     .tesbihat-page .tesbihat-ring-progress,
     .tesbihat-page .tesbihat-ring-inner,
     .tesbihat-page .tesbihat-step-card {
         transition: none;
-    }
-
-    .tesbihat-page .tesbihat-type-option:hover {
-        transform: none;
     }
 
     .tesbihat-page .tesbihat-ring.is-pulsing .tesbihat-ring-inner {

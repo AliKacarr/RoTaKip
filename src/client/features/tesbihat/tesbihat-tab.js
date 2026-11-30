@@ -12,21 +12,18 @@
         const vakit = params.get('vakit');
         const tur = params.get('tur');
         if (!ns.findVakit(vakit)) return { view: 'home' };
-        if (Object.hasOwn(ns.TUR_LABELS, tur)) return { view: 'reader', vakit, tur };
-        return { view: 'types', vakit };
+        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.DEFAULT_TUR };
     }
 
     function routeUrl(route) {
         if (route.view === 'location') return `${TAB_PATH}?konum`;
-        if (route.view === 'types') return `${TAB_PATH}?vakit=${encodeURIComponent(route.vakit)}`;
         if (route.view === 'reader') {
             return `${TAB_PATH}?vakit=${encodeURIComponent(route.vakit)}&tur=${encodeURIComponent(route.tur)}`;
         }
         return TAB_PATH;
     }
 
-    function parentRoute(route) {
-        if (route.view === 'reader') return { view: 'types', vakit: route.vakit };
+    function parentRoute() {
         return { view: 'home' };
     }
 
@@ -76,8 +73,7 @@
         if (route.view === 'home') {
             ns.home.render();
             ns.daily.render();
-        } else if (route.view === 'types') ns.reader.showTypes(route.vakit);
-        else if (route.view === 'reader') await ns.reader.showReader(route.vakit, route.tur);
+        } else if (route.view === 'reader') await ns.reader.showReader(route.vakit, route.tur);
         if (sequence === renderSequence) logTesbihatView(route);
     }
 

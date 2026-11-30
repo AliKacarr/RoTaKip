@@ -286,7 +286,7 @@
                 return;
             }
             const row = event.target.closest('.tesbihat-prayer-row');
-            if (row) ns.navigate({ view: 'types', vakit: row.dataset.vakit });
+            if (row) ns.navigate({ view: 'reader', vakit: row.dataset.vakit, tur: ns.DEFAULT_TUR });
         });
 
         ns.schedule.subscribe((reason, detail) => {

@@ -29,6 +29,9 @@
         'arapca-uzun': 'Arapça Uzun Tesbihat'
     });
 
+    // Vakit kutusuna dokununca tür seçimi olmadan doğrudan bu tesbihat açılır.
+    ns.DEFAULT_TUR = 'arapca-uzun';
+
     ns.findVakit = function findVakit(key) {
         return ns.VAKITS.find(vakit => vakit.key === key) || null;
     };

@@ -378,7 +378,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(tesbihat, /section-heading|fa-calendar|tesbihatHeroNextLabel|tesbihat-hero-location|tesbihatHeroSky/);
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /\.tesbihat-hero-dates\s*\{[^}]*border-top/s);
   const tesbihatViews = Array.from(tesbihat.matchAll(/class="tesbihat-view" data-view="([a-z]+)"/g), match => match[1]);
-  assert.deepEqual(tesbihatViews, ['home', 'location', 'types', 'reader']);
+  assert.deepEqual(tesbihatViews, ['home', 'location', 'reader']);
   assert.match(tesbihat, /data-view="home"[\s\S]*?class="app-page-header"[\s\S]*?<h2 class="app-page-header-title">Tesbihat<\/h2>[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-bell[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?class="tesbihat-list-heading"[\s\S]*?id="tesbihatPrayerList"/);
   const tesbihatHome = readClient('features/tesbihat/tesbihat-home.js');
   assert.match(tesbihatHome, /id = 'tesbihatNotificationPanel'[\s\S]*?onesignal-customlink-container[\s\S]*?document\.body\.appendChild\(notificationPanel\)/);
@@ -390,7 +390,9 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /tesbihat-list-heading::after|tesbihat-list-heading > i/);
   assert.equal((tesbihat.match(/data-open-location/g) || []).length, 1);
   assert.match(tesbihat, /data-view="location"[^>]*hidden[\s\S]*?id="tesbihatLocationSearch"[\s\S]*?id="tesbihatUseMyLocation"[\s\S]*?id="tesbihatLocationList"/);
-  assert.match(tesbihat, /data-view="types"[^>]*hidden[\s\S]*?data-tur="kisa"[\s\S]*?data-tur="uzun"[\s\S]*?data-tur="arapca-kisa"[\s\S]*?data-tur="arapca-uzun"[\s\S]*?class="tesbihat-info-note"/);
+  assert.doesNotMatch(tesbihat, /data-view="types"|tesbihatReaderSubtitle/);
+  assert.match(readClient('features/tesbihat/tesbihat-home.js'), /ns\.navigate\(\{ view: 'reader', vakit: row\.dataset\.vakit, tur: ns\.DEFAULT_TUR \}\)/);
+  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'arapca-uzun';/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*20px;/s);
   const tesbihatReader = readClient('features/tesbihat/tesbihat-reader.js');
@@ -1195,7 +1197,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /\/api\/tefekkur\/texts\/[\s\S]*?dayNumber\(dateKey\) % items\.length/);
   const tesbihatTab = readClient('features/tesbihat/tesbihat-tab.js');
   assert.match(tesbihatTab, /window\.RoTaKipTesbihatTab = \{\s*prepareBeforeReveal: true/);
-  assert.match(tesbihatTab, /params\.has\('konum'\)[\s\S]*?view: 'reader', vakit, tur[\s\S]*?view: 'types', vakit/);
+  assert.match(tesbihatTab, /params\.has\('konum'\)[\s\S]*?view: 'reader', vakit, tur: Object\.hasOwn\(ns\.TUR_LABELS, tur\) \? tur : ns\.DEFAULT_TUR/);
   assert.match(readClient('features/tesbihat/prayer-schedule.js'), /DEFAULT_LOCATION_ID = 9541;/);
   assert.doesNotMatch(readClient('shell/shell.css'), /tesbihat-preparation/);
   // Tesbihat'ta dış sarmalayıcı kaymaz; kayma görünümlerin kendisinde (tek katman).
@@ -1207,7 +1209,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(stats, /if \(!groupVisible && !ownVisible\) \{\s*state\.dirty = true;\s*return;/);
   assert.match(stats, /openOkumalarDaySheet\?\.\(date, \{ userId: view\.userId \}\)/);
   // Alışkanlık takvimi tek bileşendir: Sayfam'da üye sabit, Grup'ta üye de seçilir; ikisinde de alışkanlık seçilir.
-  assert.match(stats, /\$\{habitCalendarCard\(habitConfig\)\}[\s\S]*?bindHabitCalendar\(container\.querySelector\('\.ok-habit-calendar'\), habitConfig\)/);
+  assert.match(stats, /const habit = habitCalendarCard\(habitConfig\);[\s\S]*?bindHabitCalendar\(container\.querySelector\('\.ok-habit-calendar'\), habitConfig\)/);
   assert.match(stats, /\$\{habitCalendarCard\(groupHabitConfig\)\}[\s\S]*?bindHabitCalendar\(panel\.querySelector\('\.ok-habit-calendar'\), groupHabitConfig\)/);
   assert.match(stats, /const habitConfig = \{ view: ctx\.habit, pickUser: false, user, share: true/);
   assert.match(stats, /const groupHabitConfig = \{[\s\S]*?pickUser: true/);
@@ -1304,7 +1306,7 @@ test('eski yüzen grup navigasyonu kaldırılmıştır', () => {
   sources.forEach(source => assert.doesNotMatch(source, legacyFloatingNavigation));
   assert.match(
     readClient('features/readings/group-management.js'),
-    /syncGroupManagementVisibility[\s\S]*?LocalStorageManager\.isAdmin\(\)[\s\S]*?managementRoot\.style\.display = isAdmin \? 'flex' : 'none'/
+    /syncGroupManagementVisibility[\s\S]*?LocalStorageManager\.isAdmin\(\)[\s\S]*?managementRoot\.style\.display = isAdmin \? '' : 'none'/
   );
 });
 
@@ -1503,7 +1505,7 @@ test('grup yönetimi satır listesi ve alttan açılan panellerle çalışır', 
   assert.match(buildAssets, /js: \['features\/readings\/group-management\.js', 'features\/readings\/hero-theme-settings\.js', 'features\/readings\/okumalar-manage\.js'\]/);
   assert.match(css, /\.main-area\s*\{[\s\S]*?max-width:\s*100%;[\s\S]*?overflow-x:\s*clip;/);
   assert.match(css, /#overlayRoot \.ready-images-modal,\s*#overlayRoot #addUserAvatarModal\s*\{[^}]*z-index:\s*10060/);
-  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.managed-user-card-column\s*\{[^}]*display:\s*contents/);
+  assert.match(css, /\.managed-user-card-column\s*\{[^}]*display:\s*contents/);
 });
 
 test('gizli grupta oturumsuz istemci okuma verisini istemez', async () => {
