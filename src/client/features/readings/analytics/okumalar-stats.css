@@ -642,7 +642,8 @@ button.ok-cal-cell:focus-visible {
 
 .ok-tracker-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(var(--ok-tracker-days, 7), var(--ok-tracker-cell));
+  /* Etiket sütunu en az 112px kalır; dar kartta gün hücreleri (işaret boyuna kadar) daralır, ad ortadan bölünmez. */
+  grid-template-columns: minmax(112px, 1fr) repeat(var(--ok-tracker-days, 7), minmax(calc(var(--ok-tracker-mark) + 2px), var(--ok-tracker-cell)));
   align-items: center;
   min-height: 58px;
   padding: 0 6px 0 10px;
@@ -726,7 +727,7 @@ button.ok-tracker-cell:focus-visible {
   min-width: 0;
   overflow: hidden;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
