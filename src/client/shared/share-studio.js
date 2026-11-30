@@ -451,6 +451,25 @@
             return highlightMemory.get(memoryKey) || [];
         }
 
+        // Küçük resimler gelene kadar parıldayan yer tutucu görünür, gelince yumuşakça belirir (load olayı kabarmaz → yakalama).
+        const settleImage = event => {
+            if (event.target instanceof HTMLImageElement) event.target.closest('.is-pending')?.classList.remove('is-pending');
+        };
+        backdrop.addEventListener('load', settleImage, true);
+        backdrop.addEventListener('error', settleImage, true);
+
+        // Tam boy fotoğraf seçilmeden önce (üzerine gelince/dokununca) indirilmeye başlar; seçim anında önizleme daha çabuk hazır olur.
+        const warmed = new Set();
+        const warmPicture = event => {
+            const key = event.target.closest?.('[data-background^="picture:"]')?.dataset.background.slice(8);
+            const picture = key && quote.PICTURES[key];
+            if (!picture || warmed.has(key)) return;
+            warmed.add(key);
+            new Image().src = picture.src;
+        };
+        backdrop.addEventListener('pointerover', warmPicture);
+        backdrop.addEventListener('pointerdown', warmPicture);
+
         async function resolveOptions() {
             const background = settings[backgroundKey];
             const parsed = quote.parseBackground(background);
@@ -514,7 +533,7 @@
         function sceneTiles(group) {
             return Object.entries(quote.SCENES).filter(([, scene]) => scene.group === group).map(([key, scene]) => tile(
                 { 'data-background': `scene:${key}` },
-                'share-studio-picture',
+                'share-studio-picture is-pending',
                 `<img src="${sceneThumbnail(key)}" alt="" aria-hidden="true"><span class="share-studio-picture-name">${escapeHtml(scene.label)}</span>`,
                 scene.label
             )).join('');
@@ -527,7 +546,7 @@
                 const name = picture.group === 'zemin' ? `<span class="share-studio-picture-name">${escapeHtml(picture.label)}</span>` : '';
                 return tile(
                     { 'data-background': `picture:${key}` },
-                    'share-studio-picture',
+                    'share-studio-picture is-pending',
                     `<img src="${picture.thumb || picture.src}" alt="" aria-hidden="true" loading="lazy" decoding="async">${name}`,
                     picture.label
                 );

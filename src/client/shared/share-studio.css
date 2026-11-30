@@ -178,6 +178,12 @@
     object-fit: contain;
     border-radius: 14px;
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+    animation: share-studio-fade 0.3s ease-out both;
+}
+
+/* Yeni arka plan (örneğin tam boy fotoğraf) inerken eski önizleme biraz soluklaşır; yeni görsel yumuşakça belirir. */
+.share-studio-preview.is-busy:not(.is-empty) .share-studio-frame canvas {
+    animation: share-studio-dim 0.25s ease-out 0.3s forwards;
 }
 
 .share-studio-preview.is-empty::before,
@@ -273,7 +279,7 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .share-studio-tool[hidden] {
@@ -468,6 +474,14 @@
     background-position: center;
     background-size: cover;
     cursor: pointer;
+    transition: box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.share-studio-color:active,
+.share-studio-picture:active,
+.share-studio-tool:active,
+.share-studio-action:active {
+    transform: scale(0.96);
 }
 
 .share-studio-color {
@@ -533,6 +547,18 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: opacity 0.3s ease;
+}
+
+/* Küçük resim gelene kadar parıldayan yer tutucu; gelince resim yumuşakça belirir. */
+.share-studio-picture.is-pending {
+    background-image: linear-gradient(100deg, #dfe3ea 30%, #eef1f5 50%, #dfe3ea 70%);
+    background-size: 220% 100%;
+    animation: share-studio-shimmer 1.3s ease-in-out infinite;
+}
+
+.share-studio-picture.is-pending > img {
+    opacity: 0;
 }
 
 .share-studio-picture-name {
@@ -617,6 +643,7 @@
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
 }
 
 .share-studio-action:hover {
@@ -1175,6 +1202,15 @@
     to { opacity: 1; }
 }
 
+@keyframes share-studio-dim {
+    to { opacity: 0.55; }
+}
+
+@keyframes share-studio-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
 @keyframes share-studio-pop {
     from { opacity: 0; transform: translateY(14px) scale(0.98); }
     to { opacity: 1; transform: none; }
@@ -1318,7 +1354,13 @@
     .share-studio-backdrop,
     .share-studio,
     .share-studio-sheet,
-    .share-studio-menu {
+    .share-studio-menu,
+    .share-studio-picture.is-pending,
+    .share-studio-frame canvas {
         animation: none;
+    }
+
+    .share-studio-picture > img {
+        transition: none;
     }
 }
