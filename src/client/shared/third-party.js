@@ -37,7 +37,10 @@
         const image = event.target;
         if (!image || image.tagName !== 'IMG' || !image.classList.contains('rk-fade')) return;
         loadedPhotos.add(image.getAttribute('src'));
-        image.classList.add('is-loaded');
+        // `is-revealing` yalnız şimdi inen resimde yumuşak açılışı oynatır; önceden yüklenmiş adresler
+        // yeniden çizilirken baştan `is-loaded` aldığı için titremez.
+        image.classList.add('is-loaded', 'is-revealing');
+        image.addEventListener('animationend', () => image.classList.remove('is-revealing'), { once: true });
     }, true);
 
     // Avatar seçici pencereleri (profil, grup, kullanıcı, katılma): pencere hemen açılır, liste gelene kadar

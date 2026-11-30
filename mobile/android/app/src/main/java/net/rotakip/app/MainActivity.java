@@ -11,15 +11,18 @@ import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
     private static final int BARS = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
     private static final int IME = WindowInsetsCompat.Type.ime();
 
-    // Klavye animasyonu sürerken WebView'in alt boşluğu kare kare güncellenir; bu sırada gelen
-    // (animasyon sonu) inset'leri alt boşluğu bir anda değiştirmesin.
+    private View decorView;
+    private Insets bars = Insets.NONE;
+    // WebView'in altında şu an bırakılan klavye yüksekliği (piksel). Klavye animasyonu sürerken bu
+    // değer bilinçli olarak animasyon sonundaki değerden farklı tutulur (bkz. keepWebViewInsideSystemBars).
+    private int appliedImeBottom = 0;
     private boolean imeAnimating = false;
-    private int animatedImeBottom = 0;
     private Boolean lastImeVisible = null;
 
     @Override
@@ -42,44 +45,63 @@ public class MainActivity extends BridgeActivity {
     // için sitede env(safe-area-inset-*) 0 olur. Capacitor'ın kendi hesabı kapalıdır
     // (capacitor.config.json → SystemBars.insetsHandling: "disable").
     //
-    // Klavye açılıp kapanırken alt boşluk tek seferde değil, klavyenin kayma animasyonuyla birlikte
-    // kare kare değişir; sayfadaki öğeler klavyeyle beraber yumuşakça yukarı/aşağı kayar.
+    // Klavye: WebView'i her karede yeniden boyutlandırmak sayfayı kastırır. Bu yüzden boyut tek seferde
+    // değişir ve hareketi sayfa (native-app.js) GPU'da transform ile yapar:
+    //  - Açılırken WebView animasyon boyunca tam boyda kalır (klavye altını örter), sayfaya klavyenin
+    //    yüksekliği ve süresi bildirilir; panel klavyeyle birlikte yukarı kayar. Animasyon bitince WebView
+    //    klavyenin üstüne kadar kısalır.
+    //  - Kapanırken önce sayfaya haber verilir (panelin yeri ölçülür), sonra WebView hemen tam boya döner;
+    //    açılan alan hâlâ klavyenin altındadır ve panel klavyeyle birlikte aşağı kayar.
     private void keepWebViewInsideSystemBars() {
-        View decorView = getWindow().getDecorView();
+        decorView = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, insets) -> {
-            Insets bars = insets.getInsets(BARS);
-            int imeBottom = imeAnimating ? animatedImeBottom : insets.getInsets(IME).bottom;
-            if (!imeAnimating) animatedImeBottom = imeBottom;
-            view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, imeBottom));
-            // Animasyon başlarken bu dinleyici animasyon sonundaki inset'lerle çağrılır; sayfaya
-            // klavyenin açılacağı/kapanacağı hemen bildirilir (alt menü baştan gizlenir/gösterilir).
-            notifyKeyboardVisibility(insets.isVisible(IME));
+            bars = insets.getInsets(BARS);
+            if (!imeAnimating) {
+                appliedImeBottom = insets.getInsets(IME).bottom;
+                notifyKeyboard(insets.isVisible(IME), 0, 0, null);
+            }
+            applyPadding();
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.setWindowInsetsAnimationCallback(decorView,
             new WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP) {
                 @Override
                 public void onPrepare(@NonNull WindowInsetsAnimationCompat animation) {
-                    if ((animation.getTypeMask() & IME) != 0) imeAnimating = true;
+                    if (isImeAnimation(animation)) imeAnimating = true;
+                }
+
+                @NonNull
+                @Override
+                public WindowInsetsAnimationCompat.BoundsCompat onStart(@NonNull WindowInsetsAnimationCompat animation,
+                                                                       @NonNull WindowInsetsAnimationCompat.BoundsCompat bounds) {
+                    if (!isImeAnimation(animation)) return bounds;
+                    WindowInsetsCompat endInsets = ViewCompat.getRootWindowInsets(decorView);
+                    if (endInsets == null) return bounds;
+                    boolean visible = endInsets.isVisible(IME);
+                    int endImeBottom = endInsets.getInsets(IME).bottom;
+                    long duration = animation.getDurationMillis();
+                    if (visible) {
+                        int shrink = Math.max(bars.bottom, endImeBottom) - Math.max(bars.bottom, appliedImeBottom);
+                        notifyKeyboard(true, shrink, duration, null);
+                    } else {
+                        notifyKeyboard(false, 0, duration, () -> {
+                            appliedImeBottom = endImeBottom;
+                            applyPadding();
+                        });
+                    }
+                    return bounds;
                 }
 
                 @NonNull
                 @Override
                 public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets,
                                                      @NonNull List<WindowInsetsAnimationCompat> runningAnimations) {
-                    if (!imeAnimating) return insets;
-                    Insets bars = insets.getInsets(BARS);
-                    animatedImeBottom = insets.getInsets(IME).bottom;
-                    int bottom = Math.max(bars.bottom, animatedImeBottom);
-                    if (decorView.getPaddingBottom() != bottom || decorView.getPaddingTop() != bars.top) {
-                        decorView.setPadding(bars.left, bars.top, bars.right, bottom);
-                    }
                     return insets;
                 }
 
                 @Override
                 public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
-                    if ((animation.getTypeMask() & IME) == 0) return;
+                    if (!isImeAnimation(animation)) return;
                     imeAnimating = false;
                     // Son durum (klavyenin tam yüksekliği ya da 0) kesin olarak uygulanır.
                     ViewCompat.requestApplyInsets(decorView);
@@ -88,14 +110,44 @@ public class MainActivity extends BridgeActivity {
         ViewCompat.requestApplyInsets(decorView);
     }
 
-    private void notifyKeyboardVisibility(boolean visible) {
-        if (lastImeVisible != null && lastImeVisible == visible) return;
-        lastImeVisible = visible;
+    private static boolean isImeAnimation(WindowInsetsAnimationCompat animation) {
+        return (animation.getTypeMask() & IME) != 0;
+    }
+
+    private void applyPadding() {
+        int bottom = Math.max(bars.bottom, appliedImeBottom);
+        if (decorView.getPaddingLeft() != bars.left || decorView.getPaddingTop() != bars.top
+            || decorView.getPaddingRight() != bars.right || decorView.getPaddingBottom() != bottom) {
+            decorView.setPadding(bars.left, bars.top, bars.right, bottom);
+        }
+    }
+
+    // Sayfaya `rotakip:keyboard` olayı gönderilir: { open, height (CSS px, WebView'in kısalacağı miktar),
+    // duration (ms) }. `then` verilirse sayfa olayı işledikten sonra çalışır.
+    private void notifyKeyboard(boolean open, int shrinkPx, long durationMs, Runnable then) {
+        boolean changed = lastImeVisible == null || lastImeVisible != open;
+        lastImeVisible = open;
         WebView webView = getBridge() == null ? null : getBridge().getWebView();
-        if (webView == null) return;
-        webView.evaluateJavascript(
-            "window.dispatchEvent(new CustomEvent('rotakip:keyboard',{detail:{open:" + visible + "}}));",
-            null
-        );
+        if (webView == null || (!changed && then == null && durationMs == 0)) {
+            if (then != null) then.run();
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        String script = String.format(Locale.ROOT,
+            "window.dispatchEvent(new CustomEvent('rotakip:keyboard',{detail:{open:%b,height:%.1f,duration:%d}}));",
+            open, Math.max(0, shrinkPx) / density, durationMs);
+        if (then == null) {
+            webView.evaluateJavascript(script, null);
+            return;
+        }
+        // Sayfa yanıt vermezse (yükleniyor vb.) WebView yine de en geç 120 ms sonra tam boya döner.
+        final boolean[] done = { false };
+        Runnable runOnce = () -> {
+            if (done[0]) return;
+            done[0] = true;
+            then.run();
+        };
+        webView.evaluateJavascript(script, value -> runOnce.run());
+        webView.postDelayed(runOnce, 120);
     }
 }

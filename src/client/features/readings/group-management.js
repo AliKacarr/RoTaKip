@@ -1158,6 +1158,26 @@ async function inviteSelectedUser() {
     }
 }
 
+// Üye satırındaki "davet kodu" düğmesi: Davet panelini açar, üyeyi seçer ve kodu hemen üretir.
+function inviteMemberFromRow(userId) {
+    const userSelect = document.getElementById('userSelectForInvite');
+    if (!userSelect) {
+        showErrorMessage('Davet sistemi bulunamadı!');
+        return;
+    }
+    if (typeof window.openOkumalarManagePanel === 'function') {
+        window.openOkumalarManagePanel('invite');
+    }
+    const card = document.getElementById('inviteCodeCard');
+    if (card) card.hidden = true;
+    userSelect.value = String(userId);
+    if (userSelect.value !== String(userId)) {
+        showErrorMessage('Bu üye için davet kodu oluşturulamaz (pasif olabilir).');
+        return;
+    }
+    void inviteSelectedUser();
+}
+
 // renderUserList için debounce mekanizması
 function getIstanbulDateParts(date = new Date()) {
     const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -1347,7 +1367,21 @@ function performRenderUserList() {
                 lastLoginElement.className = `user-last-login${lastLoginClass}`;
                 lastLoginElement.title = lastLogin.title;
                 lastLoginElement.innerHTML = `<i class="fa-regular fa-clock" aria-hidden="true"></i><span>${window.escapeHtml(lastLogin.text)}</span>`;
-                userCardColumn.appendChild(lastLoginElement);
+                // Son giriş solda, davet kodu düğmesi sağda: üst satır yalnız isim + işlem düğmelerini taşır.
+                const metaRow = document.createElement('div');
+                metaRow.className = 'user-meta-row';
+                metaRow.appendChild(lastLoginElement);
+
+                const inviteButton = document.createElement('button');
+                inviteButton.type = 'button';
+                inviteButton.className = 'invite-member-button';
+                inviteButton.title = 'Davet kodu oluştur';
+                inviteButton.setAttribute('aria-label', `${user.name} için davet kodu oluştur`);
+                inviteButton.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span>Davet kodu</span>';
+                inviteButton.addEventListener('click', () => inviteMemberFromRow(String(user._id)));
+                metaRow.appendChild(inviteButton);
+
+                userCardColumn.appendChild(metaRow);
                 userContainer.appendChild(userCardColumn);
 
                 const selectGroup = document.createElement('div');
@@ -2218,7 +2252,8 @@ window.syncGroupManagementVisibility = function syncGroupManagementVisibility() 
     if (!managementRoot) return;
 
     const isAdmin = LocalStorageManager.isAdmin();
-    managementRoot.style.display = isAdmin ? 'flex' : 'none';
+    // Düzen (flex / web'de bölüm ızgarasına karışan contents) CSS'ten gelir; satır içi yalnız gizlemek için.
+    managementRoot.style.display = isAdmin ? '' : 'none';
 
     if (typeof window.syncReadingEditModeBarVisibility === 'function') {
         window.syncReadingEditModeBarVisibility();

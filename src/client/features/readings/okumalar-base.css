@@ -42,6 +42,26 @@ img.rk-fade.is-loaded {
   object-position: center;
 }
 
+/* Resim yeni indiğinde pembe zeminden "çat" diye değil, yalnız saydamlıktan yumuşakça açılır (bulanıklık yok). */
+img.rk-fade.is-revealing {
+  animation: rk-photo-reveal 0.4s ease-out both;
+}
+
+@keyframes rk-photo-reveal {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img.rk-fade.is-revealing {
+    animation: none;
+  }
+}
+
 /* ---- Bölüm sekmeleri --------------------------------------------------- */
 .okumalar-sections {
   position: sticky;

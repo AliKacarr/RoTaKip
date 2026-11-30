@@ -80,10 +80,19 @@
     if (name === 'add') window.setTimeout(() => document.getElementById('newUserInput')?.focus(), 60);
   }
 
+  // Web'de pasif üyeler sağ sütunda her zaman açık görünür; dar ekranda açılır listedir.
+  function syncPassiveSection() {
+    const details = document.querySelector('.passive-user-section');
+    if (details && !window.matchMedia('(max-width: 768px)').matches) details.open = true;
+  }
+
   function bind() {
     const area = root();
     if (!area || area.dataset.manageBound === 'true') return;
     area.dataset.manageBound = 'true';
+    syncPassiveSection();
+    document.querySelector('.passive-user-section')?.addEventListener('toggle', syncPassiveSection);
+    window.matchMedia('(max-width: 768px)').addEventListener('change', syncPassiveSection);
     area.addEventListener('click', event => {
       const row = event.target.closest('[data-manage-panel]');
       if (row) openPanel(row.dataset.managePanel);

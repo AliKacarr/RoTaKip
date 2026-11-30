@@ -73,6 +73,29 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Kişisel grafik kartları iki sütuna yüksekliklerine göre dizilir; kısa kartın altında boşluk kalmaz.
+   Dar ekranda ve alt panelde tek sütun, sıra korunur. */
+.ok-stats-flow {
+  column-count: 2;
+  column-gap: 14px;
+}
+
+.ok-stats-flow > .ok-stats-card {
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 14px;
+  break-inside: avoid;
+  box-sizing: border-box;
+}
+
+.ok-stats-flow > .ok-stats-card:last-child {
+  margin-bottom: 0;
+}
+
+.ok-stats-panel.is-single .ok-stats-flow {
+  column-count: 1;
+}
+
 .ok-stats-card {
   min-width: 0;
 }
@@ -703,6 +726,10 @@ button.ok-cal-cell:focus-visible {
 @media (max-width: 768px) {
   .ok-stats-panel {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ok-stats-flow {
+    column-count: 1;
   }
 }
 

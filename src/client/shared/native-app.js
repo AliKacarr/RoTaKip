@@ -99,16 +99,10 @@
     const KEYBOARD_MIN_SHRINK = 120;
     let viewportBaseline = { width: window.innerWidth, height: window.innerHeight };
     let keyboardFocusTimer = 0;
-    // Yeni uygulama sürümü (MainActivity) klavyenin açılacağını/kapanacağını animasyon başlarken
-    // `rotakip:keyboard` olayıyla bildirir; WebView klavyeyle birlikte kare kare küçüldüğü için yükseklik
-    // tahmini o zaman kullanılmaz (menü animasyonun ortasında değil, başında gizlenir/gösterilir).
+    // Yeni uygulama sürümü (MainActivity) klavye animasyonu başlarken `rotakip:keyboard` olayını
+    // ({ open, height, duration }) gönderir; o zaman aşağıdaki yükseklik tahmini kullanılmaz.
     let nativeKeyboardEvents = false;
-
-    window.addEventListener('rotakip:keyboard', (event) => {
-        nativeKeyboardEvents = true;
-        window.clearTimeout(keyboardFocusTimer);
-        document.documentElement.toggleAttribute('data-keyboard-open', Boolean(event.detail?.open));
-    });
+    setupKeyboardMotion();
 
     function updateKeyboardState() {
         if (nativeKeyboardEvents) return;
@@ -133,6 +127,161 @@
     window.addEventListener('resize', updateKeyboardState);
     document.addEventListener('focusin', scheduleKeyboardStateUpdate);
     document.addEventListener('focusout', scheduleKeyboardStateUpdate);
+
+    // Klavye hareketi. WebView'i her karede boyutlandırmak kastırdığı için uygulama boyutu tek seferde
+    // değiştirir (açılırken animasyon bitince, kapanırken başında); arada yazılan alanın paneli (pencere,
+    // alttan açılan panel) klavyeyle aynı süre ve eğriyle GPU'da kaydırılır:
+    //  - Açılış: panelin klavye açıkken duracağı yer, panelin sabit kapsayıcısı klavyenin üstüne kadar
+    //    kısaltılarak ölçülür; panel oraya kayar. WebView kısalınca (resize) kaydırma kaldırılır, panel o
+    //    anda zaten gerçek yerindedir. `data-keyboard-open` de o anda konur (alt menü klavyenin altında kalır).
+    //  - Kapanış: WebView büyümeden önce panelin yeri ölçülür; büyüyünce panel eski yerinden yenisine kayar.
+    function setupKeyboardMotion() {
+        const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let lastHeight = window.innerHeight;
+        let motion = null;
+        let target = null;
+        let pending = null;
+
+        const setOpen = open => document.documentElement.toggleAttribute('data-keyboard-open', open);
+
+        function stopMotion() {
+            motion?.cancel();
+            motion = null;
+        }
+
+        function clearPending() {
+            if (pending) window.clearTimeout(pending.timer);
+            pending = null;
+        }
+
+        // Odaktaki yazı alanının en yakın sabit (position: fixed) kapsayıcısı ve onun içindeki panel.
+        function findTarget() {
+            const active = document.activeElement;
+            if (!active?.matches?.(EDITABLE_SELECTOR)) return null;
+            let root = null;
+            for (let node = active.parentElement; node && node !== document.body; node = node.parentElement) {
+                if (getComputedStyle(node).position === 'fixed') {
+                    root = node;
+                    break;
+                }
+            }
+            if (!root) return null;
+            const rootHeight = root.getBoundingClientRect().height;
+            const child = Array.from(root.children).find(element => element.contains(active));
+            const panel = child && child.getBoundingClientRect().height < rootHeight - 1 ? child : root;
+            return { root, panel };
+        }
+
+        function isBottomAnchored(rect, rootRect) {
+            return rect.bottom >= rootRect.bottom - 2;
+        }
+
+        // Klavye açılınca panelin ne kadar yukarı çıkacağı. Sabit kapsayıcı, alt kenarı klavyenin üstüne
+        // gelecek biçimde bir anlığına kısaltılıp panel ölçülür (geçişler bu sırada kapalıdır).
+        function predictOpenShift({ root, panel }, keyboardHeight) {
+            const viewportHeight = window.innerHeight;
+            const keyboardTop = viewportHeight - keyboardHeight;
+            const rootRect = root.getBoundingClientRect();
+            const rect = panel.getBoundingClientRect();
+            let shift;
+            if (panel === root) {
+                shift = rect.bottom >= viewportHeight - 2
+                    ? rect.bottom - keyboardTop
+                    : (rect.top + rect.bottom - keyboardTop) / 2;
+            } else {
+                if (rootRect.bottom <= keyboardTop) return 0;
+                const saved = root.style.cssText;
+                root.style.cssText = `${saved};transition:none!important;top:${rootRect.top}px!important;`
+                    + `bottom:${keyboardHeight}px!important;height:auto!important`;
+                const next = panel.getBoundingClientRect();
+                root.style.cssText = `${saved};transition:none!important`;
+                void root.offsetHeight;
+                root.style.cssText = saved;
+                shift = isBottomAnchored(rect, rootRect)
+                    ? rect.bottom - next.bottom
+                    : (rect.top + rect.bottom - next.top - next.bottom) / 2;
+            }
+            // Boyu klavyeli alana sığmayan panel üst kenarı ekrandan taşacak kadar itilmez; alt kısmı klavye
+            // örter, WebView kısalınca panel kendi yüksekliğine iner.
+            return Math.max(0, Math.min(shift, rect.top - 8));
+        }
+
+        function finishOpen() {
+            clearPending();
+            stopMotion();
+            setOpen(true);
+        }
+
+        function finishClose() {
+            const closing = pending;
+            clearPending();
+            stopMotion();
+            setOpen(false);
+            const closingTarget = closing?.target;
+            if (!closingTarget?.panel.isConnected || reducedMotion.matches) return;
+            const rect = closingTarget.panel.getBoundingClientRect();
+            const dy = isBottomAnchored(closing.rect, closing.rootRect)
+                ? closing.rect.bottom - rect.bottom
+                : (closing.rect.top + closing.rect.bottom - rect.top - rect.bottom) / 2;
+            if (Math.abs(dy) < 1) return;
+            motion = closingTarget.panel.animate(
+                [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }],
+                { duration: closing.duration, easing: EASING, composite: 'add' }
+            );
+            motion.onfinish = () => { motion = null; };
+        }
+
+        function onKeyboard(event) {
+            nativeKeyboardEvents = true;
+            window.clearTimeout(keyboardFocusTimer);
+            const open = Boolean(event.detail?.open);
+            const height = Number(event.detail?.height) || 0;
+            const duration = Math.max(0, Number(event.detail?.duration) || 0);
+            clearPending();
+            stopMotion();
+
+            if (open) {
+                target = findTarget();
+                if (target && height > 0 && duration > 0 && !reducedMotion.matches) {
+                    const shift = predictOpenShift(target, height);
+                    if (shift >= 1) {
+                        motion = target.panel.animate(
+                            [{ transform: 'translateY(0)' }, { transform: `translateY(${-shift}px)` }],
+                            { duration, easing: EASING, fill: 'forwards', composite: 'add' }
+                        );
+                    }
+                }
+                // WebView kısalmazsa (yüzen klavye vb.) durum yine de güncellenir.
+                pending = { open: true, timer: window.setTimeout(finishOpen, duration + 300) };
+                return;
+            }
+
+            // Uygulama bu olay işlendikten sonra WebView'i büyütür; panelin şimdiki yeri ölçülür.
+            const closingTarget = target?.panel.isConnected ? target : findTarget();
+            target = null;
+            pending = {
+                open: false,
+                target: closingTarget,
+                duration,
+                rect: closingTarget?.panel.getBoundingClientRect(),
+                rootRect: closingTarget?.root.getBoundingClientRect(),
+                timer: window.setTimeout(finishClose, 300)
+            };
+        }
+
+        function onResize() {
+            const height = window.innerHeight;
+            const previous = lastHeight;
+            lastHeight = height;
+            if (!pending) return;
+            if (pending.open && height < previous) finishOpen();
+            else if (!pending.open && height > previous) finishClose();
+        }
+
+        window.addEventListener('rotakip:keyboard', onKeyboard);
+        window.addEventListener('resize', onResize);
+    }
 
     function blobToBase64(blob) {
         return new Promise((resolve, reject) => {

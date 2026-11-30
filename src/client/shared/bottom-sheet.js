@@ -117,7 +117,10 @@
 
     // İçerik açıldıktan sonra (istek listesi, çetele verisi…) dolup panelin boyu değişirse üst kenar
     // bir kerede sıçramasın: eski yükseklikten yenisine yumuşakça geçilir.
+    // Ekran yüksekliği değiştiyse (uygulamada klavye açıldı/kapandı) boy geçişi yapılmaz; klavye hareketi
+    // native-app.js'tedir.
     let lastHeight = 0;
+    let lastViewportHeight = window.innerHeight;
     let resizing = false;
     let resizeObserver = null;
     if (typeof ResizeObserver === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -126,7 +129,9 @@
         const next = sheet.offsetHeight;
         const previous = lastHeight;
         lastHeight = next;
-        if (!previous || Math.abs(next - previous) < 2) return;
+        const viewportChanged = window.innerHeight !== lastViewportHeight;
+        lastViewportHeight = window.innerHeight;
+        if (viewportChanged || !previous || Math.abs(next - previous) < 2) return;
         resizing = true;
         sheet.style.transition = 'none';
         sheet.style.height = `${previous}px`;

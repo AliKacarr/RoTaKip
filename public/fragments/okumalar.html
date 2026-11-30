@@ -19,13 +19,14 @@
   <div class="ok-today">
     <div class="ok-today-col ok-today-main">
       <article class="ok-card ok-entry" id="okumalarEntry" aria-label="Günlük kayıt" hidden></article>
+      <div class="ok-stats-stack" id="okumalarStatsPersonalMain"></div>
     </div>
     <div class="ok-today-col ok-today-side">
       <article class="ok-card ok-mine" id="okumalarMine" hidden></article>
+      <div class="ok-stats-view" id="okumalarMyStats" hidden>
+        <div class="ok-stats-panel" id="okumalarStatsPersonal"></div>
+      </div>
     </div>
-  </div>
-  <div class="ok-stats-view" id="okumalarMyStats" hidden>
-    <div class="ok-stats-panel" id="okumalarStatsPersonal"></div>
   </div>
 </section>
 
@@ -135,6 +136,7 @@
     </div>
     <div id="userManagementLists">
       <section class="managed-user-section">
+        <h4 class="managed-user-heading">Aktif üyeler</h4>
         <ul id="userList" class="managed-user-list"></ul>
       </section>
       <details class="managed-user-section passive-user-section">
@@ -144,10 +146,6 @@
       </details>
     </div>
   </article>
-
-  <div class="ok-manage-danger">
-    <button type="button" class="danger-toggle-btn"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span class="danger-text">Grubu sil</span></button>
-  </div>
 
   <div class="ok-manage-panels" hidden>
     <div class="ok-manage-panel group-settings" data-manage-body="info">
@@ -186,6 +184,9 @@
       </div>
       <div class="group-actions">
         <button type="button" class="save-group-btn ok-btn ok-btn-primary ok-btn-block"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydet</button>
+      </div>
+      <div class="ok-manage-danger">
+        <button type="button" class="danger-toggle-btn"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span class="danger-text">Grubu sil</span></button>
       </div>
     </div>
 

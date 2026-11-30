@@ -1,6 +1,7 @@
 /* Okumalar › Yönetim: satır listesi, üye listesi ve alttan açılan ayar panelleri.
    Değişkenler okumalar-base.css'ten gelir (.tab-view-okumalar ve .rk-sheet kapsamı). */
 .main-area {
+  display: flex;
   flex-direction: column;
   gap: 14px;
   max-width: 100%;
@@ -133,12 +134,14 @@
   display: none;
 }
 
+/* Üç satır: isim (+ işlem düğmeleri), son giriş (+ davet kodu), yetki/görünürlük seçimleri.
+   Web'de liste yarım genişlikli sütunda durduğu için her genişlikte aynı düzen kullanılır. */
 .user-container {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 8px 12px;
-  padding: 10px 4px;
+  gap: 8px;
+  padding: 12px 4px;
 }
 
 .user-container + .user-container {
@@ -146,18 +149,24 @@
 }
 
 .managed-user-card-column {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  display: contents;
 }
 
 .user-container li {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
   gap: 8px;
   min-width: 0;
   list-style: none;
+}
+
+.managed-user-heading {
+  display: none;
+  margin: 0;
+  color: var(--ok-muted);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .kullanıcı-item {
@@ -213,6 +222,7 @@
 .user-actions {
   display: flex;
   flex: 0 0 auto;
+  align-items: center;
   gap: 4px;
 }
 
@@ -235,6 +245,39 @@
   box-sizing: border-box;
 }
 
+/* Davet kodu: vurgu renginde küçük hap düğme (ikon + metin) */
+.invite-member-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ok-accent-tint);
+  color: var(--ok-accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.invite-member-button i {
+  font-size: 13px;
+}
+
+.invite-member-button:hover {
+  background: color-mix(in srgb, var(--ok-accent) 18%, var(--ok-accent-tint));
+  color: var(--ok-accent-dark);
+}
+
+.passive-user-section .invite-member-button {
+  display: none;
+}
+
 .edit-name-button:hover,
 .cancel-edit-button:hover,
 .settings-button:hover,
@@ -253,11 +296,21 @@
   color: #fff;
 }
 
+.user-meta-row {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .user-last-login {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 5px;
-  padding-left: 50px;
+  min-width: 0;
   color: var(--ok-muted);
   font-size: 12px;
 }
@@ -266,9 +319,24 @@
   font-size: 11px;
 }
 
+.user-last-login span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .user-selects {
   display: flex;
-  gap: 6px;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.user-selects select {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  padding-left: 12px;
+  font-size: 13px;
 }
 
 .authority-select,
@@ -383,16 +451,20 @@
   margin-right: 4px;
 }
 
+/* Grubu sil: Grup bilgileri panelinin en altında, Kaydet'ten çizgiyle ayrılmış tehlikeli işlem. */
 .ok-manage-danger {
   display: flex;
   justify-content: center;
-  padding: 4px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ok-border);
 }
 
 .danger-toggle-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  width: 100%;
   min-height: 44px;
   padding: 0 18px;
   border: 0;
@@ -756,48 +828,112 @@
 }
 
 @media (max-width: 640px) {
-  /* Üç satır: isim (+ işlem düğmeleri), son giriş, yetki/görünürlük seçimleri; ikisi de isimle hizalı. */
-  .user-container {
-    gap: 4px 12px;
-    padding: 12px 4px;
-  }
-
-  .managed-user-card-column {
-    display: contents;
-  }
-
-  .user-container li {
-    grid-column: 1 / -1;
-  }
-
-  .user-last-login {
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-
-  .user-last-login span {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .user-selects {
-    grid-column: 1 / -1;
-    gap: 8px;
-    padding: 6px 0 0 50px;
-  }
-
-  .user-selects select {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 34px;
-    padding-left: 12px;
-    font-size: 13px;
-  }
-
   .ok-manage-row {
     gap: 12px;
     padding: 10px;
+  }
+}
+
+/* ---- Web düzeni ---------------------------------------------------------------
+   Yönetim bölümü iki sütun: solda Günlük alışkanlıklar, sağda yönetim listesi;
+   altında üyeler kartı (solda aktif, sağda pasif üyeler) tam genişlikte.
+   Telefon düzeni aşağıdaki max-width: 768px bloğundadır. */
+.okumalar-bolum[data-okumalar-bolum="yonetim"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.okumalar-bolum[data-okumalar-bolum="yonetim"] > .ct-settings {
+  margin: 0;
+  max-width: none;
+}
+
+/* .main-area'nın çocukları doğrudan bölüm ızgarasına yerleşir. */
+.okumalar-bolum[data-okumalar-bolum="yonetim"] > .main-area.ok-manage {
+  display: contents;
+}
+
+.ok-manage-members {
+  grid-column: 1 / -1;
+}
+
+#userManagementLists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+#userManagementLists > .managed-user-section:first-child {
+  padding-right: 20px;
+}
+
+.managed-user-heading {
+  display: block;
+  padding: 2px 4px 6px;
+}
+
+/* Pasif üyeler web'de açılır liste değil, sağ sütundur. */
+.passive-user-section {
+  margin-top: 0;
+  padding-left: 20px;
+  border-top: 0;
+  border-left: 1px solid var(--ok-border);
+}
+
+.ok-manage-passive-summary {
+  padding: 2px 4px 6px;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ok-manage-passive-summary i {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Telefon: tek sütun, pasif üyeler açılır liste. */
+  .okumalar-bolum[data-okumalar-bolum="yonetim"] {
+    display: block;
+  }
+
+  .okumalar-bolum[data-okumalar-bolum="yonetim"] > .ct-settings {
+    margin: 0 auto 16px;
+    max-width: 960px;
+  }
+
+  .okumalar-bolum[data-okumalar-bolum="yonetim"] > .main-area.ok-manage {
+    display: flex;
+  }
+
+  #userManagementLists {
+    display: block;
+  }
+
+  #userManagementLists > .managed-user-section:first-child {
+    padding-right: 0;
+  }
+
+  .managed-user-heading {
+    display: none;
+  }
+
+  .passive-user-section {
+    margin-top: 8px;
+    padding-left: 0;
+    border-top: 1px solid var(--ok-border);
+    border-left: 0;
+  }
+
+  .ok-manage-passive-summary {
+    padding: 14px 4px 6px;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .ok-manage-passive-summary i {
+    display: inline-block;
   }
 }
 

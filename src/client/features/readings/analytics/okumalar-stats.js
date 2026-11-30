@@ -240,7 +240,7 @@
     }
     const readLabel = window.RoTaKipCetele?.loaded ? window.RoTaKipCetele.readField()?.label : '';
     return `
-      <article class="ok-card ok-stats-card ok-stats-wide ok-heatmap">
+      <article class="ok-card ok-stats-card ok-heatmap">
         <div class="ok-card-head">
           <h3 class="ok-card-title">Son bir yıl</h3>
           ${readLabel ? `<span class="ok-card-aside">${esc(readLabel)}</span>` : ''}
@@ -282,18 +282,37 @@
     const records = recordsOf(user._id);
     const list = [user];
     const habitConfig = { view: ctx.habit, pickUser: false, user, share: true, beforeEdit: ctx.beforeEdit };
-    container.innerHTML = `
-      ${personalTilesCard(records)}
-      ${habitCalendarCard(habitConfig)}
-      ${lastSevenCard(records)}
-      ${trendCard(list, { title: 'Haftalık okuma', label: 'Bu hafta', personal: true })}
-      ${weekdayCard(list)}
-      ${fieldTotalsCard(user)}
-      ${heatmapCard(records)}
-      ${badgesCard(records)}`;
+    const tiles = personalTilesCard(records);
+    const habit = habitCalendarCard(habitConfig);
+    const lastSeven = lastSevenCard(records);
+    const trend = trendCard(list, { title: 'Haftalık okuma', label: 'Bu hafta', personal: true });
+    const weekdays = weekdayCard(list);
+    const totals = fieldTotalsCard(user);
+    const heatmap = heatmapCard(records);
+    const badges = badgesCard(records);
+
+    // Web'de Bugün sayfası iki sütundur: kartlar günlük kaydın (ctx.split) ve Özetim'in altına paylaştırılır.
+    // Aksi halde (telefon, alt panel) tek akışta çizilir.
+    if (ctx.split) {
+      ctx.split.replaceChildren();
+      ctx.split.insertAdjacentHTML('beforeend', [tiles, lastSeven, weekdays, heatmap].join(''));
+      container.innerHTML = [habit, trend, totals, badges].join('');
+    } else {
+      container.innerHTML = `
+        ${tiles}
+        ${habit}
+        <div class="ok-stats-wide ok-stats-flow">
+          ${lastSeven}
+          ${trend}
+          ${weekdays}
+          ${totals}
+          ${heatmap}
+        </div>
+        ${badges}`;
+    }
 
     bindHabitCalendar(container.querySelector('.ok-habit-calendar'), habitConfig);
-    const scroller = container.querySelector('[data-heat-scroll]');
+    const scroller = (ctx.split || container).querySelector('[data-heat-scroll]');
     if (scroller) scroller.scrollLeft = scroller.scrollWidth;
   }
 
@@ -361,7 +380,7 @@
     });
     const max = Math.max(1, ...rows.map(row => row.days));
     return `
-      <article class="ok-card ok-stats-card ok-stats-wide">
+      <article class="ok-card ok-stats-card">
         <div class="ok-card-head">
           <h3 class="ok-card-title">Diğer alışkanlıklar</h3>
           <span class="ok-card-aside">${esc(metrics().monthLabel())}</span>
@@ -810,10 +829,14 @@
     renderGroup(panel);
   }
 
+  // Telefonda Bugün tek sütundur; web'de ikinci grafik grubu günlük kayıt kartının altındaki alana çizilir.
+  const mobileQuery = window.matchMedia('(max-width: 768px)');
   const ownContext = {
     get habit() { return habitViews.own; },
+    get split() { return mobileQuery.matches ? null : document.getElementById('okumalarStatsPersonalMain'); },
     rerender: () => render()
   };
+  mobileQuery.addEventListener('change', () => scheduleRender());
 
   // Grup › Alışkanlık takvimi: üye de seçilir.
   const groupHabitConfig = {
@@ -829,6 +852,7 @@
     const me = currentUser();
     const user = me ? users().find(item => String(item._id) === String(me.userId)) : null;
     root.hidden = !user;
+    document.getElementById('okumalarStatsPersonalMain')?.replaceChildren();
     if (!user) {
       panel.replaceChildren();
       return;

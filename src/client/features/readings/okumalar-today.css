@@ -1,7 +1,7 @@
 /* Okumalar › Bugün: giriş kartı, Özetim, mesajlar, Ligler paneli ve kutlama */
 .ok-today {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -19,6 +19,33 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+}
+
+/* Web: sol sütunda günlük kayıt + onun altındaki grafikler, sağ sütunda Özetim + altındaki grafikler.
+   Kartların hangi sütuna gittiğini okumalar-stats.js belirler; telefonda hepsi tek akışta çizilir. */
+.ok-stats-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.ok-stats-stack:empty {
+  display: none;
+}
+
+.okumalar-bolum .ok-today-side .ok-stats-view {
+  margin-top: 0;
+}
+
+.ok-today-side .ok-stats-panel,
+.ok-today-side .ok-stats-flow {
+  grid-template-columns: minmax(0, 1fr);
+  column-count: 1;
+}
+
+.ok-today .ok-stats-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* ---- Giriş kartı ------------------------------------------------------------ */
@@ -78,9 +105,11 @@
   transform: scale(0.95);
 }
 
+/* Kare ölçü açıkça verilir: grid satırı `auto` olduğu için `height: 100%` çözülmez, portre fotoğraf oval uzardı. */
 .ok-entry-avatar img {
-  width: 100%;
-  height: 100%;
+  display: block;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   box-sizing: border-box;
   object-fit: cover;
@@ -1470,17 +1499,18 @@
 
 /* ---- Duyarlı düzen --------------------------------------------------------------- */
 @media (max-width: 768px) {
+  /* Telefonda tek sütun: kayıt, Özetim, istatistikler alt alta; sütunlar kalkar. */
   .ok-today {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Telefonda sütunlar kalkar; kartlar akışa göre sıralanır. */
   .ok-today-col {
     display: contents;
   }
 
   .ok-today .ok-entry { order: 1; }
   .ok-today .ok-mine { order: 2; }
+  .ok-today .ok-stats-view { order: 3; }
 }
 
 @media (max-width: 480px) {

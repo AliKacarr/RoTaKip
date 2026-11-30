@@ -2354,6 +2354,8 @@ h3#joinGroupName{
         border: 0;
         border-radius: 24px 24px 0 0;
         box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.18);
+        /* Klavye açılıp kapanınca max-height (dvh) geçişle değişip üst kenar kaymasın. */
+        transition: none;
         animation: mg-sheet-up 0.28s ease-out;
         padding-top: 22px;
     }
