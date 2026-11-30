@@ -327,7 +327,7 @@
 
 /* Misafir: yalnız "Bu ayın sıralaması" kartı; ölçüt anahtarı, ligler, mesajlar ve istatistikler giriş sonrası açılır. */
 .ok-ranking.is-guest .ok-ranking-head,
-.ok-ranking.is-guest .ok-ranking-titlebar .ok-link,
+.ok-ranking.is-guest .ok-ranking-titlebar,
 #okumalarBolumGrup.is-guest #okumalarMessages,
 #okumalarBolumGrup.is-guest #okumalarStats {
   display: none;
