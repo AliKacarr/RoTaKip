@@ -222,23 +222,32 @@
   gap: 7px;
   max-width: 100%;
   min-height: 32px;
-  margin: 0 0 0 -8px;
+  margin: 0;
   padding: 4px 8px;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--ok-muted);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ok-entry-goal i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 1em;
   color: var(--ok-accent);
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1;
+  /* Küçük harfli yazının optik ortası em kutusunun biraz altındadır; ikon aynı hizaya iner. */
+  transform: translateY(1px);
 }
 
 .ok-entry-goal:hover {
