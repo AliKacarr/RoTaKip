@@ -1572,7 +1572,8 @@ test('her grup tek günlük çetele kullanır: ilk alan okuma (lig) alanıdır, 
   assert.match(settings, /if \(index <= 0 \|\| target <= 0/);
   assert.match(settings, /setCurrentAmountType\?\.\(data\.group && data\.group\.amountType\)/);
 
-  // Grup istatistiğinde diğer alanların aylık toplamları, ayrıntıyı görme yetkisi varsa gösterilir.
-  assert.match(stats, /function fieldTotalsCard\(list, options = \{\}\)[\s\S]*?!cetele\.loaded\) return ''/);
+  // Diğer alışkanlıkların aylık toplamları yalnızca kişisel görünümdedir (Grup'ta yok).
+  assert.match(stats, /function fieldTotalsCard\(user\)[\s\S]*?!cetele\.loaded\) return ''/);
+  assert.doesNotMatch(stats, /fieldTotalsCard\(list/);
   assert.doesNotMatch(stats, /canViewAll/);
 });

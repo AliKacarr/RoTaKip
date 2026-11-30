@@ -3,6 +3,8 @@
 const bcrypt = require('bcrypt');
 const mongoose = require('mongoose');
 
+const MAX_READING_GOAL = 1440; // dakika biriminde bir gün; sayfa için de yeterli üst sınır
+
 function registerProfileRoutes(app, dependencies) {
   const {
     deleteFromDropboxByUrl,
@@ -86,6 +88,28 @@ function registerProfileRoutes(app, dependencies) {
         return res.status(409).json({ success: false, message: 'Bu üye adı zaten kullanılıyor' });
       }
       return res.status(500).json({ success: false, message: 'Ayarlar güncellenemedi' });
+    }
+  });
+
+  // Günlük okuma hedefi: üye yalnız kendi hedefini belirler; null hedefi kaldırır.
+  app.put('/api/reading-goal/:groupId/:userId', requireSelf, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const raw = req.body?.readingGoal;
+      const readingGoal = raw === null || raw === '' ? null : Number(raw);
+      if (readingGoal !== null && (!Number.isInteger(readingGoal) || readingGoal < 1 || readingGoal > MAX_READING_GOAL)) {
+        return res.status(400).json({ success: false, message: `Hedef 1 ile ${MAX_READING_GOAL} arasında bir tam sayı olmalıdır` });
+      }
+
+      const { users } = getGroupCollections(req.auth.groupId);
+      const updatedUser = await users.findByIdAndUpdate(userId, { $set: { readingGoal } }, { returnDocument: 'after' }).lean();
+      if (!updatedUser) {
+        return res.status(404).json({ success: false, message: 'Kullanıcı bulunamadı' });
+      }
+      return res.json({ success: true, readingGoal });
+    } catch (error) {
+      console.error('Okuma hedefi güncellenirken hata:', error);
+      return res.status(500).json({ success: false, message: 'Hedef kaydedilemedi' });
     }
   });
 

@@ -59,7 +59,7 @@ function registerUserRoutes(app, dependencies) {
 
       // Sadece kullanıcıları getir
       const usersData = await users.find()
-        .select('_id name profileImage username authority visibility loginStreak lastLoginDate lastCongratulatedLeague')
+        .select('_id name profileImage username authority visibility loginStreak lastLoginDate lastCongratulatedLeague readingGoal')
         .sort({ name: 1 })
         .lean();
 

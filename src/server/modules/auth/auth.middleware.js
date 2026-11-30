@@ -195,7 +195,8 @@ function createAuthMiddleware(dependencies) {
       visibility: normalizeUserVisibility(user.visibility),
       loginStreak: user.loginStreak,
       lastLoginDate: user.lastLoginDate,
-      lastCongratulatedLeague: user.lastCongratulatedLeague
+      lastCongratulatedLeague: user.lastCongratulatedLeague,
+      readingGoal: user.readingGoal ?? null
     };
     if (includePrivate) {
       result.username = user.username;

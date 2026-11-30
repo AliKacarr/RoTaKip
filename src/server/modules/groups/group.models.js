@@ -81,6 +81,8 @@ const userSchema = new mongoose.Schema({
   lastLoginDate: { type: String, default: null },
   lastCongratulatedLeague: { type: String, default: 'Bronz' },
   phone: { type: String, default: null },
+  // Üyenin kendi belirlediği günlük okuma hedefi (okuma alanının biriminde: sayfa/dakika); null = hedef yok.
+  readingGoal: { type: Number, default: null },
   // Üyenin duyurular panelini en son açtığı an; bundan sonra yayımlananlar "yeni" sayılır.
   lastSeenAnnouncementAt: { type: Date, default: null }
 });

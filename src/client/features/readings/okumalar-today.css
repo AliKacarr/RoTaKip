@@ -169,7 +169,7 @@
   line-height: 1.35;
 }
 
-/* Avatarın altında tam genişlikte satır: "Günde 21 dk" solda, seri rozeti sağ köşede. */
+/* Avatarın altında tam genişlikte satır: günlük hedef solda, seri rozeti sağ köşede. */
 .ok-entry-greeting-foot {
   container-type: inline-size;
   flex: 1 1 100%;
@@ -189,16 +189,154 @@
   }
 }
 
-.ok-entry-greeting-avg {
+/* Günlük okuma hedefi: "◎ Hedef 30 dk"; bugün tutulduysa yeşil, hedef yoksa "Günlük hedef belirle". */
+.ok-entry-goal-slot {
   min-width: 0;
+}
+
+.ok-entry-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 32px;
+  margin: 0 0 0 -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
   color: var(--ok-muted);
+  font: inherit;
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.ok-entry-greeting-avg:empty {
-  display: none;
+.ok-entry-goal i {
+  color: var(--ok-accent);
+  font-size: 14px;
+}
+
+.ok-entry-goal:hover {
+  background: var(--ok-accent-tint);
+}
+
+.ok-entry-goal:focus-visible {
+  outline: 3px solid var(--ok-accent);
+  outline-offset: 1px;
+}
+
+.ok-entry-goal.is-empty {
+  color: var(--ok-accent);
+}
+
+.ok-entry-goal.is-done {
+  color: var(--ok-success);
+}
+
+.ok-entry-goal.is-done i {
+  color: var(--ok-success);
+}
+
+/* Hedef paneli */
+.ok-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ok-goal-intro {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f4f5fb;
+  color: var(--ok-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ok-goal-intro strong {
+  color: var(--ok-text);
+}
+
+.ok-goal-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ok-goal-chip {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--ok-border);
+  border-radius: 12px;
+  background: var(--ok-surface);
+  color: var(--ok-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ok-goal-chip.is-selected {
+  border-color: var(--ok-accent);
+  background: var(--ok-accent-tint);
+  color: var(--ok-accent-dark);
+}
+
+.ok-goal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ok-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ok-goal-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--ok-border);
+  border-radius: 12px;
+  background: var(--ok-surface);
+}
+
+.ok-goal-input:focus-within {
+  border-color: var(--ok-accent);
+  box-shadow: 0 0 0 3px var(--ok-accent-tint);
+}
+
+.ok-goal-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 46px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ok-text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ok-goal-input em {
+  color: var(--ok-muted);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ok-goal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ok-goal-actions .ok-btn {
+  flex: 1 1 0;
 }
 
 .ok-entry-streak {
@@ -625,7 +763,7 @@
 
 .ok-stat-sub {
   color: #3f4856;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -963,12 +1101,21 @@
 .ok-messages .league-promotion-backlog::before,
 .ok-messages .everyone-read-message::before,
 .ok-messages .reading-streak-message::before,
-.ok-messages .weak-link-message::before,
-.ok-messages .left-emoji {
+.ok-messages .weak-link-message::before {
   display: none;
 }
 
+/* Üst satır: solda renkli etiket, sağda Kopyala düğmesi */
+.ok-messages .message-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+}
+
 /* Başlık bantları: küçük renkli etiket */
+.ok-messages .message-label,
 .ok-messages .reading-streak-message .chain-text,
 .ok-messages .weak-link-message .weak-link-banner {
   position: static;
@@ -1021,23 +1168,32 @@
   text-decoration: none;
 }
 
-/* Kapanış cümlesi solda, Kopyala düğmesi sağda; dar ekranda düğme alt satıra iner. */
+/* Alt satır: kapanış cümlesi solda, GIF emoji sağ alt köşede */
 .ok-messages .message-footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 6px 10px;
+  gap: 10px;
 }
 
-.ok-messages .message-footer > :first-child {
+.ok-messages .message-footer > :not(.left-emoji) {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-/* Kopyala: satır sonunda küçük hap düğme */
+.ok-messages .reading-message-panels-content .message-footer > .left-emoji {
+  display: block;
+  position: static;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  margin: 0 -4px -4px auto;
+}
+
+/* Kopyala: başlık satırının sağında küçük hap düğme */
 .ok-messages .copy-chip {
   position: static;
-  align-self: flex-end;
+  flex: 0 0 auto;
   margin-left: auto;
   padding: 4px 10px !important;
   border: 1px solid var(--ok-border);
@@ -1046,6 +1202,16 @@
   color: var(--ok-muted);
   font-size: 13px !important;
   font-weight: 700;
+  white-space: nowrap;
+  transform: none;
+}
+
+.ok-messages .copy-chip i {
+  font-size: 12px;
+}
+
+.ok-messages .copy-chip.is-copied {
+  color: var(--ok-success);
 }
 
 /* ---- Ligler paneli ------------------------------------------------------------ */

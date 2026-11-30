@@ -81,6 +81,18 @@
   margin-bottom: 6px;
 }
 
+/* Uzun alışkanlık adı başlığı sıkıştırmaz; sığmazsa üç nokta ile kısalır. */
+.ok-heatmap .ok-card-head .ok-card-title {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ok-heatmap .ok-card-head .ok-card-aside {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ok-empty {
   margin: 0;
   padding: 24px 0;

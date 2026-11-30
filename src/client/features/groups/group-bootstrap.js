@@ -818,6 +818,15 @@ window.initializeGroupPage = async function initializeGroupPage() {
           return `${String(userId)}\u0000${String(date)}`;
         }
 
+        // Bir üyenin alanlarını (ör. readingGoal) yeniden indirmeden günceller.
+        patchUser(userId, fields) {
+          const idStr = String(userId);
+          const mapped = this.userMap.get(idStr);
+          if (mapped) Object.assign(mapped, fields);
+          const listed = this.users.find(user => user && String(user._id) === idStr);
+          if (listed && listed !== mapped) Object.assign(listed, fields);
+        }
+
         patchUsersLastCongratulated(items) {
           if (!Array.isArray(items)) return;
           for (const it of items) {

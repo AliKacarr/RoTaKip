@@ -314,6 +314,17 @@
       </li>`;
   }
 
+  // Üyenin günlük okuma hedefi (salt okunur); hedef yoksa satır çıkmaz. Bugün tutulduysa belirtilir.
+  function goalFactMarkup(user, unit) {
+    const userId = user._id;
+    const goal = Number(user.readingGoal);
+    if (!Number.isInteger(goal) || goal < 1) return '';
+    const today = window.RoTaKipCetele?.readingOf?.(userId, metrics().todayKey());
+    const done = today?.status === 'okudum' && Number(today.amount) >= goal;
+    const short = unit === 'dakika' ? 'dk' : unit;
+    return `<div class="is-wide"><dt>Günlük hedef</dt><dd>${formatNumber(goal)}<small> ${esc(short)}${done ? ' · bugün tamamlandı' : ''}</small></dd></div>`;
+  }
+
   function openMemberSheet(row) {
     if (!window.RoTaKipBottomSheet) return;
     const unit = amountUnit();
@@ -335,6 +346,7 @@
         <div><dt>Toplam ${esc(unit)}</dt><dd>${formatNumber(row.amount)}</dd></div>
         <div><dt>Seri</dt><dd>${row.streak}<small> gün</small></dd></div>
         <div><dt>En uzun seri</dt><dd>${row.best.streak}<small> gün${row.best.streak ? ` · ${esc(shortDate(row.best.startDate))} – ${esc(shortDate(row.best.endDate))}` : ''}</small></dd></div>
+        ${goalFactMarkup(row.user, unit)}
         <div class="is-wide"><dt>Son okuma</dt><dd>${row.lastRead ? `${esc(longDate(row.lastRead))} <small>(${esc(relativeDay(row.lastRead))})</small>` : '–'}</dd></div>
       </dl>
       <div class="ok-member-actions">

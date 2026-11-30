@@ -98,7 +98,7 @@ function registerReadingRoutes(app, dependencies) {
       // pasif üyelerin kayıtları bellekte ayıklanır. Büyük ilk paket, ek getMore turlarını önler.
       const [usersData, allStats] = await Promise.all([
         users.find(activeUserQuery())
-          .select('_id name profileImage authority visibility loginStreak lastLoginDate lastCongratulatedLeague')
+          .select('_id name profileImage authority visibility loginStreak lastLoginDate lastCongratulatedLeague readingGoal')
           .sort({ name: 1 })
           .lean(),
         readingStatuses.find({})

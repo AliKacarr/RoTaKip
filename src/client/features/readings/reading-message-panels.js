@@ -42,34 +42,52 @@
     }
   }
 
-  function addCopyChip(panel) {
+  const COPY_CHIP_HTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i> Kopyala';
+
+  // Üst satır: solda renkli etiket (ZİNCİRİ KIRMA…), sağda Kopyala düğmesi.
+  // Alt satır: solda kapanış cümlesi, sağ alt köşede GIF emoji (alkış, üzgün, kutlama).
+  function addCopyChip(panel, label) {
     const chip = document.createElement('div');
     chip.className = 'copy-chip';
-    chip.innerHTML = 'Kopyala <span class="copy-emoji">👆</span>';
-    // "Az da olsa devamlı okumak." gibi kapanış cümlesi Kopyala düğmesinin soluna, aynı satıra konur.
-    const note = panel.querySelector('.streak-tagline, .missed-reminder, .everyone-read-reminder');
-    if (note) {
+    chip.innerHTML = COPY_CHIP_HTML;
+
+    const header = document.createElement('div');
+    header.className = 'message-header';
+    let labelElement = panel.querySelector('.chain-text, .weak-link-banner');
+    if (!labelElement) {
+      labelElement = document.createElement('div');
+      labelElement.className = 'message-label';
+      labelElement.textContent = label || '';
+    }
+    header.append(labelElement, chip);
+    panel.prepend(header);
+
+    const emoji = panel.querySelector('.left-emoji');
+    if (emoji) {
       const footer = document.createElement('div');
       footer.className = 'message-footer';
-      footer.append(note, chip);
+      const note = panel.querySelector('.streak-tagline, .missed-reminder, .everyone-read-reminder, .promotion-subtitle-wrap');
+      if (note) footer.append(note);
+      footer.append(emoji);
       panel.appendChild(footer);
-    } else {
-      panel.appendChild(chip);
     }
     return chip;
   }
 
-  function makeCopyable(panel, textFactory, afterCopy) {
-    const chip = addCopyChip(panel);
+  function makeCopyable(panel, textFactory, afterCopy, label) {
+    const chip = addCopyChip(panel, label);
     panel.tabIndex = 0;
     panel.setAttribute('role', 'button');
     const copy = async () => {
       try {
         await navigator.clipboard.writeText(textFactory());
         if (typeof afterCopy === 'function') await afterCopy();
-        const previous = chip.innerHTML;
-        chip.innerHTML = 'Kopyalandı ✅';
-        setTimeout(() => { chip.innerHTML = previous; }, 1500);
+        chip.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Kopyalandı';
+        chip.classList.add('is-copied');
+        setTimeout(() => {
+          chip.innerHTML = COPY_CHIP_HTML;
+          chip.classList.remove('is-copied');
+        }, 1500);
       } catch (error) {
         console.error('Panel metni kopyalanamadı:', error);
       }
@@ -134,7 +152,7 @@
       ? `<div class="promotion-subtitle-wrap"><span class="promotion-subtitle">${window.escapeHtml(options.subtitle)}</span></div>`
       : '';
     panel.innerHTML = `<div class="promotion-message-content"><div class="promotion-panel-title">${title}</div><div class="promotion-promoted-list">${list.join('<br>')}</div>${subtitle}</div><div class="confetti-overlay"></div><div class="left-emoji"></div>`;
-    makeCopyable(panel, () => `${title}\n\n${copyLines.join('\n')}`, () => updateCongratulatedLeagues(rows));
+    makeCopyable(panel, () => `${title}\n\n${copyLines.join('\n')}`, () => updateCongratulatedLeagues(rows), 'Lig terfisi');
     container.appendChild(panel);
     enableConfetti(panel);
     revealPanel(panel);
@@ -197,7 +215,7 @@
     const panel = document.createElement('div');
     panel.className = 'everyone-read-message';
     panel.innerHTML = '<div class="left-emoji party-emoji"></div><div class="everyone-read-body"><span class="everyone-read-title">Harika! Herkes bugün okumalarını yapmış! 🎉🎉</span><span class="everyone-read-reminder">Bu güzel alışkanlığı devam ettirelim!</span></div>';
-    makeCopyable(panel, () => 'Harika! Herkes bugün okumalarını yapmış! 🎉🎉\nBu güzel alışkanlığı devam ettirelim!');
+    makeCopyable(panel, () => 'Harika! Herkes bugün okumalarını yapmış! 🎉🎉\nBu güzel alışkanlığı devam ettirelim!', undefined, 'Herkes okudu');
     container.appendChild(panel);
     revealPanel(panel);
   }

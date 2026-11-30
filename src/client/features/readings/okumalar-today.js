@@ -127,8 +127,8 @@
       window.showOkumalarCelebration?.({
         kind: 'daily',
         icon: '✓',
-        title: 'Bugünkü okuman kaydedildi',
-        message: after.streak > 1 ? `🔥 ${after.streak} günlük seri` : 'Yarın da devam et, seri başlasın!',
+        title: 'Bugünkü okumanı tamamladın',
+        message: after.streak > 1 ? `🔥${after.streak} günlük okuma serin oldu!` : `🔥${after.streak} Yarın da devam et, serin artsın!`,
         autoClose: 2400
       });
     }
@@ -169,27 +169,135 @@
     return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>${formatNumber(streak)}<small> gün<span class="ok-entry-streak-word"> seri</span></small></span>` : '';
   }
 
-  // Profil başlığı: halkalı avatar (daire.webp), ad + düzenle simgesi, seri ve "Lig · okuma günü · günlük ortalama" alt satırı.
+  // Profil başlığı: halkalı avatar (daire.webp), ad + düzenle simgesi, seri ve "Lig · okuma günü" alt satırı.
   function profileDetails(form) {
     const me = currentUser();
     const member = store() && me ? store().getUserById(String(me.userId)) : null;
     const records = recordsOf(form.userId);
     const total = metrics().totalReadDays(records);
     const league = metrics().leagueFor(total);
-    const month = metrics().monthSummary(records);
-    const unit = cetele().readField()?.unit;
     const parts = [];
     if (league) parts.push(league.name);
     parts.push(`${formatNumber(total)} okuma günü`);
-    const average = month.days > 0 && month.amount > 0
-      ? `Günde ${formatNumber(Math.round(month.amount / month.days))} ${unit === 'dakika' ? 'dk' : unit || ''}`.trim()
-      : '';
     const image = (member && member.profileImage) || (me && me.profileImage) || '';
     return {
       avatar: typeof window.safeImageSrc === 'function' ? window.safeImageSrc(image, '/images/default.png') : '/images/default.png',
-      subtitle: parts.join(' · '),
-      average
+      subtitle: parts.join(' · ')
     };
+  }
+
+  // ---- Günlük okuma hedefi ------------------------------------------------------
+
+  const GOAL_PRESETS = { dakika: [10, 15, 20, 30, 45, 60], sayfa: [5, 10, 20, 30, 50, 100] };
+  const MAX_READING_GOAL = 1440;
+
+  const unitShort = unit => (unit === 'dakika' ? 'dk' : unit || '');
+
+  function readingGoalOf(userId) {
+    const goal = Number(store()?.getUserById(String(userId))?.readingGoal);
+    return Number.isInteger(goal) && goal > 0 ? goal : null;
+  }
+
+  // Profil başlığının alt satırında, seri rozetinin solunda: hedef (bugün tuttuysa yeşil, onay simgeli)
+  // ya da henüz hedef yoksa "Günlük hedef belirle". Dokununca hedef paneli açılır.
+  function goalMarkup(form) {
+    const goal = readingGoalOf(form.userId);
+    if (!goal) {
+      return '<button type="button" class="ok-entry-goal is-empty" data-action="goal"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>Günlük hedef belirle</button>';
+    }
+    const today = cetele().readingOf(form.userId, metrics().todayKey());
+    const done = today?.status === 'okudum' && Number(today.amount) >= goal;
+    const text = `${formatNumber(goal)} ${unitShort(cetele().readField()?.unit)}`.trim();
+    return `<button type="button" class="ok-entry-goal${done ? ' is-done' : ''}" data-action="goal" aria-label="Günlük hedef: ${esc(text)}${done ? ', bugün tamamlandı' : ''}. Değiştir">`
+      + `<i class="fa-solid ${done ? 'fa-circle-check' : 'fa-crosshairs'}" aria-hidden="true"></i>Hedef ${esc(text)}</button>`;
+  }
+
+  async function saveReadingGoal(userId, value) {
+    const response = await fetch(`/api/reading-goal/${encodeURIComponent(window.groupid)}/${encodeURIComponent(userId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ readingGoal: value })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || data.error || 'Hedef kaydedilemedi');
+    store()?.patchUser?.(userId, { readingGoal: data.readingGoal ?? null });
+    renderToday();
+  }
+
+  function openGoalSheet(form) {
+    if (!window.RoTaKipBottomSheet) return;
+    const userId = form.userId;
+    const current = readingGoalOf(userId);
+    const read = cetele().readField() || {};
+    const unit = read.unit || '';
+    const presets = GOAL_PRESETS[unit] || GOAL_PRESETS.sayfa;
+    const content = document.createElement('form');
+    content.className = 'ok-goal';
+    content.noValidate = true;
+    content.innerHTML = `
+      <p class="ok-goal-intro">Her gün <strong>${esc(read.label || 'okuma')}</strong> için kendine bir hedef koy. Günlük okumanı tamamlayarak serini ve ligini artırabilirsin.</p>
+      <div class="ok-goal-chips" role="group" aria-label="Hazır hedefler">
+        ${presets.map(value => `<button type="button" class="ok-goal-chip${value === current ? ' is-selected' : ''}" data-goal="${value}" aria-pressed="${value === current}">${formatNumber(value)} ${esc(unitShort(unit))}</button>`).join('')}
+      </div>
+      <label class="ok-goal-field">
+        <span>Kendi hedefin</span>
+        <span class="ok-goal-input">
+          <input type="number" inputmode="numeric" min="1" max="${MAX_READING_GOAL}" step="1" value="${current ?? ''}" placeholder="Örn. 30">
+          ${unit ? `<em>${esc(unit)}</em>` : ''}
+        </span>
+      </label>
+      <div class="ok-goal-actions">
+        ${current ? '<button type="button" class="ok-btn ok-btn-ghost" data-goal-remove><i class="fa-solid fa-xmark" aria-hidden="true"></i> Hedefi kaldır</button>' : ''}
+        <button type="submit" class="ok-btn ok-btn-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydet</button>
+      </div>`;
+    const input = content.querySelector('input');
+    const syncChips = () => content.querySelectorAll('.ok-goal-chip').forEach(chip => {
+      const selected = Number(chip.dataset.goal) === Number(input.value);
+      chip.classList.toggle('is-selected', selected);
+      chip.setAttribute('aria-pressed', String(selected));
+    });
+    const sheet = window.RoTaKipBottomSheet.open({
+      title: 'Günlük hedef',
+      subtitle: current ? `Şu an: ${formatNumber(current)} ${unitShort(unit)}`.trim() : 'Henüz hedef yok',
+      className: 'ok-sheet',
+      content
+    });
+    let busy = false;
+    const submit = async value => {
+      if (busy) return;
+      busy = true;
+      content.querySelectorAll('button').forEach(button => { button.disabled = true; });
+      try {
+        await saveReadingGoal(userId, value);
+        window.showNotification?.(value === null ? 'Günlük hedef kaldırıldı' : 'Günlük hedef kaydedildi', 'success');
+        sheet.close();
+      } catch (error) {
+        window.showNotification?.(error.message || 'Hedef kaydedilemedi', 'error');
+        busy = false;
+        content.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      }
+    };
+    content.addEventListener('click', event => {
+      const chip = event.target.closest('.ok-goal-chip');
+      if (chip) {
+        input.value = chip.dataset.goal;
+        syncChips();
+        return;
+      }
+      if (event.target.closest('[data-goal-remove]')) submit(null);
+    });
+    input.addEventListener('input', syncChips);
+    content.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = Number(String(input.value).trim());
+      if (!Number.isInteger(value) || value < 1 || value > MAX_READING_GOAL) {
+        window.showNotification?.(`1 ile ${formatNumber(MAX_READING_GOAL)} arasında bir tam sayı girin`, 'error');
+        input.focus();
+        return;
+      }
+      submit(value);
+    });
   }
 
   function profileHeaderMarkup(form, name) {
@@ -203,7 +311,7 @@
           <p class="ok-entry-greeting-sub" data-slot="profile-sub">${esc(details.subtitle)}</p>
         </div>
         <div class="ok-entry-greeting-foot">
-          <span class="ok-entry-greeting-avg" data-slot="profile-avg">${esc(details.average)}</span>
+          <span class="ok-entry-goal-slot" data-slot="profile-goal">${goalMarkup(form)}</span>
           <span class="ok-entry-streak" data-slot="streak">${streakBadgeMarkup(form)}</span>
         </div>
       </div>`;
@@ -631,10 +739,13 @@
       const subtitle = profileDetails(form).subtitle;
       if (subSlot.textContent !== subtitle) subSlot.textContent = subtitle;
     }
-    const avgSlot = root.querySelector('[data-slot="profile-avg"]');
-    if (avgSlot) {
-      const average = profileDetails(form).average;
-      if (avgSlot.textContent !== average) avgSlot.textContent = average;
+    const goalSlot = root.querySelector('[data-slot="profile-goal"]');
+    if (goalSlot) {
+      const goalHtml = goalMarkup(form);
+      if (goalSlot.dataset.state !== goalHtml) {
+        goalSlot.dataset.state = goalHtml;
+        goalSlot.innerHTML = goalHtml;
+      }
     }
     const saveButton = root.querySelector('[data-action="save"]');
     if (saveButton) saveButton.disabled = !dirty || saving;
@@ -743,6 +854,10 @@
     const action = target.dataset.action;
     if (action === 'open-profile') {
       window.showAdminInfoPanel?.();
+      return;
+    }
+    if (action === 'goal') {
+      openGoalSheet(form);
       return;
     }
     if (action === 'week-prev' || action === 'week-next') {

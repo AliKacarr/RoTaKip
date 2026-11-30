@@ -17,6 +17,8 @@ public class MainActivity extends BridgeActivity {
         // sonra açılmalıdır. Daha önce açılırsa pencere açılış temasıyla (başlık çubuğu + gerilmiş
         // açılış görseli) kurulur.
         super.onCreate(savedInstanceState);
+        // window.alert/confirm düğmeleri Türkçe ("Tamam"/"Vazgeç") olsun.
+        getBridge().getWebView().setWebChromeClient(new TurkishDialogsChromeClient(getBridge()));
         EdgeToEdge.enable(this);
         keepWebViewInsideSystemBars();
     }

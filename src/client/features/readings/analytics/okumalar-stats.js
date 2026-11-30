@@ -238,10 +238,12 @@
       }
       columns.push(`<span class="ok-heat-week">${cells.join('')}</span>`);
     }
+    const readLabel = window.RoTaKipCetele?.loaded ? window.RoTaKipCetele.readField()?.label : '';
     return `
       <article class="ok-card ok-stats-card ok-stats-wide ok-heatmap">
         <div class="ok-card-head">
           <h3 class="ok-card-title">Son bir yıl</h3>
+          ${readLabel ? `<span class="ok-card-aside">${esc(readLabel)}</span>` : ''}
         </div>
         <div class="ok-heat-scroll" data-heat-scroll>
           <div class="ok-heat">
@@ -286,7 +288,7 @@
       ${lastSevenCard(records)}
       ${trendCard(list, { title: 'Haftalık okuma', label: 'Bu hafta', personal: true })}
       ${weekdayCard(list)}
-      ${fieldTotalsCard(list, { personal: true })}
+      ${fieldTotalsCard(user)}
       ${heatmapCard(records)}
       ${badgesCard(records)}`;
 
@@ -337,8 +339,8 @@
       </div>`;
   }
 
-  // Okuma alanı dışındaki sayı alanlarının bu ayki toplamları (Sayfam'da kişinin kendisi için).
-  function fieldTotalsCard(list, options = {}) {
+  // Okuma alanı dışındaki sayı alanlarının bu ayki toplamları (yalnızca kişisel görünümde; Grup'ta yok).
+  function fieldTotalsCard(user) {
     const cetele = window.RoTaKipCetele;
     if (!cetele || !cetele.loaded) return '';
     const fields = cetele.extraFields().filter(field => field.type === 'sayi');
@@ -347,22 +349,15 @@
     const rows = fields.map(field => {
       let total = 0;
       let days = 0;
-      const byUser = new Map();
-      list.forEach(user => {
-        cetele.entriesForUser(user._id).forEach(entry => {
-          if (String(entry.date).slice(0, 7) !== month) return;
-          // Olumsuz seçenek: yapılan gün sayılmaz. Olumlu yazı seçeneği ("Kıldım"): gün sayılır, toplama katkısı yok.
-          const habit = cetele.habitOf(entry.values?.[field.key]);
-          if (!habit || !habit.done) return;
-          days += 1;
-          if (habit.amount === null) return;
-          total += habit.amount;
-          byUser.set(String(user._id), (byUser.get(String(user._id)) || 0) + habit.amount);
-        });
+      cetele.entriesForUser(user._id).forEach(entry => {
+        if (String(entry.date).slice(0, 7) !== month) return;
+        // Olumsuz seçenek: yapılan gün sayılmaz. Olumlu yazı seçeneği ("Kıldım"): gün sayılır, toplama katkısı yok.
+        const habit = cetele.habitOf(entry.values?.[field.key]);
+        if (!habit || !habit.done) return;
+        days += 1;
+        if (habit.amount !== null) total += habit.amount;
       });
-      const top = [...byUser.entries()].sort((a, b) => b[1] - a[1])[0];
-      const topUser = top ? list.find(user => String(user._id) === top[0]) : null;
-      return { field, total, days, topUser, topValue: top ? top[1] : 0 };
+      return { field, total, days };
     });
     const max = Math.max(1, ...rows.map(row => row.days));
     return `
@@ -376,10 +371,10 @@
             <li>
               <div class="ok-field-total-head">
                 <span>${esc(row.field.label)}</span>
-                <strong>${formatNumber(row.total)}${row.field.unit ? ` <small>${esc(row.field.unit)}</small>` : ''}</strong>
+                <strong><small>Toplam</small> ${formatNumber(row.total)}${row.field.unit ? ` <small>${esc(row.field.unit)}</small>` : ''}</strong>
               </div>
               <div class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${((row.days / max) * 100).toFixed(1)}%;"></span></div>
-              <small>${row.days} kayıt${row.topUser && !options.personal ? ` · en çok ${esc(row.topUser.name)} (${formatNumber(row.topValue)})` : ''}</small>
+              <small>${row.days} kayıt</small>
             </li>`).join('')}
         </ul>
       </article>`;
