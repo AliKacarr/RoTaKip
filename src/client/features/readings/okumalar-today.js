@@ -649,14 +649,19 @@
       </div>`;
   }
 
-  function statusMarkup(form) {
+  // Kayıt durumu Kaydet düğmesinin kendi yazısında gösterilir (uzun formda ayrı rozet görünmüyordu).
+  function saveButtonState(form) {
     const status = cetele().saveStateFor(form.userId, form.date);
-    if (isLocked(form)) return '<span class="ok-entry-state is-locked"><i class="fa-solid fa-lock" aria-hidden="true"></i> Yalnız görüntüleme</span>';
-    if (isDirty(form)) return '<span class="ok-entry-state is-dirty">Kaydedilmedi</span>';
-    if (status === 'saving' || status === 'pending') return '<span class="ok-entry-state">Kaydediliyor…</span>';
-    if (status === 'saved') return '<span class="ok-entry-state is-saved"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydedildi</span>';
-    if (status === 'error') return '<button type="button" class="ok-entry-state is-error" data-action="retry">Kaydedilemedi · Tekrar dene</button>';
-    return '';
+    if (isLocked(form)) return { key: 'locked', icon: 'fa-lock', label: 'Yalnız görüntüleme', disabled: true, action: 'save' };
+    if (status === 'saving' || status === 'pending') return { key: 'saving', icon: 'fa-spinner fa-spin', label: 'Kaydediliyor…', disabled: true, action: 'save' };
+    if (isDirty(form)) return { key: 'dirty', icon: 'fa-check', label: 'Kaydet', disabled: false, action: 'save' };
+    if (status === 'error') return { key: 'error', icon: 'fa-rotate-right', label: 'Kaydedilemedi · Tekrar dene', disabled: false, action: 'retry' };
+    if (status === 'saved') return { key: 'saved', icon: 'fa-check', label: 'Kaydedildi', disabled: true, action: 'save' };
+    return { key: 'idle', icon: 'fa-check', label: 'Kaydet', disabled: true, action: 'save' };
+  }
+
+  function saveButtonMarkup(state) {
+    return `<i class="fa-solid ${state.icon}" aria-hidden="true"></i> ${state.label}`;
   }
 
   function renderForm(form, options = {}) {
@@ -676,9 +681,6 @@
     const name = greetingName(form);
     form.root.innerHTML = `
       ${name ? profileHeaderMarkup(form, name) : ''}
-      <div class="ok-entry-head">
-        <span class="ok-entry-status" data-slot="status" aria-live="polite">${statusMarkup(form)}</span>
-      </div>
       ${daysMarkup(form)}
       <div class="ok-extras">
         ${fields.map((field, index) => `${index === 1 && !cetele().loaded ? '<p class="ct-loading">Diğer alışkanlıklar yükleniyor…</p>' : ''}${field.type === 'metin'
@@ -687,12 +689,12 @@
       </div>
       <div class="ok-entry-actions">
         <button type="button" class="ok-btn ok-btn-ghost" data-action="clear"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Temizle</button>
-        <button type="button" class="ok-btn ok-btn-primary" data-action="save"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydet</button>
+        <button type="button" class="ok-btn ok-btn-primary ok-save-btn" data-action="save" data-state="idle" aria-live="polite"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydet</button>
       </div>`;
     form.signature = signature;
     // Gün değiştiğinde form baştan kurulur; içerik hafifçe belirerek gelir (ilk çizimde animasyon yok).
     if (form.renderedDate && form.renderedDate !== date) {
-      form.root.querySelectorAll('.ok-extras, .ok-entry-head, .ok-week-foot').forEach(element => {
+      form.root.querySelectorAll('.ok-extras, .ok-week-foot').forEach(element => {
         element.classList.add('is-switching');
         element.addEventListener('animationend', () => element.classList.remove('is-switching'), { once: true });
       });
@@ -717,7 +719,6 @@
     if (form.pendingWeekScroll) scrollToSelectedWeek(form);
     const values = displayValues(form, form.date);
     const reading = cetele().readingOf(form.userId, form.date);
-    const dirty = isDirty(form);
     const saving = ['saving', 'pending'].includes(cetele().saveStateFor(form.userId, form.date));
     const area = root.querySelector('.ok-extras');
     if (area) {
@@ -747,11 +748,19 @@
         goalSlot.innerHTML = goalHtml;
       }
     }
-    const saveButton = root.querySelector('[data-action="save"]');
-    if (saveButton) saveButton.disabled = !dirty || saving;
+    const saveButton = root.querySelector('.ok-save-btn');
+    if (saveButton) {
+      const saveState = saveButtonState(form);
+      // Aynı durumda yeniden yazılmaz; "Kaydedildi" animasyonu her çağrıda yeniden oynamasın.
+      if (saveButton.dataset.state !== saveState.key) {
+        saveButton.dataset.state = saveState.key;
+        saveButton.dataset.action = saveState.action;
+        saveButton.innerHTML = saveButtonMarkup(saveState);
+      }
+      saveButton.disabled = saveState.disabled;
+    }
     const clearButton = root.querySelector('[data-action="clear"]');
     if (clearButton) clearButton.disabled = saving || isLocked(form) || !Object.keys(values).length;
-    if (saveButton && isLocked(form)) saveButton.disabled = true;
     root.querySelectorAll('.ok-day[data-date]').forEach(day => {
       day.classList.remove('is-read', 'is-missed', 'is-filled', 'is-empty');
       day.classList.add(dayState(form.userId, day.dataset.date));
@@ -779,15 +788,6 @@
       const label = fieldElement.querySelector('.ct-field-value');
       if (label) label.innerHTML = fieldValueText(field, fieldValue);
     });
-    const status = root.querySelector('[data-slot="status"]');
-    if (status) {
-      const statusHtml = statusMarkup(form);
-      // Aynı içerikle yeniden yazılırsa rozet animasyonu her çağrıda yeniden oynamasın.
-      if (status.dataset.state !== statusHtml) {
-        status.dataset.state = statusHtml;
-        status.innerHTML = statusHtml;
-      }
-    }
     syncWeekView(form);
     const dayStatus = root.querySelector('[data-slot="day-state"]');
     if (dayStatus) {

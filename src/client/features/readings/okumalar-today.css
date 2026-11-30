@@ -63,13 +63,6 @@
   box-shadow: none;
 }
 
-.ok-entry-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 /* Profil başlığı: lig halkalı avatar, ad + seri hapı, alt satırda lig · okuma günü · günlük ortalama */
 .ok-entry-greeting {
   display: flex;
@@ -400,51 +393,6 @@
   font-weight: 800;
 }
 
-.ok-entry-status {
-  flex: 0 0 auto;
-  min-height: 24px;
-  margin-left: auto;
-}
-
-.ok-entry-status:empty {
-  display: none;
-}
-
-.ok-entry-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: #f1f2f6;
-  color: var(--ok-muted);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  animation: ok-pop-in 0.24s ease-out both;
-}
-
-.ok-entry-state.is-saved {
-  background: var(--ok-success-tint);
-  color: var(--ok-success);
-}
-
-.ok-entry-state.is-dirty {
-  background: #fff4dc;
-  color: #9a6700;
-}
-
-.ok-entry-state.is-locked {
-  background: #f1f2f6;
-  color: var(--ok-muted);
-}
-
-.ok-entry-state.is-error {
-  background: var(--ok-danger-tint);
-  color: var(--ok-danger);
-  cursor: pointer;
-}
 
 /* Zincir şeridi: haftanın günleri (Pzt–Paz) */
 /* Hafta başlığı: ay/yıl ve tarih aralığı, iki yanda önceki/sonraki hafta okları */
@@ -699,7 +647,6 @@
 
 /* Gün değişince form yeniden kurulur; içerik yumuşakça belirir (okumalar-today.js is-switching ekler). */
 .ok-extras.is-switching,
-.ok-entry-head.is-switching,
 .ok-week-foot.is-switching {
   animation: ok-fade-up 0.26s ease-out both;
 }
@@ -730,6 +677,27 @@
 .ok-entry-actions .ok-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Kaydet düğmesi kayıt durumunu da gösterir: Kaydedildi (yeşil), Kaydediliyor…, Kaydedilemedi (kırmızı) */
+.ok-entry-actions .ok-save-btn[data-state="saved"]:disabled {
+  background: var(--ok-success-tint);
+  color: var(--ok-success);
+  box-shadow: none;
+  opacity: 1;
+  cursor: default;
+  animation: ok-pop-in 0.24s ease-out both;
+}
+
+.ok-entry-actions .ok-save-btn[data-state="saving"]:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.ok-entry-actions .ok-save-btn[data-state="error"] {
+  background: var(--ok-danger-tint);
+  color: var(--ok-danger);
+  box-shadow: none;
 }
 
 /* Okuma alanı dahil tüm günlük alanlar aynı kartta, aynı hap düğmelerle */
@@ -1574,10 +1542,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ok-extras.is-switching,
-  .ok-entry-head.is-switching,
   .ok-week-foot.is-switching,
   .ok-entry-streak-badge.is-new,
-  .ok-entry-state {
+  .ok-entry-actions .ok-save-btn {
     animation: none;
   }
 

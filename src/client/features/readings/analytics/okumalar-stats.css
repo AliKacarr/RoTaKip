@@ -868,6 +868,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: 5px;
   font-size: 14px;
 }
 
