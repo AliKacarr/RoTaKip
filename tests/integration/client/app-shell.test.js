@@ -1248,7 +1248,8 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(readingRevealManager, /!entry\.isIntersecting[\s\S]*?resetReveal\(entry\.target\)[\s\S]*?threshold:\s*0[\s\S]*?rootMargin:\s*'0px'[\s\S]*?observeReadingScrollReveal[\s\S]*?replayReadingContentReveal/);
   const ranking = readClient('features/readings/analytics/user-cards.js');
   assert.match(ranking, /window\.loadUserCards = scheduleRender;/);
-  assert.match(ranking, /const LEGACY_MODES = \{ league: 'total'[\s\S]*?month: 'month'/);
+  assert.match(ranking, /const DEFAULT_MODE = 'today'/);
+  assert.doesNotMatch(ranking, /leaderboardSort|localStorage/);
   assert.doesNotMatch(ranking, /watchMyRow|okumalarRankingMe/);
   assert.match(readClient('features/readings/group-management.js'), /syncGroupManagementVisibility[\s\S]*?renderUserList\(\);\s*loadGroupSettings\(\);\s*window\.renderOkumalarManage\?\.\(\);/);
   assert.match(readClient('features/readings/group-management.js'), /if \(!document\.body\.classList\.contains\('app-shell-body'\)\)/);

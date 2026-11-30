@@ -13,8 +13,6 @@
     ['past', 'Geçmiş aylar'],
     ['total', 'Toplam']
   ];
-  const MODE_KEYS = MODES.map(([key]) => key);
-  const LEGACY_MODES = { league: 'total', promotion: 'total', total: 'total', month: 'month', percentage: 'total', name: 'total' };
   const MEDALS = { 1: 'birincilik.webp', 2: 'ikincilik.webp', 3: 'üçüncülük.webp' };
   let frame = null;
   let dirty = true;
@@ -134,26 +132,7 @@
       }).join('')}</ul>`;
   }
 
-  function storageKey() {
-    return `leaderboardSort:${window.groupid || 'default'}`;
-  }
-
-  function readMode() {
-    try {
-      const saved = localStorage.getItem(storageKey());
-      return MODE_KEYS.includes(saved) ? saved : (LEGACY_MODES[saved] || 'month');
-    } catch (_error) {
-      return 'month';
-    }
-  }
-
-  function saveMode(mode) {
-    try {
-      localStorage.setItem(storageKey(), mode);
-    } catch (_error) {
-      // Depolama kapalıysa seçim yalnız bu oturumda kalır.
-    }
-  }
+  const DEFAULT_MODE = 'today'; // Sıralama her grup açılışında "Bugün" ile başlar; seçim saklanmaz.
 
   let mode = null;
   let modeGroup = null;
@@ -410,7 +389,6 @@
       if (modeButton) {
         if (modeButton.dataset.rankMode === mode) return;
         mode = modeButton.dataset.rankMode;
-        saveMode(mode);
         animateNext = true;
         render();
         return;
@@ -439,7 +417,7 @@
     if (guest) {
       mode = 'guest';
     } else if (!mode || mode === 'guest' || modeGroup !== window.groupid) {
-      mode = readMode();
+      mode = DEFAULT_MODE;
       modeGroup = window.groupid;
       pastMonth = null;
     }
