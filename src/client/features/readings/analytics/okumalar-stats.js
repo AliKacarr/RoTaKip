@@ -103,35 +103,6 @@
 
   // ---- Kişisel -------------------------------------------------------------
 
-  // Bu ayın toplamı Özetim kartındadır; burada ortalama, oran ve seriler gösterilir.
-  function personalTilesCard(records) {
-    const today = metrics().todayKey();
-    const month = metrics().monthSummary(records);
-    const elapsed = Number(today.slice(8, 10));
-    const hasAmounts = records.some(record => amountOf(record) !== null);
-    const streak = metrics().currentStreak(records);
-    const best = metrics().longestStreak(records).streak;
-    const read = metrics().totalReadDays(records);
-    const missed = records.filter(record => record.status === 'okumadım').length;
-    const rate = read + missed ? Math.round((read / (read + missed)) * 100) : 0;
-    const average = hasAmounts
-      ? `${formatNumber(month.amount / elapsed)}<small> ${esc(amountUnit())}</small>`
-      : `%${Math.round((month.days / elapsed) * 100)}`;
-    return `
-      <article class="ok-card ok-stats-card ok-stats-wide">
-        <div class="ok-card-head">
-          <h3 class="ok-card-title">Okuma düzeni</h3>
-          <span class="ok-card-aside">${read} okuma günü</span>
-        </div>
-        <div class="ok-stats ok-stats-4">
-          <div class="ok-stat"><span class="ok-stat-label">${hasAmounts ? 'Bu ay günlük ort.' : 'Bu ay oran'}</span><strong class="ok-stat-value">${average}</strong></div>
-          <div class="ok-stat"><span class="ok-stat-label">Genel oran</span><strong class="ok-stat-value">%${rate}</strong></div>
-          <div class="ok-stat"><span class="ok-stat-label">Seri</span><strong class="ok-stat-value">${streak}<small> gün</small></strong></div>
-          <div class="ok-stat"><span class="ok-stat-label">En uzun seri</span><strong class="ok-stat-value">${best}<small> gün</small></strong></div>
-        </div>
-      </article>`;
-  }
-
   // Son 7 gün; miktar girilmişse miktar, girilmemişse okunan gün karşılaştırılır.
   function lastSevenCard(records) {
     const today = metrics().todayKey();
@@ -179,35 +150,106 @@
       </article>`;
   }
 
-  // Miktar dağılımına göre 1–4 yoğunluk düzeyi; miktarsız okuma orta düzeydir.
-  function levelScale(records) {
-    return levelScaleFor(records.map(amountOf));
+  // Takvim ve yıllık görünümün renk açıklaması: yapıldı / yapılmadı / boş (üç renk).
+  function stateLegend(isRead, group = false) {
+    const verb = isRead ? 'okudu' : 'yaptı';
+    const done = group ? `Yarısı+ ${verb}` : (isRead ? 'Okundu' : 'Yapıldı');
+    const missed = group ? 'Yarıdan az' : (isRead ? 'Okunmadı' : 'Yapılmadı');
+    return `<span class="ok-legend" aria-hidden="true"><i class="is-done"></i>${done}<i class="is-missed"></i>${missed}<i class="is-empty"></i>Boş</span>`;
   }
 
-  function levelScaleFor(values) {
-    const amounts = values.filter(value => value !== null && value > 0).sort((a, b) => a - b);
-    if (!amounts.length) return () => 3;
-    const quantile = ratio => amounts[Math.min(amounts.length - 1, Math.floor(ratio * amounts.length))];
-    const q1 = quantile(0.25);
-    const q2 = quantile(0.5);
-    const q3 = quantile(0.75);
-    return amount => {
-      if (amount === null || amount <= 0) return 3;
-      if (amount <= q1) return 1;
-      if (amount <= q2) return 2;
-      if (amount <= q3) return 3;
-      return 4;
-    };
+  // Yıllık güç: seçilen alışkanlığın son 53 haftası; oklar her adımda bir yıl (53 hafta) daha eskiye gider.
+  // Okuma alışkanlığı tüm okuma geçmişinden, diğerleri son 63 gün için çetele deposundan, daha eski günler
+  // için /api/cetele'den (en çok 400 günlük aralık) alınır. view = { groupId, fieldKey, offset }.
+  const heatRanges = new Map(); // `${groupId}|${from}|${to}` -> { status: 'loading' | 'ready' | 'error', entries: Map, waiters: [] }
+
+  function newHeatView() {
+    return { groupId: null, fieldKey: null, offset: 0 };
   }
 
-  function heatmapCard(records) {
+  const heatViews = { own: newHeatView(), group: newHeatView() };
+
+  // Grup günü: üyelerin en az yarısı yaptıysa "yapıldı", kayıt var ama yarıdan azsa "yapılmadı", kayıt yoksa boş.
+  const GROUP_DONE_SHARE = 0.5;
+
+  function remoteHeatRange(from, to) {
+    const groupId = window.groupid;
+    const cacheKey = `${groupId}|${from}|${to}`;
+    const cached = heatRanges.get(cacheKey);
+    if (cached) return cached;
+    const item = { status: 'loading', entries: new Map(), waiters: [] };
+    heatRanges.set(cacheKey, item);
+    fetch(`/api/cetele/${encodeURIComponent(groupId)}?from=${from}&to=${to}`, {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin'
+    }).then(async response => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Alışkanlık kayıtları alınamadı');
+      (data.entries || []).forEach(entry => item.entries.set(`${String(entry.userId)}|${entry.date}`, entry.values || {}));
+      item.status = 'ready';
+    }).catch(error => {
+      console.warn('Yıllık güç yüklenemedi:', error);
+      item.status = 'error';
+    }).finally(() => {
+      item.waiters.splice(0).forEach(callback => callback());
+    });
+    return item;
+  }
+
+  // config = { view, user } (kişi) ya da { view, group: true, wide? } (tüm üyeler).
+  function heatmapCard(config) {
+    const cetele = window.RoTaKipCetele;
+    const view = config.view;
+    if (view.groupId !== window.groupid) Object.assign(view, newHeatView(), { groupId: window.groupid });
+    const members = config.group ? users() : [config.user].filter(Boolean);
+    if (!members.length) return '';
+    const fields = cetele ? cetele.activeFields() : [];
+    const field = fields.find(item => item.key === view.fieldKey) || fields[0] || null;
+    view.fieldKey = field ? field.key : null;
+    const isRead = !field || field.key === cetele.readField().key;
+    const offset = Math.max(0, view.offset || 0);
+
     const today = metrics().todayKey();
-    const start = metrics().addDays(metrics().weekStartKey(today), -7 * (HEATMAP_WEEKS - 1));
-    const byDate = new Map(records.map(record => [record.date, record]));
-    const level = levelScale(records);
+    const lastWeekStart = metrics().addDays(metrics().weekStartKey(today), -7 * HEATMAP_WEEKS * offset);
+    const start = metrics().addDays(lastWeekStart, -7 * (HEATMAP_WEEKS - 1));
+    const lastDay = metrics().addDays(lastWeekStart, 6);
+    const periodEnd = lastDay < today ? lastDay : today;
+    const byMember = new Map(members.map(member => [String(member._id), new Map(recordsOf(member._id).map(record => [record.date, record]))]));
+    const needed = Math.max(1, Math.ceil(members.length * GROUP_DONE_SHARE));
+    // İlk kayıttan önceki günler gün sayısına katılmaz.
+    let earliest = null;
+    byMember.forEach(records => {
+      records.forEach(record => {
+        if (record.date && (record.status === 'okudum' || record.status === 'okumadım') && (!earliest || record.date < earliest)) earliest = record.date;
+      });
+    });
+
+    const storeStart = metrics().addDays(today, -(CETELE_STORE_DAYS - 1));
+    const remote = !isRead && start < storeStart ? remoteHeatRange(start, periodEnd) : null;
+    const remoteLoading = Boolean(remote && remote.status === 'loading');
+    const failed = Boolean(remote && remote.status === 'error');
+    const loading = !isRead && (!cetele || !cetele.loaded || remoteLoading);
+    const valueAt = (member, date) => {
+      if (isRead) return byMember.get(String(member._id)).get(date);
+      if (remote && date < storeStart) return remote.entries.get(`${String(member._id)}|${date}`)?.[field.key];
+      return cetele.getEntry(member._id, date)?.values?.[field.key];
+    };
+    // { done: yapan üye, seen: kaydı olan üye } — kişide 1 üyeden ibarettir.
+    const dayOf = date => {
+      let done = 0;
+      let seen = 0;
+      members.forEach(member => {
+        const info = habitDayOf(valueAt(member, date), isRead);
+        if (!info) return;
+        seen += 1;
+        if (info.done) done += 1;
+      });
+      return { done, seen };
+    };
+
     const columns = [];
     const months = [];
-    let readDays = 0;
+    let doneDays = 0;
     let totalDays = 0;
     let lastMonth = null;
     for (let week = 0; week < HEATMAP_WEEKS; week++) {
@@ -226,41 +268,197 @@
           cells.push('<i class="is-future"></i>');
           continue;
         }
-        totalDays += 1;
-        const record = byDate.get(date);
+        const status = loading || failed ? { done: 0, seen: 0 } : dayOf(date);
+        if (!earliest && status.seen) earliest = date;
+        if (earliest && date >= earliest) totalDays += 1;
         let className = '';
-        if (record && record.status === 'okudum') {
-          className = `lv-${level(amountOf(record))}`;
-          readDays += 1;
-        } else if (record && record.status === 'okumadım') {
+        if (status.done >= needed) {
+          className = 'is-done';
+          doneDays += 1;
+        } else if (status.seen) {
           className = 'is-missed';
         }
-        cells.push(`<i class="${className}" title="${esc(shortDate(date))}"></i>`);
+        const title = config.group && status.seen ? `${shortDate(date)}: ${status.done}/${members.length} üye` : shortDate(date);
+        cells.push(`<i class="${className}" title="${esc(title)}"></i>`);
       }
       columns.push(`<span class="ok-heat-week">${cells.join('')}</span>`);
     }
-    const readLabel = window.RoTaKipCetele?.loaded ? window.RoTaKipCetele.readField()?.label : '';
+
+    const canOlder = Boolean(earliest && earliest < start);
+    let foot = `<span><strong>${doneDays}/${totalDays}</strong> gün${offset > 0 ? ` · ${esc(metrics().monthLabel(start))} – ${esc(metrics().monthLabel(periodEnd))}` : ''}</span>`;
+    if (loading) foot = '<span>Kayıtlar yükleniyor…</span>';
+    if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-heat-retry>Tekrar dene</button></span>';
     return `
-      <article class="ok-card ok-stats-card ok-heatmap">
+      <article class="ok-card ok-stats-card ok-heatmap${config.wide ? ' ok-stats-wide' : ''}${loading ? ' is-loading' : ''}"${remoteLoading ? ` data-heat-range="${start}|${periodEnd}"` : ''}>
         <div class="ok-card-head">
-          <h3 class="ok-card-title">Son bir yıl</h3>
-          ${readLabel ? `<span class="ok-card-aside">${esc(readLabel)}</span>` : ''}
+          <h3 class="ok-card-title">Yıllık güç</h3>
+        </div>
+        <div class="ok-heat-controls">
+          ${fields.length ? `
+          <select class="ok-habit-select" data-heat-field aria-label="Alışkanlık seç">
+            ${fields.map(item => `<option value="${esc(item.key)}"${item.key === field.key ? ' selected' : ''}>${esc(item.label)}</option>`).join('')}
+          </select>` : '<span class="ok-heat-spacer"></span>'}
+          <span class="ok-heat-nav">
+            <button type="button" class="ok-icon-btn" data-heat-step="1" aria-label="Önceki yıl"${canOlder ? '' : ' disabled'}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="ok-icon-btn" data-heat-step="-1" aria-label="Sonraki yıl"${offset > 0 ? '' : ' disabled'}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          </span>
         </div>
         <div class="ok-heat-scroll" data-heat-scroll>
           <div class="ok-heat">
             <div class="ok-heat-months" aria-hidden="true">${months.join('')}</div>
-            <div class="ok-heat-grid" role="img" aria-label="Son bir yılda ${totalDays} günün ${readDays} günü okundu">${columns.join('')}</div>
+            <div class="ok-heat-grid" role="img" aria-label="${totalDays} günün ${doneDays} günü ${isRead ? 'okundu' : 'yapıldı'}" aria-busy="${loading ? 'true' : 'false'}">${columns.join('')}</div>
           </div>
         </div>
         <div class="ok-cal-foot ok-heat-foot">
-          <span><strong>${readDays}/${totalDays}</strong> gün okundu</span>
-          <span class="ok-legend" aria-hidden="true">Az<i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i>Çok</span>
+          ${foot}
+          ${stateLegend(isRead, config.group)}
         </div>
       </article>`;
   }
 
-  function badgesCard(records) {
-    const badges = metrics().badgesFor(records, amountUnit());
+  // Seçim ve yıl okları yalnız bu kartı yeniden çizer; en yeni hafta her zaman görünür kalacak biçimde sağa kaydırılır.
+  function bindHeatmap(card, config) {
+    if (!card) return;
+    const view = config.view;
+    const scroller = card.querySelector('[data-heat-scroll]');
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+    const redraw = focus => {
+      const holder = document.createElement('template');
+      holder.innerHTML = heatmapCard(config).trim();
+      const next = holder.content.firstElementChild;
+      if (!next) return;
+      card.replaceWith(next);
+      bindHeatmap(next, config);
+      if (focus) next.querySelector(focus)?.focus();
+    };
+    card.querySelector('[data-heat-field]')?.addEventListener('change', event => {
+      view.fieldKey = event.target.value;
+      redraw('[data-heat-field]');
+    });
+    card.querySelectorAll('[data-heat-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        const step = Number(button.dataset.heatStep);
+        view.offset = Math.max(0, (view.offset || 0) + step);
+        redraw(`[data-heat-step="${step}"]:not(:disabled)`);
+      });
+    });
+    card.querySelector('[data-heat-retry]')?.addEventListener('click', () => {
+      [...heatRanges.keys()].forEach(key => { if (key.startsWith(`${window.groupid}|`)) heatRanges.delete(key); });
+      redraw();
+    });
+    const range = card.dataset.heatRange;
+    if (range) {
+      const [from, to] = range.split('|');
+      const item = heatRanges.get(`${window.groupid}|${from}|${to}`);
+      if (item && item.status === 'loading') item.waiters.push(() => { if (card.isConnected) redraw(); });
+    }
+  }
+
+  // Grup rozetleri kişisel rozetlerden ayrıdır: grubun ortak başarılarını ölçer.
+  // Gün başına { done: okuyan üye, seen: kaydı olan üye }; "grup günü" üyelerin en az yarısı okuyunca sayılır.
+  function groupDayStats(list) {
+    const days = new Map();
+    list.forEach(member => {
+      recordsOf(member._id).forEach(record => {
+        if (!record.date || (record.status !== 'okudum' && record.status !== 'okumadım')) return;
+        const day = days.get(record.date) || { done: 0, seen: 0 };
+        day.seen += 1;
+        if (record.status === 'okudum') day.done += 1;
+        days.set(record.date, day);
+      });
+    });
+    return days;
+  }
+
+  // { icon, title, hint, value, target, text }: value/target ilerlemeyi, text sayıyı gösterir.
+  function groupBadges() {
+    const list = users();
+    const total = list.length;
+    const days = groupDayStats(list);
+    const needed = Math.max(1, Math.ceil(total * GROUP_DONE_SHARE));
+    const dates = [...days.keys()].sort();
+    const today = metrics().todayKey();
+    const thisMonth = metrics().monthKey(today);
+
+    // Koşulu sağlayan en uzun ardışık gün sayısı.
+    const longestRun = test => {
+      let best = 0;
+      let run = 0;
+      let previous = null;
+      dates.forEach(date => {
+        if (!test(days.get(date))) {
+          run = 0;
+          previous = null;
+          return;
+        }
+        run = previous && metrics().addDays(previous, 1) === date ? run + 1 : 1;
+        previous = date;
+        if (run > best) best = run;
+      });
+      return best;
+    };
+
+    const maxDone = dates.reduce((best, date) => Math.max(best, days.get(date).done), 0);
+    const readDays = dates.reduce((sum, date) => sum + days.get(date).done, 0);
+
+    // Her günü grup günü olan en iyi (tamamlanmış) ay; en iyi oran ilerleme olarak gösterilir.
+    let bestMonthRatio = 0;
+    const monthDays = new Map();
+    dates.forEach(date => {
+      if (days.get(date).done >= needed) monthDays.set(date.slice(0, 7), (monthDays.get(date.slice(0, 7)) || 0) + 1);
+    });
+    monthDays.forEach((count, month) => {
+      const [year, number] = month.split('-').map(Number);
+      const ratio = count / new Date(year, number, 0).getDate();
+      if (month < thisMonth) bestMonthRatio = Math.max(bestMonthRatio, ratio);
+    });
+
+    const readersThisMonth = list.filter(member => recordsOf(member._id).some(record => record.status === 'okudum' && String(record.date).startsWith(thisMonth))).length;
+    const multi = total >= 2;
+    const ratio = (value, target) => (target > 0 ? Math.min(1, value / target) : 0);
+    const watch = longestRun(day => day.done >= 1);
+    const chain = longestRun(day => day.done >= needed);
+
+    return [
+      { icon: '🤝', title: 'Tam Kadro', hint: 'Bir günde tüm üyeler okudu', progress: multi ? ratio(maxDone, total) : 0, text: multi ? `en çok ${maxDone}/${total} üye` : 'en az 2 üye gerekir' },
+      { icon: '🕯️', title: 'Kesintisiz Nöbet', hint: '14 gün her gün en az bir kişi okudu', progress: ratio(watch, 14), text: `${Math.min(watch, 14)}/14 gün` },
+      { icon: '🔗', title: 'Kopmayan Zincir', hint: 'Üyelerin yarısı 7 gün üst üste okudu', progress: ratio(chain, 7), text: `${Math.min(chain, 7)}/7 gün` },
+      { icon: '🌕', title: 'Tam Ay', hint: 'Bir ayın her günü üyelerin yarısı okudu', progress: bestMonthRatio, text: `en iyi ay %${Math.round(bestMonthRatio * 100)}` },
+      { icon: '🎯', title: 'Tam Katılım', hint: 'Bu ay her üye en az bir gün okudu', progress: multi ? ratio(readersThisMonth, total) : 0, text: multi ? `${readersThisMonth}/${total} üye` : 'en az 2 üye gerekir' },
+      { icon: '🐪', title: 'Kervan', hint: 'Grup 10 üyeye ulaştı', progress: ratio(total, 10), text: `${Math.min(total, 10)}/10 üye` },
+      { icon: '📚', title: 'Ortak Hazine', hint: 'Üyelerin toplam 1.000 okuma günü', progress: ratio(readDays, 1000), text: `${formatNumber(Math.min(readDays, 1000))}/1.000 gün` },
+      { icon: '🏛️', title: 'Büyük Külliye', hint: 'Üyelerin toplam 10.000 okuma günü', progress: ratio(readDays, 10000), text: `${formatNumber(Math.min(readDays, 10000))}/10.000 gün` }
+    ].map(badge => ({ ...badge, earned: badge.progress >= 1 }));
+  }
+
+  function groupBadgesCard() {
+    const badges = groupBadges();
+    const earned = badges.filter(badge => badge.earned).length;
+    return `
+      <article class="ok-card ok-stats-card ok-stats-wide ok-group-badges-card">
+        <div class="ok-card-head">
+          <h3 class="ok-card-title">Grup rozetleri</h3>
+          <span class="ok-card-aside">${earned}/${badges.length}</span>
+        </div>
+        <ul class="ok-group-badges">
+          ${badges.map(badge => `
+            <li class="ok-group-badge${badge.earned ? ' is-earned' : ''}">
+              <span class="ok-group-badge-icon" aria-hidden="true">${badge.icon}</span>
+              <span class="ok-group-badge-body">
+                <strong>${esc(badge.title)}</strong>
+                <small>${esc(badge.hint)}</small>
+                <span class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${(badge.progress * 100).toFixed(1)}%;"></span></span>
+                <em>${badge.earned ? 'Kazanıldı ✓' : esc(badge.text)}</em>
+              </span>
+            </li>`).join('')}
+        </ul>
+      </article>`;
+  }
+
+  // config = { user } (kişi) ya da { group: true } (grup rozetleri ayrı kartta).
+  function badgesCard(config) {
+    if (config.group) return groupBadgesCard();
+    const badges = metrics().badgesFor(recordsOf(config.user._id), amountUnit());
     const earned = badges.filter(badge => badge.earned).length;
     return `
       <article class="ok-card ok-stats-card ok-stats-wide">
@@ -285,30 +483,29 @@
     const habitConfig = { view: ctx.habit, pickUser: false, user, share: true, beforeEdit: ctx.beforeEdit };
     const weekConfig = { view: ctx.week, group: false, user, beforeEdit: ctx.beforeEdit };
     const week = weekGridCard(weekConfig);
-    const tiles = personalTilesCard(records);
     const habit = habitCalendarCard(habitConfig);
     const lastSeven = lastSevenCard(records);
-    const trend = trendCard(list, { title: 'Haftalık okuma', label: 'Bu hafta', personal: true });
+    const trend = trendCard(list, { title: 'Haftalık güç', label: 'Bu hafta', personal: true });
     const weekdays = weekdayCard(list);
     const totals = fieldTotalsCard(user);
-    const heatmap = heatmapCard(records);
-    const badges = badgesCard(records);
+    const heatConfig = { view: ctx.heat, user };
+    const heatmap = heatmapCard(heatConfig);
+    const badges = badgesCard({ user });
 
     // Web'de Bugün sayfası iki sütundur: kartlar günlük kaydın (ctx.split) ve Özetim'in altına paylaştırılır.
     // Aksi halde (telefon, alt panel) tek akışta çizilir.
     if (ctx.split) {
       ctx.split.replaceChildren();
-      ctx.split.insertAdjacentHTML('beforeend', [week, tiles, lastSeven, weekdays, heatmap].join(''));
-      container.innerHTML = [habit, trend, totals, badges].join('');
+      ctx.split.insertAdjacentHTML('beforeend', [week, lastSeven, heatmap].join(''));
+      container.innerHTML = [habit, weekdays, trend, totals, badges].join('');
     } else {
       container.innerHTML = `
         ${week}
-        ${tiles}
         ${habit}
         <div class="ok-stats-wide ok-stats-flow">
           ${lastSeven}
-          ${trend}
           ${weekdays}
+          ${trend}
           ${totals}
           ${heatmap}
         </div>
@@ -317,8 +514,7 @@
 
     bindWeekGrid((ctx.split || container).querySelector('.ok-tracker-grid'), weekConfig);
     bindHabitCalendar(container.querySelector('.ok-habit-calendar'), habitConfig);
-    const scroller = (ctx.split || container).querySelector('[data-heat-scroll]');
-    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+    bindHeatmap((ctx.split || container).querySelector('.ok-heatmap'), heatConfig);
   }
 
   // ---- Grup ----------------------------------------------------------------
@@ -420,6 +616,9 @@
   function resetHabitViews() {
     habitViews.own = newHabitView();
     habitViews.group = newHabitView();
+    heatViews.own = newHeatView();
+    heatViews.group = newHeatView();
+    heatRanges.clear();
     habitMonths.clear();
     weekViews.own = newWeekView();
     weekViews.group = newWeekView();
@@ -549,8 +748,6 @@
       const date = `${monthKey}-${String(day).padStart(2, '0')}`;
       days.push({ day, date, info: loading || failed ? null : habitDayOf(valueAt(date), isRead) });
     }
-    const level = levelScaleFor(days.map(item => (item.info && item.info.done ? item.info.amount ?? null : null)));
-    const doneDays = days.filter(item => item.info && item.info.done).length;
     const total = days.reduce((sum, item) => sum + (item.info && item.info.amount ? item.info.amount : 0), 0);
     const editable = canEditCalendar(user._id);
 
@@ -560,7 +757,7 @@
       const classes = ['ok-cal-cell'];
       const amount = info && info.done ? info.amount ?? null : null;
       const future = date > today;
-      if (info && info.done) classes.push('is-read', `lv-${level(amount)}`);
+      if (info && info.done) classes.push('is-read');
       if (info && info.missed) classes.push('is-missed');
       if (date === today) classes.push('is-today');
       if (future) classes.push('is-future');
@@ -583,7 +780,7 @@
         : `<span class="${classes.join(' ')}" title="${esc(label)}">${inner}</span>`);
     });
 
-    let foot = `<span><strong>${doneDays}</strong> gün ${isRead ? 'okundu' : 'yapıldı'}${total > 0 ? ` · <strong>${formatNumber(total)}</strong>${unit ? ` ${esc(unit)}` : ''}` : ''}</span>`;
+    let foot = total > 0 ? `<span><strong>${formatNumber(total)}</strong>${unit ? ` ${esc(unit)}` : ''}</span>` : '';
     if (loading) foot = '<span>Kayıtlar yükleniyor…</span>';
     if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-habit-retry>Tekrar dene</button></span>';
 
@@ -613,7 +810,7 @@
           <div class="ok-cal-grid" aria-busy="${loading ? 'true' : 'false'}">${cells.join('')}</div>
           <div class="ok-cal-foot">
             ${foot}
-            <span class="ok-legend" aria-hidden="true">Az<i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i>Çok</span>
+            ${stateLegend(isRead)}
           </div>
         </div>
       </article>`;
@@ -1184,7 +1381,7 @@
     return `
       <article class="ok-card ok-stats-card">
         <div class="ok-card-head">
-          <h3 class="ok-card-title">${esc(options.title || 'Haftalık katılım')}</h3>
+          <h3 class="ok-card-title">${esc(options.title || 'Haftalık güç')}</h3>
           <span class="ok-card-aside">${esc(options.label || 'Bu hafta')} %${last.value}</span>
         </div>
         <p class="ok-stats-compare">${delta === 0 ? 'geçen haftayla aynı' : `<strong class="${delta > 0 ? 'is-up' : 'is-down'}">%${previous.value}${percentSuffix(previous.value, 'den')} %${last.value}${percentSuffix(last.value, 'e')} ${delta > 0 ? 'yükseliş' : 'düşüş'}</strong>`}</p>
@@ -1254,10 +1451,13 @@
       </article>
       ${weekGridCard(groupWeekConfig)}
       ${habitCalendarCard(groupHabitConfig)}
+      ${weekdayCard(list)}
       ${trendCard(list)}
-      ${weekdayCard(list)}`;
+      ${heatmapCard(groupHeatConfig)}
+      ${badgesCard(groupBadgeConfig)}`;
     bindWeekGrid(panel.querySelector('.ok-tracker-grid'), groupWeekConfig);
     bindHabitCalendar(panel.querySelector('.ok-habit-calendar'), groupHabitConfig);
+    bindHeatmap(panel.querySelector('.ok-heatmap'), groupHeatConfig);
   }
 
   // ---- Çizim döngüsü -------------------------------------------------------
@@ -1275,6 +1475,7 @@
   const ownContext = {
     get habit() { return habitViews.own; },
     get week() { return weekViews.own; },
+    get heat() { return heatViews.own; },
     get split() { return mobileQuery.matches ? null : document.getElementById('okumalarStatsPersonalMain'); },
     rerender: () => render()
   };
@@ -1287,6 +1488,15 @@
     get view() { return habitViews.group; },
     pickUser: true
   };
+
+  // Grup › Yıllık güç ve Rozetler: kişi değil, tüm üyelerin birlikte gücü.
+  const groupHeatConfig = {
+    get view() { return heatViews.group; },
+    group: true,
+    wide: true
+  };
+
+  const groupBadgeConfig = { group: true };
 
   // Grup › Alışkanlık çizelgesi: satırlar üyeler, alışkanlık seçilir.
   const groupWeekConfig = {
@@ -1358,6 +1568,7 @@
     const ctx = {
       habit: newHabitView(),
       week: newWeekView(),
+      heat: newHeatView(),
       rerender: () => renderPersonal(content, user, ctx),
       beforeEdit: () => { if (sheet) sheet.close(); }
     };

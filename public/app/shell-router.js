@@ -915,6 +915,9 @@ async function navigate(url, options = {}) {
     activeRouteName = route.name;
     rememberLastTabPath(canonicalPath(route));
     if (revealAfterLifecycle) {
+      // Grup sayfası açılırken açık bölümün kartları sırayla belirir; efekt görünüm görünür olmadan kurulur ki
+      // kartlar bir kare tam görünüp sonra gizlenmesin.
+      if (route.name === 'okumalar' && !isInviteOnboarding) window.RoTaKipOkumalarSections?.cascade?.();
       await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, sequence });
     }
     window.revealPendingReadingMessagePanels?.(activeView);

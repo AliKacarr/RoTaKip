@@ -110,10 +110,31 @@
   white-space: nowrap;
 }
 
-.ok-heatmap .ok-card-head .ok-card-aside {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.ok-heat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ok-heat-controls .ok-habit-select {
+  flex: 0 1 220px;
+}
+
+.ok-heat-spacer {
+  flex: 1 1 auto;
+}
+
+.ok-heat-nav {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.ok-heatmap.is-loading .ok-heat-grid {
+  opacity: 0.45;
 }
 
 .ok-empty {
@@ -365,37 +386,26 @@ button.ok-cal-cell:focus-visible {
 }
 
 .ok-cal-cell.is-missed {
-  background: var(--ok-danger-tint);
-  color: #a33c39;
+  background: #f0a09c;
+  color: #7d1f1c;
 }
 
-.ok-cal-cell.lv-1,
-.ok-legend .lv-1,
-.ok-heat-grid .lv-1 {
-  background: #dfe1fb;
-}
-
-.ok-cal-cell.lv-2,
-.ok-legend .lv-2,
-.ok-heat-grid .lv-2 {
-  background: #b5b9f5;
-}
-
-.ok-cal-cell.lv-3,
-.ok-legend .lv-3,
-.ok-heat-grid .lv-3 {
-  background: #8288e6;
-}
-
-.ok-cal-cell.lv-4,
-.ok-legend .lv-4,
-.ok-heat-grid .lv-4 {
+.ok-cal-cell.is-read,
+.ok-legend .is-done,
+.ok-heat-grid .is-done {
   background: var(--ok-accent);
 }
 
-.ok-cal-cell.lv-3,
-.ok-cal-cell.lv-4 {
+.ok-cal-cell.is-read {
   color: #fff;
+}
+
+.ok-legend .is-missed {
+  background: #f0a09c;
+}
+
+.ok-legend .is-empty {
+  background: #f1f2f6;
 }
 
 .ok-cal-foot {
@@ -418,7 +428,7 @@ button.ok-cal-cell:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .ok-legend i {
@@ -426,14 +436,11 @@ button.ok-cal-cell:focus-visible {
   width: 11px;
   height: 11px;
   border-radius: 3px;
+  margin-right: 2px;
 }
 
-.ok-legend i:first-of-type {
-  margin-left: 4px;
-}
-
-.ok-legend i:last-of-type {
-  margin-right: 4px;
+.ok-legend i:not(:first-child) {
+  margin-left: 10px;
 }
 
 /* ---- Alışkanlık takvimi (Sayfam ve Grup) ------------------------------------ */
@@ -897,14 +904,14 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 .ok-heat-months,
 .ok-heat-grid {
   display: grid;
-  grid-template-columns: repeat(53, 12px);
-  column-gap: 3px;
+  grid-template-columns: repeat(53, 15px);
+  column-gap: 4px;
 }
 
 .ok-heat-months {
-  height: 16px;
+  height: 20px;
   color: var(--ok-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -915,17 +922,17 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 
 .ok-heat-week {
   display: grid;
-  grid-template-rows: repeat(7, 12px);
-  row-gap: 3px;
+  grid-template-rows: repeat(7, 15px);
+  row-gap: 4px;
 }
 
 .ok-heat-week i {
-  border-radius: 3px;
-  background: #eceef3;
+  border-radius: 4px;
+  background: #f1f2f6;
 }
 
 .ok-heat-week i.is-missed {
-  background: #f6d9d8;
+  background: #f0a09c;
 }
 
 .ok-heat-week i.is-future {
@@ -970,6 +977,86 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 .ok-badge.is-earned .ok-badge-icon {
   filter: none;
   opacity: 1;
+}
+
+/* Grup rozetleri: ilerleme çubuklu, açıklamalı kartlar (kişisel rozetlerden farklı). */
+.ok-group-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ok-group-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--ok-border);
+  border-radius: 14px;
+  background: var(--ok-surface);
+}
+
+.ok-group-badge.is-earned {
+  border-color: transparent;
+  background: var(--ok-accent-tint);
+}
+
+.ok-group-badge-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f1f2f6;
+  font-size: 26px;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.ok-group-badge.is-earned .ok-group-badge-icon {
+  background: #fff;
+  filter: none;
+  opacity: 1;
+}
+
+.ok-group-badge-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ok-group-badge-body strong {
+  color: var(--ok-text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.ok-group-badge-body small {
+  color: var(--ok-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ok-group-badge-body em {
+  color: var(--ok-muted);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ok-group-badge.is-earned .ok-group-badge-body em {
+  color: var(--ok-accent);
+}
+
+.ok-group-badge-body .ok-bar {
+  margin: 2px 0;
 }
 
 /* ---- Çizgi grafik ---------------------------------------------------------- */

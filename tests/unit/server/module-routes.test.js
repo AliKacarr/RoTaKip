@@ -82,7 +82,7 @@ test('sağlık endpointi veritabanı durumunu HTTP durumuna yansıtır', () => {
   });
 });
 
-test('grup sayfası geçerli kimlikte uygulama kabuğunu sunar', () => {
+test('grup sayfası geçerli kimlikte uygulama kabuğunu sunar', async () => {
   const app = createFakeApp();
   const publicPath = path.resolve('public');
   registerPublicPageRoutes(app, {
@@ -92,14 +92,15 @@ test('grup sayfası geçerli kimlikte uygulama kabuğunu sunar', () => {
 
   const route = app.routes.find(item => item.path === '/grup/:groupId/');
   const response = createResponse();
-  route.handlers.at(-1)({ params: { groupId: 'bozok-universitesi' } }, response);
+  await route.handlers.at(-1)({ params: { groupId: 'bozok-universitesi' } }, response);
 
   assert.equal(response.statusCode, 200);
-  assert.equal(response.filePath, path.join(publicPath, 'app-shell.html'));
+  assert.match(response.body, /<title id="page-title">RoTaKip<\/title>/);
+  assert.match(response.body, /rel="canonical" href="https:\/\/rotakip\.net\/grup\/bozok-universitesi\/"/);
   assert.equal(response.headers['Cache-Control'], 'no-cache, max-age=0, must-revalidate');
 });
 
-test('grup dizini shell kabuğunu sunar', () => {
+test('grup dizini shell kabuğunu kendi başlığı ve canonical adresiyle sunar', async () => {
   const app = createFakeApp();
   const publicPath = path.resolve('public');
   registerPublicPageRoutes(app, {
@@ -109,9 +110,11 @@ test('grup dizini shell kabuğunu sunar', () => {
 
   const shellRoute = app.routes.find(item => item.path === '/gruplar');
   const shellResponse = createResponse();
-  shellRoute.handlers.at(-1)({}, shellResponse);
+  await shellRoute.handlers.at(-1)({}, shellResponse);
 
-  assert.equal(shellResponse.filePath, path.join(publicPath, 'app-shell.html'));
+  assert.match(shellResponse.body, /<title id="page-title">RoTaKip · Okuma Grupları<\/title>/);
+  assert.match(shellResponse.body, /rel="canonical" href="https:\/\/rotakip\.net\/gruplar"/);
+  assert.doesNotMatch(shellResponse.body, /rotakip\.net\/tesbihat/);
   assert.equal(app.routes.some(item => item.path === '/gruplar-embedded'), false);
 });
 

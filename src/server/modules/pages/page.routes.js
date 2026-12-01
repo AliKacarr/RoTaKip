@@ -1,11 +1,67 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { isSafeGroupId } = require('../../shared/group-id');
 
 function sendHtmlFile(res, publicPath, fileName) {
   res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate');
   res.sendFile(path.join(publicPath, fileName));
+}
+
+const SITE_ORIGIN = 'https://rotakip.net';
+
+// app-shell.html tüm sekmeler için ortaktır; arama motorları ilk HTML'deki başlık/canonical/açıklamayı
+// okuduğundan bunlar rota başına sunucuda yazılır (istemci shell-router.js sonradan aynı başlığı atar).
+const SHELL_PAGE_META = Object.freeze({
+  '/gruplar': {
+    title: 'RoTaKip · Okuma Grupları',
+    description: 'RoTaKip ile okuma gruplarına katılın, okuma alışkanlıklarınızı ve grup ilerlemenizi takip edin.'
+  },
+  '/tesbihat': {
+    title: 'RoTaKip · Tesbihat',
+    description: 'Namaz vakitleri, günün ayeti ve vakit tesbihatlarına RoTaKip ile tek yerden ulaşın.'
+  },
+  '/tefekkur': {
+    title: 'RoTaKip · Tefekkür',
+    description: 'Ayet, hadis, dua, Risale-i Nur, Esmaül Hüsna, zikirmatik ve ilahilerle RoTaKip Tefekkür.'
+  },
+  '/videolar': {
+    title: 'RoTaKip · Videolar',
+    description: 'RoTaKip Videolar: sohbet, ders ve ilahi videolarını izleyin, kaydedin ve takip edin.'
+  },
+  '/makaleler': {
+    title: 'RoTaKip · Makaleler',
+    description: 'RoTaKip Makaleler: kategorilere göre makaleleri okuyun ve arayın.'
+  }
+});
+
+function escapeHtmlAttribute(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+async function sendAppShell(res, publicPath, canonicalPath, meta) {
+  res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate');
+  let html;
+  try {
+    html = await fs.promises.readFile(path.join(publicPath, 'app-shell.html'), 'utf8');
+  } catch (_error) {
+    return res.status(500).send('Sayfa yüklenemedi');
+  }
+  let output = html.replace(
+    /<link id="canonicalLink" rel="canonical" href="[^"]*">/,
+    `<link id="canonicalLink" rel="canonical" href="${escapeHtmlAttribute(SITE_ORIGIN + canonicalPath)}">`
+  );
+  if (meta) {
+    output = output
+      .replace(/<title id="page-title">[^<]*<\/title>/, `<title id="page-title">${escapeHtmlAttribute(meta.title)}</title>`)
+      .replace(
+        /(<meta name="description" content=")[^"]*(">)/,
+        (_match, open, close) => `${open}${escapeHtmlAttribute(meta.description)}${close}`
+      );
+  }
+  res.type('html');
+  return res.send(output);
 }
 
 function registerProtectedPageRoutes(app, { publicPath, requireSiteActivityAdmin }) {
@@ -142,7 +198,7 @@ function registerPublicPageRoutes(app, { publicPath, imageProxyLimiter }) {
   });
 
   app.get('/gruplar', (req, res) => {
-    sendHtmlFile(res, publicPath, 'app-shell.html');
+    return sendAppShell(res, publicPath, '/gruplar', SHELL_PAGE_META['/gruplar']);
   });
 
   app.get('/env.js', (req, res) => {
@@ -166,11 +222,12 @@ function registerPublicPageRoutes(app, { publicPath, imageProxyLimiter }) {
 
   app.get('/grup/:groupId/', (req, res) => {
     if (!isSafeGroupId(req.params.groupId)) return res.status(404).send('Not found');
-    return sendHtmlFile(res, publicPath, 'app-shell.html');
+    return sendAppShell(res, publicPath, `/grup/${encodeURIComponent(req.params.groupId)}/`, null);
   });
 
   app.get(['/tesbihat', '/videolar', '/tefekkur', '/makaleler'], (req, res) => {
-    sendHtmlFile(res, publicPath, 'app-shell.html');
+    const pagePath = req.path.replace(/\/+$/, '').toLowerCase();
+    return sendAppShell(res, publicPath, pagePath, SHELL_PAGE_META[pagePath]);
   });
 
   app.get(['/groupid=:groupId', '/grupid=:groupId'], (req, res) => {

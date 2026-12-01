@@ -68,9 +68,11 @@
   }
 
   function guestRowMarkup(row, index) {
-    const position = MEDALS[row.position]
+    // Bu ay hiç okumayan üyeler madalya almaz ve eşit sıra paylaşmaz; numaralandırma kesintisiz sürer.
+    const idle = !(row.month.amount > 0);
+    const position = !idle && MEDALS[row.position]
       ? `<img src="/images/${MEDALS[row.position]}" alt="${row.position}." width="26" height="26">`
-      : row.position;
+      : idle ? index + 1 : row.position;
     const league = row.league;
     const small = league ? esc(league.name) : '';
     const avatar = avatarSrc(row.user);
@@ -87,9 +89,8 @@
   }
 
   function guestListMarkup(rows) {
-    const readers = rows.filter(row => row.month.amount > 0).slice(0, GUEST_LIMIT);
-    if (!readers.length) return '<li class="ok-empty">Bu ay henüz okuma kaydı yok.</li>';
-    return readers.map(guestRowMarkup).join('');
+    // Bu ay okumayan üyeler de (0 ile) listelenir; okuyanlar önde.
+    return rows.slice(0, GUEST_LIMIT).map(guestRowMarkup).join('');
   }
 
   // Misafir: sıralamanın üstünde bu ayın özeti (okuyan sayısı, toplam, günlük ortalama) ve katıl/giriş düğmeleri.

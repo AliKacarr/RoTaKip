@@ -774,7 +774,25 @@
 
 
 .ok-mine .ok-stats {
+  margin-top: 16px;
+}
+
+.ok-mine .ok-league-row {
   margin-top: 4px;
+}
+
+/* İstatistiklerim: iki sütun, iki satır (Bu ay · Toplam / Seri (+ en uzun) · Günlük ort.). */
+.ok-mine .ok-stats .ok-stat {
+  padding-bottom: 14px;
+  border-left: 0;
+}
+
+.ok-mine .ok-stats .ok-stat:nth-child(even) {
+  border-left: 1px solid var(--ok-border);
+}
+
+.ok-mine .ok-stats .ok-stat:nth-child(n + 3) {
+  border-top: 1px solid var(--ok-border);
 }
 
 /* Lig satırı */

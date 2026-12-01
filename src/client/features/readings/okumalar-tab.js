@@ -12,8 +12,12 @@
   let bound = false;
   let renderTimer = 0;
   const renderedSections = new Set();
-  const ENTER_DISTANCE = 72;
-  const ENTER_MS = 420;
+  // Kartların sırayla belirmesi: her kart bir öncekinden CASCADE_STEP_MS sonra başlar (en geç CASCADE_MAX_DELAY_MS).
+  const CASCADE_STEP_MS = 70;
+  const CASCADE_MAX_DELAY_MS = 560;
+  const CASCADE_ANIMATION_MS = 520;
+  const CASCADE_WINDOW_MS = CASCADE_MAX_DELAY_MS + CASCADE_ANIMATION_MS + 80;
+  const CASCADE_BLOCKS = '.ok-announce-banner, .ok-card, .ok-ranking-titlebar, .ok-ranking-head';
 
   function isAdmin() {
     return typeof LocalStorageManager !== 'undefined' && LocalStorageManager.isAdmin();
@@ -121,20 +125,78 @@
     });
   }
 
-  // Yeni bölüm, sekmenin geldiği yönden hafifçe kayarak belirir.
-  function animateSectionEnter(panel, previous, target) {
-    if (!panel) return;
-    const forward = SECTIONS.indexOf(target) > SECTIONS.indexOf(previous);
-    // Sayfam → Grup: yeni sayfa sağdan gelir; Grup → Sayfam: soldan.
-    panel.style.setProperty('--ok-enter-x', `${forward ? ENTER_DISTANCE : -ENTER_DISTANCE}px`);
-    panel.classList.remove('is-entering');
-    void panel.offsetWidth;
-    panel.classList.add('is-entering');
-    panel.addEventListener('animationend', () => panel.classList.remove('is-entering'), { once: true });
-  }
-
   function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // ---- Kartların sırayla belirmesi -------------------------------------------
+  // Bölüm açılınca (ilk yükleme, sekme geçişi, kodu sonradan gelen bölüm) ekrandaki kartlar yukarıdan aşağı,
+  // aynı satırdakiler soldan sağa sırayla, yerinde solarak (kaymadan) belirir. Sıralama/istatistik kartları bir kare sonra çizildiği ya da
+  // yeniden kurulduğu için pencere açıkken bölüme eklenen kartlar da izlenir ve geçen süre düşülerek kendi
+  // sıralarına oturtulur; ekranın altında kalan kartlar beklemeden yerinde durur.
+  let cascade = null;
+
+  function cascadeBlocks(panel) {
+    const viewportBottom = window.innerHeight || document.documentElement.clientHeight;
+    return Array.from(panel.querySelectorAll(CASCADE_BLOCKS))
+      .filter(element => {
+        if (element.closest('.ok-skeleton')) return false;
+        const outer = element.parentElement?.closest(CASCADE_BLOCKS);
+        return !outer || !panel.contains(outer);
+      })
+      .map(element => ({ element, rect: element.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.height > 0 && rect.bottom > 0 && rect.top < viewportBottom)
+      .sort((a, b) => (Math.round(a.rect.top) - Math.round(b.rect.top)) || (a.rect.left - b.rect.left))
+      .map(({ element }) => element);
+  }
+
+  function clearCascadeClass(element) {
+    element.classList.remove('ok-cascade-in');
+    element.style.removeProperty('--ok-cascade-delay');
+  }
+
+  // Kartın kendi efekti bitince (ya da kart gizlenip efekt iptal olunca) sınıf kaldırılır; içteki öğelerin
+  // animasyon olayları kabarcıklanarak geldiği için yalnız kartın kendisininki sayılır.
+  function onCascadeEnd(event) {
+    if (event.target === event.currentTarget) clearCascadeClass(event.currentTarget);
+  }
+
+  function assignCascade(state) {
+    if (cascade !== state || !state.panel.isConnected || state.panel.hidden) return;
+    const elapsed = performance.now() - state.start;
+    cascadeBlocks(state.panel).forEach((element, index) => {
+      if (state.assigned.has(element)) return;
+      state.assigned.add(element);
+      const delay = Math.max(0, Math.min(index * CASCADE_STEP_MS, CASCADE_MAX_DELAY_MS) - elapsed);
+      element.style.setProperty('--ok-cascade-delay', `${Math.round(delay)}ms`);
+      element.classList.add('ok-cascade-in');
+      element.addEventListener('animationend', onCascadeEnd);
+      element.addEventListener('animationcancel', onCascadeEnd);
+    });
+  }
+
+  // Pencereyi kapatır: yeni eklenen kartlar artık beklemeden görünür, oynayan efektler kendiliğinden biter.
+  function finishCascade(state) {
+    state.observer?.disconnect();
+    window.clearTimeout(state.timer);
+    if (cascade === state) cascade = null;
+  }
+
+  function startCascade(panel) {
+    if (cascade) finishCascade(cascade);
+    if (!panel || panel.hidden || prefersReducedMotion()) return;
+    // Aynı kartta efekt baştan oynasın diye önceki sınıflar kaldırılıp tarayıcıya uygulatılır.
+    panel.querySelectorAll('.ok-cascade-in').forEach(clearCascadeClass);
+    void panel.offsetWidth;
+    const state = { panel, start: performance.now(), assigned: new Set(), observer: null, timer: 0 };
+    cascade = state;
+    assignCascade(state);
+    if (typeof MutationObserver === 'function') {
+      // Gözlemci mikro görevde çalışır: yeni kart ilk kez çizilmeden önce gizlenir, bir kare görünüp kaybolmaz.
+      state.observer = new MutationObserver(() => assignCascade(state));
+      state.observer.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] });
+    }
+    state.timer = window.setTimeout(() => finishCascade(state), CASCADE_WINDOW_MS);
   }
 
   // ---- Bölüm hazırlığı (iskelet kartlar) ------------------------------------
@@ -171,15 +233,7 @@
     host.appendChild(skeleton);
   }
 
-  function revealPanel(panel) {
-    if (prefersReducedMotion()) return;
-    panel.classList.remove('is-revealing');
-    void panel.offsetWidth;
-    panel.classList.add('is-revealing');
-    panel.addEventListener('animationend', () => panel.classList.remove('is-revealing'), { once: true });
-  }
-
-  // Bölümlerin bekleme durumunu günceller; açık bölüm şimdi hazır olduysa çizip yumuşakça gösterir.
+  // Bölümlerin bekleme durumunu günceller; açık bölüm şimdi hazır olduysa çizip kartlarını sırayla gösterir.
   function syncPending() {
     document.querySelectorAll('.okumalar-bolum').forEach(panel => {
       const section = panel.dataset.okumalarBolum;
@@ -194,8 +248,8 @@
       panel.classList.remove('is-pending');
       panel.removeAttribute('aria-busy');
       if (wasPending && section === activeSection && !panel.hidden) {
+        startCascade(panel);
         onSectionShown(section);
-        revealPanel(panel);
       }
     });
   }
@@ -225,18 +279,22 @@
     });
     positionIndicator();
     syncPending();
+    let shownPanel = null;
     document.querySelectorAll('.okumalar-bolum').forEach(panel => {
       panel.hidden = panel.dataset.okumalarBolum !== target;
-      if (changed && previous && !panel.hidden) animateSectionEnter(panel, previous, target);
+      if (!panel.hidden) shownPanel = panel;
     });
     if (changed) {
       if (options.keepScroll !== true) keepTabsInView();
+      // İlk kurulumda görünüm henüz gizlidir; efekti görünüm açılırken shell-router başlatır (cascade()).
+      if (previous && !shownPanel?.classList.contains('is-pending')) startCascade(shownPanel);
       window.clearTimeout(renderTimer);
       if (previous && renderedSections.has(target) && !prefersReducedMotion()) {
-        // Daha önce çizilmiş bölümün yenilenmesi geçiş animasyonu bitince yapılır; ağır çizim animasyonu duraksatmasın.
+        // Daha önce çizilmiş bölümün yenilenmesi kartlar sırayla belirdikten sonra yapılır; kartlar yeniden kurulup
+        // efekt yarıda kesilmesin, ağır çizim de animasyonu duraksatmasın.
         renderTimer = window.setTimeout(() => {
           if (activeSection === target) onSectionShown(target);
-        }, ENTER_MS + 40);
+        }, CASCADE_WINDOW_MS);
       } else {
         renderedSections.add(target);
         onSectionShown(target);
@@ -512,6 +570,11 @@
     },
     open,
     refreshAccess,
+    // Görünüm açılırken açık bölümün kartları sırayla belirir (bekleyen bölümde kartlar hazır olunca).
+    cascade() {
+      const panel = document.querySelector(`.okumalar-bolum[data-okumalar-bolum="${activeSection}"]`);
+      if (panel && !panel.classList.contains('is-pending')) startCascade(panel);
+    },
     get active() {
       return activeSection;
     }

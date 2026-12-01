@@ -200,12 +200,18 @@ img.rk-fade.is-revealing {
   display: none !important;
 }
 
-/* Sekme değişince yeni bölüm, sekmenin yönünden hafifçe kayarak belirir (okumalar-tab.js is-entering ekler). */
-.okumalar-bolum.is-entering {
-  animation: ok-section-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Bölüm açılınca (ilk yükleme, sekme geçişi, kodu sonradan gelen bölüm) kartlar yukarıdan aşağı sırayla,
+   yerinde solarak belirir. Sınıfı ve her kartın gecikmesini okumalar-tab.js (startCascade) verir. */
+.okumalar-bolum .ok-cascade-in {
+  animation: ok-cascade-in 0.52s ease-out var(--ok-cascade-delay, 0ms) backwards;
 }
 
-/* Yatay kayma sayfa genişliğini taşırmasın. */
+@keyframes ok-cascade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Yatay taşmalar sayfa genişliğini büyütmesin. */
 .tab-view-okumalar {
   overflow-x: clip;
 }
@@ -284,36 +290,6 @@ img.rk-fade.is-revealing {
 @keyframes ok-skeleton-shimmer {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
-}
-
-/* Kodu sonradan gelen bölüm tek parça, yumuşakça belirir. */
-.okumalar-bolum.is-revealing {
-  animation: ok-section-reveal 0.36s ease-out both;
-}
-
-@keyframes ok-section-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes ok-section-enter {
-  from {
-    opacity: 0;
-    transform: translateX(var(--ok-enter-x, 0px));
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ---- Ortak kart ve düğmeler --------------------------------------------- */
@@ -742,8 +718,7 @@ img.rk-fade.is-revealing {
     transition: none;
   }
 
-  .okumalar-bolum.is-entering,
-  .okumalar-bolum.is-revealing,
+  .okumalar-bolum .ok-cascade-in,
   .ok-skel-line,
   .ok-skel-dot,
   .ok-skel-block {
