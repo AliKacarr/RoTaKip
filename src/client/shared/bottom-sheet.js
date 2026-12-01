@@ -159,29 +159,87 @@
     });
     document.addEventListener('keydown', onKeyDown, true);
 
-    // Tutamaçtan aşağı sürükleyerek kapatma (telefon).
-    let dragStartY = null;
-    let dragOffset = 0;
-    handle.addEventListener('pointerdown', event => {
-      dragStartY = event.clientY;
-      dragOffset = 0;
-      handle.setPointerCapture(event.pointerId);
-      sheet.classList.add('is-dragging');
-    });
-    handle.addEventListener('pointermove', event => {
-      if (dragStartY == null) return;
-      dragOffset = Math.max(0, event.clientY - dragStartY);
-      sheet.style.transform = `translateY(${dragOffset}px)`;
-    });
-    const endDrag = () => {
-      if (dragStartY == null) return;
-      dragStartY = null;
+    // Aşağı sürükleyerek kapatma (telefon). Tutamaç, başlık ya da içerik sürüklenebilir; içerik
+    // kaydırılmışsa (en üstte değilse) önce normal kaydırma çalışır, panel ancak en üstteyken iner.
+    const sheetMode = window.matchMedia('(max-width: 640px)');
+    const drag = { state: 'idle', startX: 0, startY: 0, offset: 0, lastY: 0, lastTime: 0, velocity: 0 };
+
+    function isScrolledInside(target) {
+      for (let node = target; node && node !== sheet; node = node.parentElement) {
+        if (node.scrollTop > 0) {
+          const overflowY = window.getComputedStyle(node).overflowY;
+          if (overflowY === 'auto' || overflowY === 'scroll' || node.tagName === 'TEXTAREA') return true;
+        }
+      }
+      return false;
+    }
+
+    function setDragOffset(offset) {
+      drag.offset = offset;
+      sheet.style.transform = `translateY(${offset}px)`;
+      const progress = Math.min(1, offset / Math.max(1, sheet.offsetHeight));
+      backdrop.style.background = `rgba(17, 20, 38, ${(0.48 * (1 - progress)).toFixed(3)})`;
+    }
+
+    function resetDragStyles() {
       sheet.classList.remove('is-dragging');
       sheet.style.transform = '';
-      if (dragOffset > 90) close();
+      backdrop.style.background = '';
+    }
+
+    sheet.addEventListener('touchstart', event => {
+      drag.state = 'idle';
+      if (closed || !sheetMode.matches || event.touches.length !== 1) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target || target.closest('input[type="range"], [data-sheet-no-drag]')) return;
+      if (isScrolledInside(target)) return;
+      const touch = event.touches[0];
+      drag.state = 'pending';
+      drag.startX = touch.clientX;
+      drag.startY = touch.clientY;
+      drag.lastY = touch.clientY;
+      drag.lastTime = event.timeStamp;
+      drag.velocity = 0;
+      drag.offset = 0;
+    }, { passive: true });
+
+    sheet.addEventListener('touchmove', event => {
+      if (drag.state === 'idle') return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - drag.startX;
+      const dy = touch.clientY - drag.startY;
+      if (drag.state === 'pending') {
+        if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+        // Yukarı ya da yatay hareket: kaydırmaya bırak.
+        if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
+          drag.state = 'idle';
+          return;
+        }
+        drag.state = 'dragging';
+        sheet.classList.add('is-dragging');
+        if (document.activeElement instanceof HTMLElement && sheet.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      }
+      if (event.cancelable) event.preventDefault();
+      const elapsed = event.timeStamp - drag.lastTime;
+      if (elapsed > 0) drag.velocity = (touch.clientY - drag.lastY) / elapsed;
+      drag.lastY = touch.clientY;
+      drag.lastTime = event.timeStamp;
+      setDragOffset(Math.max(0, dy));
+    }, { passive: false });
+
+    const endDrag = () => {
+      const wasDragging = drag.state === 'dragging';
+      drag.state = 'idle';
+      if (!wasDragging) return;
+      const shouldClose = drag.offset > Math.min(120, sheet.offsetHeight * 0.3) || (drag.offset > 30 && drag.velocity > 0.5);
+      // Satır içi stiller kalkınca CSS geçişi panelin bulunduğu yerden kapanışa ya da geri yerine akar.
+      resetDragStyles();
+      if (shouldClose) close();
     };
-    handle.addEventListener('pointerup', endDrag);
-    handle.addEventListener('pointercancel', endDrag);
+    sheet.addEventListener('touchend', endDrag);
+    sheet.addEventListener('touchcancel', endDrag);
 
     function revealBody() {
       if (sheet.classList.contains('is-ready')) return;

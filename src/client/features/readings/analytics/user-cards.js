@@ -2,6 +2,7 @@
  * Okumalar › Grup bölümünün başındaki Sıralama (okuma alanına göre).
  * "Bugün" (bugün kim ne kadar okudu, okumayanlar altta), "Bu ay" (her ay sıfırlanır: okunan gün, eşitlikte miktar),
  * "Geçmiş aylar" (ay seçilir, aynı ölçüt), ve "Toplam" (lig: toplam okuma günü) anahtarları. İlk üçte madalya, giriş yapan üyenin satırı vurgulanır.
+ * Bu ay / Geçmiş aylar / Toplam'da Gün / Sayfa (dakika) anahtarı sıralamayı okunan gün ya da okunan miktara göre yapar.
  * Satıra dokununca üyenin özeti alttan açılır; yönetici oradan üyenin gününü doldurabilir.
  * Eski giriş noktası window.loadUserCards korunur.
  */
@@ -137,6 +138,23 @@
   let mode = null;
   let modeGroup = null;
   let pastMonth = null; // "YYYY-MM"; Geçmiş aylar görünümünde seçili ay
+  // Bu ay / Geçmiş aylar / Toplam: sıralama okunan güne ('days') ya da okunan miktara ('amount', sayfa/dakika) göre.
+  let metric = 'days';
+
+  function usesMetric() {
+    return mode === 'month' || mode === 'past' || mode === 'total';
+  }
+
+  // Seçili moddaki gün ve miktar.
+  function scoreOf(row) {
+    if (mode === 'month') return row.month;
+    if (mode === 'past') return row.past;
+    return { days: row.total, amount: row.amount };
+  }
+
+  function capitalize(text) {
+    return text ? text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1) : '';
+  }
 
   function sectionVisible() {
     const section = document.getElementById('okumalarBolumGrup');
@@ -232,13 +250,12 @@
     if (mode === 'today') {
       return a.today.rank - b.today.rank || (b.today.amount || 0) - (a.today.amount || 0);
     }
-    if (mode === 'past') {
-      return b.past.days - a.past.days || b.past.amount - a.past.amount || b.total - a.total;
-    }
-    if (mode === 'month') {
-      return b.month.days - a.month.days || b.month.amount - a.month.amount || b.total - a.total;
-    }
-    return b.total - a.total || b.amount - a.amount;
+    const x = scoreOf(a);
+    const y = scoreOf(b);
+    const tail = mode === 'total' ? 0 : b.total - a.total;
+    return metric === 'amount'
+      ? y.amount - x.amount || y.days - x.days || tail
+      : y.days - x.days || y.amount - x.amount || tail;
   }
 
   // Eşit skorlar aynı sırayı paylaşır (1, 2, 2, 4).
@@ -262,13 +279,11 @@
         : state.filled ? 'Doldurdu' : state.missed ? 'Okumadı' : `0<small> ${esc(unit)}</small>`;
       return `<strong class="ok-rank-value">${text}</strong>`;
     }
-    if (mode === 'past') {
-      return `<strong class="ok-rank-value">${row.past.days}<small> gün</small></strong>${row.past.amount > 0 ? `<span class="ok-rank-sub">${formatNumber(row.past.amount)} ${esc(unit)}</span>` : ''}`;
+    const score = scoreOf(row);
+    if (metric === 'amount') {
+      return `<strong class="ok-rank-value">${formatNumber(score.amount)}<small> ${esc(unit)}</small></strong>${score.days > 0 ? `<span class="ok-rank-sub">${score.days} gün</span>` : ''}`;
     }
-    if (mode === 'month') {
-      return `<strong class="ok-rank-value">${row.month.days}<small> gün</small></strong>${row.month.amount > 0 ? `<span class="ok-rank-sub">${formatNumber(row.month.amount)} ${esc(unit)}</span>` : ''}`;
-    }
-    return `<strong class="ok-rank-value">${row.total}<small> gün</small></strong>${row.amount > 0 ? `<span class="ok-rank-sub">${formatNumber(row.amount)} ${esc(unit)}</span>` : ''}`;
+    return `<strong class="ok-rank-value">${score.days}<small> gün</small></strong>${score.amount > 0 ? `<span class="ok-rank-sub">${formatNumber(score.amount)} ${esc(unit)}</span>` : ''}`;
   }
 
   function rowMarkup(row, isMe) {
@@ -335,7 +350,7 @@
       </div>`;
     const sheet = window.RoTaKipBottomSheet.open({
       title: row.user.name,
-      subtitle: `${row.position}. sıra · ${MODES.find(([key]) => key === mode)[1]}`,
+      subtitle: `${row.position}. sıra · ${MODES.find(([key]) => key === mode)[1]}${usesMetric() && metric === 'amount' ? ` · ${unit}` : ''}`,
       className: 'ok-sheet',
       content
     });
@@ -378,6 +393,13 @@
     if (bound) return;
     bound = true;
     root.addEventListener('change', event => {
+      const metricSelect = event.target.closest('#okumalarRankingMetric');
+      if (metricSelect) {
+        metric = metricSelect.value === 'amount' ? 'amount' : 'days';
+        animateNext = true;
+        render();
+        return;
+      }
       const select = event.target.closest('#okumalarRankingMonth');
       if (!select) return;
       pastMonth = select.value;
@@ -420,6 +442,7 @@
       mode = DEFAULT_MODE;
       modeGroup = window.groupid;
       pastMonth = null;
+      metric = 'days';
     }
     root.classList.toggle('is-guest', guest);
     document.getElementById('okumalarBolumGrup')?.classList.toggle('is-guest', guest);
@@ -438,9 +461,14 @@
     const rows = rank(users.map(summarize));
     root._rows = rows;
     renderMonthPicker(months);
+    renderMetricSwitch();
     const list = document.getElementById('okumalarRankingList');
     const caption = document.getElementById('okumalarRankingCaption');
-    if (caption) caption.innerHTML = captionMarkup(rows);
+    if (caption) {
+      caption.innerHTML = captionMarkup(rows);
+      caption.hidden = !caption.innerHTML;
+    }
+    renderSide(rows);
     const empty = !rows.length ? 'Henüz üye yok.' : mode === 'past' && !pastMonth ? 'Geçmiş aylara ait okuma kaydı yok.' : '';
     if (empty) list.innerHTML = `<li class="ok-empty">${empty}</li>`;
     else if (guest) list.innerHTML = guestListMarkup(rows);
@@ -484,17 +512,38 @@
     select.innerHTML = months.map(month => `<option value="${month}"${month === pastMonth ? ' selected' : ''}>${esc(metrics().monthLabel(`${month}-01`))}</option>`).join('');
   }
 
+  // Gün / Sayfa (veya Dakika) seçicisi yalnız Bu ay, Geçmiş aylar ve Toplam modlarında, panelin sağında görünür.
+  function renderMetricSwitch() {
+    const select = document.getElementById('okumalarRankingMetric');
+    if (!select) return;
+    select.hidden = !usesMetric();
+    if (select.hidden) return;
+    const amountOption = select.querySelector('option[value="amount"]');
+    if (amountOption) amountOption.textContent = capitalize(amountUnit());
+    select.value = metric;
+  }
+
+  // Bugün: panelin sağında günün toplam miktarı.
+  function renderSide(rows) {
+    const side = document.getElementById('okumalarRankingSide');
+    if (!side) return;
+    const total = mode === 'today'
+      ? rows.reduce((sum, row) => sum + (row.today.read ? row.today.amount || 0 : 0), 0)
+      : 0;
+    side.hidden = !(total > 0);
+    side.innerHTML = side.hidden ? '' : `Toplam <strong>${formatNumber(total)}</strong> ${esc(amountUnit())}`;
+  }
+
+  // Geçmiş aylarda başlık yok (solda ay seçici durur).
   function captionMarkup(rows) {
     if (mode === 'guest') return `<strong>Bu ayın sıralaması</strong><span class="ok-ranking-unit">${esc(amountUnit())}</span>`;
     if (mode === 'today') {
       const readers = rows.filter(row => row.today.read);
-      const total = readers.reduce((sum, row) => sum + (row.today.amount || 0), 0);
-      const sum = total > 0 ? ` · toplam ${formatNumber(total)} ${esc(amountUnit())}` : '';
-      return `Bugün · <strong>${readers.length}</strong>/${rows.length} okudu${sum}`;
+      return `Bugün · <strong>${readers.length}</strong>/${rows.length} okudu`;
     }
-    if (mode === 'month') return `${esc(metrics().monthLabel())} · okunan gün`;
-    if (mode === 'past') return pastMonth ? `${esc(metrics().monthLabel(`${pastMonth}-01`))} · okunan gün` : 'Geçmiş aylar';
-    return 'Toplam okuma günü · lig';
+    if (mode === 'month') return esc(metrics().monthLabel());
+    if (mode === 'past') return pastMonth ? '' : 'Geçmiş aylar';
+    return 'Tüm zamanlar';
   }
 
   function scheduleRender() {

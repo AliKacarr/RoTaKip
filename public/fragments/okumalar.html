@@ -59,7 +59,12 @@
   <article class="ok-card ok-ranking-card">
     <div class="ok-ranking-caption-row">
       <p class="ok-ranking-caption" id="okumalarRankingCaption"></p>
-      <select class="ok-ranking-month" id="okumalarRankingMonth" aria-label="Ay seç" hidden></select>
+      <select class="ok-ranking-select ok-ranking-month" id="okumalarRankingMonth" aria-label="Ay seç" hidden></select>
+      <span class="ok-ranking-side" id="okumalarRankingSide" hidden></span>
+      <select class="ok-ranking-select ok-ranking-metric" id="okumalarRankingMetric" aria-label="Sıralama ölçüsü" hidden>
+        <option value="amount">Sayfa</option>
+        <option value="days" selected>Gün</option>
+      </select>
     </div>
     <ol class="ok-rank-list" id="okumalarRankingList"></ol>
   </article>

@@ -78,7 +78,27 @@
   color: var(--ok-text);
 }
 
-.ok-ranking-month {
+.ok-ranking-caption[hidden],
+.ok-ranking-side[hidden] {
+  display: none;
+}
+
+/* Sağ taraf: Bugün'de toplam miktar, diğer modlarda Gün / Sayfa seçici. */
+.ok-ranking-side,
+.ok-ranking-metric {
+  margin-left: auto;
+}
+
+.ok-ranking-side {
+  color: var(--ok-muted);
+  font-size: 16px;
+}
+
+.ok-ranking-side strong {
+  color: var(--ok-text);
+}
+
+.ok-ranking-select {
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid var(--ok-border);
@@ -92,16 +112,16 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.ok-ranking-month:hover,
-.ok-ranking-month:focus-visible {
+.ok-ranking-select:hover,
+.ok-ranking-select:focus-visible {
   border-color: var(--ok-accent);
 }
 
-.ok-ranking-month:not([hidden]) {
+.ok-ranking-select:not([hidden]) {
   animation: ok-rank-in 0.24s ease-out both;
 }
 
-.ok-ranking-month[hidden] {
+.ok-ranking-select[hidden] {
   display: none;
 }
 
@@ -318,7 +338,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ok-ranking-month:not([hidden]),
+  .ok-ranking-select:not([hidden]),
   .ok-ranking-card.is-switching .ok-ranking-caption,
   .ok-ranking-card.is-switching .ok-rank-list > li {
     animation: none;
