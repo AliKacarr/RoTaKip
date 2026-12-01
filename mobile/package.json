@@ -7,7 +7,7 @@
     "sync": "cap sync android",
     "open": "cap open android",
     "run": "cap run android",
-    "assets": "capacitor-assets generate --android --iconBackgroundColor \"#ffffff\" --splashBackgroundColor \"#f4f4f9\" --splashBackgroundColorDark \"#f4f4f9\""
+    "assets": "capacitor-assets generate --android --iconBackgroundColor \"#178258\" --splashBackgroundColor \"#f4f4f9\" --splashBackgroundColorDark \"#f4f4f9\""
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
