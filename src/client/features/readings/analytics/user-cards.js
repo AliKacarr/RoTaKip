@@ -571,7 +571,6 @@
       caption.innerHTML = captionMarkup(rows);
       caption.hidden = !caption.innerHTML;
     }
-    renderSide(rows);
     const empty = !rows.length ? 'Henüz üye yok.' : mode === 'past' && !pastMonth ? 'Geçmiş aylara ait okuma kaydı yok.' : '';
     if (empty) list.innerHTML = `<li class="ok-empty">${empty}</li>`;
     else if (guest) list.innerHTML = guestListMarkup(rows);
@@ -624,17 +623,6 @@
     if (select.hidden) return;
     select.innerHTML = fields.map(field => `<option value="${esc(field.key)}">${esc(field.label)}</option>`).join('');
     select.value = selectedField().key;
-  }
-
-  // Bugün: panelin sağında günün toplam miktarı.
-  function renderSide(rows) {
-    const side = document.getElementById('okumalarRankingSide');
-    if (!side) return;
-    const total = mode === 'today'
-      ? rows.reduce((sum, row) => sum + (row.today.read ? row.today.amount || 0 : 0), 0)
-      : 0;
-    side.hidden = !(total > 0);
-    side.innerHTML = side.hidden ? '' : `Toplam <strong>${formatNumber(total)}</strong> ${esc(selectedUnit())}`;
   }
 
   // Geçmiş aylarda başlık yok (solda ay seçici durur).

@@ -128,7 +128,7 @@
             <div class="location-prompt-card">
                 <div class="location-prompt-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>
                 <h2 id="locationPromptTitle" class="location-prompt-title">Konumunuzu kullanalım mı?</h2>
-                <p class="location-prompt-text" data-location-prompt-text>Namaz vakitlerini bulunduğunuz yere göre gösterebilmemiz için konumunuzu bir kez soruyoruz. Yalnızca il/ilçenizi bulmakta kullanılır; sonradan Tesbihat bölümünden değiştirebilirsiniz.</p>
+                <p class="location-prompt-text" data-location-prompt-text>Bulunduğunuz konumun namaz vakitlerini görmek için konum servisini etkinleştirin.</p>
                 <div class="location-prompt-actions">
                     <button type="button" class="location-prompt-button is-secondary" data-location-prompt-close>Şimdi değil</button>
                     <button type="button" class="location-prompt-button is-primary" data-location-prompt-allow>İzin ver</button>

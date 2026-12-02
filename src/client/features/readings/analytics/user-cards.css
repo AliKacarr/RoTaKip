@@ -80,26 +80,13 @@
   color: var(--ok-text);
 }
 
-.ok-ranking-caption[hidden],
-.ok-ranking-side[hidden] {
+.ok-ranking-caption[hidden] {
   display: none;
 }
 
-/* Sağ taraf: Bugün'de toplam miktar, diğer modlarda Gün / Sayfa seçici. */
-.ok-ranking-side,
+/* Sağ taraf: alışkanlık seçici. */
 .ok-ranking-metric {
   margin-left: auto;
-}
-
-.ok-ranking-side {
-  flex: 0 0 auto;
-  color: var(--ok-muted);
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.ok-ranking-side strong {
-  color: var(--ok-text);
 }
 
 /* Ay ve alışkanlık seçicisi yan yana sığmazsa kısalır (uzun adlar "…" ile kesilir), alt satıra düşmez. */
