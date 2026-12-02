@@ -468,8 +468,25 @@
   }
 
   // Başlık, alt satır ve ok düğmeleri görünen haftaya göre güncellenir.
+  // Bakılan haftayı hatırlar. Sekmeden dönünce görünüm DOM'a yeniden eklenir ve tarayıcı şeridin kaydırmasını
+  // sıfırlar (en eski hafta görünür, üstüne daha eski hafta yükleme de bu haftayı kalıcılaştırırdı); hafta
+  // birden en eskiye atladıysa kaldığı haftaya geri dönülür.
+  function trackViewedWeek(form, strip) {
+    const pages = Array.from(strip.children);
+    const index = Math.round(strip.scrollLeft / strip.clientWidth);
+    const known = form.viewedWeek ? pages.findIndex(page => page.dataset.start === form.viewedWeek) : -1;
+    if (index === 0 && known > 1) {
+      strip.scrollTo({ left: pages[known].offsetLeft, behavior: 'instant' });
+      return;
+    }
+    const start = pages[index]?.dataset.start;
+    if (start) form.viewedWeek = start;
+  }
+
   function syncWeekView(form) {
     const root = form.root;
+    const stripElement = root.querySelector('.ok-days');
+    if (stripElement && stripElement.clientWidth) trackViewedWeek(form, stripElement);
     const days = visibleWeek(form);
     const title = root.querySelector('[data-slot="week-title"]');
     if (title) title.innerHTML = weekHeadMarkup(days);
@@ -515,7 +532,10 @@
       form.focusWeek = null;
     }
     page = page || strip.querySelector('.ok-day.is-selected')?.closest('.ok-week') || strip.lastElementChild;
-    if (page) strip.scrollLeft = page.offsetLeft;
+    if (page) {
+      strip.scrollLeft = page.offsetLeft;
+      form.viewedWeek = page.dataset.start;
+    }
     form.pendingWeekScroll = false;
   }
 
