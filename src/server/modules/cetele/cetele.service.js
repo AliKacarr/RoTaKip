@@ -504,6 +504,16 @@ function createCeteleService(dependencies) {
         default: false
       }
     };
+    // Sıralamadaki "toplam miktar": yalnız yapılan günlerin sayı miktarı (yazı seçeneğinde 0).
+    const amountExpression = {
+      $switch: {
+        branches: [
+          { case: { $in: [{ $type: value }, ['double', 'int', 'long', 'decimal']] }, then: value },
+          { case: { $eq: [{ $type: value }, 'object'] }, then: { $ifNull: [`${value}.amount`, 0] } }
+        ],
+        default: 0
+      }
+    };
     const rows = await ceteleEntries.aggregate([
       { $match: { date: { $lt: before } } },
       { $project: { userId: 1, date: 1, kv: { $objectToArray: { $ifNull: ['$values', {}] } } } },
@@ -513,7 +523,8 @@ function createCeteleService(dependencies) {
         $group: {
           _id: { userId: '$userId', key: '$kv.k' },
           first: { $min: '$date' },
-          done: { $sum: { $cond: [doneExpression, 1, 0] } }
+          done: { $sum: { $cond: [doneExpression, 1, 0] } },
+          amount: { $sum: { $cond: [doneExpression, amountExpression, 0] } }
         }
       }
     ]);
@@ -523,7 +534,8 @@ function createCeteleService(dependencies) {
         userId: String(row._id.userId),
         key: row._id.key,
         first: row.first,
-        done: row.done
+        done: row.done,
+        amount: Number(row.amount) || 0
       }))
     };
   }

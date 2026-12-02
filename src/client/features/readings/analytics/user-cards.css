@@ -60,7 +60,7 @@
 
 .ok-ranking-caption-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -69,6 +69,8 @@
 }
 
 .ok-ranking-caption {
+  flex: 0 0 auto;
+  white-space: nowrap;
   margin: 0;
   color: var(--ok-muted);
   font-size: 16px;
@@ -90,15 +92,22 @@
 }
 
 .ok-ranking-side {
+  flex: 0 0 auto;
   color: var(--ok-muted);
   font-size: 16px;
+  white-space: nowrap;
 }
 
 .ok-ranking-side strong {
   color: var(--ok-text);
 }
 
+/* Ay ve alışkanlık seçicisi yan yana sığmazsa kısalır (uzun adlar "…" ile kesilir), alt satıra düşmez. */
 .ok-ranking-select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid var(--ok-border);

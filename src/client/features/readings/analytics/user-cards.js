@@ -1,8 +1,9 @@
 /*
  * Okumalar › Grup bölümünün başındaki Sıralama (okuma alanına göre).
  * "Bugün" (bugün kim ne kadar okudu, okumayanlar altta), "Bu ay" (her ay sıfırlanır: okunan gün, eşitlikte miktar),
- * "Geçmiş aylar" (ay seçilir, aynı ölçüt), ve "Toplam" (lig: toplam okuma günü) anahtarları. İlk üçte madalya, giriş yapan üyenin satırı vurgulanır.
- * Bu ay / Geçmiş aylar / Toplam'da Gün / Sayfa (dakika) anahtarı sıralamayı okunan gün ya da okunan miktara göre yapar.
+ * "Geçmiş aylar" (ay seçilir, aynı ölçüt), ve "Toplam" anahtarları. İlk üçte madalya, giriş yapan üyenin satırı vurgulanır.
+ * Bu ay / Geçmiş aylar / Toplam'da alışkanlık seçicisi sıralamayı seçilen alışkanlığın dönem toplamına göre yapar
+ * (okuma ve sayı alışkanlıkları miktar toplamına, yazı alışkanlıkları yapılan gün sayısına göre; eşitlikte gün sayısı).
  * Satıra dokununca üyenin özeti alttan açılır; yönetici oradan üyenin gününü doldurabilir.
  * Eski giriş noktası window.loadUserCards korunur.
  */
@@ -139,22 +140,103 @@
   let mode = null;
   let modeGroup = null;
   let pastMonth = null; // "YYYY-MM"; Geçmiş aylar görünümünde seçili ay
-  // Bu ay / Geçmiş aylar / Toplam: sıralama okunan güne ('days') ya da okunan miktara ('amount', sayfa/dakika) göre.
-  let metric = 'days';
+  // Bu ay / Geçmiş aylar / Toplam: sıralama seçilen alışkanlığın dönem toplamına göre (null: okuma alışkanlığı).
+  let metric = null;
 
   function usesMetric() {
     return mode === 'month' || mode === 'past' || mode === 'total';
   }
 
+  function ceteleFields() {
+    const cetele = window.RoTaKipCetele;
+    return cetele && typeof cetele.activeFields === 'function' ? cetele.activeFields() : [];
+  }
+
+  // Seçili alışkanlık; geçersizse (arşivlendi vb.) okuma alışkanlığı.
+  function selectedField() {
+    const fields = ceteleFields();
+    return fields.find(field => field.key === metric) || fields[0] || null;
+  }
+
+  function isReadSelected() {
+    const field = selectedField();
+    const read = window.RoTaKipCetele?.readField?.();
+    return !field || !read || field.key === read.key;
+  }
+
+  // Sayı alışkanlıkları ve okuma miktara (dakika/sayfa), yazı alışkanlıkları yapılan gün sayısına göre sıralanır.
+  function ranksByAmount() {
+    return isReadSelected() || selectedField().type === 'sayi';
+  }
+
+  function selectedUnit() {
+    return isReadSelected() ? amountUnit() : (selectedField().unit || '');
+  }
+
+  // Alışkanlığın seçili dönemdeki { days, amount } toplamı. Çetele deposu son 63 günü tutar; daha eski
+  // günler için ay başına loadOlder, toplamda /api/cetele/:groupId/summary özeti kullanılır.
+  const olderRequests = new Set();
+  let totalSummary = null; // { groupId, before, status, stats: Map(`${userId}|${key}` -> { done, amount }) }
+
+  function totalSummaryState() {
+    const groupId = window.groupid;
+    const before = metrics().addDays(metrics().todayKey(), -62);
+    if (totalSummary && totalSummary.groupId === groupId && totalSummary.before === before) return totalSummary;
+    const current = { groupId, before, status: 'loading', stats: new Map() };
+    totalSummary = current;
+    fetch(`/api/cetele/${encodeURIComponent(groupId)}/summary?before=${before}`, {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin'
+    }).then(async response => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Alışkanlık özeti alınamadı');
+      (data.stats || []).forEach(item => current.stats.set(`${String(item.userId)}|${item.key}`, item));
+      current.status = 'ready';
+    }).catch(error => {
+      console.warn('Alışkanlık özeti yüklenemedi:', error);
+      current.status = 'error';
+    }).finally(() => scheduleRender());
+    return current;
+  }
+
+  function ensureOlderEntries(monthKey) {
+    const cetele = window.RoTaKipCetele;
+    const from = `${monthKey}-01`;
+    if (!cetele?.loadedFrom || from >= cetele.loadedFrom || olderRequests.has(from)) return;
+    olderRequests.add(from);
+    cetele.loadOlder(from).catch(error => console.warn('Eski alışkanlık kayıtları yüklenemedi:', error));
+  }
+
+  function habitScore(userId, field) {
+    const cetele = window.RoTaKipCetele;
+    const score = { days: 0, amount: 0 };
+    if (!cetele || !cetele.loaded) return score;
+    const month = mode === 'month' ? metrics().monthKey() : mode === 'past' ? pastMonth : null;
+    if (mode !== 'total' && !month) return score;
+    const summary = mode === 'total' ? totalSummaryState() : null;
+    if (month) ensureOlderEntries(month);
+    cetele.entriesForUser(userId).forEach(entry => {
+      if (month && entry.date.slice(0, 7) !== month) return;
+      if (summary && entry.date < summary.before) return;
+      const habit = cetele.habitOf(entry.values?.[field.key]);
+      if (!habit || !habit.done) return;
+      score.days += 1;
+      score.amount += habit.amount || 0;
+    });
+    const base = summary && summary.stats.get(`${String(userId)}|${field.key}`);
+    if (base) {
+      score.days += Number(base.done) || 0;
+      score.amount += Number(base.amount) || 0;
+    }
+    return score;
+  }
+
   // Seçili moddaki gün ve miktar.
   function scoreOf(row) {
+    if (row.habit) return row.habit;
     if (mode === 'month') return row.month;
     if (mode === 'past') return row.past;
     return { days: row.total, amount: row.amount };
-  }
-
-  function capitalize(text) {
-    return text ? text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1) : '';
   }
 
   function sectionVisible() {
@@ -200,6 +282,15 @@
     return { read, missed, filled, amount, rank: read ? 0 : filled ? 1 : missed ? 2 : 3 };
   }
 
+  // Okuma dışı bir alışkanlık seçiliyken Bugün: yaptı (miktar) / yapmadı / boş. todayState ile aynı biçim.
+  function habitTodayState(user, field) {
+    const cetele = window.RoTaKipCetele;
+    const habit = cetele && cetele.loaded ? cetele.habitOf(cetele.getEntry(user._id, metrics().todayKey())?.values?.[field.key]) : null;
+    const read = Boolean(habit && habit.done);
+    const missed = Boolean(habit && !habit.done);
+    return { read, missed, filled: false, amount: read ? habit.amount : null, rank: read ? 0 : missed ? 2 : 3 };
+  }
+
   function todayExtras(userId) {
     const cetele = window.RoTaKipCetele;
     if (!cetele || !cetele.loaded) return '';
@@ -225,10 +316,12 @@
     const month = metrics().monthSummary(records);
     const best = metrics().longestStreak(records);
     const lastRead = records.reduce((latest, record) => (record.status === 'okudum' && record.date > latest ? record.date : latest), '');
+    const field = usesMetric() && !isReadSelected() ? selectedField() : null;
     return {
       user,
       records,
-      today: todayState(user, records),
+      habit: field ? habitScore(String(user._id), field) : null,
+      today: mode === 'today' && !isReadSelected() ? habitTodayState(user, selectedField()) : todayState(user, records),
       past: pastMonth ? metrics().monthSummary(records, `${pastMonth}-01`) : { days: 0, amount: 0 },
       total,
       missed,
@@ -253,8 +346,8 @@
     }
     const x = scoreOf(a);
     const y = scoreOf(b);
-    const tail = mode === 'total' ? 0 : b.total - a.total;
-    return metric === 'amount'
+    const tail = mode === 'total' || !isReadSelected() ? 0 : b.total - a.total;
+    return ranksByAmount()
       ? y.amount - x.amount || y.days - x.days || tail
       : y.days - x.days || y.amount - x.amount || tail;
   }
@@ -275,16 +368,25 @@
     const unit = amountUnit();
     if (mode === 'today') {
       const state = row.today;
+      if (!isReadSelected()) {
+        const habitUnit = selectedUnit();
+        const unitMarkup = habitUnit ? `<small> ${esc(habitUnit)}</small>` : '';
+        const habitText = state.read
+          ? (state.amount !== null ? `${formatNumber(state.amount)}${unitMarkup}` : 'Yaptı')
+          : state.missed ? 'Yapmadı' : selectedField().type === 'sayi' ? `0${unitMarkup}` : '–';
+        return `<strong class="ok-rank-value">${habitText}</strong>`;
+      }
       const text = state.read
         ? (state.amount !== null ? `${formatNumber(state.amount)}<small> ${esc(unit)}</small>` : 'Okudu')
         : state.filled ? 'Doldurdu' : state.missed ? 'Okumadı' : `0<small> ${esc(unit)}</small>`;
       return `<strong class="ok-rank-value">${text}</strong>`;
     }
     const score = scoreOf(row);
-    if (metric === 'amount') {
-      return `<strong class="ok-rank-value">${formatNumber(score.amount)}<small> ${esc(unit)}</small></strong>${score.days > 0 ? `<span class="ok-rank-sub">${score.days} gün</span>` : ''}`;
+    if (ranksByAmount()) {
+      const habitUnit = selectedUnit();
+      return `<strong class="ok-rank-value">${formatNumber(score.amount)}${habitUnit ? `<small> ${esc(habitUnit)}</small>` : ''}</strong>${score.days > 0 ? `<span class="ok-rank-sub">${score.days} gün</span>` : ''}`;
     }
-    return `<strong class="ok-rank-value">${score.days}<small> gün</small></strong>${score.amount > 0 ? `<span class="ok-rank-sub">${formatNumber(score.amount)} ${esc(unit)}</span>` : ''}`;
+    return `<strong class="ok-rank-value">${score.days}<small> gün</small></strong>`;
   }
 
   function rowMarkup(row, isMe) {
@@ -351,7 +453,7 @@
       </div>`;
     const sheet = window.RoTaKipBottomSheet.open({
       title: row.user.name,
-      subtitle: `${row.position}. sıra · ${MODES.find(([key]) => key === mode)[1]}${usesMetric() && metric === 'amount' ? ` · ${unit}` : ''}`,
+      subtitle: `${row.position}. sıra · ${MODES.find(([key]) => key === mode)[1]}${usesMetric() && selectedField() ? ` · ${selectedField().label}` : ''}`,
       className: 'ok-sheet',
       content
     });
@@ -396,7 +498,7 @@
     root.addEventListener('change', event => {
       const metricSelect = event.target.closest('#okumalarRankingMetric');
       if (metricSelect) {
-        metric = metricSelect.value === 'amount' ? 'amount' : 'days';
+        metric = metricSelect.value || null;
         animateNext = true;
         render();
         return;
@@ -443,7 +545,7 @@
       mode = DEFAULT_MODE;
       modeGroup = window.groupid;
       pastMonth = null;
-      metric = 'days';
+      metric = null;
     }
     root.classList.toggle('is-guest', guest);
     document.getElementById('okumalarBolumGrup')?.classList.toggle('is-guest', guest);
@@ -513,15 +615,15 @@
     select.innerHTML = months.map(month => `<option value="${month}"${month === pastMonth ? ' selected' : ''}>${esc(metrics().monthLabel(`${month}-01`))}</option>`).join('');
   }
 
-  // Gün / Sayfa (veya Dakika) seçicisi yalnız Bu ay, Geçmiş aylar ve Toplam modlarında, panelin sağında görünür.
+  // Alışkanlık seçicisi yalnız Bu ay, Geçmiş aylar ve Toplam modlarında (ve birden çok alışkanlık varsa), panelin sağında görünür.
   function renderMetricSwitch() {
     const select = document.getElementById('okumalarRankingMetric');
     if (!select) return;
-    select.hidden = !usesMetric();
+    const fields = ceteleFields();
+    select.hidden = mode === 'guest' || fields.length < 2;
     if (select.hidden) return;
-    const amountOption = select.querySelector('option[value="amount"]');
-    if (amountOption) amountOption.textContent = capitalize(amountUnit());
-    select.value = metric;
+    select.innerHTML = fields.map(field => `<option value="${esc(field.key)}">${esc(field.label)}</option>`).join('');
+    select.value = selectedField().key;
   }
 
   // Bugün: panelin sağında günün toplam miktarı.
@@ -532,7 +634,7 @@
       ? rows.reduce((sum, row) => sum + (row.today.read ? row.today.amount || 0 : 0), 0)
       : 0;
     side.hidden = !(total > 0);
-    side.innerHTML = side.hidden ? '' : `Toplam <strong>${formatNumber(total)}</strong> ${esc(amountUnit())}`;
+    side.innerHTML = side.hidden ? '' : `Toplam <strong>${formatNumber(total)}</strong> ${esc(selectedUnit())}`;
   }
 
   // Geçmiş aylarda başlık yok (solda ay seçici durur).
@@ -540,7 +642,7 @@
     if (mode === 'guest') return `<strong>Bu ayın sıralaması</strong><span class="ok-ranking-unit">${esc(amountUnit())}</span>`;
     if (mode === 'today') {
       const readers = rows.filter(row => row.today.read);
-      return `Bugün · <strong>${readers.length}</strong>/${rows.length} okudu`;
+      return `Bugün · <strong>${readers.length}</strong>/${rows.length} ${isReadSelected() ? 'okudu' : 'yaptı'}`;
     }
     if (mode === 'month') return esc(metrics().monthLabel());
     if (mode === 'past') return pastMonth ? '' : 'Geçmiş aylar';

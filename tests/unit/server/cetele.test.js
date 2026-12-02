@@ -337,7 +337,7 @@ test('çetele özeti: before öncesi kayıtları okuma alanı hariç üye × ala
   world.collections.ceteleEntries.aggregate = async stages => {
     pipeline = stages;
     return [
-      { _id: { userId: USER_A, key: 'kuran' }, first: '2025-03-01', done: 40 },
+      { _id: { userId: USER_A, key: 'kuran' }, first: '2025-03-01', done: 40, amount: 320 },
       { _id: { userId: USER_B, key: 'namaz' }, first: '2026-01-10', done: 7 }
     ];
   };
@@ -355,8 +355,8 @@ test('çetele özeti: before öncesi kayıtları okuma alanı hariç üye × ala
   assert.deepEqual(result.body, {
     before: '2026-09-26',
     stats: [
-      { userId: USER_A, key: 'kuran', first: '2025-03-01', done: 40 },
-      { userId: USER_B, key: 'namaz', first: '2026-01-10', done: 7 }
+      { userId: USER_A, key: 'kuran', first: '2025-03-01', done: 40, amount: 320 },
+      { userId: USER_B, key: 'namaz', first: '2026-01-10', done: 7, amount: 0 }
     ]
   });
   // Yalnız before öncesi; okuma alanı (readingstatuses'tan sayılır) dışarıda bırakılır.

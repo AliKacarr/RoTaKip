@@ -63,7 +63,8 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
     .filter(fileName => fileName.endsWith('.css'))
     .map(fileName => fs.readFileSync(path.join(publicDir, fileName), 'utf8'))
     .join('\n');
-  assert.match(shell, /name="description" content="[^"]*okuma alışkanlıklarınızı ve grup ilerlemenizi takip edin[^"]*"/);
+  // Genel açıklama; rota başına açıklama sunucuda yazılır (page.routes.js SHELL_PAGE_META).
+  assert.match(shell, /name="description" content="RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur[^"]*"/);
   assert.doesNotMatch(shell, /Namaz vakitleri ve tesbihat içeriklerine/);
   assert.match(shell, /id="appNavigation"/);
   assert.equal((shell.match(/<a[^>]+data-route=/g) || []).length, 5);
@@ -1140,7 +1141,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.doesNotMatch(router, /querySelectorAll\(['"]\.scroll-fade-in/);
   assert.match(commonStyles, /\.scroll-fade-in\s*\{[^}]*opacity:\s*1;[^}]*transform:\s*none;[^}]*transition:\s*none;/s);
   // Sıralama: yapışık "Senin sıran" paneli yoktur; kendi satırı listede vurgulanır.
-  assert.doesNotMatch(userCardStyles, /ok-ranking-me/);
+  assert.doesNotMatch(userCardStyles, /ok-ranking-me\b/);
   assert.match(messagePanelStyles, /\.league-promotion-message,[\s\S]*?opacity:\s*1;[\s\S]*?transform:\s*none;/);
   assert.doesNotMatch(readClient('features/readings/analytics/user-cards.js'), /userCardScrollObserver|cardScrollObserver/);
   // İstatistik Chart.js kullanmaz; grafikler yalın SVG/CSS'tir.
@@ -1211,7 +1212,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(stats, /if \(!groupVisible && !ownVisible\) \{\s*state\.dirty = true;\s*return;/);
   assert.match(stats, /openOkumalarDaySheet\?\.\(date, \{ userId: view\.userId \}\)/);
   // Alışkanlık takvimi tek bileşendir: Sayfam'da üye sabit, Grup'ta üye de seçilir; ikisinde de alışkanlık seçilir.
-  assert.match(stats, /const habit = habitCalendarCard\(habitConfig\);[\s\S]*?bindHabitCalendar\(container\.querySelector\('\.ok-habit-calendar'\), habitConfig\)/);
+  assert.match(stats, /const habit = habitCalendarCard\(habitConfig\);[\s\S]*?bindHabitCalendar\(\(ctx\.split \|\| container\)\.querySelector\('\.ok-habit-calendar'\), habitConfig\)/);
   assert.match(stats, /\$\{habitCalendarCard\(groupHabitConfig\)\}[\s\S]*?bindHabitCalendar\(panel\.querySelector\('\.ok-habit-calendar'\), groupHabitConfig\)/);
   assert.match(stats, /const habitConfig = \{ view: ctx\.habit, pickUser: false, user, share: true/);
   assert.match(stats, /const groupHabitConfig = \{[\s\S]*?pickUser: true/);
@@ -1252,7 +1253,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(ranking, /window\.loadUserCards = scheduleRender;/);
   assert.match(ranking, /const DEFAULT_MODE = 'today'/);
   assert.doesNotMatch(ranking, /leaderboardSort|localStorage/);
-  assert.doesNotMatch(ranking, /watchMyRow|okumalarRankingMe/);
+  assert.doesNotMatch(ranking, /watchMyRow|okumalarRankingMe\b/);
   assert.match(readClient('features/readings/group-management.js'), /syncGroupManagementVisibility[\s\S]*?renderUserList\(\);\s*loadGroupSettings\(\);\s*window\.renderOkumalarManage\?\.\(\);/);
   assert.match(readClient('features/readings/group-management.js'), /if \(!document\.body\.classList\.contains\('app-shell-body'\)\)/);
   assert.match(readClient('features/groups/group-bootstrap.js'), /if \(!Object\.hasOwn\(window, 'initialAllData'\)\) window\.initialAllData = null;/);
@@ -1418,7 +1419,7 @@ test('sunucu Okumalar ve bağımsız sekme adreslerini sunar', () => {
     path.join(projectRoot, 'src', 'server', 'modules', 'pages', 'page.routes.js')
   ].map(filePath => fs.readFileSync(filePath, 'utf8')).join('\n');
   assert.match(server, /app\.get\('\/',[\s\S]*?res\.redirect\(302, '\/tesbihat'\)/);
-  assert.match(server, /app\.get\('\/gruplar',[\s\S]*?sendHtmlFile\(res, publicPath, 'app-shell\.html'\)/);
+  assert.match(server, /app\.get\('\/gruplar',[\s\S]*?sendAppShell\(res, publicPath, '\/gruplar', SHELL_PAGE_META\['\/gruplar'\]\)/);
   assert.doesNotMatch(server, /gruplar-embedded/);
   assert.match(server, /app\.get\('\/grup\/:groupId\/', \(req, res\) =>/);
   assert.match(server, /app\.get\('\/group\/:groupId', \(req, res\) =>[\s\S]*?res\.redirect\(302, appendQueryString\(target, req\.query\)\)/);
@@ -1600,8 +1601,7 @@ test('her grup tek günlük çetele kullanır: ilk alan okuma (lig) alanıdır, 
   assert.match(settings, /if \(index <= 0 \|\| target <= 0/);
   assert.match(settings, /setCurrentAmountType\?\.\(data\.group && data\.group\.amountType\)/);
 
-  // Diğer alışkanlıkların aylık toplamları yalnızca kişisel görünümdedir (Grup'ta yok).
-  assert.match(stats, /function fieldTotalsCard\(user\)[\s\S]*?!cetele\.loaded\) return ''/);
-  assert.doesNotMatch(stats, /fieldTotalsCard\(list/);
+  // Aylık alışkanlık toplamları kartı kaldırıldı; Grup/Kişi anahtarı da yok.
+  assert.doesNotMatch(stats, /fieldTotalsCard/);
   assert.doesNotMatch(stats, /canViewAll/);
 });
