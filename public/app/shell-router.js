@@ -217,6 +217,7 @@ async function revealRouteAfterLoader(view, options = {}) {
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
   if (options.useInitialTabLoader) {
     // Yükleyici solarken içerik de girer (çapraz geçiş); ardışık olursa aradaki ~1 sn boş beyaz ekran görünür.
+    options.beforeReveal?.();
     const hiding = hideInitialTabLoader(options.sequence);
     await revealRouteContent(view);
     if (!await hiding) return false;
@@ -224,6 +225,8 @@ async function revealRouteAfterLoader(view, options = {}) {
   }
   if (options.transitionLoader) await hideRouteTransitionLoader(options.transitionLoader);
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
+  // Efekt, yükleyici kapandıktan sonra (içerik görünmeden hemen önce) kurulur; yoksa yükleyicinin arkasında oynayıp biter.
+  options.beforeReveal?.();
   await revealRouteContent(view);
   return true;
 }
@@ -917,8 +920,10 @@ async function navigate(url, options = {}) {
     if (revealAfterLifecycle) {
       // Grup sayfası açılırken açık bölümün kartları sırayla belirir; efekt görünüm görünür olmadan kurulur ki
       // kartlar bir kare tam görünüp sonra gizlenmesin.
-      if (route.name === 'okumalar' && !isInviteOnboarding) window.RoTaKipOkumalarSections?.cascade?.();
-      await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, sequence });
+      const beforeReveal = route.name === 'okumalar' && !isInviteOnboarding
+        ? () => window.RoTaKipOkumalarSections?.cascade?.()
+        : undefined;
+      await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, sequence, beforeReveal });
     }
     window.revealPendingReadingMessagePanels?.(activeView);
     if (route.name === 'okumalar' && !isInviteOnboarding) {

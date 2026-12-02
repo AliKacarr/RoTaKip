@@ -18,6 +18,8 @@
   const MEDALS = { 1: 'birincilik.webp', 2: 'ikincilik.webp', 3: 'üçüncülük.webp' };
   let frame = null;
   let dirty = true;
+  // Son çizimin misafir durumu (hiç çizilmediyse null).
+  let renderedGuest = null;
   let bound = false;
   // Kullanıcı ölçüt/ay değiştirdiğinde bir sonraki çizim animasyonla gelir (veri tazelemelerinde animasyon yok).
   let animateNext = false;
@@ -533,12 +535,15 @@
   function render() {
     const root = document.getElementById('okumalarRanking');
     if (!root || !window.globalDataStore || !metrics()) return;
-    if (!sectionVisible()) {
+    const guest = isGuest();
+    // Gizli bölümde çizim ertelenir; ama giriş/çıkışla misafir durumu değiştiyse sıralama hemen yenilenir, yoksa bölüm
+    // açılırken (istatistikler hazır, sıralama bayat) eski misafir kartları bir an görünür.
+    if (!sectionVisible() && (renderedGuest === null || renderedGuest === guest)) {
       dirty = true;
       return;
     }
     dirty = false;
-    const guest = isGuest();
+    renderedGuest = guest;
     if (guest) {
       mode = 'guest';
     } else if (!mode || mode === 'guest' || modeGroup !== window.groupid) {
