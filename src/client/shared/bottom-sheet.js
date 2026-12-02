@@ -131,6 +131,9 @@
         lastHeight = next;
         const viewportChanged = window.innerHeight !== lastViewportHeight;
         lastViewportHeight = window.innerHeight;
+        // Panel yükselirken (içerik henüz gizli) gelen boy değişimi yükselme geçişini kesmesin;
+        // boy geçişi ancak panel yerine oturduktan sonra çalışır.
+        if (!sheet.classList.contains('is-ready')) return;
         if (viewportChanged || !previous || Math.abs(next - previous) < 2) return;
         resizing = true;
         sheet.style.transition = 'none';

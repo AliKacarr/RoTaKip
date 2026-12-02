@@ -20,43 +20,6 @@
   margin-top: 10px;
 }
 
-/* Diğer alanların bu ayki toplamları */
-.ok-field-totals {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ok-field-totals li {
-  display: grid;
-  gap: 6px;
-}
-
-.ok-field-totals li > small {
-  color: var(--ok-muted);
-  font-size: 15px;
-}
-
-.ok-field-total-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.ok-field-total-head strong {
-  font-size: 19px;
-}
-
-.ok-field-total-head small {
-  color: var(--ok-muted);
-  font-size: 15px;
-}
-
 .ok-stats-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -404,6 +367,12 @@ button.ok-cal-cell:focus-visible {
   background: #f0a09c;
 }
 
+/* Grupta yarıdan azının yaptığı gün: kırmızı değil, vurgu renginin açık tonu */
+.ok-legend .is-partial,
+.ok-heat-week i.is-partial {
+  background: deepskyblue;
+}
+
 .ok-legend .is-empty {
   background: #f1f2f6;
 }
@@ -586,7 +555,7 @@ button.ok-cal-cell:focus-visible {
 
 .ok-tracker-corner.is-value strong {
   color: var(--ok-accent);
-  font-size: 30px;
+  font-size: 25px;
   font-weight: 800;
   line-height: 1;
 }
@@ -837,20 +806,18 @@ button.ok-tracker-cell:active .ok-tracker-mark {
   font-size: 11px;
 }
 
-.ok-tracker-cell.is-empty .ok-tracker-mark {
-  color: #c3c7d1;
-}
-
 .ok-tracker-cell.is-missed .ok-tracker-mark {
   background: var(--ok-danger-tint);
   color: var(--ok-danger);
 }
 
-/* Bugün henüz girilmemiş: boş halka */
+/* Girilmemiş gün (bugün dahil): boş halka */
+.ok-tracker-cell.is-empty .ok-tracker-mark,
 .ok-tracker-cell.is-pending .ok-tracker-mark {
   border: 2.5px solid #cfd3dc;
 }
 
+button.ok-tracker-cell.is-empty:hover .ok-tracker-mark,
 button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   border-color: var(--ok-tracker-color, var(--ok-accent));
 }
@@ -881,7 +848,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 }
 
 .ok-tracker-legend .ok-tracker-cell {
-  --ok-tracker-mark: 20px;
+  --ok-tracker-mark: 24px;
   height: auto;
 }
 
@@ -1299,7 +1266,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   }
 
   .ok-tracker-corner.is-value strong {
-    font-size: 26px;
+    font-size: 25px;
   }
 
   .ok-tracker-legend {

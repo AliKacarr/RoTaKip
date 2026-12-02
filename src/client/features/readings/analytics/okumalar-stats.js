@@ -103,59 +103,13 @@
 
   // ---- Kişisel -------------------------------------------------------------
 
-  // Son 7 gün; miktar girilmişse miktar, girilmemişse okunan gün karşılaştırılır.
-  function lastSevenCard(records) {
-    const today = metrics().todayKey();
-    const byDate = new Map(records.map(record => [record.date, record]));
-    const hasAmounts = records.some(record => amountOf(record) !== null);
-    const valueFor = date => {
-      const record = byDate.get(date);
-      if (!record || record.status !== 'okudum') return 0;
-      return hasAmounts ? (amountOf(record) || 0) : 1;
-    };
-    const days = datesBetween(metrics().addDays(today, -6), today);
-    const previous = datesBetween(metrics().addDays(today, -13), metrics().addDays(today, -7));
-    const sum = list => list.reduce((total, date) => total + valueFor(date), 0);
-    const current = sum(days);
-    const before = sum(previous);
-    const diff = current - before;
-    const unit = hasAmounts ? amountUnit() : 'gün';
-    const peak = Math.max(1, ...days.map(valueFor));
-    let compare = 'geçen haftayla aynı';
-    if (diff > 0) compare = `geçen haftadan <strong class="is-up">${formatNumber(diff)} ${esc(unit)} fazla</strong>`;
-    if (diff < 0) compare = `geçen haftadan <strong class="is-down">${formatNumber(-diff)} ${esc(unit)} az</strong>`;
-
-    return `
-      <article class="ok-card ok-stats-card">
-        <div class="ok-card-head">
-          <h3 class="ok-card-title">Son 7 gün</h3>
-          <span class="ok-card-aside">${formatNumber(current)} ${esc(unit)}</span>
-        </div>
-        <p class="ok-stats-compare">${compare}</p>
-        <div class="ct-chart ok-chart" role="img" aria-label="Son 7 günün okuma değerleri">
-          ${days.map(date => {
-            const value = valueFor(date);
-            const record = byDate.get(date);
-            const parsed = metrics().parseKey(date);
-            const label = metrics().DAY_LABELS[(parsed.getDay() + 6) % 7];
-            const missed = record && record.status === 'okumadım';
-            const text = missed ? 'okumadı' : value ? (hasAmounts ? `${formatNumber(value)} ${unit}` : 'okudu') : 'boş';
-            return `
-              <div class="ct-bar${date === today ? ' is-today' : ''}${missed ? ' is-missed' : ''}" title="${esc(`${shortDate(date)}: ${text}`)}">
-                <span class="ct-bar-fill" style="height: ${value ? Math.max(6, (value / peak) * 100).toFixed(1) : 0}%;">${hasAmounts && value ? `<span class="ok-bar-value">${formatNumber(value)}</span>` : ''}</span>
-                <span class="ct-bar-label">${label}</span>
-              </div>`;
-          }).join('')}
-        </div>
-      </article>`;
-  }
-
-  // Takvim ve yıllık görünümün renk açıklaması: yapıldı / yapılmadı / boş (üç renk).
-  function stateLegend(isRead, group = false) {
-    const verb = isRead ? 'okudu' : 'yaptı';
-    const done = group ? `Yarısı+ ${verb}` : (isRead ? 'Okundu' : 'Yapıldı');
-    const missed = group ? 'Yarıdan az' : (isRead ? 'Okunmadı' : 'Yapılmadı');
-    return `<span class="ok-legend" aria-hidden="true"><i class="is-done"></i>${done}<i class="is-missed"></i>${missed}<i class="is-empty"></i>Boş</span>`;
+  // Takvim, çizelge ve yıllık görünümün renk açıklaması: yapıldı / yapılmadı / boş (üç renk).
+  // Grupta yalnız kitap okuma alışkanlığı varsa "okundu/okunmadı", birden fazla alışkanlık varsa "yapıldı/yapılmadı" yazar.
+  function stateLegend(onlyReading, group = false) {
+    const verb = onlyReading ? 'okudu' : 'yaptı';
+    const done = group ? `Yarısı+ ${verb}` : (onlyReading ? 'Okundu' : 'Yapıldı');
+    const missed = group ? `Yarıdan azı ${verb}` : (onlyReading ? 'Okunmadı' : 'Yapılmadı');
+    return `<span class="ok-legend" aria-hidden="true"><i class="is-done"></i>${done}<i class="${group ? 'is-partial' : 'is-missed'}"></i>${missed}<i class="is-empty"></i>Boş</span>`;
   }
 
   // Yıllık güç: seçilen alışkanlığın son 53 haftası; oklar her adımda bir yıl (53 hafta) daha eskiye gider.
@@ -276,7 +230,8 @@
           className = 'is-done';
           doneDays += 1;
         } else if (status.seen) {
-          className = 'is-missed';
+          // Grupta yarıdan azının yaptığı gün "yapılmadı" değildir; kırmızı yerine açık vurgu tonu.
+          className = config.group ? 'is-partial' : 'is-missed';
         }
         const title = config.group && status.seen ? `${shortDate(date)}: ${status.done}/${members.length} üye` : shortDate(date);
         cells.push(`<i class="${className}" title="${esc(title)}"></i>`);
@@ -311,7 +266,7 @@
         </div>
         <div class="ok-cal-foot ok-heat-foot">
           ${foot}
-          ${stateLegend(isRead, config.group)}
+          ${stateLegend(fields.length < 2, config.group)}
         </div>
       </article>`;
   }
@@ -478,16 +433,15 @@
 
   // Bir üyenin tüm kişi grafikleri; ctx = { habit, rerender, beforeEdit } her çizim alanına (Sayfam / alt panel) özeldir.
   function renderPersonal(container, user, ctx) {
-    const records = recordsOf(user._id);
     const list = [user];
     const habitConfig = { view: ctx.habit, pickUser: false, user, share: true, beforeEdit: ctx.beforeEdit };
     const weekConfig = { view: ctx.week, group: false, user, beforeEdit: ctx.beforeEdit };
     const week = weekGridCard(weekConfig);
     const habit = habitCalendarCard(habitConfig);
-    const lastSeven = lastSevenCard(records);
-    const trend = trendCard(list, { title: 'Haftalık güç', label: 'Bu hafta', personal: true });
-    const weekdays = weekdayCard(list);
-    const totals = fieldTotalsCard(user);
+    const trendConfig = { view: ctx.trend, members: () => list, personal: true, draw: trendCard };
+    const weekdayConfig = { view: ctx.weekday, members: () => list, personal: true, draw: weekdayCard };
+    const trend = trendCard(trendConfig);
+    const weekdays = weekdayCard(weekdayConfig);
     const heatConfig = { view: ctx.heat, user };
     const heatmap = heatmapCard(heatConfig);
     const badges = badgesCard({ user });
@@ -496,25 +450,25 @@
     // Aksi halde (telefon, alt panel) tek akışta çizilir.
     if (ctx.split) {
       ctx.split.replaceChildren();
-      ctx.split.insertAdjacentHTML('beforeend', [week, lastSeven, heatmap].join(''));
-      container.innerHTML = [habit, weekdays, trend, totals, badges].join('');
+      ctx.split.insertAdjacentHTML('beforeend', [week, habit].join(''));
+      container.innerHTML = [weekdays, trend, heatmap, badges].join('');
     } else {
       container.innerHTML = `
         ${week}
         ${habit}
         <div class="ok-stats-wide ok-stats-flow">
-          ${lastSeven}
           ${weekdays}
           ${trend}
-          ${totals}
           ${heatmap}
         </div>
         ${badges}`;
     }
 
     bindWeekGrid((ctx.split || container).querySelector('.ok-tracker-grid'), weekConfig);
-    bindHabitCalendar(container.querySelector('.ok-habit-calendar'), habitConfig);
-    bindHeatmap((ctx.split || container).querySelector('.ok-heatmap'), heatConfig);
+    bindHabitCalendar((ctx.split || container).querySelector('.ok-habit-calendar'), habitConfig);
+    bindPowerCard(container.querySelector('.ok-power-trend'), trendConfig);
+    bindPowerCard(container.querySelector('.ok-power-weekday'), weekdayConfig);
+    bindHeatmap(container.querySelector('.ok-heatmap'), heatConfig);
   }
 
   // ---- Grup ----------------------------------------------------------------
@@ -559,47 +513,6 @@
       </div>`;
   }
 
-  // Okuma alanı dışındaki sayı alanlarının bu ayki toplamları (yalnızca kişisel görünümde; Grup'ta yok).
-  function fieldTotalsCard(user) {
-    const cetele = window.RoTaKipCetele;
-    if (!cetele || !cetele.loaded) return '';
-    const fields = cetele.extraFields().filter(field => field.type === 'sayi');
-    if (!fields.length) return '';
-    const month = metrics().monthKey();
-    const rows = fields.map(field => {
-      let total = 0;
-      let days = 0;
-      cetele.entriesForUser(user._id).forEach(entry => {
-        if (String(entry.date).slice(0, 7) !== month) return;
-        // Olumsuz seçenek: yapılan gün sayılmaz. Olumlu yazı seçeneği ("Kıldım"): gün sayılır, toplama katkısı yok.
-        const habit = cetele.habitOf(entry.values?.[field.key]);
-        if (!habit || !habit.done) return;
-        days += 1;
-        if (habit.amount !== null) total += habit.amount;
-      });
-      return { field, total, days };
-    });
-    const max = Math.max(1, ...rows.map(row => row.days));
-    return `
-      <article class="ok-card ok-stats-card">
-        <div class="ok-card-head">
-          <h3 class="ok-card-title">Diğer alışkanlıklar</h3>
-          <span class="ok-card-aside">${esc(metrics().monthLabel())}</span>
-        </div>
-        <ul class="ok-field-totals">
-          ${rows.map(row => `
-            <li>
-              <div class="ok-field-total-head">
-                <span>${esc(row.field.label)}</span>
-                <strong><small>Toplam</small> ${formatNumber(row.total)}${row.field.unit ? ` <small>${esc(row.field.unit)}</small>` : ''}</strong>
-              </div>
-              <div class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${((row.days / max) * 100).toFixed(1)}%;"></span></div>
-              <small>${row.days} kayıt</small>
-            </li>`).join('')}
-        </ul>
-      </article>`;
-  }
-
   // ---- Alışkanlık takvimi --------------------------------------------------
   // Seçilen üyenin seçilen alışkanlığı aylık takvimde görünür; Sayfam'da (ve üye panelinde) üye sabittir,
   // Grup'ta üye de seçilir. Okuma alışkanlığı tüm okuma geçmişinden, diğerleri son 63 gün için çetele
@@ -622,6 +535,7 @@
     habitMonths.clear();
     weekViews.own = newWeekView();
     weekViews.group = newWeekView();
+    Object.keys(powerViews).forEach(key => { powerViews[key] = newPowerView(); });
     weekLoad = null;
     weekSummary = null;
   }
@@ -810,7 +724,7 @@
           <div class="ok-cal-grid" aria-busy="${loading ? 'true' : 'false'}">${cells.join('')}</div>
           <div class="ok-cal-foot">
             ${foot}
-            ${stateLegend(isRead)}
+            ${stateLegend(fields.length < 2)}
           </div>
         </div>
       </article>`;
@@ -1115,7 +1029,6 @@
       detail = 'henüz girilmedi';
     } else {
       classes.push('is-empty');
-      mark = ICON_CROSS;
       detail = 'girilmedi';
     }
     const parsed = metrics().parseKey(date);
@@ -1247,9 +1160,10 @@
         </div>
         <div class="ok-cal-foot ok-tracker-foot${foot ? ' has-message' : ''}">
           ${foot}
-          <span class="ok-tracker-legend" aria-hidden="true">
-            <span class="ok-tracker-cell is-done"><span class="ok-tracker-mark">${ICON_CHECK}</span></span>yapıldı
-            <span class="ok-tracker-cell is-empty"><span class="ok-tracker-mark">${ICON_CROSS}</span></span>yapılmadı
+          <span class="ok-tracker-legend" aria-hidden="true" style="--ok-tracker-color: ${TRACKER_COLORS[0]};">
+            <span class="ok-tracker-cell is-done${rowsMarkup.includes('has-amount') ? ' has-amount' : ''}"><span class="ok-tracker-mark">${ICON_CHECK}</span></span>${fields.length < 2 ? 'okundu' : 'yapıldı'}
+            <span class="ok-tracker-cell is-missed"><span class="ok-tracker-mark">${ICON_CROSS}</span></span>${fields.length < 2 ? 'okunmadı' : 'yapılmadı'}
+            <span class="ok-tracker-cell is-empty"><span class="ok-tracker-mark"></span></span>boş
           </span>
         </div>
       </article>`;
@@ -1346,16 +1260,110 @@
     return PERCENT_SUFFIXES[key][kind === 'den' ? 0 : 1];
   }
 
+  // Haftalık / Günlük güç: seçilen alışkanlığın son 12 haftadaki katılım yüzdesi. Okuma alışkanlığı okuma
+  // kayıtlarından, diğerleri çetele deposundan (63 günden eski günler /api/cetele'den) hesaplanır.
+  // config = { view, members(), personal, draw }; view = { groupId, fieldKey } kartın kendi alışkanlık seçimidir.
+  function newPowerView() {
+    return { groupId: null, fieldKey: null };
+  }
+
+  const powerViews = {
+    ownTrend: newPowerView(),
+    ownWeekday: newPowerView(),
+    groupTrend: newPowerView(),
+    groupWeekday: newPowerView()
+  };
+
+  function powerSource(config, from) {
+    const cetele = window.RoTaKipCetele;
+    const view = config.view;
+    if (view.groupId !== window.groupid) Object.assign(view, newPowerView(), { groupId: window.groupid });
+    const members = config.members();
+    const fields = cetele ? cetele.activeFields() : [];
+    const field = fields.find(item => item.key === view.fieldKey) || fields[0] || null;
+    view.fieldKey = field ? field.key : null;
+    const isRead = !field || field.key === cetele.readField().key;
+    const today = metrics().todayKey();
+    const storeStart = metrics().addDays(today, -(CETELE_STORE_DAYS - 1));
+    const remote = !isRead && from < storeStart ? remoteHeatRange(from, today) : null;
+    const failed = Boolean(remote && remote.status === 'error');
+    const loading = !isRead && (!cetele || !cetele.loaded || Boolean(remote && remote.status === 'loading'));
+    const isDone = (member, date) => {
+      if (isRead) return statusMapOf(member._id)[date] === 'okudum';
+      const value = remote && date < storeStart
+        ? remote.entries.get(`${String(member._id)}|${date}`)?.[field.key]
+        : cetele.getEntry(member._id, date)?.values?.[field.key];
+      const info = habitDayOf(value, false);
+      return Boolean(info && info.done);
+    };
+    const rate = dates => {
+      if (loading || failed || !members.length || !dates.length) return 0;
+      let done = 0;
+      members.forEach(member => dates.forEach(date => { if (isDone(member, date)) done += 1; }));
+      return done / (members.length * dates.length);
+    };
+    return { fields, field, isRead, loading, failed, rate, range: remote ? `${from}|${today}` : '' };
+  }
+
+  function powerHeadMarkup(title, source) {
+    const picker = source.fields.length ? `
+        <div class="ok-habit-pickers">
+          <select class="ok-habit-select" data-power-field aria-label="Alışkanlık seç">
+            ${source.fields.map(item => `<option value="${esc(item.key)}"${item.key === source.field.key ? ' selected' : ''}>${esc(item.label)}</option>`).join('')}
+          </select>
+        </div>` : '';
+    return `
+        <div class="ok-card-head">
+          <h3 class="ok-card-title">${title}</h3>
+        </div>${picker}`;
+  }
+
+  // Yükleniyor / hata durumunda karşılaştırma satırının yerine geçen ileti; sorun yoksa boş döner.
+  function powerStateMessage(source) {
+    if (source.failed) return 'Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-power-retry>Tekrar dene</button>';
+    if (source.loading) return 'Kayıtlar yükleniyor…';
+    return '';
+  }
+
+  // Alışkanlık seçimi yalnız kartı yeniden çizer; uzak kayıtlar gelince de kart kendini tazeler.
+  function bindPowerCard(card, config) {
+    if (!card) return;
+    const redraw = focus => {
+      const holder = document.createElement('template');
+      holder.innerHTML = config.draw(config).trim();
+      const next = holder.content.firstElementChild;
+      if (!next) return;
+      card.replaceWith(next);
+      bindPowerCard(next, config);
+      if (focus) next.querySelector(focus)?.focus();
+    };
+    card.querySelector('[data-power-field]')?.addEventListener('change', event => {
+      config.view.fieldKey = event.target.value;
+      redraw('[data-power-field]');
+    });
+    card.querySelector('[data-power-retry]')?.addEventListener('click', () => {
+      [...heatRanges.keys()].forEach(key => { if (key.startsWith(`${window.groupid}|`)) heatRanges.delete(key); });
+      redraw();
+    });
+    const range = card.dataset.powerRange;
+    if (range) {
+      const [from, to] = range.split('|');
+      const item = heatRanges.get(`${window.groupid}|${from}|${to}`);
+      if (item && item.status === 'loading') item.waiters.push(() => { if (card.isConnected) redraw(); });
+    }
+  }
+
   // 12 haftalık katılım yüzdesi; içinde bulunulan hafta yalnız geçen günlerle hesaplanır.
-  function trendCard(list, options = {}) {
+  function trendCard(config) {
     const today = metrics().todayKey();
     const thisWeek = metrics().weekStartKey(today);
+    const source = powerSource(config, metrics().addDays(thisWeek, -7 * (TREND_WEEKS - 1)));
     const points = [];
     for (let index = TREND_WEEKS - 1; index >= 0; index--) {
       const start = metrics().addDays(thisWeek, -7 * index);
       const end = metrics().addDays(start, 6);
       const dates = datesBetween(start, end < today ? end : today);
-      points.push({ start, value: Math.round(participationRate(list, dates) * 100) });
+      points.push({ start, value: Math.round(source.rate(dates) * 100) });
     }
     const width = 320;
     const height = 150;
@@ -1377,15 +1385,15 @@
       : '').join('');
     const dots = points.map((point, index) => `<circle cx="${x(index).toFixed(1)}" cy="${y(point.value).toFixed(1)}" r="${index === points.length - 1 ? 4.5 : 3}" class="ok-line-dot${index === points.length - 1 ? ' is-last' : ''}"><title>${esc(shortDate(point.start))} haftası: %${point.value}</title></circle>`).join('');
     const delta = last.value - previous.value;
+    const message = powerStateMessage(source);
+    let compare = `bu hafta <strong>%${last.value}</strong>, geçen haftayla aynı`;
+    if (delta !== 0) compare = `<strong class="${delta > 0 ? 'is-up' : 'is-down'}">%${previous.value}${percentSuffix(previous.value, 'den')} %${last.value}${percentSuffix(last.value, 'e')} ${delta > 0 ? 'yükseliş' : 'düşüş'}</strong>`;
 
     return `
-      <article class="ok-card ok-stats-card">
-        <div class="ok-card-head">
-          <h3 class="ok-card-title">${esc(options.title || 'Haftalık güç')}</h3>
-          <span class="ok-card-aside">${esc(options.label || 'Bu hafta')} %${last.value}</span>
-        </div>
-        <p class="ok-stats-compare">${delta === 0 ? 'geçen haftayla aynı' : `<strong class="${delta > 0 ? 'is-up' : 'is-down'}">%${previous.value}${percentSuffix(previous.value, 'den')} %${last.value}${percentSuffix(last.value, 'e')} ${delta > 0 ? 'yükseliş' : 'düşüş'}</strong>`}</p>
-        <svg class="ok-line" viewBox="0 0 ${width} ${height}" role="img" aria-label="Son ${TREND_WEEKS} haftanın ${options.personal ? 'okuma' : 'katılım'} yüzdesi">
+      <article class="ok-card ok-stats-card ok-power-trend${source.loading ? ' is-loading' : ''}"${source.range ? ` data-power-range="${source.range}"` : ''}>
+        ${powerHeadMarkup('Haftalık güç', source)}
+        <p class="ok-stats-compare">${message || compare}</p>
+        <svg class="ok-line" viewBox="0 0 ${width} ${height}" role="img" aria-label="Son ${TREND_WEEKS} haftanın ${esc(source.field ? source.field.label : 'katılım')} yüzdesi">
           ${grid}
           <polygon points="${area}" class="ok-line-area"></polygon>
           <polyline points="${line}" class="ok-line-path"></polyline>
@@ -1395,14 +1403,15 @@
       </article>`;
   }
 
-  function weekdayCard(list) {
+  function weekdayCard(config) {
     const today = metrics().todayKey();
     const from = metrics().addDays(metrics().weekStartKey(today), -7 * (TREND_WEEKS - 1));
+    const source = powerSource(config, from);
     const buckets = metrics().DAY_LABELS.map(() => []);
     datesBetween(from, today).forEach(date => {
       buckets[(metrics().parseKey(date).getDay() + 6) % 7].push(date);
     });
-    const values = buckets.map(dates => Math.round(participationRate(list, dates) * 100));
+    const values = buckets.map(dates => Math.round(source.rate(dates) * 100));
     const peak = Math.max(...values);
     const low = Math.min(...values);
     const dayName = index => WEEKDAY_NAMES[(index + 1) % 7];
@@ -1412,19 +1421,17 @@
     // Eşitlikte tek bir günü "en çok/en az" göstermek yanıltır: eşit günler birlikte vurgulanır,
     // üçten fazla günün eşit olduğu uç cümlede anılmaz.
     const listNames = names => `<strong>${names.join(' ve ')}</strong>`;
+    const verb = source.isRead ? 'okunuyor' : 'yapılıyor';
     let compare;
     if (peak === low) compare = 'Tüm günlerde katılım <strong>eşit</strong>';
-    else if (bestNames.length > 2) compare = `En az ${listNames(weakNames)} okunuyor`;
-    else if (weakNames.length > 2) compare = `En çok ${listNames(bestNames)} okunuyor`;
-    else compare = `En çok ${listNames(bestNames)}, en az ${listNames(weakNames)} okunuyor`;
+    else if (bestNames.length > 2) compare = `En az ${listNames(weakNames)} ${verb}`;
+    else if (weakNames.length > 2) compare = `En çok ${listNames(bestNames)} ${verb}`;
+    else compare = `En çok ${listNames(bestNames)}, en az ${listNames(weakNames)} ${verb}`;
     const highlightPeak = peak > 0 && peak !== low;
     return `
-      <article class="ok-card ok-stats-card">
-        <div class="ok-card-head">
-          <h3 class="ok-card-title">Günlük güç</h3>
-          <span class="ok-card-aside">son ${TREND_WEEKS} hafta</span>
-        </div>
-        <p class="ok-stats-compare">${compare}</p>
+      <article class="ok-card ok-stats-card ok-power-weekday${source.loading ? ' is-loading' : ''}"${source.range ? ` data-power-range="${source.range}"` : ''}>
+        ${powerHeadMarkup('Günlük güç', source)}
+        <p class="ok-stats-compare">${powerStateMessage(source) || compare}</p>
         <div class="ct-chart ok-chart" role="img" aria-label="Haftanın günlerine göre katılım">
           ${values.map((value, index) => `
             <div class="ct-bar${highlightPeak && value === peak ? ' is-today' : ''}" title="${dayName(index)}: %${value}">
@@ -1456,8 +1463,8 @@
       const barHeight = Math.max(4, (readers / list.length) * (height - 6));
       return `<rect class="ok-spark-bar is-read" x="${x}" y="${(height - barHeight).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${barHeight.toFixed(2)}" rx="2"><title>${title}</title></rect>`;
     }).join('');
-    const button = (path, icon, label) => `
-      <button type="button" class="ok-daily" data-group-link="${path}">
+    const button = (action, icon, label) => `
+      <button type="button" class="ok-daily" data-group-action="${action}">
         <i class="${icon}" aria-hidden="true"></i><span>${label}</span>
       </button>`;
     return `
@@ -1470,10 +1477,52 @@
         <div class="ok-spark-axis" aria-hidden="true"><span>${esc(shortDate(dates[0]))}</span><span>Bugün</span></div>
       </figure>
       <div class="ok-daily-row">
-        ${button('/tefekkur', 'fa-solid fa-star', 'Günün tefekkürü')}
-        ${button('/makaleler', 'fa-solid fa-newspaper', 'Günün makalesi')}
+        ${button('tefekkur', 'fa-solid fa-star', 'Günün tefekkürü')}
+        ${button('article', 'fa-solid fa-newspaper', 'Günün makalesi')}
       </div>`;
   }
+
+  // Günün tefekkürü: Tesbihat › Günün Ayeti ile aynı seçim (tarihe göre sıradaki ayet); Tefekkür okuyucusu o kartta açılır.
+  async function openDailyTefekkur() {
+    const url = '/tefekkur?bolum=ayet';
+    try {
+      const response = await fetch('/api/tefekkur/texts/ayet', { headers: { Accept: 'application/json' } });
+      const data = response.ok ? await response.json() : null;
+      const items = Array.isArray(data && data.items) ? data.items.filter(item => item && typeof item.text === 'string' && item.text) : [];
+      if (items.length) {
+        const [year, month, day] = metrics().todayKey().split('-').map(Number);
+        const item = items[Math.floor(Date.UTC(year, month - 1, day) / 86400000) % items.length];
+        try {
+          window.localStorage.setItem('rotakip:tefekkur-focus', `text:ayet:${item.id}`);
+        } catch (_error) { /* depolama kapalıysa okuyucu kaldığı karttan açılır */ }
+      }
+    } catch (_error) { /* liste alınamazsa bölüm kaldığı karttan açılır */ }
+    window.navigateRoTaKip?.(url);
+  }
+
+  // Günün makalesi: Makaleler'deki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makalenin bağlantısını açar.
+  async function openDailyArticle() {
+    let pool = [];
+    try {
+      const response = await fetch('/api/articles/preview?perCategory=4', { headers: { Accept: 'application/json' } });
+      const data = response.ok ? await response.json() : null;
+      (data && Array.isArray(data.categories) ? data.categories : []).forEach(category => {
+        (Array.isArray(category.articles) ? category.articles : []).forEach(article => {
+          const link = typeof window.safeExternalUrl === 'function' ? window.safeExternalUrl(article.destination_url) : '';
+          if (link) pool.push(link);
+        });
+      });
+    } catch (_error) {
+      pool = [];
+    }
+    if (!pool.length) {
+      window.showNotification?.('Şu an önerilecek makale bulunamadı.', 'info');
+      return;
+    }
+    window.open(pool[Math.floor(Math.random() * pool.length)], '_blank', 'noopener');
+  }
+
+  const GROUP_ACTIONS = { tefekkur: openDailyTefekkur, article: openDailyArticle };
 
   function renderGroup(panel) {
     const list = users();
@@ -1492,15 +1541,25 @@
       </article>
       ${weekGridCard(groupWeekConfig)}
       ${habitCalendarCard(groupHabitConfig)}
-      ${weekdayCard(list)}
-      ${trendCard(list)}
+      ${weekdayCard(groupWeekdayConfig)}
+      ${trendCard(groupTrendConfig)}
       ${heatmapCard(groupHeatConfig)}
       ${badgesCard(groupBadgeConfig)}`;
-    panel.querySelectorAll('[data-group-link]').forEach(button => {
-      button.addEventListener('click', () => window.navigateRoTaKip?.(button.dataset.groupLink));
+    panel.querySelectorAll('[data-group-action]').forEach(button => {
+      button.addEventListener('click', async () => {
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+          await GROUP_ACTIONS[button.dataset.groupAction]?.();
+        } finally {
+          button.disabled = false;
+        }
+      });
     });
     bindWeekGrid(panel.querySelector('.ok-tracker-grid'), groupWeekConfig);
     bindHabitCalendar(panel.querySelector('.ok-habit-calendar'), groupHabitConfig);
+    bindPowerCard(panel.querySelector('.ok-power-weekday'), groupWeekdayConfig);
+    bindPowerCard(panel.querySelector('.ok-power-trend'), groupTrendConfig);
     bindHeatmap(panel.querySelector('.ok-heatmap'), groupHeatConfig);
   }
 
@@ -1520,6 +1579,8 @@
     get habit() { return habitViews.own; },
     get week() { return weekViews.own; },
     get heat() { return heatViews.own; },
+    get trend() { return powerViews.ownTrend; },
+    get weekday() { return powerViews.ownWeekday; },
     get split() { return mobileQuery.matches ? null : document.getElementById('okumalarStatsPersonalMain'); },
     rerender: () => render()
   };
@@ -1541,6 +1602,18 @@
   };
 
   const groupBadgeConfig = { group: true };
+
+  // Grup › Haftalık güç ve Günlük güç: tüm üyeler, alışkanlık seçilir.
+  const groupTrendConfig = {
+    get view() { return powerViews.groupTrend; },
+    members: () => users(),
+    draw: trendCard
+  };
+  const groupWeekdayConfig = {
+    get view() { return powerViews.groupWeekday; },
+    members: () => users(),
+    draw: weekdayCard
+  };
 
   // Grup › Alışkanlık çizelgesi: satırlar üyeler, alışkanlık seçilir.
   const groupWeekConfig = {
@@ -1613,6 +1686,8 @@
       habit: newHabitView(),
       week: newWeekView(),
       heat: newHeatView(),
+      trend: newPowerView(),
+      weekday: newPowerView(),
       rerender: () => renderPersonal(content, user, ctx),
       beforeEdit: () => { if (sheet) sheet.close(); }
     };
