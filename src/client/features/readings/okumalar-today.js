@@ -110,11 +110,17 @@
     const nextLeague = metrics().leagueFor(after.total);
     window.RoTaKipDailyTasks?.set('reading', true);
     if (previousLeague && nextLeague && nextLeague.name !== previousLeague.name) {
+      // Lig atlama: eski lig rozeti yeni lige dönüşür, lig renkleriyle konfeti yağar (okumalar-celebration.js).
+      const upcoming = metrics().leagueProgress(after.total);
       window.showOkumalarCelebration?.({
         kind: 'league',
-        image: `/images/${nextLeague.img}`,
         title: `${nextLeague.name} ligine yükseldin!`,
-        message: `${formatNumber(after.total)} okuma gününe ulaştın. Böyle devam!`
+        message: `${formatNumber(after.total)} okuma gününe ulaştın. Böyle devam!`,
+        league: {
+          from: { name: previousLeague.name, image: `/images/${previousLeague.img}` },
+          to: { name: nextLeague.name, image: `/images/${nextLeague.img}`, colors: [nextLeague.color1, nextLeague.color2] },
+          hint: upcoming?.next ? `Sıradaki lig ${upcoming.next.name}: ${formatNumber(upcoming.remaining)} gün kaldı` : 'En üst lige ulaştın!'
+        }
       });
     } else if (after.streak > before.streak && MILESTONES.includes(after.streak)) {
       window.showOkumalarCelebration?.({

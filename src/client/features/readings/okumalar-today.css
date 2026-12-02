@@ -1424,8 +1424,8 @@
   text-align: center;
   box-shadow: 0 24px 60px rgba(17, 20, 38, 0.3);
   opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transform: translateY(28px) scale(0.82);
+  transition: opacity 0.25s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .ok-celebration.is-open .ok-celebration-card {
@@ -1444,6 +1444,7 @@
   text-align: left;
   pointer-events: auto;
   transform: translateY(-12px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
 .ok-celebration.is-toast.is-open .ok-celebration-card {
@@ -1514,6 +1515,171 @@
 .ok-celebration.is-toast .ok-celebration-message {
   margin: 2px 0 0;
   font-size: 14px;
+}
+
+/* Panel bir kerede değil, sırayla gelir: kart yaylanarak açılır, ardından görsel, başlık, yazı ve düğme tek tek belirir */
+.ok-celebration.is-open:not(.is-toast) .ok-celebration-icon,
+.ok-celebration.is-open:not(.is-toast) .ok-celebration-image {
+  animation: ok-celebration-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+.ok-celebration.is-open:not(.is-toast) .ok-celebration-title,
+.ok-celebration.is-open:not(.is-toast) .ok-celebration-message,
+.ok-celebration.is-open:not(.is-toast) .ok-league-hint,
+.ok-celebration.is-open:not(.is-toast) .ok-btn {
+  animation: ok-fade-up 0.45s ease-out both;
+}
+
+.ok-celebration.is-open:not(.is-toast) .ok-celebration-title { animation-delay: 0.3s; }
+.ok-celebration.is-open:not(.is-toast) .ok-celebration-message { animation-delay: 0.42s; }
+.ok-celebration.is-open:not(.is-toast) .ok-btn { animation-delay: 0.55s; }
+
+/* Lig atlamada sahne önce oynar; yazılar rozet yerine oturunca gelir */
+.ok-celebration.is-league.is-open .ok-celebration-title { animation-delay: 1.3s; }
+.ok-celebration.is-league.is-open .ok-celebration-message { animation-delay: 1.45s; }
+.ok-celebration.is-league.is-open .ok-league-hint { animation-delay: 1.6s; }
+.ok-celebration.is-league.is-open .ok-btn { animation-delay: 1.8s; }
+
+@keyframes ok-celebration-pop {
+  from { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Lig atlama: eski rozet dönüşür, yeni rozet ışınlar ve parıltıyla gelir (renkler yeni ligin --league-1/2'si) */
+.ok-celebration.is-league .ok-celebration-visual {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ok-league-stage {
+  position: relative;
+  width: 170px;
+  height: 150px;
+}
+
+.ok-league-glow,
+.ok-league-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+}
+
+.ok-league-glow {
+  background: radial-gradient(circle, var(--league-2, #ffe789) 0%, transparent 68%);
+  opacity: 0;
+  animation: ok-league-glow 2.4s ease-in-out 0.7s infinite;
+}
+
+.ok-league-rays {
+  background: repeating-conic-gradient(var(--league-1, #ffd700) 0deg 7deg, transparent 7deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 28%, #000 40%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 28%, #000 40%, transparent 72%);
+  opacity: 0;
+  animation: ok-league-rays-in 0.6s ease-out 0.9s forwards, ok-league-rays-spin 14s linear 0.9s infinite;
+}
+
+.ok-league-badge,
+.ok-league-badge-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 104px;
+  height: 104px;
+  margin: -52px 0 0 -52px;
+}
+
+.ok-league-badge {
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(17, 20, 38, 0.28));
+}
+
+.ok-league-badge-wrap .ok-league-badge {
+  inset: 0;
+  margin: 0;
+}
+
+.ok-league-badge.is-from {
+  animation: ok-league-from 0.55s ease-in 0.45s forwards;
+}
+
+.ok-league-badge-wrap.is-to {
+  opacity: 0;
+  animation: ok-league-to 0.7s cubic-bezier(0.22, 1.4, 0.36, 1) 0.95s forwards;
+}
+
+/* Parıltı yalnız rozetin şeklinde görünür (rozet resmi maske olur), kare köşelerde taşmaz */
+.ok-league-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.9) 50%, transparent 65%) no-repeat;
+  background-size: 200% 100%;
+  background-position: 160% 0;
+  -webkit-mask: var(--league-badge) center / contain no-repeat;
+  mask: var(--league-badge) center / contain no-repeat;
+  animation: ok-league-shine 0.9s ease-in-out 1.7s forwards;
+}
+
+.ok-league-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ok-accent-tint, #eef0ff);
+  color: var(--ok-muted);
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0;
+  animation: ok-fade-up 0.4s ease-out 1.15s forwards;
+}
+
+.ok-league-path strong {
+  color: var(--ok-accent);
+  font-weight: 900;
+}
+
+.ok-league-path i {
+  font-size: 12px;
+}
+
+.ok-league-hint {
+  margin: -8px 0 18px;
+  color: var(--ok-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes ok-league-from {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.35) rotate(-24deg); }
+}
+
+@keyframes ok-league-to {
+  0% { opacity: 0; transform: scale(0.2) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(1.22) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes ok-league-shine {
+  to { background-position: -60% 0; }
+}
+
+@keyframes ok-league-glow {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50% { opacity: 0.8; transform: scale(1.08); }
+}
+
+@keyframes ok-league-rays-in {
+  to { opacity: 0.55; }
+}
+
+@keyframes ok-league-rays-spin {
+  to { transform: rotate(360deg); }
 }
 
 .ok-confetti {
@@ -1614,8 +1780,27 @@
     animation: none;
   }
 
-  .ok-streak-plus {
+  .ok-celebration.is-open:not(.is-toast) .ok-celebration-icon,
+  .ok-celebration.is-open:not(.is-toast) .ok-celebration-image,
+  .ok-celebration.is-open:not(.is-toast) .ok-celebration-title,
+  .ok-celebration.is-open:not(.is-toast) .ok-celebration-message,
+  .ok-celebration.is-open:not(.is-toast) .ok-league-hint,
+  .ok-celebration.is-open:not(.is-toast) .ok-btn {
+    animation: none;
+  }
+
+  .ok-streak-plus,
+  .ok-league-badge.is-from,
+  .ok-league-rays,
+  .ok-league-glow,
+  .ok-league-shine {
     display: none;
+  }
+
+  .ok-league-badge-wrap.is-to,
+  .ok-league-path {
+    opacity: 1;
+    animation: none;
   }
 
   .ok-day:not(:disabled):active .ok-day-box,
