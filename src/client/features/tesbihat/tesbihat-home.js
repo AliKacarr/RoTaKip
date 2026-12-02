@@ -141,12 +141,11 @@
             if (isCurrent) button.setAttribute('aria-current', 'time');
 
             const time = todayRow ? todayRow[vakit.timeKey] : '';
-            const subtitle = vakit.key === 'sabah' && todayRow?.gunes ? `Güneş ${todayRow.gunes}` : '';
             button.innerHTML = `
                 <span class="tesbihat-prayer-icon"><i class="${vakit.icon}" aria-hidden="true"></i></span>
                 <span class="tesbihat-prayer-name">
                     ${vakit.label} Namazı
-                    ${subtitle ? `<small>${window.escapeHtml(subtitle)}</small>` : ''}
+                    <small>sonrası tesbihatlar</small>
                 </span>
                 <span class="tesbihat-prayer-time">${window.escapeHtml(time || '--:--')}</span>
                 <i class="fa-solid fa-chevron-right tesbihat-prayer-chevron" aria-hidden="true"></i>

@@ -109,6 +109,14 @@
         emit('tick', { periodChanged: state.schedule?.currentIndex !== previousIndex });
     }
 
+    // İlk açılışta konum sorusuna verilen cevap (shared/location-prompt.js) vakitleri hemen günceller.
+    window.addEventListener('rotakip:prayer-location-changed', event => {
+        const locationId = Number(event.detail?.locationId);
+        if (Number.isInteger(locationId) && locationId > 0 && locationId !== state.location?.locationId) {
+            ns.schedule.setLocation(locationId);
+        }
+    });
+
     ns.schedule = {
         async init() {
             const locationId = storedLocationId();

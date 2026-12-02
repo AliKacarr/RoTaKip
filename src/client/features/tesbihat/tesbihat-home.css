@@ -124,20 +124,11 @@
     font-size: 12px;
 }
 
-/* Liste başlığı değil, kısa bir ipucu: kartlara dokununca tesbihatın açıldığını söyler. */
-.tesbihat-page .tesbihat-list-heading {
-    margin: 20px 2px 12px;
-    color: var(--tb-muted);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1.35;
-}
-
 .tesbihat-page .tesbihat-prayer-list {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin: 0;
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
 }
@@ -314,12 +305,8 @@
         font-size: 15px;
     }
 
-    .tesbihat-page .tesbihat-list-heading {
-        margin: 15px 2px 10px;
-        font-size: 16px;
-    }
-
     .tesbihat-page .tesbihat-prayer-list {
+        margin-top: 15px;
         gap: 10px;
     }
 

@@ -379,7 +379,8 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /\.tesbihat-hero-dates\s*\{[^}]*border-top/s);
   const tesbihatViews = Array.from(tesbihat.matchAll(/class="tesbihat-view" data-view="([a-z]+)"/g), match => match[1]);
   assert.deepEqual(tesbihatViews, ['home', 'location', 'reader']);
-  assert.match(tesbihat, /data-view="home"[\s\S]*?class="app-page-header"[\s\S]*?<h2 class="app-page-header-title">Tesbihat<\/h2>[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-bell[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?class="tesbihat-list-heading"[\s\S]*?id="tesbihatPrayerList"/);
+  assert.match(tesbihat, /data-view="home"[\s\S]*?class="app-page-header"[\s\S]*?<h2 class="app-page-header-title">Tesbihat<\/h2>[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-bell[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?id="tesbihatPrayerList"/);
+  assert.doesNotMatch(tesbihat, /tesbihat-list-heading/);
   const tesbihatHome = readClient('features/tesbihat/tesbihat-home.js');
   assert.match(tesbihatHome, /id = 'tesbihatNotificationPanel'[\s\S]*?onesignal-customlink-container[\s\S]*?document\.body\.appendChild\(notificationPanel\)/);
   assert.match(tesbihatHome, /window\.scheduleOneSignalLoad/);
@@ -394,7 +395,8 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(readClient('features/tesbihat/tesbihat-home.js'), /ns\.navigate\(\{ view: 'reader', vakit: row\.dataset\.vakit, tur: ns\.preferredTur\(\) \}\)/);
   assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'arapca-uzun';/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
-  assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*20px;/s);
+  assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*12px;/s);
+  assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /@media \(max-width:\s*768px\)\s*\{\s*\.tesbihat-page \.tesbihat-reader-bar\s*\{[^}]*top:\s*-1px;/s);
   const tesbihatReader = readClient('features/tesbihat/tesbihat-reader.js');
   assert.match(tesbihatReader, /resetButton\.addEventListener\('click'[\s\S]*?ns\.confirmDialog\(\{[\s\S]*?title: 'Sayaçları Sıfırla'[\s\S]*?confirmLabel: 'Sıfırla'/);
   assert.doesNotMatch(tesbihatReader, /scrollTo\(/);

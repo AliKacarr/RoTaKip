@@ -1,0 +1,145 @@
+/* İlk açılışta bir kez gösterilen konum sorusu (shared/location-prompt.js).
+   Alttan açılan panellerin (10050) ve site menüsünün (10040) üstünde, bildirimlerin (10100) altında durur. */
+
+.location-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.location-prompt.is-visible {
+  opacity: 1;
+}
+
+.location-prompt-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.46);
+}
+
+.location-prompt-card {
+  position: relative;
+  width: min(100%, 380px);
+  padding: 28px 24px 20px;
+  box-sizing: border-box;
+  text-align: center;
+  color: #1f2430;
+  background: #fcfdfe;
+  border-radius: 22px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.location-prompt.is-visible .location-prompt-card {
+  transform: none;
+}
+
+.location-prompt-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  font-size: 24px;
+  color: #3b6fe0;
+  background: #eaf0ff;
+  border-radius: 50%;
+}
+
+.location-prompt.is-done .location-prompt-icon {
+  color: #1e8e5a;
+  background: #e3f6ec;
+}
+
+.location-prompt.is-failed .location-prompt-icon {
+  color: #b86b1d;
+  background: #fff1df;
+}
+
+.location-prompt-title {
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+  font-size: 19px;
+  line-height: 1.3;
+  color: #1f2430;
+}
+
+.location-prompt-text {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #566074;
+}
+
+.location-prompt-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.location-prompt-button {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.location-prompt-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.location-prompt-button.is-primary {
+  color: #fff;
+  background: #3b6fe0;
+}
+
+.location-prompt-button.is-primary:hover:not(:disabled) {
+  background: #2f5fc9;
+}
+
+.location-prompt-button.is-secondary {
+  color: #394255;
+  background: #eef1f6;
+  border-color: #dde2ec;
+}
+
+.location-prompt-button.is-secondary:hover:not(:disabled) {
+  background: #e3e8f0;
+}
+
+.location-prompt-button[hidden] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .location-prompt {
+    align-items: flex-end;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .location-prompt-card {
+    padding: 24px 18px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-prompt,
+  .location-prompt-card {
+    transition: none;
+  }
+}

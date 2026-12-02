@@ -1,6 +1,5 @@
 (function () {
     const ns = window.RoTaKipTesbihat;
-    const RESOLVE_LOCATION_URL = '/api/prayer-locations/resolve';
     const MAX_SEARCH_RESULTS = 80;
 
     let elements = null;
@@ -169,16 +168,6 @@
         }
     }
 
-    function getPosition() {
-        return new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: false,
-                timeout: 12000,
-                maximumAge: 10 * 60 * 1000
-            });
-        });
-    }
-
     function geolocationErrorMessage(error) {
         if (navigator.onLine === false) return 'İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin ya da listeden seçin.';
         if (error?.name === 'OutsideTurkeyError') return 'Şimdilik yalnızca Türkiye\'deki konumlar destekleniyor. Lütfen listeden seçin.';
@@ -188,26 +177,6 @@
         if (error?.code === 2) return 'Cihazınız konumu belirleyemedi. Telefonun konum (GPS) servisinin açık olduğundan emin olun ya da listeden seçin.';
         if (error?.code === 3) return 'Konum zamanında alınamadı. Lütfen tekrar deneyin ya da listeden seçin.';
         return 'Konumunuz belirlenemedi. Lütfen listeden seçin.';
-    }
-
-    // İl/ilçe çözümlemesi sunucuda yapılır: tarayıcıdan üçüncü taraf servise doğrudan istek,
-    // reklam engelleyici/ağ kısıtlarına takılıp sık sık başarısız oluyordu.
-    async function resolveLocation(latitude, longitude) {
-        let response;
-        try {
-            response = await fetch(`${RESOLVE_LOCATION_URL}?latitude=${latitude}&longitude=${longitude}`, {
-                headers: { Accept: 'application/json' }
-            });
-        } catch (error) {
-            const wrapped = new Error(error.message);
-            wrapped.name = 'GeocodeError';
-            throw wrapped;
-        }
-        const data = await response.json().catch(() => ({}));
-        if (response.ok && data.location) return data;
-        const failure = new Error(data.message || `Konum servisi ${response.status}`);
-        failure.name = data.outsideTurkey ? 'OutsideTurkeyError' : response.status === 404 ? 'NoMatchError' : 'GeocodeError';
-        throw failure;
     }
 
     async function useMyLocation() {
@@ -236,11 +205,8 @@
                     return;
                 }
             }
-            const position = await getPosition();
-            // Koordinatlar ilçe tespiti için yeterli hassasiyete (~1 km) yuvarlanarak gönderilir.
-            const latitude = position.coords.latitude.toFixed(2);
-            const longitude = position.coords.longitude.toFixed(2);
-            const { location, exact } = await resolveLocation(latitude, longitude);
+            // Konum tespiti ilk açılıştaki konum sorusuyla ortaktır (shared/location-prompt.js).
+            const { location, exact } = await window.RoTaKipDeviceLocation.detect();
             const message = exact || location.ilce === location.il
                 ? `Konumunuz: ${ns.formatLocation(location)}`
                 : `${location.il} için en yakın kayıtlı konum seçildi.`;
