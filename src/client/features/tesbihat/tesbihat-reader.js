@@ -150,8 +150,8 @@
                 <strong><span class="tesbihat-ring-count">0</span>/${target}</strong>
             </span>
         `;
-        wrapper.appendChild(ring);
 
+        // Kısa zikirlerde yazı sayacın üstünde, sayaç altında durur.
         if (isShort) {
             const label = document.createElement('p');
             label.className = 'tesbihat-ring-label';
@@ -161,6 +161,7 @@
             label.textContent = text;
             wrapper.appendChild(label);
         }
+        wrapper.appendChild(ring);
         return wrapper;
     }
 
