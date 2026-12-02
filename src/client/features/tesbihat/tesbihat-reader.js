@@ -1,7 +1,6 @@
 (function () {
     const ns = window.RoTaKipTesbihat;
     const FONT_STORAGE_KEY = 'rotakip:tesbihat-font-scale';
-    const VIBRATION_STORAGE_KEY = 'rotakip:tesbihat-vibration';
     // Neredeyse sıfır uzunluk: yuvarlak uç sayesinde çemberin tepesinde nokta gibi görünür.
     const RING_START_PERCENT = 0.01;
     const FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
@@ -34,7 +33,6 @@
     const state = {
         elements: null,
         fontIndex: 1,
-        vibrationEnabled: true,
         documents: new Map(),
         requestSequence: 0,
         loadedKey: null
@@ -46,7 +44,8 @@
             readerTitle: document.getElementById('tesbihatReaderTitle'),
             content: document.getElementById('tesbihatReaderContent'),
             resetButton: document.getElementById('tesbihatResetCounters'),
-            vibrationButton: document.getElementById('tesbihatVibrationToggle'),
+            languageButton: document.getElementById('tesbihatLanguageToggle'),
+            languageLabel: document.getElementById('tesbihatLanguageToggleLabel'),
             fontButtons: Array.from(document.querySelectorAll('.tesbihat-reader-actions [data-font-step]'))
         };
     }
@@ -66,16 +65,25 @@
         return typeof navigator.vibrate === 'function' && window.matchMedia('(pointer: coarse)').matches;
     }
 
-    function applyVibrationState() {
-        const button = state.elements.vibrationButton;
-        button.hidden = !canVibrate();
-        button.setAttribute('aria-pressed', String(state.vibrationEnabled));
-        button.classList.toggle('is-off', !state.vibrationEnabled);
-        button.title = state.vibrationEnabled ? 'Titreşim açık' : 'Titreşim kapalı';
+    function vibrate(pattern) {
+        if (canVibrate()) navigator.vibrate(pattern);
     }
 
-    function vibrate(pattern) {
-        if (state.vibrationEnabled && canVibrate()) navigator.vibrate(pattern);
+    // Arapça ↔ Türkçe: aynı uzunluktaki (kısa/uzun) karşılığına geçilir.
+    function getAlternateTur(tur) {
+        if (tur.startsWith('arapca-')) return tur.slice('arapca-'.length);
+        return `arapca-${tur}`;
+    }
+
+    function applyLanguageState(tur) {
+        const { languageButton, languageLabel } = state.elements;
+        const alternate = getAlternateTur(tur);
+        const isTurkishTarget = !alternate.startsWith('arapca-');
+        languageLabel.textContent = isTurkishTarget ? 'TR' : 'AR';
+        const title = `${ns.TUR_LABELS[alternate]}a geç`;
+        languageButton.title = title;
+        languageButton.setAttribute('aria-label', title);
+        languageButton.dataset.targetTur = alternate;
     }
 
     function splitRecitation(text) {
@@ -101,10 +109,7 @@
         const element = document.createElement('p');
         const isFootnote = /^Ha[şs]iye/i.test(text);
         element.className = isFootnote ? 'tesbihat-instruction is-footnote' : 'tesbihat-instruction';
-        element.innerHTML = `
-            <span class="tesbihat-instruction-icon" aria-hidden="true"><i class="fa-solid ${isFootnote ? 'fa-asterisk' : 'fa-info'}"></i></span>
-            <span>${window.escapeHtml(text)}</span>
-        `;
+        element.textContent = text;
         return element;
     }
 
@@ -305,7 +310,7 @@
     }
 
     function bindEvents() {
-        const { content, resetButton, vibrationButton, fontButtons } = state.elements;
+        const { content, resetButton, languageButton, fontButtons } = state.elements;
         content.addEventListener('click', event => {
             const ring = event.target.closest('.tesbihat-ring');
             if (ring) {
@@ -331,11 +336,12 @@
             if (!confirmed) return;
             rings.forEach(ring => updateRing(ring, 0));
         });
-        vibrationButton.addEventListener('click', () => {
-            state.vibrationEnabled = !state.vibrationEnabled;
-            ns.writeStorage(VIBRATION_STORAGE_KEY, state.vibrationEnabled ? 'on' : 'off');
-            applyVibrationState();
-            vibrate(20);
+        languageButton.addEventListener('click', () => {
+            const { vakit } = state.elements.readerView.dataset;
+            const tur = languageButton.dataset.targetTur;
+            if (!vakit || !tur) return;
+            ns.rememberTur(tur);
+            ns.navigate({ view: 'reader', vakit, tur }, { replace: true });
         });
         fontButtons.forEach(button => {
             button.addEventListener('click', () => {
@@ -353,9 +359,7 @@
             state.elements = queryElements();
             const storedScale = FONT_SCALES.indexOf(Number.parseFloat(ns.readStorage(FONT_STORAGE_KEY)));
             state.fontIndex = storedScale >= 0 ? storedScale : 1;
-            state.vibrationEnabled = ns.readStorage(VIBRATION_STORAGE_KEY) !== 'off';
             applyFontScale();
-            applyVibrationState();
             bindEvents();
         },
         showReader(vakit, tur) {
@@ -363,7 +367,8 @@
             const { readerView, readerTitle } = state.elements;
             readerView.dataset.vakit = vakit;
             readerView.dataset.tur = tur;
-            readerTitle.textContent = `${meta.label} Namazı`;
+            readerTitle.textContent = meta.label;
+            applyLanguageState(tur);
             return loadDocument(vakit, tur);
         }
     };

@@ -391,7 +391,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.equal((tesbihat.match(/data-open-location/g) || []).length, 1);
   assert.match(tesbihat, /data-view="location"[^>]*hidden[\s\S]*?id="tesbihatLocationSearch"[\s\S]*?id="tesbihatUseMyLocation"[\s\S]*?id="tesbihatLocationList"/);
   assert.doesNotMatch(tesbihat, /data-view="types"|tesbihatReaderSubtitle/);
-  assert.match(readClient('features/tesbihat/tesbihat-home.js'), /ns\.navigate\(\{ view: 'reader', vakit: row\.dataset\.vakit, tur: ns\.DEFAULT_TUR \}\)/);
+  assert.match(readClient('features/tesbihat/tesbihat-home.js'), /ns\.navigate\(\{ view: 'reader', vakit: row\.dataset\.vakit, tur: ns\.preferredTur\(\) \}\)/);
   assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'arapca-uzun';/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*20px;/s);
@@ -1197,7 +1197,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /\/api\/tefekkur\/texts\/[\s\S]*?dayNumber\(dateKey\) % items\.length/);
   const tesbihatTab = readClient('features/tesbihat/tesbihat-tab.js');
   assert.match(tesbihatTab, /window\.RoTaKipTesbihatTab = \{\s*prepareBeforeReveal: true/);
-  assert.match(tesbihatTab, /params\.has\('konum'\)[\s\S]*?view: 'reader', vakit, tur: Object\.hasOwn\(ns\.TUR_LABELS, tur\) \? tur : ns\.DEFAULT_TUR/);
+  assert.match(tesbihatTab, /params\.has\('konum'\)[\s\S]*?view: 'reader', vakit, tur: Object\.hasOwn\(ns\.TUR_LABELS, tur\) \? tur : ns\.preferredTur\(\)/);
   assert.match(readClient('features/tesbihat/prayer-schedule.js'), /DEFAULT_LOCATION_ID = 9541;/);
   assert.doesNotMatch(readClient('shell/shell.css'), /tesbihat-preparation/);
   // Tesbihat'ta dış sarmalayıcı kaymaz; kayma görünümlerin kendisinde (tek katman).

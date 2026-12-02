@@ -74,20 +74,13 @@
     opacity: 0.4;
 }
 
-.tesbihat-page #tesbihatVibrationToggle.is-off {
-    color: rgba(255, 255, 255, 0.6);
+.tesbihat-page #tesbihatLanguageToggle {
+    font-size: 13px;
+    letter-spacing: 0.02em;
 }
 
-.tesbihat-page #tesbihatVibrationToggle.is-off::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 24px;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-    transform: translate(-50%, -50%) rotate(-45deg);
+.tesbihat-page #tesbihatLanguageToggle i {
+    font-size: 16px;
 }
 
 .tesbihat-page .tesbihat-reader-content {
@@ -132,27 +125,9 @@
     line-height: 1.5;
 }
 
-.tesbihat-page .tesbihat-instruction-icon {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    color: #fff;
-    background: var(--vakit-color, var(--tb-primary));
-    font-size: 11px;
-}
-
 .tesbihat-page .tesbihat-instruction.is-footnote {
     border-color: #ecd29a;
     background: #fff8e8;
-}
-
-.tesbihat-page .tesbihat-instruction.is-footnote .tesbihat-instruction-icon {
-    color: #fff;
-    background: #d69e2e;
 }
 
 .tesbihat-page .tesbihat-recitation {
@@ -445,12 +420,6 @@
         font-size: calc(15px * var(--tesbihat-font-scale));
     }
 
-    .tesbihat-page .tesbihat-instruction-icon {
-        width: 22px;
-        height: 22px;
-        font-size: 10px;
-    }
-
     .tesbihat-page .tesbihat-recitation {
         padding: 4px 2px;
         font-size: calc(18px * var(--tesbihat-font-scale));
@@ -485,12 +454,6 @@
 
     .tesbihat-page .tesbihat-ring-label.is-arabic {
         font-size: calc(29px * var(--tesbihat-font-scale));
-    }
-}
-
-@media (max-width: 480px) {
-    .tesbihat-page .tesbihat-reader-bar-titles h4 {
-        font-size: 15px;
     }
 }
 

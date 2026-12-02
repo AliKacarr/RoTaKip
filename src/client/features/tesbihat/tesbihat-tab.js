@@ -12,7 +12,7 @@
         const vakit = params.get('vakit');
         const tur = params.get('tur');
         if (!ns.findVakit(vakit)) return { view: 'home' };
-        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.DEFAULT_TUR };
+        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.preferredTur() };
     }
 
     function routeUrl(route) {
