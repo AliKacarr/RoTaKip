@@ -166,7 +166,17 @@
   // Profil başlığının sağında güncel seri (0 ise gösterilmez).
   function streakBadgeMarkup(form) {
     const streak = metrics().currentStreak(recordsOf(form.userId));
-    return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire" aria-hidden="true"></i>${formatNumber(streak)}<small> gün<span class="ok-entry-streak-word"> seri</span></small></span>` : '';
+    return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire" aria-hidden="true"></i><span data-streak-count="${streak}">${formatNumber(streak)}</span><small> gün<span class="ok-entry-streak-word"> seri</span></small></span>` : '';
+  }
+
+  // Seri artınca sayının üstünde "+1" yükselip kaybolur.
+  function showStreakGain(countElement, gain) {
+    const plus = document.createElement('span');
+    plus.className = 'ok-streak-plus';
+    plus.setAttribute('aria-hidden', 'true');
+    plus.textContent = `+${formatNumber(gain)}`;
+    plus.addEventListener('animationend', () => plus.remove(), { once: true });
+    countElement.appendChild(plus);
   }
 
   // Profil başlığı: halkalı avatar (daire.webp), ad + düzenle simgesi, seri ve "Lig · okuma günü" alt satırı.
@@ -669,8 +679,13 @@
   function renderForm(form, options = {}) {
     const fields = cetele().activeFields();
     const date = activeDate(form);
+    // Profil başlığı + gün şeridi ("sabit" kısım) ile alışkanlık alanları ayrı imzalanır: yalnız alanlar
+    // değiştiyse (Kaydet, Temizle, özel değer…) ad, resim ve hafta şeridi yeniden kurulmaz.
+    const staticSignature = [
+      window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', date, isLocked(form) ? 1 : 0, metrics().todayKey(), editableDays().join(','), weekPages(form.weeksBack).map(days => days[0]).join(',')
+    ].join('|');
     const signature = [
-      window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', date, isLocked(form) ? 1 : 0, metrics().todayKey(), editableDays().join(','), weekPages(form.weeksBack).map(days => days[0]).join(','),
+      staticSignature,
       fields.map(field => `${field.key}:${field.label}:${field.unit}:${JSON.stringify(field.positiveOptions || [])}:${JSON.stringify(field.negativeOptions || [])}:${field.allowCustom ? 1 : 0}:${field.max}:${field.required ? 1 : 0}`).join(';'),
       [...form.openCustom].join(','),
       cetele().loaded
@@ -680,20 +695,27 @@
       if (form.signature === signature) return;
     }
     const values = displayValues(form, date);
+    const fieldsMarkup = fields.map((field, index) => `${index === 1 && !cetele().loaded ? '<p class="ct-loading">Diğer alışkanlıklar yükleniyor…</p>' : ''}${field.type === 'metin'
+      ? extraTextMarkup(form, field, values[field.key])
+      : numberFieldMarkup(form, field, values[field.key])}`).join('');
+    const extrasArea = form.root.querySelector('.ok-extras');
+    if (extrasArea && form.staticSignature === staticSignature) {
+      extrasArea.innerHTML = fieldsMarkup;
+      form.signature = signature;
+      syncForm(form);
+      return;
+    }
     const name = greetingName(form);
     form.root.innerHTML = `
       ${name ? profileHeaderMarkup(form, name) : ''}
       ${daysMarkup(form)}
-      <div class="ok-extras">
-        ${fields.map((field, index) => `${index === 1 && !cetele().loaded ? '<p class="ct-loading">Diğer alışkanlıklar yükleniyor…</p>' : ''}${field.type === 'metin'
-          ? extraTextMarkup(form, field, values[field.key])
-          : numberFieldMarkup(form, field, values[field.key])}`).join('')}
-      </div>
+      <div class="ok-extras">${fieldsMarkup}</div>
       <div class="ok-entry-actions">
         <button type="button" class="ok-btn ok-btn-ghost" data-action="clear"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Temizle</button>
         <button type="button" class="ok-btn ok-btn-primary ok-save-btn" data-action="save" data-state="idle" aria-live="polite"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydet</button>
       </div>`;
     form.signature = signature;
+    form.staticSignature = staticSignature;
     // Gün değiştiğinde form baştan kurulur; içerik hafifçe belirerek gelir (ilk çizimde animasyon yok).
     if (form.renderedDate && form.renderedDate !== date) {
       form.root.querySelectorAll('.ok-extras, .ok-week-foot').forEach(element => {
@@ -730,11 +752,18 @@
     }
     const streakSlot = root.querySelector('[data-slot="streak"]');
     if (streakSlot) {
-      const badge = streakBadgeMarkup(form);
-      if (streakSlot.innerHTML !== badge) {
-        const hadBadge = Boolean(streakSlot.firstElementChild);
-        streakSlot.innerHTML = badge;
-        if (hadBadge) streakSlot.firstElementChild?.classList.add('is-new');
+      // Rozet varsa yalnız sayı değişir (artınca "+1" yükselip kaybolur); yoksa (ya da seri bittiyse) rozet eklenir/kaldırılır.
+      const streak = metrics().currentStreak(recordsOf(form.userId));
+      const countElement = streakSlot.querySelector('[data-streak-count]');
+      if (streak > 0 && countElement) {
+        const previous = Number(countElement.dataset.streakCount);
+        if (previous !== streak) {
+          countElement.dataset.streakCount = String(streak);
+          countElement.textContent = formatNumber(streak);
+          if (streak > previous) showStreakGain(countElement, streak - previous);
+        }
+      } else if (streak > 0 !== Boolean(countElement)) {
+        streakSlot.innerHTML = streakBadgeMarkup(form);
       }
     }
     const subSlot = root.querySelector('[data-slot="profile-sub"]');
@@ -1122,7 +1151,7 @@
     const content = document.createElement('div');
     content.className = 'ok-ladder';
     content.innerHTML = `
-      <p class="ok-ladder-intro"><strong>${esc(read.label)}</strong> alışkanlığını doldurduğun her gün bir okuma günü sayılır. Toplam okuma günün arttıkça üst liglere yükselirsin; ligin hiç düşmez.</p>
+      <p class="ok-ladder-intro"><strong>${esc(read.label)}</strong> alışkanlığını tamamladıkça toplam okuma gününüz artar ve daha üst liglere yükselebilirsin.</p>
       <ol class="ok-ladder-list">
         ${leagues.map((league, index) => {
           const isCurrent = current && league.name === current.name;

@@ -402,16 +402,41 @@
   white-space: nowrap;
 }
 
-/* Seri artınca (kayıttan sonra) rozet yeniden belirir; sayfa kurulurken değil. */
-.ok-entry-streak-badge.is-new {
-  animation: ok-pop-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .ok-entry-streak-badge small {
   font-size: 16px;
   font-weight: 800;
 }
 
+.ok-entry-streak-badge [data-streak-count] {
+  position: relative;
+}
+
+/* Seri artınca (kayıttan sonra) sayının üstünde "+1" yükselip kaybolur. */
+.ok-streak-plus {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  color: #c2410c;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  animation: ok-streak-plus 1s ease-out both;
+}
+
+@keyframes ok-streak-plus {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -16px);
+  }
+}
 
 /* Zincir şeridi: haftanın günleri (Pzt–Paz) */
 /* Hafta başlığı: ay/yıl ve tarih aralığı, iki yanda önceki/sonraki hafta okları */
@@ -632,6 +657,8 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 12px;
+  /* "Okudum" yazısı çıkıp kalkınca satır yüksekliği değişmesin */
+  min-height: 24px;
   color: var(--ok-muted);
   font-size: 15px;
   font-weight: 600;
@@ -641,8 +668,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 24px;
   font-size: 17px;
   font-weight: 800;
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -708,12 +737,26 @@
   box-shadow: none;
   opacity: 1;
   cursor: default;
-  animation: ok-pop-in 0.24s ease-out both;
 }
 
+/* Kaydediliyor…: renk ve opaklık Kaydet ile aynı kalır, yalnız ikon döner */
 .ok-entry-actions .ok-save-btn[data-state="saving"]:disabled {
-  opacity: 0.75;
+  background: var(--ok-accent);
+  color: #fff;
+  opacity: 1;
   cursor: progress;
+}
+
+/* İkon her durumda aynı kutuda durur (check / spinner / yenile); yazı ve düğme yüksekliği kaymaz */
+.ok-entry-actions .ok-btn i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .ok-entry-actions .ok-save-btn[data-state="error"] {
@@ -1564,23 +1607,15 @@
   }
 }
 
-@keyframes ok-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ok-extras.is-switching,
   .ok-week-foot.is-switching,
-  .ok-entry-streak-badge.is-new,
   .ok-entry-actions .ok-save-btn {
     animation: none;
+  }
+
+  .ok-streak-plus {
+    display: none;
   }
 
   .ok-day:not(:disabled):active .ok-day-box,
