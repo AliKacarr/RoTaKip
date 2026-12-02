@@ -264,6 +264,12 @@ to {
   color: #ff9300;
 }
 
+.amount-number {
+  font-size: 22px;
+  font-weight: 700;
+  color: #667eea;
+}
+
 .streak-number {
   font-size: 22px;
   font-weight: 700;
@@ -916,6 +922,7 @@ to {
   }
 
   .score-number,
+  .amount-number,
   .streak-number,
   .score-star {
     font-size: 17px;

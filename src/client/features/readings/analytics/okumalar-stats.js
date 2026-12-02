@@ -553,8 +553,8 @@
     return `
       <div class="ok-stats ok-stats-4">
         <div class="ok-stat"><span class="ok-stat-label">Bugün okuyan</span><strong class="ok-stat-value">${readToday}<small>/${list.length}</small></strong></div>
-        <div class="ok-stat"><span class="ok-stat-label">Bu ay katılım</span><strong class="ok-stat-value">%${Math.round(participationRate(list, monthDates) * 100)}</strong></div>
         <div class="ok-stat"><span class="ok-stat-label">Bu ay toplam</span><strong class="ok-stat-value">${useAmount ? `${formatNumber(groupAmount)}<small> ${esc(amountUnit())}</small>` : `${groupDays}<small> gün</small>`}</strong></div>
+        <div class="ok-stat"><span class="ok-stat-label">Bu ay katılım</span><strong class="ok-stat-value">%${Math.round(participationRate(list, monthDates) * 100)}</strong></div>
         ${isMember ? `<div class="ok-stat"><span class="ok-stat-label">Katkın</span><strong class="ok-stat-value">%${Math.round(share * 100)}</strong></div>` : ''}
       </div>`;
   }
@@ -1435,6 +1435,46 @@
       </article>`;
   }
 
+  // Son 30 gün: başlıkta grubun toplam okuması, çubuklar o gün okuma alışkanlığını yapan üyelerin oranı kadar yükselir.
+  function groupSparkMarkup(list) {
+    const days = 30;
+    const today = metrics().todayKey();
+    const dates = datesBetween(metrics().addDays(today, -(days - 1)), today);
+    const maps = list.map(user => statusMapOf(user._id));
+    const total = list.reduce((sum, user) => sum + recordsOf(user._id).reduce((acc, record) => (
+      record && String(record.date) >= dates[0] && String(record.date) <= today ? acc + (amountOf(record) || 0) : acc
+    ), 0), 0);
+    const width = 300;
+    const height = 84;
+    const gap = 2;
+    const barWidth = (width - gap * (days - 1)) / days;
+    const bars = dates.map((date, index) => {
+      const readers = maps.filter(map => map[date] === 'okudum').length;
+      const x = (index * (barWidth + gap)).toFixed(2);
+      const title = `${esc(shortDate(date))}: ${readers}/${list.length} üye`;
+      if (!readers) return `<rect class="ok-spark-bar is-empty" x="${x}" y="${height - 2}" width="${barWidth.toFixed(2)}" height="2" rx="1"><title>${title}</title></rect>`;
+      const barHeight = Math.max(4, (readers / list.length) * (height - 6));
+      return `<rect class="ok-spark-bar is-read" x="${x}" y="${(height - barHeight).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${barHeight.toFixed(2)}" rx="2"><title>${title}</title></rect>`;
+    }).join('');
+    const button = (path, icon, label) => `
+      <button type="button" class="ok-daily" data-group-link="${path}">
+        <i class="${icon}" aria-hidden="true"></i><span>${label}</span>
+      </button>`;
+    return `
+      <figure class="ok-spark">
+        <figcaption class="ok-spark-head">
+          <span>Son 30 gün</span>
+          <strong>${total > 0 ? `${formatNumber(total)} ${esc(amountUnit())}` : ''}</strong>
+        </figcaption>
+        <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde her gün okuma alışkanlığını yapan üye oranı">${bars}</svg>
+        <div class="ok-spark-axis" aria-hidden="true"><span>${esc(shortDate(dates[0]))}</span><span>Bugün</span></div>
+      </figure>
+      <div class="ok-daily-row">
+        ${button('/tefekkur', 'fa-solid fa-star', 'Günün tefekkürü')}
+        ${button('/makaleler', 'fa-solid fa-newspaper', 'Günün makalesi')}
+      </div>`;
+  }
+
   function renderGroup(panel) {
     const list = users();
     if (!list.length) {
@@ -1448,6 +1488,7 @@
           <span class="ok-card-aside">${list.length} üye</span>
         </div>
         ${groupTiles(list)}
+        ${groupSparkMarkup(list)}
       </article>
       ${weekGridCard(groupWeekConfig)}
       ${habitCalendarCard(groupHabitConfig)}
@@ -1455,6 +1496,9 @@
       ${trendCard(list)}
       ${heatmapCard(groupHeatConfig)}
       ${badgesCard(groupBadgeConfig)}`;
+    panel.querySelectorAll('[data-group-link]').forEach(button => {
+      button.addEventListener('click', () => window.navigateRoTaKip?.(button.dataset.groupLink));
+    });
     bindWeekGrid(panel.querySelector('.ok-tracker-grid'), groupWeekConfig);
     bindHabitCalendar(panel.querySelector('.ok-habit-calendar'), groupHabitConfig);
     bindHeatmap(panel.querySelector('.ok-heatmap'), groupHeatConfig);

@@ -191,6 +191,16 @@
   line-height: 1.35;
 }
 
+/* Avatar ve lig satırının altında tam genişlikte "245 okuma günü · 2.260 dakika". */
+.ok-entry-greeting-totals {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--ok-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 /* Avatarın altında tam genişlikte satır: günlük hedef solda, seri rozeti sağ köşede. */
 .ok-entry-greeting-foot {
   container-type: inline-size;
@@ -416,6 +426,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* İki satırlık sabit yükseklik (14px + 16px, line-height 1.25): "Bu hafta" yokken tarih dikeyde ortalanır. */
+  justify-content: center;
+  min-height: 38px;
   min-width: 0;
   color: var(--ok-text);
   font-size: 16px;
@@ -781,18 +794,13 @@
   margin-top: 4px;
 }
 
-/* İstatistiklerim: iki sütun, iki satır (Bu ay · Toplam / Seri (+ en uzun) · Günlük ort.). */
+/* İstatistiklerim: üç sütun, tek satır (Bugün · Bu ay · Günlük ort.). */
+.ok-mine .ok-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .ok-mine .ok-stats .ok-stat {
   padding-bottom: 14px;
-  border-left: 0;
-}
-
-.ok-mine .ok-stats .ok-stat:nth-child(even) {
-  border-left: 1px solid var(--ok-border);
-}
-
-.ok-mine .ok-stats .ok-stat:nth-child(n + 3) {
-  border-top: 1px solid var(--ok-border);
 }
 
 /* Lig satırı */

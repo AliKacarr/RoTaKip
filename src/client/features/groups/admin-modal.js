@@ -1166,6 +1166,20 @@ async function loadProfileData() {
                 ).length;
             
             document.querySelector('.score-number').textContent = userReadingCount;
+
+            // Toplam sayfa / dakika (grubun birimine göre, okudum günlerinin miktarı toplamı)
+            const userRecords = window.globalDataStore && typeof window.globalDataStore.getStatsForUser === 'function'
+                ? window.globalDataStore.getStatsForUser(userInfo.userId)
+                : data.stats.filter(stat => String(stat.userId) === String(userInfo.userId));
+            const totalAmount = userRecords.reduce((sum, stat) => {
+                const amount = Number(stat && stat.amount);
+                return stat && stat.status === 'okudum' && Number.isFinite(amount) ? sum + amount : sum;
+            }, 0);
+            const amountUnit = typeof window.getCurrentAmountType === 'function' ? window.getCurrentAmountType() : 'sayfa';
+            const amountLabel = document.getElementById('profileTotalAmountLabel');
+            if (amountLabel) amountLabel.textContent = amountUnit === 'dakika' ? 'Toplam Dakika' : 'Toplam Sayfa';
+            const amountValue = document.getElementById('profileTotalAmount');
+            if (amountValue) amountValue.textContent = totalAmount.toLocaleString('tr-TR');
             
             // Giriş serisi bilgisini güncelle
             const streakNumber = document.querySelector('.streak-number');

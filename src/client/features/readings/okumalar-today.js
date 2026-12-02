@@ -166,7 +166,7 @@
   // Profil başlığının sağında güncel seri (0 ise gösterilmez).
   function streakBadgeMarkup(form) {
     const streak = metrics().currentStreak(recordsOf(form.userId));
-    return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>${formatNumber(streak)}<small> gün<span class="ok-entry-streak-word"> seri</span></small></span>` : '';
+    return streak > 0 ? `<span class="ok-entry-streak-badge" title="Güncel seri"><i class="fa-solid fa-fire" aria-hidden="true"></i>${formatNumber(streak)}<small> gün<span class="ok-entry-streak-word"> seri</span></small></span>` : '';
   }
 
   // Profil başlığı: halkalı avatar (daire.webp), ad + düzenle simgesi, seri ve "Lig · okuma günü" alt satırı.
@@ -176,13 +176,14 @@
     const records = recordsOf(form.userId);
     const total = metrics().totalReadDays(records);
     const league = metrics().leagueFor(total);
-    const parts = [];
-    if (league) parts.push(league.name);
-    parts.push(`${formatNumber(total)} okuma günü`);
+    const parts = [`${formatNumber(total)} okuma günü`];
+    const totalAmount = metrics().totalAmount(records);
+    if (totalAmount > 0) parts.push(withUnit(totalAmount, cetele().readField()?.unit));
     const image = (member && member.profileImage) || (me && me.profileImage) || '';
     return {
       avatar: typeof window.safeImageSrc === 'function' ? window.safeImageSrc(image, '/images/default.png') : '/images/default.png',
-      subtitle: parts.join(' · ')
+      subtitle: league ? league.name : '',
+      totals: parts.join(' · ')
     };
   }
 
@@ -310,6 +311,7 @@
           </div>
           <p class="ok-entry-greeting-sub" data-slot="profile-sub">${esc(details.subtitle)}</p>
         </div>
+        <p class="ok-entry-greeting-totals" data-slot="profile-totals">${esc(details.totals)}</p>
         <div class="ok-entry-greeting-foot">
           <span class="ok-entry-goal-slot" data-slot="profile-goal">${goalMarkup(form)}</span>
           <span class="ok-entry-streak" data-slot="streak">${streakBadgeMarkup(form)}</span>
@@ -436,7 +438,7 @@
       if (!days.includes(metrics().todayKey())) return `${label} okuma yok`;
       return own ? 'Bu hafta henüz okumadınız' : 'Bu hafta henüz okumadı';
     }
-    return own ? `${label} ${count} gün okudunuz` : `${label} ${count} gün okudu`;
+    return own ? `${label} ${count}/7 gün okudunuz` : `${label} ${count}/7 gün okudu`;
   }
 
   // Şu an ekranda görünen hafta (kaydırıldıysa o); görünmüyorsa seçili günün haftası.
@@ -736,9 +738,11 @@
       }
     }
     const subSlot = root.querySelector('[data-slot="profile-sub"]');
-    if (subSlot) {
-      const subtitle = profileDetails(form).subtitle;
-      if (subSlot.textContent !== subtitle) subSlot.textContent = subtitle;
+    const totalsSlot = root.querySelector('[data-slot="profile-totals"]');
+    if (subSlot || totalsSlot) {
+      const details = profileDetails(form);
+      if (subSlot && subSlot.textContent !== details.subtitle) subSlot.textContent = details.subtitle;
+      if (totalsSlot && totalsSlot.textContent !== details.totals) totalsSlot.textContent = details.totals;
     }
     const goalSlot = root.querySelector('[data-slot="profile-goal"]');
     if (goalSlot) {
@@ -1033,7 +1037,7 @@
       <figure class="ok-spark">
         <figcaption class="ok-spark-head">
           <span>Son 30 gün</span>
-          <strong>${readDays}/${CHART_DAYS} gün${total > 0 ? ` · ${withUnit(total, unit)}` : ''}</strong>
+          <strong>${total > 0 ? withUnit(total, unit) : `${readDays} gün`}</strong>
         </figcaption>
         <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readDays} gün okundu${total > 0 ? `, toplam ${formatNumber(total)} ${esc(unit)}` : ''}">${bars}</svg>
         <div class="ok-spark-axis" aria-hidden="true"><span>${first.getDate()} ${metrics().MONTH_NAMES[first.getMonth()].slice(0, 3)}</span><span>Bugün</span></div>
@@ -1045,18 +1049,16 @@
     const read = cetele().readField();
     const total = metrics().totalReadDays(records);
     const month = metrics().monthSummary(records);
-    const totalAmount = metrics().totalAmount(records);
-    // Okuma düzeni: bu ay günlük ortalama (miktar girilmişse) ya da oran, genel oran ve seriler.
-    const elapsed = Number(metrics().todayKey().slice(8, 10));
-    const hasAmounts = records.some(record => record.status === 'okudum' && Number(record.amount) > 0);
-    const average = hasAmounts
-      ? `${formatNumber(month.amount / elapsed)}${read.unit ? `<small> ${esc(read.unit)}</small>` : ''}`
-      : `%${Math.round((month.days / elapsed) * 100)}`;
-    const streak = metrics().currentStreak(records);
-    const bestStreak = metrics().longestStreak(records).streak;
+    // Üç kutu: Bugün · Bu ay · Günlük ort. (hepsi okuma alanının biriminde).
+    const today = metrics().todayKey();
+    const elapsed = Number(today.slice(8, 10));
+    const todayAmount = records
+      .filter(record => record && record.date === today && record.status === 'okudum')
+      .reduce((sum, record) => sum + (Number(record.amount) || 0), 0);
+    const statValue = amount => `${formatNumber(amount)}${read.unit ? `<small> ${esc(read.unit)}</small>` : ''}`;
     const progress = metrics().leagueProgress(total);
     const caption = progress && progress.next
-      ? `${esc(progress.next.name)} ligine <strong>${progress.remaining}</strong> gün`
+      ? `${esc(progress.next.name)} ligine <strong>${progress.remaining}</strong> gün kaldı`
       : 'En üst ligdesin, maşallah!';
     card.innerHTML = `
       <div class="ok-card-head">
@@ -1073,10 +1075,9 @@
           <i class="fa-solid fa-chevron-right ok-league-row-chevron" aria-hidden="true"></i>
         </button>` : ''}
       <div class="ok-stats">
-        <div class="ok-stat"><span class="ok-stat-label">Bu ay</span><strong class="ok-stat-value">${formatNumber(month.days)}<small> gün</small></strong>${month.amount > 0 ? `<span class="ok-stat-sub">${withUnit(month.amount, read.unit)}</span>` : ''}</div>
-        <div class="ok-stat"><span class="ok-stat-label">Toplam</span><strong class="ok-stat-value">${formatNumber(total)}<small> gün</small></strong>${totalAmount > 0 ? `<span class="ok-stat-sub">${withUnit(totalAmount, read.unit)}</span>` : ''}</div>
-        <div class="ok-stat"><span class="ok-stat-label">Seri</span><strong class="ok-stat-value">${streak}<small> gün</small></strong><span class="ok-stat-sub">En uzun: ${bestStreak} gün</span></div>
-        <div class="ok-stat"><span class="ok-stat-label">${hasAmounts ? 'Günlük ort.' : 'Bu ay oran'}</span><strong class="ok-stat-value">${average}</strong></div>
+        <div class="ok-stat"><span class="ok-stat-label">Bugün</span><strong class="ok-stat-value">${statValue(todayAmount)}</strong></div>
+        <div class="ok-stat"><span class="ok-stat-label">Bu ay</span><strong class="ok-stat-value">${statValue(month.amount)}</strong></div>
+        <div class="ok-stat"><span class="ok-stat-label">Günlük ort.</span><strong class="ok-stat-value">${statValue(month.amount / elapsed)}</strong></div>
       </div>
       ${chartMarkup(user.userId, read.unit)}
       ${dailyExtrasMarkup()}`;
