@@ -55,6 +55,18 @@
         return `${compactNumber.format(value)} görüntüleme`;
     };
 
+    // Kanal abone sayısı: "858 B abone", "1,84 Mn abone" (iki ondalık); sayı bilinmiyorsa boş döner.
+    const subscriberNumber = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 2 });
+    ns.formatSubscribers = function formatSubscribers(count) {
+        if (!Number.isFinite(count) || count < 0) return '';
+        return `${subscriberNumber.format(count)} abone`;
+    };
+
+    ns.formatLikes = function formatLikes(count) {
+        if (!Number.isFinite(count) || count < 0) return '';
+        return `${compactNumber.format(count)} beğeni`;
+    };
+
     // Kart alt satırı için kısa biçim: yalnızca sayı ("466 B", "1,2 Mn").
     ns.formatViewsCompact = function formatViewsCompact(views) {
         return compactNumber.format(Number(views) || 0);
@@ -215,6 +227,15 @@
         return `<span class="${classes}" aria-hidden="true" style="--avatar-hue:${channelHue(channelId)}"><span class="videos-avatar-initial">${initial}</span></span>`;
     };
 
+    // Kanal dışı kişiler (yorum yazarları) için avatar: güvenli resim varsa o, yoksa kimlikten renk tonlu baş harf.
+    ns.personAvatarHtml = function personAvatarHtml({ seed, name, image = '', className = '' }) {
+        const initial = ns.escape((String(name || '').replace(/^[^\p{L}\p{N}]+/u, '').charAt(0) || '?').toLocaleUpperCase('tr'));
+        const classes = `videos-avatar ${className}`.trim();
+        const logo = ns.safeLogoUrl(image);
+        const img = logo ? `<img src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        return `<span class="${classes}" aria-hidden="true" style="--avatar-hue:${channelHue(seed || name)}">${img}<span class="videos-avatar-initial">${initial}</span></span>`;
+    };
+
     ns.durationBadgeHtml = function durationBadgeHtml(video) {
         if (video.isLive || !video.duration) return '<span class="videos-badge videos-badge-live">YAYIN</span>';
         return `<span class="videos-badge">${ns.formatDuration(video.duration)}</span>`;
@@ -226,9 +247,9 @@
         return `<span class="videos-progress" aria-hidden="true"><span style="width:${Math.min(100, Math.round(ratio * 100))}%"></span></span>`;
     };
 
-    ns.iconButtonHtml = function iconButtonHtml({ action, icon, activeIcon, label, active = false, videoId, text = '' }) {
+    ns.iconButtonHtml = function iconButtonHtml({ action, icon, activeIcon, label, active = false, videoId, text = '', textClass = '' }) {
         const iconClass = active && activeIcon ? activeIcon : icon;
-        return `<button type="button" class="videos-icon-button${active ? ' is-active' : ''}" data-action="${action}" data-video-id="${ns.escape(videoId)}" aria-label="${ns.escape(label)}" aria-pressed="${active ? 'true' : 'false'}" data-icon="${icon}" data-active-icon="${activeIcon || icon}"><i class="${iconClass}" aria-hidden="true"></i>${text ? `<span>${ns.escape(text)}</span>` : ''}</button>`;
+        return `<button type="button" class="videos-icon-button${active ? ' is-active' : ''}" data-action="${action}" data-video-id="${ns.escape(videoId)}" aria-label="${ns.escape(label)}" aria-pressed="${active ? 'true' : 'false'}" data-icon="${icon}" data-active-icon="${activeIcon || icon}"><i class="${iconClass}" aria-hidden="true"></i>${text ? `<span${textClass ? ` class="${textClass}"` : ''}>${ns.escape(text)}</span>` : ''}</button>`;
     };
 
     ns.LIKE_ICONS = { icon: 'fa-regular fa-thumbs-up', activeIcon: 'fa-solid fa-thumbs-up' };
@@ -246,7 +267,8 @@
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
             const icon = button.querySelector('i');
             if (icon) icon.className = active ? button.dataset.activeIcon : button.dataset.icon;
-            const label = button.querySelector('span');
+            // Beğen düğmesindeki sayı etiket değildir (YouTube beğeni sayısı); yalnız metin etiketleri güncellenir.
+            const label = button.querySelector('span:not(.videos-watch-like-count)');
             if (label && button.dataset.action === 'save') label.textContent = active ? 'Kaydedildi' : 'Kaydet';
             if (label && button.dataset.action === 'like') label.textContent = active ? 'Beğenildi' : 'Beğen';
         });
@@ -269,6 +291,35 @@
         }
         return body;
     }
+
+    // Yorum uçları: yazar anahtarı (varsa) yalnız `X-Comment-Token` başlığında gönderilir.
+    async function requestJson(url, { method = 'GET', body = undefined, token = null } = {}) {
+        const headers = { Accept: 'application/json' };
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        if (token) headers['X-Comment-Token'] = token;
+        const response = await fetch(url, {
+            method,
+            headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+            cache: 'no-store'
+        });
+        let payload = null;
+        try {
+            payload = await response.json();
+        } catch (_error) {
+            payload = null;
+        }
+        if (!response.ok || !payload?.success) {
+            const error = new Error(payload?.message || `İstek tamamlanamadı (${response.status})`);
+            error.status = response.status;
+            error.reason = payload?.reason || '';
+            throw error;
+        }
+        return payload;
+    }
+
+    const commentToken = () => ns.store?.commentAuthor()?.token || null;
+    const commentsUrl = videoId => `/api/videos/${encodeURIComponent(videoId)}/comments`;
 
     const homeRequests = new Map();
     const detailRequests = new Map();
@@ -324,6 +375,50 @@
             request.catch(() => detailRequests.delete(videoId));
             if (detailRequests.size > 40) detailRequests.delete(detailRequests.keys().next().value);
             return request;
+        },
+        comments(videoId) {
+            if (!ns.isVideoId(videoId)) return Promise.reject(new Error('Geçersiz video'));
+            return requestJson(commentsUrl(videoId), { token: commentToken() });
+        },
+        postComment(videoId, { text, parentId = null, name = null }) {
+            return requestJson(commentsUrl(videoId), {
+                method: 'POST',
+                body: { text, parentId, name },
+                token: commentToken()
+            });
+        },
+        setCommentReaction(videoId, commentId, value) {
+            return requestJson(`${commentsUrl(videoId)}/${encodeURIComponent(commentId)}/reaction`, {
+                method: 'PUT',
+                body: { value },
+                token: commentToken()
+            });
+        },
+        editComment(videoId, commentId, text) {
+            return requestJson(`${commentsUrl(videoId)}/${encodeURIComponent(commentId)}`, {
+                method: 'PUT',
+                body: { text },
+                token: commentToken()
+            });
+        },
+        reportComment(videoId, commentId, reason) {
+            return requestJson(`${commentsUrl(videoId)}/${encodeURIComponent(commentId)}/report`, {
+                method: 'POST',
+                body: { reason },
+                token: commentToken()
+            });
+        },
+        deleteComment(videoId, commentId) {
+            return requestJson(`${commentsUrl(videoId)}/${encodeURIComponent(commentId)}`, {
+                method: 'DELETE',
+                token: commentToken()
+            });
+        },
+        createCommentAuthor(name = null) {
+            return requestJson('/api/video-comments/author', { method: 'POST', body: name ? { name } : {} });
+        },
+        renameCommentAuthor(name) {
+            return requestJson('/api/video-comments/author', { method: 'PUT', body: { name }, token: commentToken() });
         }
     };
 

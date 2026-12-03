@@ -137,6 +137,8 @@
             && previous?.view === 'watch'
             && (route.view === 'feed' || route.view === 'library')
             && ns.watch.canMinimize();
+        // Görünüm değişince açık yorum paneli kapanır (mini oynatıcıya geçişte izleme sayfası `leave` almaz).
+        if (changedView) ns.comments.closeAll();
         if (route.view === 'shorts' && previous && changedView) holdSectionsForShorts();
         else if (route.view !== 'shorts') releaseSectionsHold();
         if (previous && changedView && !minimize) sections[previous.view].leave();
@@ -667,27 +669,26 @@
         restoreFocus?.focus?.({ preventScroll: true });
     }
 
-    // Abonelikten çıkmadan önce sayfanın ortasında küçük bir onay kutusu açılır (YouTube'daki gibi).
-    // Tam ekran Shorts'ta da görünsün diye gövdeye eklenir.
-    function confirmUnsubscribe(channelId) {
+    // Abonelikten çıkma ve yorum silme gibi geri alınamayan işlemlerden önce sayfanın ortasında küçük bir
+    // onay kutusu açılır (YouTube'daki gibi). Tam ekran Shorts'ta da görünsün diye gövdeye eklenir.
+    function openConfirm({ title, okLabel, onConfirm }) {
         closeMenu();
         closeConfirm();
-        if (!channelId || !ns.store.isSubscribed(channelId)) return;
         const returnFocus = document.activeElement;
         const backdrop = document.createElement('div');
         backdrop.className = 'videos-confirm-backdrop';
         backdrop.innerHTML = `<div class="videos-confirm" role="alertdialog" aria-modal="true" aria-labelledby="videosConfirmTitle">
-            <h2 class="videos-confirm-title" id="videosConfirmTitle">${ns.escape(ns.channelLabel(channelId))} aboneliğinden çıkılsın mı?</h2>
+            <h2 class="videos-confirm-title" id="videosConfirmTitle">${ns.escape(title)}</h2>
             <div class="videos-confirm-actions">
                 <button type="button" class="videos-confirm-cancel" data-confirm="cancel">İptal</button>
-                <button type="button" class="videos-confirm-ok" data-confirm="ok">Abonelikten çık</button>
+                <button type="button" class="videos-confirm-ok" data-confirm="ok">${ns.escape(okLabel)}</button>
             </div>
         </div>`;
         backdrop.addEventListener('click', event => {
             const choice = event.target.closest('[data-confirm]')?.dataset.confirm;
             if (!choice && event.target.closest('.videos-confirm')) return;
             closeConfirm({ restoreFocus: returnFocus });
-            if (choice === 'ok' && ns.store.setSubscribed(channelId, false)) ns.toast('Abonelikten çıkıldı');
+            if (choice === 'ok') onConfirm();
         });
         backdrop.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
@@ -707,6 +708,18 @@
         document.body.appendChild(backdrop);
         confirmDialog = backdrop;
         backdrop.querySelector('[data-confirm="ok"]').focus({ preventScroll: true });
+    }
+    ns.confirmDialog = openConfirm;
+
+    function confirmUnsubscribe(channelId) {
+        if (!channelId || !ns.store.isSubscribed(channelId)) return;
+        openConfirm({
+            title: `${ns.channelLabel(channelId)} aboneliğinden çıkılsın mı?`,
+            okLabel: 'Abonelikten çık',
+            onConfirm: () => {
+                if (ns.store.setSubscribed(channelId, false)) ns.toast('Abonelikten çıkıldı');
+            }
+        });
     }
 
     // ---------- Etkileşimler ----------
@@ -776,6 +789,11 @@
             button.classList.remove('is-pressed');
             void button.offsetWidth;
             button.classList.add('is-pressed');
+            return;
+        }
+        if (action === 'short-comments') {
+            closeMenu();
+            ns.comments.toggleShort(findVideo(videoId));
             return;
         }
         if (action === 'short-play') {
@@ -1194,6 +1212,7 @@
     function destroy() {
         closeMenu();
         closeConfirm();
+        ns.comments.closeAll();
         if (currentRoute?.view === 'feed' && active) feedScrollY = window.scrollY;
         active = false;
         entryGlowPending = false;

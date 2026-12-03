@@ -131,12 +131,14 @@ const bundles = {
   },
   videos: {
     sourceRoot: path.join(clientSourcePath, 'features', 'videos'),
-    css: ['videos-base.css', 'videos-feed.css', 'videos-watch.css', 'videos-shorts.css', 'videos-library.css'],
+    css: ['videos-base.css', 'videos-feed.css', 'videos-watch.css', 'videos-shorts.css', 'videos-library.css', 'videos-comments.css'],
     // Sıra önemlidir: çekirdek → depo → oynatıcı → bölümler → sekme yönetimi.
     js: [
       'videos-core.js',
       'videos-store.js',
+      'videos-emoji.js',
       'videos-player.js',
+      'videos-comments.js',
       'videos-feed.js',
       'videos-watch.js',
       'videos-shorts.js',

@@ -65,6 +65,27 @@ const ilahiReportLimiter = createRateLimiter(
   { success: false, message: ilahiReportMessage }
 );
 
+// Video yorumları girişsiz (takma adla) yazılır; kötüye kullanımı yavaşlatmak için IP başına sınırlanır.
+function createJsonLimiter(windowMs, limit, message) {
+  return createRateLimiter(windowMs, limit, message, { success: false, message });
+}
+
+const videoCommentLimiter = createJsonLimiter(
+  15 * 60 * 1000,
+  20,
+  'Çok fazla yorum gönderdin. Lütfen biraz bekleyip tekrar dene.'
+);
+const videoCommentReactionLimiter = createJsonLimiter(
+  60 * 1000,
+  60,
+  'Çok hızlı beğeniyorsun. Lütfen biraz bekleyip tekrar dene.'
+);
+const videoCommentAuthorLimiter = createJsonLimiter(
+  60 * 60 * 1000,
+  10,
+  'Çok fazla istek gönderdin. Lütfen daha sonra tekrar dene.'
+);
+
 module.exports = {
   accountCreationLimiter,
   ilahiReportLimiter,
@@ -73,5 +94,8 @@ module.exports = {
   inviteCodeLimiter,
   locationLookupLimiter,
   loginLimiter,
-  publicLogLimiter
+  publicLogLimiter,
+  videoCommentAuthorLimiter,
+  videoCommentLimiter,
+  videoCommentReactionLimiter
 };

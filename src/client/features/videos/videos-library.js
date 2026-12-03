@@ -188,6 +188,7 @@
                 this.query = fold(event.target.value.trim());
                 this.renderResults();
             });
+            this.bindCommentName();
             this.container.addEventListener('click', event => {
                 const chip = event.target.closest('[data-library-filter]');
                 if (chip) {
@@ -251,6 +252,8 @@
                     </div>`
                 : '<p class="videos-muted videos-library-empty">Kanallar yükleniyor…</p>';
             this.container.innerHTML = `
+                <section class="videos-library-block videos-comment-name" data-comment-name>${this.commentNameHtml()}</section>
+
                 <section class="videos-library-block">
                     ${headingHtml('gecmis', 'Geçmiş')}
                     ${history.length
@@ -275,6 +278,78 @@
                     ${collectionRowHtml('kaydedilenler')}
                     ${collectionRowHtml('kaydedilen-shorts')}
                 </section>`;
+        },
+
+        // ---------- Yorum adı ----------
+        // Yorumlarda görünen ad ilk yorumda otomatik atanır ("Okur 1234"); kişi burada değiştirir.
+        commentNameHtml() {
+            const author = ns.store.commentAuthor();
+            const head = '<h2 class="videos-block-title">Hoş geldin!</h2>';
+            if (this.nameEditing) {
+                return `${head}<form class="videos-comment-name-form" data-comment-name-form novalidate>
+                    <input type="text" name="name" maxlength="30" autocomplete="nickname" placeholder="Yorumlarda görünecek ad" value="${ns.escape(author?.name || '')}" aria-label="Yorum adı">
+                    <button type="submit" class="videos-pill videos-comment-name-save">Kaydet</button>
+                    <button type="button" class="videos-comment-name-cancel" data-comment-name-cancel>Vazgeç</button>
+                </form>`;
+            }
+            const label = author?.name ? 'Yorum adını değiştir' : 'Yorum adı belirle';
+            const avatar = author?.name
+                ? ns.personAvatarHtml({ seed: author.id, name: author.name, className: '' })
+                : '';
+            const title = author?.name ? ns.escape(author.name) : 'Adını belirle';
+            return `${head}<div class="videos-comment-name-row">
+                ${avatar}
+                <strong class="videos-comment-name-text">${title}</strong>
+                <button type="button" class="videos-icon-button videos-comment-name-edit" data-comment-name-edit aria-label="${label}" title="${label}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+            </div>`;
+        },
+
+        renderCommentName() {
+            const block = this.container?.querySelector('[data-comment-name]');
+            if (!block) return;
+            block.innerHTML = this.commentNameHtml();
+            if (this.nameEditing) {
+                const input = block.querySelector('input[name="name"]');
+                input?.focus();
+                input?.select();
+            }
+        },
+
+        bindCommentName() {
+            this.nameEditing = false;
+            this.container.addEventListener('click', event => {
+                if (event.target.closest('[data-comment-name-edit]')) {
+                    this.nameEditing = true;
+                    this.renderCommentName();
+                } else if (event.target.closest('[data-comment-name-cancel]')) {
+                    this.nameEditing = false;
+                    this.renderCommentName();
+                }
+            });
+            this.container.addEventListener('submit', async event => {
+                const form = event.target.closest('[data-comment-name-form]');
+                if (!form) return;
+                event.preventDefault();
+                const name = form.elements.name.value.trim().replace(/\s+/g, ' ');
+                if (name.length < 2 || name.length > 30) {
+                    ns.toast('Ad 2–30 karakter olmalı');
+                    return;
+                }
+                form.classList.add('is-busy');
+                try {
+                    await ns.comments.renameAuthor(name);
+                    this.nameEditing = false;
+                    this.renderCommentName();
+                    ns.toast('Yorum adın güncellendi');
+                } catch (error) {
+                    form.classList.remove('is-busy');
+                    ns.toast(error?.message || 'Ad kaydedilemedi');
+                }
+            });
+            // Ad başka yerden (başka sekme, kimlik yenileme) değişirse blok güncellenir.
+            ns.store.subscribe(type => {
+                if (type === 'comment-author' && this.active && !this.nameEditing) this.renderCommentName();
+            });
         },
 
         listHeaderHtml(title) {

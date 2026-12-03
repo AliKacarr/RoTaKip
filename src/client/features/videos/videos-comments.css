@@ -1,0 +1,1031 @@
+/* ==================== Videolar: yorumlar ==================== */
+/* Bileşen üç yerde kullanılır: izleme sayfasında satır içi (>768px), gövdeye eklenen alt sayfa (telefonda izleme
+   sayfası ve ≤1023px Shorts) ve masaüstü Shorts'ta videonun sağındaki panel. Alt sayfa `.videos` dışında
+   olduğundan renkler burada yeniden tanımlanır. */
+
+.videos-comments-sheet,
+.videos-comments-slot,
+.videos-comments-side {
+  --comments-text: #0f0f0f;
+  --comments-muted: #606060;
+  --comments-line: #e5e5e5;
+  --comments-soft: #f2f2f2;
+  --comments-link: #065fd4;
+}
+
+.videos-comments {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--comments-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.videos-comments button,
+.videos-comments input,
+.videos-comments textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.videos-comments button {
+  cursor: pointer;
+}
+
+.videos-comments [hidden] {
+  display: none !important;
+}
+
+/* ---------- Başlık ---------- */
+
+.videos-comments-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+}
+
+.videos-comments-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.videos-comments-count {
+  margin-left: 6px;
+  color: var(--comments-muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.videos-comments-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  font-size: 18px;
+}
+
+.videos-comments-icon:hover {
+  background: var(--comments-soft);
+}
+
+.videos-comments-icon:focus-visible,
+.videos-comment-react:focus-visible,
+.videos-comment-reply-button:focus-visible,
+.videos-comment-thread-toggle:focus-visible,
+.videos-comments-teaser:focus-visible {
+  outline: 2px solid var(--comments-text);
+  outline-offset: 2px;
+}
+
+.videos-comments-sort-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Liste ---------- */
+
+.videos-comments-body {
+  min-height: 0;
+}
+
+.videos-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 0;
+}
+
+.videos-comment {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.videos-comment .videos-avatar {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.videos-comment-anon {
+  background: #d9d9d9;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.videos-comment-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.videos-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding-right: 32px;
+  font-size: 13px;
+}
+
+.videos-comment-author {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kanal sahibinin adı YouTube'daki gibi gri bir hap içindedir. */
+.videos-comment-author.is-owner {
+  padding: 1px 8px;
+  border-radius: 12px;
+  background: #e0e0e0;
+}
+
+.videos-comment-date {
+  color: var(--comments-muted);
+  font-size: 12px;
+}
+
+.videos-comment-text {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.videos-comment-text.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+.videos-comment-mention {
+  color: var(--comments-link);
+}
+
+.videos-comment-more {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--comments-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.videos-comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0 -8px;
+}
+
+.videos-comment-react {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font-size: 15px;
+}
+
+.videos-comment-react span {
+  color: var(--comments-muted);
+  font-size: 12px;
+}
+
+.videos-comment-react span:empty {
+  display: none;
+}
+
+.videos-comment-react:hover,
+.videos-comment-reply-button:hover {
+  background: var(--comments-soft);
+}
+
+.videos-comment-reply-button {
+  height: 32px;
+  margin-left: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.videos-comment-menu-button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 16px;
+}
+
+/* ---------- Yanıtlar ---------- */
+
+/* Yanıtlar üst yorumun metin sütununa hizalı gövdede durur (avatar 32px + boşluk 12px). İnce çizgi üst
+   yorumun avatarının altından iner; "N yanıt" düğmesine ve açılınca her yanıtın avatarına kavisle döner. */
+.videos-comment-thread {
+  --thread-line: #c6c6c6;
+  --thread-x: 16px;
+  --thread-indent: 44px;
+}
+
+.videos-comment-thread.has-replies > .videos-comment {
+  padding-bottom: 4px;
+}
+
+.videos-comment-thread.has-replies > .videos-comment::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: 0;
+  left: var(--thread-x);
+  border-left: 1px solid var(--thread-line);
+}
+
+.videos-comment-thread-body {
+  box-sizing: border-box;
+  padding-left: var(--thread-indent);
+}
+
+.videos-comments .videos-comment-thread-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 0 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--comments-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.videos-comment-thread-toggle:hover {
+  background: #e5e5e5;
+}
+
+.videos-comment-thread-toggle i {
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.videos-comment-thread-toggle.is-open i {
+  transform: rotate(180deg);
+}
+
+.videos-comment-thread-toggle .videos-avatar {
+  margin: 0;
+}
+
+/* Alt satırlar alt alta durur: kapalıyken "N yanıt"; açıkken (varsa) "Daha fazla yanıt göster" ve en altta
+   "Yanıtları gizle". Çizgi her satıra kavisle döner ve satırlar arasında kesintisiz sürer. */
+.videos-comment-thread-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.videos-comment-thread-foot > .videos-comment-thread-toggle {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.videos-comment-thread-foot > .videos-comment-thread-toggle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -16px;
+  width: 16px;
+  height: 16px;
+  border-bottom: 1px solid var(--thread-line);
+  border-left: 1px solid var(--thread-line);
+  border-bottom-left-radius: 16px;
+}
+
+.videos-comment-thread-foot > .videos-comment-thread-toggle:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -16px;
+  border-left: 1px solid var(--thread-line);
+}
+
+.videos-comment-thread-toggle {
+  text-decoration: none;
+}
+
+.videos-comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 14px;
+}
+
+/* Göster/gizle sırasında yükseklik (JS ile) kademeli değişir; çizgiler kırpılmasın diye yalnız alt kenar keser. */
+.videos-comment-thread-body.is-animating {
+  clip-path: inset(-20px -40px 0 -40px);
+  transition: height 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.videos-comment.is-reply {
+  gap: 10px;
+}
+
+/* Her yanıtın avatarına kavisle bağlanan çizgi; çizgi yanıtın altından sonrakine (ya da alt satıra) sürer. */
+.videos-comment.is-reply::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: -28px;
+  width: 24px;
+  height: 28px;
+  border-bottom: 1px solid var(--thread-line);
+  border-left: 1px solid var(--thread-line);
+  border-bottom-left-radius: 16px;
+}
+
+.videos-comment.is-reply::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  left: -28px;
+  border-left: 1px solid var(--thread-line);
+}
+
+/* ---------- Boş / hata / iskelet ---------- */
+
+.videos-comments-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 12px;
+  color: var(--comments-muted);
+  text-align: center;
+}
+
+.videos-comments-empty i {
+  font-size: 28px;
+}
+
+.videos-comments-empty p {
+  margin: 0;
+}
+
+.videos-comments-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.videos-comment-skeleton {
+  display: flex;
+  gap: 12px;
+}
+
+.videos-comment-skeleton-avatar,
+.videos-comment-skeleton-lines span {
+  background: linear-gradient(90deg, #e9e9e9 0%, #f5f5f5 50%, #e9e9e9 100%);
+  background-size: 200% 100%;
+  animation: videos-comments-shimmer 1.2s ease-in-out infinite;
+}
+
+.videos-comment-skeleton-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.videos-comment-skeleton-lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.videos-comment-skeleton-lines span {
+  height: 14px;
+  border-radius: 7px;
+}
+
+.videos-comment-skeleton-lines span:first-child {
+  width: 40%;
+}
+
+.videos-comment-skeleton-lines span.is-short {
+  width: 26%;
+}
+
+@keyframes videos-comments-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Yazma kutusu ---------- */
+
+.videos-compose {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.videos-compose.is-reply {
+  margin-top: 10px;
+}
+
+.videos-compose-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.videos-compose textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 0 6px;
+  border: 0;
+  border-bottom: 1px solid #cccccc;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.videos-compose textarea {
+  min-height: 30px;
+  max-height: 200px;
+  resize: none;
+  overflow-y: auto;
+  /* Kaydırma çubuğu görünmez (içerik yine kaydırılır); yükseklik zaten metne göre büyür. */
+  scrollbar-width: none;
+}
+
+.videos-compose textarea::-webkit-scrollbar {
+  display: none;
+}
+
+.videos-compose textarea:focus {
+  border-bottom: 2px solid var(--comments-text);
+  padding-bottom: 5px;
+}
+
+.videos-compose-footer {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.videos-compose.is-open .videos-compose-footer {
+  display: flex;
+}
+
+/* Telefondaki yuvarlak gönder düğmesi; geniş ekranda "Yorum yap" düğmesi kullanılır. */
+.videos-compose-send {
+  display: none;
+}
+
+.videos-compose-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.videos-compose-cancel,
+.videos-compose-submit {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.videos-compose-cancel:hover {
+  background: var(--comments-soft);
+}
+
+.videos-compose-submit {
+  background: #0f0f0f;
+  color: #ffffff !important;
+}
+
+.videos-compose-submit:disabled {
+  background: var(--comments-soft);
+  color: #909090 !important;
+  cursor: default;
+}
+
+.videos-compose.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Telefonda ana yazma kutusu tek satır: avatar + gri hap + yuvarlak siyah gönder düğmesi. Emoji (telefonun kendi
+   klavyesi var), İptal ve Yorum yap düğmeleri gizlenir. */
+@media (max-width: 768px) {
+  .videos-compose .videos-compose-emoji {
+    display: none;
+  }
+
+  .videos-compose[data-compose="main"] {
+    align-items: center;
+  }
+
+  .videos-compose[data-compose="main"] .videos-compose-main {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .videos-compose[data-compose="main"] textarea {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 22px;
+    background: #f2f2f2;
+    line-height: 20px;
+  }
+
+  .videos-compose[data-compose="main"] textarea:focus {
+    padding: 10px 16px;
+    border: 0;
+  }
+
+  .videos-compose[data-compose="main"] .videos-compose-footer,
+  .videos-compose[data-compose="main"].is-open .videos-compose-footer {
+    display: none;
+  }
+
+  .videos-compose[data-compose="main"] .videos-compose-send {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .videos-compose[data-compose="main"] .videos-compose-send:disabled {
+    background: #f2f2f2;
+    color: #909090;
+    cursor: default;
+  }
+}
+
+/* ---------- Açılır menüler (sıralama, yorum ⋮) ---------- */
+
+.videos-comments-popup {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  max-width: min(320px, calc(100% - 16px));
+  padding: 8px 0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.videos-comments-popup > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 18px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.videos-comments-popup.is-comment > button,
+.videos-comments-popup.is-report > button {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+}
+
+.videos-comments-popup > button:hover,
+.videos-comments-popup > button:focus-visible,
+.videos-comments-popup > button.is-selected {
+  background: var(--comments-soft);
+  outline: none;
+}
+
+.videos-comments-popup strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.videos-comments-popup.is-emoji {
+  width: 360px;
+  max-width: calc(100% - 16px);
+  height: 400px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.videos-emoji-search {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 12px 12px 4px;
+}
+
+.videos-emoji-search i {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--comments-muted);
+  font-size: 14px;
+  transform: translateY(-50%);
+}
+
+.videos-emoji-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--comments-soft);
+  font-size: 15px;
+  outline: none;
+}
+
+.videos-emoji-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 4px 14px 6px;
+}
+
+.videos-comments-popup.is-emoji .videos-emoji-tabs > button {
+  display: grid;
+  border: 0;
+  background: transparent;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  color: #8a8a8a;
+  font-size: 17px;
+}
+
+.videos-comments-popup.is-emoji .videos-emoji-tabs > button.is-active {
+  color: var(--comments-text);
+  background: var(--comments-soft);
+}
+
+.videos-emoji-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 8px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.videos-emoji-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 8px 6px;
+  background: #ffffff;
+  color: var(--comments-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.videos-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}
+
+.videos-comments-popup.is-emoji .videos-emoji-grid > button {
+  display: flex;
+  border: 0;
+  background: transparent;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.videos-comments-popup.is-emoji .videos-emoji-grid > button:hover,
+.videos-comments-popup.is-emoji .videos-emoji-tabs > button:hover {
+  background: var(--comments-soft);
+}
+
+.videos-emoji-empty {
+  margin: 24px 0;
+  color: var(--comments-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.videos-comments .videos-compose-emoji {
+  flex: 0 0 auto;
+  margin-left: -8px;
+  font-size: 18px;
+}
+
+.videos-comments-popup span {
+  color: var(--comments-muted);
+  font-size: 12px;
+}
+
+/* ---------- İzleme sayfası: satır içi ---------- */
+
+.videos-comments-slot {
+  min-width: 0;
+}
+
+.videos-comments[data-mode="inline"] .videos-comments-compose-slot {
+  order: -1;
+  margin: 4px 0 8px;
+}
+
+.videos-comments[data-mode="inline"] .videos-comments-head {
+  order: -2;
+  gap: 24px;
+  justify-content: flex-start;
+}
+
+.videos-comments[data-mode="inline"] .videos-comments-title {
+  flex: 0 0 auto;
+}
+
+.videos-comments[data-mode="inline"] .videos-comments-count {
+  margin-left: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.videos-comments[data-mode="inline"] .videos-comments-icon[data-comment-action="sort-menu"] {
+  padding: 0 12px 0 8px;
+}
+
+.videos-comments-show-all {
+  align-self: flex-start;
+  border: 0;
+  background: #e5e5e5;
+  color: var(--videos-text) !important;
+  transition: background-color 0.15s ease;
+}
+
+.videos-comments-show-all:hover {
+  background: #d9d9d9;
+}
+
+.videos-comments-teaser {
+  display: none;
+}
+
+/* Telefonda yorumlar sayfada değil, kompakt karta dokununca açılan alt sayfadadır. */
+@media (max-width: 768px) {
+  .videos-comments-slot {
+    padding-inline: 14px;
+  }
+
+  .videos-comments-inline {
+    display: none;
+  }
+
+  .videos-comments-teaser {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--comments-soft);
+    color: var(--comments-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .videos-comments-teaser-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .videos-comments-teaser-head span {
+    color: var(--comments-muted);
+    font-size: 13px;
+  }
+
+  .videos-comments-teaser-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .videos-comments-teaser-text {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .videos-comments-teaser-text.is-muted,
+  .videos-comments-teaser-input {
+    color: var(--comments-muted);
+    font-size: 13px;
+  }
+
+  .videos-comments-teaser-input {
+    flex: 1 1 auto;
+    padding: 6px 12px;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+}
+
+/* ---------- Alt sayfa ---------- */
+
+.videos-comments-sheet {
+  --sheet-top: 30dvh;
+  position: fixed;
+  top: var(--sheet-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9100;
+  display: flex;
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.videos-comments-sheet[hidden] {
+  display: none;
+}
+
+.videos-comments-sheet.is-open {
+  transform: translateY(0);
+}
+
+.videos-comments-sheet-panel,
+.videos-comments-side {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.videos-comments[data-mode="sheet"],
+.videos-comments[data-mode="side"] {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.videos-comments[data-mode="sheet"] .videos-comments-head,
+.videos-comments[data-mode="side"] .videos-comments-head {
+  padding: 4px 8px 0 16px;
+  border-bottom: 1px solid var(--comments-line);
+}
+
+.videos-comments[data-mode="sheet"] .videos-comments-body,
+.videos-comments[data-mode="side"] .videos-comments-body {
+  flex: 1 1 auto;
+  padding: 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.videos-comments[data-mode="sheet"] .videos-comments-compose-slot,
+.videos-comments[data-mode="side"] .videos-comments-compose-slot {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--comments-line);
+  background: #ffffff;
+}
+
+/* Başlık satırı alt sayfanın tutamağıdır: tutup aşağı çekince sayfa kapanır (✕ ve Esc de kapatır). */
+.videos-comments[data-mode="sheet"] .videos-comments-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.videos-comments[data-mode="sheet"] .videos-comments-head::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: #d0d0d0;
+}
+
+.videos-comments[data-mode="sheet"] .videos-comments-head {
+  position: relative;
+}
+
+.videos-comments-sheet.is-dragging {
+  transition: none;
+}
+
+.videos-comments-sheet.is-dragging .videos-comments-head {
+  cursor: grabbing;
+}
+
+/* Masaüstü Shorts: panel videonun sağında, önceki/sonraki oklarının solundadır; slaytlar sola kayar. */
+.videos-comments-side {
+  --comments-side-width: min(400px, 32vw);
+  position: absolute;
+  top: 16px;
+  right: 80px;
+  bottom: 16px;
+  z-index: 7;
+  width: var(--comments-side-width);
+  border: 1px solid var(--comments-line);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.videos-comments-side[hidden] {
+  display: none;
+}
+
+.videos.has-shorts-comments .videos-short {
+  padding-right: calc(min(400px, 32vw) + 96px);
+  padding-left: 0;
+}
+
+/* Panel açıkken soldaki kanal/başlık bloğu videoyla çakışacağından gizlenir. */
+.videos.has-shorts-comments .videos-short-info {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videos-comment-thread-body.is-animating,
+  .videos-comments-sheet {
+    transition: none;
+  }
+
+  .videos-comment-skeleton-avatar,
+  .videos-comment-skeleton-lines span {
+    animation: none;
+  }
+}

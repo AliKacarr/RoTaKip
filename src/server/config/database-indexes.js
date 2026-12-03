@@ -88,10 +88,39 @@ async function ensureIlahiIndexes() {
   }
 }
 
+// Videolar sekmesindeki site yorumları, yorum tepkileri ve takma adlı yorum yazarları.
+// (YouTube yorumları `video_yorumlari` koleksiyonundadır; onu dışarıdaki süreç yönetir.)
+async function ensureVideoCommentIndexes() {
+  try {
+    const db = mongoose.connection.db;
+    await Promise.all([
+      db.collection('video_kullanici_yorumlari').createIndex(
+        { videoId: 1, ustYorumId: 1, olusturmaTarihi: -1 },
+        { name: 'video_kullanici_yorumlari_video' }
+      ),
+      db.collection('video_kullanici_yorumlari').createIndex({ yazarId: 1 }, { name: 'video_kullanici_yorumlari_yazar' }),
+      db.collection('video_yorum_begenileri').createIndex(
+        { yorumId: 1, yazarId: 1 },
+        { unique: true, name: 'video_yorum_begenileri_yorum_yazar' }
+      ),
+      db.collection('video_yorum_begenileri').createIndex({ videoId: 1, yorumId: 1 }, { name: 'video_yorum_begenileri_video' }),
+      db.collection('video_yorum_bildirimleri').createIndex(
+        { yorumId: 1, yazarId: 1 },
+        { unique: true, name: 'video_yorum_bildirimleri_yorum_yazar' }
+      ),
+      db.collection('video_yorum_yazarlari').createIndex({ yazarId: 1 }, { unique: true, name: 'video_yorum_yazarlari_id' }),
+      db.collection('video_yorum_yazarlari').createIndex({ tokenHash: 1 }, { unique: true, name: 'video_yorum_yazarlari_token' })
+    ]);
+  } catch (error) {
+    console.error('video yorum index hatası:', error.message);
+  }
+}
+
 async function initializeDatabaseIndexes() {
   await Promise.all([
     ensureArticleIndexes(),
     ensureIlahiIndexes(),
+    ensureVideoCommentIndexes(),
     ensureApplicationIndexes(),
     ensureInviteTtlIndex(),
     ensureJoinRequestTtlIndex()

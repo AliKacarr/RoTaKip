@@ -33,10 +33,16 @@ const VIDEO_PROJECTION = {
   sureSaniye: 1,
   izlenmeSayisi: 1,
   videoTuru: 1,
-  yuklenmeTarihi: 1
+  yuklenmeTarihi: 1,
+  yorumSayisi: 1,
+  yorumlarKapali: 1
 };
 
-const CHANNEL_PROJECTION = { _id: 0, kanalId: 1, kanalAdi: 1, kanalHandle: 1, kanalLogoUrl: 1 };
+// Açıklama yalnız izleme sayfasında gerekir; akış/liste yanıtlarını şişirmemek için ayrı projeksiyondur.
+const DETAIL_PROJECTION = { ...VIDEO_PROJECTION, aciklama: 1, begeniSayisi: 1 };
+const DESCRIPTION_MAX_LENGTH = 5000;
+
+const CHANNEL_PROJECTION = { _id: 0, kanalId: 1, kanalAdi: 1, kanalHandle: 1, kanalLogoUrl: 1, aboneSayisi: 1 };
 
 // Akışlar yalnız geçerli kimliği ve tarihi olan kayıtları gösterir; cursor sayfalaması tarihe dayanır.
 // Süresi olmayan kayıtlar canlı yayın / prömiyerdir ve gösterilmez.
@@ -163,7 +169,9 @@ function toPublicChannel(document) {
     id: document.kanalId,
     name: String(document.kanalAdi || '').trim(),
     handle: normalizeChannelHandle(document.kanalHandle),
-    logo: resizeChannelLogo(document.kanalLogoUrl)
+    logo: resizeChannelLogo(document.kanalLogoUrl),
+    // Abone sayısı kayıtta yoksa `null`; istemci o zaman sayıyı hiç göstermez.
+    subscribers: Number.isFinite(document.aboneSayisi) && document.aboneSayisi >= 0 ? Math.round(document.aboneSayisi) : null
   };
 }
 
@@ -181,7 +189,24 @@ function toPublicVideo(document) {
     views: Number.isFinite(document.izlenmeSayisi) ? document.izlenmeSayisi : 0,
     duration,
     type: document.videoTuru === 'shorts' ? 'shorts' : 'video',
-    isLive: duration === 0
+    isLive: duration === 0,
+    // YouTube'daki yorum sayısı; site yorumları izleme sayfası / Shorts paneli açılınca eklenir.
+    comments: Number.isFinite(document.yorumSayisi) ? Math.max(0, document.yorumSayisi) : 0,
+    commentsDisabled: document.yorumlarKapali === true
+  };
+}
+
+function normalizeDescription(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/\r\n?/g, '\n').trim().slice(0, DESCRIPTION_MAX_LENGTH);
+}
+
+function toPublicVideoDetail(document) {
+  return {
+    ...toPublicVideo(document),
+    description: normalizeDescription(document.aciklama),
+    // YouTube beğeni sayısı; kayıtta yoksa `null` (istemci o zaman "beğeni" yazmaz).
+    likes: Number.isFinite(document.begeniSayisi) && document.begeniSayisi >= 0 ? Math.round(document.begeniSayisi) : null
   };
 }
 
@@ -355,10 +380,10 @@ function createVideoService({
       const collection = await getCollection('videolar');
       const document = await collection.findOne(
         { $and: [VALID_VIDEO_FILTER, { videoId }] },
-        { projection: VIDEO_PROJECTION }
+        { projection: DETAIL_PROJECTION }
       );
       if (!document) return { video: null, related: [] };
-      const video = toPublicVideo(document);
+      const video = toPublicVideoDetail(document);
       const [sameChannel, latest] = await Promise.all([
         video.channelId
           ? findVideos(buildFeedFilter({ type: video.type, channelId: video.channelId, excludeVideoId: videoId }), RELATED_CHANNEL_LIMIT)

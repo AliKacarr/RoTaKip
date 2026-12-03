@@ -46,6 +46,70 @@
   padding: 4px 0;
 }
 
+.videos-comment-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.videos-comment-name-row .videos-avatar {
+  --avatar-size: 32px;
+}
+
+.videos-comment-name-text {
+  overflow: hidden;
+  font-size: 20px;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.videos-comment-name-edit {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.videos-comment-name-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.videos-comment-name-form input {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--videos-line);
+  border-radius: 999px;
+  outline: none;
+  background: #ffffff;
+  font-size: 15px;
+}
+
+.videos-comment-name-form input:focus {
+  border-color: var(--videos-text);
+}
+
+.videos-comment-name-form.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.videos .videos-comment-name-cancel {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--videos-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Abonelik yokken: tek satır açıklama + eylem düğmesi. */
 .videos-subscriptions-empty {
   display: flex;

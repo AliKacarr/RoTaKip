@@ -776,6 +776,24 @@ test('Videolar sekmesi akış, izleme, Shorts ve Hesabım bölümlerinden oluşu
   assert.doesNotMatch(readClient('features/videos/videos-feed.js'), /scroll-fade-in|observeScrollFadeIn/);
 });
 
+test('Videolar yorumları izleme sayfasında ve Shorts eylemlerinde açılır', () => {
+  const fragment = readPublic('fragments/videos.html');
+  // Yorumlar izleme bilgisinin hemen altındadır; telefonda (display: contents) "Sıradaki"nin üstüne düşer.
+  assert.match(fragment, /id="videosWatchActions"[\s\S]*?<section id="videosWatchComments" class="videos-comments-slot"[\s\S]*?<aside class="videos-watch-next"/);
+  const buildScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
+  assert.match(buildScript, /'videos-player\.js',\s*'videos-comments\.js',\s*'videos-feed\.js'/);
+  assert.match(buildScript, /'videos-library\.css', 'videos-comments\.css'/);
+  const shorts = readClient('features/videos/videos-shorts.js');
+  assert.match(shorts, /action\('like'[\s\S]*?data-action="short-comments"[\s\S]*?action\('save'/);
+  assert.match(readClient('features/videos/videos-tab.js'), /action === 'short-comments'[\s\S]*?ns\.comments\.toggleShort/);
+  const comments = readClient('features/videos/videos-comments.js');
+  // Yazar anahtarı yalnız başlıkta gider; metinler kaçışlanır.
+  assert.match(readClient('features/videos/videos-core.js'), /headers\['X-Comment-Token'\] = token/);
+  assert.match(comments, /const text = ns\.escape\(comment\.text\)/);
+  const css = readClient('features/videos/videos-comments.css');
+  assert.match(css, /\.videos-comments-sheet\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*9100;/);
+});
+
 test('Videolar sekmesinde footer yoktur; menü ve bölüm sekmeleri kaydırmaya göre gizlenir', () => {
   const base = readClient('features/videos/videos-base.css');
   // Seçici yalnızca açık sekmeyi hedefler (kabuğun arka planda ısıttığı görünüm #tabContent dışındadır).
@@ -884,7 +902,8 @@ test('Videolar hiçbir kanala abone olmadan açılır; abone olma Shorts, izleme
   // Zile basınca onay kutusu açılır; kart menüsünde abone olunmayan kanal için "Bu kanalı önerme",
   // Shorts ⋯ menüsünde abone olunan kanal için "Abonelikten çık".
   assert.match(tab, /action === 'subscribe-toggle' && ns\.store\.isSubscribed\(channelId\)[\s\S]*?confirmUnsubscribe\(channelId\)/);
-  assert.match(tab, /aboneliğinden çıkılsın mı\?[\s\S]*?data-confirm="cancel">İptal[\s\S]*?data-confirm="ok">Abonelikten çık/);
+  assert.match(tab, /function openConfirm\(\{ title, okLabel, onConfirm \}\)[\s\S]*?data-confirm="cancel">İptal[\s\S]*?data-confirm="ok">\$\{ns\.escape\(okLabel\)\}/);
+  assert.match(tab, /aboneliğinden çıkılsın mı\?`,\s*okLabel: 'Abonelikten çık'/);
   assert.match(tab, /data-action="hide-channel"[^\n]*Bu kanalı önerme/);
   assert.match(tab, /video\?\.channelId && !ns\.store\.isSubscribed\(video\.channelId\)[\s\S]*?shorts-hide-channel[\s\S]*?else if \(video\?\.channelId\)[\s\S]*?data-action="unsubscribe"[^\n]*Abonelikten çık/);
   assert.match(readClient('features/videos/videos-base.css'), /\.videos-confirm-backdrop\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*9600;/);

@@ -109,7 +109,7 @@ const CHANNELS = [
 ];
 
 test('video dokümanı istemci biçimine çevrilir, süresiz kayıt canlı sayılır', () => {
-  const video = toPublicVideo(makeVideo(3, { sureSaniye: 0, videoTuru: 'shorts', baslik: '  Başlık ' }));
+  const video = toPublicVideo(makeVideo(3, { sureSaniye: 0, videoTuru: 'shorts', baslik: '  Başlık ', yorumSayisi: 42 }));
   assert.deepEqual(video, {
     id: 'vid00000003',
     title: 'Başlık',
@@ -119,8 +119,12 @@ test('video dokümanı istemci biçimine çevrilir, süresiz kayıt canlı sayı
     views: 1003,
     duration: 0,
     type: 'shorts',
-    isLive: true
+    isLive: true,
+    comments: 42,
+    commentsDisabled: false
   });
+  assert.equal(toPublicVideo(makeVideo(4, { yorumlarKapali: true })).commentsDisabled, true);
+  assert.equal(toPublicVideo(makeVideo(4)).comments, 0);
 });
 
 test('kanal logosu avatar boyutuna küçültülür, https olmayan adres atılır', () => {
@@ -327,6 +331,27 @@ test('hatalı yükleme önbellekte kalmaz', async () => {
   await assert.rejects(service.listFeed({ type: 'video' }), /geçici hata/);
   fail = false;
   assert.equal((await service.listFeed({ type: 'video' })).videos.length, 1);
+});
+
+test('video ayrıntısı açıklama ve beğeni sayısını, kanal listesi abone sayısını taşır', async () => {
+  const videos = [
+    makeVideo(1, { aciklama: '  Satır 1\r\nSatır 2  ', begeniSayisi: 2900 }),
+    makeVideo(2)
+  ];
+  const channels = [{ ...CHANNELS[1], aboneSayisi: 1840000 }, { ...CHANNELS[0] }];
+  const service = createVideoService({ getCollection: createFakeDb(videos, channels).getCollection });
+
+  const detail = await service.getVideoDetail('vid00000001');
+  assert.equal(detail.video.description, 'Satır 1\nSatır 2');
+  assert.equal(detail.video.likes, 2900);
+  const bare = await service.getVideoDetail('vid00000002');
+  assert.equal(bare.video.description, '');
+  assert.equal(bare.video.likes, null);
+
+  const listed = (await service.listChannels()).channels ?? (await service.listChannels());
+  const byId = new Map(listed.map(channel => [channel.id, channel]));
+  assert.equal(byId.get(CHANNEL_A).subscribers, 1840000);
+  assert.equal(byId.get(CHANNEL_B).subscribers, null);
 });
 
 test('video ayrıntısı önce aynı kanalı sonra en yenileri tekrarsız döner', async () => {

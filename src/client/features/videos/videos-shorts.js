@@ -51,6 +51,7 @@
             </div>
             <div class="videos-short-actions">
                 ${action('like', ns.LIKE_ICONS, 'Beğen', liked, 'Beğen')}
+                <button type="button" class="videos-short-action" data-action="short-comments" data-video-id="${id}" aria-label="Yorumlar" aria-expanded="false"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><span>${ns.escape(ns.shortCommentsLabel(video.comments))}</span></button>
                 ${action('save', ns.SAVE_ICONS, 'Kaydet', saved, 'Kaydet')}
                 <button type="button" class="videos-short-action" data-action="share" data-video-id="${id}" aria-label="Paylaş"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Paylaş</span></button>
                 <a class="videos-short-action" href="${ns.escape(ns.youtubeUrl(video))}" target="_blank" rel="noopener noreferrer" aria-label="YouTube'da aç"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span>YouTube</span></a>
@@ -322,6 +323,7 @@
         leave() {
             this.active = false;
             this.stale = this.prepared;
+            ns.comments.closeAll();
             ns.tab.setShortsPaused(false);
             this.saveProgress();
             this.stopPlayback();
@@ -360,6 +362,7 @@
             ns.tab.setShortsPaused(false);
             this.syncNav();
             this.updateUrl(video.id);
+            ns.comments.followShort(video);
             this.preloadAround(index);
             if (index >= this.items.length - LOAD_AHEAD) this.loadMore();
             if (ns.tab.isActive()) this.playActive();
@@ -733,7 +736,7 @@
 
         onKeydown(event) {
             if (!this.active || !ns.tab.isActive() || event.defaultPrevented) return;
-            if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            if (event.target.closest('input, textarea, select, [contenteditable="true"], .videos-comments')) return;
             if (event.key === 'ArrowDown' || event.key === 'j') {
                 event.preventDefault();
                 this.step(1);

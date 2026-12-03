@@ -96,11 +96,77 @@
   cursor: pointer;
 }
 
+/* Gri açıklama kutusu (YouTube mobil gibi): görüntüleme + tarih satırı, altında üç satıra kırpılı açıklama. */
+.videos-watch-description {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f2f2f2;
+  color: var(--videos-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.videos-watch-description.is-expandable {
+  cursor: pointer;
+}
+
+.videos-watch-description-stats {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.videos-watch-description-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.videos-watch-description-text.is-clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.videos-watch-description-text.is-empty {
+  color: var(--videos-muted);
+  font-style: italic;
+}
+
+.videos-watch-description-text a {
+  color: var(--comments-link, #065fd4);
+  text-decoration: none;
+}
+
+.videos .videos-watch-description-toggle {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--videos-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.videos-watch-description[hidden],
+.videos-watch-summary[hidden] {
+  display: none;
+}
+
+/* Telefon özeti (başlık altındaki tek satır) yalnız dar ekranda görünür; geniş ekranda bilgi gri kutudadır. */
+.videos-watch-summary {
+  display: none;
+}
+
 .videos-watch-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   margin-top: 4px;
 }
 
@@ -110,7 +176,45 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+/* Kanal adı + abone sayısı: ad uzunsa kısalır, abone düğmesi hep görünür kalır. */
+.videos .videos-watch-channel-info {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.videos-watch-channel-name,
+.videos-watch-channel-subs {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.videos-watch-channel-name {
+  color: var(--videos-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.videos-watch-channel-subs {
+  color: var(--videos-muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.videos-watch-meta:empty {
+  display: none;
 }
 
 .videos-watch-avatar {
@@ -137,15 +241,61 @@
 .videos-watch-actions {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 8px;
 }
 
+/* Geniş ekran: düğmeler gri (#f2f2f2) yuvarlak; beğen + beğenme tek hapta, aralarında ince çizgi. */
 .videos-watch-actions .videos-icon-button {
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
   padding: 0;
+  background: var(--videos-soft);
   font-size: 20px;
+}
+
+.videos-watch-actions .videos-icon-button:hover {
+  background: #e5e5e5;
+}
+
+.videos-watch-reaction {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--videos-soft);
+}
+
+.videos-watch-actions .videos-watch-reaction .videos-icon-button {
+  border-radius: 0;
+  background: transparent;
+}
+
+.videos-watch-actions .videos-watch-reaction .videos-icon-button:hover {
+  background: #e5e5e5;
+}
+
+.videos-watch-actions .videos-watch-reaction [data-action="like"] {
+  width: auto;
+  gap: 8px;
+  padding: 0 16px 0 18px;
+}
+
+.videos-watch-actions .videos-watch-reaction [data-action="dislike"] {
+  position: relative;
+  width: 48px;
+  padding-right: 4px;
+}
+
+.videos-watch-actions .videos-watch-reaction [data-action="dislike"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 24px;
+  background: #cfcfcf;
+  transform: translateY(-50%);
 }
 
 .videos-watch-next {
@@ -428,8 +578,107 @@
     padding-top: 0;
   }
 
+  /* Başlık tek satır: sığmayan sağ kısım üç nokta yerine soluklaşır. */
   .videos-watch-title {
+    display: block;
+    overflow: hidden;
     font-size: 18px;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  .videos-watch-title.is-faded,
+  .videos-watch-summary-text.is-faded {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  }
+
+  /* "@kanal  382 beğeni  7,4 B görüntüleme  1 gün önce  daha fazla bilgi": tek satır, sağda sabit bağlantı. */
+  .videos-watch-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    margin: -2px 0 0;
+    color: var(--videos-muted);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .videos-watch-summary-text {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .videos-watch-summary-text > span {
+    flex: 0 0 auto;
+  }
+
+  .videos-watch-summary-channel {
+    color: var(--videos-text);
+    font-weight: 500;
+  }
+
+  .videos-watch-summary-more {
+    flex: 0 0 auto;
+    color: var(--videos-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Gri açıklama kutusu geniş ekrana özgüdür; telefonda "daha fazla bilgi" alt sayfayı açar. */
+  .videos-watch-description {
+    display: none;
+  }
+
+  .videos-watch-actions .videos-watch-reaction {
+    background: transparent;
+  }
+
+  /* Kanal satırı: logo + abone ol + eylemler tek satırda; ad ve abone sayısı geniş ekrana özgüdür. */
+  .videos-watch-bar {
+    flex-wrap: nowrap;
+  }
+
+  .videos-watch-channel {
+    flex: 0 0 auto;
+  }
+
+  .videos .videos-watch-channel-info {
+    display: none;
+  }
+
+  .videos-watch-actions {
+    flex: 0 0 auto;
+    gap: 0;
+  }
+
+  /* Telefonda düğmeler arkaplansız, yalnız simgedir ve beğeni sayısı gösterilmez. */
+  .videos-watch-actions .videos-icon-button,
+  .videos-watch-actions .videos-watch-reaction .videos-icon-button {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    background: transparent;
+  }
+
+  .videos-watch-actions .videos-watch-reaction [data-action="like"],
+  .videos-watch-actions .videos-watch-reaction [data-action="dislike"] {
+    width: 38px;
+    padding: 0;
+  }
+
+  .videos-watch-actions .videos-watch-reaction [data-action="dislike"]::before,
+  .videos-watch-like-count {
+    display: none;
+  }
+
+  .videos-watch-actions .videos-icon-button:hover {
+    background: var(--videos-soft);
   }
 
   .videos-watch-layout {
@@ -439,6 +688,154 @@
   .videos-watch-next {
     margin-top: 6px;
   }
+}
+
+/* ==================== Video bilgileri alt sayfası (telefon) ==================== */
+
+.videos-info-sheet {
+  --sheet-top: 30dvh;
+  position: fixed;
+  top: var(--sheet-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9100;
+  display: flex;
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  color: #0f0f0f;
+}
+
+.videos-info-sheet[hidden] {
+  display: none;
+}
+
+.videos-info-sheet.is-open {
+  transform: translateY(0);
+}
+
+.videos-info-sheet.is-dragging {
+  transition: none;
+}
+
+.videos-info-sheet-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.videos-info-sheet-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 8px 8px 16px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.videos-info-sheet-head::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: #d0d0d0;
+}
+
+.videos-info-sheet-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.videos-info-sheet .videos-info-sheet-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #0f0f0f;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.videos-info-sheet-body {
+  flex: 1 1 auto;
+  padding: 4px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.videos-info-sheet .videos-info-sheet-channel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0f0f0f;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.videos-info-sheet-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 18px 0 16px;
+  text-align: center;
+}
+
+.videos-info-sheet-stats strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.videos-info-sheet-stats span {
+  color: #606060;
+  font-size: 13px;
+}
+
+.videos-info-sheet-description {
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f2f2f2;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.videos-info-sheet-description.is-empty {
+  color: #606060;
+  font-style: italic;
+}
+
+.videos-info-sheet-description a {
+  color: #065fd4;
+  text-decoration: none;
 }
 
 /* ==================== Mini oynatıcı ==================== */
@@ -456,6 +853,7 @@
 }
 
 .videos.has-mini-player .videos-watch-info,
+.videos.has-mini-player .videos-comments-slot,
 .videos.has-mini-player .videos-watch-next,
 .videos.has-mini-player .videos-autonext {
   display: none;

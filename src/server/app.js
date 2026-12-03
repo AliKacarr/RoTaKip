@@ -31,6 +31,8 @@ const { createCeteleService } = require('./modules/cetele/cetele.service');
 const { handleLoginStreak } = require('./modules/auth/login-streak.service');
 const { registerContentRoutes } = require('./modules/content/content.routes');
 const { getContentCollection } = require('./modules/content/content-db');
+const { registerVideoCommentRoutes } = require('./modules/content/video-comment.routes');
+const { createVideoCommentService } = require('./modules/content/video-comment.service');
 const { registerVideoRoutes } = require('./modules/content/video.routes');
 const { createVideoService } = require('./modules/content/video.service');
 const groupModels = require('./modules/groups/group.models');
@@ -98,6 +100,7 @@ const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeo
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
 const videoService = createVideoService({ getCollection: getContentCollection });
+const videoCommentService = createVideoCommentService({ getCollection: getContentCollection });
 const ceteleService = createCeteleService({
   UserGroup: groupModels.UserGroup,
   activeUserQuery: userVisibility.activeUserQuery,
@@ -162,6 +165,7 @@ const routeDependencies = {
   publicPath,
   sessionCookieName: sessionConfig.cookieName,
   syncErpReadingsOnDemand: erpService.syncErpReadingsOnDemand,
+  videoCommentService,
   videoService
 };
 
@@ -169,6 +173,7 @@ registerProtectedPageRoutes(app, routeDependencies);
 configureStaticFiles(app, publicPath);
 registerPublicPageRoutes(app, routeDependencies);
 registerContentRoutes(app);
+registerVideoCommentRoutes(app, routeDependencies);
 registerVideoRoutes(app, routeDependencies);
 registerTesbihatRoutes(app, routeDependencies);
 registerDropboxRoutes(app, routeDependencies);

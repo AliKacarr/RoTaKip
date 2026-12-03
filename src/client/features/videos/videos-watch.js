@@ -13,6 +13,22 @@
     const MORE_PAGE_SIZE = 24;
     const MORE_MIN_PER_LOAD = 6;
     const MORE_MAX_PAGES = 4;
+    // Bu eşiğin altında başlık ve bilgi satırı tek satırdır; sağdaki sığmayan kısım soluklaşır.
+    const PHONE_QUERY = window.matchMedia('(max-width: 768px)');
+
+    // Açıklamadaki http(s) bağlantıları tıklanabilir yapılır; metin önce kaçışlanır, bağlantı yalnız https?:// ile başlar.
+    function linkifyDescription(text) {
+        return ns.escape(text).replace(/https?:\/\/[^\s<]+/g, raw => {
+            const url = raw.replace(/[.,;:!?)\]]+$/, '');
+            const rest = raw.slice(url.length);
+            return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${url}</a>${rest}`;
+        });
+    }
+
+    // Kısa metin kutuda "daha fazla" gerektirmez; uzun ya da çok satırlı olan ilk üç satıra kırpılır.
+    function descriptionNeedsToggle(text) {
+        return text.length > 180 || text.split('\n').length > 3;
+    }
 
     // YouTube'daki "Sıradaki video N içinde oynatılacak" katmanı.
     function autonextHtml(video, seconds) {
@@ -100,8 +116,34 @@
             this.title = page.querySelector('#videosWatchTitle');
             this.meta = page.querySelector('#videosWatchMeta');
             this.channel = page.querySelector('#videosWatchChannel');
+            this.description = page.querySelector('#videosWatchDescription');
+            this.summary = page.querySelector('#videosWatchSummary');
+            this.summaryText = page.querySelector('#videosWatchSummaryText');
+            // Telefonda "daha fazla bilgi" altta video bilgileri sayfasını açar.
+            const openInfo = () => this.openInfoSheet();
+            this.summary?.addEventListener('click', openInfo);
+            this.summary?.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                openInfo();
+            });
+            window.addEventListener('resize', () => {
+                this.syncFades();
+                if (this.infoSheet && !this.infoSheet.hidden) {
+                    if (PHONE_QUERY.matches) this.positionInfoSheet();
+                    else this.closeInfoSheet();
+                }
+            }, { passive: true });
+            this.description?.addEventListener('click', event => {
+                if (event.target.closest('a')) return;
+                const text = this.description.querySelector('.videos-watch-description-text');
+                if (!text || !this.description.querySelector('[data-action="description-toggle"]')) return;
+                this.descriptionOpen = !this.descriptionOpen;
+                this.renderDescription(this.video);
+            });
             this.actions = page.querySelector('#videosWatchActions');
             this.related = page.querySelector('#videosWatchRelated');
+            ns.comments.init(page);
         },
 
         enter(route, { start = 0 } = {}) {
@@ -117,6 +159,8 @@
             this.leavePlayback();
             const sequence = ++this.sequence;
             this.videoId = route.videoId;
+            this.descriptionOpen = false;
+            this.closeInfoSheet();
             this.recordedThisView = false;
             this.resetRelated();
             this.hideMessage();
@@ -124,6 +168,7 @@
             this.video = known || null;
             if (known) this.renderInfo(known);
             else this.renderSkeleton();
+            ns.comments.showWatch(known || { id: route.videoId });
             this.related.innerHTML = '<div class="videos-loader is-compact" aria-label="Sıradaki videolar yükleniyor"><span></span><span></span><span></span></div>';
             if (ns.tab.isActive()) this.ensurePlayer(start);
 
@@ -131,6 +176,7 @@
                 if (sequence !== this.sequence) return;
                 this.video = detail.video;
                 this.renderInfo(detail.video);
+                ns.comments.showWatch(detail.video);
                 this.renderRelated(detail.related);
             }).catch(error => {
                 if (sequence !== this.sequence) return;
@@ -151,6 +197,8 @@
 
         leave() {
             this.active = false;
+            this.closeInfoSheet();
+            ns.comments.closeSheet();
             this.hideAutonext();
             this.relatedObserver?.disconnect();
             this.leavePlayback();
@@ -250,6 +298,8 @@
         // Sekmeden çıkılınca görünüm DOM'dan kalkar (iframe zaten durur); yalnız sayaçlar bırakılır.
         suspend() {
             this.active = false;
+            this.closeInfoSheet();
+            ns.comments.closeSheet();
             this.hideAutonext();
             this.relatedObserver?.disconnect();
             this.stopProgressTimer();
@@ -271,6 +321,9 @@
             this.meta.textContent = '';
             this.channel.innerHTML = '';
             this.actions.innerHTML = '';
+            if (this.description) this.description.hidden = true;
+            if (this.summaryText) this.summaryText.textContent = '';
+            if (this.summary) this.summary.hidden = true;
         },
 
         // YouTube mobil izleme sayfasına benzer (açık tema): başlık; "Kanal  49 Mn görüntüleme  3 gün önce"
@@ -279,21 +332,193 @@
             if (!video) return;
             this.title.classList.remove('is-skeleton');
             this.title.textContent = video.title;
-            const date = ns.formatRelativeDate(video.publishedAt);
-            this.meta.innerHTML = `<button type="button" class="videos-watch-meta-channel" data-channel-filter="${ns.escape(video.channelId)}">${ns.escape(ns.channelHandleLabel(video.channelId, video.channelName))}</button>
-                <span>${ns.escape(ns.formatViews(video.views))}</span>
-                ${date ? `<span>${ns.escape(date)}</span>` : ''}`;
+            // Kanal adı ve abone sayısı alttaki kanal satırındadır; üst satır yalnız hata iletisi için kullanılır.
+            this.meta.textContent = '';
+            const channelInfo = ns.channels.get(video.channelId);
+            const subscribers = ns.formatSubscribers(channelInfo?.subscribers);
             this.channel.innerHTML = `<button type="button" class="videos-watch-avatar" data-channel-filter="${ns.escape(video.channelId)}" aria-label="${ns.escape(video.channelName)} kanalının videoları">
                     ${ns.avatarHtml(video.channelId, video.channelName, 'videos-avatar-md')}
                 </button>
+                <button type="button" class="videos-watch-channel-info" data-channel-filter="${ns.escape(video.channelId)}">
+                    <span class="videos-watch-channel-name">${ns.escape(channelInfo?.name || video.channelName)}</span>
+                    ${subscribers ? `<span class="videos-watch-channel-subs">${ns.escape(subscribers)}</span>` : ''}
+                </button>
                 ${ns.subscribeButtonHtml(video.channelId)}`;
+            // Geniş ekranda beğen + beğenme tek gri hapta (aralarında çizgi), diğerleri gri yuvarlak düğmelerdir.
+            const likeCount = Number.isFinite(video.likes) ? ns.formatViewsCompact(video.likes) : '';
             this.actions.innerHTML = [
-                ns.iconButtonHtml({ action: 'like', ...ns.LIKE_ICONS, label: 'Beğen', active: ns.store.isLiked(video.id), videoId: video.id }),
-                ns.iconButtonHtml({ action: 'dislike', ...ns.DISLIKE_ICONS, label: 'Beğenme', active: ns.store.isDisliked(video.id), videoId: video.id }),
-                ns.iconButtonHtml({ action: 'save', ...ns.SAVE_ICONS, label: 'Kaydet', active: ns.store.isSaved(video.id), videoId: video.id }),
+                `<div class="videos-watch-reaction">${[
+                    ns.iconButtonHtml({ action: 'like', ...ns.LIKE_ICONS, label: 'Beğen', active: ns.store.isLiked(video.id), videoId: video.id, text: likeCount, textClass: 'videos-watch-like-count' }),
+                    ns.iconButtonHtml({ action: 'dislike', ...ns.DISLIKE_ICONS, label: 'Beğenme', active: ns.store.isDisliked(video.id), videoId: video.id })
+                ].join('')}</div>`,
                 ns.iconButtonHtml({ action: 'share', icon: 'fa-solid fa-share', label: 'Paylaş', videoId: video.id }),
+                ns.iconButtonHtml({ action: 'save', ...ns.SAVE_ICONS, label: 'Kaydet', active: ns.store.isSaved(video.id), videoId: video.id }),
                 ns.iconButtonHtml({ action: 'menu', icon: 'fa-solid fa-ellipsis', label: 'Diğer seçenekler', videoId: video.id })
             ].join('');
+            this.renderSummary(video);
+            this.renderDescription(video);
+            if (this.infoSheet && !this.infoSheet.hidden) this.renderInfoSheet(video);
+            requestAnimationFrame(() => this.syncFades());
+            document.fonts?.ready?.then(() => this.syncFades());
+        },
+
+        // Telefonda başlığın altındaki tek satır: "@kanal  382 beğeni  7,4 B görüntüleme  1 gün önce"; sığmayan
+        // sağ kısım soluklaşır, "daha fazla bilgi" sağda sabit kalır ve açıklama kutusunu açar.
+        renderSummary(video) {
+            if (!this.summary || !this.summaryText) return;
+            const parts = [
+                ns.channelHandleLabel(video.channelId, video.channelName),
+                ns.formatLikes(video.likes),
+                ns.formatViews(video.views),
+                ns.formatRelativeDate(video.publishedAt)
+            ].filter(Boolean);
+            this.summaryText.innerHTML = parts.map((part, index) => `<span${index === 0 ? ' class="videos-watch-summary-channel"' : ''}>${ns.escape(part)}</span>`).join('');
+            this.summary.hidden = false;
+        },
+
+        // ---------- Video bilgileri alt sayfası (telefon) ----------
+
+        // Başlık, kanal, üç sayı (beğeni / görüntüleme / yıl + gün) ve açıklamanın tamamı; başlık satırından
+        // aşağı çekince ya da ✕ / Esc ile kapanır. Konumu yapışkan oynatıcının altından başlar (yorum sayfası gibi).
+        ensureInfoSheet() {
+            if (this.infoSheet) return;
+            const sheet = document.createElement('div');
+            sheet.className = 'videos-info-sheet';
+            sheet.hidden = true;
+            sheet.setAttribute('role', 'dialog');
+            sheet.setAttribute('aria-label', 'Video bilgileri');
+            sheet.innerHTML = `<div class="videos-info-sheet-panel">
+                <div class="videos-info-sheet-head">
+                    <h2 class="videos-info-sheet-title"></h2>
+                    <button type="button" class="videos-info-sheet-close" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </div>
+                <div class="videos-info-sheet-body"></div>
+            </div>`;
+            document.body.appendChild(sheet);
+            this.infoSheet = sheet;
+            sheet.querySelector('.videos-info-sheet-close').addEventListener('click', () => this.closeInfoSheet());
+            // Sayfa gövdede olduğundan kanal bağlantısı sayfadaki avatar düğmesine yönlendirilir (kanalın videoları açılır).
+            sheet.addEventListener('click', event => {
+                if (!event.target.closest('.videos-info-sheet-channel')) return;
+                this.closeInfoSheet();
+                this.channel?.querySelector('[data-channel-filter]')?.click();
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !sheet.hidden) this.closeInfoSheet();
+            });
+            this.bindInfoSheetDrag(sheet);
+        },
+
+        bindInfoSheetDrag(sheet) {
+            const head = sheet.querySelector('.videos-info-sheet-head');
+            let drag = null;
+            head.addEventListener('pointerdown', event => {
+                if (drag || event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                drag = { id: event.pointerId, startY: event.clientY, startTime: event.timeStamp, offset: 0, lastY: event.clientY, lastTime: event.timeStamp };
+                head.setPointerCapture?.(event.pointerId);
+                sheet.classList.add('is-dragging');
+            });
+            head.addEventListener('pointermove', event => {
+                if (!drag || event.pointerId !== drag.id) return;
+                drag.offset = Math.max(0, event.clientY - drag.startY);
+                drag.lastY = event.clientY;
+                drag.lastTime = event.timeStamp;
+                sheet.style.transform = `translateY(${drag.offset}px)`;
+            });
+            const finish = event => {
+                if (!drag || event.pointerId !== drag.id) return;
+                const { offset, startY, startTime, lastY, lastTime } = drag;
+                drag = null;
+                sheet.classList.remove('is-dragging');
+                const velocity = (lastY - startY) / Math.max(1, lastTime - startTime);
+                if (event.type !== 'pointercancel' && (offset > sheet.offsetHeight * 0.25 || velocity > 0.6)) {
+                    sheet.style.transform = 'translateY(100%)';
+                    window.setTimeout(() => this.closeInfoSheet(), 200);
+                } else {
+                    sheet.style.transform = '';
+                }
+            };
+            head.addEventListener('pointerup', finish);
+            head.addEventListener('pointercancel', finish);
+        },
+
+        positionInfoSheet() {
+            if (!this.infoSheet || this.infoSheet.hidden) return;
+            const bottom = this.stage?.getBoundingClientRect().bottom || 0;
+            this.infoSheet.style.setProperty('--sheet-top', bottom > 0 ? `${Math.round(bottom)}px` : '30dvh');
+        },
+
+        renderInfoSheet(video) {
+            if (!this.infoSheet || !video) return;
+            this.infoSheet.querySelector('.videos-info-sheet-title').textContent = video.title;
+            const published = video.publishedAt ? new Date(video.publishedAt) : null;
+            const validDate = published && !Number.isNaN(published.getTime());
+            const stats = [];
+            if (Number.isFinite(video.likes)) stats.push([ns.formatViewsCompact(video.likes), 'Beğeni sayısı']);
+            stats.push([ns.formatViewsCompact(video.views), 'Görüntüleme']);
+            if (validDate) stats.push([String(published.getFullYear()), published.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })]);
+            let description = '';
+            if (typeof video.description === 'string') {
+                description = video.description
+                    ? `<p class="videos-info-sheet-description">${linkifyDescription(video.description)}</p>`
+                    : '<p class="videos-info-sheet-description is-empty">Bu videoda açıklama mevcut değil.</p>';
+            }
+            this.infoSheet.querySelector('.videos-info-sheet-body').innerHTML = `<button type="button" class="videos-info-sheet-channel" data-channel-filter="${ns.escape(video.channelId)}">
+                    ${ns.avatarHtml(video.channelId, video.channelName, 'videos-avatar-md')}
+                    <span>${ns.escape(ns.channels.get(video.channelId)?.name || video.channelName)}</span>
+                </button>
+                <div class="videos-info-sheet-stats">${stats.map(([value, label]) => `<div><strong>${ns.escape(value)}</strong><span>${ns.escape(label)}</span></div>`).join('')}</div>
+                ${description}`;
+        },
+
+        openInfoSheet() {
+            if (!this.video) return;
+            this.ensureInfoSheet();
+            this.renderInfoSheet(this.video);
+            const wasHidden = this.infoSheet.hidden;
+            this.infoSheet.hidden = false;
+            this.positionInfoSheet();
+            if (wasHidden) {
+                window.requestAnimationFrame(() => this.infoSheet?.classList.add('is-open'));
+                this.infoSheet.querySelector('.videos-info-sheet-close').focus({ preventScroll: true });
+            }
+        },
+
+        closeInfoSheet() {
+            if (!this.infoSheet || this.infoSheet.hidden) return;
+            this.infoSheet.classList.remove('is-open', 'is-dragging');
+            this.infoSheet.style.transform = '';
+            this.infoSheet.hidden = true;
+        },
+
+        // Başlık ve bilgi satırı sığmıyorsa sağ kenarları soluklaşır (üç nokta yerine); yalnız taşınca açılır.
+        syncFades() {
+            [this.title, this.summaryText].forEach(element => {
+                if (!element) return;
+                element.classList.toggle('is-faded', element.scrollWidth > element.clientWidth + 1);
+            });
+        },
+
+        // Gri açıklama kutusu: "168 B görüntüleme  2 gün önce", altında açıklama (üç satıra kırpılı, "daha fazla"
+        // ile açılır). Açıklama yalnız sunucu ayrıntısıyla gelir; akıştan bilinen videoda önce yalnız sayılar görünür.
+        renderDescription(video) {
+            if (!this.description || !video) return;
+            const date = ns.formatRelativeDate(video.publishedAt);
+            const stats = [ns.formatViews(video.views), date].filter(Boolean).map(ns.escape).join('&nbsp;&nbsp;');
+            let body = '';
+            if (typeof video.description === 'string') {
+                if (!video.description) {
+                    body = '<p class="videos-watch-description-text is-empty">Bu videoda açıklama mevcut değil.</p>';
+                } else {
+                    const open = this.descriptionOpen;
+                    const toggle = descriptionNeedsToggle(video.description);
+                    body = `<p class="videos-watch-description-text${toggle && !open ? ' is-clamped' : ''}">${linkifyDescription(video.description)}</p>
+                        ${toggle ? `<button type="button" class="videos-watch-description-toggle" data-action="description-toggle" aria-expanded="${open}">${open ? 'daha az' : 'daha fazla'}</button>` : ''}`;
+                }
+            }
+            this.description.innerHTML = `<p class="videos-watch-description-stats">${stats}</p>${body}`;
+            this.description.classList.toggle('is-expandable', Boolean(this.description.querySelector('[data-action="description-toggle"]')));
+            this.description.hidden = false;
         },
 
         renderRelated(videos) {
@@ -409,6 +634,8 @@
             this.meta.textContent = 'Video kaldırılmış ya da bağlantı hatalı olabilir.';
             this.channel.innerHTML = `<a class="videos-pill" href="${ns.TAB_PATH}" data-section-link="feed">Videolara dön</a>`;
             this.actions.innerHTML = '';
+            if (this.description) this.description.hidden = true;
+            if (this.summary) this.summary.hidden = true;
             this.showMessage('Bu video bulunamadı.');
             this.leavePlayback();
         },

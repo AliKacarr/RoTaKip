@@ -11,6 +11,10 @@
     const STATE_VERSION = 2;
     const CHANNEL_LIST_LIMIT = 200;
     const HOME_CACHE_KEY = 'rotakip:videos:home-cache';
+    // Yorum yazarı kimliği (takma ad + sunucunun verdiği gizli anahtar) ayrı anahtarda tutulur; geçmiş ve
+    // koleksiyon temizliği bunu silmez. Beğeni/beğenmeme tepkileri sunucuda bu kimlikle saklanır.
+    const COMMENT_AUTHOR_KEY = 'rotakip:videos:comment-author';
+    const COMMENT_TOKEN_PATTERN = /^[\w-]{43}$/;
     const SHELF_HIDE_DAYS = 7;
     const HOME_CACHE_MAX_AGE_MS = 30 * 60 * 1000;
     const HISTORY_LIMIT = 200;
@@ -343,6 +347,36 @@
             writeJson(HOME_CACHE_KEY, { at: Date.now(), filterKey, data });
         },
 
+        // ---------- Yorum yazarı ----------
+        commentAuthor() {
+            const raw = readJson(COMMENT_AUTHOR_KEY);
+            if (!raw || typeof raw.id !== 'string' || !COMMENT_TOKEN_PATTERN.test(String(raw.token || ''))) return null;
+            return { id: raw.id, token: raw.token, name: typeof raw.name === 'string' && raw.name ? raw.name : null };
+        },
+        // Sunucu yeni kimlik verdiğinde (token ile) ya da yalnız ad değiştiğinde (token olmadan) çağrılır.
+        setCommentAuthor(author) {
+            if (!author) return null;
+            const current = store.commentAuthor();
+            const next = {
+                id: author.id || current?.id,
+                token: author.token || current?.token,
+                name: author.name !== undefined ? author.name : current?.name || null
+            };
+            if (!next.id || !COMMENT_TOKEN_PATTERN.test(String(next.token || ''))) return current;
+            writeJson(COMMENT_AUTHOR_KEY, next);
+            emit('comment-author', next);
+            return next;
+        },
+        // Sunucu anahtarı tanımıyorsa (401) cihazdaki kimlik silinir; sonraki işlemde yenisi oluşturulur.
+        clearCommentAuthor() {
+            try {
+                window.localStorage.removeItem(COMMENT_AUTHOR_KEY);
+            } catch (_error) {
+                // Depolama kapalı.
+            }
+            emit('comment-author', null);
+        },
+
         subscribe(listener) {
             listeners.add(listener);
             return () => listeners.delete(listener);
@@ -351,6 +385,10 @@
 
     // Başka bir tarayıcı sekmesinde yapılan değişiklikler bu sekmeye de yansır.
     window.addEventListener('storage', event => {
+        if (event.key === COMMENT_AUTHOR_KEY) {
+            emit('comment-author', store.commentAuthor());
+            return;
+        }
         if (event.key !== STATE_KEY) return;
         const previous = store.feedFilter();
         state = normalizeState(readJson(STATE_KEY));
