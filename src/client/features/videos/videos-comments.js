@@ -21,8 +21,11 @@
         ['diger', 'Diğer']
     ];
     const SKELETON_ROWS = 4;
-    // İzleme sayfasında (satır içi) "Sıradaki" listesi çok aşağı itilmesin diye önce birkaç yorum gösterilir.
-    const INLINE_PREVIEW_COUNT = 5;
+    // İzleme sayfasında (satır içi) önce birkaç yorum gösterilir; aşağı inildikçe gri yer tutucular belirir ve
+    // yorumlar INLINE_BATCH_SIZE'şar artarak gelir ("Tüm yorumları göster" düğmesi yoktur).
+    const INLINE_PREVIEW_COUNT = 8;
+    const INLINE_BATCH_SIZE = 10;
+    const INLINE_BATCH_DELAY = 350;
     const SHORTS_SIDE_QUERY = '(min-width: 1024px)';
     const WATCH_INLINE_QUERY = '(min-width: 769px)';
 
@@ -201,7 +204,7 @@
             // Açık yanıt kutusu: { threadId, value }.
             this.replying = null;
             this.editing = null;
-            this.showAll = false;
+            this.shownCount = INLINE_PREVIEW_COUNT;
             this.popup = null;
             this.busy = false;
             this.build();
@@ -245,7 +248,7 @@
                 this.expandedTexts.clear();
                 this.replying = null;
                 this.editing = null;
-                this.showAll = false;
+                this.shownCount = INLINE_PREVIEW_COUNT;
                 this.closePopup();
                 this.body.scrollTop = 0;
                 this.renderCompose('');
@@ -316,15 +319,34 @@
                 this.list.innerHTML = '<div class="videos-comments-empty"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><p>Henüz yorum yok. İlk yorumu sen yaz.</p></div>';
             } else {
                 const sorted = sortComments(data.comments, this.sort);
-                const limited = this.mode === 'inline' && !this.showAll && sorted.length > INLINE_PREVIEW_COUNT;
-                const visible = limited ? sorted.slice(0, INLINE_PREVIEW_COUNT) : sorted;
+                const limited = this.mode === 'inline' && sorted.length > this.shownCount && 'IntersectionObserver' in window;
+                const visible = limited ? sorted.slice(0, this.shownCount) : sorted;
                 this.list.innerHTML = visible.map(comment => this.threadHtml(comment)).join('')
-                    + (limited ? `<button type="button" class="videos-pill videos-comments-show-all" data-comment-action="show-all">Tüm yorumları göster (${sorted.length})</button>` : '');
+                    + (limited ? `<div class="videos-comments-more" data-comments-more>${skeletonHtml(2)}</div>` : '');
             }
+            this.observeMore();
             this.composeSlot.hidden = Boolean(data?.disabled) || this.state === 'missing';
             this.restoreReplyFocus();
             this.measureTexts();
             this.onRendered?.(this);
+        }
+
+        // Listenin sonundaki yer tutucu ekrana yaklaşınca bir sonraki yorum grubu gelir.
+        observeMore() {
+            this.moreObserver?.disconnect();
+            clearTimeout(this.moreTimer);
+            const sentinel = this.list.querySelector('[data-comments-more]');
+            if (!sentinel) return;
+            this.moreObserver ||= new IntersectionObserver(entries => {
+                if (!entries.some(entry => entry.isIntersecting) || this.moreTimer) return;
+                this.moreTimer = setTimeout(() => {
+                    this.moreTimer = 0;
+                    if (this.mode !== 'inline' || !this.list.querySelector('[data-comments-more]')) return;
+                    this.shownCount += INLINE_BATCH_SIZE;
+                    this.renderData();
+                }, INLINE_BATCH_DELAY);
+            }, { rootMargin: '0px 0px 300px 0px' });
+            this.moreObserver.observe(sentinel);
         }
 
         threadHtml(comment) {
@@ -640,10 +662,6 @@
             const commentId = button.dataset.commentId;
             if (action === 'close') this.onClose?.();
             else if (action === 'retry') this.load({ force: true });
-            else if (action === 'show-all') {
-                this.showAll = true;
-                this.renderData();
-            }
             else if (action === 'sort-menu') this.openSortMenu(button);
             else if (action === 'edit') {
                 this.closePopup();

@@ -68,11 +68,23 @@
             <span class="videos-row-text">
                 <span class="videos-row-title">${ns.escape(video.title)}</span>
                 <span class="videos-row-meta">${ns.escape(video.channelName)}</span>
-                <span class="videos-row-meta">${ns.escape(ns.formatMeta(video))}</span>
+                <span class="videos-row-meta videos-row-stats">
+                    <span class="videos-row-views" aria-label="${ns.escape(ns.formatViews(video.views))}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${ns.escape(ns.formatViewCount(video.views))}</span>
+                    ${ns.escape(ns.formatRelativeDate(video.publishedAt))}
+                </span>
             </span>
         </a>`;
     }
     ns.relatedItemHtml = relatedItemHtml;
+
+    // Sıradaki listesi yüklenirken (ilk açılış ve aşağı inildikçe) gri yer tutucu satırlar gösterilir.
+    function relatedSkeletonHtml(count = 4) {
+        const row = `<div class="videos-row is-skeleton" aria-hidden="true">
+            <span class="videos-row-thumb"></span>
+            <span class="videos-row-text"><span></span><span></span><span></span></span>
+        </div>`;
+        return `<div class="videos-related-skeleton" role="status" aria-label="Sıradaki videolar yükleniyor">${row.repeat(count)}</div>`;
+    }
 
     const watch = {
         root: null,
@@ -169,7 +181,7 @@
             if (known) this.renderInfo(known);
             else this.renderSkeleton();
             ns.comments.showWatch(known || { id: route.videoId });
-            this.related.innerHTML = '<div class="videos-loader is-compact" aria-label="Sıradaki videolar yükleniyor"><span></span><span></span><span></span></div>';
+            this.related.innerHTML = relatedSkeletonHtml(6);
             if (ns.tab.isActive()) this.ensurePlayer(start);
 
             ns.api.detail(route.videoId).then(detail => {
@@ -573,7 +585,7 @@
             if (this.moreLoading || !this.moreHasMore || !this.video) return;
             const sequence = this.sequence;
             this.moreLoading = true;
-            this.setRelatedStatus('<div class="videos-loader is-compact" aria-label="Yeni öneriler yükleniyor"><span></span><span></span><span></span></div>');
+            this.setRelatedStatus(relatedSkeletonHtml(3));
             try {
                 let added = 0;
                 let pages = 0;

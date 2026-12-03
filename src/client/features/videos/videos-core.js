@@ -50,6 +50,11 @@
         ['minute', 60]
     ];
 
+    // Yalnız sayı ("598", "5,3 B"); satırlarda "görüntüleme" yazısı yerine oynat simgesi kullanılır.
+    ns.formatViewCount = function formatViewCount(views) {
+        return compactNumber.format(Number(views) || 0);
+    };
+
     ns.formatViews = function formatViews(views) {
         const value = Number(views) || 0;
         return `${compactNumber.format(value)} görüntüleme`;

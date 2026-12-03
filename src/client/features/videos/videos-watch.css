@@ -1,9 +1,20 @@
 /* ==================== Videolar: izleme sayfası ==================== */
 
+/* Web'de izleme sayfası kabuğun 1080 px sınırından çıkar: video + yorumlar geniş, "Sıradaki" 402 px'lik sağ sütun. */
+body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
+  max-width: 1480px;
+}
+
 .videos-watch-layout {
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: 24px;
+}
+
+/* Web: solda video + bilgi + yorumlar, sağda tek sıra "Sıradaki" (YouTube düzeni). */
+.videos-watch-main {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .videos-watch-stage {
@@ -300,8 +311,11 @@
 
 .videos-watch-next {
   display: flex;
+  flex: 0 0 402px;
   flex-direction: column;
   gap: 8px;
+  width: 402px;
+  min-width: 0;
 }
 
 .videos-watch-next-head {
@@ -542,14 +556,42 @@
 }
 
 .videos-watch-related {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
+/* Aşağı inildikçe gelecek videoların yerinde gri yer tutucu satırlar görünür. */
+.videos-row.is-skeleton {
+  pointer-events: none;
+}
+
+.videos-row.is-skeleton .videos-row-thumb,
+.videos-row.is-skeleton .videos-row-text > span {
+  background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
+  background-size: 200% 100%;
+  animation: videos-skeleton 1.2s linear infinite;
+}
+
+.videos-row.is-skeleton .videos-row-text > span {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+}
+
+.videos-row.is-skeleton .videos-row-text > span:nth-child(1) { width: 92%; height: 16px; }
+.videos-row.is-skeleton .videos-row-text > span:nth-child(2) { width: 70%; }
+.videos-row.is-skeleton .videos-row-text > span:nth-child(3) { width: 45%; }
+
 @media (max-width: 1023px) {
-  .videos-watch-related {
-    grid-template-columns: minmax(0, 1fr);
+  .videos-watch-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .videos-watch-next {
+    flex: 0 0 auto;
+    width: auto;
   }
 }
 

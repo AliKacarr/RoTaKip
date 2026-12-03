@@ -498,6 +498,27 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   text-overflow: ellipsis;
 }
 
+/* "▷ 598 B  1 gün önce": görüntüleme sayısının başında oynat simgesi, tarihle arasında boşluk. */
+.videos-row-stats {
+  display: flex;
+  align-items: center;
+  line-height: 18px;
+}
+
+.videos-row-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 8px;
+  line-height: 18px;
+}
+
+.videos-row-views svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
 .videos-block-title {
   display: block;
   width: auto;

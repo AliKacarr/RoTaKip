@@ -2,18 +2,25 @@
 
 .videos {
   /* Masaüstünde bölüm sekmeleri hep görünür ve yer kaplar (YouTube'daki gibi video sekmelerin altında durur):
-     kabuk kapsayıcısının üst/alt boşlukları (84px) + sekme çubuğu (yüksekliği, 1px taşması, -7px üst ve 14px
+     kabuk kapsayıcısının üst/alt kenar ve iç boşlukları (80px, 1px pay) + sekme çubuğu (yüksekliği, 1px taşması, -7px üst ve 14px
      alt kenar boşluğu). Telefon/tablette (≤1023px) Shorts tam ekrandır; sekmeler üstte yüzer, yer kaplamaz. */
-  --videos-shorts-height: calc(100dvh - 84px - var(--videos-sections-height) - 8px);
+  --videos-shorts-height: calc(100dvh - 81px - var(--videos-sections-height) - 8px);
   /* Masaüstünde videonun sağındaki eylem sütunu. Video ortada kalsın diye solda da aynı genişlikte boşluk bırakılır. */
   --videos-short-rail: 64px;
   --videos-short-rail-gap: 14px;
+  /* Masaüstünde slaytlar kaydırıcıdan bu kadar kısadır; alttaki boşlukta bir sonraki short'un üst kenarı
+     (slayt iç boşluğu düşünce görünen kısım ≈ peek − 6px) görünür ve devamı olduğunu belli eder. */
+  --videos-shorts-peek: 22px;
+  /* Masaüstünde kabuk kapsayıcısının alt iç boşluğu (20px) Shorts'un altında beyaz şerit bırakmasın: Shorts alanı
+     bu boşluğa taşar (negatif alt kenar boşluğu + eşit ek yükseklik), sonraki short'un ucu kapsayıcının alt kenarına kadar iner. */
+  --videos-shorts-bleed: 20px;
 }
 
 /* Sağ üstteki yatay üç nokta düğmesi (yalnız telefon/tablet): "Tam ekran" (tarayıcı adres çubuğunu gizlemek için)
    ve "Bu kanalı önerme" seçeneklerini açar. Masaüstünde aynı menü videonun sağ üstündeki dikey ⋮ ile açılır. */
 .videos-view[data-view="shorts"] {
   position: relative;
+  margin-bottom: calc(-1 * var(--videos-shorts-bleed));
 }
 
 .videos-shorts-more,
@@ -70,8 +77,12 @@
 .videos-shorts {
   position: relative;
   z-index: 0;
-  height: var(--videos-shorts-height);
+  height: calc(var(--videos-shorts-height) + var(--videos-shorts-bleed));
   min-height: 420px;
+  /* Slayt yüksekliği (%100) iç boşluk düşülmüş alana göre hesaplanır; alt boşluk sonraki short'un ucunu gösterir
+     ve son slaytın da en üste oturabilmesini sağlar. */
+  box-sizing: border-box;
+  padding-bottom: var(--videos-shorts-peek);
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
@@ -86,8 +97,8 @@
 .videos-short {
   /* Slaydın dikey iç boşluğu ve buna göre çerçevenin genişliği (yükseklik × 9/16; kaydırıcı en az 420px).
      Çerçeve dışındaki kanal/başlık bloğu bu genişliğe göre konumlanır. */
-  --videos-short-pad-y: 16px;
-  --videos-short-frame-width: calc((max(var(--videos-shorts-height), 420px) - 2 * var(--videos-short-pad-y)) * 9 / 16);
+  --videos-short-pad-y: 6px;
+  --videos-short-frame-width: calc((max(var(--videos-shorts-height), 420px) + var(--videos-shorts-bleed) - var(--videos-shorts-peek) - 2 * var(--videos-short-pad-y)) * 9 / 16);
   position: relative;
   display: flex;
   align-items: center;
@@ -238,7 +249,7 @@
 }
 
 .videos-short.is-paused .videos-short-controls,
-.videos-short-frame:hover .videos-short-controls,
+.videos-short.is-active .videos-short-frame:hover .videos-short-controls,
 .videos-short-controls:focus-within {
   opacity: 1;
 }
@@ -621,6 +632,8 @@
   /* Telefon/tablette Shorts tam ekrandır: bölüm sekmeleri üstte yüzer ve yer kaplamaz. */
   .videos {
     --videos-shorts-height: calc(100dvh - 81px - env(safe-area-inset-bottom, 0px) - 84px);
+    --videos-shorts-peek: 0px;
+    --videos-shorts-bleed: 0px;
   }
 
   /* Bölüm sekmeleri akışın üstünde yüzer ve gizlidir; kullanıcı duraklatınca görünür. */
