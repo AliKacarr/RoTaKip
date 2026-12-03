@@ -82,18 +82,15 @@
 }
 
 .ok-heat-controls .ok-habit-select {
-  flex: 0 1 220px;
+  flex: 1 1 100%;
 }
 
 .ok-heat-spacer {
   flex: 1 1 auto;
 }
 
-.ok-heat-nav {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-  margin-left: auto;
+.ok-heat-grid {
+  transition: opacity 0.25s ease;
 }
 
 .ok-heatmap.is-loading .ok-heat-grid {
@@ -871,7 +868,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 .ok-heat-months,
 .ok-heat-grid {
   display: grid;
-  grid-template-columns: repeat(53, 15px);
+  grid-template-columns: repeat(var(--heat-weeks, 12), 15px);
   column-gap: 4px;
 }
 
@@ -896,6 +893,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 .ok-heat-week i {
   border-radius: 4px;
   background: #f1f2f6;
+  transition: background-color 0.25s ease;
 }
 
 .ok-heat-week i.is-missed {

@@ -18,7 +18,8 @@
   const metrics = () => window.RoTaKipReadingMetrics;
   const WEEKDAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const SHORT_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-  const HEATMAP_WEEKS = 53;
+  const HEATMAP_MIN_WEEKS = 12;
+  const HEAT_CHUNK_DAYS = 360; // /api/cetele aralık sınırı 400 gün; daha uzun aralıklar parçalanır
   const TREND_WEEKS = 12;
 
   // Çetele deposu diğer alışkanlıkların son 63 gününü tutar (cetele-store.js RANGE_DAYS); daha eski aylar ayrıca istenir.
@@ -112,13 +113,14 @@
     return `<span class="ok-legend" aria-hidden="true"><i class="is-done"></i>${done}<i class="${group ? 'is-partial' : 'is-missed'}"></i>${missed}<i class="is-empty"></i>Boş</span>`;
   }
 
-  // Yıllık güç: seçilen alışkanlığın son 53 haftası; oklar her adımda bir yıl (53 hafta) daha eskiye gider.
-  // Okuma alışkanlığı tüm okuma geçmişinden, diğerleri son 63 gün için çetele deposundan, daha eski günler
-  // için /api/cetele'den (en çok 400 günlük aralık) alınır. view = { groupId, fieldKey, offset }.
+  // Yıllık güç: seçilen alışkanlığın en eski kaydından bugüne tüm haftalar tek şeritte gösterilir (en az
+  // HEATMAP_MIN_WEEKS hafta); en yeni hafta sağda, eskiye doğru yatay kaydırılır. Okuma alışkanlığı tüm okuma
+  // geçmişinden, diğerleri son 63 gün için çetele deposundan, daha eski günler için /api/cetele'den (400 günlük
+  // parçalar) alınır; ilk kayıt günü /summary özetinden bulunur. view = { groupId, fieldKey }.
   const heatRanges = new Map(); // `${groupId}|${from}|${to}` -> { status: 'loading' | 'ready' | 'error', entries: Map, waiters: [] }
 
   function newHeatView() {
-    return { groupId: null, fieldKey: null, offset: 0 };
+    return { groupId: null, fieldKey: null, fitWeeks: 0 };
   }
 
   const heatViews = { own: newHeatView(), group: newHeatView() };
@@ -133,13 +135,21 @@
     if (cached) return cached;
     const item = { status: 'loading', entries: new Map(), waiters: [] };
     heatRanges.set(cacheKey, item);
-    fetch(`/api/cetele/${encodeURIComponent(groupId)}?from=${from}&to=${to}`, {
+    const chunks = [];
+    for (let chunkFrom = from; chunkFrom <= to;) {
+      const chunkEnd = metrics().addDays(chunkFrom, HEAT_CHUNK_DAYS - 1);
+      const end = chunkEnd < to ? chunkEnd : to;
+      chunks.push([chunkFrom, end]);
+      chunkFrom = metrics().addDays(end, 1);
+    }
+    Promise.all(chunks.map(([chunkFrom, chunkTo]) => fetch(`/api/cetele/${encodeURIComponent(groupId)}?from=${chunkFrom}&to=${chunkTo}`, {
       headers: { Accept: 'application/json' },
       credentials: 'same-origin'
     }).then(async response => {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Alışkanlık kayıtları alınamadı');
       (data.entries || []).forEach(entry => item.entries.set(`${String(entry.userId)}|${entry.date}`, entry.values || {}));
+    }))).then(() => {
       item.status = 'ready';
     }).catch(error => {
       console.warn('Yıllık güç yüklenemedi:', error);
@@ -161,28 +171,47 @@
     const field = fields.find(item => item.key === view.fieldKey) || fields[0] || null;
     view.fieldKey = field ? field.key : null;
     const isRead = !field || field.key === cetele.readField().key;
-    const offset = Math.max(0, view.offset || 0);
 
     const today = metrics().todayKey();
-    const lastWeekStart = metrics().addDays(metrics().weekStartKey(today), -7 * HEATMAP_WEEKS * offset);
-    const start = metrics().addDays(lastWeekStart, -7 * (HEATMAP_WEEKS - 1));
-    const lastDay = metrics().addDays(lastWeekStart, 6);
-    const periodEnd = lastDay < today ? lastDay : today;
+    const storeStart = metrics().addDays(today, -(CETELE_STORE_DAYS - 1));
     const byMember = new Map(members.map(member => [String(member._id), new Map(recordsOf(member._id).map(record => [record.date, record]))]));
     const needed = Math.max(1, Math.ceil(members.length * GROUP_DONE_SHARE));
-    // İlk kayıttan önceki günler gün sayısına katılmaz.
+    // Grafiğin başı: alışkanlığın en eski kaydı (tüm zamanlar). İlk kayıttan önceki günler gün sayısına katılmaz.
+    const summary = !isRead && cetele ? weekSummaryState() : null;
+    const summaryLoading = Boolean(summary && summary.status === 'loading');
+    const summaryReady = Boolean(summary && summary.status === 'ready' && cetele.loaded);
     let earliest = null;
-    byMember.forEach(records => {
-      records.forEach(record => {
-        if (record.date && (record.status === 'okudum' || record.status === 'okumadım') && (!earliest || record.date < earliest)) earliest = record.date;
+    const take = date => {
+      if (date && (!earliest || date < earliest)) earliest = date;
+    };
+    if (isRead) {
+      byMember.forEach(records => {
+        records.forEach(record => {
+          if (record.status === 'okudum' || record.status === 'okumadım') take(record.date);
+        });
       });
-    });
+    } else if (summaryReady) {
+      members.forEach(member => {
+        const base = summary.stats.get(`${String(member._id)}|${field.key}`);
+        if (base) take(base.first);
+        cetele.entriesForUser(member._id).forEach(entry => {
+          if (cetele.habitOf(entry.values?.[field.key])) take(entry.date);
+        });
+      });
+    }
+    const lastWeekStart = metrics().weekStartKey(today);
+    // Kart genişliği boş kalmasın diye (bindHeatmap ölçer) en az o kadar hafta çizilir; en eski kaydın ayı da
+    // başlığıyla görünsün diye şerit o ayın 1'ini içeren haftadan başlar (öncesi boş günlerdir).
+    const minWeeks = Math.max(HEATMAP_MIN_WEEKS, view.fitWeeks || 0);
+    const minStart = metrics().addDays(lastWeekStart, -7 * (minWeeks - 1));
+    const firstWeek = earliest ? metrics().weekStartKey(`${earliest.slice(0, 8)}01`) : minStart;
+    const start = firstWeek < minStart ? firstWeek : minStart;
+    const weeks = Math.round((metrics().parseKey(lastWeekStart) - metrics().parseKey(start)) / (7 * 86400000)) + 1;
 
-    const storeStart = metrics().addDays(today, -(CETELE_STORE_DAYS - 1));
-    const remote = !isRead && start < storeStart ? remoteHeatRange(start, periodEnd) : null;
+    const remote = summaryReady && start < storeStart ? remoteHeatRange(start, today) : null;
     const remoteLoading = Boolean(remote && remote.status === 'loading');
-    const failed = Boolean(remote && remote.status === 'error');
-    const loading = !isRead && (!cetele || !cetele.loaded || remoteLoading);
+    const failed = Boolean((remote && remote.status === 'error') || (summary && summary.status === 'error'));
+    const loading = !isRead && (!cetele || !cetele.loaded || summaryLoading || remoteLoading);
     const valueAt = (member, date) => {
       if (isRead) return byMember.get(String(member._id)).get(date);
       if (remote && date < storeStart) return remote.entries.get(`${String(member._id)}|${date}`)?.[field.key];
@@ -206,11 +235,11 @@
     let doneDays = 0;
     let totalDays = 0;
     let lastMonth = null;
-    for (let week = 0; week < HEATMAP_WEEKS; week++) {
+    for (let week = 0; week < weeks; week++) {
       const weekStart = metrics().addDays(start, week * 7);
       const firstOfMonth = datesBetween(weekStart, metrics().addDays(weekStart, 6)).find(date => date.endsWith('-01'));
       const monthIndex = metrics().parseKey(firstOfMonth || weekStart).getMonth();
-      if (week === 0) lastMonth = monthIndex;
+      if (week === 0 && !firstOfMonth) lastMonth = monthIndex;
       if (firstOfMonth && monthIndex !== lastMonth) {
         months.push(`<span style="grid-column: ${week + 1};">${SHORT_MONTHS[monthIndex]}</span>`);
         lastMonth = monthIndex;
@@ -223,7 +252,6 @@
           continue;
         }
         const status = loading || failed ? { done: 0, seen: 0 } : dayOf(date);
-        if (!earliest && status.seen) earliest = date;
         if (earliest && date >= earliest) totalDays += 1;
         let className = '';
         if (status.done >= needed) {
@@ -239,12 +267,11 @@
       columns.push(`<span class="ok-heat-week">${cells.join('')}</span>`);
     }
 
-    const canOlder = Boolean(earliest && earliest < start);
-    let foot = `<span><strong>${doneDays}/${totalDays}</strong> gün${offset > 0 ? ` · ${esc(metrics().monthLabel(start))} – ${esc(metrics().monthLabel(periodEnd))}` : ''}</span>`;
-    if (loading) foot = '<span>Kayıtlar yükleniyor…</span>';
+    let foot = `<span><strong>${doneDays}/${totalDays}</strong> gün</span>`;
+    if (loading) foot = '<span><strong>-/-</strong> gün</span>';
     if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-heat-retry>Tekrar dene</button></span>';
     return `
-      <article class="ok-card ok-stats-card ok-heatmap${config.wide ? ' ok-stats-wide' : ''}${loading ? ' is-loading' : ''}"${remoteLoading ? ` data-heat-range="${start}|${periodEnd}"` : ''}>
+      <article class="ok-card ok-stats-card ok-heatmap${config.wide ? ' ok-stats-wide' : ''}${loading ? ' is-loading' : ''}"${remoteLoading ? ` data-heat-range="${start}|${today}"` : ''}${summaryLoading ? ' data-heat-summary' : ''}>
         <div class="ok-card-head">
           <h3 class="ok-card-title">Yıllık güç</h3>
         </div>
@@ -253,15 +280,11 @@
           <select class="ok-habit-select" data-heat-field aria-label="Alışkanlık seç">
             ${fields.map(item => `<option value="${esc(item.key)}"${item.key === field.key ? ' selected' : ''}>${esc(item.label)}</option>`).join('')}
           </select>` : '<span class="ok-heat-spacer"></span>'}
-          <span class="ok-heat-nav">
-            <button type="button" class="ok-icon-btn" data-heat-step="1" aria-label="Önceki yıl"${canOlder ? '' : ' disabled'}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-            <button type="button" class="ok-icon-btn" data-heat-step="-1" aria-label="Sonraki yıl"${offset > 0 ? '' : ' disabled'}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-          </span>
         </div>
         <div class="ok-heat-scroll" data-heat-scroll>
           <div class="ok-heat">
-            <div class="ok-heat-months" aria-hidden="true">${months.join('')}</div>
-            <div class="ok-heat-grid" role="img" aria-label="${totalDays} günün ${doneDays} günü ${isRead ? 'okundu' : 'yapıldı'}" aria-busy="${loading ? 'true' : 'false'}">${columns.join('')}</div>
+            <div class="ok-heat-months" style="--heat-weeks: ${weeks};" aria-hidden="true">${months.join('')}</div>
+            <div class="ok-heat-grid" style="--heat-weeks: ${weeks};" role="img" aria-label="${totalDays} günün ${doneDays} günü ${isRead ? 'okundu' : 'yapıldı'}" aria-busy="${loading ? 'true' : 'false'}">${columns.join('')}</div>
           </div>
         </div>
         <div class="ok-cal-foot ok-heat-foot">
@@ -271,42 +294,82 @@
       </article>`;
   }
 
-  // Seçim ve yıl okları yalnız bu kartı yeniden çizer; en yeni hafta her zaman görünür kalacak biçimde sağa kaydırılır.
+  // Alışkanlık seçimi yalnız grafik ile alt satırdaki sayıyı değiştirir; seçim kutusu ve renk açıklaması yerinde kalır.
+  // en yeni hafta her zaman görünür kalacak biçimde sağa kaydırılır.
   function bindHeatmap(card, config) {
     if (!card) return;
     const view = config.view;
+    const scrollToLatest = () => {
+      const scroller = card.querySelector('[data-heat-scroll]');
+      if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+    };
+    scrollToLatest();
+    // Hafta sütunu 15px + 4px boşluk; kartın görünen genişliğini dolduracak hafta sayısı.
     const scroller = card.querySelector('[data-heat-scroll]');
-    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
-    const redraw = focus => {
+    const fit = scroller ? Math.floor((scroller.clientWidth + 4) / 19) : 0;
+    if (fit > 0 && fit !== view.fitWeeks) {
+      view.fitWeeks = fit;
+      const holder = document.createElement('template');
+      holder.innerHTML = heatmapCard(config).trim();
+      const next = holder.content.firstElementChild;
+      if (next) {
+        card.replaceWith(next);
+        bindHeatmap(next, config);
+        return;
+      }
+    }
+    // Kayıtlar yüklenirken bekleyen aralık/özet bitince grafik tazelenir.
+    const watch = () => {
+      if (card.hasAttribute('data-heat-summary') && weekSummary && weekSummary.status === 'loading') {
+        weekSummary.waiters.push(() => { if (card.isConnected) redraw(); });
+      }
+      const range = card.dataset.heatRange;
+      if (range) {
+        const [from, to] = range.split('|');
+        const item = heatRanges.get(`${window.groupid}|${from}|${to}`);
+        if (item && item.status === 'loading') item.waiters.push(() => { if (card.isConnected) redraw(); });
+      }
+    };
+    const redraw = () => {
       const holder = document.createElement('template');
       holder.innerHTML = heatmapCard(config).trim();
       const next = holder.content.firstElementChild;
       if (!next) return;
-      card.replaceWith(next);
-      bindHeatmap(next, config);
-      if (focus) next.querySelector(focus)?.focus();
+      card.className = next.className;
+      ['data-heat-range', 'data-heat-summary'].forEach(name => {
+        if (next.hasAttribute(name)) card.setAttribute(name, next.getAttribute(name));
+        else card.removeAttribute(name);
+      });
+      // Hafta sayısı aynıysa hücreler yerinde güncellenir (renk geçişi CSS transition ile yumuşar); değilse şerit yenilenir.
+      const oldCells = card.querySelectorAll('.ok-heat-grid i');
+      const newCells = next.querySelectorAll('.ok-heat-grid i');
+      if (oldCells.length && oldCells.length === newCells.length) {
+        newCells.forEach((cell, index) => {
+          const current = oldCells[index];
+          if (current.className !== cell.className) current.className = cell.className;
+          if (current.title !== cell.title) current.title = cell.title;
+        });
+        const grid = card.querySelector('.ok-heat-grid');
+        const nextGrid = next.querySelector('.ok-heat-grid');
+        ['aria-label', 'aria-busy'].forEach(name => grid.setAttribute(name, nextGrid.getAttribute(name)));
+        card.querySelector('.ok-heat-months').replaceWith(next.querySelector('.ok-heat-months'));
+      } else {
+        card.querySelector('[data-heat-scroll]').replaceWith(next.querySelector('[data-heat-scroll]'));
+      }
+      card.querySelector('.ok-heat-foot > span:not(.ok-legend)').replaceWith(next.querySelector('.ok-heat-foot > span:not(.ok-legend)'));
+      scrollToLatest();
+      watch();
     };
     card.querySelector('[data-heat-field]')?.addEventListener('change', event => {
       view.fieldKey = event.target.value;
-      redraw('[data-heat-field]');
+      redraw();
     });
-    card.querySelectorAll('[data-heat-step]').forEach(button => {
-      button.addEventListener('click', () => {
-        const step = Number(button.dataset.heatStep);
-        view.offset = Math.max(0, (view.offset || 0) + step);
-        redraw(`[data-heat-step="${step}"]:not(:disabled)`);
-      });
-    });
-    card.querySelector('[data-heat-retry]')?.addEventListener('click', () => {
+    card.addEventListener('click', event => {
+      if (!event.target.closest('[data-heat-retry]')) return;
       [...heatRanges.keys()].forEach(key => { if (key.startsWith(`${window.groupid}|`)) heatRanges.delete(key); });
       redraw();
     });
-    const range = card.dataset.heatRange;
-    if (range) {
-      const [from, to] = range.split('|');
-      const item = heatRanges.get(`${window.groupid}|${from}|${to}`);
-      if (item && item.status === 'loading') item.waiters.push(() => { if (card.isConnected) redraw(); });
-    }
+    watch();
   }
 
   // Grup rozetleri kişisel rozetlerden ayrıdır: grubun ortak başarılarını ölçer.
