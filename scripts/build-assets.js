@@ -149,7 +149,7 @@ const bundles = {
   },
   tefekkur: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tefekkur'),
-    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-tools.css', 'tefekkur-ilahi.css', '../../shared/share-studio.css'],
+    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-tools.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', '../../shared/share-studio.css'],
     js: [
       'tefekkur-core.js',
       '../../shared/quote-card.js',
@@ -162,6 +162,8 @@ const bundles = {
       'tefekkur-ilahi-queue.js',
       'tefekkur-ilahi-player.js',
       'tefekkur-ilahi.js',
+      'tefekkur-kuran-progress.js',
+      'tefekkur-kuran.js',
       'tefekkur-tab.js'
     ]
   },

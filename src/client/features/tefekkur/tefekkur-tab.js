@@ -15,7 +15,7 @@
         return ns.findMode(section, stored) ? stored : section.defaultMode;
     }
 
-    // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim
+    // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim, /tefekkur?bolum=kuran&mod=sure|cuz
     function readRoute() {
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
         const params = new URLSearchParams(window.location.search);
@@ -41,6 +41,11 @@
         if (section.kind === 'radio') return { view: 'radio', bolum: key };
         if (section.kind === 'zikirmatik') return { view: 'zikirmatik', bolum: key };
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
+        // Kur'an-ı Kerim: `mod` gösterilen listedir (sure | cuz); yoksa en son bakılan liste açılır.
+        if (section.kind === 'kuran') {
+            const list = ns.kuranProgress.isListKey(requestedMode) ? requestedMode : ns.kuran.preferredList();
+            return { view: 'kuran', bolum: key, mod: list };
+        }
         // Kaydedilenler okuyucuda açılır; `mod` kaydı süzülen bölümdür (yoksa Tümü).
         if (section.kind === 'saved') {
             const filter = ns.favorites.normalizeFilter(requestedMode);
@@ -146,6 +151,7 @@
         if (route.view !== 'radio') ns.radio.hide();
         // İlahi sayfasından ayrılınca çalan ilahi köşede mini oynatıcıya dönüşür.
         if (route.view !== 'ilahi') ns.ilahi.hide();
+        if (route.view !== 'kuran') ns.kuran.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
         if (route.view !== 'home') logTefekkurView(route);
 
@@ -159,6 +165,8 @@
             await ns.radio.show(route.bolum);
         } else if (route.view === 'ilahi') {
             await ns.ilahi.show();
+        } else if (route.view === 'kuran') {
+            await ns.kuran.show(route.mod);
         }
         return sequence === renderSequence;
     }
@@ -243,6 +251,7 @@
         for (const source of sources) await ns.slider.prefetch(source);
         await ns.radio.preload();
         await ns.ilahi.preload();
+        await ns.kuran.preload();
     }
 
     function schedulePreparation() {
@@ -257,6 +266,7 @@
         ns.zikirmatik.init();
         ns.radio.init();
         ns.ilahi.init();
+        ns.kuran.init();
         ns.favorites.init();
         bindEvents();
         await render(readRoute());
@@ -277,10 +287,11 @@
         async resume() {
             await render(readRoute());
         },
-        // Radyo bilerek durdurulmaz: kullanıcı başka sekmeye geçse de yayın sürer. Çalan ilahi köşede
-        // mini oynatıcı olarak sürer; yalnız hedef Videolar sekmesiyse yok edilir.
+        // Radyo bilerek durdurulmaz: kullanıcı başka sekmeye geçse de yayın sürer. Çalan ilahi ya da Kur'an
+        // köşede mini oynatıcı olarak sürer; yalnız hedef Videolar sekmesiyse yok edilir.
         destroy() {
             ns.ilahi.leaveTab();
+            ns.kuran.leaveTab();
         }
     };
 })();

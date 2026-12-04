@@ -1,0 +1,528 @@
+/* --- Kur'an-ı Kerim: sahne, oynatıcı ve kontroller İlahiler'in sınıflarını paylaşır ------------- */
+/* Köşedeki mini oynatıcının ilerleme çizgisi bölüm rengindedir. */
+.tefekkur-ilahi-stage.is-kuran {
+    --ilahi-color: #1e5a96;
+}
+
+/* Kaydet: sekmelerle aynı gri hap, simge + yazı. */
+.tefekkur-page .tefekkur-ilahi-reactions .tefekkur-kuran-action {
+    width: auto;
+    height: 40px;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 20px;
+    background: #ececec;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tefekkur-page .tefekkur-ilahi-reactions .tefekkur-kuran-action i {
+    font-size: 17px;
+}
+
+.tefekkur-page .tefekkur-ilahi-reactions .tefekkur-kuran-action:hover {
+    background: #e0e0e0;
+}
+
+.tefekkur-page .tefekkur-ilahi-reactions .tefekkur-kuran-action.is-active {
+    background: var(--section-tint, var(--tf-accent-tint));
+}
+
+.tefekkur-page .tefekkur-view[data-view="kuran"] .tefekkur-ilahi-transport button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tefekkur-page .tefekkur-view[data-view="kuran"] .tefekkur-ilahi-transport button:disabled:hover {
+    background: #ececec;
+}
+
+.tefekkur-page .tefekkur-view[data-view="kuran"] .tefekkur-ilahi-transport .is-main:disabled:hover {
+    background: var(--section-color, var(--tf-accent));
+}
+
+/* --- İlerleme kartı: "Hatim ilerlemesi 7 / 30 cüz" ------------------------------------------ */
+.tefekkur-page .tefekkur-kuran-progress {
+    margin-top: 14px;
+    padding: 14px 16px 16px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 22%, #fff);
+    border-radius: 14px;
+    background: var(--section-tint, var(--tf-accent-tint));
+}
+
+.tefekkur-page .tefekkur-kuran-progress[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-kuran-progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.tefekkur-page .tefekkur-kuran-progress-head strong {
+    color: #111;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.tefekkur-page .tefekkur-kuran-progress-head span {
+    flex: 0 0 auto;
+    color: var(--section-dark, var(--tf-accent-dark));
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-page .tefekkur-kuran-progress-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--section-color) 16%, #fff);
+}
+
+.tefekkur-page .tefekkur-kuran-progress-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--section-color, var(--tf-accent));
+    transition: width 0.4s ease;
+}
+
+/* --- "Kaldığın yerden devam et" kartı ------------------------------------------------------- */
+.tefekkur-page .tefekkur-kuran-resume {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 14px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tefekkur-page .tefekkur-kuran-resume[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-kuran-resume:hover {
+    border-color: var(--section-color);
+    background: var(--section-tint, var(--tf-accent-tint));
+}
+
+.tefekkur-page .tefekkur-kuran-resume-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--section-color, var(--tf-accent));
+    font-size: 16px;
+}
+
+.tefekkur-page .tefekkur-kuran-resume-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.tefekkur-page .tefekkur-kuran-resume-text small {
+    color: var(--tf-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tefekkur-page .tefekkur-kuran-resume-text strong {
+    overflow: hidden;
+    font-size: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tefekkur-page .tefekkur-kuran-resume-time {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--section-dark, var(--tf-accent-dark));
+    background: var(--section-tint, var(--tf-accent-tint));
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Sure arama kutusu ---------------------------------------------------------------------- */
+.tefekkur-page .tefekkur-kuran-search {
+    position: relative;
+    display: block;
+    margin-top: 12px;
+}
+
+.tefekkur-page .tefekkur-kuran-search[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-kuran-search i {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    color: #9aa1ab;
+    font-size: 16px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tefekkur-page .tefekkur-kuran-search input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px 0 42px;
+    border: 1.5px solid #d4d8df;
+    border-radius: 12px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    font-size: 17px;
+}
+
+.tefekkur-page .tefekkur-kuran-search input:focus {
+    border-color: var(--section-color, var(--tf-accent));
+    outline: none;
+}
+
+/* --- Sure / cüz listesi --------------------------------------------------------------------- */
+.tefekkur-page .tefekkur-kuran-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tefekkur-page .tefekkur-kuran-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 32px;
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    padding: 10px 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    color: #111;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-kuran-row:hover {
+    background: #f6f7f9;
+}
+
+.tefekkur-page .tefekkur-kuran-row.is-current {
+    background: var(--section-tint, var(--tf-accent-tint));
+}
+
+.tefekkur-page .tefekkur-kuran-row:focus-visible,
+.tefekkur-page .tefekkur-kuran-resume:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+/* Kaydedilenler: satırın sağ ucunda dolu yer imi; dokununca kayıt kalkar. Düğme kartın içindedir. */
+.tefekkur-page .tefekkur-kuran-item {
+    position: relative;
+}
+
+.tefekkur-page .tefekkur-kuran-item .tefekkur-kuran-row {
+    padding-right: 52px;
+}
+
+.tefekkur-page .tefekkur-kuran-unsave {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--section-color, var(--tf-accent));
+    background: transparent;
+    font-size: 19px;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background 0.2s ease;
+}
+
+.tefekkur-page .tefekkur-kuran-unsave:hover {
+    background: rgba(0, 0, 0, 0.07);
+}
+
+.tefekkur-page .tefekkur-kuran-unsave:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+/* Numara rozeti; tamamlanan sure/cüzde bölüm renginde onay işareti olur. */
+.tefekkur-page .tefekkur-kuran-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    box-sizing: border-box;
+    border: 1.5px solid #d9dde3;
+    border-radius: 50%;
+    color: #374151;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-page .tefekkur-kuran-row.is-current .tefekkur-kuran-no {
+    border-color: var(--section-color);
+    color: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-kuran-row.is-done .tefekkur-kuran-no {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-kuran-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tefekkur-page .tefekkur-kuran-row-text strong {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tefekkur-page .tefekkur-kuran-row-text small {
+    overflow: hidden;
+    color: #6b7280;
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Sağdaki durum: üzerine gelince ya da yüklüyken oynat simgesi, çalarken ses dalgası. */
+.tefekkur-page .tefekkur-kuran-row-state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--section-color, var(--tf-accent));
+    font-size: 15px;
+}
+
+.tefekkur-page .tefekkur-kuran-row-state i {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.tefekkur-page .tefekkur-kuran-row:hover .tefekkur-kuran-row-state i,
+.tefekkur-page .tefekkur-kuran-row.is-current .tefekkur-kuran-row-state i {
+    opacity: 1;
+}
+
+.tefekkur-page .tefekkur-kuran-eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+}
+
+.tefekkur-page .tefekkur-kuran-eq span {
+    width: 3px;
+    height: 100%;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: bottom;
+    animation: tefekkur-kuran-eq 0.9s ease-in-out infinite;
+}
+
+.tefekkur-page .tefekkur-kuran-eq span:nth-child(2) {
+    animation-delay: -0.3s;
+}
+
+.tefekkur-page .tefekkur-kuran-eq span:nth-child(3) {
+    animation-delay: -0.6s;
+}
+
+.tefekkur-page .tefekkur-kuran-row.is-playing .tefekkur-kuran-eq {
+    display: inline-flex;
+}
+
+.tefekkur-page .tefekkur-kuran-row.is-playing .tefekkur-kuran-row-state i {
+    display: none;
+}
+
+@keyframes tefekkur-kuran-eq {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tefekkur-page .tefekkur-kuran-eq span {
+        animation: none;
+        transform: scaleY(0.7);
+    }
+}
+
+/* Yarıda kalan dinleme: satırın altında ince ilerleme çizgisi (metnin hizasından başlar). */
+.tefekkur-page .tefekkur-kuran-row-bar {
+    position: absolute;
+    right: 52px;
+    bottom: 5px;
+    left: 62px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #e5e7eb;
+}
+
+.tefekkur-page .tefekkur-kuran-row-bar span {
+    display: block;
+    height: 100%;
+    background: var(--section-color, var(--tf-accent));
+}
+
+/* --- İlerlemeyi sıfırlama onayı (alt pencere; .tefekkur-page dışında) ---------------------- */
+.tefekkur-kuran-confirm-text {
+    margin: 0 0 16px;
+    color: #475569;
+    font-size: 17px;
+    line-height: 1.55;
+}
+
+.tefekkur-kuran-confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.tefekkur-kuran-confirm-actions button {
+    min-height: 50px;
+    border: 0;
+    border-radius: 12px;
+    color: #111;
+    background: #ececec;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tefekkur-kuran-confirm-actions button:hover {
+    background: #e0e0e0;
+}
+
+.tefekkur-kuran-confirm-actions .is-danger {
+    color: #fff;
+    background: #c0392b;
+}
+
+.tefekkur-kuran-confirm-actions .is-danger:hover {
+    background: #a93226;
+}
+
+.tefekkur-kuran-confirm-actions button:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .tefekkur-page .tefekkur-kuran-progress-head strong {
+        font-size: 16px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-progress-head span {
+        font-size: 15px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-resume-text strong {
+        font-size: 17px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-row-text strong {
+        font-size: 17px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-row-text small {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tefekkur-page .tefekkur-kuran-progress {
+        padding: 12px 14px 14px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-resume {
+        gap: 10px;
+        padding: 10px 12px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-resume-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-resume-text strong {
+        font-size: 16px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-row {
+        grid-template-columns: 38px minmax(0, 1fr) 28px;
+        column-gap: 10px;
+        padding: 9px 6px 11px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-no {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-row-bar {
+        right: 44px;
+        left: 54px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-row-text strong {
+        font-size: 16px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-row-text small {
+        font-size: 13.5px;
+    }
+}

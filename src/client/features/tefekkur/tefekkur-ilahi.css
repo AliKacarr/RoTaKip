@@ -27,7 +27,7 @@
     inset: 0;
 }
 
-.tefekkur-ilahi-frame > #tefekkurIlahiHost,
+.tefekkur-ilahi-frame > .tefekkur-ilahi-host,
 .tefekkur-ilahi-frame > iframe {
     display: block;
     width: 100%;

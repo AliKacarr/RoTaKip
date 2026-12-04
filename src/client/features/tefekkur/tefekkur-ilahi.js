@@ -357,8 +357,9 @@
                 state.trackStarted = true;
                 updateStats(ilahi.videoId, { last: Date.now() });
             }
-            // Tek ses kuralı: ilahi çalarken radyo susar.
+            // Tek ses kuralı: ilahi çalarken radyo susar, Kur'an oynatıcısı kapanır.
             if (ns.radio.activeKey()) ns.radio.stop();
+            ns.kuran?.dispose();
         } else if (code === STATES.ENDED) {
             finishTrack(true);
             scheduleAdvance(AUTO_NEXT_DELAY_MS);

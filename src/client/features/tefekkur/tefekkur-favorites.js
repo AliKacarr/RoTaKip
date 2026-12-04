@@ -17,7 +17,7 @@
     const SECTION_ICONS = {
         ayet: 'fa-solid fa-book-quran',
         hadis: 'fa-solid fa-scroll',
-        dua: 'fa-solid fa-hands-praying',
+        dua: 'fa-solid fa-heart',
         risale: 'fa-solid fa-book-open',
         esma: 'fa-solid fa-star-and-crescent'
     };

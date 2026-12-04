@@ -30,11 +30,12 @@ const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader']);
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
-const TEFEKKUR_VIEWS = new Set(['slider', 'zikirmatik', 'radio', 'ilahi']);
+const TEFEKKUR_VIEWS = new Set(['slider', 'zikirmatik', 'radio', 'ilahi', 'kuran']);
 const TEFEKKUR_SECTIONS = new Set([
-  'ayet', 'hadis', 'dua', 'risale', 'esma', 'zikirmatik', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'kaydedilenler'
+  'ayet', 'hadis', 'dua', 'risale', 'esma', 'zikirmatik', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'kaydedilenler'
 ]);
-const TEFEKKUR_MODES = new Set(['metin', 'resim']);
+/** Risale-i Nur Metin/Resim ve Kur'an-ı Kerim Sureler/Cüzler seçimi */
+const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz']);
 /** Makaleler sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
 const ARTICLE_VIEWS = new Set(['category']);
 /** public/fragments/articles.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */

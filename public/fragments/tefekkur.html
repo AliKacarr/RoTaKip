@@ -25,6 +25,11 @@
     </div>
 
     <ul class="tefekkur-section-list">
+      <li><button type="button" class="tefekkur-section-row" data-section="esma">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Esmaül Hüsna<small>Allah'ın (c.c.) 99 güzel ismi</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="ayet">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-book-quran" aria-hidden="true"></i></span>
         <span class="tefekkur-section-name">Ayet<small>Kur'ân-ı Kerîm'den ayetler</small></span>
@@ -36,23 +41,18 @@
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="dua">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></span>
         <span class="tefekkur-section-name">Dua<small>Kalbe huzur veren dualar</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="risale">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Risale-i Nur<small>Metin ya da görsel olarak</small></span>
+        <span class="tefekkur-section-name">Risale-i Nur<small>Risale-i Nur'dan vecizeler</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
-      <li><button type="button" class="tefekkur-section-row" data-section="esma">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Esmaül Hüsna<small>Allah'ın (c.c.) 99 güzel ismi</small></span>
-        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
-      </button></li>
-      <li><button type="button" class="tefekkur-section-row" data-section="ilahi">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">İlahiler<small>Huzur veren ilahiler</small></span>
+      <li><button type="button" class="tefekkur-section-row" data-section="kuran">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-headphones" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Kur'an-ı Kerim<small>Sure veya cüz dinle</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="kuran-radyo">
@@ -63,6 +63,11 @@
       <li><button type="button" class="tefekkur-section-row" data-section="risalet-radyo">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-radio" aria-hidden="true"></i></span>
         <span class="tefekkur-section-name">Risalet Radyo<small>Canlı yayın</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
+      <li><button type="button" class="tefekkur-section-row" data-section="ilahi">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">İlahiler<small>Huzur veren ilahiler</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="zikirmatik">
@@ -220,5 +225,45 @@
     </div>
 
     <ul id="tefekkurIlahiList" class="tefekkur-ilahi-list"></ul>
+  </section>
+
+  <section class="tefekkur-view" data-view="kuran" aria-labelledby="tefekkurKuranTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurKuranTitle">Kur'an-ı Kerim</h4>
+      <button type="button" id="tefekkurKuranMenu" class="tefekkur-ilahi-menu-open" aria-label="Seçenekler" title="Seçenekler" aria-haspopup="dialog"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+    </header>
+
+    <div class="tefekkur-ilahi-deck">
+      <div id="tefekkurKuranSlot" class="tefekkur-ilahi-slot"></div>
+      <div class="tefekkur-ilahi-info" aria-live="polite">
+        <h5 id="tefekkurKuranTrackTitle"></h5>
+        <p id="tefekkurKuranTrackMeta" class="tefekkur-kuran-meta"></p>
+      </div>
+      <div class="tefekkur-ilahi-actions">
+        <div class="tefekkur-ilahi-reactions" role="group" aria-label="Video işlemleri">
+          <button type="button" id="tefekkurKuranSave" class="tefekkur-kuran-action" title="Kaydet" aria-pressed="false"><i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>Kaydet</span></button>
+        </div>
+        <div class="tefekkur-ilahi-transport" role="group" aria-label="Oynatma kontrolleri">
+          <button type="button" id="tefekkurKuranPrev" aria-label="Önceki"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+          <button type="button" id="tefekkurKuranToggle" class="is-main" aria-label="Oynat"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+          <button type="button" id="tefekkurKuranNext" aria-label="Sonraki"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tefekkur-ilahi-tabs tefekkur-kuran-tabs" role="group" aria-label="Kur'an listeleri">
+      <button type="button" data-kuran-list="sure" aria-pressed="true">Sureler</button>
+      <button type="button" data-kuran-list="cuz" aria-pressed="false">Cüzler</button>
+      <button type="button" data-kuran-saved aria-pressed="false">Kaydedilenler</button>
+    </div>
+
+    <div id="tefekkurKuranProgress" class="tefekkur-kuran-progress" hidden></div>
+    <button type="button" id="tefekkurKuranResume" class="tefekkur-kuran-resume" hidden></button>
+    <label id="tefekkurKuranSearchWrap" class="tefekkur-kuran-search" hidden>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="tefekkurKuranSearch" inputmode="search" autocomplete="off" maxlength="40" placeholder="Sure ara (ad ya da numara)" aria-label="Sure ara">
+    </label>
+    <ul id="tefekkurKuranList" class="tefekkur-kuran-list"></ul>
   </section>
 </div>

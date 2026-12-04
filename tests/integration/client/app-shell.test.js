@@ -482,14 +482,16 @@ test('global fragmentler grup içeriği taşımaz', () => {
   const tefekkur = readPublic('fragments/tefekkur.html');
   assert.deepEqual(
     Array.from(tefekkur.matchAll(/class="tefekkur-section-row" data-section="([^"]+)"/g), match => match[1]),
-    ['ayet', 'hadis', 'dua', 'risale', 'esma', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'zikirmatik', 'kaydedilenler']
+    ['esma', 'ayet', 'hadis', 'dua', 'risale', 'kuran', 'kuran-radyo', 'risalet-radyo', 'ilahi', 'zikirmatik', 'kaydedilenler']
   );
   assert.equal((tefekkur.match(/class="tefekkur-section-list"/g) || []).length, 1);
   assert.doesNotMatch(tefekkur, /tefekkur-home-hero|tefekkur-list-heading|data-section="vecize"/);
   assert.deepEqual(
     Array.from(tefekkur.matchAll(/class="tefekkur-view" data-view="([^"]+)"/g), match => match[1]),
-    ['home', 'slider', 'zikirmatik', 'radio', 'ilahi']
+    ['home', 'slider', 'zikirmatik', 'radio', 'ilahi', 'kuran']
   );
+  // Kur'an-ı Kerim: aynı sahne düzeni; Sureler/Cüzler sekmeleri, ilerleme, devam kartı ve arama listeden önce gelir.
+  assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
   // İlahi çaları: YouTube sahnesi kalıcı bir yer tutucuya oturur; kontroller sade ve sıralı kalır.
   assert.match(tefekkur, /id="tefekkurIlahiMenu"[\s\S]*?id="tefekkurIlahiSlot"[\s\S]*?id="tefekkurIlahiLike"[\s\S]*?id="tefekkurIlahiDislike"[\s\S]*?id="tefekkurIlahiShare"[\s\S]*?id="tefekkurIlahiPrev"[\s\S]*?id="tefekkurIlahiToggle"[\s\S]*?id="tefekkurIlahiNext"[\s\S]*?id="tefekkurIlahiList"/);
   const ilahiCss = readClient('features/tefekkur/tefekkur-ilahi.css');
@@ -1196,7 +1198,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
   assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'location-picker\.css', 'tesbihat-reader\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
   assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
-  assert.match(buildAssets, /'tefekkur-ilahi\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
+  assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
   // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.
   assert.match(readClient('features/tefekkur/tefekkur-share.js'), /RoTaKipShareStudio\.open\(/);
   assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /RoTaKipShareStudio\.open\(/);

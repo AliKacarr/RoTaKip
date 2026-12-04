@@ -196,8 +196,9 @@
             return;
         }
         const audio = ensureAudio();
-        // Tek ses kuralı: radyo başlayınca çalan ilahi (ve köşedeki mini oynatıcısı) kapatılır.
+        // Tek ses kuralı: radyo başlayınca çalan ilahi / Kur'an (ve köşedeki mini oynatıcıları) kapatılır.
         ns.ilahi?.dispose();
+        ns.kuran?.dispose();
         state.activeKey = key;
         setStatus('loading');
         // Canlı yayında duraklatıp devam edince eski tampondan değil, güncel yayından başlanır.

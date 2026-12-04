@@ -44,7 +44,7 @@
     const SECTION_COLORS = Object.freeze({
         ayet: '#0f8a5f',
         hadis: '#b98a3e',
-        dua: '#2b67c4',
+        dua: '#e0457b',
         risale: '#c4452d',
         esma: '#0e8196'
     });
