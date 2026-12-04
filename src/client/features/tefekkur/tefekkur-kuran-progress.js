@@ -2,18 +2,38 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
 
     // Kur'an-ı Kerim bölümünün "kaldığın yerden devam" kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
-    //   - Her liste (sure / cüz) kendi son videosunu (`current`) ve video başına konumunu (`t`, saniye) tutar.
+    //   - Her liste (sure / cüz; her okuyucunun listesi ayrı) kendi son videosunu (`current`) ve video başına
+    //     konumunu (`t`, saniye) tutar.
+    //   - Liste anahtarı türün adıdır (`sure`, `cuz`: varsayılan okuyucu) ya da `<tür>-<okuyucu>` (ör. `sure-muaiqly`);
+    //     tür `?mod=` değeridir. Hangi okuyucunun seçili olduğu türe göre `store.reciters`ta durur.
     //   - RESUME_MIN_SECONDS'tan kısa dinlenen video baştan açılır.
     //   - Sonuna END_MARGIN_SECONDS kadar yaklaşılan video tamamlanmış sayılır (`done`) ve konumu sıfırlanır.
     //   - Son video tamamlanmış ve konumu sıfırsa açılışta sıradaki video hazırlanır.
     //   - Her sure / cüz kaydedilebilir (`saved`); ilerlemeyi sıfırlamak kayıtları silmez.
-    const LISTS = Object.freeze(['sure', 'cuz']);
+    const KINDS = Object.freeze(['sure', 'cuz']);
+    const LIST_KEY_PATTERN = /^(sure|cuz)(-[a-z0-9]+)*$/;
+    const MAX_LIST_KEY_LENGTH = 40;
+    const MAX_LISTS = 20;
     const STORE_VERSION = 1;
     const RESUME_MIN_SECONDS = 5;
     const END_MARGIN_SECONDS = 10;
 
+    // Tür: `?mod=` değeri ve sekmeler (sure | cuz).
+    function isKind(value) {
+        return typeof value === 'string' && KINDS.includes(value);
+    }
+
+    // Liste anahtarı: tür ya da `<tür>-<okuyucu>`.
     function isListKey(value) {
-        return typeof value === 'string' && LISTS.includes(value);
+        return typeof value === 'string' && value.length <= MAX_LIST_KEY_LENGTH && LIST_KEY_PATTERN.test(value);
+    }
+
+    function kindOf(key) {
+        return isListKey(key) ? key.split('-')[0] : '';
+    }
+
+    function emptyList() {
+        return { current: '', items: {}, saved: {} };
     }
 
     function emptyStore() {
@@ -21,8 +41,41 @@
             v: STORE_VERSION,
             list: 'sure',
             autoNext: true,
-            lists: Object.fromEntries(LISTS.map(key => [key, { current: '', items: {}, saved: {} }]))
+            // Türe göre seçili okuyucunun liste anahtarı; yoksa türün varsayılan listesi.
+            reciters: {},
+            lists: Object.fromEntries(KINDS.map(key => [key, emptyList()]))
         };
+    }
+
+    // Listenin kayıt alanı; ilk kullanımda oluşturulur (liste anahtarı geçerli olmalıdır).
+    function ensureList(store, key) {
+        if (!isListKey(key)) return null;
+        if (!store.lists[key]) store.lists[key] = emptyList();
+        return store.lists[key];
+    }
+
+    // Türün okuyucuları, veri dosyasındaki sırayla (ilki varsayılan): [{ key, name, channel }].
+    function reciterOptions(kind, listsData) {
+        return Object.keys(listsData || {})
+            .filter(key => kindOf(key) === kind && (listsData[key]?.items?.length || 0) > 0)
+            .map(key => ({
+                key,
+                name: String(listsData[key].okuyucu || listsData[key].kanalAdi || ''),
+                channel: String(listsData[key].kanalAdi || '')
+            }));
+    }
+
+    // Türün gösterilecek listesi: seçili okuyucu; veri yüklüyse ve o liste yoksa türün varsayılanı.
+    function resolveList(kind, store, listsData) {
+        const chosen = store?.reciters?.[kind];
+        const valid = kindOf(chosen) === kind ? chosen : kind;
+        if (!listsData) return valid;
+        return (listsData[valid]?.items?.length || 0) > 0 ? valid : kind;
+    }
+
+    // Aynı sure / cüzün başka okuyucudaki yeri; yoksa -1.
+    function indexByNo(items, no) {
+        return items.findIndex(item => item.no === no);
     }
 
     // Kaydedilen videolar: { videoId: true }.
@@ -38,12 +91,15 @@
         return next;
     }
 
-    // Kaydedilen videolar (önce sureler, sonra cüzler; kendi sıralarında): [{ list, index, item }].
+    // Kaydedilen videolar (önce sureler, sonra cüzler; veri dosyasındaki liste sırasıyla): [{ list, index, item }].
     function savedEntries(listsData, store) {
         const entries = [];
-        LISTS.forEach(list => {
-            (listsData?.[list]?.items || []).forEach((item, index) => {
-                if (isSaved(store?.lists?.[list], item.videoId)) entries.push({ list, index, item });
+        const keys = Object.keys(listsData || {}).filter(isListKey);
+        KINDS.forEach(kind => {
+            keys.filter(list => kindOf(list) === kind).forEach(list => {
+                (listsData[list]?.items || []).forEach((item, index) => {
+                    if (isSaved(store?.lists?.[list], item.videoId)) entries.push({ list, index, item });
+                });
             });
         });
         return entries;
@@ -55,19 +111,25 @@
         if (!raw || typeof raw !== 'object' || raw.v !== STORE_VERSION) return store;
         if (isListKey(raw.list)) store.list = raw.list;
         if (raw.autoNext === false) store.autoNext = false;
-        LISTS.forEach(key => {
-            const list = raw.lists?.[key];
+        KINDS.forEach(kind => {
+            const chosen = raw.reciters?.[kind];
+            if (kindOf(chosen) === kind) store.reciters[kind] = chosen;
+        });
+        const rawLists = raw.lists && typeof raw.lists === 'object' ? raw.lists : {};
+        Object.keys(rawLists).filter(isListKey).slice(0, MAX_LISTS).forEach(key => {
+            const list = rawLists[key];
             if (!list || typeof list !== 'object') return;
-            if (typeof list.current === 'string') store.lists[key].current = list.current;
+            const target = ensureList(store, key);
+            if (typeof list.current === 'string') target.current = list.current;
             if (list.saved && typeof list.saved === 'object') {
                 Object.entries(list.saved).forEach(([videoId, value]) => {
-                    if (value === true) store.lists[key].saved[videoId] = true;
+                    if (value === true) target.saved[videoId] = true;
                 });
             }
             if (!list.items || typeof list.items !== 'object') return;
             Object.entries(list.items).forEach(([videoId, entry]) => {
                 if (!entry || typeof entry !== 'object') return;
-                store.lists[key].items[videoId] = {
+                target.items[videoId] = {
                     t: Math.max(0, Math.floor(Number(entry.t) || 0)),
                     done: entry.done === true,
                     at: Number(entry.at) || 0
@@ -158,19 +220,25 @@
 
     ns.kuranProgress = Object.freeze({
         END_MARGIN_SECONDS,
-        LISTS,
+        KINDS,
         RESUME_MIN_SECONDS,
         completedCount,
         emptyStore,
+        ensureList,
         foldTr,
         formatTime,
+        indexByNo,
+        isKind,
         isListKey,
         isSaved,
+        kindOf,
         markCompleted,
         matchesQuery,
         normalizeStore,
         partialRatio,
+        reciterOptions,
         recordPosition,
+        resolveList,
         resumeIndex,
         resumeSeconds,
         savedEntries,

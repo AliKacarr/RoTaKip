@@ -439,6 +439,7 @@
 }
 
 .tefekkur-sheet-handle {
+    position: relative;
     display: none;
     flex: 0 0 auto;
     width: 48px;
@@ -446,6 +447,13 @@
     margin: 10px auto 0;
     border-radius: 3px;
     background: #d1d5db;
+}
+
+/* Tutamağın dokunma alanı çizgiden geniştir. */
+.tefekkur-sheet-handle::before {
+    position: absolute;
+    inset: -10px -40px;
+    content: "";
 }
 
 .tefekkur-sheet.is-index .tefekkur-sheet-header h2 {
@@ -559,8 +567,14 @@
         min-height: 70dvh;
     }
 
-    .tefekkur-sheet.is-index .tefekkur-sheet-handle {
+    /* Tutamaç ve başlık aşağı çekilerek kapatmak için tutulur (tefekkur-core.js); kaydırmayı tarayıcıya bırakmaz. */
+    .tefekkur-sheet .tefekkur-sheet-handle {
         display: block;
+    }
+
+    .tefekkur-sheet .tefekkur-sheet-handle,
+    .tefekkur-sheet .tefekkur-sheet-header {
+        touch-action: none;
     }
 }
 

@@ -41,10 +41,10 @@
         if (section.kind === 'radio') return { view: 'radio', bolum: key };
         if (section.kind === 'zikirmatik') return { view: 'zikirmatik', bolum: key };
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
-        // Kur'an-ı Kerim: `mod` gösterilen listedir (sure | cuz); yoksa en son bakılan liste açılır.
+        // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
-            const list = ns.kuranProgress.isListKey(requestedMode) ? requestedMode : ns.kuran.preferredList();
-            return { view: 'kuran', bolum: key, mod: list };
+            const kind = ns.kuranProgress.isKind(requestedMode) ? requestedMode : ns.kuran.preferredList();
+            return { view: 'kuran', bolum: key, mod: kind };
         }
         // Kaydedilenler okuyucuda açılır; `mod` kaydı süzülen bölümdür (yoksa Tümü).
         if (section.kind === 'saved') {

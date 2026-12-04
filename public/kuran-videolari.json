@@ -1,8 +1,10 @@
 {
-  "guncelleme": "2026-12-03",
+  "guncelleme": "2026-12-04",
   "listeler": {
     "sure": {
+      "tur": "sure",
       "baslik": "Sureler",
+      "okuyucu": "Diyanet Dijital",
       "kanalAdi": "Diyanet Dijital",
       "oynatmaListesi": "PLbxwMdSNkTas619kRJo6H8OY0Y8GBAS5h",
       "items": [
@@ -692,8 +694,1396 @@
         }
       ]
     },
+    "sure-muaiqly": {
+      "tur": "sure",
+      "baslik": "Sureler",
+      "okuyucu": "Mahir al-Muaiqly",
+      "kanalAdi": "HAK YOLCUSU",
+      "oynatmaListesi": "PLt-MgciaKllK4r9glWhge4HuNuQC6JykW",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "lInmFL6eck8",
+          "baslik": "Fâtiha Suresi",
+          "sureSaniye": 58
+        },
+        {
+          "no": 2,
+          "videoId": "k05Va5APJI0",
+          "baslik": "Bakara Suresi",
+          "sureSaniye": 6499
+        },
+        {
+          "no": 3,
+          "videoId": "O5t1pAYb1NU",
+          "baslik": "Âl-i İmrân Suresi",
+          "sureSaniye": 3643
+        },
+        {
+          "no": 4,
+          "videoId": "2bjg9UuzEj0",
+          "baslik": "Nisâ Suresi",
+          "sureSaniye": 3898
+        },
+        {
+          "no": 5,
+          "videoId": "szKvjV2RikM",
+          "baslik": "Mâide Suresi",
+          "sureSaniye": 3119
+        },
+        {
+          "no": 6,
+          "videoId": "OxJMCB-toTo",
+          "baslik": "En'âm Suresi",
+          "sureSaniye": 3038
+        },
+        {
+          "no": 7,
+          "videoId": "HgNvM9pkjdw",
+          "baslik": "A'râf Suresi",
+          "sureSaniye": 3544
+        },
+        {
+          "no": 8,
+          "videoId": "E2uB4DN38YU",
+          "baslik": "Enfâl Suresi",
+          "sureSaniye": 1336
+        },
+        {
+          "no": 9,
+          "videoId": "nMZ-GBgo66I",
+          "baslik": "Tevbe Suresi",
+          "sureSaniye": 2611
+        },
+        {
+          "no": 10,
+          "videoId": "kaI7c05mvqY",
+          "baslik": "Yûnus Suresi",
+          "sureSaniye": 1866
+        },
+        {
+          "no": 11,
+          "videoId": "bE9lN3QBh0w",
+          "baslik": "Hûd Suresi",
+          "sureSaniye": 2005
+        },
+        {
+          "no": 12,
+          "videoId": "tweR3AR4nzA",
+          "baslik": "Yûsuf Suresi",
+          "sureSaniye": 1828
+        },
+        {
+          "no": 13,
+          "videoId": "9YRzA7kjzdM",
+          "baslik": "Ra'd Suresi",
+          "sureSaniye": 874
+        },
+        {
+          "no": 14,
+          "videoId": "x6Z4QM25Mto",
+          "baslik": "İbrâhîm Suresi",
+          "sureSaniye": 886
+        },
+        {
+          "no": 15,
+          "videoId": "wSOXflq4NMI",
+          "baslik": "Hicr Suresi",
+          "sureSaniye": 684
+        },
+        {
+          "no": 16,
+          "videoId": "UBzrHjy3QIw",
+          "baslik": "Nahl Suresi",
+          "sureSaniye": 2041
+        },
+        {
+          "no": 17,
+          "videoId": "w1LNIOSuH1Y",
+          "baslik": "İsrâ Suresi",
+          "sureSaniye": 1587
+        },
+        {
+          "no": 18,
+          "videoId": "e5nYRksQC_c",
+          "baslik": "Kehf Suresi",
+          "sureSaniye": 1420
+        },
+        {
+          "no": 19,
+          "videoId": "5gkUv181sdA",
+          "baslik": "Meryem Suresi",
+          "sureSaniye": 1089
+        },
+        {
+          "no": 20,
+          "videoId": "KEDpwgsL8zQ",
+          "baslik": "Tâhâ Suresi",
+          "sureSaniye": 1454
+        },
+        {
+          "no": 21,
+          "videoId": "tPeAyO-qnQw",
+          "baslik": "Enbiyâ Suresi",
+          "sureSaniye": 1243
+        },
+        {
+          "no": 22,
+          "videoId": "DEANkeS1mEY",
+          "baslik": "Hac Suresi",
+          "sureSaniye": 1361
+        },
+        {
+          "no": 23,
+          "videoId": "5RxYRGILT4c",
+          "baslik": "Mü'minûn Suresi",
+          "sureSaniye": 1129
+        },
+        {
+          "no": 24,
+          "videoId": "jSkPD4WkD1k",
+          "baslik": "Nûr Suresi",
+          "sureSaniye": 1548
+        },
+        {
+          "no": 25,
+          "videoId": "epZQtvGa0Sk",
+          "baslik": "Furkân Suresi",
+          "sureSaniye": 975
+        },
+        {
+          "no": 26,
+          "videoId": "AVvxLVGtJSQ",
+          "baslik": "Şuarâ Suresi",
+          "sureSaniye": 1491
+        },
+        {
+          "no": 27,
+          "videoId": "_2zhc2_quzA",
+          "baslik": "Neml Suresi",
+          "sureSaniye": 1239
+        },
+        {
+          "no": 28,
+          "videoId": "fLSWCA6M0Bo",
+          "baslik": "Kasas Suresi",
+          "sureSaniye": 1558
+        },
+        {
+          "no": 29,
+          "videoId": "-GHc0O1JNG8",
+          "baslik": "Ankebût Suresi",
+          "sureSaniye": 972
+        },
+        {
+          "no": 30,
+          "videoId": "sF_78dnXp5E",
+          "baslik": "Rûm Suresi",
+          "sureSaniye": 864
+        },
+        {
+          "no": 31,
+          "videoId": "odBHtLn9E0A",
+          "baslik": "Lokmân Suresi",
+          "sureSaniye": 552
+        },
+        {
+          "no": 32,
+          "videoId": "CEUCmUTk19s",
+          "baslik": "Secde Suresi",
+          "sureSaniye": 408
+        },
+        {
+          "no": 33,
+          "videoId": "_F1ywTJgA3k",
+          "baslik": "Ahzâb Suresi",
+          "sureSaniye": 1357
+        },
+        {
+          "no": 34,
+          "videoId": "q22js3lDXq8",
+          "baslik": "Sebe' Suresi",
+          "sureSaniye": 913
+        },
+        {
+          "no": 35,
+          "videoId": "5znEsKP_Rxg",
+          "baslik": "Fâtır Suresi",
+          "sureSaniye": 829
+        },
+        {
+          "no": 36,
+          "videoId": "VAoLFFZR8y4",
+          "baslik": "Yâsîn Suresi",
+          "sureSaniye": 724
+        },
+        {
+          "no": 37,
+          "videoId": "PHTXW7XSskI",
+          "baslik": "Sâffât Suresi",
+          "sureSaniye": 958
+        },
+        {
+          "no": 38,
+          "videoId": "GiUWznsyhdk",
+          "baslik": "Sâd Suresi",
+          "sureSaniye": 776
+        },
+        {
+          "no": 39,
+          "videoId": "rC6LA3WrlWw",
+          "baslik": "Zümer Suresi",
+          "sureSaniye": 1151
+        },
+        {
+          "no": 40,
+          "videoId": "qgOwcgNuLvI",
+          "baslik": "Mü'min Suresi",
+          "sureSaniye": 1240
+        },
+        {
+          "no": 41,
+          "videoId": "B-msWBhr99Q",
+          "baslik": "Fussilet Suresi",
+          "sureSaniye": 888
+        },
+        {
+          "no": 42,
+          "videoId": "KciAoDLqMP0",
+          "baslik": "Şûrâ Suresi",
+          "sureSaniye": 898
+        },
+        {
+          "no": 43,
+          "videoId": "KETJy3RmOmY",
+          "baslik": "Zuhruf Suresi",
+          "sureSaniye": 972
+        },
+        {
+          "no": 44,
+          "videoId": "RO6qzXWgD2U",
+          "baslik": "Duhân Suresi",
+          "sureSaniye": 423
+        },
+        {
+          "no": 45,
+          "videoId": "C0DjR4rn2M4",
+          "baslik": "Câsiye Suresi",
+          "sureSaniye": 577
+        },
+        {
+          "no": 46,
+          "videoId": "8sJosB4-DeI",
+          "baslik": "Ahkâf Suresi",
+          "sureSaniye": 692
+        },
+        {
+          "no": 47,
+          "videoId": "NskJhXL3poA",
+          "baslik": "Muhammed Suresi",
+          "sureSaniye": 616
+        },
+        {
+          "no": 48,
+          "videoId": "ZV7EyKA967w",
+          "baslik": "Fetih Suresi",
+          "sureSaniye": 548
+        },
+        {
+          "no": 49,
+          "videoId": "DWh8DBlHGB8",
+          "baslik": "Hucurât Suresi",
+          "sureSaniye": 398
+        },
+        {
+          "no": 50,
+          "videoId": "IRwehOErXmQ",
+          "baslik": "Kâf Suresi",
+          "sureSaniye": 408
+        },
+        {
+          "no": 51,
+          "videoId": "AiiFnyMFG_E",
+          "baslik": "Zâriyât Suresi",
+          "sureSaniye": 412
+        },
+        {
+          "no": 52,
+          "videoId": "OBZx51ybsMc",
+          "baslik": "Tûr Suresi",
+          "sureSaniye": 372
+        },
+        {
+          "no": 53,
+          "videoId": "EL4h6exB2AY",
+          "baslik": "Necm Suresi",
+          "sureSaniye": 389
+        },
+        {
+          "no": 54,
+          "videoId": "qesMSwTnjks",
+          "baslik": "Kamer Suresi",
+          "sureSaniye": 392
+        },
+        {
+          "no": 55,
+          "videoId": "pA6j0Ab3Ke4",
+          "baslik": "Rahmân Suresi",
+          "sureSaniye": 532
+        },
+        {
+          "no": 56,
+          "videoId": "WnJtzpYbWYY",
+          "baslik": "Vâkıa Suresi",
+          "sureSaniye": 511
+        },
+        {
+          "no": 57,
+          "videoId": "8sPdrGAyxiA",
+          "baslik": "Hadîd Suresi",
+          "sureSaniye": 625
+        },
+        {
+          "no": 58,
+          "videoId": "onHe4__4SAw",
+          "baslik": "Mücâdele Suresi",
+          "sureSaniye": 532
+        },
+        {
+          "no": 59,
+          "videoId": "U_LDB9mMg6I",
+          "baslik": "Haşr Suresi",
+          "sureSaniye": 556
+        },
+        {
+          "no": 60,
+          "videoId": "PJH3gilWXPI",
+          "baslik": "Mümtehine Suresi",
+          "sureSaniye": 413
+        },
+        {
+          "no": 61,
+          "videoId": "y_iKwayb9Vk",
+          "baslik": "Saf Suresi",
+          "sureSaniye": 280
+        },
+        {
+          "no": 62,
+          "videoId": "5R4mA-zGf-k",
+          "baslik": "Cuma Suresi",
+          "sureSaniye": 209
+        },
+        {
+          "no": 63,
+          "videoId": "qKP1awTVCCU",
+          "baslik": "Münâfikûn Suresi",
+          "sureSaniye": 239
+        },
+        {
+          "no": 64,
+          "videoId": "5a_dFS5LsUI",
+          "baslik": "Tegâbün Suresi",
+          "sureSaniye": 322
+        },
+        {
+          "no": 65,
+          "videoId": "8v40TdJQNCU",
+          "baslik": "Talâk Suresi",
+          "sureSaniye": 329
+        },
+        {
+          "no": 66,
+          "videoId": "ayIw_W6_9zM",
+          "baslik": "Tahrîm Suresi",
+          "sureSaniye": 305
+        },
+        {
+          "no": 67,
+          "videoId": "Ow_Xn6rNnP0",
+          "baslik": "Mülk Suresi",
+          "sureSaniye": 354
+        },
+        {
+          "no": 68,
+          "videoId": "Fk8G3K_VuL0",
+          "baslik": "Kalem Suresi",
+          "sureSaniye": 357
+        },
+        {
+          "no": 69,
+          "videoId": "AZfmB3AQatg",
+          "baslik": "Hâkka Suresi",
+          "sureSaniye": 332
+        },
+        {
+          "no": 70,
+          "videoId": "L6Wt-xpbxBg",
+          "baslik": "Meâric Suresi",
+          "sureSaniye": 279
+        },
+        {
+          "no": 71,
+          "videoId": "Iy_v2BSsLUs",
+          "baslik": "Nûh Suresi",
+          "sureSaniye": 265
+        },
+        {
+          "no": 72,
+          "videoId": "I8arIFHZ7UY",
+          "baslik": "Cin Suresi",
+          "sureSaniye": 310
+        },
+        {
+          "no": 73,
+          "videoId": "t8bzg0dUrpU",
+          "baslik": "Müzzemmil Suresi",
+          "sureSaniye": 242
+        },
+        {
+          "no": 74,
+          "videoId": "wit0SffBOWw",
+          "baslik": "Müddessir Suresi",
+          "sureSaniye": 295
+        },
+        {
+          "no": 75,
+          "videoId": "3sYJFAwNUSQ",
+          "baslik": "Kıyâmet Suresi",
+          "sureSaniye": 203
+        },
+        {
+          "no": 76,
+          "videoId": "TvviPDgqzW8",
+          "baslik": "İnsân Suresi",
+          "sureSaniye": 334
+        },
+        {
+          "no": 77,
+          "videoId": "Q2q_YFbRJrY",
+          "baslik": "Mürselât Suresi",
+          "sureSaniye": 241
+        },
+        {
+          "no": 78,
+          "videoId": "bXjMoDxbLKI",
+          "baslik": "Nebe Suresi",
+          "sureSaniye": 244
+        },
+        {
+          "no": 79,
+          "videoId": "l-UIOF-OIpM",
+          "baslik": "Naziât Suresi",
+          "sureSaniye": 224
+        },
+        {
+          "no": 80,
+          "videoId": "9-MGmrUuDQU",
+          "baslik": "Abese Suresi",
+          "sureSaniye": 199
+        },
+        {
+          "no": 81,
+          "videoId": "gVe1rbFECa8",
+          "baslik": "Tekvîr Suresi",
+          "sureSaniye": 145
+        },
+        {
+          "no": 82,
+          "videoId": "swECp5FZX3I",
+          "baslik": "İnfitâr Suresi",
+          "sureSaniye": 120
+        },
+        {
+          "no": 83,
+          "videoId": "KXucIOxSxmU",
+          "baslik": "Mutaffifîn Suresi",
+          "sureSaniye": 222
+        },
+        {
+          "no": 84,
+          "videoId": "xRGqO-svuVE",
+          "baslik": "İnşikâk Suresi",
+          "sureSaniye": 144
+        },
+        {
+          "no": 85,
+          "videoId": "glPGLOV7hEg",
+          "baslik": "Burûc Suresi",
+          "sureSaniye": 148
+        },
+        {
+          "no": 86,
+          "videoId": "8t6MSqoVvD0",
+          "baslik": "Târık Suresi",
+          "sureSaniye": 100
+        },
+        {
+          "no": 87,
+          "videoId": "BlA1KzUpxXU",
+          "baslik": "A'lâ Suresi",
+          "sureSaniye": 110
+        },
+        {
+          "no": 88,
+          "videoId": "mV45u_k-ysg",
+          "baslik": "Gâşiye Suresi",
+          "sureSaniye": 131
+        },
+        {
+          "no": 89,
+          "videoId": "dhaWDOEqvxE",
+          "baslik": "Fecr Suresi",
+          "sureSaniye": 185
+        },
+        {
+          "no": 90,
+          "videoId": "Z_nUr0Kip1I",
+          "baslik": "Beled Suresi",
+          "sureSaniye": 123
+        },
+        {
+          "no": 91,
+          "videoId": "b7pvSn97_oE",
+          "baslik": "Şems Suresi",
+          "sureSaniye": 92
+        },
+        {
+          "no": 92,
+          "videoId": "tmcmaJLrRZo",
+          "baslik": "Leyl Suresi",
+          "sureSaniye": 112
+        },
+        {
+          "no": 93,
+          "videoId": "D4JH2aibzh8",
+          "baslik": "Duhâ Suresi",
+          "sureSaniye": 65
+        },
+        {
+          "no": 94,
+          "videoId": "6SlJ90eOPSE",
+          "baslik": "İnşirâh Suresi",
+          "sureSaniye": 49
+        },
+        {
+          "no": 95,
+          "videoId": "muGBgdqbREo",
+          "baslik": "Tîn Suresi",
+          "sureSaniye": 57
+        },
+        {
+          "no": 96,
+          "videoId": "xbfHBFojho4",
+          "baslik": "Alak Suresi",
+          "sureSaniye": 92
+        },
+        {
+          "no": 97,
+          "videoId": "VkH9mrHekGs",
+          "baslik": "Kadir Suresi",
+          "sureSaniye": 50
+        },
+        {
+          "no": 98,
+          "videoId": "_pz4Wk3Xy1U",
+          "baslik": "Beyyine Suresi",
+          "sureSaniye": 114
+        },
+        {
+          "no": 99,
+          "videoId": "WyUlI7j0W14",
+          "baslik": "Zilzâl Suresi",
+          "sureSaniye": 62
+        },
+        {
+          "no": 100,
+          "videoId": "m1iB3YNlmb8",
+          "baslik": "Âdiyât Suresi",
+          "sureSaniye": 66
+        },
+        {
+          "no": 101,
+          "videoId": "xmM_T6e2mJ8",
+          "baslik": "Kâria Suresi",
+          "sureSaniye": 63
+        },
+        {
+          "no": 102,
+          "videoId": "VWq8jTXLqdE",
+          "baslik": "Tekâsür Suresi",
+          "sureSaniye": 53
+        },
+        {
+          "no": 103,
+          "videoId": "SAi3Ge-oPeo",
+          "baslik": "Asr Suresi",
+          "sureSaniye": 36
+        },
+        {
+          "no": 104,
+          "videoId": "NrBYJYO8LrQ",
+          "baslik": "Hümeze Suresi",
+          "sureSaniye": 60
+        },
+        {
+          "no": 105,
+          "videoId": "n3j9v_a0cwM",
+          "baslik": "Fîl Suresi",
+          "sureSaniye": 48
+        },
+        {
+          "no": 106,
+          "videoId": "kOHJnrH5jjw",
+          "baslik": "Kureyş Suresi",
+          "sureSaniye": 43
+        },
+        {
+          "no": 107,
+          "videoId": "eVbMGBHqZSA",
+          "baslik": "Maûn Suresi",
+          "sureSaniye": 50
+        },
+        {
+          "no": 108,
+          "videoId": "9ywZdLiIzDk",
+          "baslik": "Kevser Suresi",
+          "sureSaniye": 34
+        },
+        {
+          "no": 109,
+          "videoId": "ehC5ywSEsbo",
+          "baslik": "Kâfirûn Suresi",
+          "sureSaniye": 52
+        },
+        {
+          "no": 110,
+          "videoId": "q2kTXJxdE7s",
+          "baslik": "Nasr Suresi",
+          "sureSaniye": 41
+        },
+        {
+          "no": 111,
+          "videoId": "IdPWa_SvVeo",
+          "baslik": "Tebbet Suresi",
+          "sureSaniye": 48
+        },
+        {
+          "no": 112,
+          "videoId": "rPUv4nXkkm0",
+          "baslik": "İhlâs Suresi",
+          "sureSaniye": 33
+        },
+        {
+          "no": 113,
+          "videoId": "eZd8wCKK_2I",
+          "baslik": "Felak Suresi",
+          "sureSaniye": 43
+        },
+        {
+          "no": 114,
+          "videoId": "gjohXhO4STQ",
+          "baslik": "Nâs Suresi",
+          "sureSaniye": 46
+        }
+      ]
+    },
+    "sure-alafasy": {
+      "tur": "sure",
+      "baslik": "Sureler",
+      "okuyucu": "Mishary Alafasy",
+      "kanalAdi": "M Asif",
+      "oynatmaListesi": "PLoqNzfHlA__knCeUoKUHjQfZpUL6mj64w",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "UDvh63xHVa0",
+          "baslik": "Fâtiha Suresi",
+          "sureSaniye": 63
+        },
+        {
+          "no": 2,
+          "videoId": "8x_URBJW5Dk",
+          "baslik": "Bakara Suresi",
+          "sureSaniye": 7551
+        },
+        {
+          "no": 3,
+          "videoId": "mNqoSW_5SmA",
+          "baslik": "Âl-i İmrân Suresi",
+          "sureSaniye": 4718
+        },
+        {
+          "no": 4,
+          "videoId": "fMo163Ya3SY",
+          "baslik": "Nisâ Suresi",
+          "sureSaniye": 4791
+        },
+        {
+          "no": 5,
+          "videoId": "9zqVkeoAP7U",
+          "baslik": "Mâide Suresi",
+          "sureSaniye": 3771
+        },
+        {
+          "no": 6,
+          "videoId": "liK3RH8f8QA",
+          "baslik": "En'âm Suresi",
+          "sureSaniye": 4340
+        },
+        {
+          "no": 7,
+          "videoId": "_JFNbs6IUgU",
+          "baslik": "A'râf Suresi",
+          "sureSaniye": 4976
+        },
+        {
+          "no": 8,
+          "videoId": "3fDDtUnvta8",
+          "baslik": "Enfâl Suresi",
+          "sureSaniye": 1835
+        },
+        {
+          "no": 9,
+          "videoId": "QJVuFqXxLo4",
+          "baslik": "Tevbe Suresi",
+          "sureSaniye": 3635
+        },
+        {
+          "no": 10,
+          "videoId": "GcA0hs9Ornk",
+          "baslik": "Yûnus Suresi",
+          "sureSaniye": 2700
+        },
+        {
+          "no": 11,
+          "videoId": "Cs24aEm0q3o",
+          "baslik": "Hûd Suresi",
+          "sureSaniye": 2782
+        },
+        {
+          "no": 12,
+          "videoId": "oTRSrJM0WAM",
+          "baslik": "Yûsuf Suresi",
+          "sureSaniye": 2527
+        },
+        {
+          "no": 13,
+          "videoId": "gfAdREN1SL8",
+          "baslik": "Ra'd Suresi",
+          "sureSaniye": 1227
+        },
+        {
+          "no": 14,
+          "videoId": "vH2AhmUSQ74",
+          "baslik": "İbrâhîm Suresi",
+          "sureSaniye": 1229
+        },
+        {
+          "no": 15,
+          "videoId": "zevi4w8cv_0",
+          "baslik": "Hicr Suresi",
+          "sureSaniye": 965
+        },
+        {
+          "no": 16,
+          "videoId": "jw_MvrLWJ6A",
+          "baslik": "Nahl Suresi",
+          "sureSaniye": 2540
+        },
+        {
+          "no": 17,
+          "videoId": "OJccFa-kVfM",
+          "baslik": "İsrâ Suresi",
+          "sureSaniye": 1999
+        },
+        {
+          "no": 18,
+          "videoId": "ozHal4UUXl0",
+          "baslik": "Kehf Suresi",
+          "sureSaniye": 2006
+        },
+        {
+          "no": 19,
+          "videoId": "huSrUH-spDw",
+          "baslik": "Meryem Suresi",
+          "sureSaniye": 1284
+        },
+        {
+          "no": 20,
+          "videoId": "pn7pwU7U-kk",
+          "baslik": "Tâhâ Suresi",
+          "sureSaniye": 1637
+        },
+        {
+          "no": 21,
+          "videoId": "NUIKzCabZfA",
+          "baslik": "Enbiyâ Suresi",
+          "sureSaniye": 1580
+        },
+        {
+          "no": 22,
+          "videoId": "aXtz3-4EOds",
+          "baslik": "Hac Suresi",
+          "sureSaniye": 1775
+        },
+        {
+          "no": 23,
+          "videoId": "D1RL-lQZuqQ",
+          "baslik": "Mü'minûn Suresi",
+          "sureSaniye": 1496
+        },
+        {
+          "no": 24,
+          "videoId": "vzfITR_YabY",
+          "baslik": "Nûr Suresi",
+          "sureSaniye": 1843
+        },
+        {
+          "no": 25,
+          "videoId": "mNbAc2ebg7A",
+          "baslik": "Furkân Suresi",
+          "sureSaniye": 1111
+        },
+        {
+          "no": 26,
+          "videoId": "4ZaPUeVM0tM",
+          "baslik": "Şuarâ Suresi",
+          "sureSaniye": 1843
+        },
+        {
+          "no": 27,
+          "videoId": "LcKpQPK9QrE",
+          "baslik": "Neml Suresi",
+          "sureSaniye": 1574
+        },
+        {
+          "no": 28,
+          "videoId": "YJOFzpK4XTE",
+          "baslik": "Kasas Suresi",
+          "sureSaniye": 1913
+        },
+        {
+          "no": 29,
+          "videoId": "z9fD6P4yhOs",
+          "baslik": "Ankebût Suresi",
+          "sureSaniye": 1281
+        },
+        {
+          "no": 30,
+          "videoId": "pXhar6aJmaY",
+          "baslik": "Rûm Suresi",
+          "sureSaniye": 1174
+        },
+        {
+          "no": 31,
+          "videoId": "ND5QWd7MB70",
+          "baslik": "Lokmân Suresi",
+          "sureSaniye": 724
+        },
+        {
+          "no": 32,
+          "videoId": "NQ6hyyjlq7c",
+          "baslik": "Secde Suresi",
+          "sureSaniye": 533
+        },
+        {
+          "no": 33,
+          "videoId": "vybruxcWZTs",
+          "baslik": "Ahzâb Suresi",
+          "sureSaniye": 1753
+        },
+        {
+          "no": 34,
+          "videoId": "atLcGsBXqdE",
+          "baslik": "Sebe' Suresi",
+          "sureSaniye": 1145
+        },
+        {
+          "no": 35,
+          "videoId": "DQKIBzLkkzc",
+          "baslik": "Fâtır Suresi",
+          "sureSaniye": 1067
+        },
+        {
+          "no": 36,
+          "videoId": "Q9xYG8PLxeg",
+          "baslik": "Yâsîn Suresi",
+          "sureSaniye": 1069
+        },
+        {
+          "no": 37,
+          "videoId": "Al0b4T3uqro",
+          "baslik": "Sâffât Suresi",
+          "sureSaniye": 1460
+        },
+        {
+          "no": 38,
+          "videoId": "ZA4o73IpYFw",
+          "baslik": "Sâd Suresi",
+          "sureSaniye": 1072
+        },
+        {
+          "no": 39,
+          "videoId": "HpiZrGTPGjw",
+          "baslik": "Zümer Suresi",
+          "sureSaniye": 1640
+        },
+        {
+          "no": 40,
+          "videoId": "fQfksWKINk4",
+          "baslik": "Mü'min Suresi",
+          "sureSaniye": 1578
+        },
+        {
+          "no": 41,
+          "videoId": "Vx7EKm90hSA",
+          "baslik": "Fussilet Suresi",
+          "sureSaniye": 1163
+        },
+        {
+          "no": 42,
+          "videoId": "Q8Q16INbLe8",
+          "baslik": "Şûrâ Suresi",
+          "sureSaniye": 1179
+        },
+        {
+          "no": 43,
+          "videoId": "K-DYuUuN61U",
+          "baslik": "Zuhruf Suresi",
+          "sureSaniye": 1238
+        },
+        {
+          "no": 44,
+          "videoId": "QvLqDAECum8",
+          "baslik": "Duhân Suresi",
+          "sureSaniye": 587
+        },
+        {
+          "no": 45,
+          "videoId": "u7ZQCWzGTh8",
+          "baslik": "Câsiye Suresi",
+          "sureSaniye": 607
+        },
+        {
+          "no": 46,
+          "videoId": "FRbqhz12L9o",
+          "baslik": "Ahkâf Suresi",
+          "sureSaniye": 967
+        },
+        {
+          "no": 47,
+          "videoId": "yD7gNwi4esQ",
+          "baslik": "Muhammed Suresi",
+          "sureSaniye": 747
+        },
+        {
+          "no": 48,
+          "videoId": "On9rhT1Iw0U",
+          "baslik": "Fetih Suresi",
+          "sureSaniye": 731
+        },
+        {
+          "no": 49,
+          "videoId": "viHOv8Hspis",
+          "baslik": "Hucurât Suresi",
+          "sureSaniye": 511
+        },
+        {
+          "no": 50,
+          "videoId": "um7O7iuvXzY",
+          "baslik": "Kâf Suresi",
+          "sureSaniye": 562
+        },
+        {
+          "no": 51,
+          "videoId": "kRrkXBdPLDQ",
+          "baslik": "Zâriyât Suresi",
+          "sureSaniye": 553
+        },
+        {
+          "no": 52,
+          "videoId": "5SI5NAEbhbo",
+          "baslik": "Tûr Suresi",
+          "sureSaniye": 495
+        },
+        {
+          "no": 53,
+          "videoId": "6eIPNa1VZyU",
+          "baslik": "Necm Suresi",
+          "sureSaniye": 471
+        },
+        {
+          "no": 54,
+          "videoId": "C7tPyQVWh5Q",
+          "baslik": "Kamer Suresi",
+          "sureSaniye": 493
+        },
+        {
+          "no": 55,
+          "videoId": "q--zAOMtQE4",
+          "baslik": "Rahmân Suresi",
+          "sureSaniye": 688
+        },
+        {
+          "no": 56,
+          "videoId": "pRxe3IDhzWI",
+          "baslik": "Vâkıa Suresi",
+          "sureSaniye": 726
+        },
+        {
+          "no": 57,
+          "videoId": "amUiwxHQ8Iw",
+          "baslik": "Hadîd Suresi",
+          "sureSaniye": 819
+        },
+        {
+          "no": 58,
+          "videoId": "GaDJ8-BKqr0",
+          "baslik": "Mücâdele Suresi",
+          "sureSaniye": 615
+        },
+        {
+          "no": 59,
+          "videoId": "cbwec9puSug",
+          "baslik": "Haşr Suresi",
+          "sureSaniye": 636
+        },
+        {
+          "no": 60,
+          "videoId": "gKB7TJ7_vNo",
+          "baslik": "Mümtehine Suresi",
+          "sureSaniye": 461
+        },
+        {
+          "no": 61,
+          "videoId": "2ermATsCofM",
+          "baslik": "Saf Suresi",
+          "sureSaniye": 302
+        },
+        {
+          "no": 62,
+          "videoId": "kNS_xapmyWo",
+          "baslik": "Cuma Suresi",
+          "sureSaniye": 223
+        },
+        {
+          "no": 63,
+          "videoId": "hcfHY0vPxXU",
+          "baslik": "Münâfikûn Suresi",
+          "sureSaniye": 267
+        },
+        {
+          "no": 64,
+          "videoId": "ILfO_61wxqU",
+          "baslik": "Tegâbün Suresi",
+          "sureSaniye": 334
+        },
+        {
+          "no": 65,
+          "videoId": "RO3JGHqieN0",
+          "baslik": "Talâk Suresi",
+          "sureSaniye": 370
+        },
+        {
+          "no": 66,
+          "videoId": "eog2u7jigzo",
+          "baslik": "Tahrîm Suresi",
+          "sureSaniye": 368
+        },
+        {
+          "no": 67,
+          "videoId": "9WyZl9FxREY",
+          "baslik": "Mülk Suresi",
+          "sureSaniye": 458
+        },
+        {
+          "no": 68,
+          "videoId": "otudaLjZBuY",
+          "baslik": "Kalem Suresi",
+          "sureSaniye": 465
+        },
+        {
+          "no": 69,
+          "videoId": "FtsmJMz8AYw",
+          "baslik": "Hâkka Suresi",
+          "sureSaniye": 415
+        },
+        {
+          "no": 70,
+          "videoId": "ai30YF3AGb4",
+          "baslik": "Meâric Suresi",
+          "sureSaniye": 327
+        },
+        {
+          "no": 71,
+          "videoId": "O61XEc4fBkY",
+          "baslik": "Nûh Suresi",
+          "sureSaniye": 290
+        },
+        {
+          "no": 72,
+          "videoId": "VhFW2th-iIo",
+          "baslik": "Cin Suresi",
+          "sureSaniye": 344
+        },
+        {
+          "no": 73,
+          "videoId": "wawkeiueSBk",
+          "baslik": "Müzzemmil Suresi",
+          "sureSaniye": 253
+        },
+        {
+          "no": 74,
+          "videoId": "Nhl0AZQaa_g",
+          "baslik": "Müddessir Suresi",
+          "sureSaniye": 333
+        },
+        {
+          "no": 75,
+          "videoId": "6evCVJmerJs",
+          "baslik": "Kıyâmet Suresi",
+          "sureSaniye": 221
+        },
+        {
+          "no": 76,
+          "videoId": "QOUp0GmgCQg",
+          "baslik": "İnsân Suresi",
+          "sureSaniye": 324
+        },
+        {
+          "no": 77,
+          "videoId": "Uc0XgRE7718",
+          "baslik": "Mürselât Suresi",
+          "sureSaniye": 295
+        },
+        {
+          "no": 78,
+          "videoId": "uPI5vmuI8WY",
+          "baslik": "Nebe Suresi",
+          "sureSaniye": 294
+        },
+        {
+          "no": 79,
+          "videoId": "oyahCibEdVE",
+          "baslik": "Naziât Suresi",
+          "sureSaniye": 265
+        },
+        {
+          "no": 80,
+          "videoId": "K7H5DG5-6no",
+          "baslik": "Abese Suresi",
+          "sureSaniye": 229
+        },
+        {
+          "no": 81,
+          "videoId": "2l5gZctbgcE",
+          "baslik": "Tekvîr Suresi",
+          "sureSaniye": 167
+        },
+        {
+          "no": 82,
+          "videoId": "Y2NEO3LDec8",
+          "baslik": "İnfitâr Suresi",
+          "sureSaniye": 146
+        },
+        {
+          "no": 83,
+          "videoId": "3bVJMONwoAw",
+          "baslik": "Mutaffifîn Suresi",
+          "sureSaniye": 319
+        },
+        {
+          "no": 84,
+          "videoId": "cd4HW9rJLpI",
+          "baslik": "İnşikâk Suresi",
+          "sureSaniye": 169
+        },
+        {
+          "no": 85,
+          "videoId": "UZvJebrIQfk",
+          "baslik": "Burûc Suresi",
+          "sureSaniye": 207
+        },
+        {
+          "no": 86,
+          "videoId": "LLXn-kE-598",
+          "baslik": "Târık Suresi",
+          "sureSaniye": 109
+        },
+        {
+          "no": 87,
+          "videoId": "67gs-vCBaYI",
+          "baslik": "A'lâ Suresi",
+          "sureSaniye": 117
+        },
+        {
+          "no": 88,
+          "videoId": "vfoom6l6L4w",
+          "baslik": "Gâşiye Suresi",
+          "sureSaniye": 143
+        },
+        {
+          "no": 89,
+          "videoId": "72XHGhLre_8",
+          "baslik": "Fecr Suresi",
+          "sureSaniye": 222
+        },
+        {
+          "no": 90,
+          "videoId": "PlXaz9onniw",
+          "baslik": "Beled Suresi",
+          "sureSaniye": 129
+        },
+        {
+          "no": 91,
+          "videoId": "fIYk6ioKPDM",
+          "baslik": "Şems Suresi",
+          "sureSaniye": 93
+        },
+        {
+          "no": 92,
+          "videoId": "_pMLBImgEvk",
+          "baslik": "Leyl Suresi",
+          "sureSaniye": 121
+        },
+        {
+          "no": 93,
+          "videoId": "r3wCitqDxF8",
+          "baslik": "Duhâ Suresi",
+          "sureSaniye": 74
+        },
+        {
+          "no": 94,
+          "videoId": "59snlUGtDmQ",
+          "baslik": "İnşirâh Suresi",
+          "sureSaniye": 52
+        },
+        {
+          "no": 95,
+          "videoId": "tHy1k14w9xk",
+          "baslik": "Tîn Suresi",
+          "sureSaniye": 74
+        },
+        {
+          "no": 96,
+          "videoId": "JZ_yfEoJf6M",
+          "baslik": "Alak Suresi",
+          "sureSaniye": 104
+        },
+        {
+          "no": 97,
+          "videoId": "VLDvWxqUK7A",
+          "baslik": "Kadir Suresi",
+          "sureSaniye": 54
+        },
+        {
+          "no": 98,
+          "videoId": "U-1bn6IisXg",
+          "baslik": "Beyyine Suresi",
+          "sureSaniye": 135
+        },
+        {
+          "no": 99,
+          "videoId": "AwCQfhh_Sh8",
+          "baslik": "Zilzâl Suresi",
+          "sureSaniye": 69
+        },
+        {
+          "no": 100,
+          "videoId": "YaOZS4ZoRY8",
+          "baslik": "Âdiyât Suresi",
+          "sureSaniye": 79
+        },
+        {
+          "no": 101,
+          "videoId": "gmdTyUr4DzA",
+          "baslik": "Kâria Suresi",
+          "sureSaniye": 72
+        },
+        {
+          "no": 102,
+          "videoId": "mkOwo41gkp8",
+          "baslik": "Tekâsür Suresi",
+          "sureSaniye": 72
+        },
+        {
+          "no": 103,
+          "videoId": "-I2RkWeQvuo",
+          "baslik": "Asr Suresi",
+          "sureSaniye": 36
+        },
+        {
+          "no": 104,
+          "videoId": "rnST2MaCjrY",
+          "baslik": "Hümeze Suresi",
+          "sureSaniye": 67
+        },
+        {
+          "no": 105,
+          "videoId": "4C3FZjkIKKo",
+          "baslik": "Fîl Suresi",
+          "sureSaniye": 58
+        },
+        {
+          "no": 106,
+          "videoId": "wktEC7Jp5CU",
+          "baslik": "Kureyş Suresi",
+          "sureSaniye": 52
+        },
+        {
+          "no": 107,
+          "videoId": "l8VF5p4oPDE",
+          "baslik": "Maûn Suresi",
+          "sureSaniye": 67
+        },
+        {
+          "no": 108,
+          "videoId": "gguAmbBNhJQ",
+          "baslik": "Kevser Suresi",
+          "sureSaniye": 33
+        },
+        {
+          "no": 109,
+          "videoId": "4CvUCt_7t9Y",
+          "baslik": "Kâfirûn Suresi",
+          "sureSaniye": 63
+        },
+        {
+          "no": 110,
+          "videoId": "MVE1Mozt23w",
+          "baslik": "Nasr Suresi",
+          "sureSaniye": 44
+        },
+        {
+          "no": 111,
+          "videoId": "M3dBqRX32fI",
+          "baslik": "Tebbet Suresi",
+          "sureSaniye": 51
+        },
+        {
+          "no": 112,
+          "videoId": "fyub76Z1YW8",
+          "baslik": "İhlâs Suresi",
+          "sureSaniye": 31
+        },
+        {
+          "no": 113,
+          "videoId": "MaOepE0iVP0",
+          "baslik": "Felak Suresi",
+          "sureSaniye": 42
+        },
+        {
+          "no": 114,
+          "videoId": "5UTXy190B-I",
+          "baslik": "Nâs Suresi",
+          "sureSaniye": 60
+        }
+      ]
+    },
     "cuz": {
+      "tur": "cuz",
       "baslik": "Cüzler",
+      "okuyucu": "Diyanet Dijital",
       "kanalAdi": "DiyanetTV",
       "oynatmaListesi": "PLtApkPE49w-vlMOD7acczvQ27V_sarxxh",
       "items": [
@@ -876,6 +2266,573 @@
           "videoId": "DQb-gc5beuE",
           "baslik": "30. Cüz",
           "sureSaniye": 3699
+        }
+      ]
+    },
+    "cuz-ishak-danis": {
+      "tur": "cuz",
+      "baslik": "Cüzler",
+      "okuyucu": "İshak Danış",
+      "kanalAdi": "Hayrât Neşriyat",
+      "oynatmaListesi": "PLVfxeZ0ETNT-78RT79rpkphZKaPBd2BAs",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "fEilKjy6nOk",
+          "baslik": "1. Cüz",
+          "sureSaniye": 3611
+        },
+        {
+          "no": 2,
+          "videoId": "E5liOr_1Qdw",
+          "baslik": "2. Cüz",
+          "sureSaniye": 3573
+        },
+        {
+          "no": 3,
+          "videoId": "4E-Vmll7BQg",
+          "baslik": "3. Cüz",
+          "sureSaniye": 3583
+        },
+        {
+          "no": 4,
+          "videoId": "kFI2w_av61o",
+          "baslik": "4. Cüz",
+          "sureSaniye": 3583
+        },
+        {
+          "no": 5,
+          "videoId": "HDcBJVJRseU",
+          "baslik": "5. Cüz",
+          "sureSaniye": 3528
+        },
+        {
+          "no": 6,
+          "videoId": "Hmrt985R4b4",
+          "baslik": "6. Cüz",
+          "sureSaniye": 3499
+        },
+        {
+          "no": 7,
+          "videoId": "iG5eca8Gio0",
+          "baslik": "7. Cüz",
+          "sureSaniye": 3468
+        },
+        {
+          "no": 8,
+          "videoId": "LB0Wfa0wKuI",
+          "baslik": "8. Cüz",
+          "sureSaniye": 3576
+        },
+        {
+          "no": 9,
+          "videoId": "2k43WwdMtSQ",
+          "baslik": "9. Cüz",
+          "sureSaniye": 3611
+        },
+        {
+          "no": 10,
+          "videoId": "TNJUgzLiJfY",
+          "baslik": "10. Cüz",
+          "sureSaniye": 3549
+        },
+        {
+          "no": 11,
+          "videoId": "HSHo_o2lmbA",
+          "baslik": "11. Cüz",
+          "sureSaniye": 3605
+        },
+        {
+          "no": 12,
+          "videoId": "83knuHyqiew",
+          "baslik": "12. Cüz",
+          "sureSaniye": 3608
+        },
+        {
+          "no": 13,
+          "videoId": "X1IT8OUtxls",
+          "baslik": "13. Cüz",
+          "sureSaniye": 3601
+        },
+        {
+          "no": 14,
+          "videoId": "1YxJUQu9rsY",
+          "baslik": "14. Cüz",
+          "sureSaniye": 3613
+        },
+        {
+          "no": 15,
+          "videoId": "tiIRXHSTmMc",
+          "baslik": "15. Cüz",
+          "sureSaniye": 3571
+        },
+        {
+          "no": 16,
+          "videoId": "r-I1e_-BL-g",
+          "baslik": "16. Cüz",
+          "sureSaniye": 3555
+        },
+        {
+          "no": 17,
+          "videoId": "NNY6BEwvEAU",
+          "baslik": "17. Cüz",
+          "sureSaniye": 3194
+        },
+        {
+          "no": 18,
+          "videoId": "vKl4cBUrYWg",
+          "baslik": "18. Cüz",
+          "sureSaniye": 3617
+        },
+        {
+          "no": 19,
+          "videoId": "lSgot6dSvHY",
+          "baslik": "19. Cüz",
+          "sureSaniye": 3608
+        },
+        {
+          "no": 20,
+          "videoId": "jsterDx3Bpg",
+          "baslik": "20. Cüz",
+          "sureSaniye": 3603
+        },
+        {
+          "no": 21,
+          "videoId": "I-D2i1DmI8Y",
+          "baslik": "21. Cüz",
+          "sureSaniye": 3608
+        },
+        {
+          "no": 22,
+          "videoId": "_RUrLXE2H7c",
+          "baslik": "22. Cüz",
+          "sureSaniye": 3605
+        },
+        {
+          "no": 23,
+          "videoId": "6TAIEWndMLM",
+          "baslik": "23. Cüz",
+          "sureSaniye": 3599
+        },
+        {
+          "no": 24,
+          "videoId": "_IlSlSJlW9k",
+          "baslik": "24. Cüz",
+          "sureSaniye": 3611
+        },
+        {
+          "no": 25,
+          "videoId": "Z-dT4eH8QPs",
+          "baslik": "25. Cüz",
+          "sureSaniye": 3605
+        },
+        {
+          "no": 26,
+          "videoId": "oiD30oQuPDQ",
+          "baslik": "26. Cüz",
+          "sureSaniye": 3606
+        },
+        {
+          "no": 27,
+          "videoId": "xv23HLF5eVI",
+          "baslik": "27. Cüz",
+          "sureSaniye": 3605
+        },
+        {
+          "no": 28,
+          "videoId": "MpnhEYLLyvk",
+          "baslik": "28. Cüz",
+          "sureSaniye": 3614
+        },
+        {
+          "no": 29,
+          "videoId": "z9daWsniDB8",
+          "baslik": "29. Cüz",
+          "sureSaniye": 3616
+        },
+        {
+          "no": 30,
+          "videoId": "VBaZecEFHj4",
+          "baslik": "30. Cüz",
+          "sureSaniye": 3570
+        }
+      ]
+    },
+    "cuz-kerim-ozturk": {
+      "tur": "cuz",
+      "baslik": "Cüzler",
+      "okuyucu": "Kerim Öztürk",
+      "kanalAdi": "Origami Yapım Müzik",
+      "oynatmaListesi": "PLLLoey-OufCCQn3adCFPr43aeLk26YlwI",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "95-NDLz-i5k",
+          "baslik": "1. Cüz",
+          "sureSaniye": 3449
+        },
+        {
+          "no": 2,
+          "videoId": "f68l4boYJA8",
+          "baslik": "2. Cüz",
+          "sureSaniye": 3345
+        },
+        {
+          "no": 3,
+          "videoId": "toe3NAVhG5c",
+          "baslik": "3. Cüz",
+          "sureSaniye": 3366
+        },
+        {
+          "no": 4,
+          "videoId": "NK55pLK_Esw",
+          "baslik": "4. Cüz",
+          "sureSaniye": 3293
+        },
+        {
+          "no": 5,
+          "videoId": "F-1cZ-76I8k",
+          "baslik": "5. Cüz",
+          "sureSaniye": 3256
+        },
+        {
+          "no": 6,
+          "videoId": "JWtuhykrd-k",
+          "baslik": "6. Cüz",
+          "sureSaniye": 3211
+        },
+        {
+          "no": 7,
+          "videoId": "TG0b3RQ8op8",
+          "baslik": "7. Cüz",
+          "sureSaniye": 3444
+        },
+        {
+          "no": 8,
+          "videoId": "MHnYdV7nDzc",
+          "baslik": "8. Cüz",
+          "sureSaniye": 3364
+        },
+        {
+          "no": 9,
+          "videoId": "QurrgY04HNw",
+          "baslik": "9. Cüz",
+          "sureSaniye": 3122
+        },
+        {
+          "no": 10,
+          "videoId": "BdgJj7wqCeA",
+          "baslik": "10. Cüz",
+          "sureSaniye": 3183
+        },
+        {
+          "no": 11,
+          "videoId": "0iX1JYdN0HQ",
+          "baslik": "11. Cüz",
+          "sureSaniye": 3394
+        },
+        {
+          "no": 12,
+          "videoId": "xpmGE9Yr38w",
+          "baslik": "12. Cüz",
+          "sureSaniye": 3408
+        },
+        {
+          "no": 13,
+          "videoId": "pbmAmW3RiDE",
+          "baslik": "13. Cüz",
+          "sureSaniye": 3273
+        },
+        {
+          "no": 14,
+          "videoId": "bC3WibTfXjM",
+          "baslik": "14. Cüz",
+          "sureSaniye": 3272
+        },
+        {
+          "no": 15,
+          "videoId": "_HMhdWgVC2k",
+          "baslik": "15. Cüz",
+          "sureSaniye": 3789
+        },
+        {
+          "no": 16,
+          "videoId": "c2KbqzgfFvI",
+          "baslik": "16. Cüz",
+          "sureSaniye": 3566
+        },
+        {
+          "no": 17,
+          "videoId": "LjWIampVVWE",
+          "baslik": "17. Cüz",
+          "sureSaniye": 3484
+        },
+        {
+          "no": 18,
+          "videoId": "Lhpw0_mYr5Q",
+          "baslik": "18. Cüz",
+          "sureSaniye": 3614
+        },
+        {
+          "no": 19,
+          "videoId": "B6CF4cR_zQY",
+          "baslik": "19. Cüz",
+          "sureSaniye": 3492
+        },
+        {
+          "no": 20,
+          "videoId": "8Gewr9NhW8A",
+          "baslik": "20. Cüz",
+          "sureSaniye": 3311
+        },
+        {
+          "no": 21,
+          "videoId": "SNUdEiBAvxU",
+          "baslik": "21. Cüz",
+          "sureSaniye": 3487
+        },
+        {
+          "no": 22,
+          "videoId": "o5zRjwpJA20",
+          "baslik": "22. Cüz",
+          "sureSaniye": 3529
+        },
+        {
+          "no": 23,
+          "videoId": "Q_6B6lOuq8M",
+          "baslik": "23. Cüz",
+          "sureSaniye": 3581
+        },
+        {
+          "no": 24,
+          "videoId": "2UhHfeBkGgI",
+          "baslik": "24. Cüz",
+          "sureSaniye": 3446
+        },
+        {
+          "no": 25,
+          "videoId": "P4oaPLT7hgE",
+          "baslik": "25. Cüz",
+          "sureSaniye": 3646
+        },
+        {
+          "no": 26,
+          "videoId": "ZI3-iPBBJJo",
+          "baslik": "26. Cüz",
+          "sureSaniye": 3707
+        },
+        {
+          "no": 27,
+          "videoId": "ypTWAr3qwbQ",
+          "baslik": "27. Cüz",
+          "sureSaniye": 3610
+        },
+        {
+          "no": 28,
+          "videoId": "le7tSaFE7EE",
+          "baslik": "28. Cüz",
+          "sureSaniye": 3750
+        },
+        {
+          "no": 29,
+          "videoId": "JLEDjA0LOPQ",
+          "baslik": "29. Cüz",
+          "sureSaniye": 3686
+        },
+        {
+          "no": 30,
+          "videoId": "STigGZJqsTw",
+          "baslik": "30. Cüz",
+          "sureSaniye": 3686
+        }
+      ]
+    },
+    "cuz-ali-turan": {
+      "tur": "cuz",
+      "baslik": "Cüzler",
+      "okuyucu": "Ali Turan",
+      "kanalAdi": "fussilet Kuran Merkezi",
+      "oynatmaListesi": "PL20NShNnMarNVSn7OmOV0xwBde6JqVTJ4",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "2apZsBmKlJA",
+          "baslik": "1. Cüz",
+          "sureSaniye": 2385
+        },
+        {
+          "no": 2,
+          "videoId": "FLohFV9L06M",
+          "baslik": "2. Cüz",
+          "sureSaniye": 2230
+        },
+        {
+          "no": 3,
+          "videoId": "LYDWe9PcAwo",
+          "baslik": "3. Cüz",
+          "sureSaniye": 2394
+        },
+        {
+          "no": 4,
+          "videoId": "O5KL0w9hGvw",
+          "baslik": "4. Cüz",
+          "sureSaniye": 2318
+        },
+        {
+          "no": 5,
+          "videoId": "D4Cal5snkgs",
+          "baslik": "5. Cüz",
+          "sureSaniye": 2348
+        },
+        {
+          "no": 6,
+          "videoId": "Q0fy-MSVJTY",
+          "baslik": "6. Cüz",
+          "sureSaniye": 2126
+        },
+        {
+          "no": 7,
+          "videoId": "2vL9o97cWDc",
+          "baslik": "7. Cüz",
+          "sureSaniye": 2358
+        },
+        {
+          "no": 8,
+          "videoId": "CZLITLkDvG0",
+          "baslik": "8. Cüz",
+          "sureSaniye": 2413
+        },
+        {
+          "no": 9,
+          "videoId": "o7tw3iGHvcY",
+          "baslik": "9. Cüz",
+          "sureSaniye": 2341
+        },
+        {
+          "no": 10,
+          "videoId": "DnIYZY9ruRo",
+          "baslik": "10. Cüz",
+          "sureSaniye": 2099
+        },
+        {
+          "no": 11,
+          "videoId": "xvFxGb4Lmxc",
+          "baslik": "11. Cüz",
+          "sureSaniye": 2191
+        },
+        {
+          "no": 12,
+          "videoId": "9R9wS3e1aSo",
+          "baslik": "12. Cüz",
+          "sureSaniye": 2396
+        },
+        {
+          "no": 13,
+          "videoId": "eP77FM2-alU",
+          "baslik": "13. Cüz",
+          "sureSaniye": 2135
+        },
+        {
+          "no": 14,
+          "videoId": "RiDISXNwsTs",
+          "baslik": "14. Cüz",
+          "sureSaniye": 2222
+        },
+        {
+          "no": 15,
+          "videoId": "CfuRkJD6CcY",
+          "baslik": "15. Cüz",
+          "sureSaniye": 2548
+        },
+        {
+          "no": 16,
+          "videoId": "GmT-5WMUEpA",
+          "baslik": "16. Cüz",
+          "sureSaniye": 2423
+        },
+        {
+          "no": 17,
+          "videoId": "5-0N0u48690",
+          "baslik": "17. Cüz",
+          "sureSaniye": 2124
+        },
+        {
+          "no": 18,
+          "videoId": "s-XewYayZtY",
+          "baslik": "18. Cüz",
+          "sureSaniye": 2523
+        },
+        {
+          "no": 19,
+          "videoId": "eZ2Tj7UOHCg",
+          "baslik": "19. Cüz",
+          "sureSaniye": 2407
+        },
+        {
+          "no": 20,
+          "videoId": "uyg273M5Swk",
+          "baslik": "20. Cüz",
+          "sureSaniye": 2151
+        },
+        {
+          "no": 21,
+          "videoId": "h6627Rc4CzY",
+          "baslik": "21. Cüz",
+          "sureSaniye": 2312
+        },
+        {
+          "no": 22,
+          "videoId": "mXe7sUtuADw",
+          "baslik": "22. Cüz",
+          "sureSaniye": 2561
+        },
+        {
+          "no": 23,
+          "videoId": "NSkKhV1XmmQ",
+          "baslik": "23. Cüz",
+          "sureSaniye": 2606
+        },
+        {
+          "no": 24,
+          "videoId": "GDP54gBYaEk",
+          "baslik": "24. Cüz",
+          "sureSaniye": 2422
+        },
+        {
+          "no": 25,
+          "videoId": "ant3hhoGNdc",
+          "baslik": "25. Cüz",
+          "sureSaniye": 2627
+        },
+        {
+          "no": 26,
+          "videoId": "DzJcYwQD2yY",
+          "baslik": "26. Cüz",
+          "sureSaniye": 2732
+        },
+        {
+          "no": 27,
+          "videoId": "AJ-rc_wF80I",
+          "baslik": "27. Cüz",
+          "sureSaniye": 2725
+        },
+        {
+          "no": 28,
+          "videoId": "rN4REG0JWlI",
+          "baslik": "28. Cüz",
+          "sureSaniye": 2693
+        },
+        {
+          "no": 29,
+          "videoId": "xV0P8iEfON0",
+          "baslik": "29. Cüz",
+          "sureSaniye": 2924
+        },
+        {
+          "no": 30,
+          "videoId": "11Hngv-6Xrs",
+          "baslik": "30. Cüz",
+          "sureSaniye": 2909
         }
       ]
     }

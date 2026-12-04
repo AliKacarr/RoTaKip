@@ -4,6 +4,59 @@
     --ilahi-color: #1e5a96;
 }
 
+/* Başlık satırı: solda sure / cüz adı ve okuyucu, sağdaki boş alanda "Okuyucu" düğmesi. */
+.tefekkur-page .tefekkur-kuran-info {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tefekkur-page .tefekkur-kuran-info-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 18px;
+    color: #111;
+    background: #ececec;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter:hover {
+    background: #e0e0e0;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter i {
+    color: var(--section-color, var(--tf-accent));
+    font-size: 15px;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter .tefekkur-kuran-reciter-caret {
+    color: #6b7280;
+    font-size: 11px;
+}
+
 /* Kaydet: sekmelerle aynı gri hap, simge + yazı. */
 .tefekkur-page .tefekkur-ilahi-reactions .tefekkur-kuran-action {
     width: auto;
@@ -482,6 +535,17 @@
 }
 
 @media (max-width: 480px) {
+    .tefekkur-page .tefekkur-kuran-info {
+        gap: 8px;
+    }
+
+    .tefekkur-page .tefekkur-kuran-reciter {
+        gap: 6px;
+        height: 34px;
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
     .tefekkur-page .tefekkur-kuran-progress {
         padding: 12px 14px 14px;
     }

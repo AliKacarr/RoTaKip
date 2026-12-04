@@ -13,7 +13,7 @@
     // Mini oynatıcıdan açıldıktan hemen sonra gelebilecek istem dışı dokunuşlar yok sayılır.
     const OPEN_GUARD_MS = 500;
 
-    // Liste başına sabit metinler; anahtarlar `?mod=` değerleri ve kuran-videolari.json'daki listelerdir.
+    // Tür başına sabit metinler; anahtarlar `?mod=` değerleridir (okuyucu listeleri de kendi türünün metnini kullanır).
     const LIST_TEXT = Object.freeze({
         sure: {
             unit: 'sure',
@@ -29,7 +29,7 @@
             resetLabel: 'Hatmi baştan başlat',
             resetMessage: 'Tamamladığın cüzlerin işaretleri ve kaldığın yerler silinecek; hatim 1. cüzden yeniden başlar.',
             empty: 'Listede cüz yok.',
-            meta: () => 'Ok takipli hatim (mukabele)'
+            meta: () => 'Hatim'
         }
     });
 
@@ -48,7 +48,8 @@
         loadPromise: null,
         loadFailed: false,
         store: P.emptyStore(),
-        // Altta gösterilen liste ('sure' | 'cuz'); oynatıcıdaki video başka listeden olabilir.
+        // Altta gösterilen liste anahtarı ('sure', 'cuz' ya da bir okuyucu listesi: 'sure-muaiqly'…);
+        // oynatıcıdaki video başka listeden olabilir.
         listView: 'sure',
         query: '',
         // Kaydedilenler görünümü açık mı; değilse seçili sure / cüz listesi görünür.
@@ -73,6 +74,7 @@
             slot: document.getElementById('tefekkurKuranSlot'),
             title: document.getElementById('tefekkurKuranTrackTitle'),
             meta: document.getElementById('tefekkurKuranTrackMeta'),
+            reciter: document.getElementById('tefekkurKuranReciter'),
             save: document.getElementById('tefekkurKuranSave'),
             prev: document.getElementById('tefekkurKuranPrev'),
             toggle: document.getElementById('tefekkurKuranToggle'),
@@ -106,12 +108,23 @@
         return state.data?.listeler?.[list]?.items || [];
     }
 
-    function channelOf(list) {
-        return state.data?.listeler?.[list]?.kanalAdi || '';
+    // Listenin okuyucusu (Diyanet Dijital, Mahir al-Muaiqly…).
+    function reciterNameOf(list) {
+        const data = state.data?.listeler?.[list];
+        return data?.okuyucu || data?.kanalAdi || '';
+    }
+
+    function textOf(list) {
+        return LIST_TEXT[P.kindOf(list)] || LIST_TEXT.sure;
+    }
+
+    // Türün gösterilecek listesi: seçili okuyucu (veri yüklüyse var olan), yoksa türün varsayılanı.
+    function listOfKind(kind) {
+        return P.resolveList(kind, state.store, state.data?.listeler);
     }
 
     function listState(list) {
-        return state.store.lists[list];
+        return P.ensureList(state.store, list);
     }
 
     function entryOf(list, videoId) {
@@ -154,6 +167,7 @@
 
     function renderAll() {
         renderCurrent();
+        renderReciter();
         renderTabs();
         renderProgress();
         renderResume();
@@ -168,9 +182,9 @@
         title.textContent = item ? item.baslik : (state.data ? '' : 'Kur\'an-ı Kerim');
         meta.replaceChildren();
         if (item) {
-            meta.append(`${LIST_TEXT[list].meta(item)} · ${channelOf(list)}`);
+            meta.append(`${textOf(list).meta(item)} · ${reciterNameOf(list)}`);
         }
-        player.setInfo(item ? item.baslik : '', 'Kur\'an-ı Kerim');
+        player.setInfo(item ? item.baslik : '', item ? reciterNameOf(list) : 'Kur\'an-ı Kerim');
         prev.disabled = !item || state.playing.index <= 0;
         next.disabled = !item || state.playing.index >= itemsOf(list).length - 1;
         renderToggle();
@@ -197,9 +211,18 @@
         row?.classList.toggle('is-playing', playing);
     }
 
+    // Okuyucu düğmesi, çalan videonun (yoksa gösterilen listenin) türünde birden çok okuyucu varsa görünür.
+    function reciterKind() {
+        return P.kindOf(currentItem() ? state.playing.list : state.listView);
+    }
+
+    function renderReciter() {
+        state.elements.reciter.hidden = P.reciterOptions(reciterKind(), state.data?.listeler).length < 2;
+    }
+
     function renderTabs() {
         state.elements.tabs.querySelectorAll('[data-kuran-list]').forEach(tab => {
-            const active = !state.savedView && tab.dataset.kuranList === state.listView;
+            const active = !state.savedView && tab.dataset.kuranList === P.kindOf(state.listView);
             tab.setAttribute('aria-pressed', String(active));
             tab.classList.toggle('is-active', active);
         });
@@ -215,7 +238,7 @@
             progress.hidden = true;
             return;
         }
-        const text = LIST_TEXT[state.listView];
+        const text = textOf(state.listView);
         const done = P.completedCount(items, listState(state.listView));
         const percent = Math.round((done / items.length) * 100);
         progress.hidden = false;
@@ -262,8 +285,8 @@
         let text = P.formatTime(item.sureSaniye);
         if (ratio > 0) text = `${P.formatTime(seconds)} / ${text} · %${Math.max(1, Math.floor(ratio * 100))}`;
         else if (entry?.done) text += ' · Tamamlandı';
-        // Kaydedilenlerde sure ve cüzler karışık durur; türü satırda belirtilir.
-        if (state.savedView) text = `${list === 'cuz' ? 'Cüz' : 'Sure'} · ${text}`;
+        // Kaydedilenlerde sure ve cüzler (farklı okuyucularla) karışık durur; tür ve okuyucu satırda belirtilir.
+        if (state.savedView) text = `${P.kindOf(list) === 'cuz' ? 'Cüz' : 'Sure'} · ${reciterNameOf(list)} · ${text}`;
         return { entry, ratio, text };
     }
 
@@ -305,7 +328,7 @@
 
     function renderList() {
         const { list, searchWrap, search } = state.elements;
-        const showSearch = !state.savedView && state.listView === 'sure' && itemsOf('sure').length > 0;
+        const showSearch = !state.savedView && P.kindOf(state.listView) === 'sure' && itemsOf(state.listView).length > 0;
         searchWrap.hidden = !showSearch;
         if (search.value !== state.query) search.value = state.query;
         if (!state.data) {
@@ -321,9 +344,9 @@
         const viewList = state.listView;
         const items = itemsOf(viewList)
             .map((item, index) => ({ item, index }))
-            .filter(({ item }) => viewList !== 'sure' || P.matchesQuery(item, state.query));
+            .filter(({ item }) => P.kindOf(viewList) !== 'sure' || P.matchesQuery(item, state.query));
         if (items.length === 0) {
-            list.innerHTML = `<li class="tefekkur-ilahi-empty">${LIST_TEXT[viewList].empty}</li>`;
+            list.innerHTML = `<li class="tefekkur-ilahi-empty">${textOf(viewList).empty}</li>`;
             return;
         }
         list.innerHTML = items.map(({ item, index }) => `<li>${rowButton(viewList, item, index)}</li>`).join('');
@@ -464,7 +487,7 @@
         renderProgress();
         renderResume();
         updateRow(list, index);
-        if (list === 'cuz' && P.completedCount(items, listState(list)) === items.length && index === items.length - 1) {
+        if (P.kindOf(list) === 'cuz' && P.completedCount(items, listState(list)) === items.length && index === items.length - 1) {
             ns.toast('Hatmini tamamladın. Allah kabul etsin.');
             return;
         }
@@ -530,19 +553,20 @@
         return window.location.pathname.replace(/\/$/, '') === VIDEOS_PATH;
     }
 
-    function routeUrl(list) {
-        return `${TAB_PATH}?${new URLSearchParams({ bolum: 'kuran', mod: list }).toString()}`;
+    // Adreste yalnız tür (`mod=sure|cuz`) bulunur; okuyucu seçimi cihazda saklanır.
+    function routeUrl(kind) {
+        return `${TAB_PATH}?${new URLSearchParams({ bolum: 'kuran', mod: kind }).toString()}`;
     }
 
     function openFull() {
         state.openedAt = Date.now();
-        const list = state.playing.list || state.listView;
+        const kind = P.kindOf(state.playing.list || state.listView) || 'sure';
         if (window.location.pathname.replace(/\/$/, '') === TAB_PATH) {
-            ns.navigate({ view: 'kuran', bolum: 'kuran', mod: list });
+            ns.navigate({ view: 'kuran', bolum: 'kuran', mod: kind });
         } else if (typeof window.navigateRoTaKip === 'function') {
-            window.navigateRoTaKip(routeUrl(list));
+            window.navigateRoTaKip(routeUrl(kind));
         } else {
-            window.location.assign(routeUrl(list));
+            window.location.assign(routeUrl(kind));
         }
     }
 
@@ -569,6 +593,21 @@
         return true;
     }
 
+    // Veri yüklenince: artık veri dosyasında olmayan bir okuyucu seçiliyse türün varsayılanına dönülür.
+    function settleViews() {
+        const lists = state.data?.listeler;
+        if (!lists) return;
+        const available = list => (lists[list]?.items?.length || 0) > 0;
+        P.KINDS.forEach(kind => {
+            if (state.store.reciters[kind] && !available(state.store.reciters[kind])) delete state.store.reciters[kind];
+        });
+        if (!available(state.listView)) {
+            state.listView = P.kindOf(state.listView) || 'sure';
+            state.store.list = state.listView;
+        }
+        saveStore();
+    }
+
     // Henüz hiçbir şey çalmadıysa oynatıcı gösterilen listenin kaldığı videosunda hazır bekler.
     function cueResumeOf(list) {
         const index = P.resumeIndex(itemsOf(list), listState(list));
@@ -576,10 +615,10 @@
         loadItem(list, index, { autoplay: false });
     }
 
-    async function show(list) {
+    async function show(kind) {
         if (!state.visible) state.savedView = false;
         state.visible = true;
-        setListView(list);
+        if (P.isKind(kind)) setListView(listOfKind(kind));
         renderAll();
         try {
             await loadData();
@@ -590,6 +629,7 @@
             return;
         }
         if (!state.visible) return;
+        settleViews();
         if (!player.exists() || (!state.started && state.playing.list !== state.listView)) {
             cueResumeOf(state.listView);
         } else {
@@ -598,15 +638,72 @@
         if (player.exists()) player.attach(state.elements.slot);
     }
 
-    // Liste sekmesi yerinde değişir: sayfa başa kaymaz, geçmişe yeni kayıt eklenmez.
-    function selectList(list) {
+    // Liste sekmesi yerinde değişir: sayfa başa kaymaz, geçmişe yeni kayıt eklenmez. Türün seçili okuyucusu açılır.
+    function selectList(kind) {
         const leavingSaved = state.savedView;
         state.savedView = false;
+        const list = listOfKind(kind);
         const changed = setListView(list);
         if (!changed && !leavingSaved) return;
-        if (changed) window.history.replaceState(window.history.state, '', routeUrl(list));
+        if (changed) window.history.replaceState(window.history.state, '', routeUrl(kind));
         if (changed && !state.started && state.data) cueResumeOf(list);
         else renderAll();
+    }
+
+    // Okuyucuyu değiştirir. Çalan (ya da hazır bekleyen) video aynı sure / cüzün yeni okuyucudaki videosuna geçer;
+    // çalıyorsa çalmaya devam eder. Gösterilen liste de aynı türdeyse yeni okuyucunun listesine döner.
+    function changeReciter(kind, list) {
+        if (kind !== P.kindOf(list)) return;
+        const item = currentItem();
+        const wasPlaying = player.isPlaying();
+        const switchesPlayer = Boolean(item) && P.kindOf(state.playing.list) === kind;
+        const index = switchesPlayer ? P.indexByNo(itemsOf(list), item.no) : -1;
+        if (switchesPlayer) {
+            savePosition();
+            stopSaving();
+        }
+        state.store.reciters[kind] = list;
+        if (P.kindOf(state.listView) === kind) {
+            state.listView = list;
+            state.store.list = list;
+        }
+        saveStore();
+        if (index !== -1) loadItem(list, index, { autoplay: wasPlaying });
+        else if (!item && !state.started && state.data && P.kindOf(state.listView) === kind) cueResumeOf(list);
+        else renderAll();
+        ns.toast(`Okuyucu: ${reciterNameOf(list)}`);
+    }
+
+    // Okuyucu seçimi: ana listedeki "Tür Seç" penceresiyle aynı görünümde alt pencere.
+    function openReciterSheet() {
+        const kind = reciterKind();
+        const options = P.reciterOptions(kind, state.data?.listeler);
+        if (options.length < 2) return;
+        const current = currentItem() ? state.playing.list : state.listView;
+        ns.openSheet({
+            title: kind === 'cuz' ? 'Cüz okuyucusu' : 'Sure okuyucusu',
+            titleIcon: 'fa-solid fa-microphone-lines',
+            className: 'is-index',
+            labelId: 'tefekkurKuranReciterTitle',
+            render(body, close) {
+                const list = document.createElement('ol');
+                list.className = 'tefekkur-index-list';
+                list.innerHTML = options.map(option => `
+                    <li><button type="button" class="tefekkur-index-item${option.key === current ? ' is-current' : ''}" data-reciter="${option.key}"${option.key === current ? ' aria-current="true" data-autofocus' : ''}>
+                        <span class="tefekkur-index-number"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i></span>
+                        <span class="tefekkur-index-text"><span class="tefekkur-index-name">${window.escapeHtml(option.name)}</span><span class="tefekkur-index-desc">${window.escapeHtml(option.channel)}</span></span>
+                        <i class="fa-solid fa-check tefekkur-index-check" aria-hidden="true"></i>
+                    </button></li>
+                `).join('');
+                list.addEventListener('click', event => {
+                    const button = event.target.closest('[data-reciter]');
+                    if (!button) return;
+                    close();
+                    if (button.dataset.reciter !== current) changeReciter(kind, button.dataset.reciter);
+                });
+                body.appendChild(list);
+            }
+        });
     }
 
     // Kaydedilenler sekmesine yeniden dokunmak sure / cüz listesine döner.
@@ -662,7 +759,7 @@
     }
 
     function openResetSheet(list) {
-        const text = LIST_TEXT[list];
+        const text = textOf(list);
         ns.openSheet({
             title: text.resetLabel,
             labelId: 'tefekkurKuranResetTitle',
@@ -695,7 +792,7 @@
                 body.innerHTML = `
                     <div class="tefekkur-share-options">
                         <button type="button" data-action="auto-next" role="switch" aria-checked="${autoNext}"><i class="fa-solid ${autoNext ? 'fa-toggle-on' : 'fa-toggle-off'}" aria-hidden="true"></i>Bitince sıradakine geç</button>
-                        <button type="button" data-action="reset"${hasProgress ? '' : ' disabled'}><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>${LIST_TEXT[list].resetLabel}</button>
+                        <button type="button" data-action="reset"${hasProgress ? '' : ' disabled'}><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>${textOf(list).resetLabel}</button>
                     </div>
                 `;
                 body.addEventListener('click', event => {
@@ -728,12 +825,13 @@
     }
 
     function bindEvents() {
-        const { prev, toggle, next, save, menu, tabs, resume, search, list } = state.elements;
+        const { prev, toggle, next, save, menu, reciter, tabs, resume, search, list } = state.elements;
         prev.addEventListener('click', guarded(() => step(-1)));
         next.addEventListener('click', guarded(() => step(1)));
         toggle.addEventListener('click', guarded(togglePlayback));
         save.addEventListener('click', guarded(toggleCurrentSaved));
         menu.addEventListener('click', openMenuSheet);
+        reciter.addEventListener('click', openReciterSheet);
         tabs.addEventListener('click', event => {
             if (event.target.closest('[data-kuran-saved]')) {
                 toggleSavedView();
@@ -796,9 +894,9 @@
         hide,
         leaveTab,
         dispose,
-        // URL'de liste yoksa açılacak liste: en son bakılan.
+        // URL'de tür yoksa açılacak tür (sure | cuz): en son bakılan listenin türü.
         preferredList() {
-            return state.listView;
+            return P.kindOf(state.listView) || 'sure';
         },
         preload() {
             return loadData().catch(() => null);

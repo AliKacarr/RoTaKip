@@ -121,18 +121,107 @@ test('kuran-progress: süre biçimi', () => {
   assert.equal(progress.partialRatio({ t: 0, done: true }, 600), 0);
 });
 
-test('kuran-videolari.json: 114 sure ve 30 cüz sıralı ve eksiksiz', () => {
+test('kuran-progress: okuyucu listeleri tanınır, bozuk anahtarlar atılır', () => {
+  assert.equal(progress.isKind('sure'), true);
+  assert.equal(progress.isKind('sure-muaiqly'), false);
+  assert.equal(progress.isListKey('sure-muaiqly'), true);
+  assert.equal(progress.isListKey('cuz-kerim-ozturk'), true);
+  ['', 'sure-', '-sure', 'sureX', 'ayet-ali', 'sure-Ali', '__proto__', 'sure-a b', `sure-${'a'.repeat(40)}`].forEach(key => {
+    assert.equal(progress.isListKey(key), false, key);
+  });
+  assert.equal(progress.kindOf('cuz-ali-turan'), 'cuz');
+  assert.equal(progress.kindOf('sure'), 'sure');
+  assert.equal(progress.kindOf('kuran'), '');
+
+  const store = progress.normalizeStore({
+    v: 1,
+    list: 'sure-muaiqly',
+    reciters: { sure: 'sure-muaiqly', cuz: 'sure-alafasy' },
+    lists: {
+      'sure-muaiqly': { current: 'abc', items: { abc: { t: 12, done: false, at: 1 } }, saved: { abc: true } },
+      '__proto__': { current: 'x', items: {} }
+    }
+  });
+  assert.equal(store.list, 'sure-muaiqly');
+  // Seçili okuyucu kendi türünden olmalıdır.
+  assert.deepEqual(plain(store.reciters), { sure: 'sure-muaiqly' });
+  assert.deepEqual(plain(store.lists['sure-muaiqly']), { current: 'abc', items: { abc: { t: 12, done: false, at: 1 } }, saved: { abc: true } });
+  assert.deepEqual(plain(store.lists.cuz), { current: '', items: {}, saved: {} });
+
+  const created = progress.ensureList(store, 'cuz-ali-turan');
+  assert.deepEqual(plain(created), { current: '', items: {}, saved: {} });
+  assert.equal(progress.ensureList(store, 'cuz-ali-turan'), created);
+  assert.equal(progress.ensureList(store, 'bilinmeyen'), null);
+});
+
+test('kuran-progress: okuyucu seçenekleri ve seçili liste', () => {
+  const items = [{ no: 1, videoId: 'a' }, { no: 2, videoId: 'b' }];
+  const data = {
+    sure: { okuyucu: 'Diyanet Dijital', kanalAdi: 'Diyanet Dijital', items },
+    'sure-muaiqly': { okuyucu: 'Mahir al-Muaiqly', kanalAdi: 'HAK YOLCUSU', items },
+    'sure-bos': { okuyucu: 'Boş', items: [] },
+    cuz: { kanalAdi: 'DiyanetTV', items }
+  };
+  assert.deepEqual(plain(progress.reciterOptions('sure', data)), [
+    { key: 'sure', name: 'Diyanet Dijital', channel: 'Diyanet Dijital' },
+    { key: 'sure-muaiqly', name: 'Mahir al-Muaiqly', channel: 'HAK YOLCUSU' }
+  ]);
+  // Okuyucu adı yoksa kanal adı gösterilir.
+  assert.deepEqual(plain(progress.reciterOptions('cuz', data)), [{ key: 'cuz', name: 'DiyanetTV', channel: 'DiyanetTV' }]);
+  assert.deepEqual(plain(progress.reciterOptions('cuz', undefined)), []);
+
+  const store = progress.normalizeStore({ v: 1, reciters: { sure: 'sure-muaiqly', cuz: 'cuz-silinmis' } });
+  assert.equal(progress.resolveList('sure', store, data), 'sure-muaiqly');
+  // Veri dosyasında olmayan ya da boş liste türün varsayılanına döner.
+  assert.equal(progress.resolveList('cuz', store, data), 'cuz');
+  assert.equal(progress.resolveList('sure', { reciters: { sure: 'sure-bos' } }, data), 'sure');
+  // Veri henüz yüklenmediyse kayıtlı seçim doğrulanmadan kullanılır.
+  assert.equal(progress.resolveList('sure', store, undefined), 'sure-muaiqly');
+  assert.equal(progress.resolveList('sure', progress.emptyStore(), undefined), 'sure');
+
+  assert.equal(progress.indexByNo([{ no: 1 }, { no: 2 }, { no: 5 }], 5), 2);
+  assert.equal(progress.indexByNo([{ no: 1 }], 9), -1);
+});
+
+test('kuran-progress: kaydedilenler okuyucu listelerinden de gelir, sure önce cüz sonra', () => {
+  const data = {
+    cuz: { items: [{ videoId: 'c' }] },
+    'cuz-ali-turan': { items: [{ videoId: 'd' }] },
+    sure: { items: [{ videoId: 'a' }] },
+    'sure-muaiqly': { items: [{ videoId: 'b' }] }
+  };
+  const store = progress.emptyStore();
+  ['sure', 'sure-muaiqly', 'cuz', 'cuz-ali-turan'].forEach((key, index) => {
+    progress.ensureList(store, key).saved[['a', 'b', 'c', 'd'][index]] = true;
+  });
+  assert.deepEqual(plain(progress.savedEntries(data, store)).map(entry => entry.list), ['sure', 'sure-muaiqly', 'cuz', 'cuz-ali-turan']);
+});
+
+test('kuran-videolari.json: her okuyucu için 114 sure ya da 30 cüz, sıralı ve eksiksiz', () => {
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../public/kuran-videolari.json'), 'utf8'));
   const expected = { sure: 114, cuz: 30 };
-  for (const [key, count] of Object.entries(expected)) {
-    const items = data.listeler[key].items;
-    assert.equal(items.length, count, key);
-    assert.deepEqual(items.map(item => item.no), Array.from({ length: count }, (_value, index) => index + 1));
-    items.forEach(item => {
+  const keys = Object.keys(data.listeler);
+  assert.ok(keys.includes('sure') && keys.includes('cuz'), 'varsayılan listeler');
+  const seenVideos = new Set();
+  for (const key of keys) {
+    assert.equal(progress.isListKey(key), true, key);
+    const list = data.listeler[key];
+    const kind = progress.kindOf(key);
+    assert.equal(list.tur, kind, key);
+    assert.ok(list.okuyucu.length > 0 && list.kanalAdi.length > 0, key);
+    const count = expected[kind];
+    assert.equal(list.items.length, count, key);
+    assert.deepEqual(list.items.map(item => item.no), Array.from({ length: count }, (_value, index) => index + 1), key);
+    list.items.forEach(item => {
       assert.match(item.videoId, /^[\w-]{11}$/);
       assert.ok(item.baslik.length > 0);
       assert.ok(item.sureSaniye > 0);
+      // İlerleme video kimliğiyle tutulur; bir video iki listede bulunmamalıdır.
+      assert.equal(seenVideos.has(item.videoId), false, `${key}: ${item.videoId}`);
+      seenVideos.add(item.videoId);
     });
+    // Sure adları tüm okuyucularda aynıdır (varsayılan listeden gelir).
+    if (kind === 'sure') assert.deepEqual(list.items.map(item => item.baslik), data.listeler.sure.items.map(item => item.baslik), key);
   }
   assert.equal(data.listeler.sure.items[35].baslik, 'Yâsîn Suresi');
   assert.equal(data.listeler.cuz.items[29].baslik, '30. Cüz');

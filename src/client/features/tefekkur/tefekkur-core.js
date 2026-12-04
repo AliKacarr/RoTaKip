@@ -151,6 +151,80 @@
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
+    const SHEET_MOBILE_QUERY = '(max-width: 640px)';
+    const SHEET_DRAG_CLOSE_RATIO = 0.3;
+    const SHEET_DRAG_CLOSE_MIN = 90;
+    const SHEET_FLING_VELOCITY = 0.6;
+    const SHEET_SETTLE_MS = 200;
+
+    // Telefonda alttan açılan pencere tutamaçtan ya da başlığından aşağı çekilerek kapatılır: yeterince
+    // aşağı inmişse ya da hızlı çekilmişse kapanır, değilse yerine döner. Düğmelere dokunmak etkilenmez.
+    function bindSheetDrag(backdrop, sheet, close) {
+        const mobile = window.matchMedia(SHEET_MOBILE_QUERY);
+        let drag = null;
+
+        function setOffset(offset) {
+            sheet.style.transform = offset > 0 ? `translateY(${offset}px)` : '';
+            backdrop.style.background = `rgba(15, 23, 42, ${(0.55 * (1 - Math.min(1, offset / (sheet.offsetHeight || 1)))).toFixed(3)})`;
+        }
+
+        function settle(offset, closing) {
+            sheet.style.transition = `transform ${SHEET_SETTLE_MS}ms ease-out`;
+            backdrop.style.transition = `background ${SHEET_SETTLE_MS}ms ease-out`;
+            if (closing) {
+                setOffset(sheet.offsetHeight);
+                window.setTimeout(() => close(), SHEET_SETTLE_MS);
+                return;
+            }
+            setOffset(offset);
+            window.setTimeout(() => {
+                sheet.style.transition = '';
+                sheet.style.transform = '';
+                backdrop.style.transition = '';
+                backdrop.style.background = '';
+            }, SHEET_SETTLE_MS);
+        }
+
+        function onDown(event) {
+            if (drag || !mobile.matches || event.button > 0 || event.target.closest('button, a')) return;
+            drag = { id: event.pointerId, grip: event.currentTarget, startY: event.clientY, offset: 0, lastY: event.clientY, lastTime: event.timeStamp, velocity: 0 };
+            drag.grip.setPointerCapture(event.pointerId);
+            sheet.style.animation = 'none';
+            sheet.style.transition = 'none';
+        }
+
+        function onMove(event) {
+            if (!drag || event.pointerId !== drag.id) return;
+            drag.offset = Math.max(0, event.clientY - drag.startY);
+            const elapsed = event.timeStamp - drag.lastTime;
+            if (elapsed > 0) drag.velocity = (event.clientY - drag.lastY) / elapsed;
+            drag.lastY = event.clientY;
+            drag.lastTime = event.timeStamp;
+            setOffset(drag.offset);
+        }
+
+        function onEnd(event) {
+            if (!drag || event.pointerId !== drag.id) return;
+            const { offset, velocity } = drag;
+            drag = null;
+            const far = offset > Math.max(SHEET_DRAG_CLOSE_MIN, sheet.offsetHeight * SHEET_DRAG_CLOSE_RATIO);
+            const fling = offset > 20 && velocity > SHEET_FLING_VELOCITY;
+            const closing = event.type === 'pointerup' && (far || fling);
+            if (closing && ns.prefersReducedMotion()) {
+                close();
+                return;
+            }
+            settle(0, closing);
+        }
+
+        sheet.querySelectorAll('.tefekkur-sheet-handle, .tefekkur-sheet-header').forEach(grip => {
+            grip.addEventListener('pointerdown', onDown);
+            grip.addEventListener('pointermove', onMove);
+            grip.addEventListener('pointerup', onEnd);
+            grip.addEventListener('pointercancel', onEnd);
+        });
+    }
+
     // Pencereler sekme görünümünün dışında (body) açılır: sekme geçiş animasyonu
     // `position: fixed` öğelerin konumunu bozar. Odak pencere içinde tutulur, Esc kapatır.
     ns.openSheet = function openSheet({ title, titleIcon = '', className = '', render, onClose, labelId = 'tefekkurSheetTitle' }) {
@@ -204,6 +278,7 @@
             if (event.target === backdrop || event.target.closest('[data-sheet-close]')) close();
         });
         document.addEventListener('keydown', onKeyDown, true);
+        bindSheetDrag(backdrop, sheet, close);
         render(body, close);
         document.body.appendChild(backdrop);
         (sheet.querySelector('[data-autofocus]') || sheet.querySelector('[data-sheet-close]')).focus({ preventScroll: true });
