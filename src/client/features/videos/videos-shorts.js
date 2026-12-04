@@ -28,7 +28,13 @@
         const id = ns.escape(video.id);
         const liked = ns.store.isLiked(video.id);
         const saved = ns.store.isSaved(video.id);
-        const action = (name, icons, label, active, text) => `<button type="button" class="videos-short-action${active ? ' is-active' : ''}" data-action="${name}" data-video-id="${id}" aria-label="${label}" aria-pressed="${active ? 'true' : 'false'}" data-icon="${icons.icon}" data-active-icon="${icons.activeIcon}"><i class="${active ? icons.activeIcon : icons.icon}" aria-hidden="true"></i><span>${text}</span></button>`;
+        const action = (name, icons, label, active, inner, attributes = '') => `<button type="button" class="videos-short-action${active ? ' is-active' : ''}" data-action="${name}" data-video-id="${id}" aria-label="${label}" aria-pressed="${active ? 'true' : 'false'}" data-icon="${icons.icon}" data-active-icon="${icons.activeIcon}"${attributes}><i class="${active ? icons.activeIcon : icons.icon}" aria-hidden="true"></i>${inner}</button>`;
+        // Kalp: altında her zaman toplam beğeni (YouTube sayısı + kendi beğenim). Kaydet: web'de "Kaydet/Kaydedildi",
+        // mobilde (CSS) kaydettiğim toplam short sayısı.
+        const baseLikes = Number.isFinite(video.likes) ? video.likes : 0;
+        const likeInner = `<span class="videos-short-count">${ns.escape(ns.formatViewsCompact(baseLikes + (liked ? 1 : 0)))}</span>`;
+        const savedShorts = ns.store.saved().filter(item => item.type === 'shorts').length;
+        const saveInner = `<span>${saved ? 'Kaydedildi' : 'Kaydet'}</span><span class="videos-short-count videos-short-save-total">${ns.escape(ns.formatViewsCompact(savedShorts))}</span>`;
         const muted = Boolean(shorts.muted);
         const fullscreen = document.fullscreenElement === document.documentElement;
         // Kanal/başlık ve eylem düğmeleri çerçevenin dışındadır: masaüstünde kanal/başlık ekranın sol altında,
@@ -67,9 +73,9 @@
                 <p class="videos-short-title">${ns.escape(video.title)}</p>
             </div>
             <div class="videos-short-actions">
-                ${action('like', ns.LIKE_ICONS, 'Beğen', liked, 'Beğen')}
+                ${action('like', ns.SHORT_LIKE_ICONS, 'Beğen', liked, likeInner, ` data-base-likes="${baseLikes}"`)}
                 <button type="button" class="videos-short-action" data-action="short-comments" data-video-id="${id}" aria-label="Yorumlar" aria-expanded="false"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><span>${ns.escape(ns.shortCommentsLabel(video.comments))}</span></button>
-                ${action('save', ns.SAVE_ICONS, 'Kaydet', saved, 'Kaydet')}
+                ${action('save', ns.SAVE_ICONS, 'Kaydet', saved, saveInner)}
                 <button type="button" class="videos-short-action" data-action="share" data-video-id="${id}" aria-label="Paylaş"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Paylaş</span></button>
                 <a class="videos-short-action" href="${ns.escape(ns.youtubeUrl(video))}" target="_blank" rel="noopener noreferrer" aria-label="YouTube'da aç"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span>YouTube</span></a>
             </div>

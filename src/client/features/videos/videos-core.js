@@ -259,6 +259,7 @@
 
     ns.LIKE_ICONS = { icon: 'fa-regular fa-thumbs-up', activeIcon: 'fa-solid fa-thumbs-up' };
     ns.DISLIKE_ICONS = { icon: 'fa-regular fa-thumbs-down', activeIcon: 'fa-solid fa-thumbs-down' };
+    ns.SHORT_LIKE_ICONS = { icon: 'fa-regular fa-heart', activeIcon: 'fa-solid fa-heart' };
     ns.SAVE_ICONS ={ icon: 'fa-regular fa-bookmark', activeIcon: 'fa-solid fa-bookmark' };
 
     // Beğen / kaydet düğmelerinin görünümü tek yerden güncellenir (aynı video birden çok listede olabilir).
@@ -273,9 +274,17 @@
             const icon = button.querySelector('i');
             if (icon) icon.className = active ? button.dataset.activeIcon : button.dataset.icon;
             // Beğen düğmesindeki sayı etiket değildir (YouTube beğeni sayısı); yalnız metin etiketleri güncellenir.
-            const label = button.querySelector('span:not(.videos-watch-like-count)');
+            const label = button.querySelector('span:not(.videos-watch-like-count):not(.videos-short-count)');
             if (label && button.dataset.action === 'save') label.textContent = active ? 'Kaydedildi' : 'Kaydet';
             if (label && button.dataset.action === 'like') label.textContent = active ? 'Beğenildi' : 'Beğen';
+            // Shorts: kalbin altında toplam beğeni (YouTube sayısı + kendi beğenim).
+            const likeCount = button.dataset.action === 'like' ? button.querySelector('.videos-short-count') : null;
+            if (likeCount) likeCount.textContent = ns.formatViewsCompact((Number(button.dataset.baseLikes) || 0) + (active ? 1 : 0));
+        });
+        // Shorts (mobil): Kaydet'in altında kaydettiğim toplam short sayısı.
+        const savedShorts = ns.formatViewsCompact(ns.store.saved().filter(item => item.type === 'shorts').length);
+        root.querySelectorAll('.videos-short-save-total').forEach(element => {
+            element.textContent = savedShorts;
         });
     };
 

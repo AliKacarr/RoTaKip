@@ -121,7 +121,8 @@ test('video dokümanı istemci biçimine çevrilir, süresiz kayıt canlı sayı
     type: 'shorts',
     isLive: true,
     comments: 42,
-    commentsDisabled: false
+    commentsDisabled: false,
+    likes: null
   });
   assert.equal(toPublicVideo(makeVideo(4, { yorumlarKapali: true })).commentsDisabled, true);
   assert.equal(toPublicVideo(makeVideo(4)).comments, 0);

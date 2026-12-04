@@ -1230,6 +1230,6 @@
         return ns.store.setCommentAuthor(body.author);
     };
 
-    ns.shortCommentsLabel = count => (Number(count) > 0 ? formatCount(count) : 'Yorumlar');
+    ns.shortCommentsLabel = count => formatCount(count);
     ns.comments = controller;
 })();

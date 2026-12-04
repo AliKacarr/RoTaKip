@@ -35,11 +35,12 @@ const VIDEO_PROJECTION = {
   videoTuru: 1,
   yuklenmeTarihi: 1,
   yorumSayisi: 1,
-  yorumlarKapali: 1
+  yorumlarKapali: 1,
+  begeniSayisi: 1
 };
 
 // Açıklama yalnız izleme sayfasında gerekir; akış/liste yanıtlarını şişirmemek için ayrı projeksiyondur.
-const DETAIL_PROJECTION = { ...VIDEO_PROJECTION, aciklama: 1, begeniSayisi: 1 };
+const DETAIL_PROJECTION = { ...VIDEO_PROJECTION, aciklama: 1 };
 const DESCRIPTION_MAX_LENGTH = 5000;
 
 const CHANNEL_PROJECTION = { _id: 0, kanalId: 1, kanalAdi: 1, kanalHandle: 1, kanalLogoUrl: 1, aboneSayisi: 1 };
@@ -192,7 +193,9 @@ function toPublicVideo(document) {
     isLive: duration === 0,
     // YouTube'daki yorum sayısı; site yorumları izleme sayfası / Shorts paneli açılınca eklenir.
     comments: Number.isFinite(document.yorumSayisi) ? Math.max(0, document.yorumSayisi) : 0,
-    commentsDisabled: document.yorumlarKapali === true
+    commentsDisabled: document.yorumlarKapali === true,
+    // YouTube beğeni sayısı (Shorts'ta kalbin altında görünür); kayıtta yoksa `null`.
+    likes: Number.isFinite(document.begeniSayisi) && document.begeniSayisi >= 0 ? Math.round(document.begeniSayisi) : null
   };
 }
 
@@ -204,9 +207,7 @@ function normalizeDescription(value) {
 function toPublicVideoDetail(document) {
   return {
     ...toPublicVideo(document),
-    description: normalizeDescription(document.aciklama),
-    // YouTube beğeni sayısı; kayıtta yoksa `null` (istemci o zaman "beğeni" yazmaz).
-    likes: Number.isFinite(document.begeniSayisi) && document.begeniSayisi >= 0 ? Math.round(document.begeniSayisi) : null
+    description: normalizeDescription(document.aciklama)
   };
 }
 

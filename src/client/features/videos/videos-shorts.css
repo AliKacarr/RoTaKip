@@ -196,23 +196,29 @@
 /* 2x hızda (basılı tutarken ya da sabitliyken) üstte "2x ▶▶" rozeti, altta duruma göre yönerge yazısı görünür. */
 .videos-short-speed {
   position: absolute;
-  top: 20px;
+  top: 18px;
   left: 50%;
   z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
+  gap: 6px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(60, 60, 60, 0.6);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 18px;
+  background: rgba(28, 28, 28, 0.72);
+  color: #c9c9c9;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%);
   transition: opacity 0.15s ease;
+}
+
+.videos-short-speed i {
+  color: #e6e6e6;
+  font-size: 11px;
 }
 
 .videos-short-speed-hint {
@@ -224,9 +230,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
@@ -566,6 +572,21 @@
 
 .videos-short-action span {
   line-height: 1.1;
+}
+
+/* Kaydet: web'de "Kaydet/Kaydedildi" yazısı, mobilde (≤1023px) kaydedilen toplam short sayısı. */
+.videos-short-save-total {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .videos-short-action[data-action="save"] > span:not(.videos-short-save-total) {
+    display: none;
+  }
+
+  .videos-short-save-total {
+    display: block;
+  }
 }
 
 .videos-short-action i {
