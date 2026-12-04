@@ -11,7 +11,7 @@
     const LISTS = {
         gecmis: { title: 'Geçmiş', search: 'İzleme geçmişinde ara', store: 'history', empty: 'Henüz video izlemedin.', icon: 'fa-solid fa-clock-rotate-left' },
         begenilenler: { title: 'Beğendiğim videolar', store: 'liked', type: 'video', empty: 'Beğendiğin videolar burada görünür.', icon: 'fa-solid fa-thumbs-up' },
-        'begenilen-shorts': { title: "Beğendiğim Shorts'lar", store: 'liked', type: 'shorts', empty: "Beğendiğin Shorts'lar burada görünür.", icon: 'fa-solid fa-bolt' },
+        'begenilen-shorts': { title: "Beğendiğim Shorts'lar", store: 'liked', type: 'shorts', empty: "Beğendiğin Shorts'lar burada görünür.", icon: 'fa-solid fa-heart' },
         kaydedilenler: { title: 'Kaydedilen videolar', store: 'saved', type: 'video', empty: 'Daha sonra izlemek için kaydettiğin videolar burada görünür.', icon: 'fa-solid fa-bookmark' },
         'kaydedilen-shorts': { title: "Kaydedilen Shorts'lar", store: 'saved', type: 'shorts', empty: "Daha sonra izlemek için kaydettiğin Shorts'lar burada görünür.", icon: 'fa-solid fa-bolt' },
         kanallar: { title: 'Kanallar', empty: 'Kanallar yükleniyor…', icon: 'fa-solid fa-tv' }
