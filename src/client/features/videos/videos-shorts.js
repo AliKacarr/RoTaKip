@@ -11,6 +11,18 @@
     const LOAD_AHEAD = 3;
     const PROGRESS_TICK_MS = 250;
     const PROGRESS_SAVE_EVERY = 16;
+    const HOLD_SPEED_DELAY_MS = 350;
+    const HOLD_SPEED_MOVE_PX = 10;
+    const HOLD_SPEED_RATE = 2;
+    const VOLUME_KEY = 'rotakip:videos:shorts-volume';
+    const HOLD_SPEED_PULL_PX = 60;
+    const HOLD_SPEED_TOUCH_STATES = ['hold', 'lock-ready', 'locked-press', 'exit-ready'];
+    const SPEED_HINTS = {
+        hold: '<i class="fa-solid fa-arrow-down" aria-hidden="true"></i> 2x hızını sabitlemek için aşağı çekin',
+        'lock-ready': '<i class="fa-solid fa-lock" aria-hidden="true"></i> 2x hızı sabitlemek için bırakın',
+        'locked-press': '<i class="fa-solid fa-arrow-down" aria-hidden="true"></i> 2x hızdan çıkmak için aşağı çekin',
+        'exit-ready': '2x hızdan çıkmak için bırakın'
+    };
 
     function slideHtml(video, index) {
         const id = ns.escape(video.id);
@@ -26,9 +38,14 @@
                 <img class="videos-short-poster" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">
                 <button type="button" class="videos-short-toggle" data-action="short-toggle" aria-label="Oynat veya duraklat"></button>
                 <span class="videos-short-state" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="videos-short-speed" aria-hidden="true">2x <i class="fa-solid fa-forward"></i></span>
+                <span class="videos-short-speed-hint" aria-hidden="true"></span>
                 <div class="videos-short-controls">
                     <button type="button" class="videos-short-control" data-action="short-play" aria-label="Oynat veya duraklat"><i class="fa-solid fa-pause videos-short-icon-pause" aria-hidden="true"></i><i class="fa-solid fa-play videos-short-icon-play" aria-hidden="true"></i></button>
-                    <button type="button" class="videos-short-control" data-action="shorts-sound" aria-label="${muted ? 'Sesi aç' : 'Sesi kapat'}" aria-pressed="${muted ? 'true' : 'false'}"><i class="fa-solid fa-volume-high videos-short-icon-unmuted" aria-hidden="true"></i><i class="fa-solid fa-volume-xmark videos-short-icon-muted" aria-hidden="true"></i></button>
+                    <div class="videos-short-sound">
+                        <button type="button" class="videos-short-control" data-action="shorts-sound" aria-label="${muted ? 'Sesi aç' : 'Sesi kapat'}" aria-pressed="${muted ? 'true' : 'false'}"><i class="fa-solid fa-volume-high videos-short-icon-unmuted" aria-hidden="true"></i><i class="fa-solid fa-volume-xmark videos-short-icon-muted" aria-hidden="true"></i></button>
+                        <input type="range" class="videos-short-volume" min="0" max="100" step="1" value="${shorts.volume}" style="--vol: ${shorts.volume}%" aria-label="Ses düzeyi">
+                    </div>
                     <div class="videos-short-control-group">
                         <button type="button" class="videos-short-control" data-action="shorts-more" aria-label="Diğer seçenekler" aria-haspopup="menu"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
                         ${document.fullscreenEnabled ? `<button type="button" class="videos-short-control" data-action="shorts-fullscreen" aria-label="${fullscreen ? 'Tam ekrandan çık' : 'Tam ekran'}"><i class="fa-solid fa-expand videos-short-icon-expand" aria-hidden="true"></i><i class="fa-solid fa-compress videos-short-icon-compress" aria-hidden="true"></i></button>` : ''}
@@ -59,6 +76,15 @@
         </article>`;
     }
 
+    function readVolume() {
+        try {
+            const stored = Number(window.localStorage.getItem(VOLUME_KEY));
+            return window.localStorage.getItem(VOLUME_KEY) !== null && Number.isFinite(stored) ? Math.min(100, Math.max(0, Math.round(stored))) : 100;
+        } catch (_error) {
+            return 100;
+        }
+    }
+
     const shorts = {
         root: null,
         scroller: null,
@@ -86,7 +112,11 @@
         // Ses varsayılan olarak açıktır; tarayıcı yalnız hiç etkileşim olmamışken sesli oynatmayı engeller.
         muted: false,
         userMuted: false,
+        // Ses düzeyi (0-100): sesin üstüne gelince açılan kaydırıcıyla ayarlanır, tarayıcıda hatırlanır.
+        volume: readVolume(),
         scrubbing: false,
+        speedState: '',
+        lastHoldEnd: 0,
         active: false,
         userPaused: false,
         progressTimer: null,
@@ -113,6 +143,123 @@
             });
             window.addEventListener('resize', () => this.positionLayer(), { passive: true });
             this.bindSeek();
+            this.bindHoldSpeed();
+            this.scroller.addEventListener('input', event => {
+                if (event.target.classList?.contains('videos-short-volume')) this.setVolume(Number(event.target.value));
+            });
+        },
+
+        // Kaydırıcıdan gelen ses düzeyi: 0 sessize alır, 0'dan büyük değer sessizlikten çıkarır.
+        setVolume(value) {
+            this.volume = Math.min(100, Math.max(0, Math.round(value) || 0));
+            try {
+                window.localStorage.setItem(VOLUME_KEY, String(this.volume));
+            } catch (_error) {
+                // Depolama kapalı; ayar yalnız bu oturumda geçerli.
+            }
+            this.scroller.querySelectorAll('.videos-short-volume').forEach(input => {
+                input.value = String(this.volume);
+                input.style.setProperty('--vol', `${this.volume}%`);
+            });
+            const shouldMute = this.volume === 0;
+            if (shouldMute !== this.muted) {
+                this.muted = shouldMute;
+                this.userMuted = shouldMute;
+                if (this.player) {
+                    if (shouldMute) this.player.mute();
+                    else this.player.unMute();
+                }
+                ns.tab.syncShortsSound();
+            }
+            this.player?.setVolume?.(this.volume);
+        },
+
+        // Dokunmatik ekranda YouTube Shorts gibi: videoya basılı tutunca (HOLD_SPEED_DELAY_MS) 2x hızda oynar ve
+        // kanal/başlık/eylemler gizlenir; parmak kalkınca normale döner. Basılıyken aşağı çekip (HOLD_SPEED_PULL_PX)
+        // bırakınca 2x sabitlenir (parmak kalkınca Shorts normal görünür, yalnız üstte "2x" rozeti kalır);
+        // sabit 2x'teyken yeniden basılı tutup aşağı çekip bırakmak 2x'ten çıkarır.
+        // speedState: '' | 'hold' | 'lock-ready' | 'locked' | 'locked-press' | 'exit-ready'. Kaydırma başlarsa ya da
+        // başka short'a geçilirse hız normale alınır.
+        bindHoldSpeed() {
+            let timer = null;
+            let pointerId = null;
+            let startX = 0;
+            let startY = 0;
+            const tracking = () => pointerId !== null;
+            const stop = () => {
+                window.clearTimeout(timer);
+                timer = null;
+                pointerId = null;
+            };
+            this.scroller.addEventListener('pointerdown', event => {
+                if (event.pointerType !== 'touch' || !event.target.closest('.videos-short-toggle')) return;
+                if (!this.player || this.player.isFallback || this.userPaused) return;
+                stop();
+                pointerId = event.pointerId;
+                startX = event.clientX;
+                startY = event.clientY;
+                timer = window.setTimeout(() => {
+                    timer = null;
+                    this.setSpeedState(this.speedState === 'locked' ? 'locked-press' : 'hold');
+                    if (navigator.vibrate) navigator.vibrate(12);
+                }, HOLD_SPEED_DELAY_MS);
+            });
+            this.scroller.addEventListener('pointermove', event => {
+                if (!tracking() || event.pointerId !== pointerId) return;
+                const dy = event.clientY - startY;
+                if (timer) {
+                    // Parmak kayarsa bu bir kaydırma hareketidir; basılı tutma sayılmaz.
+                    if (Math.hypot(event.clientX - startX, dy) > HOLD_SPEED_MOVE_PX) stop();
+                    return;
+                }
+                const pulled = dy >= HOLD_SPEED_PULL_PX;
+                const state = this.speedState;
+                if (state === 'hold' || state === 'lock-ready') this.setSpeedState(pulled ? 'lock-ready' : 'hold');
+                else if (state === 'locked-press' || state === 'exit-ready') this.setSpeedState(pulled ? 'exit-ready' : 'locked-press');
+            });
+            // Basılı tutma başladıysa tarayıcı kaydırması ve sayfa geri çekmesi engellenir.
+            this.scroller.addEventListener('touchmove', event => {
+                if (!tracking() || !event.cancelable) return;
+                if (HOLD_SPEED_TOUCH_STATES.includes(this.speedState)) event.preventDefault();
+            }, { passive: false });
+            const finish = event => {
+                if (!tracking() || event.pointerId !== pointerId) return;
+                const state = this.speedState;
+                const cancelled = event.type === 'pointercancel';
+                stop();
+                if (state === 'lock-ready' && !cancelled) this.setSpeedState('locked');
+                else if (state === 'locked-press' || (state === 'exit-ready' && cancelled)) this.setSpeedState('locked');
+                else if (state === 'hold' || state === 'lock-ready' || state === 'exit-ready') this.setSpeedState('');
+            };
+            this.scroller.addEventListener('pointerup', finish);
+            this.scroller.addEventListener('pointercancel', finish);
+            this.scroller.addEventListener('contextmenu', event => {
+                if (event.target.closest('.videos-short-toggle')) event.preventDefault();
+            });
+        },
+
+        setSpeedState(next) {
+            const previous = this.speedState;
+            if (next === previous) return;
+            this.speedState = next;
+            const slide = this.slideAt(this.activeIndex);
+            if (slide) {
+                // Sabit 2x'te (parmak kalkmışken) Shorts normal görünür: bilgi/eylemler gizlenmez, yönerge yazısı çıkmaz.
+                slide.classList.toggle('is-fast', next !== '' && next !== 'locked');
+                if (next) slide.dataset.speedState = next;
+                else delete slide.dataset.speedState;
+                const hint = slide.querySelector('.videos-short-speed-hint');
+                if (hint) hint.innerHTML = SPEED_HINTS[next] || '';
+            }
+            if ((next === '') !== (previous === '')) {
+                try {
+                    this.player?.setRate?.(next ? HOLD_SPEED_RATE : 1);
+                } catch (_error) {
+                    // Oynatıcı henüz hazır değil.
+                }
+            }
+            // Basılı tutma bittikten hemen sonra gelen "click" duraklatmasın.
+            if (previous !== '') this.lastHoldEnd = performance.now();
         },
 
         setHome(home) {
@@ -355,6 +502,7 @@
             const slide = this.slideAt(index);
             if (!video || !slide) return;
             this.saveProgress();
+            this.setSpeedState('');
             this.scroller.querySelector('.videos-short.is-active')?.classList.remove('is-active', 'is-paused');
             this.activeIndex = index;
             slide.classList.add('is-active');
@@ -469,6 +617,11 @@
             player?.destroy();
             this.host.replaceChildren();
             this.layer.classList.remove('is-playing');
+            this.speedState = '';
+            this.root?.querySelectorAll('.videos-short.is-fast').forEach(slide => {
+                slide.classList.remove('is-fast');
+                delete slide.dataset.speedState;
+            });
         },
 
         onState(state) {
@@ -658,6 +811,7 @@
         // Kullanıcı sesi kapatmadıysa ses açık kalır; tarayıcı etkileşimsiz sesli oynatmayı engellemişse
         // video sessiz başlar ve ilk dokunuş (tap) sesi açar.
         applySound(player) {
+            player.setVolume?.(this.volume);
             const soundAllowed = navigator.userActivation?.hasBeenActive !== false;
             if (this.userMuted || !soundAllowed) {
                 player.mute();
@@ -671,6 +825,7 @@
 
         // Videoya dokunma: sessiz başladıysa önce sesi açar, sonra oynat/duraklat işlevi görür.
         tap() {
+            if (performance.now() - (this.lastHoldEnd || 0) < 400) return;
             if (this.muted) this.toggleSound();
             else this.togglePlay();
         },
@@ -687,6 +842,7 @@
                     else this.player.play();
                 }
             }
+            if (!this.muted && !this.volume) this.setVolume(100);
             ns.tab.syncShortsSound();
         },
 
@@ -698,6 +854,7 @@
                 if (this.muted) this.player.mute();
                 else this.player.unMute();
             }
+            if (!this.muted && !this.volume) this.setVolume(100);
             ns.tab.syncShortsSound();
         },
 

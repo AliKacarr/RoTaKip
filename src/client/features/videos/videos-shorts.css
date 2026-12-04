@@ -187,6 +187,75 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2x hızda (basılı tutarken ya da sabitliyken) üstte "2x ▶▶" rozeti, altta duruma göre yönerge yazısı görünür. */
+.videos-short-speed {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(60, 60, 60, 0.6);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.15s ease;
+}
+
+.videos-short-speed-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+/* Rozet 2x açıkken hep görünür (sabitlenmişken de); yönerge yazısı yalnız basılıyken (is-fast). */
+.videos-short[data-speed-state] .videos-short-speed,
+.videos-short.is-fast .videos-short-speed-hint {
+  opacity: 1;
+}
+
+/* 2x modunda kanal/başlık ve eylem düğmeleri gizlenir. */
+.videos-short-info,
+.videos-short-actions {
+  transition: opacity 0.15s ease;
+}
+
+.videos-short.is-fast .videos-short-info,
+.videos-short.is-fast .videos-short-actions {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.videos-short.is-fast .videos-short-actions * {
+  pointer-events: none;
 }
 
 .videos-short-state {
@@ -273,6 +342,88 @@
 .videos-short-control:hover,
 .videos-short-control:focus-visible {
   background: rgba(0, 0, 0, 0.66);
+}
+
+/* Ses düğmesinin üstüne gelince yanına ses kaydırıcısı açılır; düğme ve kaydırıcı tek bir hap içindedir
+   (YouTube Shorts masaüstü düzeni). */
+.videos-short-sound {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
+  transition: background-color 0.15s ease;
+}
+
+.videos-short-sound:hover,
+.videos-short-sound:focus-within {
+  background: rgba(0, 0, 0, 0.66);
+}
+
+.videos-short-sound .videos-short-control {
+  flex: 0 0 auto;
+  background: transparent;
+}
+
+.videos-short-volume {
+  width: 0;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  transition: width 0.2s ease, margin 0.2s ease, opacity 0.2s ease;
+}
+
+.videos-short-sound:hover .videos-short-volume,
+.videos-short-sound:focus-within .videos-short-volume {
+  width: 84px;
+  margin: 0 18px 0 2px;
+  opacity: 1;
+}
+
+.videos-short-volume::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #ffffff var(--vol, 100%), rgba(255, 255, 255, 0.35) var(--vol, 100%));
+}
+
+.videos-short-volume::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.videos-short-volume::-moz-range-progress {
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.videos-short-volume::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.videos-short-volume::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.videos-short-volume:focus-visible {
+  outline: none;
 }
 
 /* Sağ üstte ⋮ ve büyüt (tam ekran) tek bir yarı saydam hap içinde yan yanadır. */
