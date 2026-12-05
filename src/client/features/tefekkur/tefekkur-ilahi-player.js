@@ -126,14 +126,15 @@
             applyInfo(element);
             bindDrag(element.querySelector('.tefekkur-ilahi-shield'));
             document.body.appendChild(element);
-            edgeTab = edge.createTab({ label: 'Oynatıcıyı göster', onOpen: unfoldFromEdge });
+            edgeTab = edge.createTab({ label: 'Oynatıcıyı göster', onOpen: unfoldFromEdge, onPullStart: pullStart, onPull: pull, onPullEnd: pullEnd });
             return element;
         }
 
         function clampPosition(left, top) {
             const rect = stage.getBoundingClientRect();
+            const area = edge.bounds();
             return {
-                left: Math.min(Math.max(left, EDGE_MARGIN), Math.max(EDGE_MARGIN, window.innerWidth - rect.width - EDGE_MARGIN)),
+                left: Math.min(Math.max(left, area.left + EDGE_MARGIN), Math.max(area.left + EDGE_MARGIN, area.right - rect.width - EDGE_MARGIN)),
                 top: Math.min(Math.max(top, EDGE_MARGIN), Math.max(EDGE_MARGIN, window.innerHeight - rect.height - EDGE_MARGIN))
             };
         }
@@ -147,7 +148,7 @@
                 const navRect = nav.getBoundingClientRect();
                 if (navRect.height > 0 && navRect.top > window.innerHeight / 2) bottom = window.innerHeight - navRect.top + MINI_MARGIN;
             }
-            return { left: window.innerWidth - rect.width - MINI_MARGIN, top: window.innerHeight - rect.height - bottom };
+            return { left: edge.bounds().right - rect.width - MINI_MARGIN, top: window.innerHeight - rect.height - bottom };
         }
 
         function applyMiniPosition() {
@@ -161,7 +162,7 @@
             if (miniDragging) {
                 // Sürüklerken yerleşim parmağın ham konumundan çıkar: oynatıcı kenardan taşabilir; ekranda az
                 // kısmı kalınca yanına sekme eklenir (bırakılırsa kenara yaslanır).
-                const placement = edge.dragPlacement(target.left, rect.width);
+                const placement = edge.dragPlacement(target.left, rect.width, pullOrigin ? 0 : undefined);
                 miniPlacement = placement;
                 left = placement.left;
                 side = placement.side;
@@ -178,6 +179,38 @@
             else edgeTab?.hide();
         }
 
+        // Kenardaki sekme içeri sürüklenince oynatıcı ekran kenarından parmakla birlikte dışarı çıkar
+        // (gizlemenin tersi). Bırakınca yarısından fazlası görünüyorsa açık kalır, değilse kenara geri yaslanır.
+        let pullOrigin = null;
+
+        function pullStart() {
+            if (!stage || !miniEdge) return;
+            const rect = stage.getBoundingClientRect();
+            pullOrigin = {
+                left: miniEdge === 'right' ? edge.bounds().right : edge.bounds().left - rect.width,
+                top: (miniPosition || defaultMiniPosition()).top
+            };
+            miniDragging = true;
+            miniPlacement = null;
+        }
+
+        function pull(dx, dy) {
+            if (!pullOrigin) return;
+            miniPosition = { left: pullOrigin.left + dx, top: clampPosition(0, pullOrigin.top + dy).top };
+            applyMiniPosition();
+        }
+
+        function pullEnd() {
+            if (!pullOrigin) return;
+            pullOrigin = null;
+            miniDragging = false;
+            miniEdge = miniPlacement ? miniPlacement.side : null;
+            miniPlacement = null;
+            if (!miniEdge) miniPosition = clampPosition(miniPosition.left, miniPosition.top);
+            settleAll();
+            applyMiniPosition();
+        }
+
         // Konum geçişi (oynatıcı + kenar sekmesi birlikte kayar).
         function settleAll() {
             edge.settle(stage);
@@ -190,6 +223,7 @@
             miniEdge = null;
             miniDragging = false;
             miniPlacement = null;
+            pullOrigin = null;
             edgeTab?.hide();
             stage?.classList.remove('is-edge', 'is-settling');
         }

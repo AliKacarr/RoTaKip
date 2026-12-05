@@ -23,8 +23,9 @@
     }
 
     function clampPosition(left, top, rect) {
+        const area = edgeApi.bounds();
         return {
-            left: clamp(left, EDGE_MARGIN_PX, window.innerWidth - rect.width - EDGE_MARGIN_PX),
+            left: clamp(left, area.left + EDGE_MARGIN_PX, area.right - rect.width - EDGE_MARGIN_PX),
             top: clamp(top, EDGE_MARGIN_PX, window.innerHeight - rect.height - EDGE_MARGIN_PX)
         };
     }
@@ -39,7 +40,7 @@
             // Sürüklerken sol koordinat ham (parmağın gittiği yer) tutulur; yerleşim ondan çıkar: oynatıcı
             // kenardan taşabilir; ekranda az kısmı kalınca yanına sekme eklenir (bırakılırsa kenara yaslanır).
             position = { left: position.left, top: clampPosition(0, position.top, size).top };
-            const next = edgeApi.dragPlacement(position.left, size.width);
+            const next = edgeApi.dragPlacement(position.left, size.width, pullOrigin ? 0 : undefined);
             placement = next;
             left = next.left;
             side = next.side;
@@ -57,6 +58,36 @@
         // Sekme oynatıcıyla aynı yükseklikte; kenarda ya da kenara yaklaşan oynatıcının arkasında durur.
         if (side) edgeTab.show(side, left, position.top, size.width, size.height, radiusOf(stage) || 14, progress);
         else edgeTab?.hide();
+    }
+
+    // Kenardaki sekme içeri sürüklenince oynatıcı ekran kenarından parmakla birlikte dışarı çıkar
+    // (gizlemenin tersi). Bırakınca yarısından fazlası görünüyorsa açık kalır, değilse kenara geri yaslanır.
+    let pullOrigin = null;
+
+    function pullStart() {
+        if (!stage || !edge || !position) return;
+        pullOrigin = {
+            left: edge === 'right' ? edgeApi.bounds().right : edgeApi.bounds().left - stage.offsetWidth,
+            top: position.top
+        };
+        placement = null;
+        stage.classList.add('is-dragging');
+    }
+
+    function pull(dx, dy) {
+        if (!pullOrigin) return;
+        position = { left: pullOrigin.left + dx, top: pullOrigin.top + dy };
+        applyPosition();
+    }
+
+    function pullEnd() {
+        if (!pullOrigin) return;
+        pullOrigin = null;
+        stage.classList.remove('is-dragging');
+        edge = placement ? placement.side : null;
+        placement = null;
+        settleAll();
+        applyPosition();
     }
 
     // Konum geçişi (oynatıcı + kenar sekmesi birlikte kayar).
@@ -92,6 +123,7 @@
         position = null;
         edge = null;
         placement = null;
+        pullOrigin = null;
         clearInline();
     }
 
@@ -248,7 +280,7 @@
         stage = root.querySelector('.videos-watch-stage');
         handle = root.querySelector('.videos-mini-controls');
         if (!stage || !handle) return;
-        edgeTab = edgeApi.createTab({ label: 'Mini oynatıcıyı göster', onOpen: unfoldFromEdge });
+        edgeTab = edgeApi.createTab({ label: 'Mini oynatıcıyı göster', onOpen: unfoldFromEdge, onPullStart: pullStart, onPull: pull, onPullEnd: pullEnd });
         handle.addEventListener('pointerdown', onPointerDown);
         handle.addEventListener('pointermove', onPointerMove);
         handle.addEventListener('pointerup', onPointerEnd);

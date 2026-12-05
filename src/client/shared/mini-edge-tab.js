@@ -18,9 +18,24 @@
     // Gölge kenarda görünmesin diye ekran dışı konum biraz daha uzağa alınır.
     const HIDE_EXTRA = 56;
     const SETTLE_MS = 260;
+    const PULL_THRESHOLD = 6;
 
     function clamp(value, min, max) {
         return Math.min(Math.max(value, min), Math.max(min, max));
+    }
+
+    // Oynatıcının kullanabileceği yatay alan: sağda sayfa kaydırma çubuğu hariç (`position: fixed` öğeler
+    // çubuğun soluna göre konumlanır; `innerWidth` çubuğu da sayıp sekmeyi çubuğun altına iterdi), solda
+    // masaüstündeki sol menü çubuğunun sağ kenarı (telefonda alt menü olduğundan 0).
+    function bounds() {
+        const right = document.documentElement.clientWidth;
+        let left = 0;
+        const nav = document.getElementById('appNavigation');
+        if (nav) {
+            const rect = nav.getBoundingClientRect();
+            if (rect.width > 0 && rect.left <= 1 && rect.right < right / 2 && rect.height >= window.innerHeight * 0.6) left = rect.right;
+        }
+        return { left, right };
     }
 
     // Sürükleme sırasındaki yerleşim. `rawLeft` parmağın gittiği (sınırlanmamış) sol koordinattır:
@@ -30,12 +45,13 @@
     //    (`progress` 0..1) ve oynatıcıyla birlikte hareket eder.
     // Dönüş: { side: 'left' | 'right' | null, progress, left } (`side`: sekmenin kenarı, null ise sekme yok;
     // `left`: oynatıcının uygulanacak sol koordinatı). `side` doluysa bırakınca oynatıcı kenara yaslanır.
-    function dragPlacement(rawLeft, width) {
-        const viewport = window.innerWidth;
-        const left = clamp(rawLeft, -(width - MIN_VISIBLE), viewport - MIN_VISIBLE);
+    // `minVisible`: ekranda en az kalacak genişlik (kenardan içeri çekerken 0).
+    function dragPlacement(rawLeft, width, minVisible = MIN_VISIBLE) {
+        const area = bounds();
+        const left = clamp(rawLeft, area.left - (width - minVisible), area.right - minVisible);
         const progressFor = visible => clamp(((width * SNAP_VISIBLE_RATIO - visible) * TAB_GROWTH) / TAB_WIDTH, 0, 1);
-        const leftProgress = progressFor(left + width);
-        const rightProgress = progressFor(viewport - left);
+        const leftProgress = progressFor(left + width - area.left);
+        const rightProgress = progressFor(area.right - left);
         if (leftProgress > 0) return { side: 'left', progress: leftProgress, left };
         if (rightProgress > 0) return { side: 'right', progress: rightProgress, left };
         return { side: null, progress: 0, left };
@@ -43,23 +59,64 @@
 
     // Yaslanmış oynatıcının sol koordinatı (tamamen ekran dışı).
     function hiddenLeft(edge, width) {
-        return edge === 'left' ? -(width + HIDE_EXTRA) : window.innerWidth + HIDE_EXTRA;
+        const area = bounds();
+        return edge === 'left' ? area.left - (width + HIDE_EXTRA) : area.right + HIDE_EXTRA;
     }
 
     // Sekmeye dokununca açılan oynatıcının sol koordinatı.
     function openLeft(edge, width, margin) {
-        return edge === 'left' ? margin : window.innerWidth - width - margin;
+        const area = bounds();
+        return edge === 'left' ? area.left + margin : area.right - width - margin;
     }
 
-    // Kenar sekmesini oluşturur; `onOpen` sekmeye dokunulunca çağrılır.
-    function createTab({ label, onOpen }) {
+    // Kenar sekmesini oluşturur. `onOpen`: sekmeye dokunulunca (sürüklemeden) çağrılır. Sekme kenardan içeri
+    // sürüklenirse oynatıcıyı dışarı çekmek için `onPullStart()`, `onPull(dx, dy)` (sürükleme başladığı
+    // yere göre kaydı) ve `onPullEnd()` çağrılır; sürükleme sonundaki click `onOpen`'ı tetiklemez.
+    function createTab({ label, onOpen, onPullStart, onPull, onPullEnd }) {
         const tab = document.createElement('button');
         tab.type = 'button';
         tab.className = 'mini-edge-tab';
         tab.hidden = true;
         tab.setAttribute('aria-label', label);
         tab.innerHTML = '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>';
-        tab.addEventListener('click', () => onOpen?.());
+        let drag = null;
+        let pulled = false;
+        let suppressClick = false;
+        tab.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY };
+            pulled = false;
+            tab.setPointerCapture?.(event.pointerId);
+        });
+        tab.addEventListener('pointermove', event => {
+            if (!drag || event.pointerId !== drag.id) return;
+            const dx = event.clientX - drag.startX;
+            const dy = event.clientY - drag.startY;
+            if (!pulled && Math.hypot(dx, dy) < PULL_THRESHOLD) return;
+            if (!pulled) {
+                pulled = true;
+                onPullStart?.();
+            }
+            onPull?.(dx, dy);
+        });
+        const finish = event => {
+            if (!drag || event.pointerId !== drag.id) return;
+            if (tab.hasPointerCapture?.(event.pointerId)) tab.releasePointerCapture(event.pointerId);
+            drag = null;
+            if (!pulled) return;
+            pulled = false;
+            suppressClick = true;
+            onPullEnd?.();
+        };
+        tab.addEventListener('pointerup', finish);
+        tab.addEventListener('pointercancel', finish);
+        tab.addEventListener('click', () => {
+            if (suppressClick) {
+                suppressClick = false;
+                return;
+            }
+            onOpen?.();
+        });
         document.body.appendChild(tab);
         return {
             element: tab,
@@ -69,13 +126,13 @@
             // (oynatıcının altına giren kısım ek genişlik olarak eklenir). `radius`: oynatıcının köşe yuvarlaklığı.
             show(edge, stageLeft, stageTop, stageWidth, stageHeight, radius = 14, progress = 1) {
                 const right = edge === 'right';
-                const viewport = window.innerWidth;
-                const glued = right ? stageLeft < viewport : stageLeft + stageWidth > 0;
+                const area = bounds();
+                const glued = right ? stageLeft < area.right : stageLeft + stageWidth > area.left;
                 const tuck = glued ? TAB_OVERLAP : 0;
                 const visible = TAB_WIDTH * progress;
                 let left;
-                if (right) left = Math.min(viewport - visible, stageLeft - visible);
-                else left = Math.max(0, stageLeft + stageWidth - tuck);
+                if (right) left = Math.min(area.right - visible, stageLeft - visible);
+                else left = Math.max(area.left, stageLeft + stageWidth - tuck);
                 tab.dataset.edge = edge;
                 tab.querySelector('i').className = `fa-solid ${right ? 'fa-chevron-left' : 'fa-chevron-right'}`;
                 tab.style.left = `${Math.round(left)}px`;
@@ -87,9 +144,16 @@
                 tab.style.paddingLeft = !right && tuck ? `${tuck}px` : '';
                 tab.style.paddingRight = right && tuck ? `${tuck}px` : '';
                 tab.style.borderRadius = right ? `${radius}px 0 0 ${radius}px` : `0 ${radius}px ${radius}px 0`;
+                tab.style.opacity = '';
                 tab.hidden = false;
             },
             hide() {
+                // Sürükleme sürerken sekme yalnız saydamlaşır (gizlenirse işaretçi yakalaması kopabilir).
+                if (pulled) {
+                    tab.style.opacity = '0';
+                    return;
+                }
+                tab.style.opacity = '';
                 tab.hidden = true;
             },
             remove() {
@@ -105,5 +169,5 @@
         element.miniSettleTimer = window.setTimeout(() => element.classList.remove('is-settling'), SETTLE_MS);
     }
 
-    window.RoTaKipMiniEdge = { clamp, dragPlacement, hiddenLeft, openLeft, createTab, settle };
+    window.RoTaKipMiniEdge = { bounds, clamp, dragPlacement, hiddenLeft, openLeft, createTab, settle };
 })();
