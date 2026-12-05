@@ -224,6 +224,10 @@ test('akış türü, kanal hariç tutma ve geçersiz kayıtları uygular', async
   const channelPage = await service.listFeed({ type: 'video', channel: CHANNEL_B, exclude: CHANNEL_B });
   assert.deepEqual(channelPage.videos.map(video => video.id), ['vid00000002']);
   assert.equal(await service.listFeed({ type: 'video', channel: 'UCkisa' }), null);
+  // Birden fazla kanal virgülle seçilir; içlerinden biri geçersizse istek reddedilir.
+  const multiPage = await service.listFeed({ type: 'video', channel: `${CHANNEL_B},${CHANNEL_A}` });
+  assert.deepEqual(multiPage.videos.map(video => video.id), ['vid00000002', 'vid00000001']);
+  assert.equal(await service.listFeed({ type: 'video', channel: `${CHANNEL_A},UCkisa` }), null);
   assert.equal(await service.listFeed({ type: 'canli' }), null);
   assert.equal(await service.listFeed({ type: 'video', before: 'bozuk' }), null);
 });

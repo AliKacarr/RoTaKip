@@ -10,6 +10,8 @@
     // Sürüm 1'deki "takipten çıkarılanlar" (unfollowed) listesi yok sayılır; diğer veriler korunur.
     const STATE_VERSION = 2;
     const CHANNEL_LIST_LIMIT = 200;
+    // Akışta aynı anda seçilebilecek en çok kanal (sunucu da en çok 200 kabul eder).
+    const SELECTED_CHANNEL_LIMIT = 50;
     const HOME_CACHE_KEY = 'rotakip:videos:home-cache';
     // Yorum yazarı kimliği (takma ad + sunucunun verdiği gizli anahtar) ayrı anahtarda tutulur; geçmiş ve
     // koleksiyon temizliği bunu silmez. Beğeni/beğenmeme tepkileri sunucuda bu kimlikle saklanır.
@@ -56,6 +58,14 @@
             : [];
     }
 
+    // Akışta seçili kanallar tek metin olarak tutulur: sıralı, tekrarsız kimlikler virgülle ("" = Tümü).
+    // Eski kayıtlardaki tek kanal kimliği de aynı biçimdedir.
+    function selectionKey(value) {
+        if (typeof value !== 'string' || !value) return '';
+        const ids = [...new Set(value.split(',').map(id => id.trim()).filter(id => id && id.length <= 64))];
+        return ids.sort().slice(0, SELECTED_CHANNEL_LIMIT).join(',');
+    }
+
     function normalizeState(raw) {
         const state = emptyState();
         if (!raw || (raw.v !== 1 && raw.v !== STATE_VERSION)) return state;
@@ -69,7 +79,7 @@
         state.history = Array.isArray(raw.history) ? raw.history.filter(isSnapshot).slice(0, HISTORY_LIMIT) : [];
         state.shelfHiddenUntil = Number.isFinite(raw.shelfHiddenUntil) ? raw.shelfHiddenUntil : 0;
         state.completed = Array.isArray(raw.completed) ? raw.completed.filter(ns.isVideoId).slice(0, COMPLETED_LIMIT) : [];
-        state.selectedChannel = typeof raw.selectedChannel === 'string' ? raw.selectedChannel.slice(0, 120) : '';
+        state.selectedChannel = selectionKey(raw.selectedChannel);
         state.autoplay = raw.autoplay !== false;
         state.historyPaused = raw.historyPaused === true;
         return state;
@@ -184,11 +194,12 @@
             return { exclude, include, key: `${exclude}|${include}` };
         },
 
-        // ---------- Akışta seçili kanal ----------
-        // Videolar sekmesi yeniden açıldığında kullanıcı aynı kanaldan devam eder ("" = Tümü).
+        // ---------- Akışta seçili kanallar ----------
+        // Videolar sekmesi yeniden açıldığında kullanıcı aynı kanal(lar)dan devam eder ("" = Tümü; birden fazla
+        // kanal virgülle: selectionKey).
         selectedChannel: () => state.selectedChannel,
-        setSelectedChannel(channelId) {
-            const next = typeof channelId === 'string' ? channelId.slice(0, 120) : '';
+        setSelectedChannel(channelKey) {
+            const next = selectionKey(channelKey);
             if (next === state.selectedChannel) return;
             state.selectedChannel = next;
             persist({ immediate: true });

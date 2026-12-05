@@ -368,6 +368,7 @@
         forgetHome() {
             homeRequests.clear();
         },
+        // channelId: seçili kanal ya da kanallar (virgülle; ns.feed.channelId); boşsa genel akış.
         async feed({ type, before, channelId = '', limit = 12 }) {
             const params = new URLSearchParams({ type, limit: String(limit) });
             if (before) params.set('before', before);

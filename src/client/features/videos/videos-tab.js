@@ -422,7 +422,7 @@
 
     // "Bu kanalı önerme": kanalın kartları, raf kutuları, sıradaki short'ları ve önerileri hemen kalkar.
     function onHiddenChanged({ channelId, hidden }) {
-        if (hidden && channelId && ns.feed.channelId === channelId) {
+        if (hidden && channelId && ns.feed.channelIds.has(channelId)) {
             resetForChannelLists();
             ns.library.refresh();
             return;
@@ -902,6 +902,14 @@
         if (actionButton) {
             event.preventDefault();
             onAction(actionButton);
+            return;
+        }
+
+        // Kanal menüsündeki onay kutusu: kanal seçime eklenir/çıkarılır (birden fazla kanal), menü açık kalır.
+        const channelToggle = event.target.closest('[data-channel-toggle]');
+        if (channelToggle) {
+            if (currentRoute?.view !== 'feed') navigateTo({ view: 'feed' });
+            ns.feed.toggleChannel(channelToggle.dataset.channelToggle);
             return;
         }
 

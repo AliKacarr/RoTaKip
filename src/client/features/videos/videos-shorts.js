@@ -105,8 +105,10 @@
         hasMore: false,
         // 'unwatched': izlenmemişler listelenir; sunucu sayfaları bitince 'watched' ile baştan izlenmişler.
         pass: 'unwatched',
-        // Akışta seçili kanal; doluysa Shorts yalnız o kanalın short'larını gösterir ("Tümü"nde boş).
+        // Akışta seçili kanal(lar) (virgülle; ns.feed.channelId); doluysa Shorts yalnız onların short'larını gösterir
+        // ("Tümü"nde boş). channelIds aynı kümedir.
         channelId: '',
+        channelIds: new Set(),
         loading: false,
         prepared: false,
         stale: false,
@@ -286,6 +288,7 @@
                     const home = this.home || await ns.tab.homeReady();
                     if (sequence !== this.sequence) return;
                     this.channelId = ns.feed.channelId || '';
+                    this.channelIds = new Set(ns.feed.channelIds);
                     // Ana sayfanın shorts havuzu tüm kanalları kapsar; kanal seçiliyken sunucudan o kanalın
                     // short'ları baştan istenir (loadMore).
                     const page = this.channelId
@@ -319,7 +322,7 @@
                 && video.type === 'shorts'
                 && !this.ids.has(video.id)
                 && !ns.store.isDisliked(video.id)
-                && (this.channelId ? video.channelId === this.channelId : !ns.store.isHidden(video.channelId))
+                && (this.channelId ? this.channelIds.has(video.channelId) : !ns.store.isHidden(video.channelId))
                 && ns.store.isCompleted(video.id) === (this.pass === 'watched'));
         },
 
@@ -399,9 +402,9 @@
 
         renderEnd() {
             if (this.scroller.querySelector('.videos-short-end')) return;
-            const message = this.channelId
-                ? (this.items.length ? 'Bu kanaldaki shorts\'ların sonuna geldin.' : 'Bu kanalda henüz short yok.')
-                : (this.items.length ? 'Tüm shorts\'ların sonuna geldin.' : 'Henüz short yok.');
+            let message = this.items.length ? 'Tüm shorts\'ların sonuna geldin.' : 'Henüz short yok.';
+            if (this.channelIds.size > 1) message = this.items.length ? 'Seçtiğin kanallardaki shorts\'ların sonuna geldin.' : 'Seçtiğin kanallarda henüz short yok.';
+            else if (this.channelId) message = this.items.length ? 'Bu kanaldaki shorts\'ların sonuna geldin.' : 'Bu kanalda henüz short yok.';
             this.scroller.insertAdjacentHTML('beforeend', `<div class="videos-short-end">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                 <p>${message}</p>

@@ -143,7 +143,10 @@
         status: null,
         sentinel: null,
         home: null,
+        // Seçili kanallar: channelId sıralı kimliklerin virgülle birleşimidir ("" = Tümü; API'ye ve kayda bu gider),
+        // channelIds aynı kümedir (süzme için).
         channelId: '',
+        channelIds: new Set(),
         cursor: null,
         hasMore: false,
         loading: false,
@@ -192,8 +195,9 @@
             this.renderFirstPage({ fromCache });
         },
 
-        // Sekme açıldığında en son seçilen kanal geri yüklenir (kullanıcı her seferinde yeniden seçmesin).
-        // Kanal artık listede yoksa ya da önerilmeyenlere alınmışsa "Tümü"ne dönülür. Yalnız ilk akışta çalışır.
+        // Sekme açıldığında en son seçilen kanallar geri yüklenir (kullanıcı her seferinde yeniden seçmesin).
+        // Artık listede olmayan ya da önerilmeyenlere alınmış kanallar düşer; hiçbiri kalmazsa "Tümü"ne dönülür.
+        // Yalnız ilk akışta çalışır.
         restoreSavedChannel() {
             if (this.channelRestored) return false;
             // Kanal listesi henüz gelmediyse (boş yanıt) karar bir sonraki akışa bırakılır.
@@ -201,16 +205,19 @@
             this.channelRestored = true;
             const saved = ns.store.selectedChannel();
             if (!saved || this.channelId) return false;
-            if (!ns.channels.has(saved) || ns.store.isHidden(saved)) {
+            const valid = saved.split(',').filter(id => ns.channels.has(id) && !ns.store.isHidden(id));
+            if (!valid.length) {
                 ns.store.setSelectedChannel('');
                 return false;
             }
-            this.selectChannel(saved);
+            this.selectChannel(valid.join(','));
             return true;
         },
 
         // Kanal seçimi bölüm sekmelerinin sonundaki açılır liste (combobox) ile yapılır. Varsayılan "Tümü";
-        // listede önce abone olunan kanallar, sonra diğerleri yer alır (önerilmeyenler hariç).
+        // listede önce abone olunan kanallar, sonra diğerleri yer alır (önerilmeyenler hariç). Kanal satırına
+        // basmak yalnız o kanalı seçer (menü kapanır); satırın sağındaki kutu kanalı seçime ekler/çıkarır
+        // (birden fazla kanal; menü açık kalır).
         menuChannels() {
             const channels = [...ns.channels.values()].filter(channel => !ns.store.isHidden(channel.id));
             return {
@@ -250,20 +257,32 @@
         syncChannelSelect() {
             const select = this.channelSelect || this.sectionsNav?.querySelector('.videos-channel-select');
             if (!select) return;
-            const name = this.channelId ? (ns.channels.get(this.channelId)?.name || 'Kanal') : 'Tümü';
+            const ids = [...this.channelIds];
+            const name = !ids.length ? 'Tümü' : ids.length === 1 ? (ns.channels.get(ids[0])?.name || 'Kanal') : `${ids.length} kanal`;
             select.querySelector('.videos-channel-select-label').textContent = name;
             select.classList.toggle('is-filtered', Boolean(this.channelId));
             this.channelMenu?.querySelectorAll('[role="option"]').forEach(option => {
-                const selected = option.dataset.channelFilter === this.channelId;
+                const selected = this.isChannelSelected(option.dataset.channelFilter);
                 option.setAttribute('aria-selected', selected ? 'true' : 'false');
                 option.classList.toggle('is-selected', selected);
             });
+            this.channelMenu?.querySelectorAll('[data-channel-toggle]').forEach(check => {
+                check.setAttribute('aria-checked', this.channelIds.has(check.dataset.channelToggle) ? 'true' : 'false');
+            });
+        },
+
+        // "" (Tümü) hiçbir kanal seçili değilken seçilidir.
+        isChannelSelected(channelId) {
+            return channelId ? this.channelIds.has(channelId) : !this.channelIds.size;
         },
 
         fillChannelMenu() {
+            // Kanal satırı: solda yalnız o kanalı seçen düğme, sağda seçime ekleyip çıkaran onay kutusu.
             const option = (id, name, avatar) => {
-                const selected = id === this.channelId;
-                return `<button type="button" role="option" class="videos-channel-option${selected ? ' is-selected' : ''}" data-channel-filter="${ns.escape(id)}" aria-selected="${selected ? 'true' : 'false'}">${avatar}<span class="videos-channel-option-name">${ns.escape(name)}</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>`;
+                const selected = this.isChannelSelected(id);
+                const button = `<button type="button" role="option" class="videos-channel-option${selected ? ' is-selected' : ''}" data-channel-filter="${ns.escape(id)}" aria-selected="${selected ? 'true' : 'false'}">${avatar}<span class="videos-channel-option-name">${ns.escape(name)}</span>${id ? '' : '<i class="fa-solid fa-check" aria-hidden="true"></i>'}</button>`;
+                if (!id) return button;
+                return `<div class="videos-channel-item" role="presentation">${button}<button type="button" class="videos-channel-check" role="checkbox" data-channel-toggle="${ns.escape(id)}" aria-checked="${this.channelIds.has(id) ? 'true' : 'false'}" aria-label="${ns.escape(name)} seçime ekle"><i class="fa-regular fa-square" aria-hidden="true"></i><i class="fa-solid fa-square-check" aria-hidden="true"></i></button></div>`;
             };
             const channelOptions = channels => channels
                 .map(channel => option(channel.id, ns.channelHandleLabel(channel.id, channel.name), ns.avatarHtml(channel.id, channel.name, 'videos-avatar-sm')))
@@ -291,20 +310,40 @@
                 menu.id = 'videosChannelMenu';
                 menu.className = 'videos-channel-menu';
                 menu.setAttribute('role', 'listbox');
+                menu.setAttribute('aria-multiselectable', 'true');
                 menu.setAttribute('aria-label', 'Kanallar');
                 menu.hidden = true;
-                menu.addEventListener('click', () => this.closeChannelMenu({ focus: true }));
+                // Onay kutusu (çoklu seçim) menüyü kapatmaz; seçimi videos-tab.js uygular (data-channel-toggle).
+                menu.addEventListener('click', event => {
+                    if (event.target.closest('[data-channel-toggle]')) return;
+                    this.closeChannelMenu({ focus: true });
+                });
                 menu.addEventListener('keydown', event => this.onChannelMenuKeydown(event));
                 this.root.closest('.videos').appendChild(menu);
                 this.channelMenu = menu;
                 document.addEventListener('click', event => {
                     if (!event.target.closest('.videos-channel-menu, .videos-channel-select')) this.closeChannelMenu();
                 });
-                window.addEventListener('scroll', () => this.closeChannelMenu(), { passive: true });
+                // Seçim değişince liste baştan kurulur ve sayfa başa döner; o kaydırma menüyü kapatmaz.
+                window.addEventListener('scroll', () => {
+                    if (performance.now() < this.channelMenuHoldUntil) return;
+                    this.closeChannelMenu();
+                }, { passive: true });
                 window.addEventListener('resize', () => this.closeChannelMenu(), { passive: true });
             }
             this.fillChannelMenu();
+            this.positionChannelMenu();
+            this.channelMenu.hidden = false;
+            select.setAttribute('aria-expanded', 'true');
+            (this.channelMenu.querySelector('.is-selected') || this.channelMenu.firstElementChild)?.focus({ preventScroll: true });
+        },
+
+        channelMenuHoldUntil: 0,
+
+        positionChannelMenu() {
             const menu = this.channelMenu;
+            const select = this.channelSelect;
+            if (!menu || !select) return;
             const rect = select.getBoundingClientRect();
             const width = Math.min(320, window.innerWidth - 24);
             const left = Math.min(Math.max(12, rect.right - width), window.innerWidth - width - 12);
@@ -312,9 +351,19 @@
             menu.style.left = `${left}px`;
             menu.style.top = `${Math.round(rect.bottom + 6)}px`;
             menu.style.maxHeight = `${Math.max(180, window.innerHeight - rect.bottom - 110)}px`;
-            menu.hidden = false;
-            select.setAttribute('aria-expanded', 'true');
-            (menu.querySelector('.is-selected') || menu.firstElementChild)?.focus({ preventScroll: true });
+        },
+
+        // Kanal satırının sağındaki kutu: kanal seçime eklenir ya da çıkarılır (son kanal çıkınca "Tümü").
+        // Menü açık kalır; akış başa döner ve menü düğmenin yeni konumuna göre yeniden yerleşir.
+        toggleChannel(channelId) {
+            if (!channelId) return;
+            const ids = new Set(this.channelIds);
+            if (ids.has(channelId)) ids.delete(channelId);
+            else ids.add(channelId);
+            this.channelMenuHoldUntil = performance.now() + 600;
+            this.selectChannel([...ids].join(','));
+            window.scrollTo({ top: 0, behavior: 'auto' });
+            if (this.channelMenu && !this.channelMenu.hidden) window.requestAnimationFrame(() => this.positionChannelMenu());
         },
 
         closeChannelMenu({ focus = false } = {}) {
@@ -327,12 +376,24 @@
 
         onChannelMenuKeydown(event) {
             const options = [...this.channelMenu.querySelectorAll('[role="option"]')];
-            const index = options.indexOf(document.activeElement);
+            const active = document.activeElement;
+            // Odak satırın onay kutusundaysa satırın kendi düğmesi esas alınır; ← / → ikisi arasında geçer.
+            const rowOption = active?.closest('.videos-channel-item')?.querySelector('[role="option"]') || active;
+            const index = options.indexOf(rowOption);
             const move = target => {
                 event.preventDefault();
                 options[(target + options.length) % options.length]?.focus();
             };
-            if (event.key === 'ArrowDown') move(index + 1);
+            if (event.key === 'ArrowRight' && active?.matches('[role="option"]')) {
+                const check = active.parentElement.querySelector('[data-channel-toggle]');
+                if (check) {
+                    event.preventDefault();
+                    check.focus();
+                }
+            } else if (event.key === 'ArrowLeft' && active?.matches('[data-channel-toggle]')) {
+                event.preventDefault();
+                rowOption.focus();
+            } else if (event.key === 'ArrowDown') move(index + 1);
             else if (event.key === 'ArrowUp') move(index - 1);
             else if (event.key === 'Home') move(0);
             else if (event.key === 'End') move(options.length - 1);
@@ -410,10 +471,14 @@
             }
         },
 
-        // Kanal seçimi: o kanalın videoları sunucudan istenir; önce izlenmemişler, sonra izlenmişler.
-        async selectChannel(channelId) {
-            if (channelId === this.channelId) return;
-            this.channelId = channelId || '';
+        // Kanal seçimi (tek kanal ya da virgülle birden fazla; "" = Tümü): seçili kanalların videoları sunucudan
+        // istenir; önce izlenmemişler, sonra izlenmişler.
+        async selectChannel(channelKey) {
+            const ids = [...new Set(String(channelKey || '').split(',').filter(Boolean))].sort();
+            const key = ids.join(',');
+            if (key === this.channelId) return;
+            this.channelId = key;
+            this.channelIds = new Set(ids);
             ns.store.setSelectedChannel(this.channelId);
             this.syncChannelSelect();
             if (!this.channelId) {
@@ -432,7 +497,7 @@
             return videos.filter(video => {
                 if (!video || this.ids.has(video.id) || ns.store.isDisliked(video.id)) return false;
                 if (ns.store.isCompleted(video.id) !== (this.pass === 'watched')) return false;
-                if (this.channelId) return video.channelId === this.channelId;
+                if (this.channelId) return this.channelIds.has(video.channelId);
                 return !ns.store.isHidden(video.channelId);
             });
         },
@@ -440,7 +505,7 @@
         // "Bu kanalı önerme": kanalın akıştaki kartları ve raftaki shorts kutuları hemen kaldırılır.
         // Sonraki sayfalar zaten süzülür (visibleVideos / shelfCandidates); akış baştan kurulmaz.
         dropChannel(channelId) {
-            if (!channelId || !this.list || this.channelId === channelId) return;
+            if (!channelId || !this.list || this.channelIds.has(channelId)) return;
             const ofChannel = id => ns.videos.get(id)?.channelId === channelId;
             let removed = false;
             this.list.querySelectorAll('.videos-card[data-video-id], .videos-short-tile[data-video-id]').forEach(element => {
@@ -573,11 +638,11 @@
         // Akışın sonu: liste (izlenmişler dahil) bittiğinde "bitti" hissi yerine bir sonraki adım önerilir.
         endHtml() {
             const total = this.cardCount;
-            const channel = this.channelId ? ns.channels.get(this.channelId) : null;
-            const subject = channel
-                ? `${ns.escape(channel.name || 'Bu kanal')} kanalındaki ${total} videonun`
-                : `Akıştaki ${total} videonun`;
-            const title = this.channelId ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördün!';
+            const ids = [...this.channelIds];
+            let subject = `Akıştaki ${total} videonun`;
+            if (ids.length === 1) subject = `${ns.escape(ns.channels.get(ids[0])?.name || 'Bu kanal')} kanalındaki ${total} videonun`;
+            else if (ids.length > 1) subject = `Seçtiğin ${ids.length} kanaldaki ${total} videonun`;
+            const title = ids.length > 1 ? 'Bu kanallarda hepsi bu kadar!' : ids.length ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördün!';
             const allChannels = this.channelId
                 ? '<button type="button" class="videos-end-link" data-channel-filter=""><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Tüm kanallar</button>'
                 : '';
@@ -649,9 +714,9 @@
         },
 
         showEmpty() {
-            const message = this.channelId
-                ? 'Bu kanalda henüz video yok.'
-                : 'Burada henüz video yok.';
+            const message = this.channelIds.size > 1
+                ? 'Seçtiğin kanallarda henüz video yok.'
+                : this.channelId ? 'Bu kanalda henüz video yok.' : 'Burada henüz video yok.';
             this.setStatus(`<div class="videos-empty"><i class="fa-regular fa-circle-play" aria-hidden="true"></i><p>${message}</p><a class="videos-pill" href="${ns.TAB_PATH}?bolum=hesabim&amp;liste=kanallar" data-library-list="kanallar">Kanalları yönet</a></div>`);
         },
 
@@ -677,6 +742,7 @@
             this.home = null;
             this.rendered = false;
             this.channelId = '';
+            this.channelIds = new Set();
             // Akış "Tümü"yle baştan başlar; kayıtlı kanal da sıfırlanır.
             this.channelRestored = true;
             ns.store.setSelectedChannel('');

@@ -92,6 +92,21 @@ function normalizeChannelId(value) {
   return typeof value === 'string' && CHANNEL_ID_PATTERN.test(value) ? value : false;
 }
 
+// Kanal seçimi (`?channel=UC..` ya da birden fazla kanal için `?channel=UC..,UC..`): sıralı, tekrarsız kimlikler.
+// Boş değer `null`; geçersiz bir kimlik ya da düz metin olmayan değer `false` döner (rota 400 verir).
+function normalizeChannelSelection(value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string') return false;
+  const ids = new Set();
+  for (const part of value.split(',')) {
+    const id = normalizeChannelId(part.trim());
+    if (!id) return false;
+    ids.add(id);
+  }
+  if (ids.size > MAX_CHANNEL_LIST) return false;
+  return [...ids].sort();
+}
+
 function encodeCursor(video) {
   if (!video?.publishedAt || !video.id) return null;
   const time = Date.parse(video.publishedAt);
@@ -211,9 +226,10 @@ function toPublicVideoDetail(document) {
   };
 }
 
-function buildFeedFilter({ type, exclude = [], include = [], cursor = null, channelId = null, excludeVideoId = null }) {
+function buildFeedFilter({ type, exclude = [], include = [], cursor = null, channelId = null, channelIds = null, excludeVideoId = null }) {
   const conditions = [VALID_VIDEO_FILTER, { videoTuru: type }];
   if (channelId) conditions.push({ kanalId: channelId });
+  else if (channelIds?.length) conditions.push({ kanalId: channelIds.length === 1 ? channelIds[0] : { $in: channelIds } });
   else {
     if (include.length) conditions.push({ kanalId: { $in: include } });
     if (exclude.length) conditions.push({ kanalId: { $nin: exclude } });
@@ -340,18 +356,18 @@ function createVideoService({
     return { exclude, include };
   }
 
-  // `channel` verilirse yalnız o kanalın videoları döner (kanal seçimi); yoksa `exclude` (önerilmeyen
-  // kanallar) uygulanır ve `include` (abone olunan kanallar) doluysa sayfa karışık hazırlanır.
+  // `channel` verilirse yalnız seçilen kanal(lar)ın videoları döner (kanal seçimi; virgülle birden fazla);
+  // yoksa `exclude` (önerilmeyen kanallar) uygulanır ve `include` (abone olunan kanallar) doluysa sayfa karışık hazırlanır.
   async function listFeed(options = {}) {
     const type = normalizeVideoType(options.type);
-    const channelId = normalizeChannelId(options.channel);
-    if (!type || channelId === false) return null;
+    const channelIds = normalizeChannelSelection(options.channel);
+    if (!type || channelIds === false) return null;
     const limit = clampInteger(options.limit, FEED_DEFAULT_LIMIT, 1, FEED_MAX_LIMIT);
-    if (channelId) {
+    if (channelIds) {
       const cursor = parseCursor(options.before);
       if (cursor === false) return null;
-      const key = `feed:${type}:${channelId}:${options.before || ''}:${limit}`;
-      return cached(key, feedCacheTtlMs, () => queryPage({ type, cursor, channelId }, limit));
+      const key = `feed:${type}:${channelIds.join(',')}:${options.before || ''}:${limit}`;
+      return cached(key, feedCacheTtlMs, () => queryPage({ type, cursor, channelIds }, limit));
     }
     const feedCursor = parseFeedCursor(options.before);
     if (feedCursor === false) return null;
@@ -420,6 +436,7 @@ module.exports = {
   isVideoId,
   normalizeChannelHandle,
   normalizeChannelId,
+  normalizeChannelSelection,
   normalizeVideoType,
   parseChannelList,
   parseCursor,

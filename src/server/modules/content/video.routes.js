@@ -35,7 +35,7 @@ function registerVideoRoutes(app, { videoService = createVideoService({ getColle
   });
 
   // Kaydırdıkça sonraki sayfalar: `before` bir önceki yanıtın `nextCursor` değeridir;
-  // `channel` tek kanala süzer (kanal seçimi), `exclude` önerilmeyen kanalları dışarıda bırakır,
+  // `channel` seçilen kanal(lar)a süzer (kanal seçimi; virgülle birden fazla), `exclude` önerilmeyen kanalları dışarıda bırakır,
   // `include` abone olunan kanallardır (sayfanın çoğu onlardan gelir).
   app.get('/api/videos/feed', async (req, res) => {
     try {
