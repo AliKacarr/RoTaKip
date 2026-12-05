@@ -1,9 +1,10 @@
-// Mini oynatıcının ekranda sürüklenmesi. Konum oturum boyunca bellekte tutulur; mini oynatıcı
-// kapanıp yeniden açılınca kullanıcının bıraktığı yerde görünür.
+// Mini oynatıcının ekranda sürüklenmesi ve ekran kenarına yaslanması. Konum yalnız mini oynatıcı açıkken
+// tutulur; kapanıp yeniden kurulunca varsayılan konumda (sağ alt) başlar.
 (function () {
     'use strict';
 
     const ns = window.RoTaKipVideos;
+    const edgeApi = window.RoTaKipMiniEdge;
     const DRAG_THRESHOLD_PX = 6;
     const EDGE_MARGIN_PX = 8;
 
@@ -13,6 +14,9 @@
     let drag = null;
     let moved = false;
     let position = null; // { left, top } px
+    let edge = null; // 'left' | 'right': ekran kenarına yaslanmış (yalnız sekme görünür)
+    let edgeTab = null;
+    let placement = null; // sürükleme sırasındaki son yerleşim (bkz. RoTaKipMiniEdge.dragPlacement)
 
     function clamp(value, min, max) {
         return Math.min(Math.max(value, min), Math.max(min, max));
@@ -27,25 +31,68 @@
 
     function applyPosition() {
         if (!stage || !position) return;
-        position = clampPosition(position.left, position.top, { width: stage.offsetWidth, height: stage.offsetHeight });
-        stage.style.left = `${position.left}px`;
+        const size = { width: stage.offsetWidth, height: stage.offsetHeight };
+        let left;
+        let side = null;
+        let progress = 1;
+        if (stage.classList.contains('is-dragging')) {
+            // Sürüklerken sol koordinat ham (parmağın gittiği yer) tutulur; yerleşim ondan çıkar: oynatıcı
+            // kenardan taşabilir; ekranda az kısmı kalınca yanına sekme eklenir (bırakılırsa kenara yaslanır).
+            position = { left: position.left, top: clampPosition(0, position.top, size).top };
+            const next = edgeApi.dragPlacement(position.left, size.width);
+            placement = next;
+            left = next.left;
+            side = next.side;
+            progress = next.progress;
+        } else {
+            position = clampPosition(position.left, position.top, size);
+            left = edge ? edgeApi.hiddenLeft(edge, size.width) : position.left;
+            side = edge;
+        }
+        stage.style.left = `${left}px`;
         stage.style.top = `${position.top}px`;
         stage.style.right = 'auto';
         stage.style.bottom = 'auto';
         stage.classList.add('is-moved');
+        // Sekme oynatıcıyla aynı yükseklikte; kenarda ya da kenara yaklaşan oynatıcının arkasında durur.
+        if (side) edgeTab.show(side, left, position.top, size.width, size.height, radiusOf(stage) || 14, progress);
+        else edgeTab?.hide();
+    }
+
+    // Konum geçişi (oynatıcı + kenar sekmesi birlikte kayar).
+    function settleAll() {
+        edgeApi.settle(stage);
+        if (edgeTab) edgeApi.settle(edgeTab.element);
+    }
+
+    // Kenardaki sekmeye dokununca oynatıcı o kenardan içeri açılır.
+    function unfoldFromEdge() {
+        if (!stage || !edge || !position) return;
+        position = { left: edgeApi.openLeft(edge, stage.offsetWidth, EDGE_MARGIN_PX), top: position.top };
+        edge = null;
+        edgeApi.settle(stage);
+        applyPosition();
     }
 
     function clearInline() {
         if (!stage) return;
         ['left', 'top', 'right', 'bottom'].forEach(property => stage.style.removeProperty(property));
-        stage.classList.remove('is-moved', 'is-dragging');
+        stage.classList.remove('is-moved', 'is-dragging', 'is-settling');
+        edgeTab?.hide();
     }
 
-    // Mini oynatıcı açılınca kayıtlı konum uygulanır; kapanınca satır içi konum temizlenir.
+    // Mini oynatıcı her yeniden kurulduğunda varsayılan konumda (sağ alt) başlar; kapanınca (ya da izleme
+    // sayfasına büyüyünce) satır içi konum ve kenara yaslanma unutulur.
     function sync(active) {
         if (!stage) return;
-        if (active) applyPosition();
-        else clearInline();
+        if (active) {
+            applyPosition();
+            return;
+        }
+        position = null;
+        edge = null;
+        placement = null;
+        clearInline();
     }
 
     // ---------- Küçülme animasyonu (FLIP) ----------
@@ -78,7 +125,7 @@
 
     // Mini oynatıcıya geçmeden hemen önce çağrılır: sahnenin bulunduğu konum ve köşe yuvarlaklığı alınır.
     function capture() {
-        if (!stage || ns.prefersReducedMotion() || typeof stage.animate !== 'function') return null;
+        if (edge || !stage || ns.prefersReducedMotion() || typeof stage.animate !== 'function') return null;
         const rect = stage.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
         return { rect, radius: radiusOf(stage) };
@@ -167,7 +214,7 @@
         if (!moved) handle.setPointerCapture?.(event.pointerId);
         moved = true;
         stage.classList.add('is-dragging');
-        position = clampPosition(drag.rect.left + dx, drag.rect.top + dy, drag.rect);
+        position = { left: drag.rect.left + dx, top: drag.rect.top + dy };
         applyPosition();
     }
 
@@ -176,6 +223,12 @@
         if (handle.hasPointerCapture?.(event.pointerId)) handle.releasePointerCapture(event.pointerId);
         drag = null;
         stage.classList.remove('is-dragging');
+        if (!moved) return;
+        // Oynatıcının yarısından fazlası ekran dışındaysa (sekme çıkmışsa) bırakınca kenara yaslanır.
+        edge = placement ? placement.side : null;
+        placement = null;
+        settleAll();
+        applyPosition();
     }
 
     // Sürükleme sonunda tarayıcının ürettiği tıklama mini oynatıcıyı genişletmesin.
@@ -195,6 +248,7 @@
         stage = root.querySelector('.videos-watch-stage');
         handle = root.querySelector('.videos-mini-controls');
         if (!stage || !handle) return;
+        edgeTab = edgeApi.createTab({ label: 'Mini oynatıcıyı göster', onOpen: unfoldFromEdge });
         handle.addEventListener('pointerdown', onPointerDown);
         handle.addEventListener('pointermove', onPointerMove);
         handle.addEventListener('pointerup', onPointerEnd);

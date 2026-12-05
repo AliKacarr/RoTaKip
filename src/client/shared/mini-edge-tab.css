@@ -1,0 +1,39 @@
+/* Mini oynatıcı ekran kenarına yaslanınca kalan sekme (bkz. mini-edge-tab.js). */
+.mini-edge-tab {
+    position: fixed;
+    z-index: 8499; /* oynatıcının (8500) hemen arkasında */
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    overflow: hidden;
+    width: 30px;
+    padding: 0;
+    border: 2px solid rgba(0, 0, 0, 0.34);
+    background: #fff;
+    color: #0f0f0f;
+    font-size: 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mini-edge-tab.is-settling {
+    transition: left 0.24s ease, top 0.24s ease, width 0.24s ease;
+}
+
+.mini-edge-tab[hidden] {
+    display: none;
+}
+
+.mini-edge-tab[data-edge="right"] {
+    border-radius: 14px 0 0 14px;
+}
+
+.mini-edge-tab[data-edge="left"] {
+    border-radius: 0 14px 14px 0;
+}
+
+.mini-edge-tab:focus-visible {
+    outline: 2px solid #0f0f0f;
+    outline-offset: -4px;
+}

@@ -1,5 +1,6 @@
 (function () {
     const ns = window.RoTaKipTefekkur;
+    const edge = window.RoTaKipMiniEdge;
 
     // YouTube sahnesi fabrikası (`ns.createYoutubeStage`): İlahiler ve Kur'an-ı Kerim bölümleri birer örnek kullanır.
     // Her örnek tek bir YouTube iframe'i, `document.body`'ye bağlı kalıcı bir "sahne" içinde yaşatır.
@@ -62,6 +63,10 @@
         let frameRequest = 0;
         let lastRect = '';
         let miniPosition = null;
+        let miniEdge = null; // 'left' | 'right': ekran kenarına yaslanmış (yalnız sekme görünür)
+        let miniDragging = false;
+        let miniPlacement = null; // sürükleme sırasındaki son yerleşim (bkz. RoTaKipMiniEdge.dragPlacement)
+        let edgeTab = null;
         let handlers = {};
         let info = { title: '', channel: '' };
         let progressTimer = 0;
@@ -121,6 +126,7 @@
             applyInfo(element);
             bindDrag(element.querySelector('.tefekkur-ilahi-shield'));
             document.body.appendChild(element);
+            edgeTab = edge.createTab({ label: 'Oynatıcıyı göster', onOpen: unfoldFromEdge });
             return element;
         }
 
@@ -148,8 +154,54 @@
             if (!stage || mode !== 'mini') return;
             const target = miniPosition || defaultMiniPosition();
             const position = clampPosition(target.left, target.top);
-            stage.style.left = `${Math.round(position.left)}px`;
+            const rect = stage.getBoundingClientRect();
+            let left = position.left;
+            let side = null;
+            let progress = 1;
+            if (miniDragging) {
+                // Sürüklerken yerleşim parmağın ham konumundan çıkar: oynatıcı kenardan taşabilir; ekranda az
+                // kısmı kalınca yanına sekme eklenir (bırakılırsa kenara yaslanır).
+                const placement = edge.dragPlacement(target.left, rect.width);
+                miniPlacement = placement;
+                left = placement.left;
+                side = placement.side;
+                progress = placement.progress;
+            } else if (miniEdge) {
+                left = edge.hiddenLeft(miniEdge, rect.width);
+                side = miniEdge;
+            }
+            stage.classList.toggle('is-edge', Boolean(miniEdge) && !miniDragging);
+            stage.style.left = `${Math.round(left)}px`;
             stage.style.top = `${Math.round(position.top)}px`;
+            // Sekme oynatıcıyla aynı yükseklikte; kenarda ya da kenara yaklaşan oynatıcının arkasında durur.
+            if (side) edgeTab?.show(side, left, position.top, rect.width, rect.height, parseFloat(window.getComputedStyle(stage).borderTopLeftRadius) || 12, progress);
+            else edgeTab?.hide();
+        }
+
+        // Konum geçişi (oynatıcı + kenar sekmesi birlikte kayar).
+        function settleAll() {
+            edge.settle(stage);
+            if (edgeTab) edge.settle(edgeTab.element);
+        }
+
+        // Mini oynatıcı yeniden kurulurken önceki konum/yaslanma unutulur; varsayılan konum (sağ alt) kullanılır.
+        function resetMiniPlacement() {
+            miniPosition = null;
+            miniEdge = null;
+            miniDragging = false;
+            miniPlacement = null;
+            edgeTab?.hide();
+            stage?.classList.remove('is-edge', 'is-settling');
+        }
+
+        // Kenardaki sekmeye dokununca oynatıcı o kenardan içeri açılır.
+        function unfoldFromEdge() {
+            if (!stage || !miniEdge) return;
+            const width = stage.getBoundingClientRect().width;
+            miniPosition = { left: edge.openLeft(miniEdge, width, MINI_MARGIN), top: (miniPosition || defaultMiniPosition()).top };
+            miniEdge = null;
+            edge.settle(stage);
+            applyMiniPosition();
         }
 
         // Sürükleme `pointer` olaylarıyla, dokunma (açma) ise `click` ile işlenir. Açma `pointerup`'ta yapılırsa
@@ -162,7 +214,7 @@
                 if (mode !== 'mini' || (event.pointerType === 'mouse' && event.button !== 0)) return;
                 const rect = stage.getBoundingClientRect();
                 dragged = false;
-                drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
+                drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width };
                 shield.setPointerCapture?.(event.pointerId);
             });
             shield.addEventListener('pointermove', event => {
@@ -171,13 +223,23 @@
                 const dy = event.clientY - drag.startY;
                 if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
                 dragged = true;
-                miniPosition = clampPosition(drag.left + dx, drag.top + dy);
+                miniDragging = true;
+                // Sol koordinat sınırlanmaz (ham); dikey sınırlanır.
+                miniPosition = { left: drag.left + dx, top: clampPosition(0, drag.top + dy).top };
                 applyMiniPosition();
             });
             const finish = event => {
                 if (!drag || event.pointerId !== drag.id) return;
                 shield.releasePointerCapture?.(event.pointerId);
                 drag = null;
+                if (!dragged) return;
+                // Oynatıcının yarısından fazlası ekran dışındaysa (sekme çıkmışsa) bırakınca kenara yaslanır.
+                miniDragging = false;
+                miniEdge = miniPlacement ? miniPlacement.side : null;
+                miniPlacement = null;
+                if (!miniEdge) miniPosition = clampPosition(miniPosition.left, miniPosition.top);
+                settleAll();
+                applyMiniPosition();
             };
             shield.addEventListener('pointerup', finish);
             shield.addEventListener('pointercancel', finish);
@@ -289,6 +351,7 @@
             slot = slotElement;
             mode = 'full';
             lastRect = '';
+            resetMiniPlacement();
             stage.classList.remove('is-mini');
             stage.classList.add('is-full');
             stage.hidden = false;
@@ -319,6 +382,7 @@
             stopProgress();
             mode = 'hidden';
             slot = null;
+            resetMiniPlacement();
             if (stage) stage.hidden = true;
         }
 
@@ -331,6 +395,11 @@
                 // Oynatıcı zaten kaldırılmış.
             }
             stage?.remove();
+            edgeTab?.remove();
+            edgeTab = null;
+            miniEdge = null;
+            miniPosition = null;
+            miniDragging = false;
             stage = null;
             player = null;
             playerPromise = null;

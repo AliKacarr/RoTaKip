@@ -920,6 +920,10 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   transition: none;
 }
 
+.videos.has-mini-player .videos-watch-stage.is-moved.is-settling {
+  transition: left 0.24s ease, top 0.24s ease;
+}
+
 .videos.has-mini-player .videos-watch-stage.is-dragging {
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
   cursor: grabbing;
