@@ -88,6 +88,8 @@
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
   outline: none;
+  /* Yorum alt sayfası açıkken üst kenara göre küçültülür (videos-shorts.js fitAbove). */
+  transform-origin: 50% 0;
 }
 
 .videos-shorts::-webkit-scrollbar {
@@ -937,6 +939,23 @@
     color: inherit;
     font-size: 22px;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Yorum alt sayfası açıkken short sayfanın üstünde küçülmüş durur: yalnız video görünür, dokunmak oynatır/duraklatır;
+     kaydırılamaz (başka short'a geçilmez). Sekmeler, ⋯/ses, kanal/başlık, eylemler ve sarma çubuğu gizlenir. */
+  .videos.has-shorts-sheet .videos-shorts {
+    overflow: hidden;
+  }
+
+  .videos.has-shorts-sheet .videos-sections,
+  .videos.has-shorts-sheet .videos-shorts-more,
+  .videos.has-shorts-sheet .videos-shorts-sound,
+  .videos.has-shorts-sheet .videos-short-info,
+  .videos.has-shorts-sheet .videos-short-actions,
+  .videos.has-shorts-sheet .videos-short-seek,
+  .videos.has-shorts-sheet .videos-short-speed-hint {
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 

@@ -79,7 +79,6 @@
 .videos-comments-icon:hover {
   background: var(--comments-soft);
 }
-
 .videos-comments-icon:focus-visible,
 .videos-comment-react:focus-visible,
 .videos-comment-reply-button:focus-visible,
@@ -564,6 +563,11 @@
     align-items: center;
   }
 
+  /* Shorts alt sayfasında avatar yok: gri hap tüm genişliği kaplar. */
+  .videos-comments-sheet[data-context="shorts"] .videos-compose[data-compose="main"] > .videos-avatar {
+    display: none;
+  }
+
   .videos-compose[data-compose="main"] .videos-compose-main {
     flex-direction: row;
     align-items: center;
@@ -906,6 +910,11 @@
 
 .videos-comments-sheet.is-open {
   transform: translateY(0);
+}
+
+/* Shorts'ta sayfa yarım ⇄ tam boy arasında üst kenarı kayarak büyür/küçülür (videos-comments.js sheetState). */
+.videos-comments-sheet[data-context="shorts"] {
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .videos-comments-sheet-panel,

@@ -371,7 +371,7 @@
 @media (max-width: 768px) {
     .tesbihat-page .tesbihat-reader-bar {
         --ph-bleed-x: calc(20px + clamp(12px, 4vw, 20px));
-        --ph-bleed-top: 30px;
+        --ph-bleed-top: 25px;
         /* Alt menüdeki -1px çözümüyle aynı: üstte içeriğin 1px görünmesini ve titremeyi önler. */
         top: -1px;
         gap: 8px;

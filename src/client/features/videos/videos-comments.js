@@ -217,7 +217,7 @@
             this.root.innerHTML = `<div class="videos-comments" data-mode="${this.mode}"${closable ? ' role="dialog" aria-modal="false"' : ' role="region"'} aria-label="Yorumlar">
                 <header class="videos-comments-head">
                     <h2 class="videos-comments-title">${inline ? '' : 'Yorumlar '}<span class="videos-comments-count"></span></h2>
-                    <button type="button" class="videos-comments-icon" data-comment-action="sort-menu" aria-haspopup="menu" aria-label="Yorumları sırala"><i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i><span class="videos-comments-sort-label">${inline ? 'Sıralama ölçütü:' : 'Sırala'}</span></button>
+                    <button type="button" class="videos-comments-icon" data-comment-action="sort-menu" aria-haspopup="menu" aria-label="Yorumları sırala"><i class="fa-solid ${this.mode === 'sheet' ? 'fa-sliders' : 'fa-arrow-down-wide-short'}" aria-hidden="true"></i>${inline ? '<span class="videos-comments-sort-label">Sıralama ölçütü:</span>' : ''}</button>
                     ${closable ? '<button type="button" class="videos-comments-icon" data-comment-action="close" aria-label="Yorumları kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' : ''}
                 </header>
                 <div class="videos-comments-body"><div class="videos-comments-list"></div></div>
@@ -457,7 +457,7 @@
             return `<form class="videos-compose${reply ? ' is-reply' : ''}${value || reply ? ' is-open' : ''}" data-compose="${kind}" data-thread-id="${ns.escape(threadId)}" novalidate>
                 ${avatar}
                 <div class="videos-compose-main">
-                    <textarea name="text" rows="1" maxlength="${MAX_TEXT_LENGTH}" placeholder="${reply ? 'Yanıt ekleyin...' : 'Yorum ekleyin...'}" aria-label="${reply ? 'Yanıtın' : 'Yorumun'}">${ns.escape(value)}</textarea>
+                    <textarea name="text" rows="1" maxlength="${MAX_TEXT_LENGTH}" placeholder="${reply ? 'Yanıt ekleyin...' : 'Yorum yazın...'}" aria-label="${reply ? 'Yanıtın' : 'Yorumun'}">${ns.escape(value)}</textarea>
                     <button type="submit" class="videos-compose-send" aria-label="${reply ? 'Yanıtla' : 'Yorum yap'}"${value.trim() ? '' : ' disabled'}><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                     <div class="videos-compose-footer">
                         <button type="button" class="videos-comments-icon videos-compose-emoji" data-comment-action="emoji-menu" data-comment-id="emoji-${reply ? ns.escape(threadId) : 'main'}" aria-haspopup="menu" aria-label="Emoji ekle"><i class="fa-regular fa-face-smile" aria-hidden="true"></i></button>
@@ -952,6 +952,7 @@
         sheet: null,
         sheetPanel: null,
         sheetContext: '',
+        sheetState: 'half',
         side: null,
         sidePanel: null,
 
@@ -1032,16 +1033,26 @@
         },
 
         // Başlık satırından tutup aşağı çekince alt sayfa kapanır: yeterince çekilince ya da hızlı bırakılınca
-        // kapanır, aksi halde yerine döner. Düğmelere basış kısa kalırsa tıklama olarak çalışmaya devam eder.
+        // kapanır, aksi halde yerine döner. Shorts'ta yukarı çekilince tam boy olur (yarım ⇄ tam; bırakınca en yakın
+        // ya da fırlatma yönündeki boya oturur) ve video sayfanın üstünde kalan alana küçülür.
+        // Düğmelere basış kısa kalırsa tıklama olarak çalışmaya devam eder.
         bindSheetDrag(sheet) {
             const DRAG_START_PX = 6;
             const CLOSE_DISTANCE_RATIO = 0.25;
-            const CLOSE_VELOCITY = 0.6;
+            const FLING_VELOCITY = 0.6;
             let drag = null;
+
+            // Sayfanın görünen üst kenarı `top`: yarım boyun üstünde sayfa uzar, altında yarım boy aşağı kayar.
+            const place = top => {
+                const rest = drag.resizable ? Math.min(top, drag.halfTop) : drag.baseTop;
+                sheet.style.setProperty('--sheet-top', `${rest}px`);
+                sheet.style.transform = top > rest ? `translateY(${top - rest}px)` : '';
+                if (drag.resizable) ns.shorts.fitAbove(top);
+            };
 
             const finish = event => {
                 if (!drag || (event && event.pointerId !== drag.pointerId)) return;
-                const { moved, offset, lastY, lastTime, startY, startTime, head } = drag;
+                const { moved, top, halfTop, resizable, lastY, lastTime, startY, startTime, head } = drag;
                 drag = null;
                 sheet.classList.remove('is-dragging');
                 if (head.hasPointerCapture?.(event?.pointerId)) head.releasePointerCapture(event.pointerId);
@@ -1050,12 +1061,22 @@
                 sheet.addEventListener('click', swallow, { capture: true, once: true });
                 window.setTimeout(() => sheet.removeEventListener('click', swallow, { capture: true }), 0);
                 const velocity = (lastY - startY) / Math.max(1, lastTime - startTime);
-                if (event?.type !== 'pointercancel' && (offset > sheet.offsetHeight * CLOSE_DISTANCE_RATIO || velocity > CLOSE_VELOCITY)) {
+                const cancelled = event?.type === 'pointercancel';
+                const halfHeight = window.innerHeight - halfTop;
+                if (!cancelled && top > halfTop && (top - halfTop > halfHeight * CLOSE_DISTANCE_RATIO || velocity > FLING_VELOCITY)) {
                     sheet.style.transform = 'translateY(100%)';
+                    if (resizable) ns.shorts.fitAbove(null, true);
                     window.setTimeout(() => this.closeSheet(), 200);
-                } else {
-                    sheet.style.transform = '';
+                    return;
                 }
+                sheet.style.transform = '';
+                if (resizable && !cancelled) {
+                    let state = top < halfTop / 2 ? 'full' : 'half';
+                    if (top < halfTop && Math.abs(velocity) > FLING_VELOCITY) state = velocity < 0 ? 'full' : 'half';
+                    if (top >= halfTop) state = 'half';
+                    this.sheetState = state;
+                }
+                this.positionSheet(true);
             };
             const swallow = event => {
                 event.stopPropagation();
@@ -1065,7 +1086,21 @@
             sheet.addEventListener('pointerdown', event => {
                 const head = event.target.closest('.videos-comments-head');
                 if (!head || drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
-                drag = { pointerId: event.pointerId, head, startY: event.clientY, startTime: event.timeStamp, lastY: event.clientY, lastTime: event.timeStamp, offset: 0, moved: false };
+                const baseTop = Math.round(sheet.getBoundingClientRect().top);
+                const resizable = this.sheetContext === 'shorts';
+                drag = {
+                    pointerId: event.pointerId,
+                    head,
+                    startY: event.clientY,
+                    startTime: event.timeStamp,
+                    lastY: event.clientY,
+                    lastTime: event.timeStamp,
+                    baseTop,
+                    top: baseTop,
+                    halfTop: resizable ? this.shortsHalfTop() : baseTop,
+                    resizable,
+                    moved: false
+                };
             });
             sheet.addEventListener('pointermove', event => {
                 if (!drag || event.pointerId !== drag.pointerId) return;
@@ -1077,23 +1112,33 @@
                     this.sheetPanel.closePopup();
                     sheet.classList.add('is-dragging');
                 }
-                drag.offset = Math.max(0, delta);
+                drag.top = Math.max(drag.resizable ? 0 : drag.baseTop, drag.baseTop + delta);
                 drag.lastY = event.clientY;
                 drag.lastTime = event.timeStamp;
-                sheet.style.transform = `translateY(${drag.offset}px)`;
+                place(drag.top);
             });
             sheet.addEventListener('pointerup', finish);
             sheet.addEventListener('pointercancel', finish);
         },
 
-        // İzleme sayfasında alt sayfa yapışkan oynatıcının altından başlar; Shorts'ta ekranın alt %70'ini kaplar.
-        positionSheet() {
+        // Shorts'ta yarım boy sayfa ekranın alt %70'ini kaplar.
+        shortsHalfTop() {
+            return Math.round(window.innerHeight * 0.3);
+        },
+
+        // İzleme sayfasında alt sayfa yapışkan oynatıcının altından başlar. Shorts'ta yarım (alt %70) ya da tam boydur
+        // (sheetState); short sayfanın üstünde kalan alana küçülür, tam boyda görünmez.
+        positionSheet(animate = false) {
             if (!this.sheet || this.sheet.hidden) return;
             let top = '';
             if (this.sheetContext === 'watch') {
                 const stage = this.page?.querySelector('.videos-watch-stage');
                 const bottom = stage?.getBoundingClientRect().bottom || 0;
                 if (bottom > 0) top = `${Math.round(bottom)}px`;
+            } else if (this.sheetContext === 'shorts') {
+                const px = this.sheetState === 'full' ? 0 : this.shortsHalfTop();
+                top = `${px}px`;
+                ns.shorts.fitAbove(px, animate);
             }
             this.sheet.style.setProperty('--sheet-top', top || '30dvh');
         },
@@ -1101,18 +1146,20 @@
         openSheet(videoId, context, meta = null) {
             if (!ns.isVideoId(videoId)) return;
             this.ensureSheet();
+            const wasHidden = this.sheet.hidden;
+            // Shorts dışına geçilince küçültülmüş short eski hâline döner.
+            if (!wasHidden && this.sheetContext === 'shorts' && context !== 'shorts') ns.shorts.fitAbove(null);
+            if (wasHidden) this.sheetState = 'half';
             this.sheetContext = context;
             this.sheet.dataset.context = context;
+            this.page?.classList.toggle('has-shorts-sheet', context === 'shorts');
             this.sheetPanel.setVideo(videoId, meta || ns.videos.get(videoId) || null);
-            const wasHidden = this.sheet.hidden;
             this.sheet.hidden = false;
-            this.positionSheet();
+            this.positionSheet(wasHidden);
             document.body.classList.add('videos-comments-sheet-open');
             this.sheetPanel.measureTexts();
-            if (wasHidden) {
-                window.requestAnimationFrame(() => this.sheet?.classList.add('is-open'));
-                this.sheetPanel.element.querySelector('[data-comment-action="close"]')?.focus({ preventScroll: true });
-            }
+            // Kapat düğmesine otomatik odak verilmez: odak halkası ✕'in etrafında daire olarak görünüyordu (Esc zaten kapatır).
+            if (wasHidden) window.requestAnimationFrame(() => this.sheet?.classList.add('is-open'));
             this.syncShortsButtons();
         },
 
@@ -1122,6 +1169,8 @@
             this.sheet.style.transform = '';
             this.sheet.hidden = true;
             this.sheetPanel.closePopup();
+            if (this.sheetContext === 'shorts') ns.shorts.fitAbove(null, true);
+            this.page?.classList.remove('has-shorts-sheet');
             document.body.classList.remove('videos-comments-sheet-open');
             this.syncShortsButtons();
         },

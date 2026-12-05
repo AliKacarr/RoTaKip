@@ -129,6 +129,7 @@
         progressTicks: 0,
         recorded: new Set(),
         sequence: 0,
+        fitted: false,
 
         init(page) {
             this.root = page.querySelector('[data-view="shorts"]');
@@ -486,7 +487,9 @@
         ensureObserver() {
             if (this.observer || !('IntersectionObserver' in window)) return;
             this.observer = new IntersectionObserver(entries => {
-                if (!this.active) return;
+                // Yorum sayfası açıkken short küçültülmüştür (fitAbove); alan sıfıra yaklaşınca kesişim oranları anlamsızlaşır
+                // ve komşu short yanlışlıkla aktif sayılıp oynardı.
+                if (!this.active || this.fitted) return;
                 const visible = entries
                     .filter(entry => entry.isIntersecting && entry.intersectionRatio >= 0.6)
                     .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
@@ -892,7 +895,31 @@
             });
         },
 
+        // Telefon/tablette yorum alt sayfası açıkken short, ekranın üstünde kalan alana (0…limit px) oranları korunarak
+        // küçülür; limit 0 olunca (tam boy sayfa) görünmez, null eski hâline döndürür. Yalnız görünüm (transform)
+        // değişir: kaydırma konumu ve oynatıcı yerinde kalır. Küçükken başka short'a geçilmez (step + CSS overflow).
+        fitAbove(limit, animate = false) {
+            const scroller = this.scroller;
+            if (!scroller) return;
+            scroller.style.transition = animate && !ns.prefersReducedMotion() ? 'transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+            if (limit === null) {
+                this.fitted = false;
+                scroller.style.transform = '';
+                return;
+            }
+            const height = scroller.clientHeight;
+            if (!height) return;
+            // Dönüşümsüz üst kenar: konumlu üst öğe (dönüştürülmez) + offsetTop; animasyon ortasında da doğru kalır.
+            const parent = scroller.offsetParent;
+            const top = (parent ? parent.getBoundingClientRect().top + parent.clientTop : 0) + scroller.offsetTop;
+            // Sıfır alan gözlemciyi şaşırttığı için tam boyda bile çok küçük (görünmez) bir ölçek kalır.
+            const scale = Math.min(1, Math.max(0.001, limit / height));
+            this.fitted = true;
+            scroller.style.transform = `translateY(${-top}px) scale(${scale})`;
+        },
+
         step(direction) {
+            if (this.fitted) return;
             const slide = this.slideAt(this.activeIndex + direction);
             if (slide) this.scroller.scrollTo({ top: slide.offsetTop, behavior: ns.prefersReducedMotion() ? 'auto' : 'smooth' });
         },
