@@ -468,6 +468,14 @@
             this.scroller.focus({ preventScroll: true });
         },
 
+        // Shorts ekranındayken kanal menüsünden seçim değişti: ekran değişmez, liste seçili kanallara göre baştan kurulur.
+        async applyChannelSelection() {
+            if (!this.active || this.channelId === (ns.feed.channelId || '')) return;
+            ns.comments.closeAll();
+            this.reset();
+            await this.enter({ videoId: null });
+        },
+
         activate() {
             if (!this.active) return;
             if (this.activeIndex >= 0) {

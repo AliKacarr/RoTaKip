@@ -190,21 +190,83 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   transform: rotate(180deg);
 }
 
+/* Menü: kayan kanal listesi + altta her zaman görünen İptal / Kaydet. */
 .videos-channel-menu {
   position: fixed;
   z-index: 9000;
   display: flex;
   flex-direction: column;
-  padding: 6px;
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: 14px;
   background: var(--videos-surface);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
   animation: videos-menu-enter 0.14s ease-out;
+  /* Satıra basarken/üst üste tıklarken mavi metin seçimi ya da dokunma vurgusu çıkmasın. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .videos-channel-menu[hidden] {
   display: none;
+}
+
+.videos-channel-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.videos-channel-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--videos-text) 12%, transparent);
+}
+
+.videos-channel-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  color: var(--videos-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.videos .videos-channel-cancel,
+.videos .videos-channel-save {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.videos .videos-channel-cancel:hover {
+  background: var(--videos-soft);
+}
+
+.videos .videos-channel-save {
+  background: var(--videos-text);
+  color: var(--videos-surface);
+}
+
+.videos .videos-channel-save:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* Kanal listesinde abonelik varsa "Abonelikler" ve "Diğer kanallar" grup başlıkları. */
@@ -242,6 +304,23 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   outline: none;
 }
 
+/* Kanal satırında hover/odak zemini satırın tamamını (onay kutusu dahil) kaplar. */
+.videos .videos-channel-item {
+  border-radius: 10px;
+}
+
+.videos .videos-channel-item:hover,
+.videos .videos-channel-item:has(:focus-visible) {
+  background: var(--videos-soft);
+}
+
+.videos .videos-channel-item .videos-channel-option:hover,
+.videos .videos-channel-item .videos-channel-option:focus-visible,
+.videos .videos-channel-item .videos-channel-check:hover,
+.videos .videos-channel-item .videos-channel-check:focus-visible {
+  background: transparent;
+}
+
 .videos-channel-option-name {
   flex: 1 1 auto;
   min-width: 0;
@@ -250,18 +329,8 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   white-space: nowrap;
 }
 
-.videos-channel-option .fa-check {
-  flex: 0 0 auto;
-  color: var(--videos-accent);
-  opacity: 0;
-}
-
 .videos-channel-option.is-selected {
   font-weight: 600;
-}
-
-.videos-channel-option.is-selected .fa-check {
-  opacity: 1;
 }
 
 /* Kanal satırı: solda yalnız o kanalı seçen düğme, sağda kanalı seçime ekleyen/çıkaran onay kutusu (çoklu seçim). */
@@ -324,6 +393,8 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
 .videos .videos-channel-select:focus-visible,
 .videos .videos-channel-option:focus-visible,
 .videos .videos-channel-check:focus-visible,
+.videos .videos-channel-cancel:focus-visible,
+.videos .videos-channel-save:focus-visible,
 .videos-subscribe:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--videos-accent) 45%, transparent);
   outline-offset: 2px;

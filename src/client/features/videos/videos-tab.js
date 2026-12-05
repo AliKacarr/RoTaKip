@@ -905,17 +905,15 @@
             return;
         }
 
-        // Kanal menüsündeki onay kutusu: kanal seçime eklenir/çıkarılır (birden fazla kanal), menü açık kalır.
-        const channelToggle = event.target.closest('[data-channel-toggle]');
-        if (channelToggle) {
-            if (currentRoute?.view !== 'feed') navigateTo({ view: 'feed' });
-            ns.feed.toggleChannel(channelToggle.dataset.channelToggle);
-            return;
-        }
-
         const channelButton = event.target.closest('[data-channel-filter]');
         if (channelButton) {
             const channelId = channelButton.dataset.channelFilter;
+            // Kanal menüsündeki satır, onay kutusu gibi yalnız taslağı değiştirir (Kaydet uygular); kartlardaki,
+            // izleme sayfasındaki ve Hesabım'daki kanal bağlantıları ise o kanalın akışını açar.
+            if (channelButton.closest('.videos-channel-menu')) {
+                ns.feed.toggleChannelDraft(channelId);
+                return;
+            }
             if (currentRoute?.view !== 'feed') navigateTo({ view: 'feed' });
             ns.feed.selectChannel(channelId);
             window.scrollTo({ top: 0, behavior: 'auto' });

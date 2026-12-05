@@ -113,6 +113,7 @@
         relatedObserver: null,
         relatedIds: new Set(),
         moreCursor: null,
+        relatedEpoch: 0,
         moreHasMore: false,
         moreLoading: false,
 
@@ -549,6 +550,7 @@
             return (videos || []).filter(video => video
                 && video.id !== this.videoId
                 && !this.relatedIds.has(video.id)
+                && (!ns.feed.channelIds.size || ns.feed.channelIds.has(video.channelId))
                 && !ns.store.isDisliked(video.id)
                 && (!ns.store.isHidden(video.channelId) || video.channelId === this.video?.channelId));
         },
@@ -559,8 +561,21 @@
             this.moreCursor = null;
             this.moreHasMore = false;
             this.moreLoading = false;
+            this.relatedEpoch += 1;
             this.relatedObserver?.disconnect();
             this.setRelatedStatus('');
+        },
+
+        // Kanal seçimi değişince "Sıradaki" listesi seçili kanallara göre baştan kurulur (açık video kesilmez).
+        async applyChannelSelection() {
+            if (!this.active || !this.video || !this.related) return;
+            this.resetRelated();
+            this.related.innerHTML = '';
+            this.moreHasMore = true;
+            await this.loadMoreRelated();
+            if (!this.related.querySelector('.videos-row') && !this.related.querySelector('.videos-muted')) {
+                this.related.innerHTML = '<p class="videos-muted">Seçtiğin kanallarda başka video yok.</p>';
+            }
         },
 
         setRelatedStatus(html) {
@@ -584,6 +599,8 @@
         async loadMoreRelated() {
             if (this.moreLoading || !this.moreHasMore || !this.video) return;
             const sequence = this.sequence;
+            const epoch = this.relatedEpoch;
+            const stale = () => sequence !== this.sequence || epoch !== this.relatedEpoch;
             this.moreLoading = true;
             this.setRelatedStatus(relatedSkeletonHtml(3));
             try {
@@ -592,21 +609,22 @@
                 while (this.moreHasMore && added < MORE_MIN_PER_LOAD && pages < MORE_MAX_PAGES) {
                     const page = await ns.api.feed({
                         type: this.video.type === 'shorts' ? 'shorts' : 'video',
+                        channelId: ns.feed.channelId,
                         before: this.moreCursor,
                         limit: MORE_PAGE_SIZE
                     });
-                    if (sequence !== this.sequence) return;
+                    if (stale()) return;
                     this.moreCursor = page.nextCursor;
                     this.moreHasMore = Boolean(page.hasMore && page.nextCursor);
                     added += this.appendRelated(page.videos);
                     pages += 1;
                 }
             } catch (error) {
-                if (sequence !== this.sequence) return;
+                if (stale()) return;
                 console.warn('Yeni öneriler yüklenemedi:', error);
                 this.moreHasMore = false;
             } finally {
-                if (sequence === this.sequence) {
+                if (!stale()) {
                     this.moreLoading = false;
                     this.setRelatedStatus('');
                     // Gözcü hâlâ ekrana yakınsa (kısa liste) bir sonraki sayfa için yeniden izlenir.

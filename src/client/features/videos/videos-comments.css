@@ -133,17 +133,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
+  gap: 2px 4px;
   padding-right: 32px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
+/* Web: koyu kanal adı, nokta yok. Telefonda (aşağıdaki 768px bloğu) gri ad + nokta. */
 .videos-comment-author {
   min-width: 0;
   overflow: hidden;
+  font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.videos-comment-dot {
+  display: none;
+  color: var(--comments-muted);
+  font-size: 12px;
 }
 
 /* Kanal sahibinin adı YouTube'daki gibi gri bir hap içindedir. */
@@ -232,6 +240,35 @@
   background: transparent;
   font-size: 12px;
   font-weight: 600;
+}
+
+.videos-comment-reply-button i {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .videos-comment-author {
+    color: var(--comments-muted);
+    font-weight: 400;
+  }
+
+  .videos-comment-dot {
+    display: inline;
+  }
+
+  .videos-comment-reply-button {
+    width: 32px;
+    padding: 0;
+    font-size: 15px;
+  }
+
+  .videos-comment-reply-button i {
+    display: inline;
+  }
+
+  .videos-comment-reply-button span {
+    display: none;
+  }
 }
 
 .videos-comment-menu-button {

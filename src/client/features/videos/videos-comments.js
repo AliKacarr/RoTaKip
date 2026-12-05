@@ -181,7 +181,7 @@
         return `<div class="videos-comment-actions">
             <button type="button" class="videos-comment-react${liked ? ' is-active' : ''}" data-comment-action="like" data-comment-id="${ns.escape(comment.id)}" aria-pressed="${liked}" aria-label="Beğen"><i class="${liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up" aria-hidden="true"></i><span>${likes}</span></button>
             <button type="button" class="videos-comment-react${disliked ? ' is-active' : ''}" data-comment-action="dislike" data-comment-id="${ns.escape(comment.id)}" aria-pressed="${disliked}" aria-label="Beğenme"><i class="${disliked ? 'fa-solid' : 'fa-regular'} fa-thumbs-down" aria-hidden="true"></i></button>
-            <button type="button" class="videos-comment-reply-button" data-comment-action="reply" data-comment-id="${ns.escape(comment.id)}" data-thread-id="${ns.escape(topId)}">Yanıtla</button>
+            <button type="button" class="videos-comment-reply-button" data-comment-action="reply" data-comment-id="${ns.escape(comment.id)}" data-thread-id="${ns.escape(topId)}" aria-label="Yanıtla" title="Yanıtla"><i class="fa-regular fa-message" aria-hidden="true"></i><span>Yanıtla</span></button>
         </div>`;
     }
 
@@ -386,7 +386,7 @@
                 <div class="videos-comment-main">
                     <div class="videos-comment-head">
                         <span class="videos-comment-author${comment.isChannelOwner ? ' is-owner' : ''}">${author}</span>
-                        ${date ? `<span class="videos-comment-date">${ns.escape(date)}${comment.edited ? ' (düzenlendi)' : ''}</span>` : ''}
+                        ${date ? `<span class="videos-comment-dot" aria-hidden="true">•</span><span class="videos-comment-date">${ns.escape(date)}${comment.edited ? ' (düzenlendi)' : ''}</span>` : ''}
                     </div>
                     ${editing ? this.editHtml(comment) : `<p class="videos-comment-text${textExpanded ? ' is-expanded' : ''}">${textHtml(comment)}</p>
                     <button type="button" class="videos-comment-more" data-comment-action="expand-text" data-comment-id="${ns.escape(comment.id)}" hidden>Devamını oku</button>
