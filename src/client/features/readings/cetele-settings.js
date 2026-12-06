@@ -24,7 +24,7 @@
     { key: 'kuran', label: 'Kur\'an-ı Kerim', icon: 'fa-book-quran', type: 'sayi', unit: 'sayfa', positiveOptions: [1, 2, 5, 10, 20, 'Okudum'], negativeOptions: ['Okumadım'], step: 1, max: 604, allowCustom: true },
     { key: 'cevsen', label: 'Cevşen', icon: 'fa-book-open', type: 'sayi', unit: 'bab', positiveOptions: [1, 3, 5, 10, 25, 'Okudum'], negativeOptions: ['Okumadım'], step: 1, max: 100, allowCustom: true },
     { key: 'namaz', label: 'Namaz', icon: 'fa-person-praying', type: 'sayi', unit: 'vakit', positiveOptions: [1, 2, 3, 4, 5], negativeOptions: ['Kılmadım'], step: 1, max: 5, allowCustom: false },
-    { key: 'tesbihat', label: 'Tesbihat', icon: 'fa-hands-praying', type: 'sayi', unit: 'vakit', positiveOptions: [1, 2, 3, 4, 5], negativeOptions: ['Yapmadım'], step: 1, max: 5, allowCustom: false },
+    { key: 'tesbihat', label: 'Tesbihat', icon: 'fa-moon', type: 'sayi', unit: 'vakit', positiveOptions: [1, 2, 3, 4, 5], negativeOptions: ['Yapmadım'], step: 1, max: 5, allowCustom: false },
     { key: 'hizmet', label: 'Hizmet', icon: 'fa-hand-holding-heart', type: 'sayi', unit: 'saat', positiveOptions: [0.5, 1, 2, 3], negativeOptions: [], step: 0.5, max: 24, allowCustom: true },
     { key: 'not', label: 'Günlük not', icon: 'fa-note-sticky', type: 'metin', unit: '', positiveOptions: [], negativeOptions: [], step: 1, max: 280, allowCustom: true }
   ];
