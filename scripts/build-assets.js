@@ -115,7 +115,7 @@ const bundles = {
   },
   tesbihat: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tesbihat'),
-    css: ['tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'location-picker.css', 'tesbihat-reader.css', '../../shared/share-studio.css'],
+    css: ['tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'location-picker.css', 'tesbihat-reader.css', '../../shared/spotlight-tour.css', '../../shared/share-studio.css'],
     // Günün Ayeti kartının paylaşım görseli ve penceresi Tefekkür ile ortaktır (shared/quote-card.js, share-studio.js).
     js: [
       '../../shared/quote-card.js',
@@ -126,15 +126,18 @@ const bundles = {
       'tesbihat-home.js',
       'tesbihat-daily.js',
       'location-picker.js',
+      '../../shared/spotlight-tour.js',
+      'tesbihat-reader-tour.js',
       'tesbihat-reader.js',
       'tesbihat-tab.js'
     ]
   },
   videos: {
     sourceRoot: path.join(clientSourcePath, 'features', 'videos'),
-    css: ['videos-base.css', 'videos-feed.css', 'videos-watch.css', 'videos-shorts.css', 'videos-library.css', 'videos-comments.css'],
+    css: ['videos-base.css', 'videos-feed.css', 'videos-watch.css', 'videos-shorts.css', 'videos-library.css', 'videos-comments.css', '../../shared/spotlight-tour.css'],
     // Sıra önemlidir: çekirdek → depo → oynatıcı → bölümler → sekme yönetimi.
     js: [
+      '../../shared/spotlight-tour.js',
       'videos-core.js',
       'videos-store.js',
       'videos-emoji.js',
@@ -145,6 +148,7 @@ const bundles = {
       'videos-shorts.js',
       'videos-library.js',
       'videos-mini.js',
+      'videos-tour.js',
       'videos-tab.js'
     ]
   },

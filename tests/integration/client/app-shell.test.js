@@ -1016,9 +1016,10 @@ test('Mini oynatıcı sürüklenir, Shorts sesi açık başlar ve durdurulunca k
   const shortsCss = readClient('features/videos/videos-shorts.css');
   assert.match(shortsCss, /\.videos-short \.videos-short-seek\.is-scrubbing \.videos-short-seek-thumb\s*\{[^}]*display:\s*block;/);
   assert.match(shortsCss, /\.videos-short\.is-paused \.videos-short-seek-thumb/);
-  // Kendi "Sesi aç" düğmemiz yoktur; sessiz başlayan Shorts'a dokunmak sesi açar.
-  assert.doesNotMatch(shortsCss + shorts, /videos-short-sound/);
-  assert.match(shorts, /tap\(\)\s*\{\s*if \(this\.muted\) this\.toggleSound\(\);\s*else this\.togglePlay\(\);/);
+  // Videonun üstünde ayrı bir "Sesi aç" düğmemiz yoktur; sessiz başlayan Shorts'a dokunmak sesi açar.
+  // (Masaüstü kontrol çubuğundaki `.videos-short-sound` ses düzeyi kapsayıcısı bundan ayrıdır.)
+  assert.doesNotMatch(shortsCss + shorts, /<button[^>]*class="videos-short-sound"|\.videos-short-sound-button/);
+  assert.match(shorts, /tap\(\)\s*\{\s*(?:if \(performance\.now\(\) - \(this\.lastHoldEnd \|\| 0\) < 400\) return;\s*)?if \(this\.muted\) this\.toggleSound\(\);\s*else this\.togglePlay\(\);/);
   assert.match(readClient('features/videos/videos-tab.js'), /action === 'short-toggle'\) ns\.shorts\.tap\(\)/);
   // Kaydetme bildirim verir (izleme, Shorts, akış kartı ve menü aynı eylemden geçer); beğeni bildirimi
   // gösterilmez. Bildirim kutusu içeriği kadar genişler.
@@ -1196,7 +1197,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(routeConfig, /tesbihat:\s*\{ scripts:\s*\['tesbihat\.min\.js'\], styles:\s*\['tesbihat\.min\.css'\] \}/);
   assert.match(router, /tesbihat:\s*window\.RoTaKipTesbihatTab/);
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
-  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'location-picker\.css', 'tesbihat-reader\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
+  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'location-picker\.css', 'tesbihat-reader\.css', '\.\.\/\.\.\/shared\/spotlight-tour\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'\.\.\/\.\.\/shared\/spotlight-tour\.js',\s*'tesbihat-reader-tour\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-tab\.js'/);
   assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
   assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
   // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.

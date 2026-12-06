@@ -1181,6 +1181,7 @@
         const firstContent = loadHome();
         render(readRoute());
         schedulePreparation();
+        if (active) ns.tour.schedule();
         // İlk görünümde içerik hazır olsun (önbellekten anında, yoksa sunucudan en fazla birkaç sn).
         await Promise.race([
             firstContent.then(() => ns.waitForImages(ns.feed.firstThumbnails(2))),
@@ -1213,6 +1214,7 @@
         sections[route.view].enter(route);
         if (route.view === 'feed') restoreFeedScroll();
         logRoute(route);
+        ns.tour.schedule();
     }
 
     function destroy() {

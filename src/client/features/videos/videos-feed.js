@@ -401,12 +401,12 @@
             const select = this.channelSelect;
             if (!menu || !select) return;
             const rect = select.getBoundingClientRect();
-            const width = Math.min(290, window.innerWidth - 24);
+            const width = Math.min(380, window.innerWidth - 24);
             const left = Math.min(Math.max(12, rect.right - width), window.innerWidth - width - 12);
             menu.style.width = `${width}px`;
             menu.style.left = `${left}px`;
             menu.style.top = `${Math.round(rect.bottom + 6)}px`;
-            menu.style.maxHeight = `${Math.max(180, window.innerHeight - rect.bottom - 110)}px`;
+            menu.style.maxHeight = `${Math.max(180, window.innerHeight - rect.bottom - 80)}px`;
         },
 
         closeChannelMenu({ focus = false } = {}) {

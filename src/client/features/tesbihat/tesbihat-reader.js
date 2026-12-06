@@ -75,11 +75,23 @@
         return `arapca-${tur}`;
     }
 
+    // Başlık kısalmadan sığıyorsa dil düğmesinde "Arapça/Türkçe", sığmıyorsa "AR/TR" yazılır.
+    function fitLanguageLabel() {
+        const { languageLabel, readerTitle } = state.elements;
+        if (!languageLabel.dataset.long) return;
+        languageLabel.textContent = languageLabel.dataset.long;
+        if (readerTitle.scrollWidth > readerTitle.clientWidth) {
+            languageLabel.textContent = languageLabel.dataset.short;
+        }
+    }
+
     function applyLanguageState(tur) {
         const { languageButton, languageLabel } = state.elements;
         const alternate = getAlternateTur(tur);
         const isTurkishTarget = !alternate.startsWith('arapca-');
-        languageLabel.textContent = isTurkishTarget ? 'TR' : 'AR';
+        languageLabel.dataset.short = isTurkishTarget ? 'TR' : 'AR';
+        languageLabel.dataset.long = isTurkishTarget ? 'Türkçe' : 'Arapça';
+        fitLanguageLabel();
         const title = `${ns.TUR_LABELS[alternate]}a geç`;
         languageButton.title = title;
         languageButton.setAttribute('aria-label', title);
@@ -344,6 +356,9 @@
             ns.rememberTur(tur);
             ns.navigate({ view: 'reader', vakit, tur }, { replace: true });
         });
+        window.addEventListener('resize', () => {
+            if (!state.elements.readerView.hidden) fitLanguageLabel();
+        });
         fontButtons.forEach(button => {
             button.addEventListener('click', () => {
                 const nextIndex = state.fontIndex + Number(button.dataset.fontStep);
@@ -370,7 +385,13 @@
             readerView.dataset.tur = tur;
             readerTitle.textContent = meta.label;
             applyLanguageState(tur);
-            return loadDocument(vakit, tur);
+            // Görünüm gösterildikten sonra gerçek genişlikle yeniden ölç.
+            requestAnimationFrame(() => requestAnimationFrame(fitLanguageLabel));
+            // İlk açılışta üst çubuğu tanıtan tek seferlik tur, içerik yüklendikten sonra başlar.
+            return loadDocument(vakit, tur).then(result => {
+                ns.readerTour.maybeStart();
+                return result;
+            });
         }
     };
 })();
