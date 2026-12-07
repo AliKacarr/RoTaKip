@@ -287,6 +287,74 @@
   margin-left: 3px;
 }
 
+/* Çift dokunuşla beğenme: dokunulan noktada çıkan, iki kez birkaç piksel aşağı yukarı sallanıp sönen degradeli
+   kalp (altı dokunulan noktanın az altında kalır). Sallanma kapsayıcıda (translateY), çıkış/sönme simgede çalışır. */
+.videos-short-heart {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: videos-short-heart-bob 0.25s ease-in-out 4 alternate;
+}
+
+.videos-short-heart i {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  font-size: 72px;
+  line-height: 1;
+  background:
+    radial-gradient(circle at 82% 14%, rgba(255, 150, 170, 0.85) 0, rgba(255, 150, 170, 0) 48%),
+    linear-gradient(135deg, #f2002b 40%, #e8104f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  transform: translate(-50%, -50%) scale(0);
+  animation: videos-short-heart-pop 1.3s ease-out forwards;
+}
+
+@keyframes videos-short-heart-bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes videos-short-heart-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videos-short-heart {
+    animation: none;
+  }
+
+  .videos-short-heart i {
+    animation-duration: 0.5s;
+  }
+}
+
 /* Ortadaki oynat simgesi yalnız fareli tablet genişliğinde (≤1023px) görünür. Masaüstünde (>1023px) duraklatma
    durumunu sol üstteki oynat/duraklat düğmesi gösterir; ortada ikinci bir simge olmaz. Dokunmatik cihazlarda
    YouTube duraklatılmış videonun ortasına kendi oynat düğmesini çizer (iframe içinde, dışarıdan gizlenemez);

@@ -16,6 +16,10 @@
     const HOLD_SPEED_RATE = 2;
     const VOLUME_KEY = 'rotakip:videos:shorts-volume';
     const HOLD_SPEED_PULL_PX = 60;
+    // Çift dokunuş: iki dokunuş arası en çok bu kadar ms ve bu kadar px; kalp serisi bu süre içinde sürer.
+    const DOUBLE_TAP_MS = 280;
+    const DOUBLE_TAP_DISTANCE_PX = 80;
+    const HEART_LIFETIME_MS = 1500;
     const HOLD_SPEED_TOUCH_STATES = ['hold', 'lock-ready', 'locked-press', 'exit-ready'];
     const SPEED_HINTS = {
         hold: '<i class="fa-solid fa-arrow-down" aria-hidden="true"></i> 2x hızını sabitlemek için aşağı çekin',
@@ -125,6 +129,8 @@
         scrubbing: false,
         speedState: '',
         lastHoldEnd: 0,
+        tapTimer: null,
+        lastTap: null,
         active: false,
         userPaused: false,
         progressTimer: null,
@@ -844,10 +850,63 @@
         },
 
         // Videoya dokunma: sessiz başladıysa önce sesi açar, sonra oynat/duraklat işlevi görür.
-        tap() {
-            if (performance.now() - (this.lastHoldEnd || 0) < 400) return;
+        // Tek dokunuş, çift dokunuş olabileceği için kısa süre beklenir; ikinci dokunuş gelirse oynat/duraklat
+        // yapılmaz, dokunulan yerde kalp çıkar ve short beğenilir (zaten beğenilmişse beğeni geri alınmaz).
+        tap(event) {
+            const now = performance.now();
+            if (now - (this.lastHoldEnd || 0) < 400) return;
+            const point = event && Number.isFinite(event.clientX) && (event.clientX || event.clientY)
+                ? { x: event.clientX, y: event.clientY }
+                : null;
+            const previous = this.lastTap;
+            const isDouble = Boolean(previous && point && now - previous.time < DOUBLE_TAP_MS
+                && Math.hypot(point.x - previous.x, point.y - previous.y) < DOUBLE_TAP_DISTANCE_PX);
+            window.clearTimeout(this.tapTimer);
+            this.tapTimer = null;
+            this.lastTap = point ? { time: now, x: point.x, y: point.y } : null;
+            if (isDouble) {
+                // Zaman damgası yenilendiği için hızlı art arda dokunuşlar kalp çıkarmaya devam eder.
+                this.likeWithHeart(point);
+                return;
+            }
+            if (!point) {
+                this.singleTap();
+                return;
+            }
+            this.tapTimer = window.setTimeout(() => {
+                this.tapTimer = null;
+                this.singleTap();
+            }, DOUBLE_TAP_MS);
+        },
+
+        singleTap() {
             if (this.muted) this.toggleSound();
             else this.togglePlay();
+        },
+
+        likeWithHeart(point) {
+            const video = this.currentVideo();
+            const slide = this.slideAt(this.activeIndex);
+            if (!video || !slide) return;
+            if (!ns.store.isLiked(video.id)) ns.store.toggleLike(video);
+            this.showHeart(slide, point);
+        },
+
+        // Kalp, çerçeve ölçeklenmiş olsa bile (yorum sayfası açıkken) dokunulan noktada çıkar.
+        showHeart(slide, point) {
+            const frame = slide.querySelector('.videos-short-frame');
+            if (!frame) return;
+            const rect = frame.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const scale = frame.offsetWidth / rect.width;
+            const heart = document.createElement('span');
+            heart.className = 'videos-short-heart';
+            heart.setAttribute('aria-hidden', 'true');
+            heart.style.left = `${(point.x - rect.left) * scale}px`;
+            heart.style.top = `${(point.y - rect.top) * scale}px`;
+            heart.innerHTML = '<i class="fa-solid fa-heart"></i>';
+            frame.appendChild(heart);
+            window.setTimeout(() => heart.remove(), HEART_LIFETIME_MS);
         },
 
         // Dokunuş kullanıcı etkileşimi olduğundan tarayıcı sesli oynatmaya izin verir ('m' tuşu da sesi kapatır).

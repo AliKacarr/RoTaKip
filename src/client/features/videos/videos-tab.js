@@ -737,7 +737,7 @@
         return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
     }
 
-    function onAction(button) {
+    function onAction(button, event) {
         const action = button.dataset.action;
         const videoId = button.dataset.videoId;
         if (action === 'preview-sound') {
@@ -877,7 +877,7 @@
             if (ns.store.setHidden(channelId, false)) ns.toast(`${ns.channelLabel(channelId)} yeniden önerilecek`);
             return;
         }
-        if (action === 'short-toggle') ns.shorts.tap();
+        if (action === 'short-toggle') ns.shorts.tap(event);
     }
 
     function onClick(event) {
@@ -901,7 +901,7 @@
         const actionButton = event.target.closest('[data-action]');
         if (actionButton) {
             event.preventDefault();
-            onAction(actionButton);
+            onAction(actionButton, event);
             return;
         }
 
