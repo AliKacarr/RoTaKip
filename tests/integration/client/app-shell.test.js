@@ -100,7 +100,7 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.doesNotMatch(indexStyles, /--[a-zA-Z]|var\(--/);
   assert.doesNotMatch(allClientStyles, /\b(?:\d*\.)?\d+rem\b/);
   assert.doesNotMatch(allPublicStyles, /\b(?:\d*\.)?\d+rem\b/);
-  assert.match(shellStyles, /body\.app-shell-body\s*\{[^}]*padding-left:\s*116px/s);
+  assert.match(shellStyles, /body\.app-shell-body\s*\{[^}]*padding-left:\s*100px/s);
   assert.match(indexStyles, /\.tab-view-groups \.main-container\s*\{[^}]*padding:\s*clamp\(16px, 2\.4vw, 26px\)/s);
   assert.match(indexStyles, /\.tab-view-groups \.main-container\s*\{[^}]*background:\s*#fcfdfe/s);
   assert.match(indexStyles, /\.group-card\s*\{[^}]*border:\s*1px solid #b7c5d3/s);
@@ -111,7 +111,7 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.doesNotMatch(shellStyles, /\.app-navigation-item\.is-active \.app-navigation-icon\s*\{[^}]*transform:/s);
   assert.doesNotMatch(shellStyles, /\.app-navigation-item\.is-active \.app-navigation-icon-outline\s*\{[^}]*transform:/s);
   assert.match(shellStyles, /\.app-navigation-icon i\s*\{[^}]*color:\s*currentColor/s);
-  assert.match(shellStyles, /\.app-navigation-icon\s*\{[^}]*width:\s*1em;[^}]*height:\s*1em;[^}]*font-size:\s*38px/s);
+  assert.match(shellStyles, /\.app-navigation-icon\s*\{[^}]*width:\s*1em;[^}]*height:\s*1em;[^}]*font-size:\s*32px/s);
   assert.match(shellStyles, /\.app-navigation-icon i\s*\{[^}]*position:\s*absolute;[^}]*opacity:\s*1;[^}]*transition:\s*opacity 160ms ease-out/s);
   assert.match(shellStyles, /\.app-navigation-icon \.app-navigation-icon-filled\s*\{[^}]*opacity:\s*0;/s);
   assert.match(shellStyles, /\.app-navigation\.icons-ready \.app-navigation-item\.is-active \.app-navigation-icon-outline\s*\{[^}]*opacity:\s*0[\s\S]*?\.app-navigation\.icons-ready \.app-navigation-item\.is-active \.app-navigation-icon-filled\s*\{[^}]*opacity:\s*1/s);

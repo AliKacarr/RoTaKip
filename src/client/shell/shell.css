@@ -1,10 +1,13 @@
-body.app-shell-body { padding-left: 116px; }
+/* Kaydırma çubuğu için yer hep ayrılır: içerik yüklenip sayfa uzayınca çubuk belirip genişliği oynatmasın (titreme). */
+html:has(body.app-shell-body) { scrollbar-gutter: stable; }
+
+body.app-shell-body { padding-left: 100px; }
 
 .app-navigation {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 9000;
-  width: 116px;
+  width: 100px;
   box-sizing: border-box;
   padding: 14px 9px 18px;
   display: flex;
@@ -30,14 +33,14 @@ body.app-shell-body { padding-left: 116px; }
   isolation: isolate;
   overflow: hidden;
   box-sizing: border-box;
-  min-height: 94px;
+  min-height: 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
   border-radius: 17px;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
@@ -56,7 +59,7 @@ body.app-shell-body { padding-left: 116px; }
   flex: 0 0 1em;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  font-size: 32px;
   line-height: 1;
   transition: color 120ms ease-out;
 }
@@ -410,7 +413,7 @@ body.initial-tab-loading { overflow: hidden; }
 .connection-banner[data-state="online"] { background: #15803d; }
 @media (min-width: 1181px) {
   body.app-shell-body .cookie-consent-banner {
-    left: calc(116px + 40px);
+    left: calc(100px + 40px);
   }
 }
 

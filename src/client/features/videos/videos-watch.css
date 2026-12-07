@@ -5,6 +5,13 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   max-width: 1480px;
 }
 
+/* Pencere 1480 px'ten dar olunca kapsayıcı soldaki menüye ve sağ kenara yapışmasın: iki yanda boşluk kalır. */
+@media (min-width: 769px) {
+  body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
+    width: calc(100% - 48px);
+  }
+}
+
 .videos-watch-layout {
   display: flex;
   align-items: flex-start;
