@@ -565,6 +565,16 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   gap: 4px;
 }
 
+/* Web'de satırın kanal logosu ve ⋯ düğmesi gizlidir; yalnız telefonda görünür (aşağıdaki 768 px bloğu). */
+.videos-related-item {
+  min-width: 0;
+}
+
+.videos-related-item .videos-row-channel,
+.videos-related-item > [data-action="menu"] {
+  display: none;
+}
+
 /* Aşağı inildikçe gelecek videoların yerinde gri yer tutucu satırlar görünür. */
 .videos-row.is-skeleton {
   pointer-events: none;
@@ -734,6 +744,103 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
 
   .videos-watch-next {
     margin-top: 6px;
+  }
+
+  /* "Sıradaki" telefonda YouTube mobildeki gibi: küçük resim kenardan kenara, altında solda kanal logosu,
+     ortada başlık (en çok 2 satır) ve "kanal ▷ izlenme tarih", sağda ⋯ menüsü. */
+  .videos-watch-related {
+    gap: 20px;
+    margin-inline: -14px;
+  }
+
+  .videos-watch-next .videos-status {
+    padding-inline: 0;
+  }
+
+  .videos-related-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 12px;
+  }
+
+  /* Bağlantı kutu üretmez: küçük resim, logo ve yazı doğrudan kartın ızgarasına yerleşir; dokunma yine videoyu açar. */
+  .videos-related-item > .videos-row {
+    display: contents;
+  }
+
+  .videos-related-item .videos-row-thumb {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+    border-radius: 0;
+  }
+
+  .videos-related-item .videos-row-thumb .videos-badge {
+    right: 8px;
+    bottom: 8px;
+    font-size: 13px;
+  }
+
+  .videos-related-item .videos-row-channel {
+    display: inline-flex;
+    grid-column: 1;
+    margin-left: 14px;
+  }
+
+  .videos-related-item .videos-row-text {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: minmax(0, auto) auto;
+    justify-content: start;
+    align-content: start;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+
+  .videos-related-item .videos-row-title {
+    grid-column: 1 / -1;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .videos-related-item .videos-row-meta {
+    font-size: 14px;
+  }
+
+  .videos-related-item > [data-action="menu"] {
+    display: inline-flex;
+    grid-column: 3;
+    min-width: 36px;
+    height: 36px;
+    margin: -4px 6px 0 0;
+    padding: 0;
+    background: transparent;
+    font-size: 18px;
+  }
+
+  /* Yer tutucu satırlar da aynı kart biçimindedir. */
+  .videos-related-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #videosWatchRelatedStatus .videos-related-skeleton {
+    margin-inline: -14px;
+  }
+
+  .videos-row.is-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .videos-row.is-skeleton .videos-row-thumb {
+    border-radius: 0;
+  }
+
+  .videos-row.is-skeleton .videos-row-text {
+    padding-inline: 14px;
   }
 }
 

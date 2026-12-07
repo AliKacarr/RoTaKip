@@ -71,6 +71,7 @@
                     </div>
                     <div class="videos-card-actions">
                         ${ns.iconButtonHtml({ action: 'like', ...ns.LIKE_ICONS, label: 'Beğen', active: ns.store.isLiked(video.id), videoId: video.id })}
+                        <button type="button" class="videos-icon-button" data-action="card-comments" data-video-id="${id}" aria-label="Yorumlar" aria-haspopup="dialog"><i class="fa-regular fa-comment" aria-hidden="true"></i></button>
                         ${ns.iconButtonHtml({ action: 'save', ...ns.SAVE_ICONS, label: 'Kaydet', active: ns.store.isSaved(video.id), videoId: video.id })}
                         ${ns.iconButtonHtml({ action: 'menu', icon: 'fa-solid fa-ellipsis', label: 'Diğer seçenekler', videoId: video.id })}
                     </div>
@@ -1207,7 +1208,7 @@
             bindSeek() {
                 const bar = this.seekBar;
                 const ratioFromEvent = event => {
-                    const rect = bar.getBoundingClientRect();
+                    const rect = this.seekFill.parentElement.getBoundingClientRect();
                     return rect.width ? Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) : 0;
                 };
                 bar.addEventListener('pointerdown', event => {
@@ -1256,8 +1257,8 @@
                 const duration = this.player?.duration() || 0;
                 const clamped = Math.min(1, Math.max(0, ratio));
                 this.seekFill.style.transform = `scaleX(${clamped})`;
-                // Nokta uçlarda yarım kalmasın diye merkezi çizginin her iki ucundan 8 px içeride gezer.
-                this.seekThumb.style.left = `calc(6px + (100% - 12px) * ${clamped})`;
+                // Nokta çizgi üzerinde gezer (çizgi kenarlardan --seek-inset kadar içeridedir); uçlarda yarım kalmasın diye merkezi 6 px içeride durur.
+                this.seekThumb.style.left = `calc(var(--seek-inset) + 6px + (100% - 2 * var(--seek-inset) - 12px) * ${clamped})`;
                 this.seekBar.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
                 this.timeLabel.textContent = duration ? ns.formatDuration(Math.max(0, duration - clamped * duration)) : '';
             },

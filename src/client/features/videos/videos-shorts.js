@@ -708,7 +708,8 @@
             if (bar) bar.style.transform = `scaleX(${clamped})`;
             const thumb = slide?.querySelector('.videos-short-seek-thumb');
             // Nokta uçlarda yarım kalıp kırpılmasın diye çubuğun içinde (6 px içeriden) ilerler; feed önizlemesiyle aynı.
-            if (thumb) thumb.style.left = `calc(6px + (100% - 12px) * ${clamped})`;
+            // Web'de çubuk kenarlardan --short-seek-inset kadar içeridedir.
+            if (thumb) thumb.style.left = `calc(var(--short-seek-inset, 0px) + 6px + (100% - 2 * var(--short-seek-inset, 0px) - 12px) * ${clamped})`;
             slide?.querySelector('.videos-short-seek')?.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
         },
 
@@ -733,7 +734,7 @@
 
         bindSeek() {
             const ratioFromEvent = (bar, event) => {
-                const rect = bar.getBoundingClientRect();
+                const rect = (bar.querySelector('.videos-short-progress') || bar).getBoundingClientRect();
                 return rect.width ? Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) : 0;
             };
             let lastLiveSeek = 0;

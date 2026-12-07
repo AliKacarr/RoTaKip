@@ -457,7 +457,7 @@
             return `<form class="videos-compose${reply ? ' is-reply' : ''}${value || reply ? ' is-open' : ''}" data-compose="${kind}" data-thread-id="${ns.escape(threadId)}" novalidate>
                 ${avatar}
                 <div class="videos-compose-main">
-                    <textarea name="text" rows="1" maxlength="${MAX_TEXT_LENGTH}" placeholder="${reply ? 'Yanıt ekleyin...' : 'Yorum yazın...'}" aria-label="${reply ? 'Yanıtın' : 'Yorumun'}">${ns.escape(value)}</textarea>
+                    <textarea name="text" rows="1" maxlength="${MAX_TEXT_LENGTH}" placeholder="${reply ? 'Yanıt ekleyin...' : (window.matchMedia?.(WATCH_INLINE_QUERY).matches ? 'Yorum ekleyin...' : 'Yorum yazın...')}" aria-label="${reply ? 'Yanıtın' : 'Yorumun'}">${ns.escape(value)}</textarea>
                     <button type="submit" class="videos-compose-send" aria-label="${reply ? 'Yanıtla' : 'Yorum yap'}"${value.trim() ? '' : ' disabled'}><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                     <div class="videos-compose-footer">
                         <button type="button" class="videos-comments-icon videos-compose-emoji" data-comment-action="emoji-menu" data-comment-id="emoji-${reply ? ns.escape(threadId) : 'main'}" aria-haspopup="menu" aria-label="Emoji ekle"><i class="fa-regular fa-face-smile" aria-hidden="true"></i></button>

@@ -4,7 +4,7 @@
   /* Masaüstünde bölüm sekmeleri hep görünür ve yer kaplar (YouTube'daki gibi video sekmelerin altında durur):
      kabuk kapsayıcısının üst/alt kenar ve iç boşlukları (80px, 1px pay) + sekme çubuğu (yüksekliği, 1px taşması, -7px üst ve 14px
      alt kenar boşluğu). Telefon/tablette (≤1023px) Shorts tam ekrandır; sekmeler üstte yüzer, yer kaplamaz. */
-  --videos-shorts-height: calc(100dvh - 81px - var(--videos-sections-height) - 8px);
+  --videos-shorts-height: calc(100dvh - 81px - var(--videos-sections-height) + 1px);
   /* Masaüstünde videonun sağındaki eylem sütunu. Video ortada kalsın diye solda da aynı genişlikte boşluk bırakılır. */
   --videos-short-rail: 64px;
   --videos-short-rail-gap: 14px;
@@ -100,7 +100,10 @@
   /* Slaydın dikey iç boşluğu ve buna göre çerçevenin genişliği (yükseklik × 9/16; kaydırıcı en az 420px).
      Çerçeve dışındaki kanal/başlık bloğu bu genişliğe göre konumlanır. */
   --videos-short-pad-y: 6px;
-  --videos-short-frame-width: calc((max(var(--videos-shorts-height), 420px) + var(--videos-shorts-bleed) - var(--videos-shorts-peek) - 2 * var(--videos-short-pad-y)) * 9 / 16);
+  /* Alt iç boşluk üsttekinden 9px fazladır: üstteki video ile alttaki (sonraki) video arası 12px yerine 21px olur.
+     Sekme çubuğunun alt boşluğu 9px azaldığı için kaydırıcı da 9px uzar; çerçeve boyutu değişmez. */
+  --videos-short-pad-bottom: calc(var(--videos-short-pad-y) + 9px);
+  --videos-short-frame-width: calc((max(var(--videos-shorts-height), 420px) + var(--videos-shorts-bleed) - var(--videos-shorts-peek) - var(--videos-short-pad-y) - var(--videos-short-pad-bottom)) * 9 / 16);
   position: relative;
   display: flex;
   align-items: center;
@@ -110,7 +113,7 @@
   /* Çerçeve (.videos-short-frame) slaydın iç yüksekliğini doldurur; dikey boşluk büyüdükçe çerçeve ve
      (9:16 olduğundan) genişliği de orantılı küçülür. Mobilde (≤768px) çerçeve kenardan kenara kalır.
      Soldaki boşluk sağdaki eylem sütununu dengeler: çerçeve tam ortada durur. */
-  padding: var(--videos-short-pad-y) 0 var(--videos-short-pad-y) calc(var(--videos-short-rail) + var(--videos-short-rail-gap));
+  padding: var(--videos-short-pad-y) 0 var(--videos-short-pad-bottom) calc(var(--videos-short-rail) + var(--videos-short-rail-gap));
   box-sizing: border-box;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -545,7 +548,7 @@
 .videos-short-info {
   position: absolute;
   left: 0;
-  bottom: var(--videos-short-pad-y);
+  bottom: calc(var(--videos-short-pad-bottom) + 5px);
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -622,6 +625,8 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  /* Videonun alt kenarından 1px yukarıda (telefon/tablette aşağıdaki kendi margin'i geçerlidir). */
+  margin-bottom: 1px;
 }
 
 .videos-short-action {
@@ -849,7 +854,6 @@
   height: 12px;
   border-radius: 50%;
   background: var(--videos-accent);
-  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.28);
   transform: translateX(-50%);
   transition: transform 0.15s ease;
 }
@@ -865,6 +869,59 @@
   background: var(--videos-accent);
   transform: scaleX(0);
   transform-origin: left center;
+}
+
+/* Web: alt menü şeridi yoktur; çizgi kartın en altındadır, kenarlardan içeride (daha kısa) ve uçları yuvarlaktır.
+   Fare çubuk alanına gelince (ya da sürüklenirken / duraklatılmışken) kırmızı nokta belirir; çizgi ne yükselir ne
+   kalınlaşır. */
+@media (min-width: 769px) {
+  /* Kırmızı nokta kartın alt kenarından dışarı taşabilsin diye çerçeve içeriği kırpmaz; köşe yuvarlaklığını
+     tam ekran kaplayan çocuklar kendileri uygular. */
+  .videos-short-frame {
+    overflow: visible;
+  }
+
+  .videos-short-poster,
+  .videos-short-frame::after,
+  .videos-short-toggle,
+  .videos-short-error {
+    border-radius: inherit;
+  }
+
+  .videos-short-seek {
+    --short-seek-inset: 12px;
+  }
+
+  .videos-short-seek::before {
+    display: none;
+  }
+
+  .videos-short-progress,
+  .videos-short.is-paused .videos-short-progress {
+    right: var(--short-seek-inset);
+    bottom: 0;
+    left: var(--short-seek-inset);
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Çizginin (3 px) tam ortasına oturur; alt yarısı kartın dışına taşar. */
+  .videos-short-seek-thumb {
+    display: block;
+    bottom: -4.5px;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .videos-short-seek:hover .videos-short-seek-thumb,
+  .videos-short .videos-short-seek.is-scrubbing .videos-short-seek-thumb,
+  .videos-short.is-paused .videos-short-seek-thumb {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
 }
 
 .videos-short-error {
@@ -980,6 +1037,7 @@
 
   .videos-short {
     --videos-short-pad-y: 20px;
+    --videos-short-pad-bottom: var(--videos-short-pad-y);
     gap: 0;
     padding: var(--videos-short-pad-y) 0;
   }

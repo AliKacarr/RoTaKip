@@ -77,6 +77,19 @@
     }
     ns.relatedItemHtml = relatedItemHtml;
 
+    // "Sıradaki" listesi: web'de yan yana küçük resimli satır; telefonda (CSS) YouTube mobildeki gibi tam
+    // genişlikte küçük resim + altında kanal logosu, başlık, kanal/izlenme/tarih ve sağda ⋯ menüsü.
+    // Logo bağlantının içinde (dokununca video açılır); ⋯ düğmesi bağlantının kardeşidir (iç içe etkileşim yok).
+    function relatedEntryHtml(video) {
+        const row = relatedItemHtml(video).replace(
+            '<span class="videos-row-text">',
+            `<span class="videos-row-channel">${ns.avatarHtml(video.channelId, video.channelName)}</span>
+            <span class="videos-row-text">`
+        );
+        const menu = ns.iconButtonHtml({ action: 'menu', icon: 'fa-solid fa-ellipsis', label: 'Diğer seçenekler', videoId: video.id });
+        return `<div class="videos-related-item">${row}${menu}</div>`;
+    }
+
     // Sıradaki listesi yüklenirken (ilk açılış ve aşağı inildikçe) gri yer tutucu satırlar gösterilir.
     function relatedSkeletonHtml(count = 4) {
         const row = `<div class="videos-row is-skeleton" aria-hidden="true">
@@ -539,7 +552,7 @@
             this.relatedVideos = list;
             list.forEach(video => this.relatedIds.add(video.id));
             this.related.innerHTML = list.length
-                ? list.map(relatedItemHtml).join('')
+                ? list.map(relatedEntryHtml).join('')
                 : '<p class="videos-muted">Şimdilik başka video yok.</p>';
             // Ayrıntıdaki ilk liste kısadır; aşağı inildikçe en yeni videolardan devamı eklenir.
             this.moreHasMore = true;
@@ -640,7 +653,7 @@
             this.related.querySelector('.videos-muted')?.remove();
             fresh.forEach(video => this.relatedIds.add(video.id));
             this.relatedVideos.push(...fresh);
-            this.related.insertAdjacentHTML('beforeend', fresh.map(relatedItemHtml).join(''));
+            this.related.insertAdjacentHTML('beforeend', fresh.map(relatedEntryHtml).join(''));
             return fresh.length;
         },
 
@@ -654,7 +667,7 @@
             this.relatedVideos = (this.relatedVideos || []).filter(video => video.channelId !== channelId);
             this.related.querySelectorAll('.videos-row').forEach(row => {
                 const id = row.dataset.openVideo || row.dataset.openShort;
-                if (ns.videos.get(id)?.channelId === channelId) row.remove();
+                if (ns.videos.get(id)?.channelId === channelId) (row.closest('.videos-related-item') || row).remove();
             });
         },
 

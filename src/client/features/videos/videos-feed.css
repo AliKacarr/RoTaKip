@@ -85,8 +85,42 @@
   transition: transform 0.35s ease;
 }
 
-.videos-card:hover .videos-card-thumb img {
-  transform: scale(1.02);
+/* Fare kartın üstüne gelince küçük resim büyümez; kartın etrafında genişleyen gri bir alan belirir (yalnız fareli cihazlarda). */
+@media (hover: hover) and (min-width: 769px) {
+  .videos-card {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .videos-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: calc(var(--videos-radius) + 4px);
+    background: var(--videos-soft);
+    opacity: 0;
+    transition: inset 0.2s ease, opacity 0.2s ease;
+  }
+
+  /* Gri alan kartın parçasıdır: üzerine gelince hover sürer ve tıklayınca video açılır. */
+  .videos-card {
+    cursor: pointer;
+  }
+
+  .videos-card:hover::before {
+    inset: -12px;
+    opacity: 1;
+  }
+
+  /* Kartın gri zemini düğmenin hover rengiyle aynı olduğundan daire görünmezdi; biraz koyu gri kullanılır. */
+  .videos-card .videos-card-actions .videos-icon-button:hover {
+    background: #e3e3e3;
+  }
+
+  .videos-card .videos-card-actions .videos-icon-button:active {
+    background: #d6d6d6;
+  }
 }
 
 /* Önizleme oynarken süre rozeti ve ilerleme çubuğu oynatıcının altında kalır. */
@@ -166,13 +200,72 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  gap: 6px;
 }
 
 .videos-card-actions .videos-icon-button {
   min-width: 36px;
   height: 36px;
   padding: 0 8px;
-  font-size: 17px;
+  font-size: 18px;
+}
+
+/* Geniş ekranda YouTube düzeni: kanal resmi solda, yanında başlık + kanal + istatistik, en sağda yalnız
+   dikey üç nokta (Beğen / Yorumlar / Kaydet düğmeleri telefonda görünür; menüde zaten vardır). */
+@media (min-width: 769px) {
+  .videos-card-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "channel title actions"
+      "channel meta actions";
+    align-content: start;
+    align-items: start;
+    gap: 4px 12px;
+  }
+
+  .videos-card-row {
+    display: contents;
+  }
+
+  .videos-card-title {
+    grid-area: title;
+  }
+
+  .videos-card-channel {
+    grid-area: channel;
+  }
+
+  /* Kanal kimliği, izlenme ve tarih yan yana tek satırdadır (sığmazsa kanal kimliği "…" ile kısalır). */
+  .videos-card-meta {
+    grid-area: meta;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .videos-card-meta .videos-card-channel-name {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .videos-card-meta .videos-card-stats {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .videos-card-actions {
+    grid-area: actions;
+    margin: -6px -8px 0 0;
+  }
+
+  .videos-card-actions .videos-icon-button:not([data-action="menu"]) {
+    display: none;
+  }
+
+  .videos-card-actions [data-action="menu"] i {
+    transform: rotate(90deg);
+  }
 }
 
 /* ---------- Sessiz önizleme katmanı ---------- */
@@ -200,7 +293,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: var(--videos-radius) var(--videos-radius) 0 0;
+  border-radius: var(--preview-radius, var(--videos-radius));
   background: #000000;
 }
 
@@ -284,7 +377,19 @@
   left: 0;
   z-index: 3;
   visibility: hidden;
+  /* Alt köşeler videonun yuvarlaklığına göre kırpılır (üst kenar uzatılır: süre ve nokta taşabilsin). Çizgi
+     böylece kırpma değiştirmeden yalnız yukarı kayar; geçiş yumuşak kalır. */
+  clip-path: inset(-100px 0 0 0 round 0 0 var(--preview-radius, var(--videos-radius)) var(--preview-radius, var(--videos-radius)));
+}
+
+/* Karartma videonun yuvarlak alt köşelerine uyar (gradyan köşeden taşmaz). */
+.videos-preview-bottom::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 var(--preview-radius, var(--videos-radius)) var(--preview-radius, var(--videos-radius));
   background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
+  pointer-events: none;
 }
 
 .videos-preview-layer.is-playing .videos-preview-bottom {
@@ -306,29 +411,53 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
+  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .videos-preview-time:empty {
   display: none;
 }
 
-/* Dokunma alanı geniş, görünen çizgi ince. */
+/* Dokunma alanı geniş, görünen çizgi ince (yüksekliği hiç değişmez). Önizleme oynarken çizgi kartın
+   en altında, tam genişliktedir ve nokta gizlidir; fare çizgi alanına gelince (ya da sürüklenirken)
+   çizgi biraz yukarı çıkıp kısalır, nokta görünür ve sağ alttaki süre gizlenir. */
+/* Kenar boşluğu kayıtlı bir özelliktir: çizgi ve nokta aynı değerden hesaplandığı için geçişte birlikte hareket eder. */
+@property --seek-inset {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .videos-preview-seek {
+  --seek-inset: 0px;
   position: relative;
   height: 18px;
   cursor: pointer;
   pointer-events: auto;
   touch-action: none;
+  --seek-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  transition: --seek-inset 0.28s var(--seek-ease);
+}
+
+.videos-preview-seek:hover,
+.videos-preview-layer.is-scrubbing .videos-preview-seek {
+  --seek-inset: 14px;
 }
 
 .videos-preview-seek-track {
   position: absolute;
-  right: 0;
+  right: var(--seek-inset);
   bottom: 0;
-  left: 0;
-  height: 3px;
+  left: var(--seek-inset);
+  height: 5px;
   background: rgba(255, 255, 255, 0.3);
-  transition: height 0.15s ease;
+  border-radius: 2px;
+  transition: translate 0.28s var(--seek-ease);
+}
+
+.videos-preview-seek:hover .videos-preview-seek-track,
+.videos-preview-layer.is-scrubbing .videos-preview-seek-track {
+  translate: 0 -6px;
 }
 
 .videos-preview-seek-fill {
@@ -341,24 +470,62 @@
 
 .videos-preview-seek-thumb {
   position: absolute;
-  /* Çizginin (3 px) tam ortasına oturur: 12 px'lik noktanın yarısı çizginin altına taşar. */
-  bottom: -4.5px;
-  left: 8px;
+  /* Çizginin (4 px) tam ortasına oturur ve çizgiyle birlikte yukarı çıkar: dinlenirken çizginin
+     içinde küçük ve görünmezdir, hover'da çizgi 6 px yükselirken büyüyüp belirir. */
+  bottom: -3px;
+  left: var(--seek-inset);
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: var(--videos-accent);
-  transform: translateX(-50%);
-  transition: transform 0.15s ease;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.4);
+  transition: translate 0.28s var(--seek-ease), transform 0.28s var(--seek-ease), opacity 0.28s var(--seek-ease);
 }
 
-.videos-preview-seek:hover .videos-preview-seek-track,
-.videos-preview-layer.is-scrubbing .videos-preview-seek-track {
-  height: 5px;
+.videos-preview-seek:hover .videos-preview-seek-thumb,
+.videos-preview-layer.is-scrubbing .videos-preview-seek-thumb {
+  translate: 0 -6px;
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.videos-preview-bottom:has(.videos-preview-seek:hover) .videos-preview-time,
+.videos-preview-layer.is-scrubbing .videos-preview-time {
+  opacity: 0;
 }
 
 .videos-preview-layer.is-scrubbing .videos-preview-seek-thumb {
   transform: translateX(-50%) scale(1.35);
+}
+
+/* Mobil: çizgi hiç yukarı çıkmaz/kısalmaz; önizleme sürerken kırmızı nokta hep görünür ve çizginin ortasına oturur
+   (kart kenardan kenara olduğundan köşe kırpması gerekmez; nokta alt yarısıyla kartın dışına taşabilir). */
+@media (max-width: 768px) {
+  .videos-preview-bottom {
+    clip-path: none;
+  }
+
+  .videos-preview-seek:hover,
+  .videos-preview-layer.is-scrubbing .videos-preview-seek {
+    --seek-inset: 0px;
+  }
+
+  .videos-preview-seek:hover .videos-preview-seek-track,
+  .videos-preview-layer.is-scrubbing .videos-preview-seek-track {
+    translate: 0 0;
+  }
+
+  .videos-preview-seek .videos-preview-seek-thumb,
+  .videos-preview-seek:hover .videos-preview-seek-thumb,
+  .videos-preview-layer.is-scrubbing .videos-preview-seek-thumb {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  .videos-preview-seek .videos-preview-seek-thumb {
+    transform: translateX(-50%);
+  }
 }
 
 .videos-preview-seek:focus-visible {
@@ -748,6 +915,10 @@
     border-radius: 0;
   }
 
+  .videos-preview-layer {
+    --preview-radius: 0px;
+  }
+
   .videos-card-body {
     padding: 12px 14px 0;
   }
@@ -914,6 +1085,7 @@
     transition: none;
   }
 
+  .videos-card::before,
   .videos-card-thumb img,
   .videos-preview-layer {
     transition: none;

@@ -796,6 +796,12 @@
             ns.comments.toggleShort(findVideo(videoId));
             return;
         }
+        // Akış kartındaki yorum düğmesi: yorumlar akıştan çıkmadan alt sayfada açılır.
+        if (action === 'card-comments') {
+            closeMenu();
+            ns.comments.openSheet(videoId, 'feed', findVideo(videoId));
+            return;
+        }
         if (action === 'short-play') {
             ns.shorts.togglePlay();
             return;
@@ -925,6 +931,17 @@
             if (isModifiedClick(event)) return;
             event.preventDefault();
             const videoId = openVideo.dataset.openVideo;
+            const start = ns.feed.preview.currentTimeFor(videoId);
+            ns.feed.preview.stop();
+            navigateTo({ view: 'watch', videoId }, { start });
+            return;
+        }
+
+        // Ana sayfa kartının küçük resim/başlık dışındaki boş alanına (üzerine gelince beliren gri alan dahil) basmak da videoyu açar.
+        const feedCard = event.target.closest('.videos-card[data-video-id]');
+        if (feedCard && !isModifiedClick(event) && !event.target.closest('a, button, input, select, textarea, label') && !String(window.getSelection?.() || '')) {
+            event.preventDefault();
+            const videoId = feedCard.dataset.videoId;
             const start = ns.feed.preview.currentTimeFor(videoId);
             ns.feed.preview.stop();
             navigateTo({ view: 'watch', videoId }, { start });

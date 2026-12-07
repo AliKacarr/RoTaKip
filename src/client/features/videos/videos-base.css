@@ -54,7 +54,7 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   justify-content: flex-start;
   gap: 28px;
   height: calc(var(--videos-sections-height) + 1px);
-  margin: -7px 0 14px;
+  margin: -7px 0 5px;
   padding: 1px 4px 0;
   box-sizing: border-box;
   overflow-x: auto;
