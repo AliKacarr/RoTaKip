@@ -73,7 +73,7 @@
   border: 0;
   border-radius: 20px;
   background: transparent;
-  font-size: 16px !important;
+  font-size: 17px !important;
 }
 
 .videos-comments-icon:hover {
@@ -600,8 +600,8 @@
     align-items: center;
   }
 
-  /* Shorts alt sayfasında avatar yok: gri hap tüm genişliği kaplar. */
-  .videos-comments-sheet[data-context="shorts"] .videos-compose[data-compose="main"] > .videos-avatar {
+  /* Telefonda (izleme sayfası ve Shorts alt sayfası) yazma kutusunda avatar yok: gri hap tüm genişliği kaplar. */
+  .videos-compose[data-compose="main"] > .videos-avatar {
     display: none;
   }
 
@@ -913,6 +913,26 @@
     white-space: nowrap;
   }
 
+  /* Yorumlar yüklenirken kartta: avatar dairesi + metin satırı yer tutucusu (koyu bantta parlar). */
+  .videos-comments-teaser-skel {
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: linear-gradient(90deg, #2c2c2c 25%, #3a3a3a 50%, #2c2c2c 75%);
+    background-size: 200% 100%;
+    animation: videos-skeleton 1.2s linear infinite;
+  }
+
+  .videos-comments-teaser-skel.is-avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .videos-comments-teaser-skel.is-line {
+    flex: 1 1 auto;
+    height: 14px;
+    border-radius: 7px;
+  }
+
   .videos-comments-teaser-text.is-muted,
   .videos-comments-teaser-input {
     color: var(--comments-muted);
@@ -1063,7 +1083,8 @@
   }
 
   .videos-comment-skeleton-avatar,
-  .videos-comment-skeleton-lines span {
+  .videos-comment-skeleton-lines span,
+  .videos-comments-teaser-skel {
     animation: none;
   }
 }

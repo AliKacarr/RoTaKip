@@ -67,6 +67,11 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   color: var(--videos-text) !important;
 }
 
+/* Bilgi + yorumlar kabı: web'de yerleşimi etkilemez; telefonda yapışkan "alt panel arkası" olur (768 px bloğu). */
+.videos-watch-details {
+  display: contents;
+}
+
 .videos-watch-info {
   display: flex;
   flex-direction: column;
@@ -260,6 +265,32 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Video bilgisi gelene kadar kanal satırında görünen yer tutucular: avatar dairesi, abone hapı, eylem daireleri. */
+.videos-watch-skel {
+  display: block;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
+  background-size: 200% 100%;
+  animation: videos-skeleton 1.2s linear infinite;
+}
+
+.videos-watch-skel.is-avatar {
+  width: 38px;
+  height: 38px;
+}
+
+.videos-watch-skel.is-pill {
+  width: 96px;
+  border-radius: 999px;
+}
+
+.videos-watch-actions .videos-watch-skel + .videos-watch-skel {
+  margin-left: 8px;
 }
 
 /* Geniş ekran: düğmeler gri (#f2f2f2) yuvarlak; beğen + beğenme tek hapta, aralarında ince çizgi. */
@@ -577,6 +608,18 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   min-width: 0;
 }
 
+/* Liste (ilk yükleme, yer tutucuların yerine gelen gerçek satırlar ve aşağı inildikçe eklenenler) aniden değil,
+   yalnız opaklıkla (kayma olmadan) yumuşakça belirir. Yer tutucular da aynı şekilde açılır. */
+.videos-related-item,
+.videos-related-skeleton {
+  animation: videos-related-enter 0.4s ease-out both;
+}
+
+@keyframes videos-related-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .videos-related-item .videos-row-channel,
 .videos-related-item > [data-action="menu"] {
   display: none;
@@ -634,11 +677,6 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   .videos-watch-info,
   .videos-watch-next {
     padding-inline: 14px;
-  }
-
-  /* Oynatıcı ile başlık arası: layout boşluğu (gap) + info padding-top üst üste binmesin. */
-  .videos-watch-info {
-    padding-top: 0;
   }
 
   /* Başlık tek satır: sığmayan sağ kısım üç nokta yerine soluklaşır. */
@@ -699,7 +737,15 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   }
 
   .videos-watch-actions .videos-watch-reaction {
+    overflow: visible;
     background: transparent;
+  }
+
+  /* Dokunma vurgusu (tarayıcının mavi/gri dolgusu) kapsülün yarısı gibi görünmesin: düğmeler yuvarlak, vurgu kapalı. */
+  .videos-watch-actions .videos-icon-button,
+  .videos-watch-actions .videos-watch-reaction .videos-icon-button {
+    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Kanal satırı: logo + abone ol + eylemler tek satırda; ad ve abone sayısı geniş ekrana özgüdür. */
@@ -745,12 +791,96 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     background: transparent;
   }
 
+  /* Koyu üst bölge (YouTube mobil karanlık teması gibi): oynatıcı, başlık/bilgi, eylemler ve yorum kartı
+     kenardan kenara siyah bir bant oluşturur; "Sıradaki" listesi açık temada kalır. Boşluklar (gap) yerine
+     iç boşluk kullanılır ki bantta açık renkli şeritler kalmasın. Renkler yalnız bu iki bloğun değişkenleridir. */
   .videos-watch-layout {
-    gap: 12px;
+    /* Oynatıcı kenardan kenara 16:9'dur; yapışkan bilgi kabı oynatıcının altına bu yükseklikle hizalanır. */
+    --videos-stage-height: 56.25vw;
+    gap: 0;
+  }
+
+  /* YouTube mobil düzeni: oynatıcı + bilgi + yorumlar yerinde (yapışkan) durur; "Sıradaki" paneli sayfayla
+     birlikte aşağıdan yükselip bilgi ve yorumların üstünü örter, en sonunda yalnız oynatıcı + liste kalır.
+     Kap oynatıcının altına kadar uzanır (üst boşluk + eksi kenar boşluğu) ve oynatıcı (z-index 20) onu örter. */
+  .videos-watch-details {
+    position: sticky;
+    top: var(--videos-sticky-top);
+    z-index: 1;
+    display: block;
+    margin-top: calc(-1 * var(--videos-stage-height));
+    padding-top: var(--videos-stage-height);
+    background: #0f0f0f;
+    transition: top 0.45s ease;
+  }
+
+  /* `.videos` öneki gerekli: videos-comments.css pakette sonra gelir ve slot değişkenlerini kendi seçicisiyle yeniden tanımlar. */
+  .videos .videos-watch-info,
+  .videos .videos-comments-slot {
+    --videos-text: #f1f1f1;
+    --videos-muted: #aaaaaa;
+    --videos-soft: #272727;
+    --comments-text: #f1f1f1;
+    --comments-muted: #aaaaaa;
+    --comments-soft: #1f1f1f;
+    background: #0f0f0f;
+    color: var(--videos-text);
+  }
+
+  .videos-watch-info {
+    padding-block: 12px;
+  }
+
+  .videos .videos-comments-slot:not(:empty) {
+    padding-bottom: 14px;
+  }
+
+  .videos-watch-info .videos-subscribe:not(.is-subscribed) {
+    background: #ffffff;
+    color: #0f0f0f !important;
+  }
+
+  .videos-watch-info .videos-subscribe.is-subscribed {
+    box-shadow: none;
+  }
+
+  .videos-comments-slot .videos-comments-teaser-input {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Yüklenme yer tutucuları koyu bantta koyu gri (YouTube karanlık teması gibi) parlar. */
+  .videos .videos-watch-info .videos-watch-title.is-skeleton,
+  .videos .videos-watch-info .videos-watch-skel {
+    background: linear-gradient(90deg, #272727 25%, #343434 50%, #272727 75%);
+    background-size: 200% 100%;
+  }
+
+  /* Adı olmayan yazarın varsayılan profil simgesi: açık gri daire yerine koyu temaya uygun daire. */
+  .videos .videos-comments-slot .videos-comment-anon {
+    background: #3f3f3f;
+    color: #aaaaaa;
+  }
+
+  /* Alt panel: bilgi kabının üstüne çıkar (z-index 10 > 1), köşeleri yuvarlaktır; liste kısa olsa da panel
+     oynatıcının altına kadar yükselebilsin diye en az ekran kadar yüksektir. */
+  /* Liste bitip bitiş kartı gelince panelin zorunlu yüksekliği kalkar; kart altında boş beyaz alan kalmaz. */
+  .videos-watch-next:has(.videos-end) {
+    min-height: 0;
+  }
+
+  /* Telefonda "Sıradaki" başlığı ve "Otomatik oynat" anahtarı yoktur; otomatik oynatma her zaman açıktır. */
+  .videos-watch-next-head {
+    display: none;
   }
 
   .videos-watch-next {
-    margin-top: 6px;
+    position: relative;
+    z-index: 10;
+    min-height: calc(100dvh - var(--videos-sticky-top) - var(--videos-stage-height));
+    margin-top: 0;
+    padding-top: 0;
+    overflow: hidden;
+    background: linear-gradient(#0f0f0f, #0f0f0f) top / 100% 2px no-repeat, #ffffff;
   }
 
   /* "Sıradaki" telefonda YouTube mobildeki gibi: küçük resim kenardan kenara, altında solda kanal logosu,
@@ -762,6 +892,11 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
 
   .videos-watch-next .videos-status {
     padding-inline: 0;
+  }
+
+  /* Liste sonundaki "Makale oku" kartı: liste kenardan kenara olduğundan karta yan boşluk verilir. */
+  .videos-watch-related .videos-end {
+    margin: 18px 14px 24px;
   }
 
   .videos-related-item {
@@ -1013,6 +1148,7 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   display: none;
 }
 
+.videos.has-mini-player .videos-watch-details,
 .videos.has-mini-player .videos-watch-info,
 .videos.has-mini-player .videos-comments-slot,
 .videos.has-mini-player .videos-watch-next,
@@ -1144,7 +1280,10 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     transition: none;
   }
 
-  .videos-autonext {
+  .videos-autonext,
+  .videos-related-item,
+  .videos-related-skeleton,
+  .videos-watch-skel {
     animation: none;
   }
 

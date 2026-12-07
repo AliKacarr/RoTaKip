@@ -732,7 +732,7 @@
                 <p class="videos-end-text">${subject} sonuna geldin. Ekrana ara verip bir kitap aç ya da biraz tefekküre dal; yeni videolar yüklendikçe burada olacak.</p>
                 <div class="videos-end-actions">
                     <a class="videos-pill" href="/tefekkur" data-app-path="/tefekkur"><i class="fa-solid fa-star" aria-hidden="true"></i> Tefekküre dal</a>
-                    <a class="videos-pill" href="/makaleler" data-app-path="/makaleler"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Okumaya geç</a>
+                    <a class="videos-pill" href="/makaleler" data-app-path="/makaleler"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Makale oku</a>
                 </div>
                 <div class="videos-end-links">
                     <button type="button" class="videos-end-link" data-scroll-top><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Başa dön</button>

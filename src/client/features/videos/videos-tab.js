@@ -1044,8 +1044,8 @@
 
     // ---------- Menü ve bölüm sekmelerini kaydırmaya göre gizleme ----------
     // Aşağı kaydırınca alt menü (mobil/tablet) ve bölüm sekmeleri efektle gizlenir, yukarı
-    // kaydırınca geri gelir. Shorts kendi içinde kaydığından, Hesabım ise sekmeler hep görünür
-    // kalması istendiğinden bu davranışa dahil değildir.
+    // kaydırınca geri gelir. Shorts kendi içinde kaydığından, Hesabım ve izleme sayfası ise sekmeler hep
+    // görünür kalması istendiğinden bu davranışa dahil değildir.
 
     function setChromeHidden(hidden) {
         if (chromeHidden === hidden) return;
@@ -1121,8 +1121,8 @@
             chromeFrame = null;
             if (!isActive()) return;
             const y = Math.max(0, window.scrollY);
-            // Shorts ve Hesabım'da bölüm sekmeleri ile alt menü kaydırınca da yerinde kalır.
-            if (currentRoute?.view === 'shorts' || currentRoute?.view === 'library' || y <= CHROME_SHOW_NEAR_TOP_PX || isAtFeedEnd(y)) {
+            // Shorts, Hesabım ve izleme sayfasında bölüm sekmeleri ile alt menü kaydırınca da yerinde kalır.
+            if (currentRoute?.view === 'shorts' || currentRoute?.view === 'library' || currentRoute?.view === 'watch' || y <= CHROME_SHOW_NEAR_TOP_PX || isAtFeedEnd(y)) {
                 setChromeHidden(false);
                 lastScrollY = y;
                 scrollUpDistance = 0;

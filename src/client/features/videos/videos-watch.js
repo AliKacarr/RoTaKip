@@ -99,6 +99,23 @@
         return `<div class="videos-related-skeleton" role="status" aria-label="Sıradaki videolar yükleniyor">${row.repeat(count)}</div>`;
     }
 
+    // "Sıradaki" listesi bittiğinde (ya da hiç video yokken) akıştaki bitiş kartının benzeri: Tefekkür / Okuma önerisi.
+    function relatedEndHtml() {
+        const channelCount = ns.feed.channelIds.size;
+        const title = channelCount > 1 ? 'Bu kanallarda hepsi bu kadar!' : channelCount ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördün!';
+        return `<div class="videos-end">
+            <h3 class="videos-end-title">${title}</h3>
+            <p class="videos-end-text">Önerilen videoların sonuna geldin. Ekrana ara verip bir kitap aç ya da biraz tefekküre dal; yeni videolar yüklendikçe burada olacak.</p>
+            <div class="videos-end-actions">
+                <a class="videos-pill" href="/tefekkur" data-app-path="/tefekkur"><i class="fa-solid fa-star" aria-hidden="true"></i> Tefekküre dal</a>
+                <a class="videos-pill" href="/makaleler" data-app-path="/makaleler"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Makale oku</a>
+            </div>
+            <div class="videos-end-links">
+                <button type="button" class="videos-end-link" data-scroll-top><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Başa dön</button>
+            </div>
+        </div>`;
+    }
+
     const watch = {
         root: null,
         playerHost: null,
@@ -249,20 +266,20 @@
             button.setAttribute('aria-checked', enabled ? 'true' : 'false');
         },
 
-        // Sıradaki: "Sıradaki" listesinden Shorts ve canlı yayın olmayan ilk video (izlenmemişler önce).
+        // Sıradaki: listede göründüğü sırayla Shorts ve canlı yayın olmayan ilk video (listede izlenmişler yoktur).
         nextVideo() {
-            const candidates = this.relatedVideos.filter(video => video
+            return this.relatedVideos.find(video => video
                 && video.type !== 'shorts'
                 && video.id !== this.videoId
                 && !video.isLive
-                && video.duration);
-            return ns.unwatchedFirst(candidates)[0] || null;
+                && video.duration) || null;
         },
 
         // Video bittiğinde (yalnız izleme sayfası açıkken; mini oynatıcıda değil) geri sayım başlar.
         showAutonext() {
             this.hideAutonext();
-            if (!ns.store.isAutoplay() || !this.active || !ns.tab.isActive()) return;
+            // Telefonda "Otomatik oynat" anahtarı yoktur (gizli); önceden kapatılmış olsa da sıradaki video oynar.
+            if (!(ns.store.isAutoplay() || PHONE_QUERY.matches) || !this.active || !ns.tab.isActive()) return;
             if (ns.tab.currentView() !== 'watch' || ns.tab.isMiniActive()) return;
             const video = this.nextVideo();
             if (!video || !this.stage) return;
@@ -345,8 +362,10 @@
             this.title.textContent = '';
             this.title.classList.add('is-skeleton');
             this.meta.textContent = '';
-            this.channel.innerHTML = '';
-            this.actions.innerHTML = '';
+            // Video henüz bilinmiyorken kanal satırı ve eylemler yer tutucu hap/daire olarak görünür.
+            const skel = '<span class="videos-watch-skel" aria-hidden="true"></span>';
+            this.channel.innerHTML = '<span class="videos-watch-skel is-avatar" aria-hidden="true"></span><span class="videos-watch-skel is-pill" aria-hidden="true"></span>';
+            this.actions.innerHTML = skel.repeat(4);
             if (this.description) this.description.hidden = true;
             if (this.summaryText) this.summaryText.textContent = '';
             if (this.summary) this.summary.hidden = true;
@@ -551,9 +570,8 @@
             const list = this.visibleRelated(videos);
             this.relatedVideos = list;
             list.forEach(video => this.relatedIds.add(video.id));
-            this.related.innerHTML = list.length
-                ? list.map(relatedEntryHtml).join('')
-                : '<p class="videos-muted">Şimdilik başka video yok.</p>';
+            // Liste boşsa bir şey gösterilmez; yeni öneriler yüklenemezse bitiş kartı gelir (`showRelatedEnd`).
+            this.related.innerHTML = list.map(relatedEntryHtml).join('');
             // Ayrıntıdaki ilk liste kısadır; aşağı inildikçe en yeni videolardan devamı eklenir.
             this.moreHasMore = true;
             this.observeRelated();
@@ -565,6 +583,9 @@
                 && !this.relatedIds.has(video.id)
                 && (!ns.feed.channelIds.size || ns.feed.channelIds.has(video.channelId))
                 && !ns.store.isDisliked(video.id)
+                // Tamamen ya da kısmen izlenmiş (geçmişte kaydı olan) videolar "Sıradaki" listesine girmez.
+                && !ns.store.isCompleted(video.id)
+                && !ns.store.historyEntry(video.id)
                 && (!ns.store.isHidden(video.channelId) || video.channelId === this.video?.channelId));
         },
 
@@ -586,9 +607,12 @@
             this.related.innerHTML = '';
             this.moreHasMore = true;
             await this.loadMoreRelated();
-            if (!this.related.querySelector('.videos-row') && !this.related.querySelector('.videos-muted')) {
-                this.related.innerHTML = '<p class="videos-muted">Seçtiğin kanallarda başka video yok.</p>';
-            }
+        },
+
+        // Liste sonuna gelindiğinde (yeni öneri kalmadığında) bitiş kartı bir kez eklenir.
+        showRelatedEnd() {
+            if (!this.related || this.related.querySelector('.videos-end')) return;
+            this.related.insertAdjacentHTML('beforeend', relatedEndHtml());
         },
 
         setRelatedStatus(html) {
@@ -615,6 +639,7 @@
             const epoch = this.relatedEpoch;
             const stale = () => sequence !== this.sequence || epoch !== this.relatedEpoch;
             this.moreLoading = true;
+            let failed = false;
             this.setRelatedStatus(relatedSkeletonHtml(3));
             try {
                 let added = 0;
@@ -636,10 +661,12 @@
                 if (stale()) return;
                 console.warn('Yeni öneriler yüklenemedi:', error);
                 this.moreHasMore = false;
+                failed = true;
             } finally {
                 if (!stale()) {
                     this.moreLoading = false;
                     this.setRelatedStatus('');
+                    if (!this.moreHasMore && !failed) this.showRelatedEnd();
                     // Gözcü hâlâ ekrana yakınsa (kısa liste) bir sonraki sayfa için yeniden izlenir.
                     this.observeRelated();
                 }
@@ -649,8 +676,7 @@
         appendRelated(videos) {
             const fresh = ns.mixFresh(this.visibleRelated(videos));
             if (!fresh.length) return 0;
-            // Liste boşken görünen "Şimdilik başka video yok" notu ilk eklemede kalkar.
-            this.related.querySelector('.videos-muted')?.remove();
+            this.related.querySelector('.videos-end')?.remove();
             fresh.forEach(video => this.relatedIds.add(video.id));
             this.relatedVideos.push(...fresh);
             this.related.insertAdjacentHTML('beforeend', fresh.map(relatedEntryHtml).join(''));

@@ -526,6 +526,15 @@
   .videos-preview-seek .videos-preview-seek-thumb {
     transform: translateX(-50%);
   }
+
+  /* Mobilde ana sayfa önizleme çubuğu daha ince (3px); nokta çizginin ortasında kalır. */
+  .videos-preview-seek-track {
+    height: 3px;
+  }
+
+  .videos-preview-seek .videos-preview-seek-thumb {
+    bottom: -4.5px;
+  }
 }
 
 .videos-preview-seek:focus-visible {

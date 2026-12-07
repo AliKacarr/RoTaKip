@@ -1008,8 +1008,11 @@
             const disabled = data ? data.disabled : meta?.commentsDisabled;
             const first = data && !data.disabled ? sortComments(data.comments, 'top')[0] : null;
             const author = ns.store.commentAuthor();
+            // Yorumlar yüklenirken kartta yazma daveti yerine gri yer tutucu (avatar + satır) görünür.
+            const loading = !data && !disabled && (this.inline?.state === 'loading' || this.inline?.state === 'idle');
             let body;
-            if (disabled) body = '<span class="videos-comments-teaser-text is-muted">Bu videoda yorumlar kapalı.</span>';
+            if (loading) body = '<span class="videos-comments-teaser-skel is-avatar" aria-hidden="true"></span><span class="videos-comments-teaser-skel is-line" aria-hidden="true"></span>';
+            else if (disabled) body = '<span class="videos-comments-teaser-text is-muted">Bu videoda yorumlar kapalı.</span>';
             else if (first) body = `${avatarFor(first, 'videos-avatar-xs')}<span class="videos-comments-teaser-text">${ns.escape(first.text)}</span>`;
             else {
                 body = `${author?.name ? ns.personAvatarHtml({ seed: author.id, name: author.name, className: 'videos-avatar-xs' }) : '<span class="videos-avatar videos-avatar-xs videos-comment-anon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>'}<span class="videos-comments-teaser-input">Yorum yazın...</span>`;
