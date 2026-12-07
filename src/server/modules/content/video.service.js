@@ -54,6 +54,15 @@ const VALID_VIDEO_FILTER = {
 };
 
 const FEED_SORT = { yuklenmeTarihi: -1, videoId: -1 };
+// Kanal seçiliyken sıralama (`?sort=`): "yeni" son yüklenenler (varsayılan), "populer" en çok izlenenler,
+// "eski" ilk yüklenenler. Popüler sırada izlenme sayısı değişebildiğinden cursor bir sayfa kaydırmasıdır (offset).
+const CHANNEL_SORTS = Object.freeze({
+  yeni: FEED_SORT,
+  populer: { izlenmeSayisi: -1, yuklenmeTarihi: -1, videoId: -1 },
+  eski: { yuklenmeTarihi: 1, videoId: 1 }
+});
+const DEFAULT_CHANNEL_SORT = 'yeni';
+const OFFSET_CURSOR_PATTERN = /^\d{1,5}$/;
 
 function clampInteger(value, fallback, min, max) {
   const parsed = Number.parseInt(value, 10);
@@ -105,6 +114,18 @@ function normalizeChannelSelection(value) {
   }
   if (ids.size > MAX_CHANNEL_LIST) return false;
   return [...ids].sort();
+}
+
+// Boş değer varsayılan ("yeni"), bilinmeyen değer `null` döner (rota 400 verir).
+function normalizeChannelSort(value) {
+  if (value === undefined || value === null || value === '') return DEFAULT_CHANNEL_SORT;
+  return typeof value === 'string' && Object.hasOwn(CHANNEL_SORTS, value) ? value : null;
+}
+
+// Popüler sıranın cursor'ı: atlanacak kayıt sayısı. Geçersizse `false`.
+function parseOffsetCursor(value) {
+  if (value === undefined || value === null || value === '') return 0;
+  return typeof value === 'string' && OFFSET_CURSOR_PATTERN.test(value) ? Number(value) : false;
 }
 
 function encodeCursor(video) {
@@ -226,7 +247,8 @@ function toPublicVideoDetail(document) {
   };
 }
 
-function buildFeedFilter({ type, exclude = [], include = [], cursor = null, channelId = null, channelIds = null, excludeVideoId = null }) {
+// `ascending` (ilk yüklenenler) verilirse cursor'dan sonraki (daha eski değil daha yeni) kayıtlar istenir.
+function buildFeedFilter({ type, exclude = [], include = [], cursor = null, ascending = false, channelId = null, channelIds = null, excludeVideoId = null }) {
   const conditions = [VALID_VIDEO_FILTER, { videoTuru: type }];
   if (channelId) conditions.push({ kanalId: channelId });
   else if (channelIds?.length) conditions.push({ kanalId: channelIds.length === 1 ? channelIds[0] : { $in: channelIds } });
@@ -236,10 +258,11 @@ function buildFeedFilter({ type, exclude = [], include = [], cursor = null, chan
   }
   if (excludeVideoId) conditions.push({ videoId: { $ne: excludeVideoId } });
   if (cursor) {
+    const after = ascending ? '$gt' : '$lt';
     conditions.push({
       $or: [
-        { yuklenmeTarihi: { $lt: cursor.date } },
-        { yuklenmeTarihi: cursor.date, videoId: { $lt: cursor.videoId } }
+        { yuklenmeTarihi: { [after]: cursor.date } },
+        { yuklenmeTarihi: cursor.date, videoId: { [after]: cursor.videoId } }
       ]
     });
   }
@@ -274,19 +297,19 @@ function createVideoService({
     return promise;
   }
 
-  async function findVideos(filter, limit) {
+  async function findVideos(filter, limit, { sort = FEED_SORT, skip = 0 } = {}) {
     const collection = await getCollection('videolar');
-    const documents = await collection
+    let query = collection
       .find(filter, { projection: VIDEO_PROJECTION })
-      .sort(FEED_SORT)
-      .limit(limit)
-      .toArray();
+      .sort(sort);
+    if (skip) query = query.skip(skip);
+    const documents = await query.limit(limit).toArray();
     return documents.map(toPublicVideo);
   }
 
   // Bir fazlası istenir; fazladan kayıt geldiyse sonraki sayfa vardır.
   async function queryPage(options, limit) {
-    const videos = await findVideos(buildFeedFilter(options), limit + 1);
+    const videos = await findVideos(buildFeedFilter(options), limit + 1, { sort: options.ascending ? CHANNEL_SORTS.eski : FEED_SORT });
     const hasMore = videos.length > limit;
     const page = hasMore ? videos.slice(0, limit) : videos;
     return {
@@ -329,6 +352,21 @@ function createVideoService({
     };
   }
 
+  // Seçili kanalların sayfası: tarihe göre sıralarda tarih cursor'ı, popüler sırada offset cursor'ı kullanılır.
+  async function queryChannelPage({ type, channelIds, sort, before }, limit) {
+    if (sort === 'populer') {
+      const offset = parseOffsetCursor(before);
+      const videos = await findVideos(buildFeedFilter({ type, channelIds }), limit + 1, { sort: CHANNEL_SORTS.populer, skip: offset });
+      const hasMore = videos.length > limit;
+      return {
+        videos: hasMore ? videos.slice(0, limit) : videos,
+        hasMore,
+        nextCursor: hasMore ? String(offset + limit) : null
+      };
+    }
+    return queryPage({ type, cursor: parseCursor(before), channelIds, ascending: sort === 'eski' }, limit);
+  }
+
   // `include` (abonelikler) doluysa karışık, boşsa tek akış sayfası döner.
   function queryFeedPage({ type, include, exclude, feedCursor }, limit) {
     if (include.length) return queryMixedPage({ type, include, exclude, feedCursor }, limit);
@@ -356,18 +394,20 @@ function createVideoService({
     return { exclude, include };
   }
 
-  // `channel` verilirse yalnız seçilen kanal(lar)ın videoları döner (kanal seçimi; virgülle birden fazla);
-  // yoksa `exclude` (önerilmeyen kanallar) uygulanır ve `include` (abone olunan kanallar) doluysa sayfa karışık hazırlanır.
+  // `channel` verilirse yalnız seçilen kanal(lar)ın videoları döner (kanal seçimi; virgülle birden fazla;
+  // `sort` = yeni | populer | eski); yoksa `exclude` (önerilmeyen kanallar) uygulanır ve `include` (abone olunan kanallar) doluysa sayfa karışık hazırlanır.
   async function listFeed(options = {}) {
     const type = normalizeVideoType(options.type);
     const channelIds = normalizeChannelSelection(options.channel);
     if (!type || channelIds === false) return null;
     const limit = clampInteger(options.limit, FEED_DEFAULT_LIMIT, 1, FEED_MAX_LIMIT);
     if (channelIds) {
-      const cursor = parseCursor(options.before);
-      if (cursor === false) return null;
-      const key = `feed:${type}:${channelIds.join(',')}:${options.before || ''}:${limit}`;
-      return cached(key, feedCacheTtlMs, () => queryPage({ type, cursor, channelIds }, limit));
+      const sort = normalizeChannelSort(options.sort);
+      if (!sort) return null;
+      const before = options.before || '';
+      if ((sort === 'populer' ? parseOffsetCursor(before) : parseCursor(before)) === false) return null;
+      const key = `feed:${type}:${channelIds.join(',')}:${sort}:${before}:${limit}`;
+      return cached(key, feedCacheTtlMs, () => queryChannelPage({ type, channelIds, sort, before }, limit));
     }
     const feedCursor = parseFeedCursor(options.before);
     if (feedCursor === false) return null;
@@ -437,6 +477,7 @@ module.exports = {
   normalizeChannelHandle,
   normalizeChannelId,
   normalizeChannelSelection,
+  normalizeChannelSort,
   normalizeVideoType,
   parseChannelList,
   parseCursor,

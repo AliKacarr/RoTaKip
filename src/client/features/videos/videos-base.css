@@ -488,8 +488,10 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.videos-icon-button:hover {
-  background: var(--videos-soft);
+@media (hover: hover) and (pointer: fine) {
+  .videos-icon-button:hover {
+    background: var(--videos-soft);
+  }
 }
 
 .videos-icon-button:active {

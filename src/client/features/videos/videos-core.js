@@ -369,11 +369,14 @@
             homeRequests.clear();
         },
         // channelId: seçili kanal ya da kanallar (virgülle; ns.feed.channelId); boşsa genel akış.
-        async feed({ type, before, channelId = '', limit = 12 }) {
+        // sort (yalnız kanal seçiliyken): 'yeni' (varsayılan) | 'populer' | 'eski'.
+        async feed({ type, before, channelId = '', sort = '', limit = 12 }) {
             const params = new URLSearchParams({ type, limit: String(limit) });
             if (before) params.set('before', before);
-            if (channelId) params.set('channel', channelId);
-            else setFilterParams(params, currentFilter());
+            if (channelId) {
+                params.set('channel', channelId);
+                if (sort && sort !== 'yeni') params.set('sort', sort);
+            } else setFilterParams(params, currentFilter());
             const body = await getJson(`/api/videos/feed?${params.toString()}`);
             ns.rememberVideos(body.videos);
             return body;

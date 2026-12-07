@@ -1012,7 +1012,7 @@
             if (disabled) body = '<span class="videos-comments-teaser-text is-muted">Bu videoda yorumlar kapalı.</span>';
             else if (first) body = `${avatarFor(first, 'videos-avatar-xs')}<span class="videos-comments-teaser-text">${ns.escape(first.text)}</span>`;
             else {
-                body = `${author?.name ? ns.personAvatarHtml({ seed: author.id, name: author.name, className: 'videos-avatar-xs' }) : '<span class="videos-avatar videos-avatar-xs videos-comment-anon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>'}<span class="videos-comments-teaser-input">Yorum ekleyin...</span>`;
+                body = `${author?.name ? ns.personAvatarHtml({ seed: author.id, name: author.name, className: 'videos-avatar-xs' }) : '<span class="videos-avatar videos-avatar-xs videos-comment-anon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>'}<span class="videos-comments-teaser-input">Yorum yazın...</span>`;
             }
             this.teaser.innerHTML = `<span class="videos-comments-teaser-head"><strong>Yorumlar</strong>${count > 0 ? `<span>${ns.escape(formatCount(count))}</span>` : ''}</span>
                 <span class="videos-comments-teaser-body">${body}</span>`;

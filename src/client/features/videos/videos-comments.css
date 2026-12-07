@@ -902,6 +902,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
+    height: 32px;
   }
 
   .videos-comments-teaser-text {
@@ -920,7 +921,10 @@
 
   .videos-comments-teaser-input {
     flex: 1 1 auto;
-    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
     border-radius: 16px;
     background: #ffffff;
   }

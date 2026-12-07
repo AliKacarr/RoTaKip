@@ -56,9 +56,18 @@ function matches(document, filter) {
 
 function createFakeDb(videos, channels) {
   const calls = { find: 0, findOne: 0, filters: [] };
-  function sortVideos(list) {
-    return [...list].sort((left, right) =>
-      right.yuklenmeTarihi - left.yuklenmeTarihi || (left.videoId < right.videoId ? 1 : -1));
+  // Varsayılan sıra en yeniden eskiye; `sort({ alan: 1 | -1 })` verilirse o sıra uygulanır.
+  function sortVideos(list, spec = { yuklenmeTarihi: -1, videoId: -1 }) {
+    const compare = (left, right) => {
+      for (const [key, direction] of Object.entries(spec)) {
+        const a = left[key];
+        const b = right[key];
+        if (a < b) return -direction;
+        if (a > b) return direction;
+      }
+      return 0;
+    };
+    return [...list].sort(compare);
   }
   const collections = {
     videolar: {
@@ -66,11 +75,14 @@ function createFakeDb(videos, channels) {
         calls.find += 1;
         calls.filters.push(filter);
         let limit = Infinity;
+        let skip = 0;
+        let spec;
         return {
-          sort() { return this; },
+          sort(value) { spec = value; return this; },
+          skip(value) { skip = value; return this; },
           limit(value) { limit = value; return this; },
           async toArray() {
-            return sortVideos(videos.filter(document => matches(document, filter))).slice(0, limit);
+            return sortVideos(videos.filter(document => matches(document, filter)), spec).slice(skip, skip + limit);
           }
         };
       },
@@ -230,6 +242,34 @@ test('akış türü, kanal hariç tutma ve geçersiz kayıtları uygular', async
   assert.equal(await service.listFeed({ type: 'video', channel: `${CHANNEL_A},UCkisa` }), null);
   assert.equal(await service.listFeed({ type: 'canli' }), null);
   assert.equal(await service.listFeed({ type: 'video', before: 'bozuk' }), null);
+});
+
+test('kanal seçiliyken son yüklenenler, popüler ve ilk yüklenenler sırası sayfa sayfa ilerler', async () => {
+  const views = [500, 9000, 120, 9000, 3000, 70];
+  const videos = views.map((izlenmeSayisi, index) => makeVideo(index + 1, { kanalId: CHANNEL_A, izlenmeSayisi }));
+  videos.push(makeVideo(7, { kanalId: CHANNEL_C, izlenmeSayisi: 99999 }));
+  const service = createVideoService({ getCollection: createFakeDb(videos, CHANNELS).getCollection });
+  const collect = async sort => {
+    const ids = [];
+    let before = '';
+    for (let guard = 0; guard < 10; guard += 1) {
+      const page = await service.listFeed({ type: 'video', channel: CHANNEL_A, sort, before, limit: 4 });
+      ids.push(...page.videos.map(video => Number(video.id.slice(-2))));
+      if (!page.hasMore) return ids;
+      before = page.nextCursor;
+    }
+    throw new Error('sayfalama bitmedi');
+  };
+
+  assert.deepEqual(await collect(undefined), [6, 5, 4, 3, 2, 1]);
+  assert.deepEqual(await collect('yeni'), [6, 5, 4, 3, 2, 1]);
+  assert.deepEqual(await collect('eski'), [1, 2, 3, 4, 5, 6]);
+  // Eşit izlenmede yeni yüklenen önce gelir; seçilmeyen kanal (C) karışmaz.
+  assert.deepEqual(await collect('populer'), [4, 2, 5, 1, 3, 6]);
+
+  assert.equal(await service.listFeed({ type: 'video', channel: CHANNEL_A, sort: 'rastgele' }), null);
+  assert.equal(await service.listFeed({ type: 'video', channel: CHANNEL_A, sort: 'populer', before: 'bozuk' }), null);
+  assert.equal(await service.listFeed({ type: 'video', channel: CHANNEL_A, sort: 'eski', before: '12' }), null);
 });
 
 test('abone olunan kanallar sayfanın çoğunu doldurur, biri bitince diğeri tamamlar ve hiçbir video atlanmaz', async () => {

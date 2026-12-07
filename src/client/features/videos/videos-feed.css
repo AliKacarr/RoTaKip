@@ -2,6 +2,51 @@
 
 /* ---------- Kartlar ---------- */
 
+/* Kanal seçiliyken akışın üstünde sıralama düğmeleri (Son yüklenenler / Popüler / İlk yüklenenler). */
+.videos-feed-sort {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.videos-feed-sort[hidden] {
+  display: none;
+}
+
+.videos-feed-sort::-webkit-scrollbar {
+  display: none;
+}
+
+.videos-feed-sort-chip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--videos-soft);
+  color: var(--videos-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.videos-feed-sort-chip:hover {
+  background: #e5e5e5;
+}
+
+.videos-feed-sort-chip.is-selected {
+  background: var(--videos-text);
+  color: #ffffff;
+}
+
+.videos-feed-sort-chip:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--videos-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
 .videos-feed {
   position: relative;
   display: grid;
@@ -705,6 +750,12 @@
 
   .videos-card-body {
     padding: 12px 14px 0;
+  }
+
+  /* Kartlar kenardan kenara olduğundan sıralama düğmeleri kart yazılarıyla aynı içeriden başlar. */
+  .videos-feed-sort {
+    padding-inline: 14px;
+    scroll-padding-inline: 14px;
   }
 
   .videos-card-title {

@@ -36,12 +36,13 @@ function registerVideoRoutes(app, { videoService = createVideoService({ getColle
 
   // Kaydırdıkça sonraki sayfalar: `before` bir önceki yanıtın `nextCursor` değeridir;
   // `channel` seçilen kanal(lar)a süzer (kanal seçimi; virgülle birden fazla), `exclude` önerilmeyen kanalları dışarıda bırakır,
-  // `include` abone olunan kanallardır (sayfanın çoğu onlardan gelir).
+  // `include` abone olunan kanallardır (sayfanın çoğu onlardan gelir). `sort` (yeni | populer | eski) yalnız kanal seçiliyken geçerlidir.
   app.get('/api/videos/feed', async (req, res) => {
     try {
       const page = await videoService.listFeed({
         type: req.query.type,
         channel: req.query.channel,
+        sort: req.query.sort,
         exclude: req.query.exclude,
         include: req.query.include,
         before: req.query.before,

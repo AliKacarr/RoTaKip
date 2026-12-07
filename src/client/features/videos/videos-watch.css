@@ -265,8 +265,10 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   font-size: 20px;
 }
 
-.videos-watch-actions .videos-icon-button:hover {
-  background: #e5e5e5;
+@media (hover: hover) and (pointer: fine) {
+  .videos-watch-actions .videos-icon-button:hover {
+    background: #e5e5e5;
+  }
 }
 
 .videos-watch-reaction {
@@ -282,8 +284,10 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   background: transparent;
 }
 
-.videos-watch-actions .videos-watch-reaction .videos-icon-button:hover {
-  background: #e5e5e5;
+@media (hover: hover) and (pointer: fine) {
+  .videos-watch-actions .videos-watch-reaction .videos-icon-button:hover {
+    background: #e5e5e5;
+  }
 }
 
 .videos-watch-actions .videos-watch-reaction [data-action="like"] {
@@ -719,8 +723,9 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     display: none;
   }
 
-  .videos-watch-actions .videos-icon-button:hover {
-    background: var(--videos-soft);
+  .videos-watch-actions .videos-icon-button:hover,
+  .videos-watch-actions .videos-watch-reaction .videos-icon-button:hover {
+    background: transparent;
   }
 
   .videos-watch-layout {

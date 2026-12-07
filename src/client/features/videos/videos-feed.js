@@ -3,7 +3,9 @@
 // her sayfanın çoğunu onlardan doldurur. 5 saniye izlenmiş videolar en üstte önerilmez: önce izlenmemişler gelir, onlar bitince (liste hemen sona ermesin diye) izlenmişler en yeniden
 // başlayarak eklenir; izlenen kısım kırmızı ilerleme çubuğuyla görünür. Akış sırası: 4 kart → Shorts rafı
 // → 2 kart → "Gözlerini dinlendir" → sonra her 4 kartta bir Shorts rafı (raflar arasında aynı short gösterilmez).
-// Üstteki çiplerle tek bir kanala süzülebilir. Görünürdeki kart sessiz olarak önizlenir; önizlemede
+// Kanal menüsüyle bir ya da birden fazla kanal seçilebilir; o zaman izlenmiş ve beğenilmeyenler dahil seçili
+// kanalların tüm videoları üstteki düğmelerle seçilen sırada (Son yüklenenler / Popüler / İlk yüklenenler) listelenir.
+// Görünürdeki kart sessiz olarak önizlenir; önizlemede
 // toplam 10 saniye oynayan video "izlendi" sayılır. Shorts rafı ekrandayken ilk kutusu sessizce
 // ilk 5 saniyesini döngüler (izlendi sayılmaz, ilerleme çizgisi gösterilmez). "Gözlerini dinlendir" alanı
 // (yalnız bir kez) Tefekkür'deki İlahiler ve iki canlı radyoya geçiştir.
@@ -147,6 +149,9 @@
         // channelIds aynı kümedir (süzme için).
         channelId: '',
         channelIds: new Set(),
+        // Kanal seçiliyken sıralama: 'yeni' | 'populer' | 'eski' (sunucuya `sort` olarak gider).
+        sort: 'yeni',
+        sortBar: null,
         cursor: null,
         hasMore: false,
         loading: false,
@@ -175,7 +180,36 @@
             this.sectionsNav = page.querySelector('.videos-sections');
             this.status = page.querySelector('#videosFeedStatus');
             this.sentinel = page.querySelector('#videosFeedSentinel');
+            this.sortBar = page.querySelector('.videos-feed-sort');
+            this.sortBar?.addEventListener('click', event => {
+                const chip = event.target.closest('[data-feed-sort]');
+                if (chip) this.setSort(chip.dataset.feedSort);
+            });
             this.preview.init(this);
+        },
+
+        syncSortBar() {
+            if (!this.sortBar) return;
+            this.sortBar.hidden = !this.channelId;
+            this.sortBar.querySelectorAll('[data-feed-sort]').forEach(chip => {
+                const selected = chip.dataset.feedSort === this.sort;
+                chip.classList.toggle('is-selected', selected);
+                chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+        },
+
+        // Sıralama değişince seçili kanalların listesi baştan istenir.
+        async setSort(sort) {
+            if (!['yeni', 'populer', 'eski'].includes(sort) || sort === this.sort) return;
+            this.sort = sort;
+            this.syncSortBar();
+            if (!this.channelId) return;
+            const sequence = ++this.sequence;
+            this.clearList();
+            this.cursor = null;
+            this.hasMore = true;
+            this.showLoader();
+            await this.loadMore(sequence);
         },
 
         // Ana akış (önbellekten ya da sunucudan) geldiğinde ilk sayfa çizilir. Kullanıcı akışı
@@ -464,9 +498,9 @@
         },
 
         // İzlenmemişlerin sayfaları bitti: "Şimdilik bu kadar" hemen çıkmasın diye en baştan
-        // izlenmiş videolar istenir (izlenmemişlerin altına eklenir).
+        // izlenmiş videolar istenir (izlenmemişlerin altına eklenir). Kanal seçiliyken tek aşama vardır.
         advancePass() {
-            if (this.hasMore || this.pass !== 'unwatched') return false;
+            if (this.channelId || this.hasMore || this.pass !== 'unwatched') return false;
             this.pass = 'watched';
             this.cursor = null;
             this.hasMore = true;
@@ -514,8 +548,8 @@
             }
         },
 
-        // Kanal seçimi (tek kanal ya da virgülle birden fazla; "" = Tümü): seçili kanalların videoları sunucudan
-        // istenir; önce izlenmemişler, sonra izlenmişler.
+        // Kanal seçimi (tek kanal ya da virgülle birden fazla; "" = Tümü): seçili kanalların tüm videoları
+        // (izlenmiş ve beğenilmeyenler dahil) seçili sırada sunucudan istenir.
         async selectChannel(channelKey) {
             const ids = [...new Set(String(channelKey || '').split(',').filter(Boolean))].sort();
             const key = ids.join(',');
@@ -524,6 +558,7 @@
             this.channelIds = new Set(ids);
             ns.store.setSelectedChannel(this.channelId);
             this.syncChannelSelect();
+            this.syncSortBar();
             if (!this.channelId) {
                 this.renderFirstPage();
                 return;
@@ -536,11 +571,13 @@
             await this.loadMore(sequence);
         },
 
+        // "Tümü"de beğenilmeyenler hiç, izlenmişler ikinci aşamada gösterilir; kanal seçiliyken hepsi sırasıyla gelir.
         visibleVideos(videos) {
             return videos.filter(video => {
-                if (!video || this.ids.has(video.id) || ns.store.isDisliked(video.id)) return false;
-                if (ns.store.isCompleted(video.id) !== (this.pass === 'watched')) return false;
+                if (!video || this.ids.has(video.id)) return false;
                 if (this.channelId) return this.channelIds.has(video.channelId);
+                if (ns.store.isDisliked(video.id)) return false;
+                if (ns.store.isCompleted(video.id) !== (this.pass === 'watched')) return false;
                 return !ns.store.isHidden(video.channelId);
             });
         },
@@ -717,6 +754,7 @@
                         type: 'video',
                         before: this.cursor,
                         channelId: this.channelId,
+                        sort: this.sort,
                         limit: PAGE_SIZE
                     });
                     if (sequence !== this.sequence) return;
@@ -786,6 +824,7 @@
             this.rendered = false;
             this.channelId = '';
             this.channelIds = new Set();
+            this.syncSortBar();
             // Akış "Tümü"yle baştan başlar; kayıtlı kanal da sıfırlanır.
             this.channelRestored = true;
             ns.store.setSelectedChannel('');
@@ -915,6 +954,17 @@
                 });
                 window.addEventListener('scroll', () => this.onScroll(), { passive: true });
                 window.addEventListener('resize', () => this.stop(), { passive: true });
+                // Katman kartın küçük resmine bir kez ölçülerek oturtulur. Kart giriş animasyonundayken
+                // (translateY) ölçülürse ya da üstteki içerik sonradan yüklenip düzen kayarsa katman birkaç
+                // piksel aşağıda kalır ve üstünden kapak görünür; animasyon bitince ve liste boyutu değişince yeniden oturtulur.
+                list.addEventListener('animationend', event => {
+                    if (this.card && event.target === this.card) this.position();
+                });
+                if ('ResizeObserver' in window) {
+                    new ResizeObserver(() => {
+                        if (this.card) this.position();
+                    }).observe(list);
+                }
                 document.addEventListener('visibilitychange', () => {
                     if (document.hidden) this.stop();
                 });
@@ -1260,6 +1310,7 @@
 
             reveal() {
                 if (!this.card) return;
+                this.position();
                 this.layer.classList.add('is-playing');
                 this.layer.classList.toggle('is-fallback', Boolean(this.player?.isFallback));
                 this.card.classList.add('is-previewing');

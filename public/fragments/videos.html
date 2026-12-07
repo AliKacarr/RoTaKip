@@ -7,6 +7,11 @@
   </nav>
 
   <section class="videos-view" data-view="feed" aria-label="Video akışı">
+    <div class="videos-feed-sort" role="group" aria-label="Sıralama" hidden>
+      <button type="button" class="videos-feed-sort-chip is-selected" data-feed-sort="yeni" aria-pressed="true">Son yüklenenler</button>
+      <button type="button" class="videos-feed-sort-chip" data-feed-sort="populer" aria-pressed="false">Popüler</button>
+      <button type="button" class="videos-feed-sort-chip" data-feed-sort="eski" aria-pressed="false">İlk yüklenenler</button>
+    </div>
     <div id="videosFeed" class="videos-feed" aria-busy="true"></div>
     <div id="videosFeedStatus" class="videos-status" role="status" aria-live="polite" hidden></div>
     <div id="videosFeedSentinel" class="videos-sentinel" aria-hidden="true"></div>
