@@ -306,7 +306,7 @@
   font-size: 72px;
   line-height: 1;
   background:
-    radial-gradient(circle at 82% 14%, rgba(255, 150, 170, 0.85) 0, rgba(255, 150, 170, 0) 48%),
+    radial-gradient(circle at 82% 14%, rgba(255, 92, 140, 0.75) 0, rgba(255, 92, 140, 0) 26%),
     linear-gradient(135deg, #f2002b 40%, #e8104f 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -674,9 +674,59 @@
   background: #e5e5e5;
 }
 
+/* Beğenilmiş/kaydedilmiş/yorumlar açık: daire siyaha dönmez (YouTube gibi gri kalır); dolu simge durumu gösterir. */
 .videos-short-action.is-active i {
-  background: var(--videos-text);
-  color: #ffffff;
+  background: var(--videos-soft);
+  color: var(--videos-text);
+}
+
+/* Masaüstünde düğmenin üstüne gelince altında açıklama balonu çıkar (YouTube Shorts gibi). */
+@media (min-width: 1024px) and (hover: hover) {
+  .videos-short-action.is-active:hover i {
+    background: #e5e5e5;
+  }
+
+  .videos-short-action {
+    position: relative;
+  }
+
+  .videos-short-action[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100%);
+    left: 50%;
+    z-index: 8;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(97, 97, 97, 0.92);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity 0.12s ease;
+  }
+
+  .videos-short-action[data-tooltip]:hover::after,
+  .videos-short-action[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transition-delay: 0.35s;
+  }
+
+  .videos-short-action[data-action="like"].is-active::after {
+    content: "Beğenmekten Vazgeç";
+  }
+
+  .videos-short-action[data-action="save"].is-active::after {
+    content: "Kaydedilenlerden Kaldır";
+  }
+
+  .videos-short-action[data-action="short-comments"].is-active::after {
+    content: "Yorumları Kapat";
+  }
 }
 
 .videos-short-action:focus-visible i {

@@ -1,10 +1,10 @@
-body.app-shell-body { padding-left: 132px; }
+body.app-shell-body { padding-left: 116px; }
 
 .app-navigation {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 9000;
-  width: 132px;
+  width: 116px;
   box-sizing: border-box;
   padding: 14px 9px 18px;
   display: flex;
@@ -410,7 +410,7 @@ body.initial-tab-loading { overflow: hidden; }
 .connection-banner[data-state="online"] { background: #15803d; }
 @media (min-width: 1181px) {
   body.app-shell-body .cookie-consent-banner {
-    left: calc(132px + 40px);
+    left: calc(116px + 40px);
   }
 }
 
