@@ -1,3 +1,8 @@
+/* Font Awesome 7 ikonları varsayılan olarak 1.25em sabit genişlikte gelir; v6 düzenini korumak için otomatik genişliğe döndürülür. */
+.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands {
+  --fa-width: auto;
+}
+
 /* Bağımsız giriş kayıtları sayfası; yalnız doğrudan açıldığında yüklenir. */
 body {
     background-image: url('/images/arkaplan.webp');

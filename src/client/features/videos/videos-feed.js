@@ -308,32 +308,53 @@
             return channelId ? ids.has(channelId) : !ids.size;
         },
 
-        // Menüdeki onay kutuları taslağı (channelDraft) gösterir; Kaydet yalnız taslak uygulanan seçimden farklıyken etkindir.
+        // Menüdeki onay kutuları taslağı (channelDraft) gösterir. Taslak her zaman açık bir kanal kümesidir: "Tümü"
+        // işaretliyken bütün kanallar işaretlidir, Tüm kanallar
+        // seçiliyse uygulanan değer "" (Tümü) olur. Kaydet yalnız en az bir kanal seçiliyken ve seçim değiştiyse etkindir.
+        menuChannelIds() {
+            const { subscribed, others } = this.menuChannels();
+            return [...subscribed, ...others].map(channel => channel.id);
+        },
+
+        isDraftAll() {
+            const ids = this.menuChannelIds();
+            return ids.length > 0 && ids.every(id => this.channelDraft.has(id));
+        },
+
+        // "true" | "false" — kanal satırı için işaretli mi; Tümü satırı için hepsi seçili mi.
+        draftState(channelId) {
+            const checked = channelId ? this.channelDraft.has(channelId) : this.isDraftAll();
+            return checked ? 'true' : 'false';
+        },
+
         syncChannelDraft() {
             const menu = this.channelMenu;
             if (!menu) return;
             menu.querySelectorAll('[data-channel-toggle]').forEach(check => {
-                check.setAttribute('aria-checked', this.isChannelSelected(check.dataset.channelToggle, this.channelDraft) ? 'true' : 'false');
+                const state = this.draftState(check.dataset.channelToggle);
+                check.setAttribute('aria-checked', state);
+                if (!check.dataset.channelToggle) check.setAttribute('aria-label', state === 'true' ? 'Tüm seçimleri kaldır' : 'Tüm kanalları seç');
             });
             const save = menu.querySelector('[data-channel-save]');
-            if (save) save.disabled = this.draftKey() === this.channelId;
+            if (save) save.disabled = !this.channelDraft.size || this.draftKey() === this.channelId;
             const count = menu.querySelector('[data-channel-count]');
             if (count) {
-                // Uzun metin ("… seçili") sığmazsa kısa metin ("Tüm kanallar" / "3 kanal") gösterilir.
-                const short = this.channelDraft.size ? `${this.channelDraft.size} kanal` : 'Tüm kanallar';
-                count.textContent = `${short} seçili`;
+                // Uzun metin ("… seçili") sığmazsa kısa metin gösterilir.
+                const all = this.isDraftAll();
+                const short = all ? 'Tümü' : this.channelDraft.size ? `${this.channelDraft.size} kanal` : 'Seçim yok';
+                count.textContent = all ? 'Tüm kanallar seçili' : this.channelDraft.size ? `${short} seçili` : 'Hiç kanal seçilmedi';
                 if (count.scrollWidth > count.clientWidth) count.textContent = short;
             }
         },
 
         draftKey() {
-            return [...this.channelDraft].sort().join(',');
+            return this.isDraftAll() ? '' : [...this.channelDraft].sort().join(',');
         },
 
-        // Onay kutusu taslağı değiştirir: "Tümü" işaretlenince kanallar temizlenir; bir kanal işaretlenince "Tümü"nün
-        // işareti kalkar (hiç kanal kalmazsa yeniden "Tümü"). Seçim Kaydet'e basılınca uygulanır.
+        // Onay kutusu taslağı değiştirir. "Tümü": hepsi seçiliyse tüm seçimi kaldırır, değilse hepsini seçer.
+        // Kanal: tek tek ekler/çıkarır. Seçim Kaydet'e basılınca uygulanır.
         toggleChannelDraft(channelId) {
-            if (!channelId) this.channelDraft = new Set();
+            if (!channelId) this.channelDraft = this.isDraftAll() ? new Set() : new Set(this.menuChannelIds());
             else if (this.channelDraft.has(channelId)) this.channelDraft.delete(channelId);
             else this.channelDraft.add(channelId);
             this.syncChannelDraft();
@@ -343,9 +364,9 @@
             // Kanal satırı: satır düğmesi de sağdaki onay kutusu da taslağa ekleyip çıkarır; Kaydet uygular.
             const option = (id, name, avatar) => {
                 const selected = this.isChannelSelected(id, this.channelIds);
-                const checked = this.isChannelSelected(id, this.channelDraft);
-                const label = id ? `${name} seçime ekle` : 'Tüm kanallar';
-                return `<div class="videos-channel-item" role="presentation"><button type="button" role="option" class="videos-channel-option${selected ? ' is-selected' : ''}" data-channel-filter="${ns.escape(id)}" aria-selected="${selected ? 'true' : 'false'}">${avatar}<span class="videos-channel-option-name">${ns.escape(name)}</span></button><button type="button" class="videos-channel-check" role="checkbox" data-channel-toggle="${ns.escape(id)}" aria-checked="${checked ? 'true' : 'false'}" aria-label="${ns.escape(label)}"><i class="fa-regular fa-square" aria-hidden="true"></i><i class="fa-solid fa-square-check" aria-hidden="true"></i></button></div>`;
+                const checked = this.draftState(id);
+                const label = id ? `${name} seçime ekle` : 'Tüm kanalları seç';
+                return `<div class="videos-channel-item${id ? '' : ' videos-channel-item-all'}" role="presentation"><button type="button" role="option" class="videos-channel-option${selected ? ' is-selected' : ''}" data-channel-filter="${ns.escape(id)}" aria-selected="${selected ? 'true' : 'false'}">${avatar}<span class="videos-channel-option-name">${ns.escape(name)}</span></button><button type="button" class="videos-channel-check" role="checkbox" data-channel-toggle="${ns.escape(id)}" aria-checked="${checked}" aria-label="${ns.escape(label)}"><i class="fa-regular fa-square" aria-hidden="true"></i><i class="fa-solid fa-square-check" aria-hidden="true"></i></button></div>`;
             };
             const channelOptions = channels => channels
                 .map(channel => option(channel.id, ns.channelHandleLabel(channel.id, channel.name), ns.avatarHtml(channel.id, channel.name, 'videos-avatar-sm')))
@@ -408,7 +429,9 @@
                 window.addEventListener('resize', () => this.closeChannelMenu(), { passive: true });
             }
             // Taslak her açılışta uygulanan seçimden başlar; kaydedilmeden kapanırsa atılır.
-            this.channelDraft = new Set(this.channelIds);
+            const visible = new Set(this.menuChannelIds());
+            const applied = [...this.channelIds].filter(id => visible.has(id));
+            this.channelDraft = new Set(applied.length ? applied : visible);
             this.fillChannelMenu();
             this.positionChannelMenu();
             this.channelMenu.hidden = false;

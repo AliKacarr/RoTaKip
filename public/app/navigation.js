@@ -49,8 +49,8 @@ export function initializeNavigationIcons(nav = document.getElementById('appNavi
   }
 
   Promise.all([
-    document.fonts.load('400 1em "Font Awesome 6 Free"'),
-    document.fonts.load('900 1em "Font Awesome 6 Free"')
+    document.fonts.load('400 1em "Font Awesome 7 Free"'),
+    document.fonts.load('900 1em "Font Awesome 7 Free"')
   ]).then(() => {
     window.requestAnimationFrame(() => nav.classList.add('icons-ready'));
   }).catch(() => {});

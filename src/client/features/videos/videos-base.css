@@ -379,6 +379,17 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   display: inline;
 }
 
+/* "Tümü" satırı listenin başında ayrı durur; altında ince çizgi. */
+.videos .videos-channel-item-all {
+  margin-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--videos-text) 10%, transparent);
+  border-radius: 10px 10px 0 0;
+}
+
+.videos-channel-item-all .videos-channel-option {
+  font-weight: 600;
+}
+
 .videos-avatar-all {
   display: grid;
   place-items: center;
