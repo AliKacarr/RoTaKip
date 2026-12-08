@@ -630,7 +630,13 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   pointer-events: none;
 }
 
+/* Kanal logosu yer tutucusu yalnız telefonda görünür (gerçek satırdaki logo gibi). */
+.videos-row-channel-skel {
+  display: none;
+}
+
 .videos-row.is-skeleton .videos-row-thumb,
+.videos-row-channel-skel,
 .videos-row.is-skeleton .videos-row-text > span {
   background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
   background-size: 200% 100%;
@@ -729,6 +735,29 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     color: var(--videos-text);
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  /* Yer tutucu: başlık gerçek başlığın satır yüksekliğinde (içindeki görünmez boşlukla), bilgi satırı da
+     gri bir çizgi olarak yerini korur; "daha fazla bilgi" görünmez ama satır yüksekliğini verir. */
+  .videos-watch-title.is-skeleton {
+    height: auto;
+    color: transparent;
+  }
+
+  .videos-watch-summary.is-skeleton {
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .videos-watch-summary.is-skeleton .videos-watch-summary-more {
+    visibility: hidden;
+  }
+
+  .videos-watch-summary .videos-watch-skel.is-line {
+    flex: 0 1 60%;
+    width: 60%;
+    height: 12px;
+    border-radius: 6px;
   }
 
   /* Gri açıklama kutusu geniş ekrana özgüdür; telefonda "daha fazla bilgi" alt sayfayı açar. */
@@ -873,6 +902,9 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     display: none;
   }
 
+  /* Panel alttan açılan sayfalar gibi üst köşelerinden yuvarlaktır; yuvarlaklık listedeki satırlarda değil
+     panelin kendisindedir (overflow ile ilk küçük resim de kırpılır), böylece yer tutucular gerçek videolara
+     dönerken köşe titremez. */
   .videos-watch-next {
     position: relative;
     z-index: 10;
@@ -880,7 +912,14 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     margin-top: 0;
     padding-top: 0;
     overflow: hidden;
-    background: linear-gradient(#0f0f0f, #0f0f0f) top / 100% 2px no-repeat, #ffffff;
+    border-radius: 16px 16px 0 0;
+    background: #ffffff;
+  }
+
+  /* Panelin yuvarlak köşelerinin arkası siyah olsun: bilgi kabının siyahı panelin (z-index 10) altına 16 px
+     uzatılır; panel yukarı kayıp bilgileri örttüğünde de köşelerin arkasında yine bu siyah kalır. */
+  .videos-watch-details {
+    box-shadow: 0 16px 0 #0f0f0f;
   }
 
   /* "Sıradaki" telefonda YouTube mobildeki gibi: küçük resim kenardan kenara, altında solda kanal logosu,
@@ -964,25 +1003,51 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   .videos-related-skeleton {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
   }
 
   #videosWatchRelatedStatus .videos-related-skeleton {
     margin-inline: -14px;
   }
 
+  /* Gerçek satır gibi üst boşluksuz: küçük resim panelin en üstünden başlar. */
   .videos-row.is-skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    padding: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 12px;
   }
 
   .videos-row.is-skeleton .videos-row-thumb {
+    grid-column: 1 / -1;
+    width: 100%;
     border-radius: 0;
   }
 
+  .videos-row-channel-skel {
+    display: block;
+    grid-column: 1;
+    width: 36px;
+    height: 36px;
+    margin-left: 14px;
+    border-radius: 50%;
+  }
+
+  /* Liste boşken (ilk öneriler süzülünce) yer tutucular durum alanında çizilir: panelin 8 px boşluğu ve durum
+     alanının üst iç boşluğu kalkar, yer tutucu doğrudan bilgi kabının altından başlar. */
+  .videos-watch-related:empty + .videos-status {
+    margin-top: -8px;
+    padding-top: 0;
+  }
+
   .videos-row.is-skeleton .videos-row-text {
-    padding-inline: 14px;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 14px;
   }
 }
 

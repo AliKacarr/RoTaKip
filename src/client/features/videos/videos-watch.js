@@ -94,6 +94,7 @@
     function relatedSkeletonHtml(count = 4) {
         const row = `<div class="videos-row is-skeleton" aria-hidden="true">
             <span class="videos-row-thumb"></span>
+            <span class="videos-row-channel-skel"></span>
             <span class="videos-row-text"><span></span><span></span><span></span></span>
         </div>`;
         return `<div class="videos-related-skeleton" role="status" aria-label="Sıradaki videolar yükleniyor">${row.repeat(count)}</div>`;
@@ -359,7 +360,8 @@
         },
 
         renderSkeleton() {
-            this.title.textContent = '';
+            // Görünmez boşluk karakteri başlık yer tutucusuna gerçek başlığın satır yüksekliğini verir.
+            this.title.textContent = ' ';
             this.title.classList.add('is-skeleton');
             this.meta.textContent = '';
             // Video henüz bilinmiyorken kanal satırı ve eylemler yer tutucu hap/daire olarak görünür.
@@ -367,8 +369,13 @@
             this.channel.innerHTML = '<span class="videos-watch-skel is-avatar" aria-hidden="true"></span><span class="videos-watch-skel is-pill" aria-hidden="true"></span>';
             this.actions.innerHTML = skel.repeat(4);
             if (this.description) this.description.hidden = true;
-            if (this.summaryText) this.summaryText.textContent = '';
-            if (this.summary) this.summary.hidden = true;
+            // Telefondaki bilgi satırı da yer tutucuyla yerini korur; bilgi gelince bilgi kabı (ve altındaki
+            // "Sıradaki" paneli) yükseklik değiştirip kaymaz.
+            if (this.summaryText) this.summaryText.innerHTML = '<span class="videos-watch-skel is-line" aria-hidden="true"></span>';
+            if (this.summary) {
+                this.summary.classList.add('is-skeleton');
+                this.summary.hidden = false;
+            }
         },
 
         // YouTube mobil izleme sayfasına benzer (açık tema): başlık; "Kanal  49 Mn görüntüleme  3 gün önce"
@@ -418,6 +425,7 @@
                 ns.formatRelativeDate(video.publishedAt)
             ].filter(Boolean);
             this.summaryText.innerHTML = parts.map((part, index) => `<span${index === 0 ? ' class="videos-watch-summary-channel"' : ''}>${ns.escape(part)}</span>`).join('');
+            this.summary.classList.remove('is-skeleton');
             this.summary.hidden = false;
         },
 
@@ -704,7 +712,10 @@
             this.channel.innerHTML = `<a class="videos-pill" href="${ns.TAB_PATH}" data-section-link="feed">Videolara dön</a>`;
             this.actions.innerHTML = '';
             if (this.description) this.description.hidden = true;
-            if (this.summary) this.summary.hidden = true;
+            if (this.summary) {
+                this.summary.classList.remove('is-skeleton');
+                this.summary.hidden = true;
+            }
             this.showMessage('Bu video bulunamadı.');
             this.leavePlayback();
         },
