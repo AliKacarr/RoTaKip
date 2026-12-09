@@ -870,12 +870,6 @@
   border-radius: 0 0 12px 12px;
 }
 
-/* Paneldeki ek pencereler panelin üstünde açılır. */
-#overlayRoot .ready-images-modal,
-#overlayRoot #addUserAvatarModal {
-  z-index: 10060 !important;
-}
-
 @media (max-width: 640px) {
   .ok-manage-row {
     gap: 12px;
@@ -982,167 +976,9 @@
   }
 }
 
-/* Hazır Görseller Modal */
-#overlayRoot .ready-images-modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(4px);
-}
-
-#overlayRoot .ready-images-modal.show {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#overlayRoot .ready-images-modal-content {
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    max-width: 90vw;
-    max-height: 90vh;
-    width: 500px;
-    overflow: hidden;
-    animation: modalSlideIn 0.3s ease-out;
-}
-
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: scale(0.9) translateY(-20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-#overlayRoot .ready-images-modal-content .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px;
-    border-bottom: 1px solid #e9ecef;
-    background: linear-gradient(135deg,#667eea 0,#764ba2 100%);
-}
-
-#overlayRoot .ready-images-modal-content .modal-header h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0;
-    border-bottom: none;
-}
-
-#overlayRoot .ready-images-modal-content .modal-header h3 i {
-    color: #fff;
-}
-
-#overlayRoot .ready-images-modal-content .modal-close-btn {
-    background: none;
-    border: none;
-    font-size: 20px;
-    color: #fff;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#overlayRoot .ready-images-modal-content .modal-close-btn:hover {
-    background: rgba(255,255,255,.2);
-    color: #fff;
-}
-
-#overlayRoot .ready-images-modal-content .modal-body {
-    padding: 20px;
-    max-height: 60vh;
-    overflow-y: auto;
-    transition: max-height 0.3s ease-out;
-}
-
-#overlayRoot .ready-images-modal-content .avatar-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 15px;
-    padding: 5px;
-    transition: height 0.3s ease-out;
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 2px solid transparent;
-    background-color: #fff;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-    justify-self: center;
-    padding: 5px
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item:hover {
-    border-color: #5b9bd5;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item.selected {
-    border-color: #28a745;
-    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    transition: transform 0.3s ease;
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item:hover img {
-    transform: scale(1.05);
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item .check-icon {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    background-color: #28a745;
-    color: white;
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-#overlayRoot .ready-images-modal-content .avatar-item.selected .check-icon {
-    opacity: 1;
-}
-
-#overlayRoot .ready-images-modal-content .existing-user-upload-wrap {
+/* Avatar seçici pencereleri ortaktır (shell'deki `avatar-pick-*` sınıfları). Üyenin kendi resmini değiştirirken
+   #addUserAvatarModal ızgaranın üstünde yükle/kaldır alanını da gösterir. */
+#addUserAvatarModal .existing-user-upload-wrap {
     display: none;
     margin: 0 10px 15px 10px;
     padding: 5px;
@@ -1151,7 +987,7 @@
     background: #f5f8ff;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-upload-row {
+#addUserAvatarModal .existing-user-upload-row {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1159,13 +995,13 @@
     gap: 10px;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-current-image-wrap {
+#addUserAvatarModal .existing-user-current-image-wrap {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-current-image {
+#addUserAvatarModal .existing-user-current-image {
     width: 80px;
     height: 80px;
     border-radius: 50%;
@@ -1173,7 +1009,7 @@
     border: 1px solid #cfd8ff;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-actions {
+#addUserAvatarModal .existing-user-actions {
     display: flex;
     flex-direction: row;
     gap: 12px;
@@ -1182,8 +1018,8 @@
     flex-wrap: wrap;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-upload-btn,
-#overlayRoot .ready-images-modal-content .existing-user-remove-btn {
+#addUserAvatarModal .existing-user-upload-btn,
+#addUserAvatarModal .existing-user-remove-btn {
     border: none;
     border-radius: 8px;
     padding: 10px 14px;
@@ -1199,15 +1035,15 @@
     text-align: center;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-upload-btn {
+#addUserAvatarModal .existing-user-upload-btn {
     background: #4e54c8;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-remove-btn {
+#addUserAvatarModal .existing-user-remove-btn {
     background: #d9534f;
 }
 
-#overlayRoot .ready-images-modal-content .existing-user-upload-input {
+#addUserAvatarModal .existing-user-upload-input {
     display: none;
 }
 

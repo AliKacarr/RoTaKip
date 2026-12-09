@@ -313,12 +313,6 @@
     min-height: 20px;
 }
 
-/* Bu pencerelerin HTML'i grup ortak alanında bulunur. Ana Sayfa paketi
-   yüklenmeden açılan Analiz sekmesinde normal içerik olarak görünmemelidir. */
-.ready-images-modal:not(.show) {
-    display: none !important;
-}
-
 /* Modern Groups Auth Login Modal Styles */
 .groups-auth-login-modal {
     display: none;
@@ -1968,12 +1962,6 @@
     }
 }
 
-/* User Avatar Modal - Higher z-index */
-#userAvatarModal,
-#addUserAvatarModal {
-  z-index: 10010 !important;
-}
-
 /* Welcome Invite Modal Mobile Responsive */
 @media (max-width: 768px) {
   .welcome-invite-modal-content {
@@ -2071,31 +2059,6 @@
 .groups-auth-join-avatar-btn:active {
   transform: none;
   box-shadow: 0 2px 4px rgba(66, 165, 245, 0.3);
-}
-
-#groupsAuthJoinAvatarModal {
-  z-index: 10010 !important;
-}
-
-.groups-auth-join-avatar-close-btn {
-    background: none;
-    border: none;
-    font-size: 24px;
-    color: #ffffff;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.groups-auth-join-avatar-close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
 }
 
 .groups-auth-join-input-container .groups-auth-join-file-input-label {

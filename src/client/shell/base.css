@@ -269,31 +269,195 @@ h3 {
 }
 
 /* ==================== Avatar seçici pencereleri ====================
-   Pencere açılırken arka plan yumuşakça belirir; liste gelene kadar yer tutucular parıldar (avatarPicker.showSkeleton),
-   avatarlar sırayla yerine oturur ve her resim yüklendikçe soluk bir geçişle açılır (avatarPicker.decorate). */
-.ready-images-modal.show,
-.groups-directory-ready-images-modal.show {
+   Grup ve kullanıcı avatarı seçen bütün pencereler (gruplar sayfası, grup yönetimi, karşılama/katılma formları,
+   profil) aynı bileşeni kullanır: `.avatar-pick-modal` > `.avatar-pick-dialog` > `.avatar-pick-header` +
+   `.avatar-pick-body` > `.avatar-pick-grid`. Pencere açılırken arka plan yumuşakça belirir; liste gelene kadar
+   yer tutucular parıldar (avatarPicker.showSkeleton), avatarlar sırayla yerine oturur ve her resim yüklendikçe
+   soluk bir geçişle açılır (avatarPicker.decorate). Pencere boyu sabittir: yüklenirken ve yüklendikten sonra zıplamaz.
+   Seçiciler `.avatar-pick-modal` altına yazıldı: gruplar sayfasındaki `.tab-view-groups *` sıfırlaması (margin/padding: 0)
+   aksi halde ortak bileşenin iç boşluklarını ezer. */
+body .avatar-pick-modal {
+  --avatar-pick-size: 80px;
+  --avatar-pick-gap: 14px;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  box-sizing: border-box;
+  padding: 12px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.avatar-pick-modal.show {
+  display: flex;
   animation: avatar-pick-backdrop 0.25s ease backwards;
 }
 
-.avatar-pick-skeleton {
-  width: 80px;
-  height: 80px;
+.avatar-pick-modal .avatar-pick-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 500px;
+  max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  animation: avatar-pick-dialog-in 0.3s ease-out;
+}
+
+.avatar-pick-modal .avatar-pick-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.avatar-pick-modal .avatar-pick-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.avatar-pick-modal .avatar-pick-header h3 i {
+  color: #fff;
+}
+
+.avatar-pick-modal .avatar-pick-close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.avatar-pick-modal .avatar-pick-close:hover,
+.avatar-pick-modal .avatar-pick-close:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.avatar-pick-modal .avatar-pick-body {
+  box-sizing: border-box;
+  height: min(520px, 62dvh);
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.avatar-pick-modal .avatar-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--avatar-pick-size), 1fr));
+  gap: var(--avatar-pick-gap);
+  padding: 4px;
+}
+
+.avatar-pick-modal .avatar-pick-grid > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #6c757d;
+  text-align: center;
+}
+
+.avatar-pick-modal .avatar-pick-skeleton {
+  width: var(--avatar-pick-size, 80px);
+  height: var(--avatar-pick-size, 80px);
   max-width: 100%;
   justify-self: center;
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(100deg, #eceef4 30%, #f8f9fc 50%, #eceef4 70%);
   background-size: 200% 100%;
   animation: avatar-pick-shimmer 1.3s linear infinite;
 }
 
-.avatar-pick-item {
+.avatar-pick-modal .avatar-pick-item {
   position: relative;
+  box-sizing: border-box;
+  width: var(--avatar-pick-size, 80px);
+  height: var(--avatar-pick-size, 80px);
+  justify-self: center;
+  padding: 4px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   /* `backwards`: gecikme sırasında başlangıç hali görünür, bitince normal (hover'ı bozmayan) stile döner. */
   animation: avatar-pick-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.avatar-pick-item.avatar-pick-loading::before {
+.avatar-pick-modal .avatar-pick-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.avatar-pick-modal .avatar-pick-item:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 10px rgba(102, 126, 234, 0.25);
+  transform: translateY(-2px);
+}
+
+.avatar-pick-modal .avatar-pick-item:hover img {
+  transform: scale(1.05);
+}
+
+.avatar-pick-modal .avatar-pick-item.selected {
+  border-color: #28a745;
+  box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
+}
+
+.avatar-pick-modal .avatar-pick-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #28a745;
+  color: #fff;
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.avatar-pick-modal .avatar-pick-item.selected .avatar-pick-check {
+  opacity: 1;
+}
+
+.avatar-pick-modal .avatar-pick-item.avatar-pick-loading::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -305,17 +469,45 @@ h3 {
   pointer-events: none;
 }
 
-.avatar-pick-item:not(.is-loaded) img {
+.avatar-pick-modal .avatar-pick-item:not(.is-loaded) img {
   opacity: 0;
 }
 
-.avatar-pick-item.is-loaded img {
+.avatar-pick-modal .avatar-pick-item.is-loaded img {
   animation: avatar-pick-image-in 0.4s ease backwards;
+}
+
+@media (max-width: 640px) {
+  .avatar-pick-modal {
+    --avatar-pick-size: 68px;
+    --avatar-pick-gap: 10px;
+  }
+
+  .avatar-pick-modal .avatar-pick-dialog {
+    border-radius: 16px;
+  }
+
+  .avatar-pick-modal .avatar-pick-header {
+    padding: 14px 16px;
+  }
+
+  .avatar-pick-modal .avatar-pick-header h3 {
+    font-size: 18px;
+  }
+
+  .avatar-pick-modal .avatar-pick-body {
+    padding: 16px;
+  }
 }
 
 @keyframes avatar-pick-backdrop {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes avatar-pick-dialog-in {
+  from { opacity: 0; transform: scale(0.94) translateY(-12px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes avatar-pick-in {
@@ -334,15 +526,15 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ready-images-modal.show,
-  .groups-directory-ready-images-modal.show,
-  .avatar-pick-item,
-  .avatar-pick-item.is-loaded img {
+  .avatar-pick-modal.show,
+  .avatar-pick-modal .avatar-pick-dialog,
+  .avatar-pick-modal .avatar-pick-item,
+  .avatar-pick-modal .avatar-pick-item.is-loaded img {
     animation: none;
   }
 
-  .avatar-pick-skeleton,
-  .avatar-pick-item.avatar-pick-loading::before {
+  .avatar-pick-modal .avatar-pick-skeleton,
+  .avatar-pick-modal .avatar-pick-item.avatar-pick-loading::before {
     animation: none;
   }
 }

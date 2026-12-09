@@ -82,6 +82,23 @@
         }
     };
 
+    // Bütün avatar pencereleri arka plana tıklanınca ve ESC ile kapanır. Kapatma, pencerenin kendi
+    // düğmesine tıklanarak yapılır; böylece her pencerenin kendi kapanış işi (durum sıfırlama vb.) çalışır.
+    // Pencereye özel eski dinleyiciler önce davranıp kapattıysa `.show` kalmadığı için burada iki kez kapatılmaz.
+    const closeAvatarPickModal = modal => {
+        if (modal?.classList.contains('show')) modal.querySelector('.avatar-pick-close')?.click();
+    };
+    document.addEventListener('click', event => {
+        if (event.target instanceof Element && event.target.classList.contains('avatar-pick-modal')) {
+            closeAvatarPickModal(event.target);
+        }
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        const openModals = document.querySelectorAll('.avatar-pick-modal.show');
+        closeAvatarPickModal(openModals[openModals.length - 1]);
+    });
+
     window.safeExternalUrl = function safeExternalUrl(value, fallback = '') {
         if (typeof value !== 'string' || !value.trim()) return fallback;
         try {

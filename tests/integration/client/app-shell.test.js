@@ -676,16 +676,18 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(directoryStyles, /@media \(max-width: 768px\)\s*\{\s*\.tab-view-groups #createGroupModal\s*\{[^}]*align-items:\s*flex-end;[\s\S]*?\.tab-view-groups \.group-modal-content\s*\{[^}]*border-radius:\s*24px 24px 0 0;/);
   assert.doesNotMatch(directoryStyles, /\.tab-view-groups \.join-modal-content(?:::before)?\s*[,{][^}]*(?:border-radius:\s*24px 24px 0 0|mg-sheet-up)/);
   // Pencereler alt menünün görünen üst kenarına oturur (menü -1px ile durduğu için 80px / 58px).
-  assert.match(directoryStyles, /@media \(max-width:\s*1023px\)[\s\S]*?\.tab-view-groups \.modal,[^{]*\{[^}]*bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(directoryStyles, /@media \(max-width:\s*640px\)[\s\S]*?\.tab-view-groups \.modal,[^{]*\{[^}]*bottom:\s*calc\(58px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(directoryStyles, /html\[data-keyboard-open\] \.tab-view-groups \.modal,[^{]*\{\s*bottom:\s*0;/);
+  assert.match(directoryStyles, /@media \(max-width:\s*1023px\)[\s\S]*?\.tab-view-groups \.modal\s*\{[^}]*bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(directoryStyles, /@media \(max-width:\s*640px\)[\s\S]*?\.tab-view-groups \.modal\s*\{[^}]*bottom:\s*calc\(58px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(directoryStyles, /html\[data-keyboard-open\] \.tab-view-groups \.modal\s*\{\s*bottom:\s*0;/);
   assert.match(directoryHtml, /class="groups-directory-ready-images-btn"[\s\S]*?avatar-picker-sparkle[^>]*>✨<[\s\S]*?Avatar seç/);
   assert.equal((directoryHtml.match(/✨/g) || []).length, 3);
   assert.match(directoryHtml, /class="groups-directory-form-group"/);
-  assert.match(directoryHtml, /class="groups-directory-ready-images-modal"/);
+  // Grup/kullanıcı avatarı seçen bütün pencereler ortak `avatar-pick-*` bileşenini kullanır (shell/base.css).
+  assert.match(directoryHtml, /id="groupsDirectoryReadyImagesModal" class="avatar-pick-modal"/);
   assert.match(directoryHtml, /id="groupsDirectoryReadyImagesModal"/);
   assert.match(directoryHtml, /id="groupsDirectoryAvatarGrid"/);
-  assert.match(directory, /className = 'groups-directory-avatar-item'/);
+  assert.match(directory, /className = 'avatar-pick-item'/);
+  assert.doesNotMatch(directory, /groups-directory-avatar-item/);
   assert.match(directory, /groupImageInput\.addEventListener\('change',[\s\S]*?this\.selectedAvatarPath = null/);
   assert.match(directory, /function setAvatarPickerButtonState\(buttonId, isSelected\)[\s\S]*?Avatar seçildi[\s\S]*?classList\.toggle\('is-selected', isSelected\)/);
   assert.doesNotMatch(directory, /fileInputText\.textContent = '(?:Avatar seçildi|Hazır görsel seçildi)'/);
@@ -697,13 +699,14 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(directoryStyles, /@media \(max-width:\s*480px\)[\s\S]*?\.input-container\.image-source-picker\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
   assert.match(managementStyles, /\.group-image-actions \.ok-btn,/);
   assert.doesNotMatch(managementStyles, /^\.ready-images-btn/m);
-  assert.match(managementStyles, /#overlayRoot \.ready-images-modal\s*\{/);
+  assert.doesNotMatch(managementStyles, /ready-images-modal|\.avatar-item\b/);
+  assert.doesNotMatch(directoryStyles, /ready-images-modal|groups-directory-avatar-(?:grid|item)/);
   const directoryClassNames = collectCssClasses(directoryStyles);
   const managementClassNames = collectCssClasses(managementStyles);
   const sharedFeatureClassNames = [...directoryClassNames]
     .filter(className => managementClassNames.has(className))
     .sort();
-  assert.deepEqual(sharedFeatureClassNames, ['selected', 'show']);
+  assert.deepEqual(sharedFeatureClassNames, []);
   const commonOverlayIds = new Set(collectIds(readPublic('fragments/common-overlays.html')));
   const sharedDirectoryOverlayIds = collectIds(directoryHtml)
     .filter(id => commonOverlayIds.has(id));
@@ -716,8 +719,8 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(router, /criticalStyleLinks[\s\S]*?await waitForStyleApplication\(criticalStyleLinks\)[\s\S]*?await activateView\(route, preparedView\)/);
   assert.match(router, /if \(!groupViewPrepared\)[\s\S]*?await activateView\(route(?:, null, \{ keepVisible \})?\);[\s\S]*?if \(sequence !== navigationSequence\) return;[\s\S]*?setOkumalarStylesEnabled\(false\)/);
   assert.doesNotMatch(router, /activeLifecycle = null;\s*setOkumalarStylesEnabled\(route\.requiresGroup\)/);
-  // Davet karşılama formundaki Avatar Seç penceresi stilini management.min.css'ten alır.
-  assert.match(router, /const criticalStyles = isInviteOnboarding\s*\?\s*\['group-common\.min\.css', 'management\.min\.css'\]/);
+  // Davet karşılama formundaki Avatar Seç penceresi ortak shell stilini kullanır; yönetim CSS'i yüklenmez.
+  assert.match(router, /const criticalStyles = isInviteOnboarding\s*\?\s*\['group-common\.min\.css'\]\s*:/);
   assert.match(router, /const criticalStyles = isInviteOnboarding[\s\S]*?: \['group-common\.min\.css', \.\.\.ROUTE_ASSETS\[route\.name\]\.styles\][\s\S]*?loadOkumalarStyles\(criticalStyles\)/);
   assert.match(router, /loadAssetGroup[\s\S]*?loadOkumalarStyles\(assets\.styles\)/);
   assert.match(router, /function resetOkumalarViewForGroup\(nextGroupId\)[\s\S]*?RoTaKipCetele\?\.reset\(nextGroupId\)[\s\S]*?viewCache\.get\('okumalar'\)[\s\S]*?lifecycleCache\.delete\(okumalarView\)[\s\S]*?groupWarmups\.clear\(\)/);
@@ -758,7 +761,7 @@ test('davet onboarding görünümü okuma verilerini ve bileşenlerini başlatma
   const adminModal = readClient('features/groups/admin-modal.js');
 
   assert.match(router, /function isInviteOnboardingRoute\(route, url\)[\s\S]*?route\?\.name === 'okumalar'[\s\S]*?searchParams\.has\('quick-login'\)[\s\S]*?searchParams\.get\('invite'\)/);
-  assert.match(router, /const criticalScripts = isInviteOnboarding[\s\S]*?GROUP_COMMON_SCRIPTS[\s\S]*?const criticalStyles = isInviteOnboarding[\s\S]*?\['group-common\.min\.css', 'management\.min\.css'\][\s\S]*?createFragmentView\('\/fragments\/group-header\.html', route\.name\)/);
+  assert.match(router, /const criticalScripts = isInviteOnboarding[\s\S]*?GROUP_COMMON_SCRIPTS[\s\S]*?const criticalStyles = isInviteOnboarding[\s\S]*?\['group-common\.min\.css'\][\s\S]*?createFragmentView\('\/fragments\/group-header\.html', route\.name\)/);
   assert.match(router, /const data = isInviteOnboarding \? null : await loadGroupData\(groupContext\)/);
   assert.match(router, /async function initOkumalarTab\(options = \{\}\)[\s\S]*?if \(options\.inviteOnboarding === true\)[\s\S]*?initializeGroupUi\(\)[\s\S]*?initializeGroupPage\(\)[\s\S]*?return \{[\s\S]*?readyForPrefetch: Promise\.resolve\(\)[\s\S]*?await loadOkumalarStyles/);
   assert.match(adminModal, /function handleWelcomeModalClose\(\)[\s\S]*?window\.location\.replace\('\/gruplar'\)[\s\S]*?window\.location\.replace\(cleanUrl\)/);
@@ -1371,10 +1374,25 @@ test('gizli grup okuma verilerini yüklemeden mevcut giriş panelini açar', () 
   assert.match(router, /if \(!groupContext\.canRead\)[\s\S]*?return;[\s\S]*?loadGroupData\(groupContext\)/);
 });
 
-test('Okumalardaki avatar pencereleri gizli ve üye özeti iki sütunludur', () => {
-  const commonStyles = readClient('features/groups/admin-modal.css');
+test('Avatar seçici pencereleri tek ortak bileşendir ve üye özeti iki sütunludur', () => {
+  const baseStyles = readClient('shell/base.css');
   const cardStyles = readClient('features/readings/analytics/user-cards.css');
-  assert.match(commonStyles, /\.ready-images-modal:not\(\.show\)\s*\{[^}]*display:\s*none\s*!important/s);
+  const overlays = readPublic('fragments/common-overlays.html');
+  const directoryHtml = readPublic('fragments/gruplar.html');
+  const avatarModalIds = [
+    ...(overlays.match(/id="\w+" class="avatar-pick-modal"/g) || []),
+    ...(directoryHtml.match(/id="\w+" class="avatar-pick-modal"/g) || [])
+  ].map(match => match.match(/id="(\w+)"/)[1]).sort();
+  assert.deepEqual(avatarModalIds, [
+    'addUserAvatarModal', 'adminAvatarModal', 'groupsAuthJoinAvatarModal', 'groupsDirectoryReadyImagesModal',
+    'joinAvatarModal', 'profileAvatarModal', 'readyImagesModal', 'userAvatarModal'
+  ]);
+  assert.doesNotMatch(overlays + directoryHtml, /ready-images-modal|profile-avatar-modal|avatar-grid"/);
+  // Shell her sayfada yüklüdür: pencere, hangi özellik paketi yüklenmiş olursa olsun gizli başlar ve aynı görünür.
+  assert.match(baseStyles, /\.avatar-pick-modal\s*\{[^}]*display:\s*none;[^}]*position:\s*fixed;/s);
+  assert.match(baseStyles, /\.avatar-pick-modal\.show\s*\{[^}]*display:\s*flex;/s);
+  assert.match(baseStyles, /\.avatar-pick-item\s*\{[^}]*width:\s*var\(--avatar-pick-size, 80px\)/s);
+  assert.match(baseStyles, /@media \(max-width: 640px\)\s*\{\s*\.avatar-pick-modal\s*\{[^}]*--avatar-pick-size:\s*68px/s);
   assert.doesNotMatch(cardStyles, /\.user-card\b/);
   assert.match(cardStyles, /\.ok-member-facts\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
 });
@@ -1553,7 +1571,7 @@ test('grup yönetimi satır listesi ve alttan açılan panellerle çalışır', 
   assert.doesNotMatch(manage, /isCetele|groupAmountTypeSelect|tracking-mode-changed/);
   assert.match(buildAssets, /js: \['features\/readings\/group-management\.js', 'features\/readings\/hero-theme-settings\.js', 'features\/readings\/okumalar-manage\.js'\]/);
   assert.match(css, /\.main-area\s*\{[\s\S]*?max-width:\s*100%;[\s\S]*?overflow-x:\s*clip;/);
-  assert.match(css, /#overlayRoot \.ready-images-modal,\s*#overlayRoot #addUserAvatarModal\s*\{[^}]*z-index:\s*10060/);
+  assert.match(css, /#addUserAvatarModal \.existing-user-upload-wrap\s*\{/);
   assert.match(css, /\.managed-user-card-column\s*\{[^}]*display:\s*contents/);
 });
 

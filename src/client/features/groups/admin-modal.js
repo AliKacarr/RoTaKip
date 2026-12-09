@@ -1331,7 +1331,7 @@ async function openProfileAvatarModal() {
     const avatarModal = document.getElementById('profileAvatarModal');
     if (!avatarModal) return;
 
-    avatarModal.style.display = 'flex';
+    avatarModal.classList.add('show');
     if (avatarModal.dataset.avatarsLoaded !== '1') {
         await loadProfileAvatars();
         avatarModal.dataset.avatarsLoaded = '1';
@@ -1340,9 +1340,7 @@ async function openProfileAvatarModal() {
 
 function closeProfileAvatarModal() {
     const avatarModal = document.getElementById('profileAvatarModal');
-    if (avatarModal) {
-        avatarModal.style.display = 'none';
-    }
+    avatarModal?.classList.remove('show');
 }
 
 async function loadProfileAvatars() {
@@ -1358,7 +1356,7 @@ async function loadProfileAvatars() {
         
         avatars.forEach((avatar, index) => {
             const avatarItem = document.createElement('div');
-            avatarItem.className = 'profile-modal-avatar-item';
+            avatarItem.className = 'avatar-pick-item';
             avatarItem.innerHTML = `
                 <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
             `;
@@ -1800,7 +1798,7 @@ async function loadUserAvatarOptions() {
         
         avatars.forEach((avatar, index) => {
             const avatarItem = document.createElement('div');
-            avatarItem.className = 'avatar-item';
+            avatarItem.className = 'avatar-pick-item';
             avatarItem.innerHTML = `
                 <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
             `;
@@ -1863,7 +1861,7 @@ async function loadGroupsAuthJoinAvatarOptions() {
 
         avatars.forEach((avatar, index) => {
             const avatarItem = document.createElement('div');
-            avatarItem.className = 'avatar-item';
+            avatarItem.className = 'avatar-pick-item';
             avatarItem.innerHTML = `
                 <img src=\"/userAvatars/${avatar}\" alt=\"${avatar}\">
             `;

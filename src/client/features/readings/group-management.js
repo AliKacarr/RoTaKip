@@ -1857,12 +1857,12 @@ async function loadAvatarOptions() {
 
             avatars.forEach((avatar, index) => {
                 const avatarItem = document.createElement('div');
-                avatarItem.className = 'avatar-item';
+                avatarItem.className = 'avatar-pick-item';
                 avatarItem.dataset.avatarPath = avatar.path;
 
                 avatarItem.innerHTML = `
                     <img src="${avatar.path}" alt="Avatar">
-                    <div class="check-icon">
+                    <div class="avatar-pick-check">
                         <i class="fa-solid fa-check"></i>
                     </div>
                 `;
@@ -1883,7 +1883,7 @@ async function loadAvatarOptions() {
 // Avatar seç
 function selectAvatar(avatarPath, avatarElement) {
     // Önceki seçimi kaldır
-    document.querySelectorAll('.avatar-item').forEach(item => {
+    document.querySelectorAll('#avatarGrid .avatar-pick-item').forEach(item => {
         item.classList.remove('selected');
     });
 
@@ -2631,7 +2631,7 @@ function showNotification(message, type = 'info') {
 async function toggleAddUserAvatarModal() {
     const modal = document.getElementById('addUserAvatarModal');
     ensureExistingUserUploadAreaInAvatarModal();
-    const headerTitle = modal ? modal.querySelector('.modal-header h3') : null;
+    const headerTitle = modal ? modal.querySelector('.avatar-pick-header h3') : null;
     const uploadWrap = modal ? modal.querySelector('.existing-user-upload-wrap') : null;
     if (headerTitle) {
         if (avatarSelectionContext.mode === 'existing-user') {
@@ -2815,7 +2815,7 @@ async function removeExistingUserImage(userId) {
 function ensureExistingUserUploadAreaInAvatarModal() {
     const modal = document.getElementById('addUserAvatarModal');
     if (!modal) return;
-    const modalBody = modal.querySelector('.modal-body');
+    const modalBody = modal.querySelector('.avatar-pick-body');
     if (!modalBody) return;
 
     let uploadWrap = modalBody.querySelector('.existing-user-upload-wrap');
@@ -2905,7 +2905,7 @@ async function loadAddUserAvatarOptions() {
 
         avatars.forEach((avatar, index) => {
             const avatarItem = document.createElement('div');
-            avatarItem.className = 'avatar-item';
+            avatarItem.className = 'avatar-pick-item';
             avatarItem.innerHTML = `
                 <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
             `;

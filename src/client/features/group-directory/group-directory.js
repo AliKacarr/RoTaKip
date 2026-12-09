@@ -996,7 +996,7 @@ class GroupsPage {
             
             avatars.forEach((avatar, index) => {
                 const avatarItem = document.createElement('div');
-                avatarItem.className = 'groups-directory-avatar-item';
+                avatarItem.className = 'avatar-pick-item';
                 avatarItem.innerHTML = `<img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">`;
                 
                 window.avatarPicker?.decorate(avatarItem, index);
@@ -1325,12 +1325,12 @@ class GroupsPage {
                 
                 avatars.forEach((avatar, index) => {
                     const avatarItem = document.createElement('div');
-                    avatarItem.className = 'groups-directory-avatar-item';
+                    avatarItem.className = 'avatar-pick-item';
                     avatarItem.dataset.avatarPath = avatar.path;
                     
                     avatarItem.innerHTML = `
                         <img src="${avatar.path}" alt="Avatar">
-                        <div class="groups-directory-avatar-check-icon">
+                        <div class="avatar-pick-check">
                             <i class="fa-solid fa-check"></i>
                         </div>
                     `;
@@ -1351,7 +1351,7 @@ class GroupsPage {
     // Avatar seç
     selectAvatar(avatarPath, avatarElement) {
         // Önceki seçimi kaldır
-        document.querySelectorAll('.groups-directory-avatar-item').forEach(item => {
+        document.querySelectorAll('#groupsDirectoryAvatarGrid .avatar-pick-item').forEach(item => {
             item.classList.remove('selected');
         });
         
@@ -1827,7 +1827,7 @@ class AvatarModalManager {
             
             avatars.forEach((avatar, index) => {
                 const avatarItem = document.createElement('div');
-                avatarItem.className = 'groups-directory-avatar-item';
+                avatarItem.className = 'avatar-pick-item';
                 avatarItem.innerHTML = `<img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">`;
                 
                 window.avatarPicker?.decorate(avatarItem, index);

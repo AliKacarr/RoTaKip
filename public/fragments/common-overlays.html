@@ -152,20 +152,20 @@
   </div>
 
   <!-- Groups Auth Join Avatar Selection Modal -->
-  <div id="groupsAuthJoinAvatarModal" class="ready-images-modal">
-    <div class="ready-images-modal-content">
-      <div class="modal-header">
-        <h3>
-          <i class="fa-solid fa-images"></i>
+  <div id="groupsAuthJoinAvatarModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="groupsAuthJoinAvatarModalTitle">
+    <div class="avatar-pick-dialog">
+      <div class="avatar-pick-header">
+        <h3 id="groupsAuthJoinAvatarModalTitle">
+          <i class="fa-solid fa-images" aria-hidden="true"></i>
           Avatar Seç
         </h3>
-        <button type="button" class="groups-auth-join-avatar-close-btn" onclick="toggleGroupsAuthJoinAvatarModal()">
-          <i class="fas fa-times"></i>
+        <button type="button" class="avatar-pick-close" onclick="toggleGroupsAuthJoinAvatarModal()" aria-label="Kapat">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
-      <div class="modal-body">
-        <div class="avatar-grid" id="groupsAuthJoinAvatarGrid">
-          <!-- User avatar resimleri JavaScript ile yüklenecek -->
+      <div class="avatar-pick-body">
+        <div class="avatar-pick-grid" id="groupsAuthJoinAvatarGrid">
+          <!-- Kullanıcı avatarları JavaScript ile yüklenecek -->
         </div>
       </div>
     </div>
@@ -320,20 +320,20 @@
   </div>
 
   <!-- Profil Avatar Seçim Modal -->
-  <div id="profileAvatarModal" class="profile-avatar-modal">
-    <div class="profile-avatar-modal-content">
-      <div class="profile-avatar-modal-header">
-        <h3>
-          <i class="fa-solid fa-images"></i>
+  <div id="profileAvatarModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="profileAvatarModalTitle">
+    <div class="avatar-pick-dialog">
+      <div class="avatar-pick-header">
+        <h3 id="profileAvatarModalTitle">
+          <i class="fa-solid fa-images" aria-hidden="true"></i>
           Avatar Seç
         </h3>
-        <button class="profile-avatar-modal-close-btn" onclick="closeProfileAvatarModal()">
-          <i class="fa-solid fa-times"></i>
+        <button type="button" class="avatar-pick-close" onclick="closeProfileAvatarModal()" aria-label="Kapat">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
-      <div class="profile-avatar-modal-body">
-        <div class="profile-modal-avatar-grid" id="profileAvatarGrid">
-          <!-- Avatarlar JavaScript ile yüklenecek -->
+      <div class="avatar-pick-body">
+        <div class="avatar-pick-grid" id="profileAvatarGrid">
+          <!-- Kullanıcı avatarları JavaScript ile yüklenecek -->
         </div>
       </div>
     </div>
@@ -763,60 +763,60 @@
     </div>
 
     <!-- Hazır Görseller Modal -->
-    <div id="readyImagesModal" class="ready-images-modal">
-      <div class="ready-images-modal-content">
-        <div class="modal-header">
-          <h3>
-            <i class="fa-solid fa-images"></i>
+    <div id="readyImagesModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="readyImagesModalTitle">
+      <div class="avatar-pick-dialog">
+        <div class="avatar-pick-header">
+          <h3 id="readyImagesModalTitle">
+            <i class="fa-solid fa-images" aria-hidden="true"></i>
             Hazır Görseller
           </h3>
-          <button type="button" class="modal-close-btn" onclick="toggleReadyImagesModal()">
-            <i class="fa-solid fa-times"></i>
+          <button type="button" class="avatar-pick-close" onclick="toggleReadyImagesModal()" aria-label="Kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="modal-body">
-          <div class="avatar-grid" id="avatarGrid">
-            <!-- Avatar resimleri JavaScript ile yüklenecek -->
+        <div class="avatar-pick-body">
+          <div class="avatar-pick-grid" id="avatarGrid">
+            <!-- Grup avatarları JavaScript ile yüklenecek -->
           </div>
         </div>
       </div>
     </div>
 
     <!-- User Avatar Selection Modal -->
-    <div id="userAvatarModal" class="ready-images-modal">
-      <div class="ready-images-modal-content">
-        <div class="modal-header">
-          <h3>
-            <i class="fa-solid fa-images"></i>
+    <div id="userAvatarModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="userAvatarModalTitle">
+      <div class="avatar-pick-dialog">
+        <div class="avatar-pick-header">
+          <h3 id="userAvatarModalTitle">
+            <i class="fa-solid fa-images" aria-hidden="true"></i>
             Avatar Seç
           </h3>
-          <button type="button" class="modal-close-btn" onclick="toggleUserAvatarModal()">
-            <i class="fas fa-times"></i>
+          <button type="button" class="avatar-pick-close" onclick="toggleUserAvatarModal()" aria-label="Kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="modal-body">
-          <div class="avatar-grid" id="userAvatarGrid">
-            <!-- User avatar resimleri JavaScript ile yüklenecek -->
+        <div class="avatar-pick-body">
+          <div class="avatar-pick-grid" id="userAvatarGrid">
+            <!-- Kullanıcı avatarları JavaScript ile yüklenecek -->
           </div>
         </div>
       </div>
     </div>
 
     <!-- Add User Avatar Selection Modal -->
-    <div id="addUserAvatarModal" class="ready-images-modal">
-      <div class="ready-images-modal-content">
-        <div class="modal-header">
-          <h3>
-            <i class="fa-solid fa-images"></i>
+    <div id="addUserAvatarModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="addUserAvatarModalTitle">
+      <div class="avatar-pick-dialog">
+        <div class="avatar-pick-header">
+          <h3 id="addUserAvatarModalTitle">
+            <i class="fa-solid fa-images" aria-hidden="true"></i>
             Avatar Seç
           </h3>
-          <button type="button" class="modal-close-btn" onclick="toggleAddUserAvatarModal()">
-            <i class="fas fa-times"></i>
+          <button type="button" class="avatar-pick-close" onclick="toggleAddUserAvatarModal()" aria-label="Kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="modal-body">
-          <div class="avatar-grid" id="addUserAvatarGrid">
-            <!-- User avatar resimleri JavaScript ile yüklenecek -->
+        <div class="avatar-pick-body">
+          <div class="avatar-pick-grid" id="addUserAvatarGrid">
+            <!-- Kullanıcı avatarları JavaScript ile yüklenecek -->
           </div>
         </div>
       </div>

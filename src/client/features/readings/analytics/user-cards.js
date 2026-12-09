@@ -416,7 +416,7 @@
         ${row.league ? `<img src="/images/${esc(row.league.img)}" alt="" width="52" height="52">` : ''}
         <div>
           <strong>${row.league ? esc(row.league.name) : ''}</strong>
-          <span>${progress && progress.next ? `${esc(progress.next.name)} ligine ${progress.remaining} gün` : 'En üst lig'}</span>
+          <span>${progress && progress.next ? `${esc(progress.next.name)} ligine ${progress.remaining} gün kaldı` : 'En üst lig'}</span>
         </div>
       </div>
       <dl class="ok-member-facts">

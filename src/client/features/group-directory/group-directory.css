@@ -1534,164 +1534,12 @@ h3#joinGroupName{
     min-width: 0;
 }
 
-/* ==================== Avatar Selection Modals ==================== */
-.groups-directory-ready-images-modal {
-    display: none;
-    position: fixed;
-    z-index: 2000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(4px);
-}
-
-.groups-directory-ready-images-modal.show {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#joinAvatarModal,
-#adminAvatarModal {
-    z-index: 10010 !important;
-}
-
-.groups-directory-ready-images-modal-content {
-    background-color: white;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    max-width: 90vw;
-    max-height: 90vh;
-    width: 500px;
-    overflow: hidden;
-    animation: modalSlideIn 0.3s ease-out;
-}
-
+/* Avatar seçici pencerelerinin stili ortaktır: shell'deki `avatar-pick-*` sınıfları. */
 @media (max-width: 1023px) {
     .group-modal-content,
-    .join-modal-content,
-    .groups-directory-ready-images-modal-content {
+    .join-modal-content {
         scale: 1;
     }
-}
-
-.groups-directory-ready-images-modal-content .groups-directory-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.groups-directory-ready-images-modal-content .groups-directory-modal-header h3 {
-    margin: 0;
-    font-size: 23px;
-    font-weight: 600;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.groups-directory-ready-images-modal-content .groups-directory-modal-header h3 i {
-    color: #ffffff;
-}
-
-.groups-directory-ready-images-modal-content .groups-directory-modal-close-btn {
-    background: none;
-    border: none;
-    font-size: 24px;
-    color: #ffffff;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.groups-directory-ready-images-modal-content .groups-directory-modal-close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-}
-
-.groups-directory-ready-images-modal-content .groups-directory-modal-body {
-    padding: 20px;
-    max-height: 60vh;
-    overflow-y: auto;
-    transition: max-height 0.3s ease-out;
-}
-
-.groups-directory-avatar-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 15px;
-    padding: 5px;
-    min-height: min(480px, calc(60vh - 50px));
-    transition: height 0.3s ease-out;
-}
-
-.groups-directory-avatar-item {
-    padding: 5px;
-    position: relative;
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: all 0.3s ease;
-    background-color: #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-    justify-self: center;
-}
-
-.groups-directory-avatar-item:hover {
-    border-color: #5b9bd5;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-}
-
-.groups-directory-avatar-item.selected {
-    border-color: #28a745;
-    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
-}
-
-.groups-directory-avatar-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    transition: transform 0.3s ease;
-}
-
-.groups-directory-avatar-item:hover img {
-    transform: scale(1.05);
-}
-
-.groups-directory-avatar-item .groups-directory-avatar-check-icon {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    background-color: #28a745;
-    color: white;
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    opacity: 0;
-    transition: 0.3s ease;
-}
-
-.groups-directory-avatar-item.selected .groups-directory-avatar-check-icon {
-    opacity: 1;
 }
 
 /* ==================== Confirm Modal ==================== */
@@ -2152,14 +2000,12 @@ h3#joinGroupName{
         font-size: 14px;
     }
 
-    .modal,
-    .groups-directory-ready-images-modal.show {
+    .modal {
         padding: 12px;
     }
 
     .group-modal-content,
-    .join-modal-content,
-    .groups-directory-ready-images-modal-content {
+    .join-modal-content {
         width: 100%;
         max-width: 520px;
         max-height: calc(100dvh - 24px);
@@ -2168,21 +2014,18 @@ h3#joinGroupName{
         scale: 1;
     }
 
-    .groups-directory-modal-header,
-    .groups-directory-ready-images-modal-content .groups-directory-modal-header {
+    .groups-directory-modal-header {
         padding: 14px 16px;
     }
 
-    .groups-directory-modal-header h2,
-    .groups-directory-ready-images-modal-content .groups-directory-modal-header h3 {
+    .groups-directory-modal-header h2 {
         min-width: 0;
         font-size: 19px;
         line-height: 1.25;
     }
 
     .groups-directory-modal-body,
-    .join-form-content,
-    .groups-directory-ready-images-modal-content .groups-directory-modal-body {
+    .join-form-content {
         padding: 18px;
     }
 
@@ -2203,17 +2046,6 @@ h3#joinGroupName{
     .join-modal-close-btn {
         top: 12px;
         right: 12px;
-    }
-
-    .groups-directory-avatar-grid {
-        grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-        gap: 10px;
-        min-height: min(390px, calc(60dvh - 50px));
-    }
-
-    .groups-directory-avatar-item {
-        width: 68px;
-        height: 68px;
     }
 
     .toast,
@@ -2278,28 +2110,24 @@ h3#joinGroupName{
 /* Keep fixed dialogs above the bottom application navigation. Menü `bottom: -1px` ile durduğu için
    görünen yüksekliği 80px / 58px'tir; pencere tam onun üst kenarına oturur (arada boşluk kalmaz). */
 @media (max-width: 1023px) {
-    .tab-view-groups .modal,
-    .tab-view-groups .groups-directory-ready-images-modal {
+    .tab-view-groups .modal {
         top: 0;
         bottom: calc(80px + env(safe-area-inset-bottom, 0px));
         height: auto;
     }
 
     .tab-view-groups .group-modal-content,
-    .tab-view-groups .join-modal-content,
-    .tab-view-groups .groups-directory-ready-images-modal-content {
+    .tab-view-groups .join-modal-content {
         max-height: calc(100dvh - 80px - env(safe-area-inset-bottom, 0px) - 24px);
     }
 
     /* Uygulamada klavye açıkken alt menü gizlenir; pencere de klavyenin üstüne iner. */
-    html[data-keyboard-open] .tab-view-groups .modal,
-    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal {
+    html[data-keyboard-open] .tab-view-groups .modal {
         bottom: 0;
     }
 
     html[data-keyboard-open] .tab-view-groups .group-modal-content,
-    html[data-keyboard-open] .tab-view-groups .join-modal-content,
-    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal-content {
+    html[data-keyboard-open] .tab-view-groups .join-modal-content {
         max-height: calc(100dvh - 24px);
     }
 }
@@ -2311,25 +2139,21 @@ h3#joinGroupName{
         bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     }
 
-    .tab-view-groups .modal,
-    .tab-view-groups .groups-directory-ready-images-modal {
+    .tab-view-groups .modal {
         bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     }
 
     .tab-view-groups .group-modal-content,
-    .tab-view-groups .join-modal-content,
-    .tab-view-groups .groups-directory-ready-images-modal-content {
+    .tab-view-groups .join-modal-content {
         max-height: calc(100dvh - 58px - env(safe-area-inset-bottom, 0px) - 24px);
     }
 
-    html[data-keyboard-open] .tab-view-groups .modal,
-    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal {
+    html[data-keyboard-open] .tab-view-groups .modal {
         bottom: 0;
     }
 
     html[data-keyboard-open] .tab-view-groups .group-modal-content,
-    html[data-keyboard-open] .tab-view-groups .join-modal-content,
-    html[data-keyboard-open] .tab-view-groups .groups-directory-ready-images-modal-content {
+    html[data-keyboard-open] .tab-view-groups .join-modal-content {
         max-height: calc(100dvh - 24px);
     }
 }
