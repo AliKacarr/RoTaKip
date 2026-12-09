@@ -232,6 +232,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Aynı sınıf kanal açılır menüsünde kendi içinde kayan liste yapar; Hesabım'da sayfa kayar (kaydırma listede takılmasın). */
+  overflow: visible;
+  overscroll-behavior: auto;
 }
 
 .videos-channel-item {
@@ -245,6 +248,12 @@
 
 .videos-channel-item:last-child {
   border-bottom: 0;
+}
+
+/* Kanallar listesi: hover/odak zemininde avatar ve düğme kenara yapışmasın; negatif margin içeriği başlıkla hizalı tutar. */
+.videos-channel-section .videos-channel-item {
+  margin-inline: -12px;
+  padding-inline: 12px;
 }
 
 .videos-channel-open {

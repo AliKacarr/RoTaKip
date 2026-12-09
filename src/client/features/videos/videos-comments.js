@@ -775,11 +775,8 @@
 
         // ---------- Sunucu işlemleri ----------
 
-        async ensureAuthor() {
-            const current = ns.store.commentAuthor();
-            if (current) return current;
-            const body = await ns.api.createCommentAuthor();
-            return ns.store.setCommentAuthor(body.author);
+        ensureAuthor() {
+            return ensureCommentAuthor();
         }
 
         handleAuthError(error) {
@@ -939,6 +936,20 @@
                 if (!this.handleAuthError(error)) ns.toast(error.message || 'Yorum silinemedi');
             }
         }
+    }
+
+    // Cihazda yorum kimliği yoksa sunucudan varsayılan adla ("Okur 1234") bir kimlik alır. Aynı anda gelen çağrılar
+    // tek istek paylaşır; böylece Hesabım ile yorum kutusu art arda açılsa da çift kimlik oluşmaz.
+    let authorRequest = null;
+    function ensureCommentAuthor() {
+        const current = ns.store.commentAuthor();
+        if (current) return Promise.resolve(current);
+        if (!authorRequest) {
+            authorRequest = ns.api.createCommentAuthor()
+                .then(body => ns.store.commentAuthor() || ns.store.setCommentAuthor(body.author))
+                .finally(() => { authorRequest = null; });
+        }
+        return authorRequest;
     }
 
     // ---------- Yerleşim ----------
@@ -1263,6 +1274,8 @@
 
     // Hesabım'dan yorum adı değiştirilir (ya da henüz kimlik yoksa seçilen adla oluşturulur). Yazarın bellekteki
     // eski yorumları da yeni adı gösterir; sunucu kayıtlı yorumları zaten günceller. Hata olursa fırlatır.
+    controller.ensureAuthor = ensureCommentAuthor;
+
     controller.renameAuthor = async function renameAuthor(name) {
         const clean = String(name || '').trim();
         let body;

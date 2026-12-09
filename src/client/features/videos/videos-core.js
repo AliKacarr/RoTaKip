@@ -567,7 +567,11 @@
     // `videos-subscribe-labeled` (arama sonucundaki kanal kartı): zil + "Abone olundu" + ok.
     const SUBSCRIBED_LABELED = '<i class="fa-regular fa-bell" aria-hidden="true"></i><span>Abone olundu</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
 
-    function subscribedContent(short, labeled = false) {
+    // `videos-subscribe-plain` (Kanallar listesi): zilsiz "Abone olundu" + ok.
+    const SUBSCRIBED_PLAIN = '<span>Abone olundu</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+
+    function subscribedContent(short, labeled = false, plain = false) {
+        if (plain) return SUBSCRIBED_PLAIN;
         if (labeled) return SUBSCRIBED_LABELED;
         return short ? 'Abone olundu' : SUBSCRIBED_ICONS;
     }
@@ -576,10 +580,11 @@
         const label = ns.channelLabel(button.dataset.channelId);
         const short = button.classList.contains('videos-subscribe-short');
         const labeled = button.classList.contains('videos-subscribe-labeled');
+        const plain = button.classList.contains('videos-subscribe-plain');
         button.classList.toggle('is-subscribed', subscribed);
         button.setAttribute('aria-pressed', subscribed ? 'true' : 'false');
         button.setAttribute('aria-label', subscribed ? `${label} kanalına abonesin; abonelikten çıkmak için dokun` : `${label} kanalına abone ol`);
-        button.innerHTML = subscribed ? subscribedContent(short, labeled) : 'Abone ol';
+        button.innerHTML = subscribed ? subscribedContent(short, labeled, plain) : 'Abone ol';
     }
 
     ns.subscribeButtonHtml = function subscribeButtonHtml(channelId, className = '') {
@@ -587,10 +592,11 @@
         const subscribed = Boolean(ns.store?.isSubscribed(channelId));
         const short = className.includes('videos-subscribe-short');
         const labeled = className.includes('videos-subscribe-labeled');
+        const plain = className.includes('videos-subscribe-plain');
         const classes = `videos-subscribe${className ? ` ${className}` : ''}${subscribed ? ' is-subscribed' : ''}`;
         const label = ns.escape(ns.channelLabel(channelId));
         const ariaLabel = subscribed ? `${label} kanalına abonesin; abonelikten çıkmak için dokun` : `${label} kanalına abone ol`;
-        return `<button type="button" class="${classes}" data-action="subscribe-toggle" data-channel-id="${ns.escape(channelId)}" aria-pressed="${subscribed ? 'true' : 'false'}" aria-label="${ariaLabel}"${short && subscribed ? ' hidden' : ''}>${subscribed ? subscribedContent(short, labeled) : 'Abone ol'}</button>`;
+        return `<button type="button" class="${classes}" data-action="subscribe-toggle" data-channel-id="${ns.escape(channelId)}" aria-pressed="${subscribed ? 'true' : 'false'}" aria-label="${ariaLabel}"${short && subscribed ? ' hidden' : ''}>${subscribed ? subscribedContent(short, labeled, plain) : 'Abone ol'}</button>`;
     };
 
     // `pressed`: az önce basılan düğme; Shorts'ta yalnız o düğme abone olunca zil olarak görünür kalır.

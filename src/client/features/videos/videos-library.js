@@ -251,6 +251,7 @@
                         <a class="videos-pill" href="${ns.TAB_PATH}?bolum=hesabim&amp;liste=kanallar" data-library-list="kanallar">Kanalları keşfet</a>
                     </div>`
                 : '<p class="videos-muted videos-library-empty">Kanallar yükleniyor…</p>';
+            this.ensureCommentName();
             this.container.innerHTML = `
                 <section class="videos-library-block videos-comment-name" data-comment-name>${this.commentNameHtml()}</section>
 
@@ -281,7 +282,8 @@
         },
 
         // ---------- Yorum adı ----------
-        // Yorumlarda görünen ad ilk yorumda otomatik atanır ("Okur 1234"); kişi burada değiştirir.
+        // Yorumlarda görünen ad otomatik atanır ("Okur 1234"): kimlik yoksa Hesabım açılınca oluşturulur, kişi burada
+        // değiştirir. Kimlik gelene kadar (ya da istek başarısızsa) "Adını belirle" görünür.
         commentNameHtml() {
             const author = ns.store.commentAuthor();
             const head = '<h2 class="videos-block-title">Hoş geldin!</h2>';
@@ -302,6 +304,12 @@
                 <strong class="videos-comment-name-text">${title}</strong>
                 <button type="button" class="videos-icon-button videos-comment-name-edit" data-comment-name-edit aria-label="${label}" title="${label}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
             </div>`;
+        },
+
+        ensureCommentName() {
+            if (ns.store.commentAuthor()) return;
+            // Başarılı olursa store 'comment-author' yayar ve blok kendini günceller.
+            ns.comments?.ensureAuthor?.().catch(() => {});
         },
 
         renderCommentName() {
@@ -444,7 +452,7 @@
                         <ul class="videos-channel-list">${items.map(channel => row(channel, control(channel))).join('')}</ul>
                     </section>`
                 : '');
-            const subscribe = channel => ns.subscribeButtonHtml(channel.id);
+            const subscribe = channel => ns.subscribeButtonHtml(channel.id, 'videos-subscribe-plain');
             const unhide = channel => `<button type="button" class="videos-subscribe is-subscribed" data-action="unhide-channel" data-channel-id="${ns.escape(channel.id)}">Geri aç</button>`;
             this.container.innerHTML = `${this.listHeaderHtml('Kanallar')}
                 ${section('Abonelikler', subscribed, subscribe)}

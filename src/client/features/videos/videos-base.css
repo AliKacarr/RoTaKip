@@ -304,11 +304,6 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   outline: none;
 }
 
-/* Kanal satırında hover/odak zemini satırın tamamını (onay kutusu dahil) kaplar. */
-.videos .videos-channel-item {
-  border-radius: 10px;
-}
-
 .videos .videos-channel-item:hover,
 .videos .videos-channel-item:has(:focus-visible) {
   background: var(--videos-soft);
@@ -1105,4 +1100,70 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   .videos-icon-button {
     transition: none;
   }
+}
+
+/* ---------- Aşağı çekip yenileme göstergesi ---------- */
+
+.videos-pull {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  z-index: 8500;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.videos-pull.is-animated {
+  transition: transform 0.25s ease, opacity 0.25s ease, clip-path 0.25s ease;
+}
+
+.videos-pull i {
+  color: #606060;
+  font-size: 17px;
+}
+
+.videos-pull.is-ready i {
+  color: var(--videos-text);
+}
+
+.videos-pull svg {
+  display: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #0f0f0f;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* Bırakınca ok yerine çizgi görünür; kendi etrafında döner, uzunluğu artıp azalır. */
+.videos-pull.is-spinning i {
+  display: none;
+}
+
+.videos-pull.is-spinning svg {
+  display: block;
+  animation: videos-pull-rotate 1.4s linear infinite;
+}
+
+.videos-pull.is-spinning circle {
+  animation: videos-pull-arc 1.4s ease-in-out infinite;
+}
+
+@keyframes videos-pull-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes videos-pull-arc {
+  0% { stroke-dasharray: 4 56.55; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 40 56.55; stroke-dashoffset: -15; }
+  100% { stroke-dasharray: 4 56.55; stroke-dashoffset: -52.55; }
 }

@@ -177,13 +177,14 @@
         logRoute(route);
     }
 
-    // Seçili sekme görünümün sekmesidir (izleme sayfası "Videolar" altında sayılır); kanal süzgeci
+    // Seçili sekme görünümün sekmesidir (izleme ve arama sayfaları "Ana Sayfa" altında sayılır); kanal süzgeci
     // sekmelerin sonundaki açılır listede gösterilir.
     function syncSectionTabs({ animate = false } = {}) {
         if (!page) return;
         const view = currentRoute?.view;
         page.querySelectorAll('.videos-section-tab').forEach(tab => {
-            const selected = tab.dataset.section === view || (view === 'watch' && tab.dataset.section === 'feed');
+            const selected = tab.dataset.section === view
+                || ((view === 'watch' || view === 'search') && tab.dataset.section === 'feed');
             tab.classList.toggle('is-active', selected);
             if (selected) tab.setAttribute('aria-current', 'page');
             else tab.removeAttribute('aria-current');
@@ -365,7 +366,8 @@
     }
 
     // Önce cihazdaki son yanıt anında çizilir, ardından sunucudan taze veri istenir.
-    function loadHome({ force = false } = {}) {
+    // `wait`: veri zaten varsa bile sunucudan gelecek yanıt beklenir (aşağı çekip yenileme).
+    function loadHome({ force = false, wait = false } = {}) {
         const filter = ns.store.feedFilter();
         if (force) ns.api.forgetHome();
         if (!homeData) {
@@ -386,7 +388,24 @@
             }
             return homeData;
         });
-        return homeData ? Promise.resolve(homeData) : request;
+        return homeData && !wait ? Promise.resolve(homeData) : request;
+    }
+
+    // Aşağı çekip yenileme: ana veri sunucudan yeniden istenir, ardından akış ya da Shorts listesi baştan
+    // (karıştırılarak) kurulur. Bağlantı yoksa eldeki veriyle yeniden karıştırılır.
+    async function pullRefresh(view) {
+        homeLoadedAt = Date.now();
+        await loadHome({ force: true, wait: true });
+        if (!isActive() || currentRoute?.view !== view) return;
+        if (view === 'shorts') {
+            ns.comments.closeAll();
+            ns.shorts.reset();
+            await ns.shorts.enter({ videoId: null });
+            return;
+        }
+        feedScrollY = 0;
+        ns.feed.refresh();
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }
 
     // Akış verisi arka planda sunucudan tazelenir (çok sık değil); gelince akış/Shorts onu kullanır.
@@ -1201,6 +1220,7 @@
         if (!page) return;
         Object.values(sections).forEach(section => section.init(page));
         bindEvents();
+        ns.pullRefresh.init(page);
         active = Boolean(page.closest('#tabContent')) && window.location.pathname.replace(/\/$/, '') === TAB_PATH;
         entryGlowPending = active;
         setChromeEnabled(active);
@@ -1271,6 +1291,7 @@
         syncChrome: onChromeScroll,
         homeReady,
         loadHome,
+        pullRefresh,
         navigateTo
     };
 
