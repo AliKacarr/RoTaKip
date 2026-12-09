@@ -2,22 +2,58 @@
     --ph-accent: var(--tf-accent);
 }
 
+/* Bölümler İlim / Dinle / Araçlar başlıkları altında iki sütunlu ızgarada; `is-wide` kartlar tam satır kaplar. */
 .tefekkur-page .tefekkur-section-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+.tefekkur-page .tefekkur-section-list > li {
+    display: flex;
+    min-width: 0;
+}
+
+.tefekkur-page .tefekkur-section-list > li.is-wide,
+.tefekkur-page .tefekkur-section-list > li.tefekkur-section-heading {
+    grid-column: 1 / -1;
+}
+
+.tefekkur-page .tefekkur-section-heading {
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 0 2px 6px;
+    border-bottom: 1px solid var(--tf-border);
+}
+
+.tefekkur-page .tefekkur-section-heading:first-child {
+    margin-top: 0;
+}
+
+.tefekkur-page .tefekkur-section-heading h3 {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--tf-text);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
 .tefekkur-page .tefekkur-section-row {
     display: flex;
-    align-items: center;
-    gap: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
     width: 100%;
-    min-height: 78px;
-    padding: 12px 20px 12px 14px;
+    min-height: 132px;
+    padding: 14px;
     /* Tesbihat vakit satırları gibi: tam renkli kenarlık ve dolgun renkli zemin. */
     border: 1px solid var(--section-color, var(--tf-border));
     border-radius: 16px;
@@ -57,8 +93,9 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 700;
+    line-height: 1.2;
 }
 
 .tefekkur-page .tefekkur-section-name small {
@@ -69,9 +106,24 @@
 }
 
 .tefekkur-page .tefekkur-section-chevron {
+    display: none;
     flex: 0 0 auto;
     color: var(--section-dark, var(--tf-muted));
     font-size: 18px;
+}
+
+/* Geniş kart: simge solda, metin ortada, ok sağda. */
+.tefekkur-page .is-wide > .tefekkur-section-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    min-height: 78px;
+    padding: 12px 20px 12px 14px;
+}
+
+.tefekkur-page .is-wide > .tefekkur-section-row .tefekkur-section-chevron {
+    display: inline;
 }
 
 /* Radyo çalarken ana listenin üstünde görünen mini çalar. */
@@ -176,11 +228,20 @@
         margin: 0px;
     }
 
+    .tefekkur-page .tefekkur-section-heading h3 {
+        font-size: 18px !important;
+    }
+
     .tefekkur-page .tefekkur-section-row {
-        gap: 12px;
+        gap: 10px;
         min-height: 68px;
-        padding: 10px 14px;
+        padding: 12px;
         border-radius: 14px;
+    }
+
+    .tefekkur-page .is-wide > .tefekkur-section-row {
+        gap: 12px;
+        padding: 10px 14px;
     }
 
     .tefekkur-page .tefekkur-section-icon {
