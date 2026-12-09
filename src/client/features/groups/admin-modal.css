@@ -140,7 +140,7 @@
     right: 0;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     padding: max(10px, env(safe-area-inset-top, 0px)) 10px 0;
 }
 
@@ -287,7 +287,7 @@
 
     /* Telefonda üst çubuk küçülür: simgeler kapağın 16px iç boşluğuyla aynı hizada, çubuk adın üstüne taşmaz. */
     .okumalar-hero-bar {
-        gap: 0;
+        gap: 4px;
         padding: max(8px, env(safe-area-inset-top, 0px)) 7px 0;
     }
 
@@ -296,7 +296,7 @@
     .okumalar-announce-button {
         width: 38px;
         height: 38px;
-        font-size: 18px;
+        font-size: 17px;
     }
 
     .okumalar-announce-count {
@@ -1622,6 +1622,21 @@
   object-fit: cover;
 }
 
+.welcome-fade-img {
+  opacity: 0;
+  transition: opacity 0.5s ease 0.15s;
+}
+
+.welcome-fade-img.is-loaded {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-fade-img {
+    transition: none;
+  }
+}
+
 .welcome-invite-group-details {
   flex: 1;
   text-align: left;
@@ -1975,7 +1990,7 @@
     text-align: center;
     gap: 15px;
   }
-  
+
   .welcome-invite-group-avatar {
     width: 70px;
     height: 70px;

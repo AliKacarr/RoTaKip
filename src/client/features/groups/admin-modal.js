@@ -787,6 +787,23 @@ window.initializeAdminModal = function initializeAdminModal() {
         });
     }
 
+    // Resmi yüklendiği anda yumuşakça (opacity geçişiyle) gösterir; hata olursa yedek resme düşer.
+    function fadeInWelcomeImage(img, src, fallback) {
+        if (!img) return;
+        const reveal = () => img.classList.add('is-loaded');
+        img.classList.remove('is-loaded');
+        img.onload = reveal;
+        img.onerror = function() {
+            if (fallback && img.getAttribute('src') !== fallback) {
+                img.src = fallback;
+            } else {
+                reveal();
+            }
+        };
+        img.src = src;
+        if (img.complete && img.naturalWidth) reveal();
+    }
+
     // Show welcome invite modal
     window.showWelcomeInviteModal = async function(groupData, userData) {
         if (!welcomeInviteModal) return;
@@ -794,14 +811,12 @@ window.initializeAdminModal = function initializeAdminModal() {
         // Update group info in modal
         const groupAvatar = document.getElementById('welcomeInviteGroupAvatar');
         const groupName = document.getElementById('welcomeInviteGroupName');
+        let groupAvatarSrc = null;
+        let profileImageSrc = '/images/default.png';
 
         if (groupAvatar) {
-            const imgSrc = groupData.groupImage || '/images/open-book.webp';
-            groupAvatar.src = imgSrc;
+            groupAvatarSrc = groupData.groupImage || '/images/open-book.webp';
             groupAvatar.alt = groupData.groupName + ' Avatar';
-            groupAvatar.onerror = function() {
-                this.src = '/images/open-book.webp';
-            };
         }
 
         if (groupName) {
@@ -823,15 +838,8 @@ window.initializeAdminModal = function initializeAdminModal() {
                 memberNameInput.value = userData.username;
             }
 
-            if (profilePreview) {
-                if (userData.profileImage) {
-                    profilePreview.src = userData.profileImage;
-                    profilePreview.onerror = function() {
-                        this.src = '/images/default.png';
-                    };
-                } else {
-                    profilePreview.src = '/images/default.png';
-                }
+            if (profilePreview && userData.profileImage) {
+                profileImageSrc = userData.profileImage;
             }
 
             if (welcomeUserName && userData.name) {
@@ -840,8 +848,10 @@ window.initializeAdminModal = function initializeAdminModal() {
                 welcomeUserName.textContent = 'Hoşgeldin!';
             }
         }
-        // Show modal
+        // Show modal; resimler panel açıldıktan sonra efektle gelir
         window.showModal(welcomeInviteModal);
+        fadeInWelcomeImage(groupAvatar, groupAvatarSrc, '/images/open-book.webp');
+        fadeInWelcomeImage(document.getElementById('welcomeInviteProfilePreview'), profileImageSrc, '/images/default.png');
     };
 
     // Handle user login form submission

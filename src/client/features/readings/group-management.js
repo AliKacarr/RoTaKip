@@ -1036,13 +1036,17 @@ function formatInviteCode(code) {
 
 function buildInviteCodeText({ groupName, inviteCode, userName }) {
     const directoryUrl = `${window.location.origin}/gruplar`;
+    // Grubun tam adresi (gizli grup olsa bile) en altta yer alır.
+    const groupUrl = window.groupid
+        ? `${window.location.origin}/grup/${encodeURIComponent(window.groupid)}/`
+        : '';
     return `*${groupName}* okuma grubuna davetlisiniz${userName ? `, ${userName}` : ''}.
 
 RoTaKip'te *Gruplar › Davet kodum var* bölümüne şu kodu yazın:
 *${formatInviteCode(inviteCode)}*
 
 Kod size özeldir, 7 gün geçerlidir ve bir kez kullanılır.
-${directoryUrl}`;
+${directoryUrl}${groupUrl ? `\n\nGrubun adresi:\n${groupUrl}` : ''}`;
 }
 
 async function copyInviteCodeText(text) {
@@ -1360,7 +1364,7 @@ function performRenderUserList() {
                 const safeUserName = window.escapeHtml(user.name);
                 const lastLogin = getLastLoginDisplay(user.lastLoginDate);
                 const lastLoginClass = lastLogin.isEmpty ? ' is-empty' : '';
-                const liHTML = `<div class="kullanıcı-item"><img src="${window.escapeHtml(userProfileImage)}" alt="${safeUserName}" class="user-profile-image user-profile-image-loading ${window.photoFadeClass(userProfileImage)}" loading="lazy" decoding="async" onclick="changeUserImage('${user._id}')" onload="this.classList.remove('user-profile-image-loading')" onerror="this.classList.remove('user-profile-image-loading'); this.src='/images/default.png'"/><span class="profil-image-user-name">${safeUserName}</span><input type="text" class="edit-name-input" value="${safeUserName}" style="display:none;"><button class="edit-name-button" onclick="editUserName('${user._id}')" alt="Düzenle" title="İsmi Düzenle"><i class="fa-solid fa-pen"></i></button><button class="save-name-button" onclick="saveUserName('${user._id}')" alt="Onayla" title="İsmi Onayla" style="display:none; justify-content:center;"><i class="fa-solid fa-check"></i></button><button class="cancel-edit-button" onclick="cancelEditUserName('${user._id}')" alt="İptal" title="Düzenlemeyi İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div><div class="user-actions"><button class="settings-button" onclick="toggleDeleteButton('${user._id}')"><i class="fa-solid fa-user-minus"></i></button><button class="delete-button" style="display:none;" onclick="deleteUser('${user._id}')"><i class="fa-solid fa-trash-can"></i></button><button class="cancel-settings-button" onclick="cancelSettings('${user._id}')" alt="İptal" title="Ayarları İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div>`;
+                const liHTML = `<div class="kullanıcı-item"><img src="${window.escapeHtml(userProfileImage)}" alt="${safeUserName}" class="user-profile-image user-profile-image-loading ${window.photoFadeClass(userProfileImage)}" loading="lazy" decoding="async" onclick="changeUserImage('${user._id}')" onload="this.classList.remove('user-profile-image-loading')" onerror="this.classList.remove('user-profile-image-loading'); this.src='/images/default.png'"/><span class="profil-image-user-name">${safeUserName}</span><input type="text" class="edit-name-input" value="${safeUserName}" style="display:none;"><button class="edit-name-button" onclick="editUserName('${user._id}')" alt="Düzenle" title="İsmi Düzenle"><i class="fa-solid fa-pen"></i></button><button class="save-name-button" onclick="saveUserName('${user._id}')" alt="Onayla" title="İsmi Onayla" style="display:none; justify-content:center;"><i class="fa-solid fa-check"></i></button><button class="cancel-edit-button" onclick="cancelEditUserName('${user._id}')" alt="İptal" title="Düzenlemeyi İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div><div class="user-actions"><button class="settings-button" onclick="toggleDeleteButton('${user._id}')"><i class="fa-solid fa-user-minus"></i> Sil</button><button class="delete-button" style="display:none;" onclick="deleteUser('${user._id}')"><i class="fa-solid fa-trash-can"></i></button><button class="cancel-settings-button" onclick="cancelSettings('${user._id}')" alt="İptal" title="Ayarları İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div>`;
 
                 // Kullanıcı container'ı oluştur
                 const userContainer = document.createElement('div');

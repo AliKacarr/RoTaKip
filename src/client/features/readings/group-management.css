@@ -245,6 +245,20 @@
   box-sizing: border-box;
 }
 
+.settings-button {
+  width: auto;
+  padding: 0 10px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.settings-button i {
+  margin-right: 4px;
+}
+
 /* Davet kodu: vurgu renginde küçük hap düğme (ikon + metin) */
 .invite-member-button {
   display: inline-flex;
@@ -1038,7 +1052,7 @@
 #overlayRoot .ready-images-modal-content .modal-close-btn {
     background: none;
     border: none;
-    font-size: 24px;
+    font-size: 20px;
     color: #fff;
     cursor: pointer;
     padding: 10px;
