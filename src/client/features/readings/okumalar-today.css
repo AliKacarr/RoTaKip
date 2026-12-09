@@ -124,14 +124,14 @@
 .ok-entry-edit {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: #f1f2f6;
   color: var(--ok-muted);
-  font-size: 12px;
+  font-size: 13px;
   vertical-align: middle;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
@@ -1437,9 +1437,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 14px;
+  column-gap: 10px;
   width: min(420px, 100%);
-  padding: 14px 18px;
+  padding: 12px 14px;
   border: 1px solid #bfe8d2;
   text-align: left;
   pointer-events: auto;
@@ -1502,7 +1502,24 @@
 .ok-celebration.is-toast .ok-celebration-title {
   margin: 0;
   color: var(--ok-text);
-  font-size: 17px;
+  font-size: 16px;
+  white-space: nowrap; /* Başlık her zaman tek satır; dar ekranda yazı boyutu küçülür, sığmazsa kesilir */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bildirimde simge küçük tutulur; başlığa yer kalsın */
+.ok-celebration.is-toast .ok-celebration-icon,
+.ok-celebration.is-daily.is-toast .ok-celebration-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+}
+
+@media (max-width: 480px) {
+  .ok-celebration.is-toast .ok-celebration-title {
+    font-size: 15px;
+  }
 }
 
 .ok-celebration-message {
@@ -1515,6 +1532,59 @@
 .ok-celebration.is-toast .ok-celebration-message {
   margin: 2px 0 0;
   font-size: 14px;
+}
+
+/* Seri rozeti: ateş + kalın sayı, mesajın geri kalanıyla aynı satırda; metin satır dışına taşmadan yanında sarar */
+.ok-celebration-message.has-streak {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ok-celebration.is-toast .ok-celebration-message.has-streak {
+  justify-content: flex-start;
+}
+
+.ok-celebration-message-text {
+  min-width: 0;
+}
+
+.ok-celebration.is-toast .ok-celebration-message.has-streak {
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.ok-celebration-streak {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: #d9480f;
+}
+
+.ok-celebration-streak strong {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ok-celebration-flame {
+  font-size: 17px;
+  line-height: 1;
+  display: inline-block;
+  transform-origin: 50% 90%;
+  animation: ok-flame-flicker 1.1s ease-in-out infinite;
+}
+
+@keyframes ok-flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50% { transform: scale(1.18) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ok-celebration-flame { animation: none; }
 }
 
 /* Panel bir kerede değil, sırayla gelir: kart yaylanarak açılır, ardından görsel, başlık, yazı ve düğme tek tek belirir */

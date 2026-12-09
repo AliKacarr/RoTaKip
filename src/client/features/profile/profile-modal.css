@@ -19,7 +19,7 @@
   background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   border-radius: 20px;
   width: 90%;
-  max-width: 500px;
+  max-width: var(--panel-width);
   position: relative;
   overflow: hidden;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
@@ -54,7 +54,7 @@ to {
 .profile-modal-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 25px 30px;
+  padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -62,24 +62,29 @@ to {
 
 .profile-modal-title {
   margin: 0;
-  font-size: 1.3em;
-  font-weight: 600;
+  font-size: var(--panel-title-size);
+  font-weight: var(--panel-title-weight);
   display: flex;
   align-items: center;
   gap: 10px;
+  line-height: 1.25;
+}
+
+.profile-modal-title i {
+  font-size: var(--panel-title-icon-size);
 }
 
 .profile-modal-close-btn {
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: var(--panel-close-icon-size);
   color: #ffffff;
   cursor: pointer;
-  padding: 10px;
+  padding: 0;
   border-radius: 50%;
   transition: all 0.2s ease;
-  width: 40px;
-  height: 40px;
+  width: var(--panel-close-size);
+  height: var(--panel-close-size);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,7 +96,7 @@ to {
 }
 
 .profile-modal-body {
-  padding: 30px;
+  padding: 20px 22px 22px;
   overflow-y: auto;
   min-height: 0;
 }
@@ -118,8 +123,8 @@ to {
 }
 
 .profile-modal-image {
-  width: 115px;
-  height: 115px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid #667eea;
@@ -189,9 +194,9 @@ to {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border: none;
-  padding: 13px 18px;
-  border-radius: 15px;
-  font-size: 18px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -225,7 +230,7 @@ to {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 0;
+  padding: 12px 0;
   border-bottom: 1px solid #e9ecef;
 }
 
@@ -239,13 +244,13 @@ to {
   gap: 10px;
   font-weight: 600;
   color: #495057;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .profile-info-value {
   font-weight: 500;
   color: #212529;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .profile-score {
@@ -289,21 +294,21 @@ to {
 .profile-actions-section {
   display: flex;
   flex-direction: row;
-  gap: 15px;
+  gap: 12px;
 }
 
 .profile-action-btn {
-  padding: 19px 16px;
+  padding: 13px 14px;
   border: none;
   border-radius: 12px;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
   white-space: nowrap;
@@ -352,7 +357,7 @@ to {
   background: #ffffff;
   border-radius: 16px;
   width: 100%;
-  max-width: 400px;
+  max-width: var(--panel-width-sm);
   max-height: 90vh;
   overflow: auto;
   box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(226, 232, 240, 0.9);
@@ -362,7 +367,7 @@ to {
 .private-group-logout-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 16px 20px;
+  padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -371,25 +376,30 @@ to {
 
 .private-group-logout-title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--panel-title-size);
+  font-weight: var(--panel-title-weight);
   display: flex;
   align-items: center;
   gap: 10px;
   color: white;
+  line-height: 1.25;
+}
+
+.private-group-logout-title i {
+  font-size: var(--panel-title-icon-size);
 }
 
 .private-group-logout-close-btn {
   background: none;
   border: none;
-  font-size: 18px;
+  font-size: var(--panel-close-icon-size);
   color: #ffffff;
   cursor: pointer;
-  padding: 6px;
+  padding: 0;
   border-radius: 50%;
   transition: all 0.2s ease;
-  width: 32px;
-  height: 32px;
+  width: var(--panel-close-size);
+  height: var(--panel-close-size);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -608,7 +618,7 @@ to {
   background: white;
   border-radius: 16px;
   width: 100%;
-  max-width: 400px;
+  max-width: var(--panel-width-sm);
   max-height: calc(100dvh - 32px);
   position: relative;
   overflow: auto;
@@ -619,44 +629,40 @@ to {
 .profile-settings-modal-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 14px 18px;
+  padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.profile-settings-modal-header h3 {
+.profile-settings-modal-header h2 {
   color: white;
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--panel-title-size);
+  font-weight: var(--panel-title-weight);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0;
   border-bottom: none;
+  line-height: 1.25;
 }
 
-.profile-settings-modal-header-title {
-    margin: 0;
-    font-size: 1.3em;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.profile-settings-modal-header h2 i {
+  font-size: var(--panel-title-icon-size);
 }
 
 .profile-settings-modal-close-btn {
   background: none;
   border: none;
-  font-size: 18px;
+  font-size: var(--panel-close-icon-size);
   color: #ffffff;
   cursor: pointer;
-  padding: 6px;
+  padding: 0;
   border-radius: 50%;
   transition: all 0.2s ease;
-  width: 32px;
-  height: 32px;
+  width: var(--panel-close-size);
+  height: var(--panel-close-size);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -752,24 +758,9 @@ to {
 @media (max-width: 768px) {
   .profile-modal-content {
     width: calc(100% - 24px);
-    max-width: 420px;
+    max-width: var(--panel-width);
     border-radius: 18px;
     max-height: calc(100dvh - 24px);
-  }
-
-  .profile-modal-header {
-    padding: 14px 18px;
-  }
-
-  .profile-modal-title {
-    font-size: 1.1em;
-  }
-
-  .profile-modal-close-btn {
-    width: 36px;
-    height: 36px;
-    padding: 6px;
-    font-size: 20px;
   }
 
   .profile-modal-body {

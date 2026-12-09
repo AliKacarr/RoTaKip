@@ -97,7 +97,9 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.doesNotMatch(shellStyles, /:root\s*\{/);
   assert.doesNotMatch(indexStyles, /:root\s*\{/);
   assert.doesNotMatch(shellStyles, /--[a-zA-Z]|var\(--/);
-  assert.doesNotMatch(indexStyles, /--[a-zA-Z]|var\(--/);
+  // Grup dizini kendi değişkenini tanımlamaz; yalnız shell'deki ortak panel ölçülerini (--panel-*) kullanabilir.
+  assert.doesNotMatch(indexStyles, /--(?!panel-)[a-zA-Z]|var\(--(?!panel-)/);
+  assert.doesNotMatch(indexStyles, /^\s*--panel-[\w-]+\s*:/m);
   assert.doesNotMatch(allClientStyles, /\b(?:\d*\.)?\d+rem\b/);
   assert.doesNotMatch(allPublicStyles, /\b(?:\d*\.)?\d+rem\b/);
   assert.match(shellStyles, /body\.app-shell-body\s*\{[^}]*padding-left:\s*100px/s);
@@ -324,9 +326,9 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.equal((commonOverlays.match(/✨/g) || []).length, 1);
   assert.match(adminModalStyles, /\.groups-auth-join-input-container\.groups-auth-join-image-source-picker\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto;[^}]*gap:\s*12px/s);
   assert.match(adminModalStyles, /\.groups-auth-join-image-source-picker > \.groups-auth-join-file-input-label,[\s\S]*?\.groups-auth-join-image-source-picker > \.groups-auth-join-avatar-btn\s*\{[^}]*box-sizing:\s*border-box;/);
-  assert.match(adminModalStyles, /\.groups-auth-join-file-input-label\s*\{[^}]*height:\s*56px/s);
+  assert.match(adminModalStyles, /\.groups-auth-join-file-input-label\s*\{[^}]*height:\s*44px/s);
   assert.match(adminModalStyles, /\.groups-auth-join-input-container \.groups-auth-join-file-input-label\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*center;[^}]*justify-content:\s*flex-start;/s);
-  assert.match(adminModalStyles, /\.groups-auth-join-avatar-btn\s*\{[^}]*height:\s*56px/s);
+  assert.match(adminModalStyles, /\.groups-auth-join-avatar-btn\s*\{[^}]*height:\s*44px/s);
   assert.match(adminModalStyles, /\.groups-auth-join-avatar-btn\s*\{[^}]*justify-content:\s*flex-start;[^}]*position:\s*static/s);
   assert.match(adminModal, /function setGroupsAuthJoinAvatarButtonState\(isSelected\)[\s\S]*?Avatar seçildi[\s\S]*?classList\.toggle\('is-selected', isSelected\)/);
   assert.doesNotMatch(adminModal, /fileInputText\.textContent = 'Avatar seçildi'/);
@@ -694,7 +696,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(directory, /getElementById\('groupsDirectoryReadyImagesModal'\)/);
   assert.match(directory, /getElementById\('groupsDirectoryAvatarGrid'\)/);
   assert.match(directoryStyles, /\.input-container\.image-source-picker\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto/s);
-  assert.match(directoryStyles, /\.input-container \.file-input-label\s*\{[^}]*height:\s*52px/s);
+  assert.match(directoryStyles, /\.input-container \.file-input-label\s*\{[^}]*height:\s*44px/s);
   assert.match(directoryStyles, /\.tab-view-groups \.groups-directory-ready-images-btn,[\s\S]*?min-width:\s*132px;[\s\S]*?justify-content:\s*flex-start;[\s\S]*?position:\s*static;/);
   assert.match(directoryStyles, /@media \(max-width:\s*480px\)[\s\S]*?\.input-container\.image-source-picker\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
   assert.match(managementStyles, /\.group-image-actions \.ok-btn,/);
@@ -1421,7 +1423,9 @@ test('Bugün bölümü oturuma bağlıdır; okuma alanı tek dokunuşla girilir 
   assert.match(today, /function setNumberField\(form, field, value\) \{\s*if \(!canWrite\(form\.date\)\) return;\s*setDraft\(form, field, value\);/);
   assert.match(today, /function saveForm\(form\)[\s\S]*?missingRequired\(displayValues\(form, date\)\)[\s\S]*?cetele\(\)\.setValues\(form\.userId, date, changes\)[\s\S]*?celebrate\(form, before, date\)/);
   assert.match(today, /function clearForm\(form\)[\s\S]*?setDraft\(form, field, null\)/);
-  assert.match(today, /data-action="clear"[\s\S]*?data-action="save"/);
+  assert.match(today, /ok-secondary-btn[\s\S]*?ok-save-btn/);
+  assert.match(today, /function secondaryButtonState[\s\S]*?isDirty\(form\)[\s\S]*?action: 'discard'[\s\S]*?label: 'Geri al'[\s\S]*?action: 'clear'/);
+  assert.match(today, /function discardDraft\(form\)[\s\S]*?form\.drafts\.delete\(form\.date\)/);
   assert.doesNotMatch(today, /cetele\(\)\.setValue\(/);
   // Yeşil/kırmızı zemin yalnız kaydedilmiş okuma durumundan gelir (taslak anında boyamaz).
   assert.match(today, /area\.classList\.toggle\('is-read', reading\?\.status === 'okudum'\)/);

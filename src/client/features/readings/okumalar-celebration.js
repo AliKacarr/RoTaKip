@@ -80,6 +80,11 @@
     title.textContent = options.title || '';
     const message = document.createElement('div');
     message.textContent = options.message || '';
+    // Seri sayısı ateşle birlikte belirgin bir rozet olarak mesajın önünde gösterilir.
+    const streakCount = Number(options.streak);
+    const streakBadge = streakCount > 0
+      ? `<span class="ok-celebration-streak"><span class="ok-celebration-flame" aria-hidden="true">🔥</span><strong>${Math.floor(streakCount)}</strong></span>`
+      : '';
     const hint = document.createElement('div');
     hint.textContent = league?.hint || '';
 
@@ -88,7 +93,7 @@
       <div class="ok-celebration-card">
         <div class="ok-celebration-visual">${visual}</div>
         <h2 class="ok-celebration-title">${title.innerHTML}</h2>
-        ${options.message ? `<p class="ok-celebration-message">${message.innerHTML}</p>` : ''}
+        ${options.message ? `<p class="ok-celebration-message${streakBadge ? ' has-streak' : ''}">${streakBadge}<span class="ok-celebration-message-text">${message.innerHTML}</span></p>` : ''}
         ${league?.hint ? `<p class="ok-league-hint">${hint.innerHTML}</p>` : ''}
         ${isToast ? '' : '<button type="button" class="ok-btn ok-btn-primary ok-btn-block" data-action="close">Tamam</button>'}
       </div>`;

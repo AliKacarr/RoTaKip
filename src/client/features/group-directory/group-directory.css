@@ -833,7 +833,7 @@
     align-items: center;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     justify-content: space-between;
-    padding: 18px 20px;
+    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
     border-bottom: 1px solid rgba(226, 232, 240);
     position: relative;
     z-index: 1;
@@ -847,35 +847,37 @@
 }
 
 .modal-icon {
-    width: 40px;
-    height: 40px;
+    width: var(--panel-head-tile-size);
+    height: var(--panel-head-tile-size);
     background: linear-gradient(135deg, #38BDF8 0%, #60A5FA 100%);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 25px;
+    font-size: var(--panel-head-tile-icon-size);
     box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+    flex-shrink: 0;
 }
 
 .groups-directory-modal-header h2 {
-    font-size: 21px;
-    font-weight: 700;
+    font-size: var(--panel-title-size);
+    font-weight: var(--panel-title-weight);
     color: #ffffff;
+    line-height: 1.25;
 }
 
 .group-modal-close-btn {
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: var(--panel-close-icon-size);
     color: #ffffff;
     cursor: pointer;
-    padding: 10px;
+    padding: 0;
     border-radius: 50%;
     transition: all 0.2s ease;
-    width: 44px;
-    height: 44px;
+    width: var(--panel-close-size);
+    height: var(--panel-close-size);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -887,7 +889,7 @@
 }
 
 .groups-directory-modal-body {
-    padding: 22px;
+    padding: 18px 20px;
     position: relative;
     z-index: 1;
 }
@@ -897,7 +899,7 @@
     background: white;
     border-radius: 20px;
     width: 100%;
-    max-width: 520px;
+    max-width: var(--panel-width);
     position: relative;
     overflow: hidden;
     box-shadow: 0 20px 40px rgba(79, 70, 229, 0.15);
@@ -931,15 +933,15 @@
 
 /* Form Elements */
 .groups-directory-form-group {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
 }
 
 .groups-directory-form-group label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     font-weight: bold;
     color: #4a5568;
-    font-size: 16px;
+    font-size: 14px;
 }
 
 .input-container {
@@ -948,26 +950,26 @@
 
 .input-icon {
     position: absolute;
-    left: 16px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
     color: #2196f3;
-    font-size: 18px;
+    font-size: 16px;
     z-index: 1;
 }
 
 .groups-directory-form-group textarea+.input-icon {
-    top: 22px;
+    top: 19px;
     transform: none;
 }
 
 .groups-directory-form-group input,
 .groups-directory-form-group textarea {
     width: 100%;
-    padding: 13px 18px 13px 46px;
+    padding: 10px 14px 10px 40px;
     border-radius: 12px;
     border: 2px solid #64b5f6;
-    font-size: 16px;
+    font-size: 15px;
     transition: 0.3s ease;
     background: #f8f9ff;
     outline: none;
@@ -991,7 +993,7 @@
 
 .groups-directory-form-group textarea {
     resize: vertical;
-    min-height: 90px;
+    min-height: 72px;
 }
 
 .groups-directory-form-group input[type="password"] {
@@ -1008,15 +1010,16 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: stretch;
     gap: 10px;
+    font-size: 14px;
 }
 
 .input-container .file-input-label {
     display: flex;
     align-items: center;
-    min-height: 52px;
-    height: 52px;
+    min-height: 44px;
+    height: 44px;
     min-width: 0;
-    padding: 0 14px;
+    padding: 0 10px;
     background-color: #e3f2fd;
     border: 2px solid #64b5f6;
     border-radius: 8px;
@@ -1054,16 +1057,16 @@
 .tab-view-groups .admin-avatar-btn,
 .tab-view-groups .join-avatar-btn {
     min-width: 132px;
-    min-height: 52px;
+    min-height: 44px;
     width: auto;
-    height: 52px;
-    padding: 0 14px;
+    height: 44px;
+    padding: 0 10px;
     background: #f7fbff;
     color: #1976d2;
     border: 2px solid #64b5f6;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -1121,14 +1124,14 @@
 /* Select Dropdown */
 .input-container select {
     width: 100%;
-    padding: 12px 40px 12px 15px;
+    padding: 9px 40px 9px 15px;
     border: 2px solid #64b5f6;
     border-radius: 8px;
     background-color: #f8f9ff;
     color: #1976d2;
     font-family: 'Poppins', sans-serif;
-    min-height: 50px;
-    font-size: 16px;
+    min-height: 44px;
+    font-size: 15px;
     font-weight: 500;
     -webkit-appearance: none;
     -moz-appearance: none;
@@ -1213,10 +1216,10 @@
     align-items: center;
     gap: 8px;
     margin-top: 8px;
-    padding: 8px 12px;
+    padding: 7px 10px;
     background: #f8f9fa;
     border-radius: 6px;
-    font-size: 15px;
+    font-size: 13px;
     color: #6c757d;
     border-left: 3px solid #eae4e4;
 }
@@ -1256,11 +1259,11 @@
 
 .btn-primary,
 .btn-secondary {
-    min-height: 46px;
-    padding: 11px 18px;
+    min-height: 42px;
+    padding: 8px 14px;
     border: none;
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.3s ease;
@@ -1348,7 +1351,7 @@
     background: white;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-    max-width: 520px;
+    max-width: var(--panel-width);
     width: 100%;
     max-height: calc(100dvh - 24px);
     overflow-y: auto;
@@ -1364,9 +1367,10 @@
 .join-info-section {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 20px;
+    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
     margin-bottom: 0;
     position: relative;
+    padding-right: calc(var(--panel-head-pad-x) + var(--panel-close-size) + 8px);
 }
 
 h3#joinGroupName{
@@ -1378,21 +1382,22 @@ h3#joinGroupName{
 .join-modal-close-btn {
     background: none;
     border: none;
-    font-size: 24px;
+    font-size: var(--panel-close-icon-size);
     color: #ffffff;
     cursor: pointer;
-    padding: 10px;
+    padding: 0;
     border-radius: 50%;
     transition: all 0.2s ease;
-    width: 40px;
-    height: 40px;
+    width: var(--panel-close-size);
+    height: var(--panel-close-size);
     display: flex;
     align-items: center;
     justify-content: center;
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 50%;
+    right: var(--panel-head-pad-x);
     z-index: 10;
+    transform: translateY(-50%);
 }
 
 .join-modal-close-btn:hover {
@@ -1406,7 +1411,7 @@ h3#joinGroupName{
 }
 
 .join-form-content {
-    padding: 22px;
+    padding: 18px 20px;
 }
 
 .join-group-info {
@@ -1417,8 +1422,8 @@ h3#joinGroupName{
 }
 
 .join-group-avatar {
-    width: 60px;
-    height: 60px;
+    width: var(--panel-head-avatar-size);
+    height: var(--panel-head-avatar-size);
     border-radius: 50%;
     overflow: hidden;
     border: 3px solid rgba(255, 255, 255, 0.3);
@@ -1433,14 +1438,15 @@ h3#joinGroupName{
 
 .join-group-details h3 {
     margin: 0;
-    font-size: 21px !important;
-    font-weight: 600;
+    font-size: var(--panel-title-size) !important;
+    font-weight: var(--panel-title-weight);
+    line-height: 1.25;
 }
 
 .join-group-details p {
     margin: 5px 0 0 0;
     opacity: 0.9;
-    font-size: 15px;
+    font-size: var(--panel-subtitle-size);
 }
 
 .form-section {
@@ -1478,7 +1484,7 @@ h3#joinGroupName{
 }
 
 .join-modal-content.is-success {
-    max-width: 540px;
+    max-width: var(--panel-width);
 }
 
 .join-modal-content.is-success .join-form-content {
@@ -1560,7 +1566,7 @@ h3#joinGroupName{
     background: white;
     border-radius: 16px;
     padding: 30px;
-    max-width: 400px;
+    max-width: var(--panel-width-sm);
     width: 90%;
     text-align: center;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -1757,16 +1763,6 @@ h3#joinGroupName{
         font-size: 18px;
     }
 
-    .modal-icon {
-        width: 35px;
-        height: 35px;
-        font-size: 20px;
-    }
-
-    .groups-directory-modal-header h2 {
-        font-size: 23px;
-    }
-    
     #successActions button {
         max-width: 100%;
         font-size: 18px;
@@ -1834,20 +1830,7 @@ h3#joinGroupName{
         width: 95%;
         max-height: 95vh;
     }
-    
-    .join-info-section {
-        padding: 20px;
-    }
-    
-    .join-group-avatar {
-        width: 50px;
-        height: 50px;
-    }
-    
-    .join-group-details h3 {
-        font-size: 25px;
-    }
-    
+
     .section-title {
         font-size: 20px;
     }
@@ -2007,21 +1990,11 @@ h3#joinGroupName{
     .group-modal-content,
     .join-modal-content {
         width: 100%;
-        max-width: 520px;
+        max-width: var(--panel-width);
         max-height: calc(100dvh - 24px);
         margin: 0;
         border-radius: 16px;
         scale: 1;
-    }
-
-    .groups-directory-modal-header {
-        padding: 14px 16px;
-    }
-
-    .groups-directory-modal-header h2 {
-        min-width: 0;
-        font-size: 19px;
-        line-height: 1.25;
     }
 
     .groups-directory-modal-body,
@@ -2037,15 +2010,6 @@ h3#joinGroupName{
     #successActions button {
         width: 100%;
         max-width: none;
-    }
-
-    .join-info-section {
-        padding: 17px;
-    }
-
-    .join-modal-close-btn {
-        top: 12px;
-        right: 12px;
     }
 
     .toast,
@@ -2204,12 +2168,11 @@ h3#joinGroupName{
     .tab-view-groups .group-modal-content .groups-directory-modal-header {
         background: #fff;
         border-bottom: 1px solid #eef0f4;
-        padding: 14px 20px 12px;
+        padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
     }
 
     .tab-view-groups .group-modal-content .groups-directory-modal-header h2 {
         color: #1f2430;
-        font-size: 20px;
     }
 
     .tab-view-groups .group-modal-content .modal-icon {
@@ -2250,53 +2213,9 @@ h3#joinGroupName{
         padding: 14px 16px 12px;
     }
 
-    .tab-view-groups .group-modal-content .groups-directory-form-group {
-        margin-bottom: 12px;
-    }
-
-    .tab-view-groups .group-modal-content .groups-directory-form-group label {
-        margin-bottom: 5px;
-        font-size: 14px;
-    }
-
-    .tab-view-groups .group-modal-content .groups-directory-form-group input,
-    .tab-view-groups .group-modal-content .groups-directory-form-group textarea {
-        padding: 10px 14px 10px 40px;
-        font-size: 15px;
-    }
-
-    .tab-view-groups .group-modal-content .groups-directory-form-group textarea {
-        min-height: 72px;
-    }
-
-    .tab-view-groups .group-modal-content .input-icon {
-        font-size: 16px;
-    }
-
     .tab-view-groups .group-modal-content .input-container.image-source-picker {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-    }
-
-    .tab-view-groups .group-modal-content .input-container .file-input-label,
-    .tab-view-groups .group-modal-content .groups-directory-ready-images-btn,
-    .tab-view-groups .group-modal-content .admin-avatar-btn {
-        min-height: 44px;
-        height: 44px;
-        padding: 0 10px;
-        font-size: 14px;
-    }
-
-    .tab-view-groups .group-modal-content .input-container select {
-        min-height: 44px;
-        padding-top: 9px;
-        padding-bottom: 9px;
-        font-size: 15px;
-    }
-
-    .tab-view-groups .group-modal-content .groups-directory-visibility-info {
-        padding: 7px 10px;
-        font-size: 13px;
     }
 }
 

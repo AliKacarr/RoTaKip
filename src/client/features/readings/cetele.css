@@ -258,7 +258,9 @@
   color: var(--ok-text);
   font: inherit;
   font-size: 15px;
-  resize: vertical;
+  resize: none;
+  overflow: hidden;
+  transition: height 0.22s ease, border-color 0.15s ease;
   box-sizing: border-box;
 }
 

@@ -2,7 +2,7 @@
  * Okumalar › Bugün bölümü.
  * - Giriş kartı: okuma alanı (ilk alan, varsayılan "Kitap okuma") ve altında grubun diğer alanları; hepsi
  *   aynı biçimde olumlu (5, 10, Okudum…) ve olumsuz (Okumadım…) seçenek hapları ve isteğe bağlı serbest sayı. Değişiklikler önce taslakta (form.drafts) tutulur; "Kaydet" hepsini
- *   tek seferde yazar, "Temizle" tüm alanları boşaltır. Zorunlu alanlar (field.required) kayıtta denetlenir.
+ *   tek seferde yazar, "Temizle" tüm alanları boşaltır, kaydedilmemiş değişiklik varken "Geri al" taslağı atar. Zorunlu alanlar (field.required) kayıtta denetlenir.
  *   Grup düzenleme aralığı izin veriyorsa önceki günler de seçilebilir.
  * - Özetim: bu ay, toplam, lig ilerlemesi ve son 30 günün çubuk grafiği.
  * Grubun bugünkü durumu Grup bölümündeki Sıralama › Bugün'dedir (user-cards.js); yönetici orada
@@ -134,7 +134,8 @@
         kind: 'daily',
         icon: '✓',
         title: 'Bugünkü okumanı tamamladın',
-        message: after.streak > 1 ? `🔥${after.streak} günlük okuma serin oldu!` : `🔥${after.streak} Yarın da devam et, serin artsın!`,
+        streak: after.streak,
+        message: 'günlük okuma serin oldu!',
         autoClose: 2400
       });
     }
@@ -678,6 +679,61 @@
       </div>`;
   }
 
+  // Günlük not en az iki satır görünür; daha uzun metinde yükseklik içeriğe göre otomatik artar.
+  const textSizeObserver = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(entries => entries.forEach(entry => {
+      const area = entry.target;
+      if (area.dataset.autoWidth !== String(entry.contentRect.width)) autosizeText(area, { animate: false });
+    }))
+    : null;
+
+  // Yükseklik içeriğe göre ölçülür ve efektle değişir; alan yeniden çizilince önceki yükseklikten başlar,
+  // böylece Temizle / gün değişimi gibi anlarda form konumu zıplamaz.
+  function autosizeText(area, { animate = true } = {}) {
+    if (!area.isConnected) return;
+    const previous = area.style.height ? area.offsetHeight : 0;
+    area.style.transition = 'none';
+    area.style.height = 'auto';
+    if (!area.scrollHeight) { // Gizliyken ölçülemez; görünür olunca gözlemci yeniden boyutlar.
+      area.style.transition = '';
+      return;
+    }
+    const target = area.scrollHeight + (area.offsetHeight - area.clientHeight);
+    area.dataset.autoWidth = String(area.getBoundingClientRect().width);
+    if (previous && animate && previous !== target) {
+      area.style.height = `${previous}px`;
+      void area.offsetHeight; // Başlangıç yüksekliği işlensin; geçiş buradan başlar.
+      area.style.transition = '';
+      area.style.height = `${target}px`;
+      return;
+    }
+    area.style.height = `${target}px`;
+    void area.offsetHeight; // Geçiş kapalıyken uygulansın; yoksa yükseklik yine efektle değişir.
+    area.style.transition = '';
+  }
+
+  function textHeights(root) {
+    const heights = new Map();
+    root.querySelectorAll('.ct-field-text[data-key] textarea').forEach(area => {
+      if (area.style.height) heights.set(area.closest('.ct-field').dataset.key, area.style.height);
+    });
+    return heights;
+  }
+
+  function restoreTextHeights(root, heights) {
+    root.querySelectorAll('.ct-field-text[data-key] textarea').forEach(area => {
+      const height = heights.get(area.closest('.ct-field').dataset.key);
+      if (height) area.style.height = height;
+    });
+  }
+
+  function autosizeTexts(root) {
+    root.querySelectorAll('textarea[data-text-input]').forEach(area => {
+      autosizeText(area);
+      textSizeObserver?.observe(area);
+    });
+  }
+
   function extraTextMarkup(form, field, value) {
     const id = `okText-${form.userId}-${field.key}`;
     return `
@@ -698,8 +754,26 @@
     return { key: 'idle', icon: 'fa-check', label: 'Kaydet', disabled: true, action: 'save' };
   }
 
+  // Sol düğme: kaydedilmemiş değişiklik varsa "Geri al" (taslağı atar), yoksa "Temizle" (günü boşaltır).
+  function secondaryButtonState(form, values) {
+    const saving = ['saving', 'pending'].includes(cetele().saveStateFor(form.userId, form.date));
+    if (isDirty(form)) return { action: 'discard', icon: 'fa-rotate-left', label: 'Geri al', disabled: saving || isLocked(form) };
+    return { action: 'clear', icon: 'fa-eraser', label: 'Temizle', disabled: saving || isLocked(form) || !Object.keys(values).length };
+  }
+
+  function secondaryButtonMarkup(state) {
+    return `<i class="fa-solid ${state.icon}" aria-hidden="true"></i> ${state.label}`;
+  }
+
   function saveButtonMarkup(state) {
     return `<i class="fa-solid ${state.icon}" aria-hidden="true"></i> ${state.label}`;
+  }
+
+  function markSwitching(form) {
+    form.root.querySelectorAll('.ok-extras, .ok-week-foot').forEach(element => {
+      element.classList.add('is-switching');
+      element.addEventListener('animationend', () => element.classList.remove('is-switching'), { once: true });
+    });
   }
 
   function renderForm(form, options = {}) {
@@ -708,10 +782,13 @@
     // Profil başlığı + gün şeridi ("sabit" kısım) ile alışkanlık alanları ayrı imzalanır: yalnız alanlar
     // değiştiyse (Kaydet, Temizle, özel değer…) ad, resim ve hafta şeridi yeniden kurulmaz.
     const staticSignature = [
-      window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', date, isLocked(form) ? 1 : 0, metrics().todayKey(), editableDays().join(','), weekPages(form.weeksBack).map(days => days[0]).join(',')
+      window.groupid, form.userId, greetingName(form), greetingName(form) ? profileDetails(form).avatar : '', metrics().todayKey(), editableDays().join(','), weekPages(form.weeksBack).map(days => days[0]).join(',')
     ].join('|');
+    // Gün ve kilit durumu yalnız alışkanlık alanlarını etkiler; profil başlığı ile gün şeridi yeniden kurulmaz.
     const signature = [
       staticSignature,
+      date,
+      isLocked(form) ? 1 : 0,
       fields.map(field => `${field.key}:${field.label}:${field.unit}:${JSON.stringify(field.positiveOptions || [])}:${JSON.stringify(field.negativeOptions || [])}:${field.allowCustom ? 1 : 0}:${field.max}:${field.required ? 1 : 0}`).join(';'),
       [...form.openCustom].join(','),
       cetele().loaded
@@ -726,28 +803,42 @@
       : numberFieldMarkup(form, field, values[field.key])}`).join('');
     const extrasArea = form.root.querySelector('.ok-extras');
     if (extrasArea && form.staticSignature === staticSignature) {
+      const heights = textHeights(extrasArea);
       extrasArea.innerHTML = fieldsMarkup;
+      restoreTextHeights(extrasArea, heights);
       form.signature = signature;
+      if (form.renderedDate && form.renderedDate !== date) {
+        // Gün değişti: başlık ve şerit yerinde kalır, yalnız seçili gün işareti ile alanlar güncellenir.
+        form.root.querySelectorAll('.ok-day[data-date]').forEach(day => {
+          const selected = day.dataset.date === date;
+          day.classList.toggle('is-selected', selected);
+          day.setAttribute('aria-pressed', String(selected));
+        });
+        markSwitching(form);
+        scrollToSelectedWeek(form);
+      }
+      form.renderedDate = date;
       syncForm(form);
+      autosizeTexts(extrasArea);
       return;
     }
     const name = greetingName(form);
+    // Düğme ilk çizimde gerçek durumuyla gelir; gün değişince "Kaydet"ten "Kaydedildi"ye geçiş görünmesin.
+    const saveState = saveButtonState(form);
+    const secondaryState = secondaryButtonState(form, values);
     form.root.innerHTML = `
       ${name ? profileHeaderMarkup(form, name) : ''}
       ${daysMarkup(form)}
       <div class="ok-extras">${fieldsMarkup}</div>
       <div class="ok-entry-actions">
-        <button type="button" class="ok-btn ok-btn-ghost" data-action="clear"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Temizle</button>
-        <button type="button" class="ok-btn ok-btn-primary ok-save-btn" data-action="save" data-state="idle" aria-live="polite"><i class="fa-solid fa-check" aria-hidden="true"></i> Kaydet</button>
+        <button type="button" class="ok-btn ok-btn-ghost ok-secondary-btn" data-action="${secondaryState.action}"${secondaryState.disabled ? ' disabled' : ''}>${secondaryButtonMarkup(secondaryState)}</button>
+        <button type="button" class="ok-btn ok-btn-primary ok-save-btn" data-action="${saveState.action}" data-state="${saveState.key}" aria-live="polite"${saveState.disabled ? ' disabled' : ''}>${saveButtonMarkup(saveState)}</button>
       </div>`;
     form.signature = signature;
     form.staticSignature = staticSignature;
     // Gün değiştiğinde form baştan kurulur; içerik hafifçe belirerek gelir (ilk çizimde animasyon yok).
     if (form.renderedDate && form.renderedDate !== date) {
-      form.root.querySelectorAll('.ok-extras, .ok-week-foot').forEach(element => {
-        element.classList.add('is-switching');
-        element.addEventListener('animationend', () => element.classList.remove('is-switching'), { once: true });
-      });
+      markSwitching(form);
     }
     form.renderedDate = date;
     const strip = form.root.querySelector('.ok-days');
@@ -761,6 +852,7 @@
     watchStrip(form, strip);
     scrollToSelectedWeek(form);
     syncForm(form);
+    autosizeTexts(form.root);
   }
 
   // Aynı gün içindeki değişikliklerde yalnız değerler güncellenir (yazarken odak kaybolmasın).
@@ -769,7 +861,6 @@
     if (form.pendingWeekScroll) scrollToSelectedWeek(form);
     const values = displayValues(form, form.date);
     const reading = cetele().readingOf(form.userId, form.date);
-    const saving = ['saving', 'pending'].includes(cetele().saveStateFor(form.userId, form.date));
     const area = root.querySelector('.ok-extras');
     if (area) {
       // Yeşil/kırmızı zemin yalnız kaydedilmiş okuma durumunu gösterir; taslak anında renklendirmez.
@@ -818,8 +909,15 @@
       }
       saveButton.disabled = saveState.disabled;
     }
-    const clearButton = root.querySelector('[data-action="clear"]');
-    if (clearButton) clearButton.disabled = saving || isLocked(form) || !Object.keys(values).length;
+    const secondaryButton = root.querySelector('.ok-secondary-btn');
+    if (secondaryButton) {
+      const secondaryState = secondaryButtonState(form, values);
+      if (secondaryButton.dataset.action !== secondaryState.action) {
+        secondaryButton.dataset.action = secondaryState.action;
+        secondaryButton.innerHTML = secondaryButtonMarkup(secondaryState);
+      }
+      secondaryButton.disabled = secondaryState.disabled;
+    }
     root.querySelectorAll('.ok-day[data-date]').forEach(day => {
       day.classList.remove('is-read', 'is-missed', 'is-filled', 'is-empty');
       day.classList.add(dayState(form.userId, day.dataset.date));
@@ -900,6 +998,14 @@
     renderForm(form, { force: true });
   }
 
+  // Kaydedilmemiş değişiklikleri atar; gün son kaydedilmiş haline döner.
+  function discardDraft(form) {
+    form.drafts.delete(form.date);
+    form.invalid = null;
+    form.openCustom.clear();
+    renderForm(form, { force: true });
+  }
+
   function handleClick(form, event) {
     if (!form) return;
     const target = event.target.closest('button');
@@ -934,6 +1040,10 @@
     }
     if (action === 'clear') {
       clearForm(form);
+      return;
+    }
+    if (action === 'discard') {
+      discardDraft(form);
       return;
     }
     const fieldElement = target.closest('.ct-field');
@@ -982,6 +1092,8 @@
       const field = fieldElement && cetele().activeFields().find(item => item.key === fieldElement.dataset.key);
       if (!field || !canWrite(form.date)) return;
       setDraft(form, field, target.value.trim() ? target.value.trim() : null);
+      // Yazarken yükseklik anında büyür; efektli büyürken yeni satır kısa süre görünmez kalıp yazıyı kaydırıyordu.
+      autosizeText(target, { animate: false });
       syncForm(form);
     }
   }

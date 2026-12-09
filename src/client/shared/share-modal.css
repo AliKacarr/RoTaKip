@@ -196,7 +196,7 @@
 .month-share-modal-header,
 .longest-series-share-modal-header,
 .reading-stats-share-modal-header {
-    padding: 26px 32px;
+    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
     border-bottom: 1px solid #e8e8e8;
     display: flex;
     align-items: center;
@@ -209,10 +209,11 @@
 .longest-series-share-modal-header .longest-series-share-modal-title,
 .reading-stats-share-modal-header .reading-stats-share-modal-title {
     color: #ffffff;
-    font-size: 26px;
-    font-weight: 700;
+    font-size: var(--panel-title-size);
+    font-weight: var(--panel-title-weight);
     margin: 0;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    line-height: 1.25;
 }
 
 .table-share-modal-close,
@@ -222,9 +223,9 @@
     background: rgba(255, 255, 255, 0.2);
     border: none;
     color: #ffffff;
-    font-size: 34px;
-    width: 44px;
-    height: 44px;
+    font-size: 26px;
+    width: var(--panel-close-size);
+    height: var(--panel-close-size);
     border-radius: 50%;
     cursor: pointer;
     display: flex;
@@ -233,6 +234,7 @@
     transition: all 0.2s ease;
     line-height: 1;
     padding: 0;
+    flex-shrink: 0;
 }
 
 .table-share-modal-close:hover,
@@ -394,20 +396,6 @@
         border-radius: 16px;
     }
 
-    .table-share-modal-header,
-    .month-share-modal-header,
-    .longest-series-share-modal-header,
-    .reading-stats-share-modal-header {
-        padding: 22px;
-    }
-
-    .table-share-modal-header .table-share-modal-title,
-    .month-share-modal-header .month-share-modal-title,
-    .longest-series-share-modal-header .longest-series-share-modal-title,
-    .reading-stats-share-modal-header .reading-stats-share-modal-title {
-        font-size: 22px;
-    }
-
     .table-share-modal-body,
     .month-share-modal-body,
     .longest-series-share-modal-body,
@@ -436,21 +424,11 @@
 
 .month-share-modal .month-share-modal-header {
     gap: 12px;
-    padding: 14px 18px;
 }
 
 .month-share-modal .month-share-modal-header .month-share-modal-title {
     min-width: 0;
-    font-size: 19px;
-    line-height: 1.25;
     overflow-wrap: anywhere;
-}
-
-.month-share-modal .month-share-modal-close {
-    flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
-    font-size: 26px;
 }
 
 .month-share-modal .month-share-modal-body {
@@ -489,14 +467,6 @@
     .month-share-modal .month-share-modal-content {
         width: min(440px, 94%);
         max-height: 94vh;
-    }
-
-    .month-share-modal .month-share-modal-header {
-        padding: 12px 14px;
-    }
-
-    .month-share-modal .month-share-modal-header .month-share-modal-title {
-        font-size: 17px;
     }
 
     .month-share-modal .month-share-modal-body {

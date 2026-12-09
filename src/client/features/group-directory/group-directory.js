@@ -269,6 +269,8 @@ class GroupsPage {
             }
         });
 
+        this.bindSheetSwipeClose(modal);
+
         // Hazır görseller modal'ı için dışına tıklama
         const readyImagesModal = document.getElementById('groupsDirectoryReadyImagesModal');
         if (readyImagesModal) {
@@ -822,6 +824,103 @@ class GroupsPage {
     // Davet kodu paneli grup sayfasının misafir kartıyla ortaktır (shared/invite-code-sheet.js).
     openInviteCodeSheet() {
         window.RoTaKipInviteCode?.open();
+    }
+
+    // Telefonda alttan açılan "Yeni grup oluştur" panelini aşağı sürükleyerek kapatma (shared/bottom-sheet.js
+    // ile aynı kural): içerik kaydırılmışsa önce kaydırma çalışır, panel ancak en üstteyken iner.
+    bindSheetSwipeClose(modal) {
+        const sheet = modal.querySelector('.group-modal-content');
+        if (!sheet) return;
+        const sheetMode = window.matchMedia('(max-width: 768px)');
+        const drag = { state: 'idle', startX: 0, startY: 0, offset: 0, lastY: 0, lastTime: 0, velocity: 0 };
+
+        const isScrolledInside = (target) => {
+            for (let node = target; node; node = node.parentElement) {
+                if (node.scrollTop > 0) {
+                    const overflowY = window.getComputedStyle(node).overflowY;
+                    if (overflowY === 'auto' || overflowY === 'scroll' || node.tagName === 'TEXTAREA') return true;
+                }
+                if (node === sheet) break;
+            }
+            return false;
+        };
+
+        const setOffset = (offset) => {
+            drag.offset = offset;
+            sheet.style.transform = `translateY(${offset}px)`;
+            const progress = Math.min(1, offset / Math.max(1, sheet.offsetHeight));
+            modal.style.background = `rgba(15, 23, 42, ${(0.56 * (1 - progress)).toFixed(3)})`;
+        };
+
+        const resetStyles = () => {
+            sheet.style.transition = '';
+            sheet.style.transform = '';
+            modal.style.background = '';
+        };
+
+        sheet.addEventListener('touchstart', (event) => {
+            drag.state = 'idle';
+            if (!sheetMode.matches || event.touches.length !== 1) return;
+            const target = event.target instanceof Element ? event.target : null;
+            if (!target || isScrolledInside(target)) return;
+            const touch = event.touches[0];
+            drag.state = 'pending';
+            drag.startX = touch.clientX;
+            drag.startY = touch.clientY;
+            drag.lastY = touch.clientY;
+            drag.lastTime = event.timeStamp;
+            drag.velocity = 0;
+            drag.offset = 0;
+        }, { passive: true });
+
+        sheet.addEventListener('touchmove', (event) => {
+            if (drag.state === 'idle') return;
+            const touch = event.touches[0];
+            const dx = touch.clientX - drag.startX;
+            const dy = touch.clientY - drag.startY;
+            if (drag.state === 'pending') {
+                if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+                if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
+                    drag.state = 'idle';
+                    return;
+                }
+                drag.state = 'dragging';
+                sheet.style.transition = 'none';
+                if (document.activeElement instanceof HTMLElement && sheet.contains(document.activeElement)) {
+                    document.activeElement.blur();
+                }
+            }
+            if (event.cancelable) event.preventDefault();
+            const elapsed = event.timeStamp - drag.lastTime;
+            if (elapsed > 0) drag.velocity = (touch.clientY - drag.lastY) / elapsed;
+            drag.lastY = touch.clientY;
+            drag.lastTime = event.timeStamp;
+            setOffset(Math.max(0, dy));
+        }, { passive: false });
+
+        const endDrag = () => {
+            const wasDragging = drag.state === 'dragging';
+            drag.state = 'idle';
+            if (!wasDragging) return;
+            const shouldClose = drag.offset > Math.min(120, sheet.offsetHeight * 0.3)
+                || (drag.offset > 30 && drag.velocity > 0.5);
+            if (!shouldClose) {
+                sheet.style.transition = 'transform 0.2s ease';
+                modal.style.background = '';
+                sheet.style.transform = '';
+                window.setTimeout(resetStyles, 220);
+                return;
+            }
+            sheet.style.transition = 'transform 0.2s ease';
+            sheet.style.transform = 'translateY(100%)';
+            window.setTimeout(() => {
+                this.closeCreateModal();
+                // Panel gizlendikten sonra satır içi stilleri temizle ki bir sonraki açılış normal olsun.
+                window.setTimeout(resetStyles, 320);
+            }, 200);
+        };
+        sheet.addEventListener('touchend', endDrag);
+        sheet.addEventListener('touchcancel', endDrag);
     }
 
     openCreateModal() {

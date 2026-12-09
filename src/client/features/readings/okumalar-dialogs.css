@@ -33,7 +33,7 @@
 .reading-edit-restriction-card {
     position: relative;
     z-index: 1;
-    width: min(480px, 100%);
+    width: min(var(--panel-width), 100%);
     box-sizing: border-box;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.3);
@@ -60,7 +60,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 25px 30px 20px;
+    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
     border-bottom: 0;
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
 }
@@ -70,15 +70,17 @@
     flex: 0 0 56px;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
+    width: var(--panel-head-tile-size);
+    height: var(--panel-head-tile-size);
+    border-radius: 12px;
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
-    font-size: 28px;
+    font-size: var(--panel-head-tile-icon-size);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
     border: 1px solid rgba(255, 255, 255, 0.3);
     backdrop-filter: blur(10px);
+    flex-shrink: 0;
+    flex-basis: var(--panel-head-tile-size);
 }
 
 .reading-edit-restriction-card h2 {
@@ -89,9 +91,10 @@
     padding: 0;
     border: 0;
     color: #fff;
-    font-size: 25px !important;
+    font-size: var(--panel-title-size) !important;
     line-height: 1.25;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    font-weight: var(--panel-title-weight);
 }
 
 .reading-edit-restriction-x {
@@ -99,14 +102,14 @@
     flex: 0 0 40px;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: var(--panel-close-size);
+    height: var(--panel-close-size);
     padding: 0;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: rgba(255, 255, 255, 0.82);
-    font-size: 21px;
+    font-size: var(--panel-close-icon-size);
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
 }
@@ -181,22 +184,6 @@
         padding: 14px;
     }
 
-    .reading-edit-restriction-header {
-        gap: 12px;
-        padding: 21px 20px 17px;
-    }
-
-    .reading-edit-restriction-icon {
-        flex-basis: 48px;
-        width: 48px;
-        height: 48px;
-        font-size: 24px;
-    }
-
-    .reading-edit-restriction-card h2 {
-        font-size: 22px !important;
-    }
-
     .reading-edit-restriction-body {
         padding: 22px 20px 20px;
     }
@@ -255,7 +242,7 @@
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
     max-width: 90%;
-    width: 500px;
+    width: var(--panel-width);
     display: flex;
     flex-direction: column;
     transform: scale(0.9);
@@ -268,17 +255,18 @@
 }
 
 .session-timeout-modal-header {
-    padding: 24px 30px;
+    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
     border-bottom: 1px solid #e8e8e8;
     background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
 }
 
 .session-timeout-modal-title {
     color: #ffffff;
-    font-size: 24px;
-    font-weight: 700;
+    font-size: var(--panel-title-size);
+    font-weight: var(--panel-title-weight);
     margin: 0;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    line-height: 1.25;
 }
 
 .session-timeout-modal-body {
@@ -356,14 +344,6 @@
         border-radius: 16px;
     }
 
-    .session-timeout-modal-header {
-        padding: 20px;
-    }
-
-    .session-timeout-modal-title {
-        font-size: 20px;
-    }
-
     .session-timeout-modal-body {
         padding: 30px 20px;
     }
@@ -374,9 +354,6 @@
 }
 
 @media (max-width: 768px) {
-    .reading-edit-restriction-card h2 {
-        font-size: 19px !important;
-    }
 
     .reading-edit-restriction-card p {
         font-size: 15px;

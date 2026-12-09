@@ -268,6 +268,38 @@ h3 {
     transform: none;
 }
 
+/* ==================== Panel başlıkları (ortak ölçüler) ====================
+   /grup ve /gruplar'daki bütün pencere/alt panel başlıkları (gradyanlı ya da beyaz) aynı ölçüleri kullanır:
+   dolgu, başlık ve alt başlık yazısı, başlıktaki ikon/ikon kutusu/grup avatarı ve sağdaki kapat düğmesi.
+   Bir panelin başlığını değiştirirken sabit sayı yazmayın; bu değişkenleri kullanın. */
+:root {
+  --panel-head-pad-y: 16px;
+  --panel-head-pad-x: 20px;
+  --panel-title-size: 17px;
+  --panel-title-weight: 700;
+  --panel-subtitle-size: 14px;
+  --panel-title-icon-size: 17px;
+  --panel-head-tile-size: 40px;
+  --panel-head-tile-icon-size: 20px;
+  --panel-head-avatar-size: 52px;
+  --panel-close-size: 32px;
+  --panel-close-icon-size: 16px;
+  /* Panel genişliği: form panelleri / kısa bilgi ve onay panelleri. */
+  --panel-width: 460px;
+  --panel-width-sm: 400px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --panel-head-pad-y: 14px;
+    --panel-head-pad-x: 16px;
+    --panel-subtitle-size: 13px;
+    --panel-title-icon-size: 16px;
+    --panel-head-tile-size: 36px;
+    --panel-head-avatar-size: 46px;
+  }
+}
+
 /* ==================== Avatar seçici pencereleri ====================
    Grup ve kullanıcı avatarı seçen bütün pencereler (gruplar sayfası, grup yönetimi, karşılama/katılma formları,
    profil) aynı bileşeni kullanır: `.avatar-pick-modal` > `.avatar-pick-dialog` > `.avatar-pick-header` +
@@ -299,7 +331,7 @@ body .avatar-pick-modal {
 .avatar-pick-modal .avatar-pick-dialog {
   display: flex;
   flex-direction: column;
-  width: 500px;
+  width: var(--panel-width);
   max-width: 100%;
   max-height: calc(100dvh - 24px);
   overflow: hidden;
@@ -315,7 +347,7 @@ body .avatar-pick-modal {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px;
+  padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
@@ -328,13 +360,14 @@ body .avatar-pick-modal {
   padding: 0;
   border: none;
   color: #fff;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--panel-title-size) !important;
+  font-weight: var(--panel-title-weight);
   line-height: 1.25;
 }
 
 .avatar-pick-modal .avatar-pick-header h3 i {
   color: #fff;
+  font-size: var(--panel-title-icon-size);
 }
 
 .avatar-pick-modal .avatar-pick-close {
@@ -342,14 +375,14 @@ body .avatar-pick-modal {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--panel-close-size);
+  height: var(--panel-close-size);
   padding: 0;
   border: none;
   border-radius: 50%;
   background: none;
   color: #fff;
-  font-size: 20px;
+  font-size: var(--panel-close-icon-size);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
@@ -485,14 +518,6 @@ body .avatar-pick-modal {
 
   .avatar-pick-modal .avatar-pick-dialog {
     border-radius: 16px;
-  }
-
-  .avatar-pick-modal .avatar-pick-header {
-    padding: 14px 16px;
-  }
-
-  .avatar-pick-modal .avatar-pick-header h3 {
-    font-size: 18px;
   }
 
   .avatar-pick-modal .avatar-pick-body {
