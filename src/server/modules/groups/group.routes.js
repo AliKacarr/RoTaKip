@@ -13,8 +13,9 @@ function registerGroupRoutes(app, dependencies) {
     INACTIVE_MEMBER_ACTION_NONE,
     READING_EDIT_POLICY_ALL,
     USER_VISIBILITY_ACTIVE,
+    DEFAULT_HERO_THEME,
+    HERO_UPLOADED_THEME,
     VALID_AMOUNT_TYPES,
-    VALID_HERO_THEMES,
     VALID_INACTIVE_MEMBER_ACTIONS,
     VALID_READING_EDIT_POLICIES,
     accountCreationLimiter,
@@ -24,16 +25,20 @@ function registerGroupRoutes(app, dependencies) {
     convertToWebP,
     createIndexesForGroup,
     deleteGroupDropboxImages,
+    deleteGroupCoverFromDropboxByUrl,
     deleteGroupImageFromDropboxByUrl,
     dropGroupCollections,
+    GROUP_COVER_FOLDER,
     generateGroupId,
     getGroupCollections,
     groupMonthStatsService,
+    heroPictureKey,
     ilahiReportLimiter,
     invalidateGroupSessions,
     isAllowedAvatarPath,
     isDropboxHostedUrl,
     isSafeGroupId,
+    isValidHeroTheme,
     isValidPassword,
     isValidText,
     istanbulDateKey,
@@ -505,28 +510,118 @@ function registerGroupRoutes(app, dependencies) {
     }
   });
 
-  // Grup kapağının arka planı (yalnız yönetici).
+  // Grup kapağının arka planı (yalnız yönetici): renk, hazır fotoğraf, grup resmi ya da yüklenen kapak.
   app.post('/api/update-group-hero-theme/:groupId', requireGroupAdmin, async (req, res) => {
     try {
       const { groupId } = req.params;
       const { heroTheme } = req.body || {};
-      if (!VALID_HERO_THEMES.has(heroTheme)) {
+      if (!isValidHeroTheme(heroTheme)) {
         return res.status(400).json({ error: 'Geçersiz kapak arka planı' });
+      }
+      const pictureKey = heroPictureKey(heroTheme);
+      if (pictureKey && !fs.existsSync(path.join(publicPath, 'images', 'share-backgrounds', `${pictureKey}.webp`))) {
+        return res.status(400).json({ error: 'Geçersiz kapak arka planı' });
+      }
+
+      // Yüklenen kapak yalnız "yuklenen" seçiliyken tutulur: başka bir arka plan seçilince resim kayıttan ve
+      // Dropbox'tan silinir (grup belgesinde yalnız kullanılan arka plan kalır).
+      const usesUpload = heroTheme === HERO_UPLOADED_THEME;
+      const filter = usesUpload ? { groupId, heroImage: { $type: 'string' } } : { groupId };
+      const update = usesUpload ? { heroTheme } : { heroTheme, heroImage: null };
+      const previousGroup = await UserGroup.findOneAndUpdate(filter, update, { returnDocument: 'before' }).lean();
+      if (!previousGroup) {
+        return res.status(usesUpload ? 400 : 404).json({
+          error: usesUpload ? 'Önce bir kapak resmi yükleyin' : 'Grup bulunamadı'
+        });
+      }
+
+      if (!usesUpload && isDropboxHostedUrl(previousGroup.heroImage)) {
+        deleteGroupCoverFromDropboxByUrl(previousGroup.heroImage).catch(err =>
+          console.error('Kullanılmayan kapak resmi silme hatası:', err)
+        );
+      }
+
+      res.json({ success: true, heroTheme: normalizeHeroTheme(heroTheme), heroImage: usesUpload ? previousGroup.heroImage : null });
+    } catch (error) {
+      console.error('Kapak arka planı güncellenemedi:', error);
+      res.status(500).json({ error: 'Kapak arka planı güncellenemedi' });
+    }
+  });
+
+  // Kapak için yüklenen resim: WebP'ye çevrilip (en uzun kenar 1920px) Dropbox /groupCover'a konur,
+  // kapak "yuklenen" olur; önceki kapak resmi Dropbox'tan silinir.
+  app.post('/api/update-group-hero-image/:groupId', requireGroupAdmin, uploadGroupImage.single('heroImage'), requireValidUploadedImages, async (req, res) => {
+    let newImageUrl = null;
+    let imageSaved = false;
+    try {
+      const { groupId } = req.params;
+      const group = await UserGroup.findOne({ groupId }).lean();
+      if (!group) return res.status(404).json({ error: 'Grup bulunamadı' });
+      if (!req.file) return res.status(400).json({ error: 'Kapak resmi seçilmedi' });
+
+      const webpPath = path.join(publicPath, 'groupImages', `hero-${Date.now()}-${Math.round(Math.random() * 1E9)}.webp`);
+      const converted = await convertToWebP(req.file.path, webpPath, { maxSize: 1920 });
+      try {
+        const dropboxName = buildDropboxImageFileName({
+          prefix: 'grup-kapagi',
+          groupName: group.groupName,
+          groupId,
+          userLabel: 'kapak',
+          sourceBase: path.parse(req.file.originalname).name,
+          ext: converted ? '.webp' : (path.extname(req.file.originalname) || '.jpg').toLowerCase()
+        });
+        newImageUrl = await uploadToDropbox(fs.readFileSync(converted ? webpPath : req.file.path), dropboxName, GROUP_COVER_FOLDER);
+      } finally {
+        if (converted) await unlinkWithRetry(webpPath);
       }
 
       const updatedGroup = await UserGroup.findOneAndUpdate(
         { groupId },
-        { heroTheme },
+        { heroImage: newImageUrl, heroTheme: HERO_UPLOADED_THEME },
         { returnDocument: 'after' }
       );
-      if (!updatedGroup) {
-        return res.status(404).json({ error: 'Grup bulunamadı' });
+      if (!updatedGroup) throw new Error('Grup güncelleme sırasında silindi');
+      imageSaved = true;
+
+      if (isDropboxHostedUrl(group.heroImage) && group.heroImage !== newImageUrl) {
+        deleteGroupCoverFromDropboxByUrl(group.heroImage).catch(err =>
+          console.error('Eski kapak resmi silme hatası:', err)
+        );
       }
 
-      res.json({ success: true, heroTheme: normalizeHeroTheme(updatedGroup.heroTheme) });
+      res.json({ success: true, heroImage: newImageUrl, heroTheme: HERO_UPLOADED_THEME });
     } catch (error) {
-      console.error('Kapak arka planı güncellenemedi:', error);
-      res.status(500).json({ error: 'Kapak arka planı güncellenemedi' });
+      if (newImageUrl && !imageSaved) {
+        await deleteGroupCoverFromDropboxByUrl(newImageUrl).catch(cleanupError =>
+          console.error('Kaydedilemeyen kapak resmi temizlenemedi:', cleanupError)
+        );
+      }
+      console.error('Kapak resmi yüklenemedi:', error);
+      res.status(500).json({ error: 'Kapak resmi yüklenemedi' });
+    }
+  });
+
+  // Yüklenen kapak resmini kaldırır; kapak o resimdeyse grup resmine (varsayılan) döner.
+  app.post('/api/remove-group-hero-image/:groupId', requireGroupAdmin, async (req, res) => {
+    try {
+      const { groupId } = req.params;
+      const group = await UserGroup.findOne({ groupId }).lean();
+      if (!group) return res.status(404).json({ error: 'Grup bulunamadı' });
+
+      const update = { heroImage: null };
+      if (group.heroTheme === HERO_UPLOADED_THEME) update.heroTheme = DEFAULT_HERO_THEME;
+      const updatedGroup = await UserGroup.findOneAndUpdate({ groupId }, update, { returnDocument: 'after' });
+
+      if (isDropboxHostedUrl(group.heroImage)) {
+        deleteGroupCoverFromDropboxByUrl(group.heroImage).catch(err =>
+          console.error('Kapak resmi silme hatası:', err)
+        );
+      }
+
+      res.json({ success: true, heroTheme: normalizeHeroTheme(updatedGroup && updatedGroup.heroTheme) });
+    } catch (error) {
+      console.error('Kapak resmi kaldırılamadı:', error);
+      res.status(500).json({ error: 'Kapak resmi kaldırılamadı' });
     }
   });
 

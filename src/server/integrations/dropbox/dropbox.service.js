@@ -5,6 +5,10 @@ const { Dropbox } = require('dropbox');
 const sharp = require('sharp');
 const { istanbulDateKey } = require('../../shared/date-time');
 
+// Dropbox klasörleri: grup resimleri ve grup kapağı (arka plan) için yüklenen resimler ayrı tutulur.
+const GROUP_IMAGES_FOLDER = 'groupImages';
+const GROUP_COVER_FOLDER = 'groupCover';
+
 // Dropbox konfigürasyonu - OAuth2 ile
 let dbx;
 let currentAccessToken = null;
@@ -168,10 +172,15 @@ async function unlinkWithRetry(filePath, { maxAttempts = 15, delayMs = 60 } = {}
 }
 
 // WebP dönüştürme fonksiyonu (giriş dosyasını bellekten oku — sharp giriş kilidini bırakır)
-async function convertToWebP(inputPath, outputPath) {
+// options.maxSize verilirse resim en uzun kenarı bu boyutu aşmayacak şekilde küçültülür (büyütülmez).
+async function convertToWebP(inputPath, outputPath, options = {}) {
   try {
     const buf = await fs.promises.readFile(inputPath);
-    await sharp(buf)
+    let image = sharp(buf);
+    if (options.maxSize) {
+      image = image.rotate().resize({ width: options.maxSize, height: options.maxSize, fit: 'inside', withoutEnlargement: true });
+    }
+    await image
       .webp({
         quality: 80, // Kalite (0-100)
         effort: 4    // Sıkıştırma seviyesi (0-6)
@@ -341,8 +350,8 @@ function isDropboxHostedUrl(fileUrl) {
   return fileUrl.includes('dropbox.com') || fileUrl.includes('dropboxusercontent.com');
 }
 
-// URL'den grup resmini Dropbox'tan sil
-async function deleteGroupImageFromDropboxByUrl(fileUrl) {
+// URL'den resmi Dropbox'ın verilen klasöründen sil (grup resimleri: groupImages, kapak resimleri: groupCover)
+async function deleteImageFromDropboxFolderByUrl(fileUrl, folder) {
   try {
     // Sadece Dropbox linklerinde silme yap
     if (!isDropboxHostedUrl(fileUrl)) {
@@ -357,7 +366,7 @@ async function deleteGroupImageFromDropboxByUrl(fileUrl) {
     const fileName = rawFileName ? decodeURIComponent(rawFileName) : '';
     if (!fileName) return;
 
-    const dropboxPath = `/groupImages/${fileName}`;
+    const dropboxPath = `/${folder}/${fileName}`;
 
     // Dropbox'tan sil
     await dbx.filesDeleteV2({ path: dropboxPath });
@@ -373,6 +382,9 @@ async function deleteGroupImageFromDropboxByUrl(fileUrl) {
   }
 }
 
+const deleteGroupImageFromDropboxByUrl = fileUrl => deleteImageFromDropboxFolderByUrl(fileUrl, GROUP_IMAGES_FOLDER);
+const deleteGroupCoverFromDropboxByUrl = fileUrl => deleteImageFromDropboxFolderByUrl(fileUrl, GROUP_COVER_FOLDER);
+
 async function deleteGroupDropboxImages(group, users) {
   const deletionTasks = [];
   const queuedUrls = new Set();
@@ -384,6 +396,7 @@ async function deleteGroupDropboxImages(group, users) {
   };
 
   queueDeletion(group?.groupImage, deleteGroupImageFromDropboxByUrl);
+  queueDeletion(group?.heroImage, deleteGroupCoverFromDropboxByUrl);
   for (const user of users) {
     queueDeletion(user.profileImage, deleteFromDropboxByUrl);
   }
@@ -404,8 +417,10 @@ module.exports = {
   buildDropboxImageFileName,
   checkDropboxToken,
   convertToWebP,
+  GROUP_COVER_FOLDER,
   deleteFromDropboxByUrl,
   deleteGroupDropboxImages,
+  deleteGroupCoverFromDropboxByUrl,
   deleteGroupImageFromDropboxByUrl,
   generateGroupId,
   initializeDropbox,

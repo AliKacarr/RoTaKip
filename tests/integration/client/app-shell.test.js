@@ -895,7 +895,7 @@ test('Videolar hiçbir kanala abone olmadan açılır; abone olma Shorts, izleme
   // Abone olunca düğme zil + aşağı ok olur; Shorts'ta abone olunan kanalda düğme gizlidir (yalnız basılan slaytta kalır).
   assert.match(core, /SUBSCRIBED_ICONS = '<i class="fa-regular fa-bell"/);
   // Shorts'ta abone olunca zil değil "Abone olundu" yazısı görünür.
-  assert.match(core, /function subscribedContent\(short, labeled = false\)[\s\S]*?short \? 'Abone olundu' : SUBSCRIBED_ICONS/);
+  assert.match(core, /function subscribedContent\(short, labeled = false, plain = false\)[\s\S]*?short \? 'Abone olundu' : SUBSCRIBED_ICONS/);
   // Önerilmeyen kanalın videosu (beğenilenlerden ya da bağlantıyla) açılınca menüde "Bu kanalı öner" çıkar.
   assert.match(tab, /ns\.store\.isHidden\(video\.channelId\)\s*\?[^\n]*data-action="unhide-channel"[^\n]*Bu kanalı öner</);
   assert.match(tab, /video\?\.channelId && ns\.store\.isHidden\(video\.channelId\)[\s\S]*?data-action="unhide-channel"[^\n]*Bu kanalı öner</);
@@ -1034,15 +1034,15 @@ test('Mini oynatıcı sürüklenir, Shorts sesi açık başlar ve durdurulunca k
   assert.match(shorts, /applySound\(player\)[\s\S]*?this\.userMuted/);
   // Çubuk durdurmayı beklemez: oynarken de dokunulan yere sarar ve kırmızı daireyi gösterir.
   assert.match(shorts, /pointerdown[\s\S]*?if \(!bar \|\| !this\.player\) return;/);
-  assert.match(shorts, /thumb\.style\.left = `calc\(6px \+ \(100% - 12px\) \* \$\{clamped\}\)`/);
+  assert.match(shorts, /thumb\.style\.left = `calc\(var\(--short-seek-inset, 0px\) \+ 6px \+ \(100% - 2 \* var\(--short-seek-inset, 0px\) - 12px\) \* \$\{clamped\}\)`/);
   const shortsCss = readClient('features/videos/videos-shorts.css');
   assert.match(shortsCss, /\.videos-short \.videos-short-seek\.is-scrubbing \.videos-short-seek-thumb\s*\{[^}]*display:\s*block;/);
   assert.match(shortsCss, /\.videos-short\.is-paused \.videos-short-seek-thumb/);
   // Videonun üstünde ayrı bir "Sesi aç" düğmemiz yoktur; sessiz başlayan Shorts'a dokunmak sesi açar.
   // (Masaüstü kontrol çubuğundaki `.videos-short-sound` ses düzeyi kapsayıcısı bundan ayrıdır.)
   assert.doesNotMatch(shortsCss + shorts, /<button[^>]*class="videos-short-sound"|\.videos-short-sound-button/);
-  assert.match(shorts, /tap\(\)\s*\{\s*(?:if \(performance\.now\(\) - \(this\.lastHoldEnd \|\| 0\) < 400\) return;\s*)?if \(this\.muted\) this\.toggleSound\(\);\s*else this\.togglePlay\(\);/);
-  assert.match(readClient('features/videos/videos-tab.js'), /action === 'short-toggle'\) ns\.shorts\.tap\(\)/);
+  assert.match(shorts, /tap\(event\)\s*\{\s*const now = performance\.now\(\);\s*if \(now - \(this\.lastHoldEnd \|\| 0\) < 400\) return;[\s\S]*?this\.likeWithHeart\(point\)[\s\S]*?singleTap\(\)\s*\{\s*if \(this\.muted\) this\.toggleSound\(\);\s*else this\.togglePlay\(\);/);
+  assert.match(readClient('features/videos/videos-tab.js'), /action === 'short-toggle'\) ns\.shorts\.tap\(event\)/);
   // Kaydetme bildirim verir (izleme, Shorts, akış kartı ve menü aynı eylemden geçer); beğeni bildirimi
   // gösterilmez. Bildirim kutusu içeriği kadar genişler.
   const tabSource = readClient('features/videos/videos-tab.js');
@@ -1060,7 +1060,7 @@ test('Shorts görünümünde alt menü koyu temaya geçer', () => {
 
 test('Videolar önizlemesi oynatıcıyı önceden kurar, video oynar oynamaz gösterir ve süre sınırı koymaz', () => {
   const feed = readClient('features/videos/videos-feed.js');
-  assert.match(feed, /enable\(\)\s*\{[\s\S]*?ns\.idle\(\(\) => this\.prewarm\(\)/);
+  assert.match(feed, /enable\((?:scope = [^\n]*)?\)\s*\{[\s\S]*?ns\.idle\(\(\) => this\.prewarm\(\)/);
   assert.match(feed, /prewarm\(retry = true\)[\s\S]*?autoplay:\s*false/);
   assert.match(feed, /showPlaying\(\)\s*\{[\s\S]*?this\.reveal\(\);\s*\},/);
   assert.doesNotMatch(feed, /PREVIEW_TOUCH_REVEAL_DELAY_MS|PREVIEW_MAX_MS|revealTimer|stopTimer/);
@@ -1612,7 +1612,7 @@ test('her grup tek günlük çetele kullanır: ilk alan okuma (lig) alanıdır, 
   assert.match(fragment, /data-okumalar-bolum="yonetim"[^>]*>\s*<div class="ok-card ct-settings" id="okumalarTrackingSettings" hidden>/);
   assert.match(buildAssets, /'features\/readings\/okumalar-today\.css',\s*'features\/readings\/cetele\.css'/);
   assert.match(buildAssets, /'features\/readings\/cetele-store\.js',\s*'features\/readings\/cetele-settings\.js',\s*'features\/readings\/okumalar-celebration\.js'/);
-  assert.match(sections, /section === 'grup'\) \{\s*window\.renderOkumalarRanking\?\.\(\);[\s\S]*?if \(!isGuest\(\)\) \{\s*window\.renderOkumalarStats\?\.\(\);[\s\S]*?section === 'yonetim'\) \{\s*window\.renderOkumalarTrackingSettings\?\.\(\);\s*window\.renderOkumalarManage/);
+  assert.match(sections, /section === 'grup'\) \{[\s\S]*?window\.renderOkumalarRanking\?\.\(\);[\s\S]*?if \(!isGuest\(\)\) \{\s*window\.renderOkumalarStats\?\.\(\);[\s\S]*?section === 'yonetim'\) \{\s*window\.renderOkumalarTrackingSettings\?\.\(\);\s*window\.renderOkumalarManage/);
   assert.match(sections, /addEventListener\('rotakip:cetele-config-changed'/);
 
   // İlk açık alan okuma alanıdır; yoksa başa "Kitap okuma" gelir (sunucuyla aynı kural).

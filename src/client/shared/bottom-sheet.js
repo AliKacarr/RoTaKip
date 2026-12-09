@@ -2,7 +2,7 @@
  * Alttan açılan panel (bottom sheet). Telefonda ekranın altına yapışır, geniş ekranda
  * ortalanmış pencere olur. Esc, arka plana dokunma, kapatma düğmesi ve aşağı sürükleme kapatır.
  *
- *   const sheet = window.RoTaKipBottomSheet.open({ title, subtitle, content, className, onClose });
+ *   const sheet = window.RoTaKipBottomSheet.open({ title, subtitle, content, className, backdropClassName, onClose });
  *   sheet.body   // içerik kapsayıcısı
  *   sheet.close()
  */
@@ -25,7 +25,7 @@
     const previousFocus = document.activeElement;
 
     const backdrop = document.createElement('div');
-    backdrop.className = 'rk-sheet-backdrop';
+    backdrop.className = `rk-sheet-backdrop ${options.backdropClassName || ''}`.trim();
 
     const sheet = document.createElement('div');
     sheet.className = `rk-sheet ${options.className || ''}`.trim();

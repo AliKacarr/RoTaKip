@@ -48,24 +48,9 @@
     background: linear-gradient(180deg, rgba(20, 22, 60, 0.36) 0%, rgba(20, 22, 60, 0.12) 32%, rgba(20, 22, 60, 0.62) 100%);
 }
 
-/* Yönetici kapak arka planı: grup resmi (gorsel) ya da sabit renk geçişi */
-:root {
-    --hero-grad-indigo: linear-gradient(135deg, #4e54c8 0%, #6a6fe0 55%, #8f94fb 100%);
-    --hero-grad-zumrut: linear-gradient(135deg, #0f766e 0%, #14b8a6 55%, #5eead4 100%);
-    --hero-grad-gunbatimi: linear-gradient(135deg, #ea580c 0%, #f472b6 60%, #fbbf24 100%);
-    --hero-grad-okyanus: linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #7dd3fc 100%);
-    --hero-grad-gul: linear-gradient(135deg, #be185d 0%, #ec4899 55%, #f9a8d4 100%);
-    --hero-grad-gece: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #475569 100%);
-}
-
-.okumalar-hero[data-hero-theme="indigo"] { background: var(--hero-grad-indigo); }
-.okumalar-hero[data-hero-theme="zumrut"] { background: var(--hero-grad-zumrut); }
-.okumalar-hero[data-hero-theme="gunbatimi"] { background: var(--hero-grad-gunbatimi); }
-.okumalar-hero[data-hero-theme="okyanus"] { background: var(--hero-grad-okyanus); }
-.okumalar-hero[data-hero-theme="gul"] { background: var(--hero-grad-gul); }
-.okumalar-hero[data-hero-theme="gece"] { background: var(--hero-grad-gece); }
-
-.okumalar-hero[data-hero-theme]:not([data-hero-theme="gorsel"]) .okumalar-hero-cover {
+/* Yönetici kapak arka planı: renk geçişi satır içi stilde gelir (group-bootstrap.js HERO_COLORS);
+   resimli seçeneklerde (grup resmi, hazır fotoğraf, yüklenen kapak) data-hero-photo="true" olur. */
+.okumalar-hero:not([data-hero-photo="true"]) .okumalar-hero-cover {
     opacity: 0;
 }
 
@@ -82,6 +67,36 @@
     flex-direction: column;
     gap: 6px;
     min-width: 0;
+}
+
+/* Renk temasında grup resmi adın üstünde kare görsel olarak durur */
+.okumalar-hero-avatar {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+    border-radius: 16px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(10, 12, 40, 0.3);
+    box-sizing: border-box;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.okumalar-hero-avatar.is-visible {
+    opacity: 1;
+}
+
+.okumalar-hero-avatar[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .okumalar-hero-avatar {
+        transition: none;
+    }
 }
 
 #secretAdminLogin.okumalar-hero-title {
@@ -144,11 +159,16 @@
     border-radius: 50%;
     background: transparent;
     color: #fff;
-    font-size: 22px;
+    font-size: 20px;
     cursor: pointer;
     filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
     transition: background 0.2s ease, transform 0.2s ease;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* Sağdaki dört simge (duyuru, düzenle, bilgi, ⋮) 20px; geri oku 22px kalır. */
+.okumalar-bar-icon:not(.showGroups) {
+    font-size: 20px;
 }
 
 .okumalar-bar-icon:hover {
@@ -265,8 +285,23 @@
         font-size: 14px;
     }
 
+    /* Telefonda üst çubuk küçülür: simgeler kapağın 16px iç boşluğuyla aynı hizada, çubuk adın üstüne taşmaz. */
     .okumalar-hero-bar {
-        gap: 2px;
+        gap: 0;
+        padding: max(8px, env(safe-area-inset-top, 0px)) 7px 0;
+    }
+
+    .okumalar-bar-icon,
+    .okumalar-bar-icon:not(.showGroups),
+    .okumalar-announce-button {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+    }
+
+    .okumalar-announce-count {
+        top: 1px;
+        right: 0;
     }
 }
 

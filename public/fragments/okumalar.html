@@ -149,20 +149,46 @@
 
   <div class="ok-manage-panels" hidden>
     <div class="ok-manage-panel group-settings" data-manage-body="info">
-      <div class="group-image-section">
-        <img id="currentGroupImage" src="/images/open-book.webp" alt="Grup resmi" class="group-image-preview" onclick="document.getElementById('groupImage').click()">
-        <div class="group-image-actions">
-          <input type="file" id="groupImage" name="groupImage" accept="image/*" style="display: none;" />
-          <label for="groupImage" class="change-image-btn ok-btn ok-btn-soft"><i class="fa-solid fa-upload" aria-hidden="true"></i> <span>Yükle</span></label>
-          <button type="button" class="ready-images-btn ok-btn ok-btn-soft" onclick="toggleReadyImagesModal()"><i class="fa-solid fa-images" aria-hidden="true"></i> <span>Hazır görseller</span></button>
-          <button type="button" class="group-image-remove-btn ok-btn ok-btn-ghost" title="Resmi kaldır" style="display: none;"><i class="fa-solid fa-trash" aria-hidden="true"></i> <span>Kaldır</span></button>
+      <div class="form-group group-image-block">
+        <div class="form-group-label" id="groupImageLabel">Grup resmi</div>
+        <div class="group-image-section">
+          <img id="currentGroupImage" src="/images/open-book.webp" alt="Grup resmi" class="group-image-preview" onclick="document.getElementById('groupImage').click()">
+          <div class="group-image-actions">
+            <input type="file" id="groupImage" name="groupImage" accept="image/*" style="display: none;" />
+            <label for="groupImage" class="change-image-btn ok-btn ok-btn-soft"><i class="fa-solid fa-upload" aria-hidden="true"></i> <span>Yükle</span></label>
+            <button type="button" class="group-image-remove-btn ok-btn ok-btn-ghost" title="Resmi kaldır" style="display: none;"><i class="fa-solid fa-trash" aria-hidden="true"></i> <span>Kaldır</span></button>
+            <button type="button" class="ready-images-btn ok-btn ok-btn-soft" onclick="toggleReadyImagesModal()"><i class="fa-solid fa-images" aria-hidden="true"></i> <span>Hazır görseller</span></button>
+          </div>
         </div>
       </div>
-      <div class="form-group hero-theme-section">
-        <label id="heroThemeLabel">Kapak arka planı</label>
+      <section class="form-group hero-theme-section" aria-labelledby="heroThemeLabel" hidden>
+        <div class="hero-theme-head">
+          <h4 class="form-group-label" id="heroThemeLabel">Kapak arka planı</h4>
+          <div class="hero-theme-tabs" role="tablist" aria-label="Kapak arka planı türü">
+            <button type="button" class="hero-theme-tab" role="tab" data-hero-tab="colors" aria-selected="false">Renkler</button>
+            <button type="button" class="hero-theme-tab" role="tab" data-hero-tab="images" aria-selected="false">Görseller</button>
+          </div>
+        </div>
+        <div class="hero-theme-preview" id="heroThemePreview" aria-hidden="true">
+          <img class="hero-theme-preview-avatar" alt="" hidden>
+          <span class="hero-theme-preview-name"></span>
+        </div>
+        <div class="hero-theme-cats" hidden></div>
         <div id="heroThemePicker" class="hero-theme-picker" role="radiogroup" aria-labelledby="heroThemeLabel"></div>
-        <small class="hero-theme-hint">Cihazından bir grup resmi yüklersen kapak arka planı olarak da seçebilirsin.</small>
-      </div>
+        <div class="hero-theme-custom" id="heroThemeCustom" hidden>
+          <div class="hero-theme-hsl">
+            <input type="range" min="0" max="360" step="1" value="230" data-hero-hsl="h" class="is-hue" aria-label="Renk tonu">
+            <input type="range" min="0" max="100" step="1" value="60" data-hero-hsl="s" aria-label="Doygunluk">
+            <input type="range" min="6" max="56" step="1" value="40" data-hero-hsl="l" aria-label="Açıklık">
+          </div>
+          <div class="hero-theme-custom-actions">
+            <button type="button" class="hero-theme-custom-cancel" data-hero-custom-cancel>Vazgeç</button>
+            <button type="button" class="hero-theme-custom-apply" data-hero-custom-apply>Uygula</button>
+          </div>
+        </div>
+        <input type="file" id="heroImageInput" accept="image/*" hidden>
+        <small class="hero-theme-hint">Seçtiğin arka plan hemen kaydedilir. Yüklediğin kapak resmi, başka bir arka plan seçince silinir.</small>
+      </section>
       <div class="form-group">
         <label for="groupName">Grup adı</label>
         <input type="text" id="groupName" class="group-input" placeholder="Grup adını giriniz" maxlength="40" />

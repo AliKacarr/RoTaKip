@@ -514,29 +514,163 @@ async function validateGroup() {
   }
 }
 
-// Grup kapağının arka planı. "gorsel" teması yalnız yöneticinin cihazından yüklediği grup resmi varken
-// o resmi (keskin) arka plan yapar; hazır avatarlar ve resimsiz gruplar için sabit renk geçişi (indigo) görünür.
-const HERO_THEMES = ['gorsel', 'indigo', 'zumrut', 'gunbatimi', 'okyanus', 'gul', 'gece'];
+// Grup kapağının arka planı (UserGroup.heroTheme; sunucuda group-settings.js aynı anahtarları doğrular):
+// - "gorsel": yöneticinin cihazından yüklediği grup resmi (hazır avatar ya da resim yoksa İndigo),
+// - "yuklenen": yalnız kapak için yüklenen resim (UserGroup.heroImage),
+// - renk anahtarı: aşağıdaki renk geçişleri,
+// - "renk:#rrggbb": yöneticinin Renk Seç ile belirlediği özel renk,
+// - "resim:<grup>-<n>": Tefekkür paylaşımındaki hazır fotoğraflar (quote-card.js PICTURE_GROUPS ile aynı liste).
 const DEFAULT_GROUP_IMAGE = '/images/open-book.webp';
+const HERO_COLORS = Object.freeze([
+  ['indigo', 'İndigo', '#4e54c8', '#6a6fe0', '#8f94fb'],
+  ['lavanta', 'Lavanta', '#6d4bc2', '#8b6fd6', '#b39ddb'],
+  ['mor', 'Mor', '#4c1d95', '#7c3aed', '#a78bfa'],
+  ['gece-mavisi', 'Gece mavisi', '#172554', '#1d4ed8', '#60a5fa'],
+  ['okyanus', 'Okyanus', '#0369a1', '#0ea5e9', '#7dd3fc'],
+  ['gok', 'Gök', '#2563eb', '#06b6d4', '#67e8f9'],
+  ['turkuaz', 'Turkuaz', '#155e75', '#0891b2', '#22d3ee'],
+  ['zumrut', 'Zümrüt', '#0f766e', '#14b8a6', '#5eead4'],
+  ['orman', 'Orman', '#14532d', '#15803d', '#4ade80'],
+  ['zeytin', 'Zeytin', '#3f4a1a', '#65772b', '#a3b35a'],
+  ['kehribar', 'Kehribar', '#92400e', '#d97706', '#fbbf24'],
+  ['gunbatimi', 'Gün batımı', '#ea580c', '#f472b6', '#fbbf24'],
+  ['mercan', 'Mercan', '#be123c', '#f97316', '#fdba74'],
+  ['gul', 'Gül', '#be185d', '#ec4899', '#f9a8d4'],
+  ['bordo', 'Bordo', '#4c0519', '#9f1239', '#e11d48'],
+  ['toprak', 'Toprak', '#5c2a0e', '#9a5b20', '#d6a35c'],
+  ['kahve', 'Kahve', '#2b1b12', '#6b4226', '#a47148'],
+  ['gece', 'Gece', '#0f172a', '#1e293b', '#475569'],
+  ['grafit', 'Grafit', '#1f2937', '#4b5563', '#9ca3af'],
+  ['siyah', 'Siyah', '#000000', '#141414', '#333333']
+].map(([key, label, ...stops]) => Object.freeze({ key, label, gradient: `linear-gradient(135deg, ${stops[0]} 0%, ${stops[1]} 55%, ${stops[2]} 100%)` })));
+const HERO_PICTURE_GROUPS = Object.freeze([
+  ['gece', 'Uzay', 8], ['gokyuzu', 'Gökyüzü', 8], ['deniz', 'Deniz', 8], ['doga', 'Doğa', 8], ['daglar', 'Dağlar', 8],
+  ['kis', 'Kış', 6], ['col', 'Çöl ve Kanyon', 8], ['sis', 'Sis ve Huzur', 6], ['cicek', 'Çiçekler', 6]
+].map(([key, label, count]) => Object.freeze({
+  key,
+  label,
+  pictures: Object.freeze(Array.from({ length: count }, (_unused, index) => `${key}-${index + 1}`))
+})));
+const HERO_PICTURE_KEYS = new Set(HERO_PICTURE_GROUPS.flatMap(group => group.pictures));
+
+// Özel renk ("renk:#rrggbb"): kapak yazısı beyaz olduğundan açıklık en çok HERO_CUSTOM_MAX_LIGHTNESS olabilir.
+const HERO_CUSTOM_PATTERN = /^renk:(#[0-9a-f]{6})$/;
+const HERO_CUSTOM_MAX_LIGHTNESS = 56;
+
+function heroHexToHsl(hex) {
+  const value = Number.parseInt(String(hex).slice(1), 16);
+  const r = ((value >> 16) & 255) / 255;
+  const g = ((value >> 8) & 255) / 255;
+  const b = (value & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l: Math.round(l * 100) };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: Math.round(h * 60), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function heroHslToHex({ h, s, l }) {
+  const sat = s / 100;
+  const light = l / 100;
+  const a = sat * Math.min(light, 1 - light);
+  const channel = n => {
+    const k = (n + h / 30) % 12;
+    const color = light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(color * 255).toString(16).padStart(2, '0');
+  };
+  return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+// Seçilen renkten sabit renklerdekine benzer üç duraklı geçiş: koyu → seçilen renk → açık.
+function heroCustomGradient(hex) {
+  const { h, s, l } = heroHexToHsl(hex);
+  const light = Math.min(l, HERO_CUSTOM_MAX_LIGHTNESS);
+  const stop = (hue, lightness) => `hsl(${(hue + 360) % 360}, ${s}%, ${Math.max(4, Math.min(86, lightness))}%)`;
+  return `linear-gradient(135deg, ${stop(h - 6, light - 12)} 0%, ${stop(h, light)} 55%, ${stop(h + 8, light + 16)} 100%)`;
+}
 
 window.isCustomGroupImage = function isCustomGroupImage(src) {
   return Boolean(src) && !String(src).startsWith('/groupAvatars/') && src !== DEFAULT_GROUP_IMAGE;
 };
 
+// Seçili anahtarı ve kapağın nasıl boyanacağını çözer: { key, gradient } ya da { key, src, groupPhoto }.
+function resolveGroupHero(theme, source) {
+  const color = HERO_COLORS.find(item => item.key === theme);
+  if (color) return { key: color.key, gradient: color.gradient };
+  const custom = typeof theme === 'string' ? HERO_CUSTOM_PATTERN.exec(theme) : null;
+  if (custom) return { key: theme, gradient: heroCustomGradient(custom[1]), custom: custom[1] };
+  const picture = typeof theme === 'string' && theme.startsWith('resim:') ? theme.slice(6) : '';
+  if (HERO_PICTURE_KEYS.has(picture)) return { key: theme, src: `/images/share-backgrounds/${picture}.webp` };
+  const uploaded = theme === 'yuklenen' && source.heroImage ? window.safeImageSrc(source.heroImage, '') : '';
+  if (uploaded) return { key: 'yuklenen', src: uploaded };
+  if (window.isCustomGroupImage(source.groupImage)) {
+    return { key: 'gorsel', src: window.safeImageSrc(source.groupImage, DEFAULT_GROUP_IMAGE), groupPhoto: true };
+  }
+  return { key: HERO_COLORS[0].key, gradient: HERO_COLORS[0].gradient };
+}
+
+window.RoTaKipGroupHero = Object.freeze({
+  COLORS: HERO_COLORS,
+  PICTURE_GROUPS: HERO_PICTURE_GROUPS,
+  pictureThumb: key => `/images/share-backgrounds/${key}-thumb.webp`,
+  CUSTOM_MAX_LIGHTNESS: HERO_CUSTOM_MAX_LIGHTNESS,
+  hexToHsl: heroHexToHsl,
+  hslToHex: heroHslToHex,
+  customGradient: heroCustomGradient,
+  resolve: (theme, group) => resolveGroupHero(theme, group || window.currentGroupData || {})
+});
+
 window.applyGroupHeroTheme = function applyGroupHeroTheme(theme, group) {
   const hero = document.getElementById('okumalarHero');
   if (!hero) return;
-  const wanted = HERO_THEMES.includes(theme) ? theme : 'gorsel';
   const source = group || window.currentGroupData || {};
-  const photo = wanted === 'gorsel' && window.isCustomGroupImage(source.groupImage);
-  hero.dataset.heroTheme = wanted === 'gorsel' && !photo ? 'indigo' : wanted;
-  hero.dataset.heroPhoto = String(photo);
+  const resolved = resolveGroupHero(theme, source);
+  hero.dataset.heroTheme = resolved.key.split(':')[0];
+  hero.dataset.heroPhoto = String(Boolean(resolved.src));
+  hero.style.background = resolved.gradient || '';
   const cover = document.getElementById('okumalarHeroCover');
-  if (cover) {
-    const imgSrc = photo ? window.safeImageSrc(source.groupImage, DEFAULT_GROUP_IMAGE) : '';
-    setHeroCoverImage(cover, imgSrc);
+  if (cover) setHeroCoverImage(cover, resolved.src || '');
+  // Arka plan grup resminin kendisi değilse grup resmi adın üstünde kare bir görsel olarak gösterilir.
+  const avatar = document.getElementById('okumalarHeroAvatar');
+  if (avatar) {
+    const avatarSrc = !resolved.groupPhoto && source.groupImage ? window.safeImageSrc(source.groupImage, '') : '';
+    setHeroAvatar(avatar, avatarSrc);
   }
 };
+
+// Kare grup resmi opaklık geçişiyle belirir/kaybolur: resim yüklenince açılır, şak diye çıkmaz.
+function setHeroAvatar(avatar, src) {
+  window.clearTimeout(avatar._hideTimer);
+  if (!src) {
+    avatar.classList.remove('is-visible');
+    // Kaybolma geçişi bitince yerden de kalkar; bu arada yeniden istenirse (yukarıdaki clearTimeout) kalır.
+    avatar._hideTimer = window.setTimeout(() => {
+      avatar.hidden = true;
+      avatar.removeAttribute('src');
+    }, 300);
+    return;
+  }
+  const show = () => window.requestAnimationFrame(() => {
+    void avatar.offsetWidth; // gizliden yeni açıldıysa geçiş 0'dan başlasın
+    avatar.classList.add('is-visible');
+  });
+  if (avatar.getAttribute('src') !== src) {
+    avatar.classList.remove('is-visible');
+    avatar.onload = show;
+    avatar.src = src;
+  } else if (avatar.complete && avatar.naturalWidth) {
+    show();
+  } else {
+    avatar.onload = show;
+  }
+  avatar.hidden = false;
+}
 
 // Resim önce arka planda yüklenir; hazır olunca kapak yumuşakça (opacity geçişiyle) açılır, şak diye belirmez.
 function setHeroCoverImage(cover, imgSrc) {

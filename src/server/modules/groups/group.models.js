@@ -10,7 +10,7 @@ const {
   DEFAULT_HERO_THEME,
   VALID_AMOUNT_TYPES,
   VALID_CETELE_FIELD_TYPES,
-  VALID_HERO_THEMES
+  isValidHeroTheme
 } = require('./group-settings');
 const {
   READING_EDIT_POLICY_ALL,
@@ -47,7 +47,9 @@ const UserGroup = mongoose.model('UserGroup', {
   groupId: { type: String, required: true },
   description: String,
   groupImage: { type: String, default: null },
-  heroTheme: { type: String, enum: [...VALID_HERO_THEMES], default: DEFAULT_HERO_THEME },
+  heroTheme: { type: String, validate: isValidHeroTheme, default: DEFAULT_HERO_THEME },
+  // Yalnız kapak arka planı için yüklenen resim (Dropbox /groupCover); heroTheme "yuklenen" iken görünür.
+  heroImage: { type: String, default: null },
   visibility: { type: String, default: 'public' },
   amountType: { type: String, enum: [...VALID_AMOUNT_TYPES], default: 'sayfa' },
   readingEditPolicy: { type: String, enum: [...VALID_READING_EDIT_POLICIES], default: READING_EDIT_POLICY_ALL },

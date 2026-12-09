@@ -66,9 +66,16 @@
     if (!body || !window.RoTaKipBottomSheet) return;
     // Davet paneli üye satırından açılırsa üye seçimi gizlenir; her açılışta sıfırlanır.
     if (name === 'invite') body.classList.remove('is-member-invite');
+    // Grup bilgileri: sayfa en üste kayar, panel alçak ve alta yaslıdır; kapak (ad, resim, arka plan)
+    // panel kapatılmadan üstte değişirken görünür.
+    if (name === 'info') {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+    }
     const sheet = window.RoTaKipBottomSheet.open({
       title: PANEL_TITLES[name] || '',
-      className: 'ok-sheet ok-manage-sheet',
+      className: `ok-sheet ok-manage-sheet ok-manage-sheet-${name}`,
+      backdropClassName: name === 'info' ? 'ok-manage-backdrop-info' : '',
       content: body,
       onClose: () => {
         window.setTimeout(() => {
@@ -78,6 +85,7 @@
         }, RETURN_DELAY_MS);
       }
     });
+    if (name === 'info') window.renderHeroThemePicker?.({ reset: true });
     if (name === 'requests' && typeof window.loadJoinRequests === 'function') void window.loadJoinRequests();
     if (name === 'add') window.setTimeout(() => document.getElementById('newUserInput')?.focus(), 60);
   }

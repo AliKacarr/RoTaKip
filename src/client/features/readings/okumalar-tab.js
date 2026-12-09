@@ -62,6 +62,9 @@
     const inviteButton = document.getElementById('okumalarInviteButton');
     // Davet yalnız yöneticiler içindir.
     if (inviteButton) inviteButton.hidden = !isAdmin();
+    // Grup bilgilerini düzenleme kalemi de yalnız yöneticide görünür.
+    const editButton = document.getElementById('okumalarEditButton');
+    if (editButton) editButton.hidden = !isAdmin();
     if (activeSection === 'yonetim' && !isAdmin()) apply(DEFAULT_SECTION);
   }
 
@@ -583,6 +586,7 @@
   // Üst çubuk düğmeleri kapakla birlikte yeniden kurulabildiği için olaylar belgeden dinlenir.
   document.addEventListener('click', event => {
     if (event.target.closest('#okumalarInfoButton')) openGroupInfoSheet();
+    else if (event.target.closest('#okumalarEditButton')) window.openOkumalarManagePanel?.('info');
     else if (event.target.closest('#okumalarMoreButton')) openMoreSheet();
   });
 
