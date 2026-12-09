@@ -291,7 +291,7 @@ test('asset manifesti shell ve sekme paketlerini ayrı tutar', () => {
   assert.match(groupCommonBundle, /'features\/groups\/league-config\.js',\s*'features\/groups\/reading-metrics\.js',\s*'features\/groups\/group-bootstrap\.js'/);
   assert.match(groupUiBundle, /admin-modal\.js/);
   assert.doesNotMatch(okumalarBundle, /reading-journey|league-info\.css/);
-  assert.match(okumalarBundle, /'shared\/bottom-sheet\.css',\s*'features\/readings\/okumalar-base\.css'/);
+  assert.match(okumalarBundle, /'shared\/bottom-sheet\.css',\s*'shared\/invite-code-sheet\.css',\s*'features\/readings\/okumalar-base\.css'/);
   // Haftalık tablo kaldırıldı; ortak pencereler okumalar-dialogs.css'tedir.
   assert.doesNotMatch(okumalarBundle, /tracker-table|reading-edit-mode|weekly-table-image|cetele-card|cetele-summary|cetele-insights/);
   assert.match(okumalarBundle, /'features\/readings\/okumalar-dialogs\.css'/);
@@ -319,7 +319,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(groupHeaderFragment, /id="secretAdminLogin"/);
   assert.doesNotMatch(groupHeaderFragment, /id="profileButton"/);
   assert.doesNotMatch(commonOverlays, /id="groupsAuthJoinGroupLink"/);
-  assert.match(okumalarFragment, /id="okumalarGuestCta"[^>]*hidden[\s\S]*?Gruba Katıl[\s\S]*?Giriş Yap[\s\S]*?class="ok-card ok-ranking-card"/);
+  assert.match(okumalarFragment, /id="okumalarGuestCta"[^>]*hidden[\s\S]*?Katılma İsteği[\s\S]*?Giriş Yap[\s\S]*?RoTaKipInviteCode\?\.open\(\)[\s\S]*?Davet kodum var[\s\S]*?Gruptan aldığınız kodla katılın[\s\S]*?class="ok-card ok-ranking-card"/);
   assert.match(commonOverlays, /groups-auth-join-image-source-picker[\s\S]*?Cihazdan yükle[\s\S]*?avatar-picker-sparkle[^>]*>✨<[\s\S]*?Avatar seç/);
   assert.equal((commonOverlays.match(/✨/g) || []).length, 1);
   assert.match(adminModalStyles, /\.groups-auth-join-input-container\.groups-auth-join-image-source-picker\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto;[^}]*gap:\s*12px/s);
@@ -633,7 +633,8 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(directoryHtml, /id="openCreateGroupBtn" class="create-btn">[\s\S]*?fa-link[\s\S]*?Davet Koduyla Katıl/);
   assert.match(directoryHtml, /id="openGroupCreateFab" class="create-group-fab"[\s\S]*?Grup kur/);
   assert.match(directory, /openCreateGroupBtn\.addEventListener\('click', \(\) => this\.openInviteCodeSheet\(\)\)[\s\S]*?openGroupCreateFab\?\.addEventListener\('click', \(\) => this\.openCreateModal\(\)\)/);
-  assert.match(directory, /fetch\('\/api\/invite-code\/resolve'[\s\S]*?window\.location\.assign\(`\/grup\/\$\{encodeURIComponent\(data\.groupId\)\}\/\?quick-login&invite=\$\{encodeURIComponent\(code\)\}`\)/);
+  assert.match(directory, /openInviteCodeSheet\(\) \{\s*window\.RoTaKipInviteCode\?\.open\(\);/);
+  assert.match(readClient('shared/invite-code-sheet.js'), /fetch\('\/api\/invite-code\/resolve'[\s\S]*?window\.location\.assign\(`\/grup\/\$\{encodeURIComponent\(data\.groupId\)\}\/\?quick-login&invite=\$\{encodeURIComponent\(code\)\}`\)/);
   assert.match(directoryStyles, /@media \(max-width:\s*640px\)\s*\{\s*\.create-group-fab\s*\{[^}]*bottom:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\) \+ 14px\)/);
   assert.doesNotMatch(directoryHtml, /<!DOCTYPE|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>)|id="appNavigation"|<script(?:\s|>)|class="site-footer"/i);
   assert.match(router, /activeView && activeView !== view\) activeView\.remove\(\)/);
@@ -1503,7 +1504,7 @@ test('grup sayfası cihaz genişliğinde açılır, Bugün kartları telefonda t
   assert.ok(!fs.existsSync(path.join(clientDir, 'shell', 'group-legacy-viewport.css')));
   assert.match(todayStyles, /@media \(max-width: 768px\)[\s\S]*?\.ok-today\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)[\s\S]*?\.ok-today \.ok-entry \{ order: 1; \}/);
   // Grup kapağı: üst çubuk (geri, bilgi, ⋮) resmin üzerindedir; sağ alttaki eylem yalnız yöneticide Davet et'tir
-  // (misafirin Gruba Katıl / Giriş Yap düğmeleri Grubum'da sıralamanın üstündedir).
+  // (misafirin Katılma İsteği / Giriş Yap düğmeleri Grubum'da sıralamanın üstündedir).
   assert.match(hero, /\.okumalar-hero\s*\{[^}]*min-height:\s*220px/);
   assert.match(hero, /\.okumalar-hero-cover\.has-image\s*\{[^}]*opacity/);
   const heroFragment = readPublic('fragments/group-header.html');

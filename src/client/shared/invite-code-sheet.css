@@ -1,0 +1,107 @@
+/* Davet koduyla katıl paneli (alttan açılan panel, body'ye eklenir): /gruplar ve grup sayfasının misafir kartı açar. */
+.join-code-sheet .join-code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.join-code-intro {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #5b6472;
+}
+
+.join-code-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.join-code-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b6472;
+}
+
+.join-code-input {
+  width: 100%;
+  height: 60px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 2px solid #c9d7ee;
+  border-radius: 14px;
+  background: #fff;
+  color: #1d2433;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.join-code-input::placeholder {
+  color: #c3c8d3;
+  font-weight: 500;
+}
+
+.join-code-input:focus {
+  border-color: #2f75e6;
+  box-shadow: 0 0 0 4px rgba(47, 117, 230, 0.16);
+}
+
+.join-code-input.has-error {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.12);
+}
+
+.join-code-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #8a94a3;
+}
+
+.join-code-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8d7da;
+  color: #9b1c2a;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.join-code-error[hidden] {
+  display: none;
+}
+
+.join-code-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2f75e6 0%, #438ae1 100%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.join-code-submit:active {
+  transform: scale(0.99);
+}
+
+.join-code-submit:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: default;
+}

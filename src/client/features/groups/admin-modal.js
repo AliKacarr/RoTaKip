@@ -44,7 +44,7 @@ window.initializeAdminModal = function initializeAdminModal() {
         }
     });
 
-    // Misafir kartındaki (Grubum › sıralamanın üstü) "Giriş Yap" düğmesi; "Gruba Katıl" için aşağıdaki openGroupJoin.
+    // Misafir kartındaki (Grubum › sıralamanın üstü) "Giriş Yap" düğmesi; "Katılma İsteği" için aşağıdaki openGroupJoin.
     window.openGroupLogin = function () {
         if (LocalStorageManager.isUserLoggedIn()) return;
         hideInfoMessage(); // Normal giriş için bilgilendirme mesajını gizle
@@ -145,7 +145,7 @@ window.initializeAdminModal = function initializeAdminModal() {
                     showModal(groupsAuthForgotModal);
                 });
 
-                // Gruba katılma isteği modalı (misafir kartındaki "Gruba Katıl" düğmesi açar)
+                // Gruba katılma isteği modalı (misafir kartındaki "Katılma İsteği" düğmesi açar)
                 const groupsAuthJoinModal = document.getElementById('groupsAuthJoinModal');
                 const closeGroupsAuthJoinModal = document.getElementById('closeGroupsAuthJoinModal');
                 const groupsAuthJoinCancelBtn = document.getElementById('groupsAuthJoinCancelBtn');

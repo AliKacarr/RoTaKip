@@ -405,7 +405,7 @@
   gap: 10px;
 }
 
-/* Giriş Yap: soluk değil, indigo çerçeveli ve yazılı (Gruba Katıl dolu, bu çerçeveli). */
+/* Giriş Yap: soluk değil, indigo çerçeveli ve yazılı (Katılma İsteği dolu, bu çerçeveli). */
 .ok-guest-cta-login {
   border: 2px solid var(--ok-accent);
   background: var(--ok-surface);
@@ -413,6 +413,52 @@
 }
 
 .ok-guest-cta-login:hover {
+  background: var(--ok-accent-tint);
+}
+
+/* Davet kodu: kodu olan üye yeni üyelik isteği göndermesin diye iki düğmenin altında, ince bir bağlantı satırı. */
+.ok-guest-cta-invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: -4px;
+  padding: 10px 12px;
+  border: 1px dashed var(--ok-border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ok-muted);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.ok-guest-cta-invite-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.ok-guest-cta-invite b {
+  color: var(--ok-accent);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ok-guest-cta-invite small {
+  color: var(--ok-muted);
+  font-size: 14px;
+}
+
+.ok-guest-cta-invite i {
+  color: var(--ok-accent);
+}
+
+.ok-guest-cta-invite:hover {
   background: var(--ok-accent-tint);
 }
 

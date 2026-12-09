@@ -12,9 +12,9 @@ const legacyAssetFiles = ['index.min.css', 'index.min.js'];
 const bundles = {
   'groups-directory': {
     sourceRoot: clientSourcePath,
-    // Davet kodu paneli ortak alttan açılan paneli kullanır (Okumalar bundle'ında da var; ikinci kopya kendini atlar).
-    css: ['shared/bottom-sheet.css', 'features/group-directory/group-directory.css'],
-    js: ['shared/bottom-sheet.js', 'features/group-directory/group-directory.js']
+    // Davet kodu paneli ortak alttan açılan paneli kullanır (ikisi de Okumalar bundle'ında da var; ikinci kopya kendini atlar).
+    css: ['shared/bottom-sheet.css', 'shared/invite-code-sheet.css', 'features/group-directory/group-directory.css'],
+    js: ['shared/bottom-sheet.js', 'shared/invite-code-sheet.js', 'features/group-directory/group-directory.js']
   },
   'access-logs': {
     sourceRoot: path.join(clientSourcePath, 'features', 'activity-logs'),
@@ -73,6 +73,7 @@ const bundles = {
     // Sıra önemlidir: temel → ortak yardımcılar → çetele verisi → Bugün → bölüm yönetimi.
     css: [
       'shared/bottom-sheet.css',
+      'shared/invite-code-sheet.css',
       'features/readings/okumalar-base.css',
       'features/readings/reading-reveal.css',
       'features/readings/okumalar-dialogs.css',
@@ -84,6 +85,7 @@ const bundles = {
     ],
     js: [
       'shared/bottom-sheet.js',
+      'shared/invite-code-sheet.js',
       'features/readings/reading-reveal.js',
       'features/daily-gift/daily-gift.js',
       'features/readings/okumalar-core.js',

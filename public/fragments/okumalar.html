@@ -44,7 +44,7 @@
       <button type="button" class="ct-segment-btn" data-rank-mode="total" aria-pressed="false">Toplam</button>
     </div>
   </div>
-  <!-- Misafir: bu ayın özeti + Gruba Katıl / Giriş Yap (user-cards.js doldurur) -->
+  <!-- Misafir: bu ayın özeti + Katılma İsteği / Giriş Yap (user-cards.js doldurur) -->
   <article class="ok-card ok-guest-cta" id="okumalarGuestCta" hidden>
     <dl class="ok-guest-cta-stats">
       <div><dt>Katılımcı</dt><dd id="okumalarGuestReaders">0</dd></div>
@@ -52,9 +52,13 @@
       <div><dt>Günlük ort.</dt><dd id="okumalarGuestAverage">0</dd></div>
     </dl>
     <div class="ok-guest-cta-actions">
-      <button type="button" class="ok-btn ok-btn-primary" onclick="window.openGroupJoin?.()">Gruba Katıl</button>
+      <button type="button" class="ok-btn ok-btn-primary" onclick="window.openGroupJoin?.()">Katılma İsteği</button>
       <button type="button" class="ok-btn ok-guest-cta-login" onclick="window.openGroupLogin?.()">Giriş Yap</button>
     </div>
+    <button type="button" class="ok-guest-cta-invite" onclick="window.RoTaKipInviteCode?.open()">
+      <i class="fas fa-link" aria-hidden="true"></i>
+      <span class="ok-guest-cta-invite-text"><b>Davet kodum var</b><small>Gruptan aldığınız kodla katılın</small></span>
+    </button>
   </article>
   <article class="ok-card ok-ranking-card">
     <div class="ok-ranking-caption-row">
