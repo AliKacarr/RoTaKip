@@ -65,8 +65,8 @@ function createAuthMiddleware(dependencies) {
       return null;
     }
 
-    // Yeni oturumlar aktiflik bilgisini taşır. Eski veya ERP tarafından taşınmış
-    // oturumları ilk korumalı istekte yalnızca bir kez veritabanından doğrula.
+    // Yeni oturumlar aktiflik bilgisini taşır. Eski oturumları ilk korumalı istekte
+    // yalnızca bir kez veritabanından doğrula.
     if (membership.visibility === USER_VISIBILITY_ACTIVE) return membership;
 
     const membershipUserId = String(membership.userId || '');

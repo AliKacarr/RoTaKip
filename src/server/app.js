@@ -9,7 +9,6 @@ const { isDatabaseConnected } = require('./config/database');
 const { configureSession } = require('./config/session');
 const dropboxService = require('./integrations/dropbox/dropbox.service');
 const { registerDropboxRoutes } = require('./integrations/dropbox/dropbox.routes');
-const erpService = require('./integrations/erp/erp-readings-sync');
 const oneSignalService = require('./integrations/onesignal/onesignal.service');
 const {
   configureCoreMiddleware,
@@ -77,7 +76,6 @@ const SITE_ACTIVITY_ADMIN_GROUP_ID = process.env.SITE_ACTIVITY_ADMIN_GROUP_ID ||
 if (!isSafeGroupId(SITE_ACTIVITY_ADMIN_GROUP_ID)) {
   throw new Error('SITE_ACTIVITY_ADMIN_GROUP_ID geçerli bir grup kimliği olmalıdır');
 }
-const ERP_SKO_GROUP_SET = new Set(erpService.ERP_SKO_GROUPS);
 
 configureCoreMiddleware(app);
 
@@ -157,16 +155,13 @@ const routeDependencies = {
   ...userService,
   ...userVisibility,
   ...validation,
-  ERP_SKO_GROUP_SET,
   SITE_ACTIVITY_ADMIN_GROUP_ID,
   getDailyNotificationBatch: inspirationService.getDailyNotificationBatch,
-  getErpReadingsChangeVersion: erpService.getErpReadingsChangeVersion,
   handleLoginStreak,
   isProduction: sessionConfig.isProduction,
   isSafeGroupId,
   publicPath,
   sessionCookieName: sessionConfig.cookieName,
-  syncErpReadingsOnDemand: erpService.syncErpReadingsOnDemand,
   videoCommentService,
   videoSearchService,
   videoService

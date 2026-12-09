@@ -221,9 +221,6 @@ window.getInviteParams = function getInviteParams() {
 window.groupid = getGroupIdFromUrl();
 window.currentGroupData = null;
 if (!Object.hasOwn(window, 'initialAllData')) window.initialAllData = null;
-window.erpSyncEnabled = false;
-window.erpSyncVersion = 0;
-let erpSyncRefreshStarted = false;
 
 window.resetRoTaKipGroupBootstrap = function resetRoTaKipGroupBootstrap(groupId, options = {}) {
   window.groupid = groupId || getGroupIdFromUrl();
@@ -233,9 +230,6 @@ window.resetRoTaKipGroupBootstrap = function resetRoTaKipGroupBootstrap(groupId,
   window.rotakipGroupContextReady = false;
   window.rotakipGroupBootstrapPromise = null;
   window.initialAllData = null;
-  window.erpSyncEnabled = false;
-  window.erpSyncVersion = 0;
-  erpSyncRefreshStarted = false;
   if (options.preserveSession !== true) LocalStorageManager.logoutUser();
 };
 
@@ -624,54 +618,6 @@ function cleanUrlFromRefreshParam() {
   }
 }
 
-// ERP senkronu veritabanını değiştirdiğinde sayfa yenilenmez: okuma verisi ve çetele yeniden alınır,
-// görünümler eldeki bölümde yerinde yeniden çizilir.
-async function refreshGroupDataInPlace(groupId) {
-  // Shell'in önbellekteki eski verisi sonraki bir yeniden kurulumda tazesinin üzerine yazılmasın.
-  window.invalidateRoTaKipGroupCache?.(groupId);
-  const response = await fetch(`/api/all-data/${encodeURIComponent(groupId)}`, {
-    headers: { Accept: 'application/json' },
-    credentials: 'same-origin'
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `Grup verileri alınamadı (${response.status})`);
-  const store = window.globalDataStore;
-  if (window.groupid !== groupId || !store || store.groupId !== groupId) return;
-  store.replaceData(groupId, data);
-  await store.ensureLongestStreaks();
-  if (window.RoTaKipCetele?.loaded) await window.RoTaKipCetele.load({ force: true }).catch(() => {});
-  window.updateOkumalarHeroMeta?.();
-  window.schedulePostToggleUiRefresh?.();
-}
-
-async function startErpReadingsSyncInBackground(groupId) {
-  if (erpSyncRefreshStarted || !groupId) return;
-  erpSyncRefreshStarted = true;
-
-  try {
-    const response = await fetch(`/api/erp-readings-sync/${encodeURIComponent(groupId)}`, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ knownVersion: window.erpSyncVersion })
-    });
-    if (!response.ok) throw new Error(`ERP senkronizasyonu başarısız (${response.status})`);
-
-    const result = await response.json();
-    if (result.changed === true) {
-      await refreshGroupDataInPlace(groupId);
-      return;
-    }
-    if (Number.isSafeInteger(result.changeVersion) && result.changeVersion >= 0) {
-      window.erpSyncVersion = result.changeVersion;
-    }
-  } catch (error) {
-    console.warn('ERP okuma verileri arka planda güncellenemedi:', error);
-  }
-}
-
 // Grup shell'i tarafından çağrılan ortak başlangıç işlemi. Sekmeye özgü
 // çizimler haftalık/istatistik modüllerinin init fonksiyonlarında yapılır.
 window.initializeGroupPage = async function initializeGroupPage() {
@@ -754,10 +700,6 @@ window.initializeGroupPage = async function initializeGroupPage() {
 
         replaceData(groupId, data) {
           this.groupId = groupId;
-          window.erpSyncEnabled = data.erpSyncEnabled === true;
-          window.erpSyncVersion = Number.isSafeInteger(data.erpSyncVersion) && data.erpSyncVersion >= 0
-            ? data.erpSyncVersion
-            : 0;
           this.users = Array.isArray(data.users) ? data.users : [];
           const sessionUser = window.currentSessionUser;
           const currentUser = sessionUser && this.users.find(user => String(user._id) === String(sessionUser._id));
@@ -1007,14 +949,6 @@ window.initializeGroupPage = async function initializeGroupPage() {
     // Her sayfa yüklendiğinde verilerin güncel olması için init et
     await window.globalDataStore.init(window.groupid);
 
-    // Sayfa mevcut verilerle açılmaya devam ederken ERP senkronunu beklemeden
-    // başlat. Veritabanı gerçekten değişirse işlem tamamlandığında tek kez yenilenir.
-    if (window.erpSyncEnabled) {
-      startErpReadingsSyncInBackground(window.groupid);
-    }
-
-
-    
     await waitForLayoutPaint();
     window.rotakipGroupContextReady = true;
     window.dispatchEvent(new CustomEvent('rotakip:group-context-ready', {

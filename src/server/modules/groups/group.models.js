@@ -94,8 +94,7 @@ const readingStatusSchema = new mongoose.Schema({
   amount: { type: Number, required: false },
   // Alışkanlığın yazı seçeneği seçildiyse adı ("Okudum", "Okumadım"…); sayı seçilirse amount kullanılır.
   choice: { type: String, required: false },
-  // Son yazan siteyse yazma anı, ERP'yse formun gönderim anı. ERP senkronu, formdan daha yeni
-  // bir site düzenlemesini ezmemek için kullanır; eski satırlarda yoktur (form kazanır).
+  // Son site yazma anı; eski satırlarda yoktur.
   updatedAt: { type: Date, required: false }
 });
 
