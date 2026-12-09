@@ -335,6 +335,23 @@ async function ensureGroupCommon(route, context, data) {
   return true;
 }
 
+// Önbellekteki okumalar görünümü başka bir gruba geçince yeniden kullanılır; önceki grubun üyeleri/istatistikleri
+// yeni veri gelene kadar görünmesin diye grup kartları boşaltılıp gizlenir (okumalar-tab.js iskeletle bekletir).
+function clearOkumalarGroupContent(view) {
+  view.querySelectorAll('#okumalarRanking, #okumalarStats, #okumalarMessages, .reading-message-panels')
+    .forEach(element => { element.hidden = true; });
+  view.querySelectorAll([
+    '#okumalarRankingList',
+    '#okumalarStatsGroup',
+    '#okumalarStatsPersonal',
+    '#okumalarStatsPersonalMain',
+    '.reading-message-panels-content'
+  ].join(', ')).forEach(element => element.replaceChildren());
+  // Sıralama listesi aynı içeriği yeniden kurmamak için son HTML'ini tutar; boşaltılınca sıfırlanır.
+  const rankingList = view.querySelector('#okumalarRankingList');
+  if (rankingList) rankingList._markup = null;
+}
+
 function resetOkumalarViewForGroup(nextGroupId) {
   if (!mountedGroupId || mountedGroupId === nextGroupId) return;
 
@@ -343,6 +360,7 @@ function resetOkumalarViewForGroup(nextGroupId) {
   if (okumalarView && !(okumalarView instanceof Promise)) {
     lifecycleCache.delete(okumalarView);
     warmedViews.delete(okumalarView);
+    clearOkumalarGroupContent(okumalarView);
   }
   groupWarmups.clear();
 }

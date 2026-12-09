@@ -1724,6 +1724,8 @@
         } catch (error) {
           console.error('İstatistikler çizilemedi:', error);
         }
+        // Bölüm iskeletle bekliyorsa çizim bitince açılır (okumalar-tab.js).
+        window.dispatchEvent(new CustomEvent('rotakip:okumalar-part-ready', { detail: { part: 'render' } }));
         resolve();
       });
     });

@@ -293,24 +293,6 @@
     return { read, missed, filled: false, amount: read ? habit.amount : null, rank: read ? 0 : missed ? 2 : 3 };
   }
 
-  function todayExtras(userId) {
-    const cetele = window.RoTaKipCetele;
-    if (!cetele || !cetele.loaded) return '';
-    const values = cetele.getEntry(userId, metrics().todayKey())?.values;
-    if (!values) return '';
-    // Yalnız olumlu değerler: miktar varsa "Kur'an 5 sayfa", yazı seçeneğiyse "Namaz ✓".
-    return cetele.extraFields()
-      .filter(field => field.type === 'sayi' && cetele.habitOf(values[field.key])?.done)
-      .slice(0, 3)
-      .map(field => {
-        const habit = cetele.habitOf(values[field.key]);
-        return habit.amount === null
-          ? `${esc(field.label)} ✓`
-          : `${esc(field.label)} ${formatNumber(habit.amount)}${field.unit ? ` ${esc(field.unit)}` : ''}`;
-      })
-      .join(' · ');
-  }
-
   function summarize(user) {
     const records = window.globalDataStore ? window.globalDataStore.getStatsForUser(String(user._id)) : [];
     const total = metrics().totalReadDays(records);
@@ -397,8 +379,7 @@
     const position = !idle && MEDALS[row.position]
       ? `<img src="/images/${MEDALS[row.position]}" alt="${row.position}." width="26" height="26">`
       : row.position;
-    const extras = mode === 'today' ? todayExtras(row.user._id) : '';
-    const small = extras || (league ? `<img src="/images/${esc(league.img)}" alt="" width="14" height="14"> ${esc(league.name)}` : '');
+    const small = league ? `<img src="/images/${esc(league.img)}" alt="" width="14" height="14"> ${esc(league.name)}` : '';
     const avatar = avatarSrc(row.user);
     const stateClass = idle ? ` is-idle${row.today.missed ? ' is-missed' : ''}` : '';
     return `
@@ -577,9 +558,17 @@
       caption.hidden = !caption.innerHTML;
     }
     const empty = !rows.length ? 'Henüz üye yok.' : mode === 'past' && !pastMonth ? 'Geçmiş aylara ait okuma kaydı yok.' : '';
-    if (empty) list.innerHTML = `<li class="ok-empty">${empty}</li>`;
-    else if (guest) list.innerHTML = guestListMarkup(rows);
-    else list.innerHTML = rows.map(row => rowMarkup(row, me && String(me.userId) === String(row.user._id))).join('');
+    const markup = empty
+      ? `<li class="ok-empty">${empty}</li>`
+      : guest
+        ? guestListMarkup(rows)
+        : rows.map(row => rowMarkup(row, me && String(me.userId) === String(row.user._id))).join('');
+    // Aynı içerik yeniden gelirse (çetele/oturum olayları art arda çizim tetikler) liste yeniden kurulmaz;
+    // yoksa profil resimleri her seferinde yeniden yüklenip parlıyordu.
+    if (list._markup !== markup) {
+      list.innerHTML = markup;
+      list._markup = markup;
+    }
     renderGuestCta(guest, rows);
     renderGuestAdmins(root, guest);
     if (animateNext) {
@@ -652,6 +641,8 @@
         } catch (error) {
           console.error('Sıralama çizilemedi:', error);
         }
+        // Bölüm iskeletle bekliyorsa çizim bitince açılır (okumalar-tab.js).
+        window.dispatchEvent(new CustomEvent('rotakip:okumalar-part-ready', { detail: { part: 'render' } }));
         resolve();
       });
     });

@@ -57,8 +57,8 @@
 
     const active = document.querySelectorAll('#userList .user-container').length;
     const passive = document.querySelectorAll('#passiveUserList .user-container').length;
-    setText('okumalarManageMemberCount', active ? `${active} aktif` : '');
-    setText('okumalarManagePassiveCount', passive ? `(${passive})` : '');
+    setText('okumalarManageMemberCount', active ? `(${active} kişi)` : '');
+    setText('okumalarManagePassiveCount', passive ? `(${passive} kişi)` : '');
   }
 
   function openPanel(name) {

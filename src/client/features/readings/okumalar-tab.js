@@ -79,8 +79,14 @@
     if (window.scrollY > naturalTop) window.scrollTo({ top: naturalTop, left: 0, behavior: 'auto' });
   }
 
+  // Grubum'un çizimi kodlar yüklüyken başlatıldıysa, iskelet kalkarken bir daha başlatılmaz (sıralama ve mesajlar
+  // ikinci kez çizilince profil resimleri iki kez parlıyordu).
+  const groupRenderStarted = { value: false };
+
   function onSectionShown(section) {
     if (section === 'grup') {
+      groupRenderStarted.value = typeof window.renderOkumalarRanking === 'function'
+        && typeof window.renderOkumalarStats === 'function';
       window.renderOkumalarRanking?.();
       // Misafire yalnız sıralama kartı çizilir; istatistik ve mesajlar giriş yapınca yüklenir.
       if (!isGuest()) {
@@ -202,11 +208,40 @@
   // ---- Bölüm hazırlığı (iskelet kartlar) ------------------------------------
   // Sıralama/istatistik ve yönetim kodları arka planda gelir. Kodu henüz gelmemiş bölüm boş ya da yarım görünmesin
   // (altında footer belirmesin) diye yerine iskelet kartlar konur; kod gelince bölüm tek parça, yumuşakça açılır.
+  // Grubum: kod yüklenmiş olması yetmez; sıralama ve istatistik kartları bölüm gizliyken çizilmez (ertelenir), bu yüzden
+  // gerçekten çizilmiş olmaları beklenir. Yoksa bölüm açılırken yalnız çabuk gelen "Grup mesajları" ya da footer görünür.
+  function groupSectionRendered() {
+    if (document.getElementById('okumalarRanking')?.hidden !== false) return false;
+    return isGuest() || document.getElementById('okumalarStats')?.hidden === false;
+  }
+
+  // Veri gelmez ya da çizim hata verirse iskelet sonsuza dek kalmasın: bu süreden sonra bölüm hazır sayılır.
+  const PENDING_MAX_MS = 5000;
+  const pendingTimers = new Map();
+  const releasedSections = new Set();
+
   const SECTION_READY = {
     bugun: () => typeof window.renderOkumalarStats === 'function',
-    grup: () => typeof window.renderOkumalarRanking === 'function' && typeof window.renderOkumalarStats === 'function',
+    grup: () => typeof window.renderOkumalarRanking === 'function'
+      && typeof window.renderOkumalarStats === 'function'
+      && groupSectionRendered(),
     yonetim: () => document.querySelector('.main-area.ok-manage')?.dataset.managementBound === 'true'
   };
+
+  function watchPending(section) {
+    if (pendingTimers.has(section)) return;
+    pendingTimers.set(section, window.setTimeout(() => {
+      pendingTimers.delete(section);
+      releasedSections.add(section);
+      syncPending();
+    }, PENDING_MAX_MS));
+  }
+
+  function clearPendingWatch(section) {
+    window.clearTimeout(pendingTimers.get(section));
+    pendingTimers.delete(section);
+    releasedSections.delete(section);
+  }
 
   function skeletonCard(rows, options = {}) {
     const lines = Array.from({ length: rows }, (_, index) => `
@@ -237,19 +272,22 @@
   function syncPending() {
     document.querySelectorAll('.okumalar-bolum').forEach(panel => {
       const section = panel.dataset.okumalarBolum;
-      const ready = SECTION_READY[section] ? SECTION_READY[section]() : true;
+      const settled = SECTION_READY[section] ? SECTION_READY[section]() : true;
+      const ready = settled || releasedSections.has(section);
       const wasPending = panel.classList.contains('is-pending');
       if (!ready) {
         ensureSkeleton(panel, section);
         panel.classList.add('is-pending');
         panel.setAttribute('aria-busy', 'true');
+        if (section === activeSection) watchPending(section);
         return;
       }
+      if (settled) clearPendingWatch(section);
       panel.classList.remove('is-pending');
       panel.removeAttribute('aria-busy');
       if (wasPending && section === activeSection && !panel.hidden) {
         startCascade(panel);
-        onSectionShown(section);
+        if (section !== 'grup' || !groupRenderStarted.value) onSectionShown(section);
       }
     });
   }
@@ -261,6 +299,7 @@
     const previous = activeSection;
     const changed = target !== activeSection;
     activeSection = target;
+    if (changed) groupRenderStarted.value = false;
     tabs().forEach(tab => {
       const active = tab.dataset.bolum === target;
       tab.classList.toggle('is-active', active);
@@ -289,7 +328,7 @@
       // İlk kurulumda görünüm henüz gizlidir; efekti görünüm açılırken shell-router başlatır (cascade()).
       if (previous && !shownPanel?.classList.contains('is-pending')) startCascade(shownPanel);
       window.clearTimeout(renderTimer);
-      if (previous && renderedSections.has(target) && !prefersReducedMotion()) {
+      if (previous && renderedSections.has(target) && !prefersReducedMotion() && !shownPanel?.classList.contains('is-pending')) {
         // Daha önce çizilmiş bölümün yenilenmesi kartlar sırayla belirdikten sonra yapılır; kartlar yeniden kurulup
         // efekt yarıda kesilmesin, ağır çizim de animasyonu duraksatmasın.
         renderTimer = window.setTimeout(() => {
