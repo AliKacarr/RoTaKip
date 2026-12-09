@@ -226,18 +226,19 @@
   --avatar-size: 60px;
 }
 
-.videos-channel-list {
+/* Bu sınıf adları kanal açılır menüsüyle (videos-base.css) paylaşılıyor; menüyü bozmamak için yalnız Hesabım bölümüne uygulanır. */
+.videos-channel-section .videos-channel-list {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-  /* Aynı sınıf kanal açılır menüsünde kendi içinde kayan liste yapar; Hesabım'da sayfa kayar (kaydırma listede takılmasın). */
+  /* Hesabım'da sayfa kayar (kaydırma listede takılmasın). */
   overflow: visible;
   overscroll-behavior: auto;
 }
 
-.videos-channel-item {
+.videos-channel-section .videos-channel-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -246,7 +247,7 @@
   border-bottom: 1px solid var(--videos-line);
 }
 
-.videos-channel-item:last-child {
+.videos-channel-section .videos-channel-item:last-child {
   border-bottom: 0;
 }
 
