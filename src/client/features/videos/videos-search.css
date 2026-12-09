@@ -1,0 +1,1474 @@
+/* ==================== Videolar: arama ==================== */
+
+/* ---------- Bölüm sekmelerindeki büyüteç ---------- */
+
+/* Hesabım ile kanal seçimi arasında, sağa yaslı yuvarlak düğme. Sekmeler arası boşluk (28px) burada daraltılır. */
+.videos .videos-search-open {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  margin-right: -18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--videos-text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.videos .videos-search-open:last-child {
+  margin-right: 0;
+}
+
+.videos .videos-search-open + .videos-channel-select {
+  margin-left: 0;
+}
+
+.videos .videos-search-open:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--videos-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- Geniş ekranda sabit arama alanı (YouTube web gibi) ---------- */
+
+.videos .videos-search-inline {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  /* Telefondaki büyüteç gizlenir; yerine Hesabım ile kanal seçimi arasında arama alanı durur. */
+  .videos .videos-search-open {
+    display: none;
+  }
+
+  /* Alan sekmelerden kanal seçimine kadar kalan yeri doldurur; iki yandan biraz pay bırakır. Kutunun dış çerçevesi
+     28px sola taşar (bu pay `padding-left`); görünen alan o payın sağında başlar. Odaklanınca pay hızla kapanır,
+     alan 28px sola uzar ve içindeki yazı yerinden oynamaz (input'un sol boşluğu aynı ölçüde artar): yeni açılan
+     yerde büyüteç belirir. */
+  .videos .videos-search-inline {
+    --search-grow: 28px;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    align-self: center;
+    box-sizing: border-box;
+    min-width: 200px;
+    max-width: 780px;
+    margin: 0 14px 0 calc(14px - var(--search-grow));
+    padding-left: var(--search-grow);
+    transition: padding-left 0.1s ease-out;
+  }
+
+  .videos .videos-search-inline:focus-within {
+    padding-left: 0;
+  }
+
+  /* Alan sınırlı genişlikteyken kanal seçimi sağ uçta kalır. */
+  .videos .videos-search-inline + .videos-search-open + .videos-channel-select {
+    box-sizing: border-box;
+    height: 40px;
+    margin-left: auto;
+  }
+
+  .videos .videos-search-inline .videos-search-field {
+    flex: 1 1 auto;
+    height: 40px;
+    border-radius: 20px 0 0 20px;
+    background: var(--videos-surface);
+  }
+
+  /* Büyüteç, sola uzayan alanda dikeyde ortalı; boyutu yazıyla orantılı. */
+  .videos .videos-search-inline .videos-search-field-icon {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    padding: 0;
+    color: var(--videos-text);
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease-out;
+  }
+
+  .videos .videos-search-inline .videos-search-field input {
+    padding: 0 8px 0 16px;
+    font-size: 16px;
+    transition: padding-left 0.1s ease-out;
+  }
+
+  /* Odaktayken YouTube'daki gibi mavi çerçeve; sola uzayan kısımda büyüteç görünür, yazı yerinde kalır. */
+  .videos .videos-search-inline .videos-search-field:focus-within .videos-search-field-icon {
+    opacity: 1;
+  }
+
+  .videos .videos-search-inline .videos-search-field:focus-within input {
+    padding-left: calc(16px + var(--search-grow));
+  }
+
+  .videos .videos-search-inline .videos-search-clear {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--videos-text);
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .videos .videos-search-inline .videos-search-clear[hidden] {
+    display: none;
+  }
+
+  .videos .videos-search-inline .videos-search-submit {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 60px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--videos-line);
+    border-left: 0;
+    border-radius: 0 20px 20px 0;
+    background: var(--videos-soft);
+    color: var(--videos-text);
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .videos .videos-search-inline .videos-search-clear:hover {
+    background: #e5e5e5;
+  }
+
+  .videos .videos-search-inline .videos-search-submit:hover {
+    background: #e5e5e5;
+  }
+
+  /* Sorgu zaten sabit alanda yazar; sonuç sayfasında ayrıca sorgu çubuğu gösterilmez. */
+  .videos-search .videos-search-head {
+    display: none;
+  }
+
+  /* Öneri listesi sabit alanın altında açılır (konum ve genişliği JS verir); arka plan kararmaz, sayfa kayabilir. */
+  .videos-search-panel.is-wide {
+    pointer-events: none;
+  }
+
+  .videos-search-panel.is-wide .videos-search-backdrop,
+  .videos-search-panel.is-wide .videos-search-bar {
+    display: none;
+  }
+
+  .videos-search-panel.is-wide .videos-search-box {
+    position: absolute;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--videos-text) 8%, transparent);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    pointer-events: auto;
+  }
+
+  .videos-search-panel.is-wide .videos-search-list {
+    padding: 8px 0;
+  }
+
+  .videos-search-panel.is-wide .videos-search-item {
+    padding-right: 16px;
+  }
+
+  .videos-search-panel.is-wide .videos-search-item-main {
+    padding-left: 16px;
+  }
+}
+
+/* ---------- Arama paneli (gövdeye eklenir) ---------- */
+
+html.videos-search-locked {
+  overflow: hidden;
+}
+
+.videos-search-panel {
+  --videos-accent: #dc2626;
+  --videos-text: #0f0f0f;
+  --videos-muted: #606060;
+  --videos-line: #d3d3d3;
+  --videos-soft: #f2f2f2;
+  --videos-surface: #ffffff;
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  color: var(--videos-text);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.videos-search-panel[hidden] {
+  display: none;
+}
+
+.videos-search-panel button {
+  font: inherit;
+  color: inherit;
+}
+
+.videos-search-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  animation: videos-confirm-fade 0.16s ease-out;
+}
+
+/* Geniş ekranda üstte ortalanmış kutu: arama çubuğu + altında öneri listesi. */
+.videos-search-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: 12px auto 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--videos-surface);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.24);
+  animation: videos-menu-enter 0.16s ease-out;
+}
+
+.videos-search-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 8px;
+}
+
+.videos-search-panel .videos-search-back {
+  display: none;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.videos-search-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--videos-line);
+  border-radius: 22px;
+  background: var(--videos-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.videos-search-field:focus-within {
+  border-color: #1c62b9;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.videos-search-field-icon {
+  flex: 0 0 auto;
+  padding: 0 4px 0 16px;
+  color: var(--videos-muted);
+  font-size: 15px;
+}
+
+.videos-search-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.videos-search-field input::-webkit-search-cancel-button,
+.videos-search-field input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.videos-search-field input::placeholder {
+  color: var(--videos-muted);
+}
+
+.videos-search-panel .videos-search-clear {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.videos-search-panel .videos-search-clear[hidden] {
+  display: none;
+}
+
+.videos-search-panel .videos-search-submit {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--videos-line);
+  border-radius: 22px;
+  background: var(--videos-soft);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.videos-search-panel .videos-search-back:hover,
+.videos-search-panel .videos-search-clear:hover,
+.videos-search-panel .videos-search-submit:hover {
+  background: #e5e5e5;
+}
+
+.videos-search-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.videos-search-list:empty {
+  display: none;
+}
+
+.videos-search-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-right: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.videos-search-item.is-active {
+  background: var(--videos-soft);
+}
+
+@media (hover: hover) {
+  .videos-search-item[data-search-index]:hover {
+    background: var(--videos-soft);
+  }
+}
+
+.videos-search-panel .videos-search-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px 6px 20px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.videos-search-item-icon {
+  flex: 0 0 auto;
+  width: 20px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.videos-search-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.videos-search-item-text b {
+  font-weight: 700;
+}
+
+.videos-search-item-thumb {
+  flex: 0 0 auto;
+  width: 64px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--videos-soft);
+  object-fit: cover;
+}
+
+.videos-search-panel .videos-search-item-remove,
+.videos-search-panel .videos-search-item-fill {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* ↖: metni kutuya alır. */
+.videos-search-item-fill i {
+  transform: rotate(-45deg);
+}
+
+/* Fareyle: ↖ yoktur; × yalnız satırın üzerine gelince ya da klavyeyle seçiliyken görünür. */
+.videos-search-panel .videos-search-item-fill {
+  display: none;
+}
+
+.videos-search-panel .videos-search-item-remove {
+  visibility: hidden;
+}
+
+.videos-search-item:hover .videos-search-item-remove,
+.videos-search-item.is-active .videos-search-item-remove {
+  visibility: visible;
+}
+
+.videos-search-panel .videos-search-item-remove:hover {
+  background: #e0e0e0;
+}
+
+/* Dokunmatik ekranda: × yerine uzun basış (onaylı), her satırda ↖. */
+@media (hover: none) {
+  .videos-search-panel .videos-search-item-remove {
+    display: none;
+  }
+
+  .videos-search-panel .videos-search-item-fill {
+    display: grid;
+  }
+}
+
+.videos-search-item.is-removed {
+  padding: 0 20px 0 56px;
+  color: var(--videos-muted);
+  font-size: 15px;
+}
+
+/* ---------- Sonuç görünümü ---------- */
+
+.videos-search {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+/* Sorgu çubuğu: ← + sorgunun yazdığı yuvarlak kutu (dokununca panel açılır) + × (yeni arama). */
+.videos-search-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 720px;
+}
+
+.videos-search-query {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 42px;
+  border-radius: 21px;
+  background: var(--videos-soft);
+}
+
+.videos .videos-search-query-text {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 16px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  text-align: left;
+  cursor: text;
+}
+
+.videos-search-query-text i {
+  color: var(--videos-muted);
+  font-size: 15px;
+}
+
+.videos-search-query-text span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.videos .videos-search-query-clear {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-right: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.videos .videos-search-query-clear:hover {
+  background: #e5e5e5;
+}
+
+.videos-search-types {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.videos-search-types::-webkit-scrollbar {
+  display: none;
+}
+
+.videos-search-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* "Bunu mu demek istediniz" / "Bunun yerine şunun sonuçları gösteriliyor". */
+.videos-search-correction p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.videos-search-correction-sub {
+  margin-top: 4px !important;
+  color: var(--videos-muted);
+  font-size: 14px !important;
+}
+
+.videos .videos-search-correction-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #065fd4;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.videos .videos-search-correction-link:hover {
+  text-decoration: underline;
+}
+
+.videos-search-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.videos-search-divider {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--videos-text) 10%, transparent);
+}
+
+/* Kanal kartı. Geniş ekran: ortalı büyük logo | ad, "@kullanıcı • abone" | sağda Abone ol / Abone olundu.
+   Telefon: logo solda, yanında ad, @kullanıcı, "abone • video"; altında Abone ol + Kanalı görüntüle yan yana. */
+.videos-search-channel-card {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 24px;
+  padding: 12px 0;
+}
+
+.videos .videos-search-channel-logo {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.videos-avatar.videos-avatar-xl {
+  --avatar-size: 128px;
+  font-size: 46px;
+}
+
+.videos-avatar.videos-avatar-xs {
+  --avatar-size: 24px;
+  font-size: 11px;
+}
+
+.videos-search-channel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.videos-search-channel-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.videos-search-channel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 0;
+  color: var(--videos-muted);
+  font-size: 14px;
+}
+
+.videos-search-channel-meta span + span::before {
+  content: "•";
+  margin-right: 6px;
+}
+
+.videos-search-channel-desc {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--videos-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.videos-search-channel-handle {
+  margin: 0;
+  color: var(--videos-muted);
+  font-size: 14px;
+}
+
+/* "@kullanıcı • abone" geniş ekranda, "abone • video" ve ayrı @kullanıcı satırı telefonda görünür. */
+.videos-search-channel-meta.is-narrow,
+.videos-search-channel-handle {
+  display: none;
+}
+
+.videos-search-channel-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Geniş ekranda yalnız abonelik düğmesi sağdadır; logoya basmak kanalı açar. */
+.videos .videos-search-channel-view {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--videos-line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.videos-search-channel-actions .videos-subscribe {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+/* Abone olundu: zil + yazı + ok (soluk dolgulu, çerçevesiz). */
+.videos-search-channel-actions .videos-subscribe.is-subscribed {
+  gap: 10px;
+  padding: 0 16px;
+  box-shadow: none;
+}
+
+.videos-search-channel-actions .videos-subscribe.is-subscribed .fa-bell {
+  font-size: 18px;
+}
+
+.videos-search-channel-actions .videos-subscribe.is-subscribed .fa-chevron-down {
+  font-size: 13px;
+}
+
+.videos .videos-search-channel-view:hover {
+  background: var(--videos-soft);
+}
+
+/* Sonuç satırı (geniş ekran): solda 16:9 küçük resim, sağda başlık, izlenme · tarih, kanal ve ⋮. */
+.videos-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.videos-search-result {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.videos-search-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--videos-soft);
+}
+
+.videos-search-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videos-search-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.videos .videos-search-avatar {
+  display: none;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.videos-search-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.videos .videos-search-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--videos-text);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.videos-search-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 2px 0 0;
+  color: var(--videos-muted);
+  font-size: 14px;
+}
+
+/* ▷ yalnız telefonda izlenme sayısının önündedir. */
+.videos-search-views-icon {
+  display: none;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* Açıklamadan alıntı: yalnız geniş ekranda; aranan sözcükler kalındır. */
+.videos-search-snippet {
+  overflow: hidden;
+  margin: 10px 0 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--videos-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.videos-search-snippet b {
+  color: var(--videos-text);
+  font-weight: 600;
+}
+
+.videos-search-meta span + span::before {
+  content: "•";
+  margin-right: 6px;
+}
+
+/* Geniş ekranda kanal ayrı satırdadır; meta satırındaki kanal adı yalnız telefonda görünür. */
+.videos-search-meta-channel {
+  display: none;
+}
+
+.videos-search-meta-channel + span::before {
+  content: none !important;
+}
+
+.videos .videos-search-channel {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--videos-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.videos .videos-search-channel span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.videos .videos-search-channel:hover span {
+  color: var(--videos-text);
+}
+
+.videos-search-info .videos-icon-button {
+  flex: 0 0 auto;
+  margin-top: -6px;
+}
+
+/* Yükleniyor: gri yer tutucu satırlar. */
+.videos-search-result.is-skeleton .videos-search-thumb,
+.videos-search-skel-avatar,
+.videos-search-skel-lines span {
+  background: linear-gradient(90deg, #ececec 0%, #f6f6f6 50%, #ececec 100%);
+  background-size: 200% 100%;
+  animation: videos-search-shimmer 1.2s ease-in-out infinite;
+}
+
+.videos-search-skel-avatar {
+  display: none;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.videos-search-skel-lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.videos-search-skel-lines span {
+  height: 14px;
+  border-radius: 7px;
+}
+
+.videos-search-skel-lines span:nth-child(1) { width: 92%; }
+.videos-search-skel-lines span:nth-child(2) { width: 60%; }
+.videos-search-skel-lines span:nth-child(3) { width: 36%; }
+
+@keyframes videos-search-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Shorts rafı (Tümü): ana sayfadaki raf gibi (.videos-shorts-shelf / -head / -grid, videos-feed.css); 4 kutu. */
+.videos-search-shorts {
+  padding: 4px 0 6px;
+}
+
+.videos-search .videos-shorts-heading {
+  font-size: 22px;
+}
+
+.videos-search .videos-shorts-head {
+  margin-bottom: 10px;
+}
+
+/* Ana akıştaki dar ekran kuralı (feed.css) Shorts kutularının köşelerini sıfırlar; aramada yuvarlak kalır. */
+.videos-search .videos-short-tile {
+  border-radius: 12px;
+}
+
+.videos-search .videos-shorts-grid {
+  gap: 6px;
+}
+
+/* Shorts türü: sonuç ızgarası. */
+.videos-search-shorts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+}
+
+.videos-search-status {
+  display: flex;
+  justify-content: center;
+  min-height: 8px;
+}
+
+/* Sonuçlar bitince artan kanal Shorts rafları (tam genişlik, alt alta). */
+.videos-search-leftover {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Sonuçların sonu: "<kanal> kanalından en yeni Shorts" (Shorts logosu + başlık, 2:3 kutular, altlarında başlık ⋮ ve görüntüleme · tarih). */
+.videos-search-end-shorts {
+  width: 100%;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.videos-search-end-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.videos-search-end-logo {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+}
+
+.videos-search-end-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px 18px;
+  text-align: left;
+}
+
+.videos-search-end-tile {
+  min-width: 0;
+}
+
+.videos .videos-search-end-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000000;
+}
+
+.videos-search-end-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videos-search-end-new {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.videos-search-end-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.videos .videos-search-end-title {
+  display: -webkit-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.videos-search-end-caption .videos-icon-button {
+  flex: 0 0 auto;
+  margin: -6px -8px 0 0;
+}
+
+.videos-search-end-meta {
+  margin: 2px 0 0;
+  color: var(--videos-muted);
+  font-size: 14px;
+}
+
+/* "Daha fazla göster": ortada hap düğme, arkasında tam genişlikte ince çizgi. */
+.videos-search-end-more {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.videos-search-end-more::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px solid color-mix(in srgb, var(--videos-text) 12%, transparent);
+}
+
+.videos .videos-search-end-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 36px;
+  border: 1px solid var(--videos-line);
+  border-radius: 999px;
+  background: var(--videos-surface);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.videos .videos-search-end-toggle:hover {
+  background: var(--videos-soft);
+}
+
+.videos .videos-search-end-toggle i {
+  font-size: 13px;
+}
+
+/* Geniş ekran: kapalıyken tek sıra (5 kutu); "Daha fazla göster" hepsini açar. Beş ya da daha az kutuda düğme yoktur. */
+@media (min-width: 769px) {
+  .videos-search-end-grid:not(.is-open) .videos-search-end-tile:nth-child(n + 6) {
+    display: none;
+  }
+
+  .videos-search-end-more.is-narrow-only {
+    display: none;
+  }
+}
+
+.videos-search-status p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.videos-search-empty {
+  padding-top: 40px;
+}
+
+.videos-search-empty p {
+  margin: 0;
+}
+
+@media (max-width: 1023px) {
+  .videos-search-result {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  }
+
+  .videos .videos-search-title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .videos .videos-search-open {
+    width: 38px;
+    height: 38px;
+    margin-right: -12px;
+    font-size: 17px;
+  }
+
+  /* Telefonda panel tam ekrandır (YouTube mobil arama sayfası gibi). */
+  .videos-search-backdrop {
+    display: none;
+  }
+
+  .videos-search-box {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: videos-search-enter 0.18s ease-out;
+  }
+
+  .videos-search-bar {
+    padding: 8px 12px 8px 4px;
+  }
+
+  .videos-search-panel .videos-search-back {
+    display: grid;
+  }
+
+  .videos-search-field {
+    height: 42px;
+    border: 0;
+    border-radius: 21px;
+    background: var(--videos-soft);
+  }
+
+  .videos-search-field:focus-within {
+    box-shadow: none;
+  }
+
+  .videos-search-field-icon {
+    display: none;
+  }
+
+  .videos-search-field input {
+    padding-left: 18px;
+    font-size: 17px;
+  }
+
+  .videos-search-panel .videos-search-submit {
+    display: none;
+  }
+
+  .videos-search-item {
+    min-height: 58px;
+    padding-right: 6px;
+  }
+
+  .videos-search-panel .videos-search-item-main {
+    gap: 22px;
+    min-height: 58px;
+    padding: 8px 10px 8px 18px;
+    font-size: 17px;
+  }
+
+  .videos-search-item-icon {
+    font-size: 17px;
+  }
+
+  .videos-search-item-thumb {
+    width: 76px;
+    border-radius: 8px;
+  }
+
+  .videos-search-item.is-removed {
+    padding-left: 60px;
+  }
+
+  /* Sonuç görünümü kenardan kenaradır; metinler 14px içeride. */
+  .videos-search {
+    gap: 12px;
+  }
+
+  .videos-search-head,
+  .videos-search-types,
+  .videos-search-correction,
+  .videos-search-channel-card,
+  .videos-search-section-title,
+  .videos-search-empty,
+  .videos-search .videos-error {
+    padding-inline: 14px;
+  }
+
+  .videos-search-head {
+    padding-left: 6px;
+  }
+
+  .videos-search-types {
+    scroll-padding-inline: 14px;
+  }
+
+  .videos-search-channel-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 18px;
+    padding-block: 8px;
+  }
+
+  .videos-avatar.videos-avatar-xl {
+    --avatar-size: 96px;
+    font-size: 36px;
+  }
+
+  .videos-search-channel-name {
+    font-size: 24px;
+  }
+
+  .videos-search-channel-handle,
+  .videos-search-channel-meta {
+    font-size: 15px;
+  }
+
+  .videos-search-channel-meta.is-wide,
+  .videos-search-channel-desc {
+    display: none;
+  }
+
+  .videos-search-channel-handle {
+    display: block;
+  }
+
+  .videos-search-channel-meta.is-narrow {
+    display: flex;
+  }
+
+  .videos-search-channel-actions {
+    grid-column: 1 / -1;
+  }
+
+  .videos-search-channel-actions .videos-subscribe,
+  .videos .videos-search-channel-view {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 15px;
+  }
+
+  .videos-search-end-shorts {
+    padding-inline: 14px;
+  }
+
+  .videos-search-end-heading {
+    font-size: 18px;
+  }
+
+  /* Telefon: kutular tek sırada yatay kaydırılır (alt alta dizilmez); "Daha fazla göster" yoktur. */
+  .videos-search-end-grid {
+    display: flex;
+    gap: 10px;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  /* Telefonda başlıkta Shorts simgesi yoktur. */
+  .videos-search-end-logo {
+    display: none;
+  }
+
+  .videos-search-end-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .videos-search-end-tile {
+    flex: 0 0 min(42vw, 190px);
+  }
+
+  .videos-search-end-more {
+    display: none;
+  }
+
+  .videos-search-end-title {
+    font-size: 15px;
+  }
+
+  /* Shorts rafı ana sayfadaki gibi 2x2'dir (feed.css); kenarlardan 14px içeride durur. */
+  .videos-search .videos-shorts-head {
+    padding: 0 14px;
+    margin-bottom: 10px;
+  }
+
+  .videos-search .videos-shorts-grid,
+  .videos-search-shorts-grid {
+    padding-inline: 14px;
+  }
+}
+
+/* Telefon: tam genişlik küçük resim; altında kanal logosu, kalın başlık, "kanal ▷izlenme tarih" ve ⋯. */
+@media (max-width: 640px) {
+  .videos-search-results {
+    gap: 22px;
+  }
+
+  .videos-search-result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .videos-search-thumb {
+    border-radius: 0;
+  }
+
+  .videos-search-info {
+    gap: 12px;
+    padding: 0 4px 0 14px;
+  }
+
+  .videos .videos-search-avatar,
+  .videos-search-skel-avatar {
+    display: block;
+  }
+
+  .videos-search-avatar .videos-avatar {
+    --avatar-size: 40px;
+  }
+
+  .videos .videos-search-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .videos-search-meta {
+    gap: 0 14px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+
+  .videos-search-meta span + span::before,
+  .videos-search-meta-channel + span::before {
+    content: none !important;
+  }
+
+  .videos-search-meta-channel {
+    display: inline;
+  }
+
+  .videos-search-views-icon {
+    display: inline-block;
+  }
+
+  .videos .videos-search-channel,
+  .videos-search-snippet {
+    display: none;
+  }
+
+  /* Yatay üç nokta (⋯): dikey ikonun yerine aynı düğmede. */
+  .videos-search-info .videos-icon-button i::before {
+    content: "\f141";
+  }
+
+  .videos-search-info .videos-icon-button {
+    margin-top: -8px;
+  }
+
+  .videos-search-shorts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  /* Büyüteç eklenince dar telefonda sekmeler + kanal seçimi tek satıra sığsın diye çubuk ekran genişliğiyle orantılı, az sıkılaşır (360px'te en sıkı). */
+  .videos .videos-sections {
+    gap: clamp(14px, 4.4vw, 20px);
+    padding-inline: clamp(10px, 3.4vw, 14px);
+  }
+
+  .videos .videos-section-tab {
+    font-size: clamp(15px, 4.2vw, 16px);
+  }
+
+  .videos .videos-search-open {
+    width: 34px;
+    height: 34px;
+    margin-right: -8px;
+    font-size: 16px;
+  }
+
+  .videos .videos-search-open + .videos-channel-select {
+    min-width: 0;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+
+  .videos-avatar.videos-avatar-xl {
+    --avatar-size: 84px;
+    font-size: 32px;
+  }
+
+  .videos-search-channel-name {
+    font-size: 22px;
+  }
+}
+
+@keyframes videos-search-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videos .videos-search-inline,
+  .videos .videos-search-inline .videos-search-field input,
+  .videos .videos-search-inline .videos-search-field-icon,
+  .videos-search-box,
+  .videos-search-backdrop,
+  .videos-search-result.is-skeleton .videos-search-thumb,
+  .videos-search-skel-avatar,
+  .videos-search-skel-lines span {
+    animation: none;
+  }
+}

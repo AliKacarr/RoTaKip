@@ -34,6 +34,7 @@ const { getContentCollection } = require('./modules/content/content-db');
 const { registerVideoCommentRoutes } = require('./modules/content/video-comment.routes');
 const { createVideoCommentService } = require('./modules/content/video-comment.service');
 const { registerVideoRoutes } = require('./modules/content/video.routes');
+const { createVideoSearchService } = require('./modules/content/video-search.service');
 const { createVideoService } = require('./modules/content/video.service');
 const groupModels = require('./modules/groups/group.models');
 const groupService = require('./modules/groups/group.service');
@@ -100,6 +101,7 @@ const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeo
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
 const videoService = createVideoService({ getCollection: getContentCollection });
+const videoSearchService = createVideoSearchService({ getCollection: getContentCollection });
 const videoCommentService = createVideoCommentService({ getCollection: getContentCollection });
 const ceteleService = createCeteleService({
   UserGroup: groupModels.UserGroup,
@@ -166,6 +168,7 @@ const routeDependencies = {
   sessionCookieName: sessionConfig.cookieName,
   syncErpReadingsOnDemand: erpService.syncErpReadingsOnDemand,
   videoCommentService,
+  videoSearchService,
   videoService
 };
 

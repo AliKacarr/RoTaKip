@@ -4,6 +4,7 @@
 //   /videolar?izle=<videoId>                → izleme sayfası
 //   /videolar?bolum=shorts[&v=<videoId>]    → Shorts
 //   /videolar?bolum=hesabim[&liste=...]  → Hesabım
+//   /videolar?ara=<sorgu>[&tur=video|shorts][&tam=1] → arama sonuçları
 // Kabuk bu sekmeyi başka bir sekme açıkken arka planda ısıtır (init); bu sırada ana akış
 // (önce cihazdaki önbellekten, sonra sunucudan) ve ilk küçük resimler hazırlanır.
 
@@ -25,9 +26,9 @@
     const CHROME_SHOW_AFTER_UP_PX = 140;
     const CHROME_SUPPRESS_MS = 600;
     // Etkinlik kaydındaki bölüm adları (sunucuda activity.service.js VIDEO_SECTIONS ile aynı olmalıdır).
-    const LOG_SECTIONS = { feed: 'videolar', watch: 'izle', shorts: 'shorts', library: 'hesabim' };
+    const LOG_SECTIONS = { feed: 'videolar', watch: 'izle', shorts: 'shorts', library: 'hesabim', search: 'arama' };
 
-    const sections = { feed: ns.feed, watch: ns.watch, shorts: ns.shorts, library: ns.library };
+    const sections = { feed: ns.feed, watch: ns.watch, shorts: ns.shorts, library: ns.library, search: ns.search };
 
     let page = null;
     let initPromise = null;
@@ -58,6 +59,8 @@
         const params = new URLSearchParams(window.location.search);
         const watchId = params.get('izle');
         if (ns.isVideoId(watchId)) return { view: 'watch', videoId: watchId };
+        const searchRoute = ns.readSearchRoute(params);
+        if (searchRoute) return searchRoute;
         const bolum = params.get('bolum');
         if (bolum === 'shorts') {
             const videoId = params.get('v');
@@ -74,6 +77,7 @@
         if (route.view === 'watch') return ns.watchUrl(route.videoId);
         if (route.view === 'shorts') return ns.shortsUrl(route.videoId);
         if (route.view === 'library') return `${TAB_PATH}?bolum=hesabim${route.list ? `&liste=${route.list}` : ''}`;
+        if (route.view === 'search') return ns.searchUrl(route);
         return TAB_PATH;
     }
 
@@ -82,6 +86,7 @@
         if (!route) return '';
         if (route.view === 'watch') return `watch:${route.videoId}`;
         if (route.view === 'library') return `library:${route.list || ''}`;
+        if (route.view === 'search') return `search:${ns.searchUrl(route)}`;
         return route.view;
     }
 
@@ -132,10 +137,10 @@
     function render(route, { start = 0, animateIndicator = true } = {}) {
         const previous = currentRoute;
         const changedView = previous?.view !== route.view;
-        // İzleme sayfasından akışa / kitaplığa dönülürken video mini oynatıcıda sürer.
+        // İzleme sayfasından akışa / kitaplığa / aramaya dönülürken video mini oynatıcıda sürer.
         const minimize = changedView
             && previous?.view === 'watch'
-            && (route.view === 'feed' || route.view === 'library')
+            && (route.view === 'feed' || route.view === 'library' || route.view === 'search')
             && ns.watch.canMinimize();
         // Görünüm değişince açık yorum paneli kapanır (mini oynatıcıya geçişte izleme sayfası `leave` almaz).
         if (changedView) ns.comments.closeAll();
@@ -183,6 +188,7 @@
             if (selected) tab.setAttribute('aria-current', 'page');
             else tab.removeAttribute('aria-current');
         });
+        page.querySelector('.videos-search-open')?.classList.toggle('is-active', view === 'search');
         placeIndicator({ animate });
     }
 
@@ -431,6 +437,7 @@
             ns.feed.dropChannel(channelId);
             ns.shorts.dropChannel(channelId);
             ns.watch.dropChannel(channelId);
+            ns.search.dropChannel(channelId);
         }
         refreshHomeForChannelLists();
     }
@@ -671,7 +678,8 @@
 
     // Abonelikten çıkma ve yorum silme gibi geri alınamayan işlemlerden önce sayfanın ortasında küçük bir
     // onay kutusu açılır (YouTube'daki gibi). Tam ekran Shorts'ta da görünsün diye gövdeye eklenir.
-    function openConfirm({ title, okLabel, onConfirm }) {
+    // `text` verilirse başlığın altında açıklama satırı çıkar (ör. arama geçmişinden kaldırma).
+    function openConfirm({ title, text = '', okLabel, onConfirm }) {
         closeMenu();
         closeConfirm();
         const returnFocus = document.activeElement;
@@ -679,6 +687,7 @@
         backdrop.className = 'videos-confirm-backdrop';
         backdrop.innerHTML = `<div class="videos-confirm" role="alertdialog" aria-modal="true" aria-labelledby="videosConfirmTitle">
             <h2 class="videos-confirm-title" id="videosConfirmTitle">${ns.escape(title)}</h2>
+            ${text ? `<p class="videos-confirm-text">${ns.escape(text)}</p>` : ''}
             <div class="videos-confirm-actions">
                 <button type="button" class="videos-confirm-cancel" data-confirm="cancel">İptal</button>
                 <button type="button" class="videos-confirm-ok" data-confirm="ok">${ns.escape(okLabel)}</button>
@@ -1121,8 +1130,8 @@
             chromeFrame = null;
             if (!isActive()) return;
             const y = Math.max(0, window.scrollY);
-            // Shorts, Hesabım ve izleme sayfasında bölüm sekmeleri ile alt menü kaydırınca da yerinde kalır.
-            if (currentRoute?.view === 'shorts' || currentRoute?.view === 'library' || currentRoute?.view === 'watch' || y <= CHROME_SHOW_NEAR_TOP_PX || isAtFeedEnd(y)) {
+            // Shorts, Hesabım, arama ve izleme sayfasında bölüm sekmeleri ile alt menü kaydırınca da yerinde kalır.
+            if (currentRoute?.view === 'shorts' || currentRoute?.view === 'library' || currentRoute?.view === 'search' || currentRoute?.view === 'watch' || y <= CHROME_SHOW_NEAR_TOP_PX || isAtFeedEnd(y)) {
                 setChromeHidden(false);
                 lastScrollY = y;
                 scrollUpDistance = 0;
@@ -1237,6 +1246,7 @@
     function destroy() {
         closeMenu();
         closeConfirm();
+        ns.search.closePanel();
         ns.comments.closeAll();
         if (currentRoute?.view === 'feed' && active) feedScrollY = window.scrollY;
         active = false;

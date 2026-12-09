@@ -465,11 +465,16 @@ function createVideoService({
 }
 
 module.exports = {
+  CHANNEL_ID_PATTERN,
+  CHANNEL_PROJECTION,
   FEED_DEFAULT_LIMIT,
+  FEED_SORT,
   FEED_MAX_LIMIT,
   HOME_SHORTS_LIMIT,
   HOME_VIDEO_LIMIT,
   SUBSCRIBED_SHARE,
+  VALID_VIDEO_FILTER,
+  VIDEO_PROJECTION,
   buildFeedFilter,
   createVideoService,
   encodeCursor,

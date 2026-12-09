@@ -89,7 +89,10 @@
         return time >= startOfToday.getTime();
     }
 
-    ns.shortTileHtml = function shortTileHtml(video) {
+    // `menu: false`: ⋯ düğmesiz kutu (arama sonuçlarındaki raf). `.map(ns.shortTileHtml)` ikinci bağımsız değişken olarak
+    // sıra numarası verir; bu yüzden seçenekler yalnız nesne olduğunda okunur.
+    ns.shortTileHtml = function shortTileHtml(video, options) {
+        const menu = !(options && typeof options === 'object' && options.menu === false);
         const id = ns.escape(video.id);
         // Rafta yalnızca izlenmemiş Shorts vardır; bu yüzden kutularda kırmızı ilerleme çizgisi gösterilmez.
         return `<div class="videos-short-tile" data-video-id="${id}">
@@ -98,14 +101,14 @@
                 ${isNewShort(video) ? '<span class="videos-short-tile-new">Yeni</span>' : ''}
                 <span class="videos-short-tile-title">${ns.escape(video.title)}</span>
             </a>
-            <button type="button" class="videos-short-tile-more" data-action="shelf-menu" aria-label="Shorts seçenekleri" aria-haspopup="menu"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+            ${menu ? '<button type="button" class="videos-short-tile-more" data-action="shelf-menu" aria-label="Shorts seçenekleri" aria-haspopup="menu"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>' : ''}
         </div>`;
     };
 
     function shelfHtml(shorts) {
         return `<section class="videos-shorts-shelf" aria-label="Shorts">
             <div class="videos-shorts-head">
-                <a class="videos-shorts-heading" href="${ns.escape(ns.shortsUrl())}" data-open-short="">Shorts</a>
+                <a class="videos-shorts-heading" href="${ns.escape(ns.shortsUrl())}" data-open-short="">${ns.shortsLogoHtml('videos-shorts-logo')}<span>Shorts</span></a>
                 <button type="button" class="videos-shelf-more" data-action="shelf-menu" aria-label="Shorts seçenekleri" aria-haspopup="menu"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
             </div>
             <div class="videos-shorts-grid">${shorts.map(ns.shortTileHtml).join('')}</div>

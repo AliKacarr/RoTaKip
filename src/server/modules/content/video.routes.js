@@ -2,12 +2,17 @@
 
 const { getContentCollection, isDatabaseNotReadyError } = require('./content-db');
 const { createVideoService } = require('./video.service');
+const { createVideoSearchService } = require('./video-search.service');
 
 const FEED_CACHE_CONTROL = 'public, max-age=60';
 const CHANNEL_CACHE_CONTROL = 'public, max-age=600';
 const DETAIL_CACHE_CONTROL = 'public, max-age=300';
+const SEARCH_CACHE_CONTROL = 'public, max-age=60';
 
-function registerVideoRoutes(app, { videoService = createVideoService({ getCollection: getContentCollection }) } = {}) {
+function registerVideoRoutes(app, {
+  videoService = createVideoService({ getCollection: getContentCollection }),
+  videoSearchService = createVideoSearchService({ getCollection: getContentCollection })
+} = {}) {
   function respondWithFailure(res, error, logMessage) {
     res.setHeader('Cache-Control', 'no-store');
     if (isDatabaseNotReadyError(error)) {
@@ -69,6 +74,42 @@ function registerVideoRoutes(app, { videoService = createVideoService({ getColle
       return res.json({ success: true, channels });
     } catch (error) {
       return respondWithFailure(res, error, 'Video kanalları yüklenirken hata:');
+    }
+  });
+
+  function respondWithSearch(res, result) {
+    if (!result) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(400).json({ success: false, message: 'Geçersiz arama isteği' });
+    }
+    res.setHeader('Cache-Control', SEARCH_CACHE_CONTROL);
+    return res.json({ success: true, ...result });
+  }
+
+  // Arama sonuçları: `q` sorgu, `type` tumu | video | shorts, `offset` sayfa başlangıcı, `exclude` önerilmeyen
+  // kanallar; `exact=1` yazım düzeltmesini kapatır ("Bunu arayın"). `/api/videos/:videoId`'den önce kayıtlıdır.
+  app.get('/api/videos/search', async (req, res) => {
+    try {
+      const result = await videoSearchService.search({
+        q: req.query.q,
+        type: req.query.type,
+        offset: req.query.offset,
+        limit: req.query.limit,
+        exclude: req.query.exclude,
+        exact: req.query.exact === '1'
+      });
+      return respondWithSearch(res, result);
+    } catch (error) {
+      return respondWithFailure(res, error, 'Video araması yapılırken hata:');
+    }
+  });
+
+  // Yazarken öneriler (en çok 10).
+  app.get('/api/videos/search/suggest', async (req, res) => {
+    try {
+      return respondWithSearch(res, await videoSearchService.suggest({ q: req.query.q, exclude: req.query.exclude }));
+    } catch (error) {
+      return respondWithFailure(res, error, 'Video arama önerileri hazırlanırken hata:');
     }
   });
 

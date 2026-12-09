@@ -895,7 +895,7 @@ test('Videolar hiçbir kanala abone olmadan açılır; abone olma Shorts, izleme
   // Abone olunca düğme zil + aşağı ok olur; Shorts'ta abone olunan kanalda düğme gizlidir (yalnız basılan slaytta kalır).
   assert.match(core, /SUBSCRIBED_ICONS = '<i class="fa-regular fa-bell"/);
   // Shorts'ta abone olunca zil değil "Abone olundu" yazısı görünür.
-  assert.match(core, /function subscribedContent\(short\)[\s\S]*?short \? 'Abone olundu' : SUBSCRIBED_ICONS/);
+  assert.match(core, /function subscribedContent\(short, labeled = false\)[\s\S]*?short \? 'Abone olundu' : SUBSCRIBED_ICONS/);
   // Önerilmeyen kanalın videosu (beğenilenlerden ya da bağlantıyla) açılınca menüde "Bu kanalı öner" çıkar.
   assert.match(tab, /ns\.store\.isHidden\(video\.channelId\)\s*\?[^\n]*data-action="unhide-channel"[^\n]*Bu kanalı öner</);
   assert.match(tab, /video\?\.channelId && ns\.store\.isHidden\(video\.channelId\)[\s\S]*?data-action="unhide-channel"[^\n]*Bu kanalı öner</);
@@ -904,7 +904,7 @@ test('Videolar hiçbir kanala abone olmadan açılır; abone olma Shorts, izleme
   // Zile basınca onay kutusu açılır; kart menüsünde abone olunmayan kanal için "Bu kanalı önerme",
   // Shorts ⋯ menüsünde abone olunan kanal için "Abonelikten çık".
   assert.match(tab, /action === 'subscribe-toggle' && ns\.store\.isSubscribed\(channelId\)[\s\S]*?confirmUnsubscribe\(channelId\)/);
-  assert.match(tab, /function openConfirm\(\{ title, okLabel, onConfirm \}\)[\s\S]*?data-confirm="cancel">İptal[\s\S]*?data-confirm="ok">\$\{ns\.escape\(okLabel\)\}/);
+  assert.match(tab, /function openConfirm\(\{ title, text = '', okLabel, onConfirm \}\)[\s\S]*?data-confirm="cancel">İptal[\s\S]*?data-confirm="ok">\$\{ns\.escape\(okLabel\)\}/);
   assert.match(tab, /aboneliğinden çıkılsın mı\?`,\s*okLabel: 'Abonelikten çık'/);
   assert.match(tab, /data-action="hide-channel"[^\n]*Bu kanalı önerme/);
   assert.match(tab, /video\?\.channelId && !ns\.store\.isSubscribed\(video\.channelId\)[\s\S]*?shorts-hide-channel[\s\S]*?else if \(video\?\.channelId\)[\s\S]*?data-action="unsubscribe"[^\n]*Abonelikten çık/);
@@ -953,6 +953,28 @@ test('Videolar önizlemesinde ses düğmesi bulunur; altyazı yoktur', () => {
   ['videos-feed.js', 'videos-tab.js', 'videos-player.js', 'videos-store.js'].forEach(file => {
     assert.doesNotMatch(readClient(`features/videos/${file}`), /[Cc]aptions/);
   });
+});
+
+test('Videolar araması: büyüteç Hesabım ile kanal seçimi arasında, sonuçlar ?ara= görünümünde', () => {
+  const fragment = readPublic('fragments/videos.html');
+  assert.match(fragment, /class="videos-view" data-view="search"[\s\S]*?id="videosSearch"[\s\S]*?id="videosSearchSentinel"/);
+  const search = readClient('features/videos/videos-search.js');
+  // Büyüteç JS ile eklenir (sekmeler düz metin kalır) ve kanal seçiminden önce durur.
+  assert.match(search, /insertOpenButton\(\)[\s\S]*?videos-search-open[\s\S]*?nav\.insertBefore\(button, select\)/);
+  assert.match(search, /const HISTORY_KEY = 'rotakip:videos:search-history'/);
+  // Dokunmatik ekranda uzun basış onay sorar; fareyle × kaydı yerinde "Öneri kaldırıldı" yapar.
+  assert.match(search, /text: 'Arama geçmişinden kaldırılsın mı\?',\s*okLabel: 'Kaldır'/);
+  assert.match(search, /Öneri kaldırıldı/);
+  assert.match(search, /Bunu mu demek istediniz/);
+  assert.match(search, /document\.body\.appendChild\(element\)/);
+  const tab = readClient('features/videos/videos-tab.js');
+  assert.match(tab, /const searchRoute = ns\.readSearchRoute\(params\)/);
+  assert.match(tab, /search: ns\.search/);
+  const css = readClient('features/videos/videos-search.css');
+  assert.match(css, /\.videos \.videos-search-open \+ \.videos-channel-select\s*\{\s*margin-left:\s*0;/);
+  assert.match(css, /\.videos-search-panel\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*9200;/);
+  const buildScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
+  assert.match(buildScript, /'videos-library\.js',\s*'videos-search\.js',/);
 });
 
 test('Videolar kanal seçimi bölüm sekmelerinin sonundaki açılır liste (combobox) ile yapılır', () => {

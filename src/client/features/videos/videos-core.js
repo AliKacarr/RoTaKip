@@ -290,8 +290,8 @@
 
     // ---------- API ----------
 
-    async function getJson(url) {
-        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    async function getJson(url, { signal } = {}) {
+        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
         let body = null;
         try {
             body = await response.json();
@@ -393,6 +393,30 @@
             request.catch(() => detailRequests.delete(videoId));
             if (detailRequests.size > 40) detailRequests.delete(detailRequests.keys().next().value);
             return request;
+        },
+        // Arama: type 'tumu' (videolar + ilk sayfada Shorts rafı ve kanal kartı) | 'video' | 'shorts' | 'yeni' (tarihe göre);
+        // exact: yazım düzeltmesi yapılmaz ("Bunu arayın"). Önerilmeyen kanallar dışarıda kalır.
+        async search({ query, type = 'tumu', offset = 0, limit = 0, exact = false, signal }) {
+            const params = new URLSearchParams({ q: query });
+            if (type !== 'tumu') params.set('type', type);
+            if (offset) params.set('offset', String(offset));
+            if (limit) params.set('limit', String(limit));
+            if (exact) params.set('exact', '1');
+            const { exclude } = currentFilter();
+            if (exclude) params.set('exclude', exclude);
+            const body = await getJson(`/api/videos/search?${params.toString()}`, { signal });
+            ns.rememberVideos(body.videos);
+            ns.rememberVideos(body.shorts);
+            ns.rememberVideos(body.channel?.latest);
+            ns.rememberVideos(body.channelShorts?.videos);
+            return body;
+        },
+        async searchSuggest(query, { signal } = {}) {
+            const params = new URLSearchParams({ q: query });
+            const { exclude } = currentFilter();
+            if (exclude) params.set('exclude', exclude);
+            const body = await getJson(`/api/videos/search/suggest?${params.toString()}`, { signal });
+            return body.suggestions || [];
         },
         comments(videoId) {
             if (!ns.isVideoId(videoId)) return Promise.reject(new Error('Geçersiz video'));
@@ -532,30 +556,41 @@
         return String(channel?.handle || channel?.name || fallback || 'Bu kanal').trim();
     };
 
+    // Kırmızı Shorts simgesi (ana sayfa rafı ve kanal Shorts rafı başlıkları).
+    ns.shortsLogoHtml = function shortsLogoHtml(className = 'videos-shorts-logo') {
+        return `<svg class="${className}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="#f00" d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 7.94a3.92 3.92 0 0 0-.2 6.5l1.2.5L5.57 15.7a3.75 3.75 0 0 0 3.5 6.62l8.5-4.46a3.92 3.92 0 0 0 .2-6.54z"/><path fill="#fff" d="M10 14.65L15 12l-5-2.65z"/></svg>`;
+    };
+
     const SUBSCRIBED_ICONS = '<i class="fa-regular fa-bell" aria-hidden="true"></i><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
 
     // Shorts'ta abone olununca zil değil "Abone olundu" yazısı görünür; diğer yerlerde zil + ok.
-    function subscribedContent(short) {
+    // `videos-subscribe-labeled` (arama sonucundaki kanal kartı): zil + "Abone olundu" + ok.
+    const SUBSCRIBED_LABELED = '<i class="fa-regular fa-bell" aria-hidden="true"></i><span>Abone olundu</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+
+    function subscribedContent(short, labeled = false) {
+        if (labeled) return SUBSCRIBED_LABELED;
         return short ? 'Abone olundu' : SUBSCRIBED_ICONS;
     }
 
     function applySubscribeState(button, subscribed) {
         const label = ns.channelLabel(button.dataset.channelId);
         const short = button.classList.contains('videos-subscribe-short');
+        const labeled = button.classList.contains('videos-subscribe-labeled');
         button.classList.toggle('is-subscribed', subscribed);
         button.setAttribute('aria-pressed', subscribed ? 'true' : 'false');
         button.setAttribute('aria-label', subscribed ? `${label} kanalına abonesin; abonelikten çıkmak için dokun` : `${label} kanalına abone ol`);
-        button.innerHTML = subscribed ? subscribedContent(short) : 'Abone ol';
+        button.innerHTML = subscribed ? subscribedContent(short, labeled) : 'Abone ol';
     }
 
     ns.subscribeButtonHtml = function subscribeButtonHtml(channelId, className = '') {
         if (!channelId) return '';
         const subscribed = Boolean(ns.store?.isSubscribed(channelId));
         const short = className.includes('videos-subscribe-short');
+        const labeled = className.includes('videos-subscribe-labeled');
         const classes = `videos-subscribe${className ? ` ${className}` : ''}${subscribed ? ' is-subscribed' : ''}`;
         const label = ns.escape(ns.channelLabel(channelId));
         const ariaLabel = subscribed ? `${label} kanalına abonesin; abonelikten çıkmak için dokun` : `${label} kanalına abone ol`;
-        return `<button type="button" class="${classes}" data-action="subscribe-toggle" data-channel-id="${ns.escape(channelId)}" aria-pressed="${subscribed ? 'true' : 'false'}" aria-label="${ariaLabel}"${short && subscribed ? ' hidden' : ''}>${subscribed ? subscribedContent(short) : 'Abone ol'}</button>`;
+        return `<button type="button" class="${classes}" data-action="subscribe-toggle" data-channel-id="${ns.escape(channelId)}" aria-pressed="${subscribed ? 'true' : 'false'}" aria-label="${ariaLabel}"${short && subscribed ? ' hidden' : ''}>${subscribed ? subscribedContent(short, labeled) : 'Abone ol'}</button>`;
     };
 
     // `pressed`: az önce basılan düğme; Shorts'ta yalnız o düğme abone olunca zil olarak görünür kalır.

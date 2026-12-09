@@ -134,7 +134,7 @@ const bundles = {
   },
   videos: {
     sourceRoot: path.join(clientSourcePath, 'features', 'videos'),
-    css: ['videos-base.css', 'videos-feed.css', 'videos-watch.css', 'videos-shorts.css', 'videos-library.css', 'videos-comments.css', '../../shared/spotlight-tour.css'],
+    css: ['videos-base.css', 'videos-feed.css', 'videos-watch.css', 'videos-shorts.css', 'videos-library.css', 'videos-comments.css', 'videos-search.css', '../../shared/spotlight-tour.css'],
     // Sıra önemlidir: çekirdek → depo → oynatıcı → bölümler → sekme yönetimi.
     js: [
       '../../shared/spotlight-tour.js',
@@ -147,6 +147,7 @@ const bundles = {
       'videos-watch.js',
       'videos-shorts.js',
       'videos-library.js',
+      'videos-search.js',
       'videos-mini.js',
       'videos-tour.js',
       'videos-tab.js'

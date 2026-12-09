@@ -574,9 +574,18 @@
 }
 
 .videos-shorts-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.videos-shorts-heading .videos-shorts-logo {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
 }
 
 /* Raf düğmesi, tam ekran Shorts görünümündeki `.videos-shorts-more` (videos-shorts.css, mutlak konumlu) ile karışmasın diye ayrı sınıf kullanır. */
@@ -945,6 +954,11 @@
   .videos-shorts-head {
     margin-bottom: 0;
     padding: 14px 14px 12px 16px;
+  }
+
+  /* Kırmızı Shorts simgesi yalnız geniş ekranda başlığın solundadır. */
+  .videos-shorts-heading .videos-shorts-logo {
+    display: none;
   }
 
   .videos-shorts-heading {

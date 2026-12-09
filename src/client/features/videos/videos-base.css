@@ -948,6 +948,19 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   line-height: 1.4;
 }
 
+/* Başlığın altındaki açıklama varsa başlık daha büyük, açıklama düz yazıdır (arama geçmişinden kaldırma). */
+.videos-confirm-title:has(+ .videos-confirm-text) {
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+
+.videos-confirm-text {
+  margin: 0 0 18px;
+  color: #3f3f3f;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 .videos-confirm-actions {
   display: flex;
   gap: 8px;

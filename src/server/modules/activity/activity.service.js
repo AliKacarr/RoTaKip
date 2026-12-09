@@ -45,7 +45,7 @@ const ARTICLE_CATEGORY_SLUGS = new Set([
 ]);
 
 /** Videolar sekmesindeki bölüm değerleri (src/client/features/videos/videos-tab.js ile aynı kalmalıdır) */
-const VIDEO_SECTIONS = new Set(['videolar', 'izle', 'shorts', 'hesabim']);
+const VIDEO_SECTIONS = new Set(['videolar', 'izle', 'shorts', 'hesabim', 'arama']);
 
 function createActivityService({ getSessionMembership }) {
   function getTurkeyMinuteBounds(at = new Date()) {
