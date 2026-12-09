@@ -783,6 +783,19 @@ html.videos-search-locked {
   object-fit: cover;
 }
 
+/* Sessiz önizleme katmanı sonuç küçük resminin üstüne konumlanır (videos-feed.js preview). */
+.videos-view[data-view="search"] {
+  position: relative;
+}
+
+.videos-view[data-view="search"] .videos-preview-layer:not(.is-short) .videos-preview-host {
+  border-radius: 12px;
+}
+
+.videos-search-result.is-previewing .videos-badge {
+  opacity: 0;
+}
+
 .videos-search-info {
   display: flex;
   align-items: flex-start;
@@ -1359,7 +1372,8 @@ html.videos-search-locked {
     gap: 10px;
   }
 
-  .videos-search-thumb {
+  .videos-search-thumb,
+  .videos-view[data-view="search"] .videos-preview-layer:not(.is-short) .videos-preview-host {
     border-radius: 0;
   }
 

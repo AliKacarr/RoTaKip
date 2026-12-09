@@ -30,6 +30,9 @@
         { section: 'risalet-radyo', title: 'Risalet Radyo', text: 'Diyanet canlı yayın', icon: 'fa-solid fa-radio', tone: 'risalet', live: true }
     ]);
     const PREVIEW_HOVER_DELAY_MS = 250;
+    // Önizlenebilen kartlar: ana sayfa akışı ve arama sonuçları.
+    const PREVIEW_CARD = '.videos-card, .videos-search-result:not(.is-skeleton)';
+    const PREVIEW_THUMB = '.videos-card-thumb, .videos-search-thumb';
     const PREVIEW_SCROLL_IDLE_MS = 150;
     const PREVIEW_TICK_MS = 250;
     // Kartta önizlemeyle toplam bu kadar oynayan video "izlendi" sayılır ve akıştan elenir.
@@ -891,10 +894,12 @@
         },
 
         // ---------- Sessiz önizleme ----------
-        // Tek bir oynatıcı, akış bölümünün üstünde kartın küçük resminin hizasına konumlanır
-        // (iframe taşınırsa yeniden yüklenir; bu yüzden katman hareket eder, iframe değil).
+        // Tek bir oynatıcı, etkin bölümün (akış ya da arama sonuçları) üstünde kartın küçük resminin hizasına
+        // konumlanır (iframe taşınırsa yeniden yüklenir; bu yüzden katman hareket eder, iframe değil).
         preview: {
             feed: null,
+            // Önizlemenin çalıştığı bölüm: katmanın durduğu kök ve kartların bulunduğu liste.
+            scope: null,
             layer: null,
             host: null,
             player: null,
@@ -924,6 +929,7 @@
 
             init(owner) {
                 this.feed = owner;
+                this.scope = { root: owner.root, list: owner.list };
                 this.layer = document.createElement('div');
                 this.layer.className = 'videos-preview-layer';
                 this.host = document.createElement('div');
@@ -951,36 +957,44 @@
                 this.seekThumb = bottom.querySelector('.videos-preview-seek-thumb');
                 this.bindSeek();
                 this.syncControls();
+                this.attach(owner.list);
 
-                const list = owner.list;
+                // İmleç ses düğmesinden kartın dışına çıkarsa önizleme durur.
+                this.layer.addEventListener('pointerleave', event => {
+                    if (event.pointerType !== 'mouse' || !this.card || this.isShort) return;
+                    const thumb = this.card.querySelector(PREVIEW_THUMB);
+                    if (!thumb.contains(event.relatedTarget)) this.stop();
+                });
+                window.addEventListener('scroll', () => this.onScroll(), { passive: true });
+                window.addEventListener('resize', () => this.stop(), { passive: true });
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) this.stop();
+                });
+            },
+
+            // Kart listesine fareyle önizleme ve yeniden konumlama dinleyicileri bağlanır (akış ve arama listesi).
+            attach(list) {
                 list.addEventListener('pointerover', event => {
-                    if (event.pointerType !== 'mouse' || !this.allowed()) return;
-                    const thumb = event.target.closest('.videos-card-thumb');
-                    if (!thumb || thumb.contains(event.relatedTarget)) return;
+                    if (event.pointerType !== 'mouse' || !this.allowed() || this.scope.list !== list) return;
+                    const thumb = event.target.closest(PREVIEW_THUMB);
+                    const card = thumb?.closest(PREVIEW_CARD);
+                    if (!card || thumb.contains(event.relatedTarget)) return;
                     // Düğmelerden küçük resme geri dönüldüğünde mevcut önizleme yeniden başlatılmaz.
-                    if (this.card && this.card === thumb.closest('.videos-card')) return;
+                    if (this.card && this.card === card) return;
                     window.clearTimeout(this.startTimer);
-                    this.startTimer = window.setTimeout(() => this.start(thumb.closest('.videos-card')), PREVIEW_HOVER_DELAY_MS);
+                    this.startTimer = window.setTimeout(() => this.start(card), PREVIEW_HOVER_DELAY_MS);
                 });
                 list.addEventListener('pointerout', event => {
                     if (event.pointerType !== 'mouse') return;
-                    const thumb = event.target.closest('.videos-card-thumb');
+                    const thumb = event.target.closest(PREVIEW_THUMB);
                     if (!thumb || thumb.contains(event.relatedTarget) || this.layer.contains(event.relatedTarget)) return;
                     window.clearTimeout(this.startTimer);
-                    if (this.card && thumb.closest('.videos-card') === this.card) {
+                    if (this.card && thumb.closest(PREVIEW_CARD) === this.card) {
                         this.stop();
                         // İmleç karttan ayrılınca ekrandaki Shorts rafı önizlemeye geri döner.
                         this.scheduleCenterPick();
                     }
                 });
-                // İmleç ses düğmesinden kartın dışına çıkarsa önizleme durur.
-                this.layer.addEventListener('pointerleave', event => {
-                    if (event.pointerType !== 'mouse' || !this.card || this.isShort) return;
-                    const thumb = this.card.querySelector('.videos-card-thumb');
-                    if (!thumb.contains(event.relatedTarget)) this.stop();
-                });
-                window.addEventListener('scroll', () => this.onScroll(), { passive: true });
-                window.addEventListener('resize', () => this.stop(), { passive: true });
                 // Katman kartın küçük resmine bir kez ölçülerek oturtulur. Kart giriş animasyonundayken
                 // (translateY) ölçülürse ya da üstteki içerik sonradan yüklenip düzen kayarsa katman birkaç
                 // piksel aşağıda kalır ve üstünden kapak görünür; animasyon bitince ve liste boyutu değişince yeniden oturtulur.
@@ -989,12 +1003,9 @@
                 });
                 if ('ResizeObserver' in window) {
                     new ResizeObserver(() => {
-                        if (this.card) this.position();
+                        if (this.card && this.scope.list === list) this.position();
                     }).observe(list);
                 }
-                document.addEventListener('visibilitychange', () => {
-                    if (document.hidden) this.stop();
-                });
             },
 
             allowed() {
@@ -1006,7 +1017,14 @@
                     && !ns.prefersReducedMotion();
             },
 
-            enable() {
+            // `scope` verilmezse akış bölümü kullanılır. Bölüm değişince oynatıcı yeni bölümde yeniden kurulur
+            // (iframe başka bir öğeye taşınırsa zaten yeniden yüklenir).
+            enable(scope = { root: this.feed.root, list: this.feed.list }) {
+                if (scope.root !== this.scope.root) {
+                    this.disposePlayer();
+                    this.layer.remove();
+                }
+                this.scope = scope;
                 this.enabled = true;
                 if (this.allowed()) ns.loadPlayerApi().catch(() => {});
                 ns.idle(() => this.prewarm(), 2500);
@@ -1022,7 +1040,7 @@
                     if (retry) ns.tab.homeReady().then(() => this.prewarm(false));
                     return;
                 }
-                if (this.layer.parentNode !== this.feed.root) this.feed.root.appendChild(this.layer);
+                if (this.layer.parentNode !== this.scope.root) this.scope.root.appendChild(this.layer);
                 Object.assign(this.layer.style, { top: '0px', left: '0px', width: '320px', height: '180px' });
                 const promise = ns.createPlayer(this.host, {
                     videoId: video.id,
@@ -1082,14 +1100,14 @@
             },
 
             isInCenterBand(card) {
-                const rect = card.querySelector('.videos-card-thumb').getBoundingClientRect();
+                const rect = card.querySelector(PREVIEW_THUMB).getBoundingClientRect();
                 const middle = rect.top + rect.height / 2;
                 return middle > window.innerHeight * 0.12 && middle < window.innerHeight * 0.82;
             },
 
             // Önizlemenin oynadığı alan: kartta küçük resim, Shorts rafında kutunun kendisi.
             mediaElement(card) {
-                return card.classList.contains('videos-short-tile') ? card : card.querySelector('.videos-card-thumb');
+                return card.classList.contains('videos-short-tile') ? card : card.querySelector(PREVIEW_THUMB);
             },
 
             visibleRatio(element) {
@@ -1106,7 +1124,7 @@
 
             // Akışta birden çok raf olabilir; ekranda yeterince görünen ilk rafın ilk kutusu seçilir.
             shelfTile() {
-                const tiles = this.feed.list.querySelectorAll('.videos-shorts-shelf .videos-short-tile:first-child');
+                const tiles = this.scope.list.querySelectorAll('.videos-shorts-shelf .videos-short-tile:first-child');
                 return [...tiles].find(tile => this.visibleRatio(tile) >= SHORT_VISIBLE_START) || null;
             },
 
@@ -1114,8 +1132,8 @@
                 const target = window.innerHeight * 0.45;
                 let best = null;
                 let bestDistance = Infinity;
-                this.feed.list.querySelectorAll('.videos-card').forEach(card => {
-                    const rect = card.querySelector('.videos-card-thumb').getBoundingClientRect();
+                this.scope.list.querySelectorAll(PREVIEW_CARD).forEach(card => {
+                    const rect = card.querySelector(PREVIEW_THUMB).getBoundingClientRect();
                     if (rect.bottom < 0 || rect.top > window.innerHeight) return;
                     const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
                     if (visible < rect.height * 0.6) return;
@@ -1131,7 +1149,7 @@
             position() {
                 if (!this.card) return;
                 const thumb = this.mediaElement(this.card);
-                const rootRect = this.feed.root.getBoundingClientRect();
+                const rootRect = this.scope.root.getBoundingClientRect();
                 const rect = thumb.getBoundingClientRect();
                 Object.assign(this.layer.style, {
                     top: `${rect.top - rootRect.top}px`,
@@ -1156,7 +1174,7 @@
                 this.layer.classList.toggle('is-short', isShort);
                 this.syncControls();
                 // Katman, liste temizlenince kopmasın diye listenin değil bölümün içinde durur.
-                if (this.layer.parentNode !== this.feed.root) this.feed.root.appendChild(this.layer);
+                if (this.layer.parentNode !== this.scope.root) this.scope.root.appendChild(this.layer);
                 this.position();
                 this.layer.classList.add('is-loading');
                 try {

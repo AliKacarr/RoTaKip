@@ -287,7 +287,7 @@
             const watchView = page.querySelector('.videos-view[data-view="watch"]');
             if (watchView) watchView.hidden = true;
         }
-        if (currentRoute?.view === 'feed') ns.feed.preview.scheduleCenterPick();
+        if (currentRoute?.view === 'feed' || currentRoute?.view === 'search') ns.feed.preview.scheduleCenterPick();
     }
 
     function expandMini() {

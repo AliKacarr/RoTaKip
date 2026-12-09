@@ -834,6 +834,8 @@
             this.container = page.querySelector('#videosSearch');
             this.sentinel = page.querySelector('#videosSearchSentinel');
             this.insertOpenButton();
+            // Ana sayfadaki sessiz önizleme sonuç kartlarında da çalışır (fareyle üzerine gelince; dokunmatikte ortadaki kart).
+            if (this.container) ns.feed.preview.attach(this.container);
             page.addEventListener('click', event => this.onClick(event));
             if (this.sentinel && 'IntersectionObserver' in window) {
                 new IntersectionObserver(entries => {
@@ -895,10 +897,12 @@
                 // Geri dönüşte (ör. izleme sayfasından) sonuçlar korunur; ilerleme çubukları ve abonelik güncellenir.
                 this.renderAll();
             }
+            if (this.root && this.container) ns.feed.preview.enable({ root: this.root, list: this.container });
         },
 
         leave() {
             this.active = false;
+            ns.feed.preview.disable();
             panel.setInlineValue('');
         },
 
@@ -1257,6 +1261,13 @@
 
         renderAll() {
             if (!this.state) return;
+            // Önizlenen kart yeniden çizimde kaybolur; katman boşta kalmasın diye önizleme durur ve yeniden seçilir.
+            if (this.active) ns.feed.preview.stop();
+            this.renderBody();
+            if (this.active) ns.feed.preview.scheduleCenterPick();
+        },
+
+        renderBody() {
             // Aynı sorguda tür çipi değişince çip satırı yeniden kurulmaz: yatay kaydırma konumu korunur, yalnız seçim işareti ve sonuçlar güncellenir.
             const chips = this.container.querySelector('.videos-search-types');
             const body = this.container.querySelector('.videos-search-body');
@@ -1285,6 +1296,8 @@
                 list.insertAdjacentHTML('beforeend', rows.join(''));
             }
             this.renderStatus();
+            // Yeni gelen Shorts rafı ya da ortadaki kart (dokunmatik) önizlenir.
+            if (this.active) ns.feed.preview.scheduleCenterPick();
         }
     };
 
