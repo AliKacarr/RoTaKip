@@ -70,6 +70,7 @@ img.rk-fade.is-revealing {
   max-width: 960px;
   margin: 12px auto 0;
   padding: 8px 0;
+  border-radius: 10px;
   background: linear-gradient(180deg, rgba(244, 244, 249, 0.96) 70%, rgba(244, 244, 249, 0));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);

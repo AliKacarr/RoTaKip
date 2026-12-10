@@ -1,10 +1,9 @@
 /* --- Zikirmatik ------------------------------------------------------------------------ */
 .tefekkur-page .tefekkur-zikir-presets {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin: 0 0px 18px;
-    overflow-x: auto;
-    scrollbar-width: none;
 }
 
 .tefekkur-page .tefekkur-zikir-presets::-webkit-scrollbar {
@@ -44,6 +43,8 @@
     flex-direction: column;
     align-items: center;
     gap: 14px;
+    --zikir-text-height: 60px;
+    position: relative;
     padding: 26px 20px 22px;
     border: 1px solid color-mix(in srgb, var(--section-color) 25%, #fff);
     border-radius: 24px;
@@ -63,9 +64,77 @@
     font-size: 34px;
     line-height: 1.6;
     text-align: center;
+    /* Zikirler arasında geçişte kart yüksekliği değişmesin: yazı alanı hep en az iki satır yüksekliğinde. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--zikir-text-height);
+    padding: 0 30px;
 }
 
 .tefekkur-page .tefekkur-zikir-arabic[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-zikir-arabic.is-latin {
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.tefekkur-page .tefekkur-zikir-edit {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 50%;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-zikir-edit.is-editing {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-zikir-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--zikir-text-height);
+    padding: 0 50px;
+    border: 1.5px dashed color-mix(in srgb, var(--section-color) 55%, #fff);
+    border-radius: 16px;
+    color: var(--section-dark);
+    background: #fff;
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+    font-size: 34px;
+    text-align: center;
+    /* Kart yazıyı seçilemez yapıyor; kutuda seçim ve imleç çalışmalı. */
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+}
+
+.tefekkur-page .tefekkur-zikir-input:focus {
+    outline: none;
+    border-style: solid;
+    border-color: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-zikir-input[hidden],
+.tefekkur-page .tefekkur-zikir-edit[hidden] {
     display: none;
 }
 
@@ -139,7 +208,8 @@
     font-weight: 600;
 }
 
-.tefekkur-page .tefekkur-zikir-card:active .tefekkur-zikir-ring-inner {
+/* Düzenle düğmesine ve yazı kutusuna basmak sayaç animasyonunu tetiklemesin. */
+.tefekkur-page .tefekkur-zikir-card:active:not(:has(.tefekkur-zikir-edit:active, .tefekkur-zikir-input:active)) .tefekkur-zikir-ring-inner {
     transform: scale(0.95);
 }
 
@@ -394,8 +464,12 @@
 }
 
 @media (max-width: 768px) {
+    /* Telefonda tek satır, parmakla yana kaydırılır; geniş ekranda satırlara sarılır. */
     .tefekkur-page .tefekkur-zikir-presets {
+        flex-wrap: nowrap;
         margin-bottom: 14px;
+        overflow-x: auto;
+        scrollbar-width: none;
     }
 
     .tefekkur-page .tefekkur-zikir-presets button,
@@ -411,7 +485,12 @@
         border-radius: 20px;
     }
 
-    .tefekkur-page .tefekkur-zikir-arabic {
+    .tefekkur-page .tefekkur-zikir-card {
+        --zikir-text-height: 50px;
+    }
+
+    .tefekkur-page .tefekkur-zikir-arabic,
+    .tefekkur-page .tefekkur-zikir-input {
         font-size: 28px;
     }
 

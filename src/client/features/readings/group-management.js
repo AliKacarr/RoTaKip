@@ -2037,6 +2037,13 @@ async function saveGroupSettings() {
 
         if (response.ok) {
             window.currentGroupVisibility = groupVisibility;
+            // updatePageTitle önbellekteki grup verisini çizdiği için yeni adı önce oraya yaz.
+            window.currentGroupData = {
+                ...(window.currentGroupData || {}),
+                groupName,
+                description: groupDescription,
+                visibility: groupVisibility
+            };
             savedGroupSettings = {
                 groupName,
                 description: groupDescription,

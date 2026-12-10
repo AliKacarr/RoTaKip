@@ -3,6 +3,9 @@
     const STATE_STORAGE_KEY = 'rotakip:tefekkur-zikirmatik';
     const VIBRATION_STORAGE_KEY = 'rotakip:tefekkur-vibration';
     const TARGETS = Object.freeze([33, 99, 100, 500, 1000, 0]);
+    const CUSTOM_TEXT_MAX = 60;
+    // Serbest modda kullanıcı bir yazı girmediyse gösterilen hazır yazı.
+    const DEFAULT_CUSTOM_TEXT = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ';
 
     // Henüz sunucuda zikir verisi yok; sık okunan zikirler hazır seçenek olarak sunulur.
     const PRESETS = Object.freeze([
@@ -11,6 +14,7 @@
         { key: 'elhamdulillah', label: 'Elhamdülillah', arabic: 'اَلْحَمْدُ لِلّٰهِ', target: 33 },
         { key: 'allahuekber', label: 'Allâhü Ekber', arabic: 'اَللّٰهُ اَكْبَرُ', target: 33 },
         { key: 'tevhid', label: 'Lâ ilâhe illallah', arabic: 'لَا اِلٰهَ اِلَّا اللّٰهُ', target: 100 },
+        { key: 'yabaki', label: 'Yâ Bâkî, Entel Bâkî', arabic: 'يَا بَاقِي اَنْتَ الْبَاقِي', target: 100 },
         { key: 'istigfar', label: 'Estağfirullah', arabic: 'اَسْتَغْفِرُ اللّٰهَ', target: 100 },
         { key: 'salavat', label: 'Salavât-ı Şerîfe', arabic: 'اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ', target: 100 }
     ]);
@@ -23,6 +27,9 @@
         count: 0,
         laps: 0,
         total: 0,
+        // Serbest modda Arapça yazının yerine gösterilen, kullanıcının düzenlediği metin.
+        customText: '',
+        editing: false,
         // Her zikrin hedef, sayaç, tur ve toplamı ayrı tutulur: { [presetKey]: { target, count, laps, total } }
         counters: {}
     };
@@ -34,6 +41,8 @@
             subtitle: document.getElementById('tefekkurZikirSubtitle'),
             presets: view.querySelector('.tefekkur-zikir-presets'),
             arabic: document.getElementById('tefekkurZikirArabic'),
+            edit: document.getElementById('tefekkurZikirEdit'),
+            input: document.getElementById('tefekkurZikirInput'),
             card: view.querySelector('.tefekkur-zikir-card'),
             tap: document.getElementById('tefekkurZikirTap'),
             progress: view.querySelector('.tefekkur-zikir-ring-progress'),
@@ -55,6 +64,10 @@
     function toCount(value) {
         const number = Number(value);
         return Number.isInteger(number) && number >= 0 ? number : 0;
+    }
+
+    function normalizeCustomText(value) {
+        return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, CUSTOM_TEXT_MAX) : '';
     }
 
     function normalizeCounter(raw, preset) {
@@ -84,6 +97,7 @@
             const stored = JSON.parse(ns.readStorage(STATE_STORAGE_KEY) || 'null');
             if (!stored || typeof stored !== 'object') return;
             state.preset = findPreset(stored.preset).key;
+            state.customText = normalizeCustomText(stored.customText);
             if (stored.counters && typeof stored.counters === 'object') {
                 PRESETS.forEach(preset => {
                     const counter = normalizeCounter(stored.counters[preset.key], preset);
@@ -102,7 +116,7 @@
 
     function saveState() {
         captureCounter();
-        ns.writeStorage(STATE_STORAGE_KEY, JSON.stringify({ preset: state.preset, counters: state.counters }));
+        ns.writeStorage(STATE_STORAGE_KEY, JSON.stringify({ preset: state.preset, counters: state.counters, customText: state.customText }));
     }
 
     function vibrate(pattern) {
@@ -124,8 +138,20 @@
         const elements = state.elements;
         const preset = findPreset(state.preset);
         elements.subtitle.textContent = preset.key === 'serbest' ? 'Serbest zikir' : preset.label;
-        elements.arabic.textContent = preset.arabic;
-        elements.arabic.hidden = !preset.arabic;
+        const isFree = preset.key === 'serbest';
+        const text = isFree ? (state.customText || DEFAULT_CUSTOM_TEXT) : preset.arabic;
+        const isArabicText = !isFree || /[\u0600-\u06FF]/.test(text);
+        elements.arabic.textContent = text;
+        elements.arabic.hidden = !text || state.editing;
+        elements.arabic.lang = isArabicText ? 'ar' : 'tr';
+        elements.arabic.dir = isArabicText ? 'rtl' : 'ltr';
+        elements.arabic.classList.toggle('is-latin', !isArabicText);
+        elements.edit.hidden = !isFree;
+        elements.input.hidden = !(isFree && state.editing);
+        elements.edit.classList.toggle('is-editing', state.editing);
+        elements.edit.setAttribute('aria-label', state.editing ? 'Zikir yazısını kaydet' : 'Zikir yazısını düzenle');
+        elements.edit.title = state.editing ? 'Kaydet' : 'Zikir yazısını düzenle';
+        elements.edit.firstElementChild.className = state.editing ? 'fa-solid fa-check' : 'fa-solid fa-pen';
         elements.presets.querySelectorAll('[data-preset]').forEach(button => {
             const active = button.dataset.preset === state.preset;
             button.classList.toggle('is-active', active);
@@ -209,9 +235,30 @@
         render();
     }
 
+    // Serbest modda sayaç kartındaki yazı, kalem ikonuyla yerinde düzenlenir (Arapça ya da Türkçe olabilir).
+    function startEdit() {
+        const { input } = state.elements;
+        state.editing = true;
+        input.value = state.customText;
+        render();
+        input.focus({ preventScroll: true });
+        input.select();
+    }
+
+    function finishEdit(save) {
+        if (!state.editing) return;
+        state.editing = false;
+        if (save) {
+            state.customText = normalizeCustomText(state.elements.input.value);
+            saveState();
+        }
+        render();
+    }
+
     function selectPreset(key) {
         const preset = findPreset(key);
         if (preset.key === state.preset) return;
+        finishEdit(true);
         captureCounter();
         state.preset = preset.key;
         applyCounter(preset.key);
@@ -231,9 +278,28 @@
     }
 
     function bindEvents() {
-        const { card, presets, targets, reset: resetButton, clear: clearButton, vibration } = state.elements;
+        const { card, presets, targets, reset: resetButton, clear: clearButton, vibration, edit, input } = state.elements;
         // Kartın her yeri sayar; halka düğmesinin tıklaması (klavye dahil) karta kabarcıklanır, tek sayılır.
         card.addEventListener('click', increment);
+        // Düzenleme düğmesi ve yazı kutusu kartın içinde; tıklamaları sayaca eklenmemeli.
+        // Düğmeye basarken kutunun odağı kaybolmasın (blur kaydı erkenden bitirmesin).
+        edit.addEventListener('mousedown', event => event.preventDefault());
+        edit.addEventListener('click', event => {
+            event.stopPropagation();
+            if (state.editing) finishEdit(true);
+            else startEdit();
+        });
+        input.addEventListener('click', event => event.stopPropagation());
+        input.addEventListener('blur', () => finishEdit(true));
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                finishEdit(true);
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                finishEdit(false);
+            }
+        });
         presets.addEventListener('click', event => {
             const button = event.target.closest('[data-preset]');
             if (button) selectPreset(button.dataset.preset);
