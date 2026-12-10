@@ -14,6 +14,44 @@
     const SEARCH_DEBOUNCE_MS = 220;
     const SEARCH_LIMIT = 30;
     const SEARCH_CACHE_SIZE = 40;
+    // Kaydedilen makaleler yalnız bu cihazda (localStorage) tutulur; kart çevrimdışıyken de
+    // çizilebilsin diye makalenin liste özeti (başlık, kısa metin, görsel, bağlantı) saklanır.
+    const SAVED_CATEGORY = 'Kaydedilenler';
+    const SAVED_STORAGE_KEY = 'rotakip:articles:saved';
+    const SAVED_MAX = 500;
+
+    function readSavedArticles() {
+        try {
+            const list = JSON.parse(window.localStorage.getItem(SAVED_STORAGE_KEY) || '[]');
+            return Array.isArray(list) ? list.filter(item => item && typeof item.id === 'string' && item.id) : [];
+        } catch (_error) {
+            return [];
+        }
+    }
+
+    function writeSavedArticles(list) {
+        try {
+            window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(list.slice(0, SAVED_MAX)));
+            return true;
+        } catch (error) {
+            console.warn('Kaydedilen makaleler saklanamadı:', error);
+            return false;
+        }
+    }
+
+    // Arama sonucundaki `matches` gibi geçici alanlar saklanmaz.
+    function toSavedArticle(article) {
+        return {
+            id: String(article.id),
+            title: String(article.title || ''),
+            text: String(article.text || ''),
+            category: String(article.category || ''),
+            category_url: String(article.category_url || ''),
+            image_url: String(article.image_url || ''),
+            destination_url: String(article.destination_url || ''),
+            savedAt: Date.now()
+        };
+    }
 
     // Sunucunun döndürdüğü [başlangıç, bitiş) aralıkları <mark> ile sarılır; metnin geri kalanı kaçışlanır.
     function highlightHtml(value, ranges) {
@@ -93,6 +131,8 @@
             this.renderSequence = 0;
             this.loadingMore = false;
             this.observer = null;
+            this.saved = readSavedArticles();
+            this.savedCountElement = null;
             this.search = {
                 input: null,
                 clearButton: null,
@@ -127,9 +167,12 @@
                 grid: this.page.querySelector('.articles-category-grid')
             });
             this.page.querySelectorAll('.articles-category-card').forEach(button => {
-                this.cards.set(button.dataset.category, button);
-                this.categoryBySlug.set(button.dataset.slug, button.dataset.category);
+                const category = this.categoryOfCard(button);
+                this.cards.set(category, button);
+                this.categoryBySlug.set(button.dataset.slug, category);
             });
+            this.savedCountElement = this.page.querySelector('#articlesSavedCount');
+            this.updateSavedCount();
 
             this.bindEvents();
             // Kategori listesi statik olduğundan beklenmez; makale verisi hemen arka planda istenir.
@@ -142,7 +185,7 @@
 
         // ---------- Yönlendirme ----------
 
-        // URL biçimi: /makaleler, /makaleler?kategori=kader
+        // URL biçimi: /makaleler, /makaleler?kategori=kader, /makaleler?kategori=kaydedilenler
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
             const slug = new URLSearchParams(window.location.search).get('kategori');
@@ -214,11 +257,90 @@
                 }
                 const card = event.target.closest('.articles-category-card');
                 if (card) {
-                    logArticleAction('Makale kategori değiştirme');
-                    this.openCategory(card.dataset.category);
+                    const category = this.categoryOfCard(card);
+                    logArticleAction(category === SAVED_CATEGORY ? 'Kaydedilen makaleleri açma' : 'Makale kategori değiştirme');
+                    this.openCategory(category);
                 }
             });
             this.bindSearchEvents();
+            // Başka bir sekmede kaydedilen/çıkarılan makaleler bu sekmeye de yansır.
+            window.addEventListener('storage', event => {
+                if (event.key !== SAVED_STORAGE_KEY) return;
+                this.saved = readSavedArticles();
+                this.refreshSavedState();
+            });
+        }
+
+        // Kaydedilenler kartının `data-category` değeri yoktur; kategori listesine (ve testlere) karışmaz.
+        categoryOfCard(card) {
+            return card.hasAttribute('data-saved-articles') ? SAVED_CATEGORY : card.dataset.category;
+        }
+
+        // ---------- Kaydedilenler ----------
+
+        isSaved(id) {
+            return this.saved.some(item => item.id === String(id));
+        }
+
+        savedEntry() {
+            const articles = this.saved.slice();
+            return { articles, total: articles.length, hasMore: false };
+        }
+
+        updateSavedCount() {
+            const element = this.savedCountElement;
+            if (!element) return;
+            const count = this.saved.length;
+            element.textContent = `${count} makale`;
+            element.hidden = false;
+            this.cards.get(SAVED_CATEGORY)?.setAttribute('aria-label', `Kaydedilenler, ${count} makale`);
+        }
+
+        syncSaveButton(button, saved) {
+            button.classList.toggle('is-saved', saved);
+            button.setAttribute('aria-pressed', String(saved));
+            const label = saved ? 'Kaydedilenlerden çıkar' : 'Makaleyi kaydet';
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            const icon = button.querySelector('i');
+            if (icon) icon.className = `${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark`;
+        }
+
+        // Aynı makale hem arama sonuçlarında hem kategori sayfasında açık olabilir; hepsi birlikte güncellenir.
+        refreshSavedState() {
+            this.updateSavedCount();
+            const ids = new Set(this.saved.map(item => item.id));
+            this.page.querySelectorAll('.article-save').forEach(button => {
+                this.syncSaveButton(button, ids.has(button.dataset.articleId));
+            });
+            if (this.currentView === 'category' && this.currentCategory === SAVED_CATEGORY) {
+                this.container.querySelectorAll('.article-card').forEach(card => {
+                    if (!ids.has(card.dataset.articleId)) card.remove();
+                });
+                this.updateCount(this.savedEntry());
+                if (!this.saved.length) this.showSavedEmpty();
+            }
+        }
+
+        showSavedEmpty() {
+            this.showStatus('Henüz kaydettiğin makale yok. Makale kartlarındaki yer imi simgesine dokunarak kaydedebilirsin.');
+        }
+
+        toggleSaved(article) {
+            const id = String(article?.id || '');
+            if (!id) return;
+            const wasSaved = this.isSaved(id);
+            const next = wasSaved
+                ? this.saved.filter(item => item.id !== id)
+                : [toSavedArticle(article), ...this.saved.filter(item => item.id !== id)];
+            if (!writeSavedArticles(next)) {
+                showShareToast('Makale kaydedilemedi.');
+                return;
+            }
+            this.saved = next.slice(0, SAVED_MAX);
+            logArticleAction(wasSaved ? 'Makaleyi kaydedilenlerden çıkarma' : 'Makale kaydetme');
+            showShareToast(wasSaved ? 'Kaydedilenlerden çıkarıldı' : 'Makale kaydedildi');
+            this.refreshSavedState();
         }
 
         // ---------- Arama ----------
@@ -538,7 +660,7 @@
         async fillCategory(category, sequence) {
             let entry = null;
             try {
-                entry = await this.ensureCategory(category);
+                entry = category === SAVED_CATEGORY ? this.savedEntry() : await this.ensureCategory(category);
                 await this.waitForImages(entry.articles);
             } catch (error) {
                 console.warn('Makale kategorisi yüklenemedi:', error);
@@ -601,7 +723,8 @@
             if (!entry) {
                 this.showStatus('Makaleler yüklenemedi.', { retry: true });
             } else if (entry.articles.length === 0) {
-                this.showStatus('Bu kategoride henüz makale yok.');
+                if (this.currentCategory === SAVED_CATEGORY) this.showSavedEmpty();
+                else this.showStatus('Bu kategoride henüz makale yok.');
             } else {
                 entry.articles.forEach((article, index) => {
                     this.container.appendChild(this.createArticleCard(article, index));
@@ -727,6 +850,8 @@
             const destinationUrl = window.safeExternalUrl(article.destination_url);
             const categoryUrl = window.safeExternalUrl(article.category_url);
             const category = window.escapeHtml(article.category || 'Makale');
+            const articleId = String(article.id || '');
+            if (articleId) card.dataset.articleId = articleId;
 
             if (destinationUrl) {
                 card.setAttribute('role', 'link');
@@ -743,11 +868,14 @@
                     <div class="article-content">
                         <div class="article-meta-row">
                             <button class="article-category" type="button">${category}</button>
-                            <button class="article-share" type="button" aria-label="Makaleyi paylaş">
-                                <svg class="article-share-icon" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
-                                </svg>
-                            </button>
+                            <div class="article-actions">
+                                <button class="article-save" type="button" aria-pressed="false"><i class="fa-regular fa-bookmark" aria-hidden="true"></i></button>
+                                <button class="article-share" type="button" aria-label="Makaleyi paylaş">
+                                    <svg class="article-share-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <div class="article-title">${titleHtml}</div>
                     </div>
@@ -774,9 +902,21 @@
                 if (destinationUrl) window.shareArticle(destinationUrl, String(article.title || ''));
             });
 
+            const saveButton = card.querySelector('.article-save');
+            if (articleId) {
+                saveButton.dataset.articleId = articleId;
+                this.syncSaveButton(saveButton, this.isSaved(articleId));
+                saveButton.addEventListener('click', event => {
+                    event.stopPropagation();
+                    this.toggleSaved(article);
+                });
+            } else {
+                saveButton.remove();
+            }
+
             card.addEventListener('click', event => {
-                // Kategori ve paylaş düğmeleri kendi işlemlerini yapar.
-                if (event.target.closest('.article-category') || event.target.closest('.article-share')) return;
+                // Kategori, kaydet ve paylaş düğmeleri kendi işlemlerini yapar.
+                if (event.target.closest('.article-category, .article-save, .article-share')) return;
                 logArticleAction('Makale kartına tıklama');
                 if (destinationUrl) window.open(destinationUrl, '_blank', 'noopener');
             });

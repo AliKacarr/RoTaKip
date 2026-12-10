@@ -234,6 +234,36 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
   transform: translateX(3px);
 }
 
+/* Kaydedilenler kartı kategorilerle aynı boyuttadır; açık yeşil zemin, ok yerine yer imi simgesi
+   ve adın altındaki "3 makale" sayısıyla kişisel bir liste olduğu anlaşılır. */
+.articles-saved-card {
+  background: color-mix(in srgb, var(--articles-accent) 7%, #ffffff);
+}
+
+.articles-saved-card .articles-category-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.articles-saved-count {
+  color: #5f6875;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.articles-saved-count[hidden] {
+  display: none;
+}
+
+.articles-saved-card .articles-category-chevron {
+  font-size: 19px;
+}
+
+.articles-saved-card:hover .articles-category-chevron {
+  transform: none;
+}
+
 /* ---------- Kategori sayfası ---------- */
 
 .articles-category-header {
@@ -248,8 +278,8 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   box-sizing: border-box;
   border: 1.5px solid #d3dae4;
@@ -257,7 +287,7 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
   background: #ffffff;
   box-shadow: 0 4px 12px rgba(36, 50, 70, 0.12);
   color: var(--articles-accent);
-  font-size: 18px;
+  font-size: 17px;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -564,6 +594,14 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
   overflow: hidden;
 }
 
+.article-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.article-save,
 .article-share {
   flex: 0 0 auto;
   margin: 0;
@@ -586,6 +624,21 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
 .article-share:focus-visible {
   color: #2878cf;
   background: #edf5ff;
+  outline: none;
+}
+
+.article-save {
+  font-size: 17px;
+}
+
+.article-save.is-saved {
+  color: var(--articles-accent);
+}
+
+.article-save:hover,
+.article-save:focus-visible {
+  color: var(--articles-accent);
+  background: color-mix(in srgb, var(--articles-accent) 10%, #ffffff);
   outline: none;
 }
 
@@ -758,8 +811,8 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
   }
 
   .articles-back {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-width: 1px;
     font-size: 16px;
   }
@@ -830,9 +883,22 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
     font-size: 15px;
   }
 
+  .article-save,
   .article-share {
     width: 32px;
     height: 32px;
+  }
+
+  .article-save {
+    font-size: 16px;
+  }
+
+  .articles-saved-count {
+    font-size: 13px;
+  }
+
+  .articles-saved-card .articles-category-chevron {
+    font-size: 16px;
   }
 
   .article-share-icon {

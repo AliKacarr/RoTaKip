@@ -458,7 +458,7 @@ test('Tesbihat, Tefekkür ve Makaleler ana sayfaları ortak sayfa başlığıyla
   // ☰ menüsü: global katmanlarda tek örnek, soldan kayan panel; footer bağlantılarını taşır.
   const overlays = readPublic('fragments/global-overlays.html');
   assert.match(overlays, /id="appMenu" class="app-menu" hidden[\s\S]*?data-app-menu-close[\s\S]*?role="dialog" aria-modal="true"[\s\S]*?Kısayollar[\s\S]*?Bizi takip edin[\s\S]*?Uygulamalarımız[\s\S]*?Kurumsal[\s\S]*?data-app-menu-cookies[\s\S]*?İletişime Geç/);
-  assert.match(overlays, /href="\/tefekkur\?bolum=kaydedilenler" data-app-menu-route/);
+  assert.match(overlays, /href="\/tefekkur\?bolum=kaydedilenler" data-app-menu-route[\s\S]*?href="\/makaleler\?kategori=kaydedilenler" data-app-menu-route/);
   const menuCss = readClient('shared/app-menu.css');
   assert.match(menuCss, /\.app-menu-panel\s*\{[^}]*transform:\s*translateX\(-104%\);/);
   assert.match(menuCss, /\.app-menu\.is-open \.app-menu-panel\s*\{[^}]*transform:\s*translateX\(0\);/);
@@ -528,9 +528,13 @@ test('global fragmentler grup içeriği taşımaz', () => {
       'Kâinat Rehberi',
       'Gayeli ve Planlı Yaratılış',
       'Temel Sorgulama',
-      'Evrim'
+      'Evrim',
+      'Özgürlük Dini'
     ]
   );
+  // Kaydedilenler kartı ızgaranın son hücresidir (Özgürlük Dini'nin sağı); kategori değildir.
+  assert.match(articles, /data-category="Özgürlük Dini"[^>]*>[\s\S]*?<\/li>\s*<li><button[^>]*articles-saved-card[^>]*data-saved-articles[^>]*data-slug="kaydedilenler"/);
+  assert.match(readClient('features/articles/articles.js'), /rotakip:articles:saved/);
   assert.doesNotMatch(readClient('features/articles/articles.js'), /setupCategories/);
   // Kategori listesi statik kartlardır; "Daha fazla yükle" düğmesi yoktur, kalan makaleler kaydırdıkça yüklenir.
   assert.match(articles, /class="articles-category-card"[^>]*data-slug="think-it"/);

@@ -263,8 +263,10 @@ function createRefreshButton(button) {
           'kainat-rehberi': 'Kâinat Rehberi',
           'gayeli-ve-planli-yaratilis': 'Gayeli ve Planlı Yaratılış',
           'temel-sorgulama': 'Temel Sorgulama',
-          evrim: 'Evrim'
+          evrim: 'Evrim',
+          'ozgurluk-dini': 'Özgürlük Dini'
         };
+        if (log.section === 'kaydedilenler') return 'Makaleler: Kaydedilenler açıldı';
         return 'Makaleler: ' + (categoryLabels[log.section] || 'Bir') + ' kategorisi açıldı';
       }
 
