@@ -192,15 +192,41 @@
         ns.navigate(parentRoute(), { replace: true });
     };
 
+    // Üst çubuktaki "Günün tefekkürü" yıldızı: Tesbihat'taki Günün Ayeti / Hadisi / Vecizesi bölümlerinden
+    // birinde rastgele bir kartı açar. Liste alınamazsa bölüm yine açılır (okuyucu hata ve Tekrar dene gösterir).
+    const RANDOM_SECTIONS = Object.freeze([
+        { bolum: 'ayet' },
+        { bolum: 'hadis' },
+        { bolum: 'risale', mod: 'metin' }
+    ]);
+
+    async function openRandomTefekkur(button) {
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const pick = RANDOM_SECTIONS[Math.floor(Math.random() * RANDOM_SECTIONS.length)];
+            const route = routeForSection(pick.bolum, pick.mod);
+            try {
+                const items = await ns.slider.items(sliderSource(route).source);
+                if (items.length) ns.slider.focusNext(items[Math.floor(Math.random() * items.length)].key);
+            } catch (error) {
+                console.warn('Rastgele tefekkür seçilemedi:', error);
+            }
+            await ns.navigate(route);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
     function bindEvents() {
         page.addEventListener('click', event => {
             if (event.target.closest('[data-back]')) {
                 ns.back();
                 return;
             }
-            // Üst çubuktaki yıldız, ana listedeki Kaydedilenler satırıyla aynı yere gider.
-            if (event.target.closest('[data-open-saved]')) {
-                ns.navigate(routeForSection('kaydedilenler'));
+            const randomButton = event.target.closest('[data-random-tefekkur]');
+            if (randomButton) {
+                openRandomTefekkur(randomButton);
                 return;
             }
             const row = event.target.closest('.tefekkur-section-row');

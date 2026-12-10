@@ -823,6 +823,14 @@
         // Ana sayfadan önce gelen veriyi ısıtmak için (ör. sık açılan Esmaül Hüsna).
         prefetch(source) {
             return loadItems(source).catch(() => null);
+        },
+        // Bölümün kart listesi (önbellekli); üst çubuktaki "Günün tefekkürü" rastgele kart seçmek için kullanır.
+        items(source) {
+            return loadItems(source);
+        },
+        // Bölüm bir sonraki açılışında bu karttan başlar (Tesbihat › Günün Ayeti ile aynı yol).
+        focusNext(itemKey) {
+            ns.writeStorage(FOCUS_STORAGE_KEY, itemKey);
         }
     };
 })();

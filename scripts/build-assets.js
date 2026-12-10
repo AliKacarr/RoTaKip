@@ -47,7 +47,7 @@ const bundles = {
       'shared/location-prompt.css',
       'shell/shell.css'
     ],
-    js: ['shared/native-app.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/app-menu.js', 'shared/mini-edge-tab.js', 'shared/location-prompt.js'],
+    js: ['shared/native-app.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/page-header.js', 'shared/app-menu.js', 'shared/mini-edge-tab.js', 'shared/location-prompt.js'],
     html: ['app-shell.html']
   },
   'group-common': {

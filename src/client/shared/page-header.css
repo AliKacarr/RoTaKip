@@ -88,23 +88,39 @@
 }
 
 .app-page-header-action {
+  --ph-action-size: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--ph-action-size);
+  height: var(--ph-action-size);
+  box-sizing: border-box;
   padding: 0;
   border: 1.5px solid color-mix(in srgb, var(--ph-accent) 32%, #fff);
   border-radius: 50%;
   color: var(--ph-accent);
   background: #fff;
-  font-size: 16px;
+  font-size: 17px;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .app-page-header-action[hidden] {
   display: none;
+}
+
+/* İkon her zaman düğmenin iç alanını (boyut - kenarlık) dolduran, ortalanmış bir kutudur. Yazılı hâl ile
+   yuvarlak hâlde aynı olduğundan, yazı toplanıp sınıflar kalkınca ikon yerleşimi değişmez (yatay titreme olmaz). */
+.app-page-header-action > i {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ph-action-size) - 3px);
+  height: calc(var(--ph-action-size) - 3px);
+  border-radius: 50%;
 }
 
 .app-page-header-action:hover {
@@ -121,11 +137,64 @@
   outline-offset: 2px;
 }
 
+/* Düğme etiketi (shared/page-header.js): oturumun ilk görünüşünde ikonun sağında yazı olan bir hap
+   biçimindedir; birkaç saniye sonra yazı ikonun içine toplanır ve düğme yeniden yuvarlak ikona döner. */
+.app-page-header-action-label {
+  display: none;
+}
+
+.app-page-header-action.is-labeled {
+  position: relative;
+  justify-content: flex-start;
+  width: auto;
+  padding: 0 13px 0 0;
+  border-radius: calc(var(--ph-action-size) / 2);
+  overflow: hidden;
+}
+
+/* İkon kendi yuvarlak zemininde durur; toplanırken yazının üstünden geçip onu örter. */
+.app-page-header-action.is-labeled > i {
+  background: inherit;
+}
+
+.app-page-header-action.is-labeled .app-page-header-action-label {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Toplanırken yazı sağ kenara sabitlenir; düğmenin sol kenarı ve ikon sağa ilerleyerek onu soldan yutar. */
+.app-page-header-action.is-collapsing {
+  padding: 0;
+}
+
+.app-page-header-action.is-collapsing .app-page-header-action-label {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+}
+
 /* Mobilde kabuk de dolgu taşır (üst 20px, yanlar clamp(12px, 4vw, 20px)); çubuk bunu da kapsar. */
 @media (max-width: 768px) {
   .app-page-header {
     --ph-bleed-x: calc(20px + clamp(12px, 4vw, 20px));
     --ph-bleed-top: 30px;
+  }
+}
+
+/* Mobilde düğmeler ve etiketleri biraz daha küçüktür. */
+@media (max-width: 768px) {
+  .app-page-header-action {
+    --ph-action-size: 36px;
+    font-size: 16px;
+  }
+
+  .app-page-header-action.is-labeled .app-page-header-action-label {
+    font-size: 16px;
   }
 }
 

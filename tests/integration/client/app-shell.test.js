@@ -446,10 +446,13 @@ test('Tesbihat, Tefekkür ve Makaleler ana sayfaları ortak sayfa başlığıyla
     assert.equal((content.match(/class="app-page-header"/g) || []).length, 1, file);
     assert.match(content, new RegExp(`data-view="home"[^>]*>\\s*<header class="app-page-header">\\s*<button type="button" class="app-page-header-menu" data-app-menu-open[^>]*aria-controls="appMenu"[\\s\\S]*?fa-bars[\\s\\S]*?<h2 class="app-page-header-title">${title}</h2>\\s*<div class="app-page-header-actions">`), file);
   });
-  // Sağdaki düğmeler: Tesbihat zil, Tefekkür Kaydedilenler (yıldız), Makaleler rastgele makale (gazete).
-  assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurSavedButton" class="app-page-header-action" data-open-saved[\s\S]*?fa-solid fa-star/);
-  assert.match(readPublic('fragments/articles.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article[\s\S]*?fa-solid fa-newspaper/);
-  assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-open-saved\]'\)[\s\S]*?routeForSection\('kaydedilenler'\)/);
+  // Sağdaki düğmeler: Tesbihat zil, Tefekkür rastgele tefekkür (yıldız), Makaleler rastgele makale (gazete).
+  // Her birinin oturumda bir kez görünüp ikona toplanan yazısı vardır (shared/page-header.js).
+  assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatNotificationButton"[^>]*data-header-hint="tesbihat-notifications"[\s\S]*?fa-bell[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Bildirimler</);
+  assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurRandomButton" class="app-page-header-action" data-random-tefekkur data-header-hint="tefekkur-random"[\s\S]*?fa-solid fa-star[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</);
+  assert.match(readPublic('fragments/articles.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article data-header-hint="articles-random"[\s\S]*?fa-solid fa-newspaper[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün makalesi</);
+  assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-random-tefekkur\]'\)[\s\S]*?openRandomTefekkur\(randomButton\)/);
+  assert.match(readClient('shared/page-header.js'), /sessionStorage[\s\S]*?HINT_VISIBLE_MS = 3000/);
   assert.match(readClient('features/articles/articles.js'), /closest\('\[data-random-article\]'\)[\s\S]*?openRandomArticle\(\)/);
 
   // ☰ menüsü: global katmanlarda tek örnek, soldan kayan panel; footer bağlantılarını taşır.
@@ -461,7 +464,7 @@ test('Tesbihat, Tefekkür ve Makaleler ana sayfaları ortak sayfa başlığıyla
   assert.match(menuCss, /\.app-menu\.is-open \.app-menu-panel\s*\{[^}]*transform:\s*translateX\(0\);/);
   assert.match(readClient('shared/app-menu.js'), /\[data-app-menu-open\][\s\S]*?window\.navigateRoTaKip\(route\.getAttribute\('href'\)\)/);
   const buildScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
-  assert.match(buildScript, /shell: \{[\s\S]*?'shared\/app-menu\.css'[\s\S]*?'shared\/app-menu\.js'/);
+  assert.match(buildScript, /shell: \{[\s\S]*?'shared\/app-menu\.css'[\s\S]*?'shared\/page-header\.js', 'shared\/app-menu\.js'/);
   const pageHeaderCss = readClient('shared/page-header.css');
   assert.match(pageHeaderCss, /\.app-page-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*-1px;/);
   assert.match(pageHeaderCss, /\.app-page-header-action\[hidden\]\s*\{[^}]*display:\s*none;/);
@@ -1442,7 +1445,7 @@ test('Bugün bölümü oturuma bağlıdır; okuma alanı tek dokunuşla girilir 
   assert.match(store, /\/api\/cetele\/\$\{encodeURIComponent\(state\.groupId\)\}\/entry/);
   assert.match(core, /window\.schedulePostToggleUiRefresh = function[\s\S]*?refreshViews\(\)/);
   // Kutlama: lig atlama, seri eşiği ya da günün ilk okuması.
-  assert.match(today, /nextLeague\.name !== previousLeague\.name[\s\S]*?MILESTONES\.includes\(after\.streak\)[\s\S]*?autoClose: 2400/);
+  assert.match(today, /nextLeague\.name !== previousLeague\.name[\s\S]*?MILESTONES\.includes\(after\.streak\)[\s\S]*?autoClose: 4000/);
   // Yönetim bölümü yalnız yöneticiye açılır; oturum değişince sekmeler yenilenir.
   assert.match(sections, /if \(requested === 'yonetim' && !isAdmin\(\)\) return DEFAULT_SECTION;/);
   assert.match(sections, /adminTab\.hidden = !isAdmin\(\)/);
