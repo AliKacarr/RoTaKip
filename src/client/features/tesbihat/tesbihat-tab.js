@@ -92,7 +92,16 @@
         // Sekme içinde açılan görünümlerde tarayıcı geçmişi kullanılır; doğrudan açılan
         // bağlantılarda ise geçmişten çıkmamak için bir üst görünüme geçilir.
         if (window.history.state?.[HISTORY_MARKER]) {
+            // Android WebView'da history.back() bazen popstate üretmeyip görünümü olduğu yerde
+            // bırakabiliyor (konum seçildikten sonra ana ekrana dönülmüyordu). Kısa süre içinde
+            // görünüm hâlâ değişmediyse üst görünüme doğrudan geçilir.
+            const leavingRoute = currentRoute;
             window.history.back();
+            window.setTimeout(() => {
+                if (currentRoute === leavingRoute && leavingRoute.view !== 'home') {
+                    ns.navigate(parentRoute(leavingRoute), { replace: true });
+                }
+            }, 400);
             return;
         }
         ns.navigate(parentRoute(currentRoute), { replace: true });

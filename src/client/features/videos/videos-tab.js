@@ -1116,8 +1116,22 @@
         }
         const root = document.documentElement;
         if (!root.requestFullscreen || document.fullscreenElement) return;
-        root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+        // Android uygulamasında WebView tam ekranı varsayılan olarak yatay çevirir (YouTube videoları için);
+        // Shorts sayfası dikey kalmalı, bu yüzden açmadan önce native tarafa bildirilir.
+        const nativeMode = window.isNativeApp?.() ? window.Capacitor?.Plugins?.FullscreenMode : null;
+        const opening = nativeMode?.setKeepPortrait
+            ? nativeMode.setKeepPortrait({ enabled: true }).catch(() => {})
+            : Promise.resolve();
+        opening
+            .then(() => root.requestFullscreen({ navigationUI: 'hide' }))
+            .catch(() => nativeMode?.setKeepPortrait?.({ enabled: false }).catch(() => {}));
     }
+
+    // Tam ekrandan çıkılınca "dikey kal" işareti kaldırılır ki videoların kendi tam ekranı yine yatay açılsın.
+    document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) return;
+        window.Capacitor?.Plugins?.FullscreenMode?.setKeepPortrait?.({ enabled: false }).catch(() => {});
+    });
 
     // Tam ekran durumu değişince (ör. Esc ile çıkış) ya da Shorts'tan ayrılınca açık ⋯ menüsü eskimesin diye kapanır.
     // Masaüstündeki büyüt düğmelerinin etiketi de güncellenir (simgeyi CSS `:root:fullscreen` değiştirir).

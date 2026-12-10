@@ -30,6 +30,7 @@ public class TurkishDialogsChromeClient extends BridgeWebChromeClient {
     // Video tam ekranı (YouTube iframe'inin büyütme düğmesi): Capacitor özel görünümü hemen kapattığı için
     // video yalnızca WebView alanını (durum/gezinme çubukları arasını) kaplıyordu. Burada görünüm pencerenin
     // üstüne eklenir, sistem çubukları gizlenir ve ekran yatay çevrilir; kapanınca hepsi geri alınır.
+    static volatile boolean keepPortraitFullscreen = false;
     private View customView;
     private CustomViewCallback customViewCallback;
     private int previousOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
@@ -56,7 +57,10 @@ public class TurkishDialogsChromeClient extends BridgeWebChromeClient {
             new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         );
         view.setBackgroundColor(Color.BLACK);
-        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        // Shorts sayfasının kendi tam ekranında (FullscreenModePlugin) yön değiştirilmez.
+        if (!keepPortraitFullscreen) {
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        }
         setSystemBarsHidden(activity, true);
         exitFullscreenOnBack.setEnabled(true);
         activity.getOnBackPressedDispatcher().addCallback(activity, exitFullscreenOnBack);
