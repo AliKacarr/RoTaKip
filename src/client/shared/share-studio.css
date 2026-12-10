@@ -178,12 +178,12 @@
     object-fit: contain;
     border-radius: 14px;
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
-    animation: share-studio-fade 0.3s ease-out both;
 }
 
-/* Yeni arka plan (örneğin tam boy fotoğraf) inerken eski önizleme biraz soluklaşır; yeni görsel yumuşakça belirir. */
-.share-studio-preview.is-busy:not(.is-empty) .share-studio-frame canvas {
-    animation: share-studio-dim 0.25s ease-out 0.3s forwards;
+/* Yalnız ilk çizimde yumuşakça belirir. Her değişiklikte solup yeniden belirmek (ve render sürerken eski
+   önizlemeyi karartmak) göz yoran bir parıltı yaratıyordu; eski önizleme yeni hazır olana dek olduğu gibi kalır. */
+.share-studio-frame canvas.is-first {
+    animation: share-studio-fade 0.3s ease-out both;
 }
 
 .share-studio-preview.is-empty::before,
@@ -559,6 +559,20 @@
 
 .share-studio-picture.is-pending > img {
     opacity: 0;
+}
+
+/* Hazır resimler bir kerede değil, sırayla solarak belirir (kayma yok; yalnız opaklık + hafif büyüme).
+   `backwards`: animasyon başlamadan önce karo görünmez kalır, bitince dönüşüm tutulmaz (dokunma efekti sürer). */
+.share-studio-strip.is-images.is-entering > *,
+.share-studio-sheet-body.is-entering .share-studio-grid > * {
+    animation: share-studio-tile-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    animation-delay: calc(var(--tile-index, 0) * 45ms);
+}
+
+.share-studio-strip.is-images.is-entering > .share-studio-picture.is-pending,
+.share-studio-sheet-body.is-entering .share-studio-grid > .share-studio-picture.is-pending {
+    animation: share-studio-tile-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) backwards, share-studio-shimmer 1.3s ease-in-out infinite;
+    animation-delay: calc(var(--tile-index, 0) * 45ms), 0s;
 }
 
 .share-studio-picture-name {
@@ -1202,13 +1216,14 @@
     to { opacity: 1; }
 }
 
-@keyframes share-studio-dim {
-    to { opacity: 0.55; }
-}
-
 @keyframes share-studio-shimmer {
     from { background-position: 100% 0; }
     to { background-position: -100% 0; }
+}
+
+@keyframes share-studio-tile-in {
+    from { opacity: 0; transform: scale(0.82); }
+    to { opacity: 1; transform: none; }
 }
 
 @keyframes share-studio-pop {
@@ -1356,6 +1371,10 @@
     .share-studio-sheet,
     .share-studio-menu,
     .share-studio-picture.is-pending,
+    .share-studio-strip.is-images.is-entering > *,
+    .share-studio-sheet-body.is-entering .share-studio-grid > *,
+    .share-studio-strip.is-images.is-entering > .share-studio-picture.is-pending,
+    .share-studio-sheet-body.is-entering .share-studio-grid > .share-studio-picture.is-pending,
     .share-studio-frame canvas {
         animation: none;
     }

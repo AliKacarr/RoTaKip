@@ -1473,6 +1473,8 @@
         overscroll-behavior-x: contain;
         scroll-padding-inline: 20px;
         scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
     }
 
     .hero-theme-cats::-webkit-scrollbar,
@@ -1480,14 +1482,13 @@
         display: none;
     }
 
+    /* Kaydırma serbest akar; scroll-snap seçenekleri sola çekip yapışkan hissettiriyordu. */
     .hero-theme-picker {
         align-items: flex-start;
-        scroll-snap-type: x proximity;
     }
 
     .hero-theme-picker > * {
         flex: 0 0 auto;
-        scroll-snap-align: start;
     }
 
     .hero-theme-picker.is-colors > * {

@@ -583,6 +583,17 @@
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
             </label>`;
 
+        // Görseller bir kerede değil, sırayla (solma + hafif büyüme) belirir. Efekt yalnız görseller ilk
+        // göründüğünde oynar; seçim yapınca şerit/sayfa yeniden çizilir ama efekt tekrarlanmaz.
+        const TILE_STAGGER_MAX = 14;
+        let stripShownTab = null;
+
+        function staggerTiles(lists) {
+            lists.forEach(list => Array.from(list.children).forEach((child, index) => {
+                child.style.setProperty('--tile-index', String(Math.min(index, TILE_STAGGER_MAX)));
+            }));
+        }
+
         async function renderStrip() {
             const tab = settings.backgroundTab;
             backdrop.querySelectorAll('[data-studio-background-tab]').forEach(button => {
@@ -591,15 +602,19 @@
                 button.setAttribute('aria-selected', String(active));
             });
             if (tab === 'colors') {
+                stripShownTab = 'colors';
                 strip.className = 'share-studio-strip is-colors';
                 strip.innerHTML = colorTiles();
             } else {
                 const photos = await gallery.list();
                 if (view.closed || settings.backgroundTab !== 'images') return;
-                strip.className = 'share-studio-strip is-images';
+                const entering = stripShownTab !== 'images';
+                stripShownTab = 'images';
+                strip.className = `share-studio-strip is-images${entering ? ' is-entering' : ''}`;
                 strip.innerHTML = `
                     <button type="button" class="share-studio-picture is-all" data-studio-open="backgrounds"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Tümünü Gör</span></button>
                     ${PHOTO_INPUT}${photoTiles(photos)}${stripImageTiles()}`;
+                if (entering) staggerTiles([strip]);
             }
             strip.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
@@ -674,6 +689,8 @@
                 result.canvas.setAttribute('role', 'img');
                 result.canvas.setAttribute('aria-label', 'Paylaşılacak görselin önizlemesi');
                 // Çerçeve görselin oranını alır; tam ekran düğmesi görselin köşesinde durur.
+                // Yumuşak belirme yalnız ilk çizimde; sonraki değişikliklerde yeni önizleme göz kırpmadan yerine oturur.
+                if (preview.classList.contains('is-empty')) result.canvas.classList.add('is-first');
                 frame.querySelector('canvas')?.remove();
                 frame.prepend(result.canvas);
                 frame.style.setProperty('--ratio', String(result.canvas.width / result.canvas.height));
@@ -1024,9 +1041,12 @@
                 title: 'Arka Plan',
                 footer: '<button type="button" class="share-studio-done" data-studio-sheet-done>Tamam</button>',
                 render(body) {
+                    let entered = false;
                     const draw = async () => {
                         const photos = await gallery.list();
                         if (!view.sheet || view.sheet.name !== 'backgrounds') return;
+                        const entering = !entered;
+                        entered = true;
                         const scroll = body.scrollTop;
                         body.innerHTML = `
                             <h4 class="share-studio-group-label">Renkler</h4>
@@ -1038,6 +1058,8 @@
                             </label>
                             ${photos.length ? `<div class="share-studio-grid">${photoTiles(photos, { removable: true })}</div>` : '<p class="share-studio-empty">Eklediğin fotoğraflar burada saklanır; bir sonraki paylaşımda da kullanabilirsin.</p>'}
                             ${allImageSections()}`;
+                        body.classList.toggle('is-entering', entering);
+                        if (entering) staggerTiles(body.querySelectorAll('.share-studio-grid'));
                         body.scrollTop = scroll;
                     };
                     view.sheet.refresh = draw;

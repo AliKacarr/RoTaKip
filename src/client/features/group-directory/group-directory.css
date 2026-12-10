@@ -1639,47 +1639,7 @@ h3#joinGroupName{
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
-/* ==================== Toast Notifications ==================== */
-.toast,
-.notification-toast,
-.share-toast {
-    position: fixed;
-    top: 50px;
-    right: 10px;
-    justify-content: center;
-    align-items: center;
-    padding: 12px 20px;
-    border-radius: 8px;
-    color: #fff;
-    z-index: 10000;
-    font-size: 18px;
-    font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    animation: slideInRight 0.3s ease;
-    min-width: 80px;
-}
-
-.toast-success,
-.notification-success,
-.share-success { 
-    background: #28a745;
-}
-
-.toast-error,
-.notification-error { 
-    background: #dc3545;
-}
-
-.toast-info,
-.notification-info { 
-    background: #007bff;
-}
-
-.toast-hide,
-.notification-hide,
-.share-hide { 
-    animation: slideOut 0.3s ease forwards; 
-}
+/* Toast stilleri tek yerde: kabuğun temel stil dosyasında (shell/base) */
 
 /* ==================== Animations ==================== */
 @keyframes group-avatar-image-shimmer {
@@ -2011,29 +1971,6 @@ h3#joinGroupName{
         width: 100%;
         max-width: none;
     }
-
-    .toast,
-    .notification-toast,
-    .share-toast {
-        top: auto;
-        right: 0;
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-        left: 0;
-        width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        padding: 12px 16px;
-        border-radius: 0;
-        font-size: 16px;
-        text-align: center;
-        animation: toastSlideUp 0.3s ease;
-    }
-
-    .toast-hide,
-    .notification-hide,
-    .share-hide {
-        animation: toastSlideDown 0.3s ease forwards;
-    }
 }
 
 @media (max-width: 480px) {
@@ -2097,12 +2034,6 @@ h3#joinGroupName{
 }
 
 @media (max-width: 640px) {
-    .toast,
-    .notification-toast,
-    .share-toast {
-        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-    }
-
     .tab-view-groups .modal {
         bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     }

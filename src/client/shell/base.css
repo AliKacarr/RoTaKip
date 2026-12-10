@@ -131,17 +131,20 @@ h3 {
 .notification-toast,
 .share-toast {
     position: fixed;
-    top: 45px;
+    top: 24px;
     right: 20px;
     justify-content: center;
     align-items: center;
-    padding: 15px 24px;
-    border-radius: 10px;
+    max-width: calc(100vw - 40px);
+    box-sizing: border-box;
+    padding: 12px 18px;
+    border-radius: 12px;
     color: #fff;
     /* Alttan açılan paneller (10050) ve hazır görsel pencereleri (10060) üstünde görünür */
     z-index: 10100;
-    font-size: 23px;
+    font-size: 16px;
     font-weight: 500;
+    line-height: 1.4;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     animation: slideInRight 0.3s ease;
     min-width: 100px;
