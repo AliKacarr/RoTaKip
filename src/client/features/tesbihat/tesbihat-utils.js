@@ -30,14 +30,15 @@
     });
 
     // Vakit kutusuna dokununca tür seçimi olmadan doğrudan bu tesbihat açılır.
-    ns.DEFAULT_TUR = 'arapca-uzun';
+    ns.DEFAULT_TUR = 'uzun';
 
     // Okuyucudaki dil düğmesiyle yapılan son seçim hatırlanır; sonraki açılışlarda
-    // (vakit kutusu ya da tür belirtmeyen bağlantı) o dildeki uzun tesbihat açılır.
+    // (vakit kutusu ya da tür belirtmeyen bağlantı) o dildeki uzun tesbihat açılır;
+    // seçim yapılmamışsa Türkçe açılır.
     const LANGUAGE_STORAGE_KEY = 'rotakip:tesbihat-language';
 
     ns.preferredTur = function preferredTur() {
-        return ns.readStorage(LANGUAGE_STORAGE_KEY) === 'tr' ? 'uzun' : ns.DEFAULT_TUR;
+        return ns.readStorage(LANGUAGE_STORAGE_KEY) === 'ar' ? 'arapca-uzun' : ns.DEFAULT_TUR;
     };
 
     ns.rememberTur = function rememberTur(tur) {
