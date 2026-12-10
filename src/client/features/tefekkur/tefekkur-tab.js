@@ -192,7 +192,7 @@
         ns.navigate(parentRoute(), { replace: true });
     };
 
-    // Üst çubuktaki "Günün tefekkürü" yıldızı: Tesbihat'taki Günün Ayeti / Hadisi / Vecizesi bölümlerinden
+    // Üst çubuktaki "Günün tefekkürü" düğmesi: Tesbihat'taki Günün Ayeti / Hadisi / Vecizesi bölümlerinden
     // birinde rastgele bir kartı açar. Liste alınamazsa bölüm yine açılır (okuyucu hata ve Tekrar dene gösterir).
     const RANDOM_SECTIONS = Object.freeze([
         { bolum: 'ayet' },

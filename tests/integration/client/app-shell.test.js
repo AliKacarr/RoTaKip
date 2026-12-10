@@ -449,8 +449,8 @@ test('Tesbihat, Tefekkür ve Makaleler ana sayfaları ortak sayfa başlığıyla
   // Sağdaki düğmeler: Tesbihat zil, Tefekkür rastgele tefekkür (yıldız), Makaleler rastgele makale (gazete).
   // Her birinin oturumda bir kez görünüp ikona toplanan yazısı vardır (shared/page-header.js).
   assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatNotificationButton"[^>]*data-header-hint="tesbihat-notifications"[\s\S]*?fa-bell[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Bildirimler</);
-  assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurRandomButton" class="app-page-header-action" data-random-tefekkur data-header-hint="tefekkur-random"[\s\S]*?fa-solid fa-star[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</);
-  assert.match(readPublic('fragments/articles.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article data-header-hint="articles-random"[\s\S]*?fa-solid fa-newspaper[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün makalesi</);
+  assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurRandomButton" class="app-page-header-action" data-random-tefekkur data-header-hint="tefekkur-random"[\s\S]*?fa-solid fa-gem[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</);
+  assert.match(readPublic('fragments/articles.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article data-header-hint="articles-random"[\s\S]*?fa-solid fa-feather[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün makalesi</);
   assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-random-tefekkur\]'\)[\s\S]*?openRandomTefekkur\(randomButton\)/);
   assert.match(readClient('shared/page-header.js'), /sessionStorage[\s\S]*?HINT_VISIBLE_MS = 3000/);
   assert.match(readClient('features/articles/articles.js'), /closest\('\[data-random-article\]'\)[\s\S]*?openRandomArticle\(\)/);

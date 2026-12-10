@@ -1540,8 +1540,8 @@
         <div class="ok-spark-axis" aria-hidden="true"><span>${esc(shortDate(dates[0]))}</span><span>Bugün</span></div>
       </figure>
       <div class="ok-daily-row">
-        ${button('tefekkur', 'fa-solid fa-star', 'Günün tefekkürü')}
-        ${button('article', 'fa-solid fa-newspaper', 'Günün makalesi')}
+        ${button('tefekkur', 'fa-solid fa-gem', 'Günün tefekkürü')}
+        ${button('article', 'fa-solid fa-feather', 'Günün makalesi')}
       </div>`;
   }
 
