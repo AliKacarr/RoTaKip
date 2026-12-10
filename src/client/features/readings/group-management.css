@@ -1051,7 +1051,7 @@
    kapak grup resminin hemen altındadır (DOM sırası telefondaki sıradır). ---- */
 .rk-sheet.ok-manage-sheet-info {
     width: min(880px, 100%);
-    max-height: min(65vh, 600px);
+    max-height: min(60vh, 600px);
 }
 
 /* Panel alta yaslıdır ve alçaktır; arka plan neredeyse hiç kararmaz. Böylece üstteki kapakta

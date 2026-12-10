@@ -78,13 +78,13 @@ window.showStreakNotification = function showStreakNotification(name, streak) {
   const toast = document.createElement('div');
   toast.className = 'toast toast-streak';
   toast.innerHTML = `
-    <div style="display: flex; align-items: center; gap: 9px;">
-      <div style="width: 24px; height: 24px; flex: 0 0 auto;">
-        <img src="/images/fire.webp" alt="Fire" style="width: 100%; height: 100%; object-fit: contain;">
+    <div class="toast-streak-row">
+      <div class="toast-streak-icon">
+        <img src="/images/fire.webp" alt="Fire">
       </div>
       <div>
-        <div style="font-weight: bold; font-size: 15px; line-height: 1.25;">Hoş geldin ${window.escapeHtml(name)}!</div>
-        <div style="font-size: 13px; line-height: 1.25;">Giriş serin ${window.escapeHtml(streak)} oldu.</div>
+        <div class="toast-streak-title">Hoş geldin ${window.escapeHtml(name)}!</div>
+        <div class="toast-streak-text">Giriş serin ${window.escapeHtml(streak)} oldu.</div>
       </div>
     </div>
   `;
