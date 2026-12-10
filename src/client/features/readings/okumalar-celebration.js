@@ -58,7 +58,7 @@
     window.clearTimeout(timer);
     document.removeEventListener('keydown', onKeyDown, true);
     element.classList.remove('is-open');
-    window.setTimeout(() => element.remove(), 220);
+    window.setTimeout(() => element.remove(), 340);
     if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
   }
 

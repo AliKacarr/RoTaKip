@@ -136,7 +136,7 @@
         title: 'Bugünkü okumanı tamamladın',
         streak: after.streak,
         message: 'günlük okuma serin oldu!',
-        autoClose: 2400
+        autoClose: 4000
       });
     }
   }

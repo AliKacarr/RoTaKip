@@ -1145,63 +1145,6 @@
     outline-offset: 2px;
 }
 
-/* Kapağın küçük önizlemesi: seçilen zemin, grup resmi karesi ve grup adı */
-.hero-theme-preview {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: 6px;
-    height: 116px;
-    padding: 12px 14px;
-    box-sizing: border-box;
-    overflow: hidden;
-    border-radius: 16px;
-    background-color: #4e54c8;
-    background-position: center;
-    background-size: cover;
-    color: #fff;
-}
-
-.hero-theme-preview::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgba(20, 22, 60, 0.12) 0%, rgba(20, 22, 60, 0.5) 100%);
-}
-
-.hero-theme-preview.has-photo::after {
-    background: linear-gradient(180deg, rgba(10, 12, 30, 0.18) 0%, rgba(10, 12, 30, 0.7) 100%);
-}
-
-.hero-theme-preview-avatar {
-    display: block;
-    width: 40px;
-    height: 40px;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    border-radius: 10px;
-    object-fit: cover;
-    box-sizing: border-box;
-}
-
-.hero-theme-preview-avatar[hidden] {
-    display: none;
-}
-
-.hero-theme-preview-name {
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-shadow: 0 1px 6px rgba(10, 12, 40, 0.4);
-}
-
 /* Görsel kategorileri */
 .hero-theme-cats {
     display: flex;
@@ -1517,10 +1460,6 @@
 @media (max-width: 640px) {
     .rk-sheet.ok-manage-sheet-info {
         width: 100%;
-    }
-
-    .hero-theme-preview {
-        height: 96px;
     }
 
     /* Telefonda kategoriler ve seçenekler panelin kenarına kadar uzanan yatay şerittir. */

@@ -198,29 +198,6 @@
     }
   }
 
-  // Önizlemedeki ad, kaydedilmemiş olsa da Grup adı alanına yazılanı izler.
-  function syncPreviewName() {
-    const name = document.querySelector('#heroThemePreview .hero-theme-preview-name');
-    const typed = document.getElementById('groupName')?.value.trim();
-    if (name) name.textContent = typed || group().groupName || 'Grup adı';
-  }
-
-  function renderPreview(resolved) {
-    const preview = document.getElementById('heroThemePreview');
-    if (!preview) return;
-    const picture = resolved.key.startsWith('resim:') ? hero().pictureThumb(resolved.key.slice(6)) : '';
-    const src = picture || resolved.src || '';
-    preview.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : (resolved.gradient || '');
-    preview.classList.toggle('has-photo', Boolean(src));
-    syncPreviewName();
-    const avatar = preview.querySelector('.hero-theme-preview-avatar');
-    if (avatar) {
-      const avatarSrc = !resolved.groupPhoto && group().groupImage ? window.safeImageSrc(group().groupImage, '') : '';
-      avatar.hidden = !avatarSrc;
-      if (avatarSrc && avatar.getAttribute('src') !== avatarSrc) avatar.src = avatarSrc;
-    }
-  }
-
   function render(options) {
     if (options && options.reset === true && customOpen) cancelCustom();
     const picker = document.getElementById('heroThemePicker');
@@ -238,7 +215,6 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-selected', String(active));
     });
-    renderPreview(resolved);
 
     const cats = section.querySelector('.hero-theme-cats');
     const own = [uploadedSrc(), hasGroupPhoto() ? group().groupImage : '', uploading].join('|');
@@ -437,8 +413,7 @@
   });
 
   document.addEventListener('input', event => {
-    if (event.target.id === 'groupName') syncPreviewName();
-    else if (customOpen && event.target.matches && event.target.matches('[data-hero-hsl]')) previewCustom();
+    if (customOpen && event.target.matches && event.target.matches('[data-hero-hsl]')) previewCustom();
   });
 
   document.addEventListener('change', event => {
