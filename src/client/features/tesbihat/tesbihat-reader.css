@@ -78,7 +78,7 @@
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .tesbihat-page .tesbihat-reader-actions button {

@@ -218,19 +218,13 @@
             return;
         }
 
-        // Soru sırası gelene kadar tanıtım turları (shared/spotlight-tour.js) beklesin diye işaretlenir.
-        window.rotakipLocationPromptPending = true;
-        try {
-            await whenPrimaryContentReady();
-            await new Promise(resolve => window.setTimeout(resolve, SHOW_DELAY_MS));
-            await whenCookieBannerClosed();
-            // Bekleme sırasında başka bir sekmede soru cevaplanmış ya da konum seçilmiş olabilir.
-            if (readStorage(ASKED_KEY) || readStorage(PRAYER_LOCATION_KEY)) return;
-            writeStorage(ASKED_KEY, String(Date.now()));
-            showPrompt();
-        } finally {
-            window.rotakipLocationPromptPending = false;
-        }
+        await whenPrimaryContentReady();
+        await new Promise(resolve => window.setTimeout(resolve, SHOW_DELAY_MS));
+        await whenCookieBannerClosed();
+        // Bekleme sırasında başka bir sekmede soru cevaplanmış ya da konum seçilmiş olabilir.
+        if (readStorage(ASKED_KEY) || readStorage(PRAYER_LOCATION_KEY)) return;
+        writeStorage(ASKED_KEY, String(Date.now()));
+        showPrompt();
     }
 
     function start() {

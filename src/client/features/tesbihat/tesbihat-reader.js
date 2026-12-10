@@ -496,11 +496,7 @@
             readerView.dataset.tur = tur;
             readerTitle.textContent = `${meta.label} Tesbihatı`;
             applyTurState(tur);
-            // İlk açılışta üst çubuğu tanıtan tek seferlik tur, içerik yüklendikten sonra başlar.
-            return loadDocument(vakit, tur).then(result => {
-                ns.readerTour.maybeStart();
-                return result;
-            });
+            return loadDocument(vakit, tur);
         }
     };
 })();
