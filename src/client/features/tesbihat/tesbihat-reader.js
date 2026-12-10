@@ -1,6 +1,13 @@
 (function () {
     const ns = window.RoTaKipTesbihat;
     const FONT_STORAGE_KEY = 'rotakip:tesbihat-font-scale';
+    const VIBRATION_STORAGE_KEY = 'rotakip:tesbihat-vibration';
+    // Videolar sekmesindeki menü gizleme davranışıyla aynı eşikler (videos-tab.js).
+    const CHROME_SHOW_NEAR_TOP_PX = 90;
+    const CHROME_SCROLL_DELTA_PX = 8;
+    const CHROME_SHOW_AFTER_UP_PX = 140;
+    const CHROME_SUPPRESS_MS = 600;
+    const CHROME_HIDE_QUERY = '(max-width: 1023px)';
     // Neredeyse sıfır uzunluk: yuvarlak uç sayesinde çemberin tepesinde nokta gibi görünür.
     const RING_START_PERCENT = 0.01;
     const FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
@@ -33,6 +40,13 @@
     const state = {
         elements: null,
         fontIndex: 1,
+        // Varsayılan açık; yalnızca kullanıcı kapattıysa 'off' saklanır.
+        vibrationEnabled: true,
+        chromeHidden: false,
+        chromeFrame: null,
+        chromeSuppressUntil: 0,
+        lastScrollY: 0,
+        scrollUpDistance: 0,
         documents: new Map(),
         requestSequence: 0,
         loadedKey: null
@@ -44,15 +58,20 @@
             readerTitle: document.getElementById('tesbihatReaderTitle'),
             content: document.getElementById('tesbihatReaderContent'),
             resetButton: document.getElementById('tesbihatResetCounters'),
-            languageButton: document.getElementById('tesbihatLanguageToggle'),
-            languageLabel: document.getElementById('tesbihatLanguageToggleLabel'),
-            fontButtons: Array.from(document.querySelectorAll('.tesbihat-reader-actions [data-font-step]'))
+            vibrationButton: document.getElementById('tesbihatVibrationToggle'),
+            languageButtons: Array.from(document.querySelectorAll('#tesbihatLanguageSwitch [data-language]')),
+            lengthButtons: Array.from(document.querySelectorAll('#tesbihatLengthSwitch [data-length]')),
+            fontMenuButton: document.getElementById('tesbihatFontMenuButton'),
+            fontMenu: document.getElementById('tesbihatFontMenu'),
+            fontButtons: Array.from(document.querySelectorAll('#tesbihatFontMenu [data-font-step]')),
+            fontLevels: Array.from(document.querySelectorAll('#tesbihatFontMenu .tesbihat-font-menu-level i'))
         };
     }
 
     function applyFontScale() {
-        const { readerView, fontButtons } = state.elements;
+        const { readerView, fontButtons, fontLevels } = state.elements;
         readerView.style.setProperty('--tesbihat-font-scale', String(FONT_SCALES[state.fontIndex]));
+        fontLevels.forEach((level, index) => level.classList.toggle('is-on', index <= state.fontIndex));
         fontButtons.forEach(button => {
             const nextIndex = state.fontIndex + Number(button.dataset.fontStep);
             button.disabled = nextIndex < 0 || nextIndex >= FONT_SCALES.length;
@@ -66,36 +85,105 @@
     }
 
     function vibrate(pattern) {
-        if (canVibrate()) navigator.vibrate(pattern);
+        if (state.vibrationEnabled && canVibrate()) navigator.vibrate(pattern);
     }
 
-    // Arapça ↔ Türkçe: aynı uzunluktaki (kısa/uzun) karşılığına geçilir.
-    function getAlternateTur(tur) {
-        if (tur.startsWith('arapca-')) return tur.slice('arapca-'.length);
-        return `arapca-${tur}`;
+    function applyVibrationState() {
+        const { vibrationButton } = state.elements;
+        vibrationButton.hidden = !canVibrate();
+        vibrationButton.setAttribute('aria-pressed', String(state.vibrationEnabled));
+        vibrationButton.classList.toggle('is-off', !state.vibrationEnabled);
+        vibrationButton.title = state.vibrationEnabled ? 'Titreşim açık' : 'Titreşim kapalı';
     }
 
-    // Başlık kısalmadan sığıyorsa dil düğmesinde "Arapça/Türkçe", sığmıyorsa "AR/TR" yazılır.
-    function fitLanguageLabel() {
-        const { languageLabel, readerTitle } = state.elements;
-        if (!languageLabel.dataset.long) return;
-        languageLabel.textContent = languageLabel.dataset.long;
-        if (readerTitle.scrollWidth > readerTitle.clientWidth) {
-            languageLabel.textContent = languageLabel.dataset.short;
-        }
+    // ---------- Üst çubuk ve alt menüyü kaydırmaya göre gizleme ----------
+    // Mobil/tablette aşağı kaydırınca okuyucu çubuğu ve alt menü efektle gizlenir, yukarı kaydırınca
+    // geri gelir (Videolar sekmesindeki gibi). Sayfa başında ve sayfa sonunda hep görünür.
+    function setChromeHidden(hidden) {
+        if (state.chromeHidden === hidden) return;
+        state.chromeHidden = hidden;
+        document.body.classList.toggle('tesbihat-chrome-hidden', hidden);
+        state.elements.readerView.classList.toggle('is-chrome-hidden', hidden);
     }
 
-    function applyLanguageState(tur) {
-        const { languageButton, languageLabel } = state.elements;
-        const alternate = getAlternateTur(tur);
-        const isTurkishTarget = !alternate.startsWith('arapca-');
-        languageLabel.dataset.short = isTurkishTarget ? 'TR' : 'AR';
-        languageLabel.dataset.long = isTurkishTarget ? 'Türkçe' : 'Arapça';
-        fitLanguageLabel();
-        const title = `${ns.TUR_LABELS[alternate]}a geç`;
-        languageButton.title = title;
-        languageButton.setAttribute('aria-label', title);
-        languageButton.dataset.targetTur = alternate;
+    // Okuyucu görünürken gövdeye işaret konur (geçiş efektleri buna bağlıdır); ayrılırken menü eski haline döner.
+    function setChromeEnabled(enabled) {
+        document.body.classList.toggle('tesbihat-reader-active', enabled);
+        if (!enabled) setChromeHidden(false);
+    }
+
+    // Görünüm değişimi ve en üste kaydırma programatik kaydırmadır; gizleme tetiklememeli.
+    function resetChrome() {
+        setChromeHidden(false);
+        state.lastScrollY = window.scrollY;
+        state.scrollUpDistance = 0;
+        state.chromeSuppressUntil = performance.now() + CHROME_SUPPRESS_MS;
+    }
+
+    function isAtPageEnd(y) {
+        return window.innerHeight + y >= document.documentElement.scrollHeight - 2;
+    }
+
+    function onChromeScroll() {
+        if (state.chromeFrame !== null) return;
+        state.chromeFrame = window.requestAnimationFrame(() => {
+            state.chromeFrame = null;
+            const { readerView, fontMenu } = state.elements;
+            if (readerView.hidden || !readerView.isConnected) return;
+            const y = Math.max(0, window.scrollY);
+            // Yazı boyutu paneli açıkken, masaüstünde, sayfa başında ve sonunda çubuklar yerinde kalır.
+            if (!window.matchMedia(CHROME_HIDE_QUERY).matches || !fontMenu.hidden
+                || y <= CHROME_SHOW_NEAR_TOP_PX || isAtPageEnd(y)) {
+                setChromeHidden(false);
+                state.lastScrollY = y;
+                state.scrollUpDistance = 0;
+                return;
+            }
+            const delta = y - state.lastScrollY;
+            if (Math.abs(delta) < CHROME_SCROLL_DELTA_PX) return;
+            state.lastScrollY = y;
+            if (delta < 0) {
+                // Yukarı kayma mesafesi birikir; yeterli olunca geri gelir. Aşağı kayma sayacı sıfırlar.
+                state.scrollUpDistance += -delta;
+                if (state.scrollUpDistance >= CHROME_SHOW_AFTER_UP_PX) setChromeHidden(false);
+            } else {
+                state.scrollUpDistance = 0;
+                if (performance.now() > state.chromeSuppressUntil) setChromeHidden(true);
+            }
+        });
+    }
+
+    function setFontMenuOpen(open) {
+        const { fontMenu, fontMenuButton } = state.elements;
+        fontMenu.hidden = !open;
+        fontMenuButton.setAttribute('aria-expanded', String(open));
+        fontMenuButton.classList.toggle('is-open', open);
+    }
+
+    function setSwitchState(buttons, key, current) {
+        buttons.forEach(button => {
+            const isActive = button.dataset[key] === current;
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-pressed', String(isActive));
+        });
+    }
+
+    // Dil (Türkçe/Arapça) ve uzunluk (kısa/uzun) anahtarları tür anahtarından türetilir.
+    function applyTurState(tur) {
+        setSwitchState(state.elements.languageButtons, 'language', tur.startsWith('arapca-') ? 'ar' : 'tr');
+        setSwitchState(state.elements.lengthButtons, 'length', tur.endsWith('kisa') ? 'kisa' : 'uzun');
+    }
+
+    // Dil ya da uzunluk değiştirilir, diğeri korunur.
+    function switchTur({ language, length }) {
+        const { vakit, tur: currentTur } = state.elements.readerView.dataset;
+        if (!vakit || !currentTur) return;
+        const nextLanguage = language || (currentTur.startsWith('arapca-') ? 'ar' : 'tr');
+        const nextLength = length || (currentTur.endsWith('kisa') ? 'kisa' : 'uzun');
+        const tur = `${nextLanguage === 'ar' ? 'arapca-' : ''}${nextLength}`;
+        if (tur === currentTur) return;
+        ns.rememberTur(tur);
+        ns.navigate({ view: 'reader', vakit, tur }, { replace: true });
     }
 
     function splitRecitation(text) {
@@ -323,7 +411,17 @@
     }
 
     function bindEvents() {
-        const { content, resetButton, languageButton, fontButtons } = state.elements;
+        const { content, resetButton, fontButtons, vibrationButton, fontMenu, fontMenuButton } = state.elements;
+        fontMenuButton.addEventListener('click', () => setFontMenuOpen(fontMenu.hidden));
+        window.addEventListener('scroll', onChromeScroll, { passive: true });
+        // Panel, yazı boyutunu birkaç kez ayarlamak için açık kalır; dışarı dokununca ya da Esc ile kapanır.
+        document.addEventListener('click', event => {
+            if (fontMenu.hidden || event.target.closest('#tesbihatFontMenu, #tesbihatFontMenuButton')) return;
+            setFontMenuOpen(false);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !fontMenu.hidden) setFontMenuOpen(false);
+        });
         content.addEventListener('click', event => {
             const ring = event.target.closest('.tesbihat-ring');
             if (ring) {
@@ -349,15 +447,17 @@
             if (!confirmed) return;
             rings.forEach(ring => updateRing(ring, 0));
         });
-        languageButton.addEventListener('click', () => {
-            const { vakit } = state.elements.readerView.dataset;
-            const tur = languageButton.dataset.targetTur;
-            if (!vakit || !tur) return;
-            ns.rememberTur(tur);
-            ns.navigate({ view: 'reader', vakit, tur }, { replace: true });
+        state.elements.languageButtons.forEach(button => {
+            button.addEventListener('click', () => switchTur({ language: button.dataset.language }));
         });
-        window.addEventListener('resize', () => {
-            if (!state.elements.readerView.hidden) fitLanguageLabel();
+        state.elements.lengthButtons.forEach(button => {
+            button.addEventListener('click', () => switchTur({ length: button.dataset.length }));
+        });
+        vibrationButton.addEventListener('click', () => {
+            state.vibrationEnabled = !state.vibrationEnabled;
+            ns.writeStorage(VIBRATION_STORAGE_KEY, state.vibrationEnabled ? 'on' : 'off');
+            applyVibrationState();
+            vibrate(20);
         });
         fontButtons.forEach(button => {
             button.addEventListener('click', () => {
@@ -375,18 +475,27 @@
             state.elements = queryElements();
             const storedScale = FONT_SCALES.indexOf(Number.parseFloat(ns.readStorage(FONT_STORAGE_KEY)));
             state.fontIndex = storedScale >= 0 ? storedScale : 1;
+            state.vibrationEnabled = ns.readStorage(VIBRATION_STORAGE_KEY) !== 'off';
             applyFontScale();
+            applyVibrationState();
             bindEvents();
+        },
+        // Okuyucudan (ya da sekmeden) çıkılınca menü ve çubuk eski haline döner.
+        leave() {
+            if (!state.elements) return;
+            setFontMenuOpen(false);
+            setChromeEnabled(false);
         },
         showReader(vakit, tur) {
             const meta = ns.findVakit(vakit);
             const { readerView, readerTitle } = state.elements;
+            setFontMenuOpen(false);
+            setChromeEnabled(true);
+            resetChrome();
             readerView.dataset.vakit = vakit;
             readerView.dataset.tur = tur;
-            readerTitle.textContent = meta.label;
-            applyLanguageState(tur);
-            // Görünüm gösterildikten sonra gerçek genişlikle yeniden ölç.
-            requestAnimationFrame(() => requestAnimationFrame(fitLanguageLabel));
+            readerTitle.textContent = `${meta.label} Tesbihatı`;
+            applyTurState(tur);
             // İlk açılışta üst çubuğu tanıtan tek seferlik tur, içerik yüklendikten sonra başlar.
             return loadDocument(vakit, tur).then(result => {
                 ns.readerTour.maybeStart();

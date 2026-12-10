@@ -30,19 +30,23 @@
     });
 
     // Vakit kutusuna dokununca tür seçimi olmadan doğrudan bu tesbihat açılır.
-    ns.DEFAULT_TUR = 'uzun';
+    ns.DEFAULT_TUR = 'kisa';
 
-    // Okuyucudaki dil düğmesiyle yapılan son seçim hatırlanır; sonraki açılışlarda
-    // (vakit kutusu ya da tür belirtmeyen bağlantı) o dildeki uzun tesbihat açılır;
-    // seçim yapılmamışsa Türkçe açılır.
+    // Okuyucudaki dil ve kısa/uzun düğmeleriyle yapılan son seçim hatırlanır; sonraki açılışlarda
+    // (vakit kutusu ya da tür belirtmeyen bağlantı) o dildeki ve uzunluktaki tesbihat açılır;
+    // seçim yapılmamışsa Türkçe kısa tesbihat açılır.
     const LANGUAGE_STORAGE_KEY = 'rotakip:tesbihat-language';
+    const LENGTH_STORAGE_KEY = 'rotakip:tesbihat-length';
 
     ns.preferredTur = function preferredTur() {
-        return ns.readStorage(LANGUAGE_STORAGE_KEY) === 'ar' ? 'arapca-uzun' : ns.DEFAULT_TUR;
+        const prefix = ns.readStorage(LANGUAGE_STORAGE_KEY) === 'ar' ? 'arapca-' : '';
+        const length = ns.readStorage(LENGTH_STORAGE_KEY) === 'uzun' ? 'uzun' : 'kisa';
+        return `${prefix}${length}`;
     };
 
     ns.rememberTur = function rememberTur(tur) {
         ns.writeStorage(LANGUAGE_STORAGE_KEY, tur.startsWith('arapca-') ? 'ar' : 'tr');
+        ns.writeStorage(LENGTH_STORAGE_KEY, tur.endsWith('kisa') ? 'kisa' : 'uzun');
     };
 
     ns.findVakit = function findVakit(key) {

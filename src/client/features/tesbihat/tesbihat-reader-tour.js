@@ -5,14 +5,19 @@
     // Her adım, üst çubuktaki bir düğmeyi (ya da düğme grubunu) vurgular.
     const STEPS = Object.freeze([
         {
-            selectors: ['#tesbihatLanguageToggle'],
-            title: 'Arapça ya da Türkçe',
-            text: 'Bu düğmeyle tesbihatı Arapça ya da Türkçe okuyabilirsin. Seçimin hatırlanır.'
+            selectors: ['#tesbihatLanguageSwitch'],
+            title: 'Türkçe ya da Arapça',
+            text: 'Buradan tesbihatı Türkçe ya da Arapça okuyabilirsin. Seçimin hatırlanır.'
         },
         {
-            selectors: ['.tesbihat-reader-actions [data-font-step="-1"]', '.tesbihat-reader-actions [data-font-step="1"]'],
+            selectors: ['#tesbihatLengthSwitch'],
+            title: 'Kısa ya da uzun',
+            text: 'Tesbihatın kısa ya da uzun halini buradan seçebilirsin. Seçimin hatırlanır.'
+        },
+        {
+            selectors: ['#tesbihatFontMenuButton'],
             title: 'Yazı boyutu',
-            text: 'A− yazıyı küçültür, A+ büyütür. Gözüne en rahat gelen boyutu seç.'
+            text: 'Aa düğmesi yazıyı küçültüp büyütmeni sağlar. Gözüne en rahat gelen boyutu seç.'
         },
         {
             selectors: ['#tesbihatResetCounters'],

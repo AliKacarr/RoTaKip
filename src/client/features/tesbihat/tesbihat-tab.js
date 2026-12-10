@@ -70,6 +70,7 @@
         document.querySelectorAll('.tesbihat-page > .tesbihat-view').forEach(view => {
             view.hidden = view.dataset.view !== route.view;
         });
+        if (route.view !== 'reader') ns.reader.leave();
         if (route.view === 'home') {
             ns.home.render();
             ns.daily.render();
@@ -140,6 +141,7 @@
             await render(readRoute());
         },
         destroy() {
+            ns.reader.leave();
             ns.schedule.stop();
         }
     };

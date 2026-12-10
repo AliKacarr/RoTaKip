@@ -107,13 +107,27 @@
       <div class="tesbihat-reader-bar-titles">
         <h4 id="tesbihatReaderTitle">Tesbihat</h4>
       </div>
+      <div class="tesbihat-reader-switches">
+        <div class="tesbihat-reader-switch" id="tesbihatLengthSwitch" role="group" aria-label="Tesbihat uzunluğu">
+          <button type="button" class="is-active" data-length="kisa" aria-pressed="true">Kısa</button>
+          <button type="button" data-length="uzun" aria-pressed="false">Uzun</button>
+        </div>
+        <div class="tesbihat-reader-switch" id="tesbihatLanguageSwitch" role="group" aria-label="Tesbihat dili">
+          <button type="button" class="is-active" data-language="tr" aria-pressed="true">Türkçe</button>
+          <button type="button" data-language="ar" aria-pressed="false">Arapça</button>
+        </div>
+      </div>
       <div class="tesbihat-reader-actions" role="group" aria-label="Okuma ayarları">
-        <button type="button" id="tesbihatLanguageToggle" aria-label="Dili değiştir" title="Dili değiştir"><i class="fa-solid fa-language" aria-hidden="true"></i><span id="tesbihatLanguageToggleLabel">TR</span></button>
-        <button type="button" data-font-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
-        <button type="button" data-font-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
+        <button type="button" id="tesbihatVibrationToggle" aria-pressed="true" aria-label="Titreşim" title="Titreşim açık" hidden><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></button>
+        <button type="button" id="tesbihatFontMenuButton" class="tesbihat-font-menu-button" aria-haspopup="true" aria-expanded="false" aria-controls="tesbihatFontMenu" aria-label="Yazı boyutu" title="Yazı boyutu">Aa</button>
         <button type="button" id="tesbihatResetCounters" class="tesbihat-reset-all" aria-label="Tüm sayaçları sıfırla" title="Tüm sayaçları sıfırla">
           <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
         </button>
+      </div>
+      <div id="tesbihatFontMenu" class="tesbihat-font-menu" role="group" aria-label="Yazı boyutu" hidden>
+        <button type="button" data-font-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
+        <span class="tesbihat-font-menu-level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <button type="button" data-font-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
       </div>
     </header>
 

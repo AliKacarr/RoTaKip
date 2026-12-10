@@ -396,7 +396,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(tesbihat, /data-view="location"[^>]*hidden[\s\S]*?id="tesbihatLocationSearch"[\s\S]*?id="tesbihatUseMyLocation"[\s\S]*?id="tesbihatLocationList"/);
   assert.doesNotMatch(tesbihat, /data-view="types"|tesbihatReaderSubtitle/);
   assert.match(readClient('features/tesbihat/tesbihat-home.js'), /ns\.navigate\(\{ view: 'reader', vakit: row\.dataset\.vakit, tur: ns\.preferredTur\(\) \}\)/);
-  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'uzun';/);
+  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'kisa';/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*12px;/s);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /@media \(max-width:\s*768px\)\s*\{\s*\.tesbihat-page \.tesbihat-reader-bar\s*\{[^}]*top:\s*-1px;/s);
