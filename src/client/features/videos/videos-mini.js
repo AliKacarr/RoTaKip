@@ -17,6 +17,7 @@
     let edge = null; // 'left' | 'right': ekran kenarına yaslanmış (yalnız sekme görünür)
     let edgeTab = null;
     let placement = null; // sürükleme sırasındaki son yerleşim (bkz. RoTaKipMiniEdge.dragPlacement)
+    const fling = edgeApi.createFlingTracker();
 
     function clamp(value, min, max) {
         return Math.min(Math.max(value, min), Math.max(min, max));
@@ -235,10 +236,12 @@
         const rect = stage.getBoundingClientRect();
         drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, rect };
         moved = false;
+        fling.reset(event);
     }
 
     function onPointerMove(event) {
         if (!drag || event.pointerId !== drag.id) return;
+        fling.add(event);
         const dx = event.clientX - drag.startX;
         const dy = event.clientY - drag.startY;
         if (!moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
@@ -254,10 +257,12 @@
         if (!drag || event.pointerId !== drag.id) return;
         if (handle.hasPointerCapture?.(event.pointerId)) handle.releasePointerCapture(event.pointerId);
         drag = null;
+        const rect = stage.getBoundingClientRect();
         stage.classList.remove('is-dragging');
         if (!moved) return;
-        // Oynatıcının yarısından fazlası ekran dışındaysa (sekme çıkmışsa) bırakınca kenara yaslanır.
-        edge = placement ? placement.side : null;
+        // Oynatıcı kenara doğru fırlatıldıysa ya da yarısından fazlası ekran dışındaysa (sekme çıkmışsa)
+        // bırakınca kenara yaslanır.
+        edge = fling.side(event, rect) || (placement ? placement.side : null);
         placement = null;
         settleAll();
         applyPosition();

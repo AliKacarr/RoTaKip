@@ -589,7 +589,8 @@
         const items = [];
         // Masaüstünde (>1023px) tam ekranın videonun sağ üstünde kendi düğmesi vardır; menüde tekrarlanmaz.
         const hasFullscreenButton = !window.matchMedia('(max-width: 1023px)').matches;
-        if (document.fullscreenEnabled && !hasFullscreenButton) {
+        // Android uygulamasında tam ekran seçeneği sunulmaz (adres çubuğu yok; yalnız web'de gerekli).
+        if (document.fullscreenEnabled && !hasFullscreenButton && !window.isNativeApp?.()) {
             const on = isFullscreen();
             items.push(`<button type="button" role="menuitem" data-action="shorts-fullscreen"><i class="fa-solid ${on ? 'fa-compress' : 'fa-expand'}" aria-hidden="true"></i> ${on ? 'Tam ekrandan çık' : 'Tam ekran'}</button>`);
         }

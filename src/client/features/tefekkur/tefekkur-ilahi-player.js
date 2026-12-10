@@ -244,15 +244,18 @@
         function bindDrag(shield) {
             let drag = null;
             let dragged = false;
+            const fling = edge.createFlingTracker();
             shield.addEventListener('pointerdown', event => {
                 if (mode !== 'mini' || (event.pointerType === 'mouse' && event.button !== 0)) return;
                 const rect = stage.getBoundingClientRect();
                 dragged = false;
                 drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width };
+                fling.reset(event);
                 shield.setPointerCapture?.(event.pointerId);
             });
             shield.addEventListener('pointermove', event => {
                 if (!drag || event.pointerId !== drag.id) return;
+                fling.add(event);
                 const dx = event.clientX - drag.startX;
                 const dy = event.clientY - drag.startY;
                 if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
@@ -267,9 +270,10 @@
                 shield.releasePointerCapture?.(event.pointerId);
                 drag = null;
                 if (!dragged) return;
-                // Oynatıcının yarısından fazlası ekran dışındaysa (sekme çıkmışsa) bırakınca kenara yaslanır.
+                // Oynatıcı kenara doğru fırlatıldıysa ya da yarısından fazlası ekran dışındaysa (sekme çıkmışsa)
+                // bırakınca kenara yaslanır.
                 miniDragging = false;
-                miniEdge = miniPlacement ? miniPlacement.side : null;
+                miniEdge = fling.side(event, stage.getBoundingClientRect()) || (miniPlacement ? miniPlacement.side : null);
                 miniPlacement = null;
                 if (!miniEdge) miniPosition = clampPosition(miniPosition.left, miniPosition.top);
                 settleAll();

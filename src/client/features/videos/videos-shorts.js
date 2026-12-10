@@ -58,7 +58,7 @@
                     </div>
                     <div class="videos-short-control-group">
                         <button type="button" class="videos-short-control" data-action="shorts-more" aria-label="Diğer seçenekler" aria-haspopup="menu"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
-                        ${document.fullscreenEnabled ? `<button type="button" class="videos-short-control" data-action="shorts-fullscreen" aria-label="${fullscreen ? 'Tam ekrandan çık' : 'Tam ekran'}"><i class="fa-solid fa-expand videos-short-icon-expand" aria-hidden="true"></i><i class="fa-solid fa-compress videos-short-icon-compress" aria-hidden="true"></i></button>` : ''}
+                        ${document.fullscreenEnabled && !window.isNativeApp?.() ? `<button type="button" class="videos-short-control" data-action="shorts-fullscreen" aria-label="${fullscreen ? 'Tam ekrandan çık' : 'Tam ekran'}"><i class="fa-solid fa-expand videos-short-icon-expand" aria-hidden="true"></i><i class="fa-solid fa-compress videos-short-icon-compress" aria-hidden="true"></i></button>` : ''}
                     </div>
                 </div>
                 <div class="videos-short-seek" role="slider" tabindex="-1" aria-label="Short konumu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">

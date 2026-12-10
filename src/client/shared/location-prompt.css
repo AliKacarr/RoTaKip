@@ -32,6 +32,7 @@
   text-align: center;
   color: #1f2430;
   background: #fcfdfe;
+  border: 1px solid #dde2ec;
   border-radius: 22px;
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
   transform: translateY(14px) scale(0.97);

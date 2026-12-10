@@ -1,6 +1,6 @@
 // Mini oynatıcıların (Tefekkür İlahi/Kur'an sahnesi, Videolar önizleme paneli) ekran kenarına yaslanması.
 // Oynatıcı kenara doğru yeterince sürüklenip bırakılırsa yarım görünmek yerine tamamen ekran dışına
-// kayar ve kenarda küçük bir sekme (chevron) kalır; sekmeye dokununca oynatıcı geri açılır. Ses/video
+// kayar ve kenarda küçük bir sekme (chevron) kalır (kenara doğru fırlatılırsa da öyle); sekmeye dokununca oynatıcı geri açılır. Ses/video
 // durmaz. Oynatıcıya özel konum mantığı kendi dosyalarındadır; burada yalnız ortak ölçüler ve sekme var.
 (function () {
     'use strict';
@@ -19,6 +19,15 @@
     const HIDE_EXTRA = 56;
     const SETTLE_MS = 260;
     const PULL_THRESHOLD = 6;
+    // Fırlatma: bırakmadan önceki son FLING_WINDOW_MS içindeki yatay hız FLING_MIN_VELOCITY'yi (px/ms) aşıyor
+    // ve hareket ağırlıkla yataysa oynatıcı (taşma şartı olmadan) o yöndeki kenara yaslanır. Telefon
+    // genişliğinde (FLING_MEDIA) her yerden geçerlidir; geniş ekranda fare hareketleri kolayca bu hıza
+    // ulaştığından yalnız oynatıcı fırlatıldığı kenara yakınsa (aradaki boşluk en fazla oynatıcı genişliği
+    // × FLING_NEAR_EDGE_RATIO) geçerlidir, ortalardayken fırlatma yok sayılır.
+    const FLING_WINDOW_MS = 100;
+    const FLING_MIN_VELOCITY = 0.5;
+    const FLING_MEDIA = '(max-width: 768px)';
+    const FLING_NEAR_EDGE_RATIO = 1;
 
     function clamp(value, min, max) {
         return Math.min(Math.max(value, min), Math.max(min, max));
@@ -162,6 +171,43 @@
         };
     }
 
+    // Sürükleme boyunca işaretçi konumlarını tutar; `side(event, rect)` bırakma anında (pointerup) oynatıcının
+    // sağa/sola fırlatılıp fırlatılmadığını söyler: 'left' | 'right' | null. `rect`: oynatıcının o anki
+    // { left, width } değeri (geniş ekrandaki kenara yakınlık şartı için).
+    function createFlingTracker() {
+        let samples = [];
+        function add(event) {
+            const time = event.timeStamp || performance.now();
+            samples.push({ x: event.clientX, y: event.clientY, time });
+            // Pencereden eski örnekler atılır; hızın ölçüleceği başlangıç için pencerenin hemen dışındaki tek örnek kalır.
+            while (samples.length > 2 && time - samples[1].time >= FLING_WINDOW_MS) samples.shift();
+        }
+        return {
+            reset(event) {
+                samples = [];
+                if (event) add(event);
+            },
+            add,
+            side(event, rect) {
+                if (event?.type !== 'pointerup') return null;
+                add(event);
+                const first = samples[0];
+                const last = samples[samples.length - 1];
+                const elapsed = last.time - first.time;
+                if (samples.length < 2 || elapsed <= 0) return null;
+                const vx = (last.x - first.x) / elapsed;
+                const vy = (last.y - first.y) / elapsed;
+                if (Math.abs(vx) < FLING_MIN_VELOCITY || Math.abs(vx) < Math.abs(vy)) return null;
+                const side = vx > 0 ? 'right' : 'left';
+                if (window.matchMedia(FLING_MEDIA).matches) return side;
+                if (!rect) return null;
+                const area = bounds();
+                const gap = side === 'right' ? area.right - (rect.left + rect.width) : rect.left - area.left;
+                return gap <= rect.width * FLING_NEAR_EDGE_RATIO ? side : null;
+            }
+        };
+    }
+
     // Bırakma/açma geçişi için kısa süreli sınıf (konum animasyonu).
     function settle(element) {
         element.classList.add('is-settling');
@@ -169,5 +215,5 @@
         element.miniSettleTimer = window.setTimeout(() => element.classList.remove('is-settling'), SETTLE_MS);
     }
 
-    window.RoTaKipMiniEdge = { bounds, clamp, dragPlacement, hiddenLeft, openLeft, createTab, settle };
+    window.RoTaKipMiniEdge = { bounds, clamp, dragPlacement, hiddenLeft, openLeft, createTab, createFlingTracker, settle };
 })();
