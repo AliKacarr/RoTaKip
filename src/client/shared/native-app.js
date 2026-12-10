@@ -213,6 +213,115 @@
         }
     };
 
+    // Android geri tuşu: önce ekrandaki en üstteki açık katmanı (alttan panel, Paylaşım Tasarla, giriş/profil
+    // pencereleri, menü çekmecesi…) kapatır; açık katman yoksa bir önceki sayfaya döner, geçmiş bittiyse
+    // uygulamayı arka plana alır (Android'in kök ekrandaki varsayılanı). @capacitor/app'e dinleyici
+    // eklenince eklentinin kendi "WebView'da geri git" davranışı kapanır; geri gitme de buradan yapılır.
+    //
+    // Katmanlar tek tek kaydedilmez: Esc tuşu basılmış gibi davranılır (ortak panel, Paylaşım Tasarla,
+    // menü… Esc ile kapanır ve iç içe katmanlarda yalnızca en üsttekini kapatır). Esc bir şey değiştirmezse
+    // katmanın kapatma düğmesine, o da yoksa arka planına dokunulmuş sayılır (eski showModal pencereleri).
+    // Hiçbiri sayfada değişiklik yapmazsa (katman yanlış tanındıysa) geri tuşu sayfa geri gitmeye düşer.
+    const LAYER_SELECTOR = [
+        '[aria-modal="true"]',
+        '[role="dialog"]',
+        '[role="alertdialog"]',
+        '.rk-sheet-backdrop',
+        'div[id$="Modal"]',
+        '#readingEditRestrictionPanel'
+    ].join(',');
+    // Kapanış animasyonu süren katmanlar açık sayılmaz; art arda basılan geri tuşu sayfayı geri götürür.
+    const CLOSING_SELECTOR = '.rk-sheet-backdrop:not(.is-open), .app-menu:not(.is-open)';
+    const CLOSE_BUTTON_SELECTOR = '[aria-label="Kapat"], [data-close], [data-dismiss], [id^="close"], button[class*="-close"]';
+
+    function isShown(element) {
+        if (!element.isConnected || element.closest('[hidden]') || element.closest(CLOSING_SELECTOR)) return false;
+        if (element.getClientRects().length === 0) return false;
+        const style = window.getComputedStyle(element);
+        if (style.visibility === 'hidden' || style.pointerEvents === 'none') return false;
+        for (let node = element; node && node !== document.body; node = node.parentElement) {
+            if (window.getComputedStyle(node).opacity === '0') return false;
+        }
+        return true;
+    }
+
+    // Öğenin sayfadaki katman sırası: body'ye en yakın, z-index'i olan konumlandırılmış atası belirler.
+    function stackLevel(element) {
+        let level = 0;
+        for (let node = element; node && node !== document.body; node = node.parentElement) {
+            const style = window.getComputedStyle(node);
+            const zIndex = Number.parseInt(style.zIndex, 10);
+            if (style.position !== 'static' && Number.isFinite(zIndex)) level = zIndex;
+        }
+        return level;
+    }
+
+    function topmostLayer() {
+        const layers = Array.from(document.querySelectorAll(LAYER_SELECTOR)).filter(isShown);
+        // Eşit katmanda DOM'da sonra gelen üsttedir; querySelectorAll belge sırasıyla döner.
+        let top = null;
+        let topLevel = -Infinity;
+        layers.forEach(layer => {
+            const level = stackLevel(layer);
+            if (level >= topLevel) {
+                top = layer;
+                topLevel = level;
+            }
+        });
+        return top;
+    }
+
+    // Verilen eylem sayfada (DOM'da) bir değişiklik yaptıysa true. Kapatma işlemleri sınıf/stil/hidden
+    // değiştirerek ya da öğeyi kaldırarak başladığından değişikliğin olması katmanın kapandığını gösterir.
+    function changesPage(action) {
+        const observer = new MutationObserver(() => {});
+        observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+        try {
+            action();
+        } catch (error) {
+            console.warn('Geri tuşu katmanı kapatamadı:', error);
+        }
+        const changed = observer.takeRecords().length > 0;
+        observer.disconnect();
+        return changed;
+    }
+
+    function closeLayer(layer) {
+        const target = layer.contains(document.activeElement) ? document.activeElement : layer;
+        const pressEscape = () => target.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true
+        }));
+        if (changesPage(pressEscape)) return true;
+
+        const root = layer.closest('div[id$="Modal"]') || layer.closest('.rk-sheet-backdrop') || layer;
+        const closeButton = Array.from(root.querySelectorAll(CLOSE_BUTTON_SELECTOR)).find(isShown);
+        if (closeButton && changesPage(() => closeButton.click())) return true;
+        // Arka plana dokunma: eski pencereler `event.target === modal` ile kapanır.
+        return changesPage(() => root.click());
+    }
+
+    function goBack(canGoBack) {
+        if (canGoBack) {
+            window.history.back();
+            return;
+        }
+        const App = getPlugin('App');
+        if (typeof App?.minimizeApp === 'function') App.minimizeApp().catch(() => App.exitApp?.());
+        else App?.exitApp?.();
+    }
+
+    function setupBackButton() {
+        const App = getPlugin('App');
+        if (!App || typeof App.addListener !== 'function') return;
+        App.addListener('backButton', ({ canGoBack }) => {
+            const layer = topmostLayer();
+            if (layer && closeLayer(layer)) return;
+            goBack(canGoBack);
+        });
+    }
+
+    setupBackButton();
+
     if (getPlugin('Share')) {
         try {
             Object.defineProperty(navigator, 'share', { value: nativeShare, configurable: true, writable: true });
