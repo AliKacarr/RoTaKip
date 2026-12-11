@@ -373,6 +373,7 @@
 
 /* Sıradaki ilahiler: küçük resim solda, başlık sağda. */
 .tefekkur-page .tefekkur-ilahi-item {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 4px;
@@ -410,11 +411,122 @@
     outline-offset: 2px;
 }
 
+/* Satır köşesindeki 👍/👎: kanal adı satırının sağında durur, satırı yükseltmez. */
+.tefekkur-page .tefekkur-ilahi-row-actions {
+    position: absolute;
+    right: 8px;
+    bottom: 2px;
+    display: flex;
+    gap: 5px;
+}
+
+.tefekkur-page .tefekkur-ilahi-row-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #6b7280;
+    background: transparent;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-ilahi-row-actions button:hover {
+    color: #111;
+    background: #ececec;
+}
+
+.tefekkur-page .tefekkur-ilahi-row-actions button.is-active {
+    color: var(--section-color, var(--tf-accent));
+}
+
+.tefekkur-page .tefekkur-ilahi-row-actions button:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 1px;
+}
+
+/* Düğmelere kendi payı verilir: ikonlar iki satırlı başlığın altında, kanal adı hizasında durur. */
+.tefekkur-page .tefekkur-ilahi-item.has-actions .tefekkur-ilahi-row {
+    padding-bottom: 14px;
+}
+
+.tefekkur-page .tefekkur-ilahi-item.has-actions .tefekkur-ilahi-row-text small {
+    padding-right: 80px;
+}
+
+.share-toast .share-toast-action {
+    margin-left: 14px;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .tefekkur-page .tefekkur-ilahi-empty {
     padding: 28px 8px;
     color: #6b7280;
     font-size: 17px;
     text-align: center;
+}
+
+/* Arama kutusu: stil Kur'an sure aramasıyla paylaşılır; çarpı yalnız metin varken görünür. */
+.tefekkur-page .tefekkur-kuran-search.tefekkur-ilahi-search input {
+    padding-right: 46px;
+}
+
+.tefekkur-page .tefekkur-ilahi-search input::-webkit-search-cancel-button {
+    display: none;
+    appearance: none;
+}
+
+.tefekkur-page .tefekkur-ilahi-search .tefekkur-ilahi-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #6b7280;
+    background: transparent;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.tefekkur-page .tefekkur-ilahi-search .tefekkur-ilahi-search-clear[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-ilahi-search .tefekkur-ilahi-search-clear:hover {
+    background: #eef0f3;
+}
+
+.tefekkur-page .tefekkur-ilahi-search .tefekkur-ilahi-search-clear:focus-visible {
+    outline: 2px solid var(--section-color, var(--tf-accent));
+    outline-offset: -2px;
+}
+
+.tefekkur-page .tefekkur-ilahi-search .tefekkur-ilahi-search-clear i {
+    position: static;
+    font-size: 16px;
+    transform: none;
+    pointer-events: none;
+}
+
+.tefekkur-page .tefekkur-ilahi-more {
+    height: 1px;
+    list-style: none;
 }
 
 .tefekkur-page .tefekkur-ilahi-list {
@@ -717,5 +829,20 @@
 
     .tefekkur-page .tefekkur-ilahi-row-text small {
         font-size: 14px;
+    }
+
+    .tefekkur-page .tefekkur-ilahi-row-actions {
+        right: 4px;
+        bottom: 2px;
+        gap: 3px;
+    }
+
+    .tefekkur-page .tefekkur-ilahi-row-actions button {
+        width: 32px;
+        height: 32px;
+    }
+
+    .tefekkur-page .tefekkur-ilahi-item.has-actions .tefekkur-ilahi-row-text small {
+        padding-right: 66px;
     }
 }

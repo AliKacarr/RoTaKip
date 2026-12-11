@@ -5,6 +5,8 @@
 //   node scripts/import-ilahiler.js            # bağlantıları okur, YouTube'dan bilgi çeker, MongoDB'ye yazar
 //   node scripts/import-ilahiler.js --dry-run  # yalnız rapor verir, veritabanına yazmaz
 //   node scripts/import-ilahiler.js dosya.txt  # varsayılan yerine başka bir bağlantı dosyası
+//   node scripts/import-ilahiler.js --playlist=<liste kimliği ya da bağlantısı>  # bağlantı dosyası yerine YouTube oynatma listesi
+//   node scripts/import-ilahiler.js --playlist=... --max-dakika=15  # derleme/karma videoları (15 dk üstü) eler
 //
 // Gerekli ortam değişkenleri: YOUTUBE_API_KEY, MONGO_URI, DB_NAME (.env).
 // Bağlantı dosyasında satır başına bir bağlantı (ya da 11 karakterlik video kimliği) bulunur;
@@ -24,6 +26,7 @@ const {
 const COLLECTION = 'ilahiler';
 const DEFAULT_LINKS_FILE = path.join(__dirname, 'data', 'ilahi-linkleri.txt');
 const API_URL = 'https://www.googleapis.com/youtube/v3/videos';
+const PLAYLIST_API_URL = 'https://www.googleapis.com/youtube/v3/playlistItems';
 const BATCH_SIZE = 50;
 const PLAYABLE_PRIVACY = new Set(['public', 'unlisted']);
 
@@ -81,16 +84,67 @@ async function fetchVideoDetails(videoIds, apiKey) {
   return Array.isArray(data.items) ? data.items : [];
 }
 
+function extractPlaylistId(value) {
+  const text = String(value || '').trim();
+  if (/^[\w-]{10,64}$/.test(text)) return text;
+  try {
+    return new URL(text).searchParams.get('list') || '';
+  } catch {
+    return '';
+  }
+}
+
+// Oynatma listesindeki video kimliklerini sırayla toplar (sayfa başına 50 video, 1 kota birimi).
+async function fetchPlaylistVideoIds(playlistId, apiKey) {
+  const ids = [];
+  const seen = new Set();
+  let pageToken = '';
+  do {
+    const url = new URL(PLAYLIST_API_URL);
+    url.searchParams.set('part', 'contentDetails');
+    url.searchParams.set('playlistId', playlistId);
+    url.searchParams.set('maxResults', String(BATCH_SIZE));
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+    const response = await fetch(url, { headers: { 'x-goog-api-key': apiKey } });
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      throw new Error(`YouTube API ${response.status}: ${body.slice(0, 300)}`);
+    }
+    const data = await response.json();
+    for (const item of data.items || []) {
+      const videoId = item?.contentDetails?.videoId;
+      if (videoId && !seen.has(videoId)) {
+        seen.add(videoId);
+        ids.push(videoId);
+      }
+    }
+    pageToken = data.nextPageToken || '';
+  } while (pageToken);
+  return ids;
+}
+
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
   const fileArg = process.argv.slice(2).find(arg => !arg.startsWith('--'));
   const linksFile = fileArg ? path.resolve(fileArg) : DEFAULT_LINKS_FILE;
+  const playlistArg = process.argv.slice(2).find(arg => arg.startsWith('--playlist='));
+  const maxMinutesArg = process.argv.slice(2).find(arg => arg.startsWith('--max-dakika='));
+  const maxSeconds = maxMinutesArg ? Number(maxMinutesArg.slice('--max-dakika='.length)) * 60 : 0;
+  if (maxMinutesArg && !(maxSeconds > 0)) throw new Error('--max-dakika pozitif bir sayı olmalı.');
 
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) throw new Error('YOUTUBE_API_KEY tanımlı değil (.env).');
-  if (!fs.existsSync(linksFile)) throw new Error(`Bağlantı dosyası bulunamadı: ${linksFile}`);
 
-  const { ids, invalid } = readVideoIds(linksFile);
+  let ids;
+  let invalid = [];
+  if (playlistArg) {
+    const playlistId = extractPlaylistId(playlistArg.slice('--playlist='.length));
+    if (!playlistId) throw new Error('Geçerli bir oynatma listesi kimliği/bağlantısı verilmedi.');
+    ids = await fetchPlaylistVideoIds(playlistId, apiKey);
+  } else {
+    if (!fs.existsSync(linksFile)) throw new Error(`Bağlantı dosyası bulunamadı: ${linksFile}`);
+    ({ ids, invalid } = readVideoIds(linksFile));
+  }
   console.log(`Okunan benzersiz video: ${ids.length}`);
   invalid.forEach(text => console.warn(`  Geçersiz satır atlandı: ${text}`));
   if (ids.length === 0) return;
@@ -102,6 +156,14 @@ async function main() {
     const found = new Set(items.map(item => item.id));
     items.forEach(item => documents.push(buildIlahiDocument(item)));
     batch.filter(id => !found.has(id)).forEach(id => missing.push(id));
+  }
+
+  if (maxSeconds > 0) {
+    const tooLong = documents.filter(document => document.sureSaniye > maxSeconds);
+    console.log(`${maxSeconds / 60} dakikadan uzun olduğu için atlanan (derleme): ${tooLong.length}`);
+    const kept = documents.filter(document => document.sureSaniye <= maxSeconds);
+    documents.length = 0;
+    documents.push(...kept);
   }
 
   const active = documents.filter(document => document.aktif);
@@ -157,4 +219,11 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildIlahiDocument, chunk, readVideoIds };
+module.exports = {
+  buildIlahiDocument,
+  chunk,
+  extractPlaylistId,
+  fetchPlaylistVideoIds,
+  fetchVideoDetails,
+  readVideoIds
+};

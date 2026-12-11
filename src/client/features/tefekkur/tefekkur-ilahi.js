@@ -8,6 +8,11 @@
     const TAB_URL = '/tefekkur?bolum=ilahi';
     // Mini oynatıcıdan açıldıktan hemen sonra gelebilecek istem dışı dokunuşlar yok sayılır.
     const OPEN_GUARD_MS = 500;
+    // Liste parça parça çizilir: ilk açılışta PAGE_SIZE satır, aşağı inildikçe yenileri eklenir.
+    const PAGE_SIZE = 30;
+    // Çalan ilahinin ardından en az bu kadar satır hazır tutulur (otomatik geçişte sıradaki hep görünür).
+    const LOOKAHEAD = 10;
+    const LOAD_MORE_MARGIN = '800px 0px';
 
     // "Videoyu bildir" seçenekleri; sunucudaki REPORT_REASONS ile aynı anahtarlar.
     const REPORT_REASONS = Object.freeze([
@@ -35,6 +40,8 @@
         }
     });
 
+    const NO_MATCH_MESSAGE = 'Aramana uygun ilahi bulunamadı.';
+
     const EMPTY_MESSAGES = Object.freeze({
         queue: 'Listede ilahi yok.',
         liked: 'Henüz beğendiğin bir ilahi yok.',
@@ -50,6 +57,8 @@
         elements: null,
         // Altta gösterilen liste: 'queue' (sıradaki), 'liked' ya da 'disliked'.
         listView: 'queue',
+        // Arama kutusundaki metin; altta gösterilen listeyi (sıradaki/beğenilen/beğenilmeyen) süzer.
+        query: '',
         ilahiler: null,
         loadPromise: null,
         stats: { v: 1, items: {} },
@@ -62,7 +71,12 @@
         started: false,
         advanceTimer: 0,
         errorStreak: 0,
-        openedAt: 0
+        openedAt: 0,
+        // Alttaki listede şimdiye dek çizilen satır sayısı ve "daha fazla yükle" gözlemcisi.
+        renderedCount: 0,
+        // "Sıradaki" listesi (aramasızken) çalan ilahiden başlar: listeyi kuran anda çalan ilahinin kuyruk sırası.
+        listOffset: 0,
+        moreObserver: null
     };
 
     function queryElements() {
@@ -79,6 +93,9 @@
             share: document.getElementById('tefekkurIlahiShare'),
             menu: document.getElementById('tefekkurIlahiMenu'),
             tabs: document.querySelector('.tefekkur-ilahi-tabs'),
+            searchWrap: document.getElementById('tefekkurIlahiSearchWrap'),
+            search: document.getElementById('tefekkurIlahiSearch'),
+            searchClear: document.getElementById('tefekkurIlahiSearchClear'),
             list: document.getElementById('tefekkurIlahiList')
         };
     }
@@ -147,14 +164,36 @@
         return `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
     }
 
-    // Seçili listenin ilahileri. Beğenilenler/beğenilmeyenler en son çalınandan başlayarak sıralanır.
-    function listedIlahiler(view) {
+    // Seçili listenin tüm ilahileri (arama süzgeci olmadan). Beğenilenler/beğenilmeyenler en son çalınandan başlayarak sıralanır.
+    function allListedIlahiler(view) {
         if (view === 'queue') return state.queue;
         const matches = view === 'liked' ? ns.ilahiQueue.isLiked : ns.ilahiQueue.isHidden;
         const items = state.stats.items;
         return (state.ilahiler || [])
             .filter(ilahi => matches(items, ilahi.videoId))
             .sort((a, b) => statsOf(b.videoId).last - statsOf(a.videoId).last);
+    }
+
+    function isSearching() {
+        return state.query.trim() !== '';
+    }
+
+    // Ekranda gösterilen liste: arama varsa tüm eşleşenler; yoksa "Sıradaki" çalan ilahiden başlar
+    // (çalınmış öncekiler listelenmez, ama kuyrukta durur), diğerleri hepsi.
+    function listedIlahiler(view) {
+        const items = allListedIlahiler(view);
+        if (isSearching()) return items.filter(ilahi => ns.ilahiQueue.matchesQuery(ilahi, state.query));
+        return view === 'queue' ? items.slice(state.listOffset) : items;
+    }
+
+    function syncSearchClear() {
+        state.elements.searchClear.hidden = state.query === '';
+    }
+
+    function clearSearch() {
+        state.query = '';
+        state.elements.search.value = '';
+        syncSearchClear();
     }
 
     function renderTabs() {
@@ -164,26 +203,103 @@
             tab.setAttribute('aria-pressed', String(active));
             tab.classList.toggle('is-active', active);
             const count = tab.querySelector('[data-count]');
-            if (count) count.textContent = String(listedIlahiler(view).length);
+            if (count) count.textContent = String(allListedIlahiler(view).length);
         });
     }
 
-    function renderList() {
-        const { list } = state.elements;
-        const items = listedIlahiler(state.listView);
-        const removeLabel = REMOVE_LABELS[state.listView];
-        list.innerHTML = items.length === 0
-            ? `<li class="tefekkur-ilahi-empty">${EMPTY_MESSAGES[state.listView]}</li>`
-            : items.map(ilahi => `
-            <li class="tefekkur-ilahi-item"><button type="button" class="tefekkur-ilahi-row" data-video-id="${window.escapeHtml(ilahi.videoId)}">
+    // Sıradaki listesindeki satırların köşesindeki 👍/👎 düğmeleri; satırın düğmesinin içine konamayacağı için kardeş öğedir.
+    function rowActionsHtml(videoId) {
+        const liked = statsOf(videoId).liked;
+        return `<div class="tefekkur-ilahi-row-actions">
+                <button type="button" data-row-like="${window.escapeHtml(videoId)}" class="${liked ? 'is-active' : ''}" aria-pressed="${liked}" aria-label="Beğendim" title="Beğendim"><i class="${liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up" aria-hidden="true"></i></button>
+                <button type="button" data-row-dislike="${window.escapeHtml(videoId)}" aria-label="Bir daha önerme" title="Bir daha önerme"><i class="fa-regular fa-thumbs-down" aria-hidden="true"></i></button>
+            </div>`;
+    }
+
+    function rowHtml(ilahi, removeLabel) {
+        return `
+            <li class="tefekkur-ilahi-item${removeLabel ? '' : ' has-actions'}"><button type="button" class="tefekkur-ilahi-row" data-video-id="${window.escapeHtml(ilahi.videoId)}">
                 <span class="tefekkur-ilahi-thumb">
                     <img src="${thumbnailUrl(ilahi.videoId)}" alt="" loading="lazy" decoding="async">
                     <i class="fa-solid fa-play" aria-hidden="true"></i>
                     <em>${formatDuration(ilahi.sureSaniye)}</em>
                 </span>
                 <span class="tefekkur-ilahi-row-text"><strong>${window.escapeHtml(ilahi.baslik)}</strong><small>${window.escapeHtml(ilahi.kanalAdi)}</small></span>
-            </button>${removeLabel ? `<button type="button" class="tefekkur-ilahi-row-remove" data-remove="${window.escapeHtml(ilahi.videoId)}" aria-label="${removeLabel}" title="${removeLabel}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>` : ''}</li>
-        `).join('');
+            </button>${removeLabel ? `<button type="button" class="tefekkur-ilahi-row-remove" data-remove="${window.escapeHtml(ilahi.videoId)}" aria-label="${removeLabel}" title="${removeLabel}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>` : rowActionsHtml(ilahi.videoId)}</li>
+        `;
+    }
+
+    function disconnectMoreObserver() {
+        state.moreObserver?.disconnect();
+    }
+
+    // Listenin sonuna "daha fazla" gözcüsü konur; ekrana yaklaşınca sıradaki parça çizilir.
+    function observeMoreSentinel() {
+        disconnectMoreObserver();
+        const sentinel = state.elements.list.querySelector('.tefekkur-ilahi-more');
+        if (!sentinel) return;
+        if (!state.moreObserver) {
+            if (typeof IntersectionObserver !== 'function') {
+                renderMore(Infinity);
+                return;
+            }
+            state.moreObserver = new IntersectionObserver(entries => {
+                if (entries.some(entry => entry.isIntersecting)) renderMore(state.renderedCount + PAGE_SIZE);
+            }, { rootMargin: LOAD_MORE_MARGIN });
+        }
+        state.moreObserver.observe(sentinel);
+    }
+
+    // Seçili listeden `target` satıra kadar (yoksa sonuna kadar) olan satırları ekler; çizilenleri yeniden kurmaz.
+    function renderMore(target) {
+        const { list } = state.elements;
+        const items = listedIlahiler(state.listView);
+        const end = Math.min(items.length, Math.max(state.renderedCount, target));
+        if (end > state.renderedCount) {
+            const removeLabel = REMOVE_LABELS[state.listView];
+            const html = items.slice(state.renderedCount, end).map(ilahi => rowHtml(ilahi, removeLabel)).join('');
+            const sentinel = list.querySelector('.tefekkur-ilahi-more');
+            if (sentinel) sentinel.insertAdjacentHTML('beforebegin', html);
+            else list.insertAdjacentHTML('beforeend', html);
+            state.renderedCount = end;
+            renderCurrent();
+        }
+        if (end >= items.length) {
+            disconnectMoreObserver();
+            list.querySelector('.tefekkur-ilahi-more')?.remove();
+        } else {
+            // Gözcü hâlâ ekrandaysa (hızlı kaydırma) yeni parça yine yüklensin diye yeniden gözlenir.
+            observeMoreSentinel();
+        }
+    }
+
+    // Sıradaki ilahiler (otomatik geçiş dâhil) listede hazır olsun diye kuyruktaki konumdan LOOKAHEAD ileriye kadar çizer.
+    function ensureQueueRendered() {
+        // Aramada satır sırası kuyruk sırasından farklıdır; o zaman satırlar kaydırdıkça yüklenir.
+        if (state.listView !== 'queue' || state.index < 0 || isSearching()) return;
+        const needed = state.index - state.listOffset + 1 + LOOKAHEAD;
+        if (needed > state.renderedCount) renderMore(needed);
+    }
+
+    function renderList() {
+        const { list } = state.elements;
+        state.listOffset = state.listView === 'queue' && !isSearching() ? Math.max(0, state.index) : 0;
+        const items = listedIlahiler(state.listView);
+        disconnectMoreObserver();
+        if (items.length === 0) {
+            state.renderedCount = 0;
+            const emptyMessage = isSearching() && allListedIlahiler(state.listView).length > 0 ? NO_MATCH_MESSAGE : EMPTY_MESSAGES[state.listView];
+            list.innerHTML = `<li class="tefekkur-ilahi-empty">${emptyMessage}</li>`;
+        } else {
+            // Çalan ilahi kuyrukta derindeyse (liste yeniden çizilse bile) o satıra kadar çizilir.
+            const first = PAGE_SIZE;
+            const count = Math.min(items.length, first);
+            const removeLabel = REMOVE_LABELS[state.listView];
+            list.innerHTML = items.slice(0, count).map(ilahi => rowHtml(ilahi, removeLabel)).join('')
+                + (count < items.length ? '<li class="tefekkur-ilahi-more" aria-hidden="true"></li>' : '');
+            state.renderedCount = count;
+            if (count < items.length) observeMoreSentinel();
+        }
         renderTabs();
         renderCurrent();
     }
@@ -217,6 +333,18 @@
             row.classList.toggle('is-current', isCurrent);
             if (isCurrent) row.setAttribute('aria-current', 'true');
             else row.removeAttribute('aria-current');
+            const likeButton = row.parentElement.querySelector('[data-row-like]');
+            if (likeButton) {
+                const { liked, disliked } = statsOf(row.dataset.videoId);
+                likeButton.classList.toggle('is-active', liked);
+                likeButton.setAttribute('aria-pressed', String(liked));
+                likeButton.querySelector('i').className = `${liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up`;
+                // Yalnız çalan ilahinin satırında 👎 işaretli kalabilir (diğerleri sıradan çıkar).
+                const dislikeRowButton = row.parentElement.querySelector('[data-row-dislike]');
+                dislikeRowButton.classList.toggle('is-active', disliked);
+                dislikeRowButton.setAttribute('aria-pressed', String(disliked));
+                dislikeRowButton.querySelector('i').className = `${disliked ? 'fa-solid' : 'fa-regular'} fa-thumbs-down`;
+            }
         });
         renderToggle();
     }
@@ -259,6 +387,7 @@
         if (!ilahi) return;
         state.trackStarted = false;
         ns.ilahiPlayer.load(ilahi.videoId, { autoplay: true });
+        ensureQueueRendered();
         renderCurrent();
     }
 
@@ -295,6 +424,47 @@
         ns.toast(disliked ? 'Bu ilahi bir daha önerilmeyecek' : 'Beğenmeme geri alındı');
     }
 
+    // Satırdaki 👍: o ilahiyi beğenir ya da beğeniyi geri alır (çalan ilahininkiyle aynı kural).
+    function toggleRowLike(videoId) {
+        const liked = !statsOf(videoId).liked;
+        updateStats(videoId, liked ? { liked, disliked: false, short: 0 } : { liked });
+        refreshLists();
+    }
+
+    // Satırdaki 👎: ilahi bir daha önerilmez; satır listeden ve sıradan hemen çıkar. "Geri al" ile eski yerine döner.
+    // Çalan ilahide yukarıdaki 👎 gibi davranır: çalmayı kesmez, ilahi sıradan çıkarılmaz, yalnız işaretlenir
+    // (bir sonraki karışımda gösterilmez); tekrar basmak işareti geri alır.
+    function dislikeRow(videoId) {
+        if (current()?.videoId === videoId) {
+            toggleDislike();
+            return;
+        }
+        const position = state.queue.findIndex(ilahi => ilahi.videoId === videoId);
+        if (position === -1) return;
+        const [ilahi] = state.queue.splice(position, 1);
+        if (position < state.index) state.index -= 1;
+        updateStats(videoId, { liked: false, disliked: true });
+
+        const { list } = state.elements;
+        const row = [...list.querySelectorAll('.tefekkur-ilahi-row')].find(item => item.dataset.videoId === videoId);
+        row?.parentElement.remove();
+        if (row) state.renderedCount = Math.max(0, state.renderedCount - 1);
+        if (!list.querySelector('.tefekkur-ilahi-item') && !list.querySelector('.tefekkur-ilahi-more')) renderList();
+        else renderTabs();
+
+        ns.toast('Bu ilahi bir daha önerilmeyecek', 'success', {
+            label: 'Geri al',
+            onClick() {
+                updateStats(videoId, { disliked: false });
+                const restoreAt = Math.min(position, state.queue.length);
+                state.queue.splice(restoreAt, 0, ilahi);
+                if (restoreAt <= state.index) state.index += 1;
+                if (state.listView === 'queue') renderList();
+                else renderTabs();
+            }
+        });
+    }
+
     function shareCurrent() {
         const ilahi = current();
         if (!ilahi) return;
@@ -315,21 +485,36 @@
         refreshLists();
     }
 
-    // Beğenilen/beğenilmeyen listesinden seçilen ilahi sıradaysa oraya atlanır, değilse sıradakinin
-    // hemen arkasına eklenip çalınır. Oynatıcı henüz kurulmadıysa (tüm ilahiler beğenilmemiş olabilir) kurulur.
+    // Seçilen ilahi sıradaysa oraya atlanır, değilse sıradakinin hemen arkasına eklenip çalınır.
+    // Aramadan seçilince arama kutusu temizlenir ve ilahi, çalanın hemen arkasına taşınır: araya giren
+    // ilahiler kuyrukta ondan sonra durur (boşa gitmez), liste de seçilen ilahiden başlar (kaydırma gerekmez).
+    // Oynatıcı henüz kurulmadıysa (tüm ilahiler beğenilmemiş olabilir) kurulur.
     function playVideo(videoId) {
+        const searching = isSearching();
         let index = state.queue.findIndex(ilahi => ilahi.videoId === videoId);
+        let rebuildList = searching;
         if (index === -1) {
             const ilahi = (state.ilahiler || []).find(item => item.videoId === videoId);
             if (!ilahi) return;
             index = state.index + 1;
             state.queue.splice(index, 0, ilahi);
+            // Araya eklenen ilahi çizilmiş satırların arasındaysa liste yeniden kurulur.
+            if (index - state.listOffset < state.renderedCount) rebuildList = true;
+        } else if (searching && index !== state.index) {
+            const [ilahi] = state.queue.splice(index, 1);
+            // Çalandan öncekini çıkarmak çalanın sırasını bir geri çeker.
+            if (index < state.index) state.index -= 1;
+            index = state.index + 1;
+            state.queue.splice(index, 0, ilahi);
         }
+        if (searching) clearSearch();
         if (ns.ilahiPlayer.exists()) {
             goTo(index);
+            if (rebuildList) renderList();
             return;
         }
         state.index = index;
+        if (rebuildList) renderList();
         ns.ilahiPlayer.ensure(videoId)
             .then(() => {
                 if (!state.visible) return;
@@ -385,6 +570,8 @@
         state.trackStarted = false;
         state.started = false;
         state.errorStreak = 0;
+        disconnectMoreObserver();
+        state.renderedCount = 0;
         if (state.elements) {
             state.elements.list.replaceChildren();
             renderCurrent();
@@ -402,6 +589,11 @@
         }
     }
 
+    // Ortak "Yukarı çık" düğmesini (shell, public/app/scroll-manager.js) bu bölümde açar/kapatır; uzun liste için.
+    function setScrollToTopVisible(enabled) {
+        window.dispatchEvent(new CustomEvent('rotakip:scroll-to-top-visibility', { detail: { enabled } }));
+    }
+
     function isOnVideos() {
         return window.location.pathname.replace(/\/$/, '') === VIDEOS_PATH;
     }
@@ -409,6 +601,7 @@
     // İlahi sayfasından ayrılınca: çalmaya başlamışsa köşede mini oynatıcı kalır, başlamamışsa kaldırılır.
     function hide() {
         state.visible = false;
+        setScrollToTopVisible(false);
         if (!ns.ilahiPlayer.exists()) return;
         if (state.started) ns.ilahiPlayer.dock();
         else dispose();
@@ -422,6 +615,7 @@
 
     async function show() {
         state.visible = true;
+        setScrollToTopVisible(true);
         const { slot } = state.elements;
         let ilahiler;
         try {
@@ -567,7 +761,7 @@
     }
 
     function bindEvents() {
-        const { prev, toggle, next, like, dislike: dislikeButton, share, menu, tabs, list } = state.elements;
+        const { prev, toggle, next, like, dislike: dislikeButton, share, menu, tabs, search, searchClear, list } = state.elements;
         prev.addEventListener('click', guarded(() => goTo(state.index > 0 ? state.index - 1 : 0)));
         next.addEventListener('click', guarded(() => goTo(state.index + 1)));
         toggle.addEventListener('click', guarded(togglePlayback));
@@ -575,11 +769,31 @@
         dislikeButton.addEventListener('click', guarded(toggleDislike));
         share.addEventListener('click', guarded(shareCurrent));
         menu.addEventListener('click', openMenuSheet);
+        search.addEventListener('input', () => {
+            state.query = search.value;
+            syncSearchClear();
+            renderList();
+        });
+        searchClear.addEventListener('click', () => {
+            clearSearch();
+            renderList();
+            search.focus({ preventScroll: true });
+        });
         tabs.addEventListener('click', event => {
             const tab = event.target.closest('[data-list]');
             if (tab) selectList(tab.dataset.list);
         });
         list.addEventListener('click', guarded(event => {
+            const rowLike = event.target.closest('[data-row-like]');
+            if (rowLike) {
+                toggleRowLike(rowLike.dataset.rowLike);
+                return;
+            }
+            const rowDislike = event.target.closest('[data-row-dislike]');
+            if (rowDislike) {
+                dislikeRow(rowDislike.dataset.rowDislike);
+                return;
+            }
             const remove = event.target.closest('[data-remove]');
             if (remove) {
                 updateStats(remove.dataset.remove, state.listView === 'liked' ? { liked: false } : { disliked: false });
@@ -588,9 +802,8 @@
             }
             const row = event.target.closest('.tefekkur-ilahi-row');
             if (!row) return;
+            // Sayfa kaymaz: listede gezerken yer kaybedilmesin; üste dönmek için "Yukarı çık" düğmesi var.
             playVideo(row.dataset.videoId);
-            // Liste aşağıdayken seçilen ilahinin oynatıcısı görünsün.
-            window.scrollTo({ top: 0, behavior: ns.prefersReducedMotion() ? 'auto' : 'smooth' });
         }));
         // Videolar sekmesine (başka bir sekmeden de olsa) geçilince oynatıcı yok edilir.
         window.addEventListener('rotakip:primary-content-ready', () => {

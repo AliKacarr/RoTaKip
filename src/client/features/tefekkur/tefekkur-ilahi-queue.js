@@ -34,6 +34,26 @@
         return statsOf(items, videoId).short >= SKIP_LIMIT && !isLiked(items, videoId);
     }
 
+    // Türkçe harfleri ve şapkaları sadeleştirir: "Yâ İlâhî" → "ya ilahi", "ÇAĞRI" → "cagri" (c/ç, g/ğ, s/ş, o/ö, u/ü farkı da yok sayılır).
+    function foldText(text) {
+        return String(text || '')
+            .toLocaleLowerCase('tr')
+            .replace(/ı/g, 'i')
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+            .replace(/['’`"]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    // Arama: yazılan her sözcük başlıkta ya da kanal adında geçmeli (sıra önemli değil).
+    function matchesQuery(ilahi, query) {
+        const words = foldText(query).split(' ').filter(Boolean);
+        if (words.length === 0) return true;
+        const haystack = foldText(`${ilahi?.baslik || ''} ${ilahi?.kanalAdi || ''}`);
+        return words.every(word => haystack.includes(word));
+    }
+
     function shuffle(list, random = Math.random) {
         const result = list.slice();
         for (let index = result.length - 1; index > 0; index -= 1) {
@@ -93,6 +113,8 @@
         isHidden,
         isLiked,
         isSkipped,
+        foldText,
+        matchesQuery,
         shuffle,
         statsOf
     });

@@ -121,3 +121,17 @@ test('dinleme süresi "sevilmedi" sayacını günceller', () => {
   assert.equal(queue.isSkipped({ a: { short: 0 } }, 'a'), false);
   assert.equal(queue.isLiked({ a: { liked: true, disliked: true } }, 'a'), false);
 });
+
+test('arama Türkçe harf ve şapka farkını yok sayar, sözcük sırası önemli değildir', () => {
+  const ilahi = { baslik: 'İlahi - Çağrı | Musa Gelici', kanalAdi: 'Ağlatan İlahiler' };
+  assert.equal(queue.foldText('ÇAĞRI Yâ İlâhî'), 'cagri ya ilahi');
+  assert.equal(queue.matchesQuery(ilahi, ''), true);
+  assert.equal(queue.matchesQuery(ilahi, '   '), true);
+  assert.equal(queue.matchesQuery(ilahi, 'cagri'), true);
+  assert.equal(queue.matchesQuery(ilahi, 'MUSA gelici'), true);
+  assert.equal(queue.matchesQuery(ilahi, 'gelici musa'), true);
+  assert.equal(queue.matchesQuery(ilahi, 'aglatan'), true);
+  assert.equal(queue.matchesQuery(ilahi, 'musa sedat'), false);
+  assert.equal(queue.matchesQuery({ baslik: 'Ben Bir Yakup İdim' }, 'ıdım'), true);
+  assert.equal(queue.matchesQuery(null, 'x'), false);
+});

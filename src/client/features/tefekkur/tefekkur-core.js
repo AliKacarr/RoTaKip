@@ -89,17 +89,34 @@
         }
     };
 
-    ns.toast = function toast(message, tone = 'success') {
+    // `action` ({ label, onClick }) verilirse bildirimin içine bir düğme konur (örn. "Geri al") ve bildirim daha uzun kalır.
+    ns.toast = function toast(message, tone = 'success', action = null) {
         document.querySelector('.share-toast')?.remove();
         const element = document.createElement('div');
         element.className = `share-toast share-${tone}`;
         element.setAttribute('role', 'status');
-        element.textContent = message;
-        document.body.appendChild(element);
-        window.setTimeout(() => {
+        const text = document.createElement('span');
+        text.textContent = message;
+        element.appendChild(text);
+        let hideTimer = 0;
+        const dismiss = () => {
+            window.clearTimeout(hideTimer);
             element.classList.add('share-hide');
             window.setTimeout(() => element.remove(), 300);
-        }, tone === 'error' ? 4000 : 2200);
+        };
+        if (action) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'share-toast-action';
+            button.textContent = action.label;
+            button.addEventListener('click', () => {
+                dismiss();
+                action.onClick();
+            });
+            element.appendChild(button);
+        }
+        document.body.appendChild(element);
+        hideTimer = window.setTimeout(dismiss, action ? 5000 : tone === 'error' ? 4000 : 2200);
     };
 
     // "ER-RAHMAN" → "Er-Rahman", "ZÜ'L-CELALİ VE'L-İKRAM" → "Zü'l-Celali ve'l-İkram"

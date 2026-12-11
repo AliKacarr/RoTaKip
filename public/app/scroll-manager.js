@@ -1,14 +1,22 @@
 let bound = false;
 let routeEnabled = false;
+// Rota dışından (örn. Tefekkür > İlahi bölümü) istenen açma; rota değişince sıfırlanmaz.
+let extraEnabled = false;
 let button = null;
+
+window.addEventListener('rotakip:scroll-to-top-visibility', event => {
+  extraEnabled = Boolean(event.detail?.enabled);
+  updateButtonVisibility();
+});
 
 function updateButtonVisibility() {
   if (!button) return;
   // Uzun sayfalarda 700px'ten sonra; kısa sayfalarda ise dibe varınca da gösterilir (700px'e hiç ulaşılamayabilir).
   const root = document.documentElement;
   const atBottom = window.scrollY > 160 && window.innerHeight + window.scrollY >= root.scrollHeight - 80;
-  const shouldShow = routeEnabled && (window.scrollY > 700 || atBottom);
-  button.hidden = !routeEnabled;
+  const enabled = routeEnabled || extraEnabled;
+  const shouldShow = enabled && (window.scrollY > 700 || atBottom);
+  button.hidden = !enabled;
   button.classList.toggle('show', shouldShow);
   button.classList.toggle('hidden', !shouldShow);
 }
