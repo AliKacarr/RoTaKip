@@ -79,7 +79,7 @@
 
 .tefekkur-page .tefekkur-zikir-arabic.is-latin {
     font-family: inherit;
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 700;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -119,7 +119,7 @@
     color: var(--section-dark);
     background: #fff;
     font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
-    font-size: 34px;
+    font-size: 24px;
     text-align: center;
     /* Kart yazıyı seçilemez yapıyor; kutuda seçim ve imleç çalışmalı. */
     user-select: text;
@@ -489,8 +489,7 @@
         --zikir-text-height: 50px;
     }
 
-    .tefekkur-page .tefekkur-zikir-arabic,
-    .tefekkur-page .tefekkur-zikir-input {
+    .tefekkur-page .tefekkur-zikir-arabic {
         font-size: 28px;
     }
 

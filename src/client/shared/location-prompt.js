@@ -65,7 +65,18 @@
         return resolveLocation(position.coords.latitude.toFixed(2), position.coords.longitude.toFixed(2));
     }
 
-    window.RoTaKipDeviceLocation = { detect, PRAYER_LOCATION_KEY, LOCATION_CHANGED_EVENT };
+    // Android uygulamasında konum izni verilmiş olsa bile telefonun konum servisi kapalıysa tarayıcı API'si
+    // sessizce başarısız olur; bu yüzden önce kullanıcıdan servisi açması istenir ("Konum kapalı" penceresi,
+    // "Ayarları aç" sistem konum ayarlarını açar). Servis açıksa (ya da tarayıcıda) true döner; false ise
+    // kullanıcı ayarlara yönlendirilmiş ya da vazgeçmiştir ve konum tespiti denenmemelidir.
+    async function ensureServiceEnabled() {
+        const locationSettings = window.isNativeApp?.() ? window.Capacitor?.Plugins?.LocationSettings : null;
+        if (!locationSettings?.ensureEnabled) return true;
+        const state = await locationSettings.ensureEnabled().catch(() => ({ enabled: true }));
+        return Boolean(state.enabled);
+    }
+
+    window.RoTaKipDeviceLocation = { detect, ensureServiceEnabled, PRAYER_LOCATION_KEY, LOCATION_CHANGED_EVENT };
 
     // ---- İlk açılış sorusu ----
 
@@ -155,11 +166,14 @@
         `;
 
         const previousFocus = document.activeElement;
+        const title = dialog.querySelector('#locationPromptTitle');
         const text = dialog.querySelector('[data-location-prompt-text]');
         const allowButton = dialog.querySelector('[data-location-prompt-allow]');
         const closeButton = dialog.querySelector('.location-prompt-button.is-secondary');
         let closeTimer = null;
         let busy = false;
+        // Konum servisi kapalıyken ayarlara yönlendirilen kullanıcı geri dönünce "İzin ver"e yeniden basabilsin.
+        let needsRetry = false;
 
         function close() {
             window.clearTimeout(closeTimer);
@@ -180,25 +194,36 @@
             closeButton.disabled = true;
             allowButton.classList.add('is-loading');
             allowButton.textContent = 'Konum alınıyor...';
+            needsRetry = false;
             try {
+                if (!await ensureServiceEnabled()) {
+                    needsRetry = true;
+                    return;
+                }
                 const { location } = await detect();
                 saveLocation(location);
-                text.textContent = `Konumunuz: ${formatLocation(location)}. Namaz vakitleri buna göre gösterilecek.`;
+                title.textContent = 'Konum belirlendi';
+                text.textContent = `Konumunuz: ${formatLocation(location)}`;
                 dialog.classList.add('is-done');
                 closeTimer = window.setTimeout(close, SUCCESS_CLOSE_MS);
             } catch (error) {
                 console.warn('İlk açılış konumu alınamadı:', error);
-                text.textContent = `${failureMessage(error)} İstediğiniz zaman Tesbihat bölümünden konumunuzu seçebilirsiniz.`;
+                title.textContent = 'Konum alınamadı';
+                text.textContent = `${failureMessage(error)} Sayfanın üstündeki konum bölümüne dokunarak il ve ilçenizi listeden seçebilirsiniz.`;
                 dialog.classList.add('is-failed');
             } finally {
                 busy = false;
                 allowButton.classList.remove('is-loading');
                 allowButton.disabled = false;
                 closeButton.disabled = false;
-                allowButton.textContent = 'Tamam';
-                allowButton.removeAttribute('data-location-prompt-allow');
-                allowButton.setAttribute('data-location-prompt-close', '');
-                closeButton.hidden = true;
+                if (needsRetry) {
+                    allowButton.textContent = 'İzin ver';
+                } else {
+                    allowButton.textContent = 'Tamam';
+                    allowButton.removeAttribute('data-location-prompt-allow');
+                    allowButton.setAttribute('data-location-prompt-close', '');
+                    closeButton.hidden = true;
+                }
             }
         }
 
