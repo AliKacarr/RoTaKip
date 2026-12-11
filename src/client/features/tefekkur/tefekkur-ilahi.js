@@ -542,9 +542,10 @@
                 state.trackStarted = true;
                 updateStats(ilahi.videoId, { last: Date.now() });
             }
-            // Tek ses kuralı: ilahi çalarken radyo susar, Kur'an oynatıcısı kapanır.
+            // Tek ses kuralı: ilahi çalarken radyo susar, Kur'an ve Videolar'ın mini oynatıcısı kapanır.
             if (ns.radio.activeKey()) ns.radio.stop();
             ns.kuran?.dispose();
+            window.RoTaKipVideoMini?.close();
         } else if (code === STATES.ENDED) {
             finishTrack(true);
             scheduleAdvance(AUTO_NEXT_DELAY_MS);

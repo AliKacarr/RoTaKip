@@ -1213,6 +1213,12 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   display: none;
 }
 
+/* Diğer sekmelerde mini oynatıcının `body`'deki yuvası (videos-mini.js `park`): kutu üretmez, yalnız
+   `.videos.has-mini-player` stillerini ve değişkenlerini sahneye taşır. */
+.videos-mini-dock {
+  display: contents;
+}
+
 .videos.has-mini-player .videos-watch-details,
 .videos.has-mini-player .videos-watch-info,
 .videos.has-mini-player .videos-comments-slot,

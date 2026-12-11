@@ -117,6 +117,16 @@
         </div>`;
     }
 
+    // Tek ses kuralı: video oynarken Tefekkür'deki radyo susar, ilahi / Kur'an oynatıcıları kapanır
+    // (mini oynatıcı diğer sekmelerde de sürdüğünden ikisi aynı anda açık olabilir).
+    function stopTefekkurMedia() {
+        const tefekkur = window.RoTaKipTefekkur;
+        if (!tefekkur) return;
+        if (tefekkur.radio?.activeKey()) tefekkur.radio.stop();
+        if (tefekkur.ilahiPlayer?.exists()) tefekkur.ilahi?.dispose();
+        tefekkur.kuran?.dispose();
+    }
+
     const watch = {
         root: null,
         playerHost: null,
@@ -331,8 +341,25 @@
             else this.player.play();
         },
 
+        // Sahne iframe'i koruyarak taşınamadığında (bkz. videos-mini.js `relocate`) oynatıcı kaldığı yerden yeniden kurulur.
+        capturePlayback() {
+            const player = this.player;
+            if (!player || !this.videoId) return null;
+            this.saveProgress();
+            const state = player.state();
+            return {
+                time: player.isFallback ? 0 : player.currentTime(),
+                playing: player.isFallback || state === ns.PLAYER_STATES.PLAYING || state === ns.PLAYER_STATES.BUFFERING
+            };
+        },
+
+        restorePlayback({ time, playing }) {
+            this.ensurePlayer(time, { autoplay: playing });
+        },
+
         syncMiniToggle(state) {
-            const button = this.root.querySelector('.videos-mini-toggle');
+            // Sahne başka sekmedeyken `body`'deki yuvadadır; düğme sahnenin içinden aranır.
+            const button = this.stage?.querySelector('.videos-mini-toggle');
             if (!button) return;
             const playing = state === ns.PLAYER_STATES.PLAYING || state === ns.PLAYER_STATES.BUFFERING;
             button.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
@@ -730,14 +757,14 @@
             this.message.innerHTML = '';
         },
 
-        async ensurePlayer(start = 0) {
+        async ensurePlayer(start = 0, { autoplay = true } = {}) {
             const videoId = this.videoId;
             if (!videoId) return;
             const resumeAt = start || ns.store.resumePosition(videoId);
             if (!this.playerPromise) {
                 const promise = ns.createPlayer(this.playerHost, {
                     videoId,
-                    autoplay: true,
+                    autoplay,
                     controls: true,
                     start: resumeAt,
                     title: 'Video oynatıcı',
@@ -797,6 +824,7 @@
                     this.player.pause();
                     return;
                 }
+                stopTefekkurMedia();
                 this.recordStart();
                 this.startProgressTimer();
             } else if (state === STATES.PAUSED || state === STATES.BUFFERING) {

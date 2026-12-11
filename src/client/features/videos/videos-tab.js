@@ -270,13 +270,31 @@
 
     // ---------- Mini oynatıcı ----------
 
-    function setMini(on) {
+    // `park`: sahne sekme dışında sürmek üzere `body`'deki yuvaya taşınır (bkz. videos-mini.js). Mini oynatıcı
+    // kapanınca ya da izleme sayfasına büyüyünce sahne sayfadaki yerine döner.
+    function setMini(on, { park = false } = {}) {
         // Mini oynatıcıya yeni geçiliyorsa oynatıcı bulunduğu yerden sağ alta küçülerek kayar.
         const first = on && !miniActive ? ns.mini.capture() : null;
         miniActive = on;
         page?.classList.toggle('has-mini-player', on);
+        if (park) ns.mini.park();
+        else if (!on) ns.mini.unpark();
         ns.mini.sync(on);
         if (first) ns.mini.shrinkFrom(first);
+    }
+
+    // Videolar'dan Shorts dışındaki bir sekmeye geçilirken oynayan (ya da duraklatılmış) video mini oynatıcıda
+    // sürer; izleme sayfasından çıkılıyorsa oynatıcı önce küçülür. Kabuk görünümü sökmeden önce çağrılır.
+    function keepMiniOutside() {
+        const fromWatch = currentRoute?.view === 'watch';
+        if (!miniActive && !(fromWatch && ns.watch.canMinimize())) return;
+        if (fromWatch) {
+            ns.watch.closeInfoSheet();
+            ns.watch.hideAutonext();
+            // Dönüşte görünüm baştan çizilir: izleme sayfasına dönülürse mini oynatıcı büyür, başka görünümde sürer.
+            currentRoute = null;
+        }
+        setMini(true, { park: true });
     }
 
     function closeMini() {
@@ -287,16 +305,22 @@
             const watchView = page.querySelector('.videos-view[data-view="watch"]');
             if (watchView) watchView.hidden = true;
         }
-        if (currentRoute?.view === 'feed' || currentRoute?.view === 'search') ns.feed.preview.scheduleCenterPick();
+        if (isActive() && (currentRoute?.view === 'feed' || currentRoute?.view === 'search')) ns.feed.preview.scheduleCenterPick();
     }
 
     function expandMini() {
         if (!miniActive || !ns.watch.videoId) return;
+        // Başka bir sekmedeyken izleme sayfası kabuk üzerinden açılır; video kesilmeden büyür.
+        if (!isActive()) {
+            const url = ns.watchUrl(ns.watch.videoId);
+            if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url);
+            else window.location.assign(url);
+            return;
+        }
         navigateTo({ view: 'watch', videoId: ns.watch.videoId });
     }
 
-    function onMiniClick(button) {
-        const action = button.dataset.mini;
+    function onMiniAction(action) {
         if (action === 'expand') expandMini();
         else if (action === 'toggle') ns.watch.togglePlay();
         else if (action === 'close') closeMini();
@@ -921,7 +945,7 @@
         const miniButton = event.target.closest('[data-mini]');
         if (miniButton) {
             event.preventDefault();
-            onMiniClick(miniButton);
+            onMiniAction(miniButton.dataset.mini);
             return;
         }
 
@@ -1186,12 +1210,18 @@
     }
 
     // Kabuk başka bir sekmeye geçince bu görünümü DOM'dan kaldırır; iframe'ler koptuğu için
-    // oynatıcılar atılır (dönüşte kaldığı yerden yeniden oluşturulur).
+    // oynatıcılar atılır (dönüşte kaldığı yerden yeniden oluşturulur). Mini oynatıcı `body`'deki yuvaya
+    // taşındıysa izleme oynatıcısı atılmaz, diğer sekmede sürer.
     function onNavigationSettled() {
         if (page && !page.isConnected) {
-            ns.watch.suspend();
-            setMini(false);
-            disposePlayers();
+            if (ns.mini.isParked()) {
+                ns.feed.preview.disposePlayer();
+                ns.shorts.disposePlayer();
+            } else {
+                ns.watch.suspend();
+                setMini(false);
+                disposePlayers();
+            }
             setChromeEnabled(false);
             return;
         }
@@ -1291,6 +1321,8 @@
         // → resume() yolundan geçer ve akışa dönüşte video mini oynatıcıda sürmelidir. Sekmeden
         // gerçekten çıkılırsa görünüm DOM'dan kalkar, oynatıcı onNavigationSettled'da atılır.
         if (currentRoute && currentRoute.view !== 'watch') sections[currentRoute.view].leave();
+        // Kabuk destroy()'u yeni adrese geçtikten sonra, görünümü sökmeden önce çağırır.
+        if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) keepMiniOutside();
         ns.store.flush();
     }
 
@@ -1298,6 +1330,7 @@
         isActive,
         syncSectionTabs,
         isMiniActive: () => miniActive,
+        onMiniAction,
         setShortsPaused,
         syncShortsSound,
         currentView: () => currentRoute?.view || null,
@@ -1306,6 +1339,12 @@
         loadHome,
         pullRefresh,
         navigateTo
+    };
+
+    // Tefekkür'deki ilahi / Kur'an / radyo başlayınca diğer sekmede süren mini oynatıcı kapatılır (tek ses kuralı).
+    window.RoTaKipVideoMini = {
+        close: closeMini,
+        isOpen: () => miniActive
     };
 
     window.RoTaKipVideoTab = {

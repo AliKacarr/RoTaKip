@@ -1035,7 +1035,19 @@ test('Videolar izleme sayfasından akışa dönünce video mini oynatıcıda sü
 
 test('Mini oynatıcı sürüklenir, Shorts sesi açık başlar ve durdurulunca kırmızı daireli çubukla sarılır', () => {
   const mini = readClient('features/videos/videos-mini.js');
-  assert.match(mini, /ns\.mini = \{ init, sync, capture, shrinkFrom \}/);
+  assert.match(mini, /ns\.mini = \{ init, sync, capture, shrinkFrom, park, unpark, isParked \}/);
+  // Başka sekmeye geçilirken sahne görünüm sökülmeden `body`'deki yuvaya taşınır; iframe `moveBefore` ile yeniden yüklenmez.
+  assert.match(mini, /dock\.className = 'videos has-mini-player videos-mini-dock'/);
+  assert.match(mini, /function relocate\(parent, before\)[\s\S]*?parent\.moveBefore\(stage, before\)[\s\S]*?ns\.watch\.restorePlayback\(playback\)/);
+  const videoTab = readClient('features/videos/videos-tab.js');
+  assert.match(videoTab, /function destroy\(\)[\s\S]*?!== TAB_PATH\) keepMiniOutside\(\)/);
+  assert.match(videoTab, /function onNavigationSettled\(\)[\s\S]*?if \(ns\.mini\.isParked\(\)\)/);
+  assert.match(videoTab, /window\.RoTaKipVideoMini = \{/);
+  // Tek ses kuralı: Tefekkür'de ilahi / Kur'an / radyo başlayınca video mini oynatıcısı kapanır.
+  ['ilahi', 'kuran', 'radio'].forEach(name => {
+    assert.match(readClient(`features/tefekkur/tefekkur-${name}.js`), /window\.RoTaKipVideoMini\?\.close\(\)/);
+  });
+  assert.match(readClient('features/videos/videos-watch.css'), /\.videos-mini-dock\s*\{[^}]*display:\s*contents;/);
   // Akıştan mini oynatıcıya geçerken oynatıcı bulunduğu yerden sağ alta küçülerek kayar (FLIP).
   assert.match(mini, /function playShrink\(first\)[\s\S]*?stage\.animate\([\s\S]*?translate\([\s\S]*?scale\(/);
   // Kabuk görünümü dönüşümlü hazırlarken (position: fixed o ataya göre konumlanır) ölçüm, görünüm oturana kadar ertelenir.

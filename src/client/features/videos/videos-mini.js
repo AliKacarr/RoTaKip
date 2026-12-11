@@ -1,5 +1,5 @@
-// Mini oynatıcının ekranda sürüklenmesi ve ekran kenarına yaslanması. Konum yalnız mini oynatıcı açıkken
-// tutulur; kapanıp yeniden kurulunca varsayılan konumda (sağ alt) başlar.
+// Mini oynatıcının ekranda sürüklenmesi, ekran kenarına yaslanması ve diğer sekmelere taşınması. Konum yalnız
+// mini oynatıcı açıkken tutulur; kapanıp yeniden kurulunca varsayılan konumda (sağ alt) başlar.
 (function () {
     'use strict';
 
@@ -280,6 +280,61 @@
         if (position && page?.classList.contains('has-mini-player')) applyPosition();
     }
 
+    // ---------- Sekmeler arası mini oynatıcı ----------
+    // Kabuk başka bir sekmeye geçince Videolar görünümünü DOM'dan söker; içindeki iframe de kopardı. Bu yüzden
+    // sekmeden çıkılırken sahne, görünüm sökülmeden önce `body`'deki kalıcı yuvaya taşınır (İlahi sahnesi gibi)
+    // ve video diğer sekmelerde de mini oynatıcıda sürer. Yuva `.videos.has-mini-player` sınıflarını taşıdığından
+    // mini oynatıcının stilleri aynen geçerlidir. `moveBefore` iframe'i yeniden yüklemeden taşır; desteklemeyen
+    // tarayıcıda (ya da sökülmüş sayfaya geri dönüşte) oynatıcı kaldığı saniyeden yeniden kurulur.
+    let dock = null;
+    let home = null; // sahnenin sayfadaki yeri: { parent, next }
+
+    function ensureDock() {
+        if (dock) return dock;
+        dock = document.createElement('div');
+        dock.className = 'videos has-mini-player videos-mini-dock';
+        dock.addEventListener('click', event => {
+            const button = event.target.closest('[data-mini]');
+            if (!button) return;
+            event.preventDefault();
+            ns.tab.onMiniAction(button.dataset.mini);
+        });
+        document.body.appendChild(dock);
+        return dock;
+    }
+
+    function relocate(parent, before) {
+        if (typeof parent.moveBefore === 'function' && stage.isConnected && parent.isConnected) {
+            try {
+                parent.moveBefore(stage, before);
+                return;
+            } catch (_error) {
+                // Taşınamadı: aşağıdaki yeniden kurma yoluna düşülür.
+            }
+        }
+        const playback = ns.watch.capturePlayback();
+        ns.watch.disposePlayer();
+        parent.insertBefore(stage, before);
+        if (playback && parent.isConnected) ns.watch.restorePlayback(playback);
+    }
+
+    function isParked() {
+        return Boolean(dock && stage && stage.parentNode === dock);
+    }
+
+    function park() {
+        if (!stage || isParked()) return;
+        home = { parent: stage.parentNode, next: stage.nextSibling };
+        relocate(ensureDock(), null);
+    }
+
+    function unpark() {
+        if (!stage || !home || !isParked()) return;
+        const { parent, next } = home;
+        home = null;
+        relocate(parent, next && next.parentNode === parent ? next : parent.firstChild);
+    }
+
     function init(root) {
         page = root;
         stage = root.querySelector('.videos-watch-stage');
@@ -294,5 +349,5 @@
         window.addEventListener('resize', onResize);
     }
 
-    ns.mini = { init, sync, capture, shrinkFrom };
+    ns.mini = { init, sync, capture, shrinkFrom, park, unpark, isParked };
 })();
