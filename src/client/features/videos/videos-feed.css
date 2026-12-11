@@ -951,6 +951,11 @@
     font-size: 16px;
   }
 
+  /* Ana akıştaki Shorts rafında mobilde başlık satırı yoktur; kutular doğrudan kartın üstünden başlar. */
+  .videos-feed .videos-shorts-head {
+    display: none;
+  }
+
   .videos-shorts-head {
     margin-bottom: 0;
     padding: 14px 14px 12px 16px;
@@ -973,6 +978,23 @@
   .videos-short-tile,
   .videos-preview-layer.is-short .videos-preview-host {
     border-radius: 0;
+  }
+
+  /* Rafın dört dış köşesi kartla aynı yarıçapta yuvarlaktır (1. ve 2. kutunun üst, 3. ve 4. kutunun alt köşeleri). */
+  .videos-feed .videos-shorts-grid .videos-short-tile:nth-child(1) {
+    border-top-left-radius: var(--videos-radius);
+  }
+
+  .videos-feed .videos-shorts-grid .videos-short-tile:nth-child(2) {
+    border-top-right-radius: var(--videos-radius);
+  }
+
+  .videos-feed .videos-shorts-grid .videos-short-tile:nth-child(3) {
+    border-bottom-left-radius: var(--videos-radius);
+  }
+
+  .videos-feed .videos-shorts-grid .videos-short-tile:nth-child(4) {
+    border-bottom-right-radius: var(--videos-radius);
   }
 
   .videos-shelf-row {

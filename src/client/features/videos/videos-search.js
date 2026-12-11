@@ -772,7 +772,7 @@
     // Ana sayfadaki Shorts rafı gibi: başlık + 4 kutu (geniş ekranda tek sıra, telefonda 2x2); ⋯ menüsü ve "tümü" düğmesi yoktur.
     function shortsShelfHtml(shorts) {
         return `<section class="videos-shorts-shelf videos-search-shorts" aria-label="Shorts">
-            <div class="videos-shorts-head"><a class="videos-shorts-heading" href="${ns.escape(ns.shortsUrl())}" data-open-short="">Shorts</a></div>
+            <div class="videos-shorts-head"><a class="videos-shorts-heading" href="${ns.escape(ns.shortsUrl())}" data-open-short="">${ns.shortsLogoHtml('videos-shorts-logo')}<span>Shorts</span></a></div>
             <div class="videos-shorts-grid">${shorts.slice(0, SHORTS_SHELF_SIZE).map(video => ns.shortTileHtml(video, { menu: false })).join('')}</div>
         </section>`;
     }

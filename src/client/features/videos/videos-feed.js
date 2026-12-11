@@ -18,8 +18,9 @@
     const MAX_AUTO_PAGES = 4;
     // Yenilemede sıra öncekiyle aynı çıkarsa en fazla bu kadar kez yeniden karıştırılır.
     const REFRESH_RESHUFFLE_TRIES = 5;
-    // Yalnız "Tümü" seçiliyken: ilk Shorts rafı 4. karttan, "Gözlerini dinlendir" alanı (bir kez) 6. karttan
-    // sonra gelir; ardından her 4 kartta bir yine Shorts rafı eklenir (10., 14., 18. …).
+    // "Tümü"de ve kanal seçiliyken aynı düzen: akış bir Shorts rafıyla başlar, ikinci raf 4. karttan, "Gözlerini
+    // dinlendir" alanı (bir kez) 6. karttan sonra gelir; ardından her 4 kartta bir yine Shorts rafı eklenir (10., 14., 18. …).
+    // Kanal seçiliyken raflar yalnız seçili kanalların Shorts'larıyla, seçili sırayla (sort) dolar.
     const SHELF_AFTER = 4;
     const SHELF_EVERY = 4;
     const SHELF_SIZE = 4;
@@ -521,8 +522,9 @@
             this.shelfIds.clear();
             this.listenShown = false;
             this.extraShorts = [];
-            this.shortsCursor = this.home?.shorts?.nextCursor || null;
-            this.shortsHasMore = Boolean(this.home?.shorts?.hasMore && this.shortsCursor);
+            // Kanal seçiliyken raf havuzu boş başlar; seçili kanalların Shorts'ları baştan istenir (loadMore).
+            this.shortsCursor = this.channelId ? null : this.home?.shorts?.nextCursor || null;
+            this.shortsHasMore = this.channelId ? true : Boolean(this.home?.shorts?.hasMore && this.shortsCursor);
             this.shortsLoading = false;
             this.setStatus('');
         },
@@ -629,6 +631,25 @@
             this.preview.scheduleCenterPick();
         },
 
+        // "İlgilenmiyorum" (kutu ⋯ menüsü): kutunun yerine rafta henüz gösterilmemiş bir short gelir; aday
+        // kalmadıysa kutu yalnız kaldırılır. Havuz azaldıysa arka planda yeni sayfa istenir.
+        replaceShelfTile(videoId) {
+            if (!this.list || !videoId) return;
+            const tile = [...this.list.querySelectorAll('.videos-shorts-shelf .videos-short-tile[data-video-id]')]
+                .find(element => element.dataset.videoId === videoId);
+            if (!tile) return;
+            if (this.preview.card === tile) this.preview.stop();
+            const next = this.shelfCandidates().find(video => video.id !== videoId);
+            if (next) {
+                this.shelfIds.add(next.id);
+                const template = document.createElement('template');
+                template.innerHTML = ns.shortTileHtml(next).trim();
+                tile.replaceWith(template.content.firstElementChild);
+            } else tile.remove();
+            if (this.shelfCandidates().length < SHELF_SIZE) this.loadMoreShorts();
+            this.preview.scheduleCenterPick();
+        },
+
         appendVideos(videos) {
             // "Tümü"nde izlenmemişler en yeni hep üstte kalmasın diye sayfa içinde karıştırılır; kanal
             // seçiliyken (kronolojik beklenir) ve izlenmişler aşamasında sıra korunur.
@@ -638,6 +659,8 @@
             const fragment = document.createDocumentFragment();
             const template = document.createElement('template');
             fresh.forEach(video => {
+                // İlk Shorts rafı akışın en üstündedir (ilk karttan önce).
+                if (this.cardCount === 0 && this.isShelfSlot()) this.insertShelf(fragment);
                 this.ids.add(video.id);
                 template.innerHTML = cardHtml(video, this.cardCount).trim();
                 fragment.appendChild(template.content.firstElementChild);
@@ -658,17 +681,16 @@
             return fresh.length;
         },
 
-        // Raf yerleri: SHELF_AFTER. karttan sonra, sonra dinleme alanından itibaren her SHELF_EVERY kartta bir
-        // (kanal süzgecinde raf yok).
+        // Raf yerleri: akışın başı (ilk karttan önce), SHELF_AFTER. karttan sonra, sonra dinleme alanından
+        // itibaren her SHELF_EVERY kartta bir.
         isShelfSlot() {
-            if (this.channelId) return false;
-            if (this.cardCount === SHELF_AFTER) return true;
+            if (this.cardCount === 0 || this.cardCount === SHELF_AFTER) return true;
             return this.cardCount > LISTEN_AFTER && (this.cardCount - LISTEN_AFTER) % SHELF_EVERY === 0;
         },
 
-        // Dinleme alanı akış başına yalnız bir kez eklenir (kanal süzgecinde gösterilmez).
+        // Dinleme alanı akış başına yalnız bir kez eklenir.
         isListenSlot() {
-            return !this.listenShown && !this.channelId && this.cardCount === LISTEN_AFTER;
+            return !this.listenShown && this.cardCount === LISTEN_AFTER;
         },
 
         insertListen(fragment) {
@@ -678,8 +700,14 @@
             fragment.appendChild(template.content.firstElementChild);
         },
 
-        // Rafta henüz gösterilmemiş shorts: önce izlenmemişler, sonra izlenmişler.
+        // Rafta henüz gösterilmemiş shorts: önce izlenmemişler, sonra izlenmişler. Kanal seçiliyken yalnız
+        // seçili kanalların shorts'ları, sunucunun verdiği sırayla (izlenmiş ve beğenilmeyenler dahil).
         shelfCandidates() {
+            if (this.channelId) {
+                return this.extraShorts.filter(video => video.type === 'shorts'
+                    && !this.shelfIds.has(video.id)
+                    && this.channelIds.has(video.channelId));
+            }
             const all = [...(this.home?.shorts?.videos || []), ...this.extraShorts].filter(video => video.type === 'shorts'
                 && !this.shelfIds.has(video.id)
                 && !ns.store.isDisliked(video.id)
@@ -715,6 +743,8 @@
                 const page = await ns.api.feed({
                     type: 'shorts',
                     before: this.shortsCursor,
+                    channelId: this.channelId,
+                    sort: this.channelId ? this.sort : '',
                     limit: PAGE_SIZE
                 });
                 if (sequence !== this.sequence) return;
@@ -780,6 +810,8 @@
                 let added = 0;
                 let pages = 0;
                 while (this.hasMore && added < MIN_VISIBLE_PER_PAGE && pages < MAX_AUTO_PAGES) {
+                    // Kanal seçiliyken en üstteki raf için seçili kanalların ilk shorts sayfası videolarla birlikte istenir.
+                    const shortsReady = this.channelId && !this.cardCount ? this.loadMoreShorts() : null;
                     const page = await ns.api.feed({
                         type: 'video',
                         before: this.cursor,
@@ -787,6 +819,7 @@
                         sort: this.sort,
                         limit: PAGE_SIZE
                     });
+                    if (shortsReady) await shortsReady;
                     if (sequence !== this.sequence) return;
                     this.cursor = page.nextCursor;
                     this.hasMore = Boolean(page.hasMore && page.nextCursor);
@@ -1157,6 +1190,10 @@
                     width: `${rect.width}px`,
                     height: `${rect.height}px`
                 });
+                // Shorts önizlemesi kutunun köşelerini aynen alır (mobilde yalnız rafın dış köşeleri yuvarlaktır).
+                this.host.style.borderRadius = this.card.classList.contains('videos-short-tile')
+                    ? getComputedStyle(thumb).borderRadius
+                    : '';
             },
 
             async start(card) {

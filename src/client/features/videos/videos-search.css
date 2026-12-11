@@ -959,6 +959,15 @@ html.videos-search-locked {
   margin-bottom: 10px;
 }
 
+.videos-search .videos-shorts-heading {
+  gap: 10px;
+}
+
+.videos-search .videos-shorts-heading .videos-shorts-logo {
+  width: 24px;
+  height: 24px;
+}
+
 /* Ana akıştaki dar ekran kuralı (feed.css) Shorts kutularının köşelerini sıfırlar; aramada yuvarlak kalır. */
 .videos-search .videos-short-tile {
   border-radius: 12px;
@@ -1349,13 +1358,41 @@ html.videos-search-locked {
     font-size: 15px;
   }
 
-  /* Shorts rafı ana sayfadaki gibi 2x2'dir (feed.css); kenarlardan 14px içeride durur. */
+  /* Shorts rafı ana sayfadaki gibidir (feed.css): başlıksız, kenardan kenara 2x2, kutular arasında ince boşluk, yalnız dış köşeler yuvarlak. */
   .videos-search .videos-shorts-head {
-    padding: 0 14px;
-    margin-bottom: 10px;
+    display: none;
   }
 
-  .videos-search .videos-shorts-grid,
+  .videos-search .videos-shorts-shelf.videos-search-shorts {
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--videos-radius);
+  }
+
+  .videos-search .videos-shorts-grid {
+    gap: 2px;
+  }
+
+  .videos-search .videos-shorts-grid .videos-short-tile {
+    border-radius: 0;
+  }
+
+  .videos-search .videos-shorts-grid .videos-short-tile:nth-child(1) {
+    border-top-left-radius: var(--videos-radius);
+  }
+
+  .videos-search .videos-shorts-grid .videos-short-tile:nth-child(2) {
+    border-top-right-radius: var(--videos-radius);
+  }
+
+  .videos-search .videos-shorts-grid .videos-short-tile:nth-child(3) {
+    border-bottom-left-radius: var(--videos-radius);
+  }
+
+  .videos-search .videos-shorts-grid .videos-short-tile:nth-child(4) {
+    border-bottom-right-radius: var(--videos-radius);
+  }
+
   .videos-search-shorts-grid {
     padding-inline: 14px;
   }

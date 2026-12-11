@@ -600,9 +600,49 @@
         menu.querySelector('button')?.focus({ preventScroll: true });
     }
 
-    // Shorts rafı menüsü (başlıktaki ve kutulardaki ⋯): "Daha az Shorts videosu göster".
+    // Shorts rafı menüsü. Başlıktaki ⋯ rafın tamamına aittir: yalnız "Daha az Shorts videosu göster".
+    // Kutudaki ⋯ o short içindir: Paylaş, Kaydet, İlgilenmiyorum, kanal seçeneği (kart menüsündeki mantıkla) ve
+    // en altta yine "Daha az Shorts videosu göster".
     function openShelfMenu(button) {
-        openAnchoredMenu(button, 'shelf', '<button type="button" role="menuitem" data-action="shelf-less"><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i> Daha az Shorts videosu göster</button>');
+        const lessItem = '<button type="button" role="menuitem" data-action="shelf-less"><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i> Daha az Shorts videosu göster</button>';
+        const tile = button.closest('.videos-short-tile[data-video-id]');
+        const video = tile ? findVideo(tile.dataset.videoId) : null;
+        if (!video) {
+            openAnchoredMenu(button, 'shelf', lessItem);
+            return;
+        }
+        const id = ns.escape(video.id);
+        const saved = ns.store.isSaved(video.id);
+        const channelId = ns.escape(video.channelId || '');
+        let channelItem = '';
+        if (video.channelId && ns.store.isSubscribed(video.channelId)) {
+            channelItem = `<button type="button" role="menuitem" data-action="unsubscribe" data-channel-id="${channelId}"><i class="fa-solid fa-user-minus" aria-hidden="true"></i> Abonelikten çık</button>`;
+        } else if (video.channelId && ns.store.isHidden(video.channelId)) {
+            channelItem = `<button type="button" role="menuitem" data-action="unhide-channel" data-channel-id="${channelId}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Bu kanalı öner</button>`;
+        } else if (video.channelId) {
+            channelItem = `<button type="button" role="menuitem" data-action="hide-channel" data-channel-id="${channelId}"><i class="fa-solid fa-ban" aria-hidden="true"></i> Bu kanalı önerme</button>`;
+        }
+        openAnchoredMenu(button, 'shelf', `
+            <button type="button" role="menuitem" data-action="share" data-video-id="${id}"><i class="fa-solid fa-share" aria-hidden="true"></i> Paylaş</button>
+            <button type="button" role="menuitem" data-action="save" data-video-id="${id}"><i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark" aria-hidden="true"></i> ${saved ? 'Kaydedilenlerden çıkar' : 'Kaydedilenlere ekle'}</button>
+            <button type="button" role="menuitem" data-action="not-interested" data-video-id="${id}"><i class="fa-regular fa-eye-slash" aria-hidden="true"></i> İlgilenmiyorum</button>
+            ${channelItem}
+            ${lessItem}`);
+    }
+
+    // "İlgilenmiyorum": short beğenilmeyenlere eklenir (raf ve Shorts akışı onları göstermez), kutu raftan
+    // hemen çıkar ve yerine gösterilmemiş bir short gelir; "Geri al" kararı geri alır.
+    function notInterested(videoId) {
+        const video = findVideo(videoId);
+        if (!video) return;
+        if (!ns.store.isDisliked(video.id)) ns.store.toggleDislike(video);
+        ns.feed.replaceShelfTile(video.id);
+        ns.toast('Bu Shorts videosu artık gösterilmeyecek', {
+            label: 'Geri al',
+            onClick: () => {
+                if (ns.store.isDisliked(video.id)) ns.store.removeFrom('disliked', video.id);
+            }
+        });
     }
 
     // Shorts sağ üst menüsü (telefon/tablette yatay ⋯, masaüstünde videonun sağ üstündeki dikey ⋮):
@@ -905,6 +945,11 @@
         }
         if (action === 'history-clear') {
             clearAllHistory();
+            return;
+        }
+        if (action === 'not-interested') {
+            closeMenu();
+            notInterested(videoId);
             return;
         }
         if (action === 'shelf-less') {
