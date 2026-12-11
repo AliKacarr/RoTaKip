@@ -12,7 +12,7 @@
     border-radius: 16px;
     z-index: 102;
     display: none;
-    animation: slideIn 0.5s forwards;
+    animation: cookie-banner-in 0.4s ease forwards;
 }
 
 .cookie-content {
@@ -85,14 +85,27 @@
     background-color: #e0e0e0;
 }
 
-@keyframes slideIn {
+.cookie-consent-banner.is-closing {
+    animation: cookie-banner-out 0.3s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes cookie-banner-out {
     from {
-        transform: translateY(100px);
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes cookie-banner-in {
+    from {
         opacity: 0;
     }
 
     to {
-        transform: translateY(0);
         opacity: 1;
     }
 }

@@ -112,7 +112,7 @@ test('grup dizini shell kabuğunu kendi başlığı ve canonical adresiyle sunar
   const shellResponse = createResponse();
   await shellRoute.handlers.at(-1)({}, shellResponse);
 
-  assert.match(shellResponse.body, /<title id="page-title">RoTaKip · Okuma Grupları<\/title>/);
+  assert.match(shellResponse.body, /<title id="page-title">RoTaKip · Gruplar<\/title>/);
   assert.match(shellResponse.body, /rel="canonical" href="https:\/\/rotakip\.net\/gruplar"/);
   assert.doesNotMatch(shellResponse.body, /rotakip\.net\/tesbihat/);
   assert.equal(app.routes.some(item => item.path === '/gruplar-embedded'), false);

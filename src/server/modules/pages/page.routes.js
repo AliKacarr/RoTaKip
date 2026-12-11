@@ -15,7 +15,7 @@ const SITE_ORIGIN = 'https://rotakip.net';
 // okuduğundan bunlar rota başına sunucuda yazılır (istemci shell-router.js sonradan aynı başlığı atar).
 const SHELL_PAGE_META = Object.freeze({
   '/gruplar': {
-    title: 'RoTaKip · Okuma Grupları',
+    title: 'RoTaKip · Gruplar',
     description: 'RoTaKip ile okuma gruplarına katılın, okuma alışkanlıklarınızı ve grup ilerlemenizi takip edin.'
   },
   '/tesbihat': {

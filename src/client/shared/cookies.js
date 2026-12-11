@@ -41,8 +41,45 @@ window.initializeCookieConsent = function initializeCookieConsent() {
         }
     }
 
+    // Kutu sayfa yüklenir yüklenmez değil, ana içerik hazır olup kısa bir süre geçtikten sonra solarak gelir;
+    // böylece Ro Ta Kip yükleyicisi kalkarken "çat" diye ortaya çıkmaz. Beklerken `data-consent-pending`
+    // işareti durur: konum sorusu (location-prompt.js) ve dar ekrandaki "Grup kur" düğmesi kutuyu açık sayar.
+    const SHOW_DELAY_MS = 1000;
+    const MAX_WAIT_MS = 6000;
+    const HIDE_MS = 300;
+
+    function whenPrimaryContentReady() {
+        if (window.rotakipPrimaryContentReady) return Promise.resolve();
+        return new Promise(resolve => {
+            window.addEventListener('rotakip:primary-content-ready', resolve, { once: true });
+            // Bu olayı üretmeyen sayfalarda kutu yine de görünür.
+            window.setTimeout(resolve, MAX_WAIT_MS);
+        });
+    }
+
     function showCookieBanner() {
-        cookieConsentBanner.style.display = 'block';
+        cookieConsentBanner.dataset.consentPending = 'true';
+        whenPrimaryContentReady().then(() => {
+            window.setTimeout(() => {
+                if (cookieConsentBanner.dataset.consentPending !== 'true') return;
+                cookieConsentBanner.classList.remove('is-closing');
+                cookieConsentBanner.style.display = 'block';
+            }, SHOW_DELAY_MS);
+        });
+    }
+
+    // Kutu anında yok olmaz: solar, sonra gizlenir.
+    function hideCookieBanner() {
+        delete cookieConsentBanner.dataset.consentPending;
+        if (cookieConsentBanner.style.display !== 'block') {
+            cookieConsentBanner.style.display = 'none';
+            return;
+        }
+        cookieConsentBanner.classList.add('is-closing');
+        window.setTimeout(() => {
+            cookieConsentBanner.style.display = 'none';
+            cookieConsentBanner.classList.remove('is-closing');
+        }, HIDE_MS);
     }
 
     // Handle accept button click
@@ -54,7 +91,7 @@ window.initializeCookieConsent = function initializeCookieConsent() {
         date.setHours(date.getHours() + 3);
         localStorage.setItem('cookieConsentDate', date.toISOString());
 
-        cookieConsentBanner.style.display = 'none';
+        hideCookieBanner();
 
         // Onay verilir verilmez Google Analytics yüklenir (reddedenlerde hiç yüklenmez).
         if (typeof window.scheduleGoogleAnalyticsLoad === 'function') {
@@ -75,7 +112,7 @@ window.initializeCookieConsent = function initializeCookieConsent() {
         localStorage.setItem('cookieConsentDate', date.toISOString());
 
         // Close the banner
-        cookieConsentBanner.style.display = 'none';
+        hideCookieBanner();
 
     });
 

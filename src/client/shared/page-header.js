@@ -57,8 +57,7 @@
     function dismissIfSkippable(button) {
         if (!button.classList.contains('is-labeled') || button.classList.contains('is-collapsing')) return;
         if (!shouldSkip(button)) return;
-        window.clearTimeout(timers.get(button));
-        timers.delete(button);
+        forget(button);
         visibilityObserver?.unobserve(button);
         button.dataset.headerHintState = 'done';
         finish(button);
@@ -80,6 +79,7 @@
     }
 
     function collapse(button) {
+        forget(button);
         visibilityObserver?.unobserve(button);
         markSeen(button.dataset.headerHint);
         const label = button.querySelector('.app-page-header-action-label');
@@ -110,16 +110,82 @@
         });
     }
 
+    // Geri sayım yalnızca düğme kullanıcıya gerçekten göründüğünde işler. IntersectionObserver üstünü örten
+    // katmanları hesaba katmadığından şunlar sayılır: Ro Ta Kip yükleyicisi (kabuk `initial-tab-loading` sınıfı
+    // ekler) ve `data-blocks-page-hints` işaretli, açık (`hidden` olmayan) tam ekran paneller (ör. Gruplar'ın
+    // "hoş geldiniz" rehberi). Bunlar açıkken süre durur (işleyen sayım sıfırlanır), kalkınca 3 saniye baştan sayılır.
+    const counting = new Set();
+    const waiting = new Set();
+    let blockerObserver = null;
+
+    function blocked() {
+        return document.body.classList.contains('initial-tab-loading')
+            || Boolean(document.querySelector('[data-blocks-page-hints]:not([hidden])'));
+    }
+
+    function stopObservingIfIdle() {
+        if (counting.size || waiting.size || !blockerObserver) return;
+        blockerObserver.disconnect();
+        blockerObserver = null;
+    }
+
+    function forget(button) {
+        window.clearTimeout(timers.get(button));
+        timers.delete(button);
+        counting.delete(button);
+        waiting.delete(button);
+        stopObservingIfIdle();
+    }
+
+    function observeBlockers() {
+        if (blockerObserver) return;
+        blockerObserver = new MutationObserver(syncBlockers);
+        blockerObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'hidden'], subtree: true });
+    }
+
+    function countable(button) {
+        return button.isConnected && button.classList.contains('is-labeled') && !button.classList.contains('is-collapsing');
+    }
+
+    function armCountdown(button) {
+        waiting.delete(button);
+        counting.add(button);
+        observeBlockers();
+        timers.set(button, window.setTimeout(() => {
+            timers.delete(button);
+            counting.delete(button);
+            stopObservingIfIdle();
+            if (button.isConnected && button.classList.contains('is-labeled')) collapse(button);
+        }, HINT_VISIBLE_MS));
+    }
+
+    function syncBlockers() {
+        if (blocked()) {
+            [...counting].forEach(button => {
+                window.clearTimeout(timers.get(button));
+                timers.delete(button);
+                counting.delete(button);
+                waiting.add(button);
+            });
+            return;
+        }
+        [...waiting].forEach(button => {
+            if (countable(button)) armCountdown(button);
+            else forget(button);
+        });
+    }
+
     function onVisibility(entries) {
         entries.forEach(entry => {
             const button = entry.target;
-            window.clearTimeout(timers.get(button));
-            timers.delete(button);
+            forget(button);
             if (!entry.isIntersecting || !button.classList.contains('is-labeled')) return;
-            timers.set(button, window.setTimeout(() => {
-                timers.delete(button);
-                if (button.isConnected && button.classList.contains('is-labeled')) collapse(button);
-            }, HINT_VISIBLE_MS));
+            if (blocked()) {
+                waiting.add(button);
+                observeBlockers();
+            } else {
+                armCountdown(button);
+            }
         });
     }
 

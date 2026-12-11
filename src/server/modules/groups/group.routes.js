@@ -154,9 +154,13 @@ function registerGroupRoutes(app, dependencies) {
           .lean();
       } else {
         // Arama yapılmıyorsa MongoDB'nin kendi rastgele sıralama özelliğini kullan
-        // Bu daha performanslı ve gerçek rastgelelik sağlar
+        // Bu daha performanslı ve gerçek rastgelelik sağlar. Rastgele örnekte skip işlemediği için
+        // istemci, zaten yüklediği grupları `exclude` ile bildirir ve sayfalar birbirini tekrarlamaz.
+        const exclude = typeof req.query.exclude === 'string'
+          ? req.query.exclude.split(',').map(id => id.trim()).filter(Boolean).slice(0, 300)
+          : [];
         groups = await UserGroup.aggregate([
-          { $match: finalFilter },
+          { $match: exclude.length ? { ...finalFilter, groupId: { $nin: exclude } } : finalFilter },
           { $sample: { size: Number(limit) } }
         ]);
       }

@@ -1,6 +1,7 @@
 /* ==================== Base Styles ==================== */
+/* Ortak sayfa başlığı (shared/page-header) sıfırlamanın dışında kalır; :where() özgüllüğü artırmaz. */
 .tab-view-groups,
-.tab-view-groups * {
+.tab-view-groups *:where(:not(.app-page-header, .app-page-header *)) {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -13,7 +14,8 @@
     width: 100%;
     min-width: 0;
     min-height: 0;
-    overflow-x: hidden;
+    /* Burada overflow-x verilmez: kırpma, mobilde kabuğun taşma kırpmasına bırakılır. Aksi hâlde ortak
+       üst çubuğun kabuk dolgusuna taşan kısmı bu kutuda kesilir ve çizgi kart kenarına varmaz. */
 }
 
 .tab-view-groups .main-container {
@@ -22,13 +24,18 @@
     width: 100%;
     min-width: 0;
     min-height: 0;
-    max-width: 1200px;
+    /* Tefekkür ve Tesbihat sayfa kaplarıyla aynı genişlik. */
+    max-width: 860px;
     margin: 0 auto;
-    padding: clamp(16px, 2.4vw, 26px);
+    /* Diğer sekmelerle aynı dolgu; ortak sayfa başlığı bunu varsayılan taşma değerleriyle geri alır. */
+    padding: 10px 20px;
     background: #fcfdfe;
+    /* Kabuğun genel .main-container kartından (gölge, yuvarlak köşe) miras kalanlar iç kapta görünmesin. */
+    box-shadow: none;
+    border-radius: 0;
 }
 
-.tab-view-groups:not(.visible) .main-header,
+.tab-view-groups:not(.visible) .app-page-header,
 .tab-view-groups:not(.visible) .actions-section,
 .tab-view-groups:not(.visible) .groups-section {
     opacity: 0;
@@ -36,7 +43,7 @@
     animation: none;
 }
 
-.tab-view-groups.visible .main-header,
+.tab-view-groups.visible .app-page-header,
 .tab-view-groups.visible .actions-section,
 .tab-view-groups.visible .groups-section {
     animation: groups-directory-section-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -50,7 +57,7 @@
     animation-delay: 0.12s;
 }
 
-.tab-view-groups.visible.is-initial-route-reveal .main-header,
+.tab-view-groups.visible.is-initial-route-reveal .app-page-header,
 .tab-view-groups.visible.is-initial-route-reveal .actions-section,
 .tab-view-groups.visible.is-initial-route-reveal .groups-section {
     animation-duration: 0.9s;
@@ -66,10 +73,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tab-view-groups:not(.visible) .main-header,
+    .tab-view-groups:not(.visible) .app-page-header,
     .tab-view-groups:not(.visible) .actions-section,
     .tab-view-groups:not(.visible) .groups-section,
-    .tab-view-groups.visible .main-header,
+    .tab-view-groups.visible .app-page-header,
     .tab-view-groups.visible .actions-section,
     .tab-view-groups.visible .groups-section {
         opacity: 1;
@@ -78,93 +85,57 @@
     }
 }
 
-/* ==================== Header Section ==================== */
-.main-header {
-    text-align: center;
-    margin-bottom: clamp(18px, 2.5vw, 26px);
-}
-
-.header-content {
-    background: linear-gradient(135deg, #ffffff 0%, #f3f7ff 100%);
-    padding: clamp(22px, 3.2vw, 32px) clamp(18px, 3vw, 30px);
-    border-radius: 18px;
-    box-shadow: 0 8px 22px rgba(31, 65, 112, 0.09);
-    backdrop-filter: blur(10px);
-    position: relative;
-    overflow: hidden;
-    border: 1px solid #b7c5d3;
-}
-
-.header-content::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 44px;
-    height: 44px;
-    background: linear-gradient(135deg, #2563EB, #60A5FA);
-    border-bottom-right-radius: 100px;
-    z-index: 1;
-}
-
-.header-content::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 44px;
-    height: 44px;
-    background: linear-gradient(135deg, #60A5FA, #2563EB);
-    border-top-left-radius: 100px;
-    z-index: 1;
-}
-
-.header-icon {
-    width: clamp(56px, 7vw, 68px);
-    height: clamp(56px, 7vw, 68px);
-    background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 10px;
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
-}
-
-.header-icon i {
-    font-size: clamp(27px, 4vw, 34px);
-    color: white;
-}
-
-.header-title {
-    font-size: clamp(28px, 4vw, 38px);
-    color: #4a5568;
-    margin-bottom: 10px;
-    position: relative;
-    z-index: 1;
-}
-
-.header-subtitle {
-    font-size: clamp(16px, 2vw, 19px);
-    color: #718096;
-    font-weight: 400;
-    margin: 0;
-    position: relative;
-    z-index: 1;
-}
-
 /* ==================== Search & Actions Section ==================== */
 .actions-section {
     display: flex;
     gap: 14px;
-    margin-bottom: clamp(22px, 3vw, 32px);
+    margin-bottom: clamp(16px, 2.5vw, 24px);
     align-items: center;
-    flex-wrap: wrap;
 }
 
 .search-container {
     flex: 1;
-    min-width: min(280px, 100%);
+    min-width: 0;
+}
+
+/* "Davet Koduyla Katıl": masaüstünde aramanın yanında, mobilde (≤768px) altında. */
+.create-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 0 8px 1px rgba(59, 130, 246, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-btn i {
+    font-size: 18px;
+}
+
+.create-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(59, 130, 246, 0.38);
+}
+
+.create-btn:active {
+    transform: scale(0.97);
+}
+
+.create-btn:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 3px;
 }
 
 .search-box {
@@ -237,41 +208,6 @@
     background: rgba(59, 130, 246, 0.1);
 }
 
-.create-btn {
-    background: linear-gradient(135deg, #2f75e6 0%, #438ae1 100%);
-    color: white;
-    border: none;
-    min-height: 52px;
-    padding: 13px 22px;
-    font-size: 17px;
-    font-weight: 600;
-    border-radius: 14px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: 0.3s ease;
-    white-space: nowrap;
-    box-shadow: 0 0 8px 1px rgba(59, 130, 246, 0.3);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.create-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(59, 130, 246, 0.4);
-    background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
-}
-
-.create-btn:active {
-    transform: scale(0.98);
-    color: #e0e7ff;
-}
-
-.create-btn i {
-    font-size: 20px;
-}
-
 /* ==================== Groups Grid & Cards ==================== */
 .groups-grid {
     display: grid;
@@ -305,6 +241,17 @@
     opacity: 0;
     transform: scale(0.95);
     pointer-events: none;
+}
+
+/* Kaydırınca eklenen kartlar: sayfa açılışındaki bölüm girişiyle aynı opaklık animasyonu */
+.group-card.is-entering {
+    animation: groups-directory-section-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .group-card.is-entering {
+        animation: none;
+    }
 }
 
 .group-card::before {
@@ -602,26 +549,40 @@
 
 .guest-guide-list li {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    border-radius: 12px;
+    border-radius: 14px;
     background: rgba(37, 99, 235, 0.07);
 }
 
-.guest-guide-list li > i {
+.guest-guide-step-icon {
     flex: 0 0 auto;
-    width: 22px;
-    margin-top: 3px;
-    text-align: center;
-    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    color: #fff;
+    font-size: 15px;
 }
 
-.guest-guide-hint {
-    margin: 0 0 16px;
+.guest-guide-step-text {
+    min-width: 0;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.45;
     color: #64748b;
+}
+
+.guest-guide-step-text strong {
+    display: block;
+    margin-bottom: 1px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
 }
 
 .guest-guide-ack {
@@ -784,6 +745,38 @@
     margin: 0 auto 15px;
 }
 
+/* Sonsuz kaydırmada yeni sayfa gelirken listenin altında görünen üç noktalı yükleyici (Videolar sekmesindekiyle aynı) */
+.groups-more-loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 225px;
+    padding: 20px 0;
+}
+
+.groups-more-loader span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2563EB;
+    animation: groups-more-loader-bounce 1s ease-in-out infinite;
+}
+
+.groups-more-loader span:nth-child(2) { animation-delay: 0.15s; }
+.groups-more-loader span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes groups-more-loader-bounce {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.75); }
+    40% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .groups-more-loader span {
+        animation: none;
+    }
+}
+
 .no-results {
     text-align: center;
     color: #2563EB;
@@ -795,7 +788,11 @@
     opacity: 0.8;
 }
 
+/* Genel h3 kuralı (flex, %98 genişlik, alt çizgi) başlığı ortalatmaz; bu bloklarda sade ve ortalı olsun. */
 .no-results h3 {
+    justify-content: center;
+    width: 100%;
+    border-bottom: 0;
     font-size: 30px;
     margin-bottom: 10px;
 }
@@ -1697,30 +1694,8 @@ h3#joinGroupName{
 
 /* ==================== Media Queries - Mobile ==================== */
 @media (max-width: 480px) {
-    .header-content {
-        padding: 30px 20px;
-    }
-
-    .header-icon {
-        width: 60px;
-        height: 60px;
-    }
-
-    .header-title {
-        font-size: 40px;
-    }
-
-    .header-subtitle {
-        font-size: 20px;
-    }
-
     .search-input {
         padding: 14px 50px;
-    }
-
-    .create-btn {
-        padding: 14px 20px;
-        font-size: 18px;
     }
 
     #successActions button {
@@ -1741,28 +1716,6 @@ h3#joinGroupName{
         width: 100%;
         max-width: 280px;
         flex: none;
-    }
-
-    .tab-view-groups .main-container {
-        padding: 15px;
-    }
-
-    .header-icon {
-        width: 70px;
-        height: 70px;
-    }
-    
-    .header-title {
-        font-size: 40px;
-    }
-
-    .actions-section {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .search-container {
-        min-width: auto;
     }
 
     .group-card {
@@ -1812,54 +1765,26 @@ h3#joinGroupName{
 
 /* ==================== Viewport layout refinements ==================== */
 @media (max-width: 768px) {
+    /* Yan boşluğu mobilde kabuk (shell) taşır; Tesbihat gibi kap dolgusuz kalır. */
     .tab-view-groups .main-container {
         padding: 0;
         background: transparent;
     }
 
-    .main-header {
-        margin-bottom: 16px;
-    }
-
-    .header-content {
-        padding: 20px 16px;
-        border-radius: 16px;
-    }
-
-    .header-content::before,
-    .header-content::after {
-        width: 32px;
-        height: 32px;
-    }
-
-    .header-icon {
-        width: 56px;
-        height: 56px;
-    }
-
-    .header-icon i {
-        font-size: 28px;
-    }
-
-    .header-title {
-        margin-bottom: 6px;
-        font-size: 28px;
-        line-height: 1.2;
-    }
-
-    .header-subtitle {
-        font-size: 15px;
-        line-height: 1.45;
-    }
-
     .actions-section {
         gap: 10px;
-        margin-bottom: 18px;
+        margin-bottom: 15px;
+    }
+
+    /* Mobilde arama kutusu üstte, "Davet Koduyla Katıl" tam genişlikte altında durur. */
+    .actions-section {
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .search-container {
+        flex: none;
         width: 100%;
-        min-width: 0;
     }
 
     .search-input,
@@ -1927,15 +1852,55 @@ h3#joinGroupName{
     }
 
 .guest-guide {
-        padding: 12px;
+        /* Alt menü paneli örtmesin: panel menünün üstündeki alanda ortalanır */
+        padding: 12px 12px calc(59px + 12px + env(safe-area-inset-bottom, 0px));
     }
 
     .guest-guide-panel {
-        padding: 24px 16px 18px;
+        padding: 20px 16px 16px;
         border-radius: 18px;
     }
 
+    .guest-guide-icon {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 8px;
+        font-size: 21px;
+    }
+
+    .guest-guide-title {
+        font-size: 20px;
+    }
+
+    .guest-guide-lead {
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
     .guest-guide-list {
+        margin-bottom: 14px;
+    }
+
+    .guest-guide-list li {
+        gap: 10px;
+        padding: 8px 10px;
+    }
+
+    .guest-guide-step-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+
+    .guest-guide-list {
+        gap: 8px;
+    }
+
+    .guest-guide-step-text {
+        font-size: 13px;
+    }
+
+    .guest-guide-step-text strong {
         font-size: 14px;
     }
 
@@ -2056,7 +2021,7 @@ h3#joinGroupName{
     to { transform: translateY(0); opacity: 1; }
 }
 
-/* Arka plan, Davet koduyla katıl paneliyle (shared/bottom-sheet.css) aynı: bulanıklık yok, yalnızca karartma. */
+/* Arka plan, Davet koduyla katıl paneliyle (shared/bottom-sheet) aynı: bulanıklık yok, yalnızca karartma. */
 #createGroupModal {
     background: rgba(17, 20, 38, 0.48);
     -webkit-backdrop-filter: none;
@@ -2172,7 +2137,7 @@ h3#joinGroupName{
     padding: 0 24px 0 20px;
     border: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, #2f75e6 0%, #438ae1 100%);
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
     color: #fff;
     font-family: inherit;
     font-size: 17px;
@@ -2202,6 +2167,14 @@ h3#joinGroupName{
 
 .tab-view-groups:not(.visible) .create-group-fab {
     visibility: hidden;
+}
+
+/* Dar ekranda çerez izni kutusu düğmenin üstüne biniyor: kullanıcı yanıtlayana kadar düğme gizlenir
+   (kutu gelmeden önce `data-consent-pending` durur, görünürken cookies betiği ona satır içi display:block verir). */
+@media (max-width: 768px) {
+    body:has(.cookie-consent-banner[data-consent-pending], .cookie-consent-banner[style*="display: block"]) .create-group-fab {
+        visibility: hidden;
+    }
 }
 
 @media (max-width: 1023px) {

@@ -4,7 +4,7 @@ export const ROUTES = Object.freeze({
     navigationName: 'okumalar',
     path: '/gruplar',
     fragment: '/fragments/gruplar.html',
-    title: 'Okuma Grupları',
+    title: 'Gruplar',
     requiresGroup: false
   },
   okumalar: {

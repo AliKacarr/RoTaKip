@@ -86,7 +86,8 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.match(shell, /id="tabContent" class="tab-content is-initial-loading"[\s\S]*?id="initialTabLoader"[\s\S]*?route-loader-star[\s\S]*?>Ro<[\s\S]*?>Ta<[\s\S]*?>Kip</);
   assert.doesNotMatch(shell, /id="routeStatus"/);
   assert.doesNotMatch(shell, /initial-group-route-loading/);
-  assert.match(groupsFragment, /<h1 class="header-title">Okuma Grupları<\/h1>/);
+  assert.match(groupsFragment, /class="main-container">\s*<!--[^>]*-->\s*<header class="app-page-header">\s*<button type="button" class="app-page-header-menu" data-app-menu-open[^>]*aria-controls="appMenu"[\s\S]*?fa-bars[\s\S]*?<h2 class="app-page-header-title">Gruplar<\/h2>\s*<div class="app-page-header-actions">[\s\S]*?<\/header>/);
+  assert.doesNotMatch(groupsFragment, /class="main-header"|class="header-(?:content|icon|title|subtitle)"/);
   assert.doesNotMatch(groupsFragment, /<!DOCTYPE|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>)|id="appNavigation"|<script(?:\s|>)|class="site-footer"/i);
   assert.doesNotMatch(shell, /document\.documentElement\.classList\.add\('initial-group-route-loading'\)/);
   assert.match(shell, /shell\.min\.css\?v=/);
@@ -103,7 +104,7 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.doesNotMatch(allClientStyles, /\b(?:\d*\.)?\d+rem\b/);
   assert.doesNotMatch(allPublicStyles, /\b(?:\d*\.)?\d+rem\b/);
   assert.match(shellStyles, /body\.app-shell-body\s*\{[^}]*padding-left:\s*100px/s);
-  assert.match(indexStyles, /\.tab-view-groups \.main-container\s*\{[^}]*padding:\s*clamp\(16px, 2\.4vw, 26px\)/s);
+  assert.match(indexStyles, /\.tab-view-groups \.main-container\s*\{[^}]*padding:\s*10px 20px/s);
   assert.match(indexStyles, /\.tab-view-groups \.main-container\s*\{[^}]*background:\s*#fcfdfe/s);
   assert.match(indexStyles, /\.group-card\s*\{[^}]*border:\s*1px solid #b7c5d3/s);
   assert.match(indexStyles, /\.tab-view-groups,[\s\S]*?\.tab-view-groups \*[\s\S]*?box-sizing:\s*border-box/);
@@ -642,13 +643,15 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(router, /const viewPromise = createFragmentView\(route\.fragment, route\.name\)/);
   assert.match(directoryHtml, /class="main-container"[\s\S]*?id="groupsGrid"[\s\S]*?id="createGroupModal"/);
   // Üstteki düğme davet koduyla katılır; grup kurmak sağ alttaki yüzen düğmeyle açılır.
-  assert.match(directoryHtml, /id="openCreateGroupBtn" class="create-btn">[\s\S]*?fa-link[\s\S]*?Davet Koduyla Katıl/);
+  assert.match(directoryHtml, /class="search-container"[\s\S]*?<\/div>\s*<button type="button" id="openCreateGroupBtn" class="create-btn"[^>]*>[\s\S]*?fa-link[\s\S]*?Davet Koduyla Katıl\s*<\/button>/);
+  assert.match(directoryHtml, /<header class="app-page-header">[\s\S]*?id="groupsCompetitionsButton" class="app-page-header-action" data-header-hint="groups-competitions"[\s\S]*?fa-trophy[\s\S]*?>Yarışmalar<[\s\S]*?<\/header>/);
   assert.match(directoryHtml, /id="openGroupCreateFab" class="create-group-fab"[\s\S]*?Grup kur/);
+  assert.doesNotMatch(directoryHtml.match(/<header class="app-page-header">[\s\S]*?<\/header>/)[0], /openCreateGroupBtn|openGroupCreate/);
   assert.match(directory, /openCreateGroupBtn\.addEventListener\('click', \(\) => this\.openInviteCodeSheet\(\)\)[\s\S]*?openGroupCreateFab\?\.addEventListener\('click', \(\) => this\.openCreateModal\(\)\)/);
   assert.match(directory, /openInviteCodeSheet\(\) \{\s*window\.RoTaKipInviteCode\?\.open\(\);/);
   assert.match(readClient('shared/invite-code-sheet.js'), /fetch\('\/api\/invite-code\/resolve'[\s\S]*?window\.location\.assign\(`\/grup\/\$\{encodeURIComponent\(data\.groupId\)\}\/\?quick-login&invite=\$\{encodeURIComponent\(code\)\}`\)/);
   assert.match(directoryStyles, /@media \(max-width:\s*640px\)\s*\{\s*\.create-group-fab\s*\{[^}]*bottom:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\) \+ 14px\)/);
-  assert.doesNotMatch(directoryHtml, /<!DOCTYPE|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>)|id="appNavigation"|<script(?:\s|>)|class="site-footer"/i);
+    assert.doesNotMatch(directoryHtml, /<!DOCTYPE|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>)|id="appNavigation"|<script(?:\s|>)|class="site-footer"/i);
   assert.match(router, /activeView && activeView !== view\) activeView\.remove\(\)/);
   assert.match(router, /isPreparingGroupsFirstLoad = route\.name === 'groups' && !lifecycleCache\.has\(view\)[\s\S]*?classList\.toggle\('is-preparing-return', isPreparingGroupsFirstLoad\)[\s\S]*?tabContent\.appendChild\(view\)/);
   assert.match(router, /groups: window\.RoTaKipGroupsTab[\s\S]*?prepareBeforeReveal: false[\s\S]*?!view\?\.isConnected[\s\S]*?new MutationObserver[\s\S]*?view\.isConnected[\s\S]*?disableStyles\(\)/);
@@ -674,7 +677,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.doesNotMatch(directory, /view-group-btn|login-group-btn|join-group-btn|getJoinButtonHtml|updateGroupButton/);
   assert.match(directory, /getMonthStatHtml\(group\)[\s\S]*?group\.monthStats\?\.total[\s\S]*?Bu ay /);
   assert.match(directory, /Gruplarım[\s\S]*?Diğer gruplar/);
-  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Okumalara hoş geldiniz[\s\S]*?Giriş Yap[\s\S]*?Davet Koduyla Katıl[\s\S]*?id="groupsGuestGuideAck"/);
+  assert.match(directoryHtml, /id="groupsGuestGuide"[^>]*hidden[\s\S]*?Gruplara hoş geldiniz[\s\S]*?Giriş Yap[\s\S]*?Davet Koduyla Katıl[\s\S]*?id="groupsGuestGuideAck"/);
   assert.match(directory, /card\.addEventListener\('click', openGroup\)/);
   // Üyesi olunan kartların sağ üstünde üye / yönetici rozeti; "bu ay" bilgisi oturum gruplarında da gelir.
   assert.match(directory, /user-group-badge admin-badge[\s\S]*?user-group-badge member-badge[\s\S]*?\$\{userGroupIcon\}/);
@@ -1150,10 +1153,10 @@ test('sekme girişleri rota türüne uygun animasyon kullanır', () => {
   assert.match(shellStyles, /\.tab-view-videos\.visible\.is-initial-route-reveal,[\s\S]*?\.tab-view-articles\.visible\.is-initial-route-reveal\s*\{[^}]*animation-duration:\s*0\.9s/);
   assert.match(shellStyles, /@keyframes global-tab-view-enter\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}\s*\}/);
   assert.match(readPublic('app/shell-router.js'), /view\.classList\.remove\('is-initial-route-reveal'\)[\s\S]*?activeView\.classList\.toggle\('is-initial-route-reveal', isInitialNavigation\)/);
-  assert.match(indexStyles, /\.tab-view-groups:not\(\.visible\) \.main-header,[\s\S]*?\.groups-section\s*\{[^}]*opacity:\s*0;[^}]*transform:\s*none;[^}]*animation:\s*none;/);
-  assert.match(indexStyles, /\.tab-view-groups\.visible \.main-header,[\s\S]*?\.groups-section\s*\{[^}]*groups-directory-section-enter 0\.7s cubic-bezier\(0\.22, 1, 0\.36, 1\) both;/);
+  assert.match(indexStyles, /\.tab-view-groups:not\(\.visible\) \.app-page-header,[\s\S]*?\.groups-section\s*\{[^}]*opacity:\s*0;[^}]*transform:\s*none;[^}]*animation:\s*none;/);
+  assert.match(indexStyles, /\.tab-view-groups\.visible \.app-page-header,[\s\S]*?\.groups-section\s*\{[^}]*groups-directory-section-enter 0\.7s cubic-bezier\(0\.22, 1, 0\.36, 1\) both;/);
   assert.match(indexStyles, /\.tab-view-groups\.visible \.actions-section\s*\{[^}]*animation-delay:\s*0\.06s;[\s\S]*?\.tab-view-groups\.visible \.groups-section\s*\{[^}]*animation-delay:\s*0\.12s;/);
-  assert.match(indexStyles, /\.tab-view-groups\.visible\.is-initial-route-reveal \.main-header,[\s\S]*?animation-duration:\s*0\.9s;/);
+  assert.match(indexStyles, /\.tab-view-groups\.visible\.is-initial-route-reveal \.app-page-header,[\s\S]*?animation-duration:\s*0\.9s;/);
   assert.match(indexStyles, /@keyframes groups-directory-section-enter\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}\s*\}/);
   assert.match(indexStyles, /prefers-reduced-motion:\s*reduce[\s\S]*?\.tab-view-groups\.visible \.groups-section\s*\{[^}]*animation:\s*none;/);
   assert.match(shellStyles, /prefers-reduced-motion:\s*reduce[\s\S]*?\.tab-view-videos\.visible,[\s\S]*?\.tab-view-articles\.visible\s*\{\s*animation:\s*none;/);

@@ -186,6 +186,12 @@
   }
 }
 
+/* Gruplar sayfasının vurgu rengi: sayfadaki mavi düğmelerle (Davet Koduyla Katıl, Grup kur) aynı ton.
+   Grup dizini CSS'i özel değişken tanımlayamadığı için burada durur. */
+.tab-view-groups .app-page-header {
+  --ph-accent: #2563EB;
+}
+
 /* Mobilde düğmeler ve etiketleri biraz daha küçüktür. */
 @media (max-width: 768px) {
   .app-page-header-action {

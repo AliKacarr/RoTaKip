@@ -80,12 +80,12 @@ LocalStorageManager.memberships = [];
 
 /* ==================== Constants ==================== */
 const CONFIG = {
-    GROUPS_PER_PAGE: 12,
+    GROUPS_PER_PAGE: 6,
     SEARCH_DEBOUNCE_MS: 300,
     TOAST_DURATION_MS: 4000,
     TOAST_HIDE_DELAY_MS: 300,
     NEXT_TOAST_DELAY_MS: 2000,
-    SCROLL_THRESHOLD_PX: 200,
+    SCROLL_THRESHOLD_PX: 900, // Alta varmadan önce yüklemeye başla: kartlar kullanıcı dibe inene kadar hazır olur
     MIN_LOAD_INTERVAL_MS: 600,
     GUEST_GUIDE_DISMISSED_KEY: 'rotakip-groups-guide-dismissed'
 };
@@ -244,9 +244,10 @@ class GroupsPage {
         clearSearch.addEventListener('click', this.clearSearch.bind(this));
 
         // Create group modal
-        // Üstteki düğme davet koduyla katılmayı, sağ alttaki yüzen düğme grup kurmayı açar.
+        // Aramanın yanındaki düğme davet koduyla katılmayı, sağ alttaki yüzen düğme grup kurmayı açar.
         const openCreateGroupBtn = document.getElementById('openCreateGroupBtn');
         const openGroupCreateFab = document.getElementById('openGroupCreateFab');
+        const competitionsButton = document.getElementById('groupsCompetitionsButton');
         const closeModal = document.getElementById('closeModal');
         const cancelCreate = document.getElementById('cancelCreate');
         const createGroupForm = document.getElementById('createGroupForm');
@@ -256,6 +257,8 @@ class GroupsPage {
 
         openCreateGroupBtn.addEventListener('click', () => this.openInviteCodeSheet());
         openGroupCreateFab?.addEventListener('click', () => this.openCreateModal());
+        // Yarışmalar henüz hazır değil: düğme yerinde dursun, dokunana kısa bir bilgi gösterilsin.
+        competitionsButton?.addEventListener('click', () => this.showToast('Yarışmalar çok yakında burada olacak.', 'info'));
         closeModal.addEventListener('click', () => this.closeCreateModal());
         cancelCreate.addEventListener('click', () => this.closeCreateModal());
         createGroupForm.addEventListener('submit', this.handleCreateGroup.bind(this));
@@ -449,8 +452,10 @@ class GroupsPage {
                 }
             } else {
                 // Normal infinite scroll
+                this.showMoreLoader();
                 const skip = this.currentPage * this.groupsPerPage;
-                const response = await fetch(`/api/groups?skip=${skip}&limit=${this.groupsPerPage}&search=${this.searchQuery}`);
+                const exclude = encodeURIComponent(this.groups.map(g => g.groupId).join(','));
+                const response = await fetch(`/api/groups?skip=${skip}&limit=${this.groupsPerPage}&search=${this.searchQuery}&exclude=${exclude}`);
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch groups');
@@ -469,7 +474,8 @@ class GroupsPage {
 
                 this.filteredGroups = this.groups;
                 await this.loadMemberCounts(newGroups);
-                this.renderGroups();
+                this.hideMoreLoader();
+                this.renderGroups({ entrance: 'fade' });
                 this.currentPage++;
 
                 // Eğer yüklenen grup sayısı limit'ten azsa, daha fazla grup yok demektir
@@ -489,6 +495,7 @@ class GroupsPage {
             if (isInitialLoad) {
                 this.showLoading(false);
             }
+            this.hideMoreLoader();
             this.renderGroups();
             finishLoading();
             this.loadingCompletion = null;
@@ -624,10 +631,16 @@ class GroupsPage {
                 const groupCard = this.createGroupCard(group);
                 const animateEntrance = options.animateEntrance !== false
                     && !groupCard.classList.contains('user-group');
-                if (animateEntrance) groupCard.classList.add('hide');
+                if (animateEntrance && options.entrance === 'fade') {
+                    // Kaydırınca gelen kartlar sayfa açılışındaki gibi yalnızca opaklıkla belirir.
+                    groupCard.classList.add('is-entering');
+                    groupCard.addEventListener('animationend', () => groupCard.classList.remove('is-entering'), { once: true });
+                } else if (animateEntrance) {
+                    groupCard.classList.add('hide');
+                }
                 groupsGrid.appendChild(groupCard);
                 cardsById.set(groupId, groupCard);
-                if (animateEntrance) {
+                if (animateEntrance && options.entrance !== 'fade') {
                     setTimeout(() => groupCard.classList.remove('hide'), 50);
                 }
             }
@@ -788,7 +801,7 @@ class GroupsPage {
                     const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
                     const nearBottom = scrollTop + clientHeight >= scrollHeight - CONFIG.SCROLL_THRESHOLD_PX;
                     const now = Date.now();
-                    
+
                     if (nearBottom && !this.isLoading && this.searchQuery === '' && hasMoreGroups && now - lastLoadTime > CONFIG.MIN_LOAD_INTERVAL_MS) {
                         this.loadGroups();
                         lastLoadTime = now;
@@ -809,14 +822,14 @@ class GroupsPage {
                 const newGroups = result.groups.filter(group => !loadedGroupIds.has(group.groupId));
                 
                 // Eğer yeni grup yoksa veya çok az varsa daha fazla grup yok demektir
-                if (newGroups.length === 0 || (result.groups.length < this.groupsPerPage && newGroups.length < 3)) {
+                if (newGroups.length === 0 || result.groups.length < this.groupsPerPage) {
                     hasMoreGroups = false;
                 }
-                
+
                 // Yüklenen grup ID'lerini kaydet
                 result.groups.forEach(group => loadedGroupIds.add(group.groupId));
             }
-            
+
             return result;
         };
     }
@@ -1340,6 +1353,22 @@ class GroupsPage {
         if (chips.length < 2 || !stats.clientWidth) return;
         stats.classList.remove('is-compact');
         if (chips[1].offsetTop > chips[0].offsetTop) stats.classList.add('is-compact');
+    }
+
+    // Kaydırarak yeni sayfa istenirken listenin altında Videolar sekmesindeki gibi üç noktalı yükleyici gösterilir.
+    showMoreLoader() {
+        const grid = document.getElementById('groupsGrid');
+        if (!grid || document.getElementById('groupsMoreLoader')) return;
+        const loader = document.createElement('div');
+        loader.id = 'groupsMoreLoader';
+        loader.className = 'groups-more-loader';
+        loader.setAttribute('aria-label', 'Gruplar yükleniyor');
+        loader.innerHTML = '<span></span><span></span><span></span>';
+        grid.after(loader);
+    }
+
+    hideMoreLoader() {
+        document.getElementById('groupsMoreLoader')?.remove();
     }
 
     showLoading(show, reservePageSpace = false) {

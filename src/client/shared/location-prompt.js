@@ -9,7 +9,7 @@
     const PRAYER_LOCATION_KEY = 'rotakip:prayer-location';
     const LOCATION_CHANGED_EVENT = 'rotakip:prayer-location-changed';
     const ASKED_KEY = 'rotakip:location-asked';
-    const SHOW_DELAY_MS = 1800;
+    const SHOW_DELAY_MS = 1500;
     const SUCCESS_CLOSE_MS = 1800;
 
     function readStorage(key) {
@@ -98,15 +98,35 @@
 
     function whenCookieBannerClosed() {
         const banner = document.getElementById('cookieConsentBanner');
-        if (!banner || window.getComputedStyle(banner).display === 'none') return Promise.resolve();
+        // Çerez kutusu henüz gelmediyse de (cookies.js `data-consent-pending`) açık sayılır.
+        const isOpen = () => window.getComputedStyle(banner).display !== 'none' || banner.dataset.consentPending === 'true';
+        if (!banner || !isOpen()) return Promise.resolve();
         return new Promise(resolve => {
             const observer = new MutationObserver(() => {
-                if (window.getComputedStyle(banner).display === 'none') {
+                if (!isOpen()) {
                     observer.disconnect();
                     resolve();
                 }
             });
-            observer.observe(banner, { attributes: true, attributeFilter: ['style', 'class'] });
+            observer.observe(banner, { attributes: true, attributeFilter: ['style', 'class', 'data-consent-pending'] });
+        });
+    }
+
+    // Konum sorusu namaz vakitleriyle ilgilidir: yalnızca Tesbihat sekmesi açıkken sorulur. Başka sekmede
+    // açılan ziyaretçiye, Tesbihat'a geçene kadar beklenir.
+    function tesbihatVisible() {
+        return Boolean(document.querySelector('.tab-view-tesbihat.visible'));
+    }
+
+    function whenTesbihatVisible() {
+        if (tesbihatVisible()) return Promise.resolve();
+        return new Promise(resolve => {
+            const observer = new MutationObserver(() => {
+                if (!tesbihatVisible()) return;
+                observer.disconnect();
+                resolve();
+            });
+            observer.observe(document.getElementById('tabContent') || document.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
         });
     }
 
@@ -121,10 +141,8 @@
         const dialog = document.createElement('div');
         dialog.className = 'location-prompt';
         dialog.setAttribute('role', 'dialog');
-        dialog.setAttribute('aria-modal', 'true');
         dialog.setAttribute('aria-labelledby', 'locationPromptTitle');
         dialog.innerHTML = `
-            <div class="location-prompt-backdrop" data-location-prompt-close></div>
             <div class="location-prompt-card">
                 <div class="location-prompt-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>
                 <h2 id="locationPromptTitle" class="location-prompt-title">Konumunuzu kullanalım mı?</h2>
@@ -147,7 +165,7 @@
             window.clearTimeout(closeTimer);
             document.removeEventListener('keydown', onKeydown);
             dialog.classList.remove('is-visible');
-            window.setTimeout(() => dialog.remove(), 240);
+            window.setTimeout(() => dialog.remove(), 300);
             if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
         }
 
@@ -191,6 +209,8 @@
         document.addEventListener('keydown', onKeydown);
 
         document.body.appendChild(dialog);
+        // Başlangıç durumu çizilmeden sınıf eklenirse geçiş çalışmaz, panel "çat" diye gelir.
+        void dialog.offsetWidth;
         window.requestAnimationFrame(() => {
             dialog.classList.add('is-visible');
             allowButton.focus({ preventScroll: true });
@@ -219,8 +239,11 @@
         }
 
         await whenPrimaryContentReady();
+        await whenTesbihatVisible();
         await new Promise(resolve => window.setTimeout(resolve, SHOW_DELAY_MS));
         await whenCookieBannerClosed();
+        // Çerez kutusu beklenirken kullanıcı başka sekmeye geçmiş olabilir.
+        await whenTesbihatVisible();
         // Bekleme sırasında başka bir sekmede soru cevaplanmış ya da konum seçilmiş olabilir.
         if (readStorage(ASKED_KEY) || readStorage(PRAYER_LOCATION_KEY)) return;
         writeStorage(ASKED_KEY, String(Date.now()));
