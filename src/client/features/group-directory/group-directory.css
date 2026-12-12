@@ -1852,12 +1852,12 @@ h3#joinGroupName{
     }
 
 .guest-guide {
-        /* Alt menü paneli örtmesin: panel menünün üstündeki alanda ortalanır */
-        padding: 12px 12px calc(59px + 12px + env(safe-area-inset-bottom, 0px));
+        /* Panel ekranın tam ortasında durur: üst ve alt boşluk eşittir, alt menü kadar (kısa ekranda da menüyü örtmez) */
+        padding: calc(59px + 12px + env(safe-area-inset-bottom, 0px)) 12px;
     }
 
     .guest-guide-panel {
-        max-height: calc(100dvh - 59px - 24px - env(safe-area-inset-bottom, 0px));
+        max-height: calc(100dvh - 2 * (59px + 12px + env(safe-area-inset-bottom, 0px)));
         padding: 20px 16px 16px;
         border-radius: 18px;
     }
