@@ -1857,6 +1857,7 @@ h3#joinGroupName{
     }
 
     .guest-guide-panel {
+        max-height: calc(100dvh - 59px - 24px - env(safe-area-inset-bottom, 0px));
         padding: 20px 16px 16px;
         border-radius: 18px;
     }
@@ -1869,15 +1870,17 @@ h3#joinGroupName{
     }
 
     .guest-guide-title {
+        margin-bottom: 6px;
         font-size: 20px;
     }
 
     .guest-guide-lead {
         margin-bottom: 12px;
-        font-size: 14px;
+        font-size: 16px;
     }
 
     .guest-guide-list {
+        gap: 8px;
         margin-bottom: 14px;
     }
 
@@ -1892,16 +1895,12 @@ h3#joinGroupName{
         font-size: 14px;
     }
 
-    .guest-guide-list {
-        gap: 8px;
-    }
-
     .guest-guide-step-text {
-        font-size: 13px;
+        font-size: 15px;
     }
 
     .guest-guide-step-text strong {
-        font-size: 14px;
+        font-size: 16px;
     }
 
     .modal {

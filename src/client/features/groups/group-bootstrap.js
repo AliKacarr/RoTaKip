@@ -482,12 +482,7 @@ async function validateGroup() {
           window.isPrivateGroupAccessModal = true;
           
           showModal(groupsAuthLoginModal);
-          
-          // Modal içindeki bilgilendirme mesajını güncelle
-          const loginTitle = document.querySelector('#groupsAuthLoginModal .groups-auth-login-modal-title h2');
-          if (loginTitle) {
-            loginTitle.textContent = 'Gizli Gruba Erişim';
-          }
+          window.updateLoginGroupInfo?.(group);
           
           const loginSubtitle = document.querySelector('#groupsAuthLoginModal .groups-auth-login-modal-subtitle');
           if (loginSubtitle) {

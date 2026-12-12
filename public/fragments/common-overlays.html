@@ -408,10 +408,13 @@
     <div id="groupsAuthLoginModal" class="groups-auth-login-modal">
       <div class="groups-auth-login-modal-content">
         <div class="groups-auth-login-modal-header">
-          <div class="groups-auth-login-modal-icon">
-            <i class="fas fa-user-circle"></i>
+          <div class="groups-auth-login-modal-avatar">
+            <img id="groupsAuthLoginGroupAvatar" src="/images/open-book.webp" alt="Grup Avatar">
           </div>
-          <h2 class="groups-auth-login-modal-title">Gruba Giriş Yap</h2>
+          <div class="groups-auth-login-modal-details">
+            <h2 class="groups-auth-login-modal-title" id="groupsAuthLoginGroupName">Gruba Giriş Yap</h2>
+            <p class="groups-auth-login-modal-group-id" id="groupsAuthLoginGroupId">Gruba Giriş Yap</p>
+          </div>
           <button class="groups-auth-login-close-btn" id="closeGroupsAuthLoginModal">
             <i class="fas fa-times"></i>
           </button>
@@ -430,6 +433,7 @@
 
           <form id="groupsAuthLoginForm" class="groups-auth-login-form">
             <div class="groups-auth-form-group">
+              <label class="groups-auth-form-label" for="groupsAuthLoginName">Üye Adı</label>
               <div class="groups-auth-input-container">
                 <i class="fas fa-id-card groups-auth-input-icon"></i>
                 <input type="text" id="groupsAuthLoginName" class="groups-auth-form-input"
@@ -438,6 +442,7 @@
             </div>
 
             <div class="groups-auth-form-group">
+              <label class="groups-auth-form-label" for="groupsAuthLoginPassword">Üye Şifresi</label>
               <div class="groups-auth-input-container">
                 <i class="fas fa-lock groups-auth-input-icon"></i>
                 <input type="password" id="groupsAuthLoginPassword" class="groups-auth-form-input"

@@ -40,18 +40,47 @@ window.initializeAdminModal = function initializeAdminModal() {
             showAdminInfoPanel();
         } else {
             hideInfoMessage(); // Normal giriş için bilgilendirme mesajını gizle
+            updateLoginGroupInfo();
             showModal(groupsAuthLoginModal);
         }
     });
+
+    // Giriş penceresinin başlığı katılma isteği paneli gibi grubun resmini, adını ve @kimliğini gösterir.
+    function updateLoginGroupInfo(groupOverride) {
+        const nameEl = document.getElementById('groupsAuthLoginGroupName');
+        const idEl = document.getElementById('groupsAuthLoginGroupId');
+        const avatarEl = document.getElementById('groupsAuthLoginGroupAvatar');
+        if (!nameEl || !idEl) return;
+        const fallbackAvatar = '/images/open-book.webp';
+        const rawId = window.groupid || (typeof getGroupIdFromUrl === 'function' ? getGroupIdFromUrl() : '');
+        const groupId = rawId && rawId !== 'app-shell.html' ? rawId : '';
+        const apply = group => {
+            const name = (group && group.groupName) || (groupId ? groupId.charAt(0).toUpperCase() + groupId.slice(1) : 'Gruba Giriş Yap');
+            nameEl.textContent = name;
+            idEl.textContent = groupId ? '@' + groupId : '';
+            idEl.hidden = !groupId;
+            if (avatarEl) {
+                avatarEl.alt = group && group.groupName ? group.groupName + ' Avatar' : 'Grup Avatar';
+                avatarEl.onerror = function () { this.onerror = null; this.src = fallbackAvatar; };
+                avatarEl.src = (group && group.groupImage) || fallbackAvatar;
+            }
+        };
+        const cached = groupOverride || (window.currentGroupData && window.currentGroupData.groupName ? window.currentGroupData : null);
+        apply(cached);
+        if (cached || !groupId) return;
+        fetch(`/api/group/${encodeURIComponent(groupId)}`)
+            .then(response => (response.ok ? response.json() : null))
+            .then(data => { if (data && data.group && window.groupid === groupId) apply(data.group); })
+            .catch(() => {});
+    }
+    window.updateLoginGroupInfo = updateLoginGroupInfo;
 
     // Misafir kartındaki (Grubum › sıralamanın üstü) "Giriş Yap" düğmesi; "Katılma İsteği" için aşağıdaki openGroupJoin.
     window.openGroupLogin = function () {
         if (LocalStorageManager.isUserLoggedIn()) return;
         hideInfoMessage(); // Normal giriş için bilgilendirme mesajını gizle
+        updateLoginGroupInfo();
         showModal(groupsAuthLoginModal);
-        if (typeof updateLoginGroupInfo === 'function') {
-            updateLoginGroupInfo();
-        }
     };
 
     // Modal show/hide functions

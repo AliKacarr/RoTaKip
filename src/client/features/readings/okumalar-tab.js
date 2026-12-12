@@ -246,6 +246,18 @@
     releasedSections.delete(section);
   }
 
+  // Yeni görünüm/grup kurulurken eski süre sayaçları ve "beklemeden açıl" izinleri silinir.
+  function clearAllPendingWatches() {
+    pendingTimers.forEach(timer => window.clearTimeout(timer));
+    pendingTimers.clear();
+    releasedSections.clear();
+  }
+
+  // Bölümün kartları gerçekten çizilmiş mi (süre dolduğu için iskeletsiz açılmış olması sayılmaz).
+  function sectionSettled(section) {
+    return SECTION_READY[section] ? SECTION_READY[section]() : true;
+  }
+
   function skeletonCard(rows, options = {}) {
     const lines = Array.from({ length: rows }, (_, index) => `
       <span class="ok-skel-row">
@@ -275,7 +287,7 @@
   function syncPending() {
     document.querySelectorAll('.okumalar-bolum').forEach(panel => {
       const section = panel.dataset.okumalarBolum;
-      const settled = SECTION_READY[section] ? SECTION_READY[section]() : true;
+      const settled = sectionSettled(section);
       const ready = settled || releasedSections.has(section);
       const wasPending = panel.classList.contains('is-pending');
       if (!ready) {
@@ -302,7 +314,14 @@
     const previous = activeSection;
     const changed = target !== activeSection;
     activeSection = target;
-    if (changed) groupRenderStarted.value = false;
+    if (changed) {
+      groupRenderStarted.value = false;
+      // Bekleme süresi yalnız açık bölüm için işler: bölümden çıkılınca sayaç iptal edilir. Yoksa çizimi bitmeden
+      // terk edilen (ya da başka gruba geçilen) bölüm sonradan "hazır" sayılır ve bir sonraki açılışta iskelet
+      // yerine yalnız Grup mesajları ile footer görünür, sıralama/istatistikler ardından gelirdi.
+      if (previous) clearPendingWatch(previous);
+      releasedSections.delete(target);
+    }
     tabs().forEach(tab => {
       const active = tab.dataset.bolum === target;
       tab.classList.toggle('is-active', active);
@@ -331,9 +350,11 @@
       // İlk kurulumda görünüm henüz gizlidir; efekti görünüm açılırken shell-router başlatır (cascade()).
       if (previous && !shownPanel?.classList.contains('is-pending')) startCascade(shownPanel);
       window.clearTimeout(renderTimer);
-      if (previous && renderedSections.has(target) && !prefersReducedMotion() && !shownPanel?.classList.contains('is-pending')) {
+      if (previous && renderedSections.has(target) && sectionSettled(target) && !prefersReducedMotion()
+        && !shownPanel?.classList.contains('is-pending')) {
         // Daha önce çizilmiş bölümün yenilenmesi kartlar sırayla belirdikten sonra yapılır; kartlar yeniden kurulup
-        // efekt yarıda kesilmesin, ağır çizim de animasyonu duraksatmasın.
+        // efekt yarıda kesilmesin, ağır çizim de animasyonu duraksatmasın. Kartları henüz çizilmemiş bölüm
+        // (ör. başka gruba geçince boşaltılmış) beklemeden çizilir.
         renderTimer = window.setTimeout(() => {
           if (activeSection === target) onSectionShown(target);
         }, CASCADE_WINDOW_MS);
@@ -594,6 +615,7 @@
 
   window.RoTaKipOkumalarSections = Object.freeze({
     init() {
+      clearAllPendingWatches();
       bindTabs();
       refreshAccess();
       window.updateOkumalarHeroMeta();
