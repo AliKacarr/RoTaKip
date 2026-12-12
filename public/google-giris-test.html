@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google giriş testi</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+    button { font-size: 16px; padding: 12px 18px; border-radius: 8px; border: 1px solid #888; background: #fff; }
+    pre { background: #f4f4f9; padding: 12px; border-radius: 8px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>Google giriş testi</h1>
+  <p>Geçici sayfa. Oturum açmaz, sadece Google'ın döndürdüğü bilgileri gösterir.</p>
+  <p id="mode"></p>
+  <div id="googleButton"></div>
+  <button id="nativeButton" hidden>Google ile giriş yap (uygulama)</button>
+  <pre id="result">Henüz giriş yapılmadı.</pre>
+  <script>
+    const result = document.getElementById('result');
+    const nativePlugin = window.Capacitor?.Plugins?.SocialLogin || null;
+    const isApp = typeof window.isNativeApp === 'function' ? window.isNativeApp() : !!window.Capacitor?.isNativePlatform?.();
+    document.getElementById('mode').textContent = isApp
+      ? 'Ortam: Android uygulaması — eklenti ' + (nativePlugin ? 'VAR' : 'YOK (uygulama eski sürüm)')
+      : 'Ortam: tarayıcı';
+
+    async function verify(credential) {
+      result.textContent = 'Doğrulanıyor…';
+      const res = await fetch('/api/auth/google/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential })
+      });
+      result.textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    async function init() {
+      const res = await fetch('/api/auth/google/config');
+      const config = await res.json();
+      if (!config.success) { result.textContent = config.error; return; }
+
+      if (isApp) {
+        if (!nativePlugin) { result.textContent = 'Bu uygulama sürümünde Google eklentisi yok. Yeni sürümü yükleyin.'; return; }
+        const button = document.getElementById('nativeButton');
+        button.hidden = false;
+        button.addEventListener('click', async () => {
+          try {
+            result.textContent = 'Google hesap seçici açılıyor…';
+            await nativePlugin.initialize({ google: { webClientId: config.clientId, skipAuthOnlyAuthorizationAfterSignIn: true } });
+            const response = await nativePlugin.login({ provider: 'google', options: {} });
+            const idToken = response?.result?.idToken;
+            if (!idToken) { result.textContent = 'idToken dönmedi:\n' + JSON.stringify(response, null, 2); return; }
+            await verify(idToken);
+          } catch (error) {
+            result.textContent = 'Hata: ' + (error?.message || JSON.stringify(error));
+          }
+        });
+        return;
+      }
+
+      await new Promise(resolve => {
+        const wait = () => (window.google && google.accounts ? resolve() : setTimeout(wait, 50));
+        wait();
+      });
+      google.accounts.id.initialize({ client_id: config.clientId, callback: response => verify(response.credential) });
+      google.accounts.id.renderButton(document.getElementById('googleButton'), {
+        theme: 'outline', size: 'large', text: 'signin_with', locale: 'tr'
+      });
+    }
+    init();
+  </script>
+</body>
+</html>

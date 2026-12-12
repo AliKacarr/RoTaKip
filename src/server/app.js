@@ -25,6 +25,7 @@ const { createAnnouncementService } = require('./modules/announcements/announcem
 const { createAuthMiddleware } = require('./modules/auth/auth.middleware');
 const { registerAdminAuthRoutes } = require('./modules/auth/admin-auth.routes');
 const { registerAuthRoutes } = require('./modules/auth/auth.routes');
+const { registerGoogleAuthRoutes } = require('./modules/auth/google-auth.routes');
 const { registerCeteleRoutes } = require('./modules/cetele/cetele.routes');
 const { createCeteleService } = require('./modules/cetele/cetele.service');
 const { handleLoginStreak } = require('./modules/auth/login-streak.service');
@@ -177,6 +178,7 @@ registerTesbihatRoutes(app, routeDependencies);
 registerDropboxRoutes(app, routeDependencies);
 registerGroupRoutes(app, routeDependencies);
 registerAuthRoutes(app, routeDependencies);
+registerGoogleAuthRoutes(app, routeDependencies);
 registerUserRoutes(app, routeDependencies);
 registerReadingRoutes(app, routeDependencies);
 registerCeteleRoutes(app, routeDependencies);
