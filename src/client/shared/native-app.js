@@ -33,7 +33,7 @@
     // yazı tipleri) sayfa açıldıktan sonra boşta ve en fazla OFFLINE_WARM_INTERVAL_MS'de bir tazelenir.
     const OFFLINE_WORKER_URL = '/offline-worker.js';
     // İşçinin indirdiği içerik listesi değişince sondaki sürüm artırılır: herkes 12 saati beklemeden yeniden indirir.
-    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at:4';
+    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at:5';
     const OFFLINE_WARM_INTERVAL_MS = 12 * 60 * 60 * 1000;
     const PRAYER_LOCATION_KEY = 'rotakip:prayer-location'; // prayer-schedule.js
     const DEFAULT_PRAYER_LOCATION_ID = 9541; // prayer-schedule.js (İstanbul merkez)
@@ -54,10 +54,32 @@
         }
     }
 
-    async function warmOfflineContent() {
+    // İşçi güncellenmişse (uygulama güncellemesinden sonraki ilk açılış) yeni işçi kurulurken `ready` hâlâ
+    // ESKİ işçiyi verir; indirme mesajı onun bilmediği içeriği (ör. makale paketi) indirmez, "indirildi" işareti
+    // de 12 saat boyunca yeniden denemeyi engellerdi. Bu yüzden yeni işçi etkinleşene kadar (en çok 20 sn) beklenir.
+    function waitForWorkerActivation(registration) {
+        const pending = registration.installing || registration.waiting;
+        if (!pending || pending.state === 'activated') return Promise.resolve();
+        return new Promise(resolve => {
+            const finish = () => {
+                window.clearTimeout(timer);
+                pending.removeEventListener('statechange', onChange);
+                resolve();
+            };
+            const onChange = () => {
+                if (pending.state === 'activated' || pending.state === 'redundant') finish();
+            };
+            const timer = window.setTimeout(finish, 20000);
+            pending.addEventListener('statechange', onChange);
+            onChange();
+        });
+    }
+
+    async function warmOfflineContent(registered) {
         if (navigator.onLine === false) return;
         const lastWarm = Number(readStorage(OFFLINE_WARM_KEY)) || 0;
         if (Date.now() - lastWarm < OFFLINE_WARM_INTERVAL_MS) return;
+        if (registered) await waitForWorkerActivation(registered);
         const registration = await navigator.serviceWorker.ready;
         if (!registration.active) return;
         const storedLocation = Number.parseInt(readStorage(PRAYER_LOCATION_KEY), 10);
@@ -72,7 +94,7 @@
         if (!('serviceWorker' in navigator)) return;
         const start = () => {
             navigator.serviceWorker.register(OFFLINE_WORKER_URL)
-                .then(() => warmOfflineContent())
+                .then(registered => warmOfflineContent(registered))
                 .catch(error => console.warn('İnternetsiz kullanım hazırlanamadı:', error));
         };
         // İlk açılıştaki yüklemeyle yarışmasın: sayfa yüklendikten sonra boşta başlar.
