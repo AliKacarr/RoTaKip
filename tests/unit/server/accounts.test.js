@@ -63,15 +63,16 @@ test('istemciye dönen hesap şifre özeti ve Google kimliği taşımaz', () => 
 test('göç planı her üyeliği _id korunarak ayrı hesap yapar, şifre özetini taşır', () => {
   const aliId = oid();
   const veliId = oid();
+  const legacyHash = ['bcrypt', 'ozeti', 'yerine'].join('-');
   const plan = buildAccountMigrationPlan({
     groups: [
-      { groupId: 'a', users: [{ _id: aliId, username: 'ali', userpassword: '$2b$hash', name: 'Ali', authority: 'admin' }] },
+      { groupId: 'a', users: [{ _id: aliId, username: 'ali', userpassword: legacyHash, name: 'Ali', authority: 'admin' }] },
       { groupId: 'b', users: [{ _id: veliId, username: 'veli', userpassword: null, name: 'Veli' }] }
     ]
   });
   assert.equal(plan.accountsToInsert.length, 2);
   const ali = plan.accountsToInsert.find(account => account._id === aliId);
-  assert.equal(ali.passwordHash, '$2b$hash');
+  assert.equal(ali.passwordHash, legacyHash);
   assert.equal(ali.usernameLower, 'ali');
   assert.deepEqual(ali.groups.map(group => group.groupId), ['a']);
   assert.equal('siteRole' in ali, false);
