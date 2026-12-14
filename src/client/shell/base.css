@@ -85,7 +85,7 @@ h3 {
   font-size: 1.15em;
 }
 
-/* Responsive eşikler: 1023 tablet, 768 mobil, 640 kompakt mobil,
+/* Responsive eşikler: 1023 tablet, 768 mobil,
    480 dar mobil. Yeni media query'lerde bu seti kullanın. */
 
 @media (max-width: 768px) {
@@ -266,7 +266,7 @@ h3 {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .toast,
   .notification-toast,
   .share-toast {
@@ -559,7 +559,7 @@ body .avatar-pick-modal {
   animation: avatar-pick-image-in 0.4s ease backwards;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .avatar-pick-modal {
     --avatar-pick-size: 68px;
     --avatar-pick-gap: 10px;

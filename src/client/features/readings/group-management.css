@@ -870,7 +870,7 @@
   border-radius: 0 0 12px 12px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .ok-manage-row {
     gap: 12px;
     padding: 10px;
@@ -1457,7 +1457,7 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .rk-sheet.ok-manage-sheet-info {
         width: 100%;
     }

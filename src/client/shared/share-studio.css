@@ -1276,7 +1276,7 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .share-studio-backdrop {
         padding: 0;
     }

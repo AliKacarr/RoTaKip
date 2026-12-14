@@ -1993,7 +1993,7 @@ h3#joinGroupName{
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .tab-view-groups .modal {
         bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     }
@@ -2183,7 +2183,7 @@ h3#joinGroupName{
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .create-group-fab {
         right: 16px;
         bottom: calc(59px + env(safe-area-inset-bottom, 0px) + 14px);

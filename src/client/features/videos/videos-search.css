@@ -1399,7 +1399,7 @@ html.videos-search-locked {
 }
 
 /* Telefon: tam genişlik küçük resim; altında kanal logosu, kalın başlık, "kanal ▷izlenme tarih" ve ⋯. */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .videos-search-results {
     gap: 22px;
   }

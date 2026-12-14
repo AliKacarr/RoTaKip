@@ -779,7 +779,7 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .tefekkur-ilahi-stage.is-mini {
         width: 208px;
     }
@@ -849,7 +849,7 @@
 /* --- Alt çalar --------------------------------------------------------------------------------- */
 /* Listede aşağı inilince oynatıcı ekrandan çıkar; alt menünün üstünde tek bir panel (tefekkur-ilahi-bar.js) durur:
    kapak, ilahi adı, kanal adı, süre çubuğu (geçen / toplam süre), beğen, önceki, oynat/duraklat, sonraki, beğenme.
-   Ölçüler ilahiler sayfasıyla aynı kademeleri izler (>768 / ≤768 / ≤480); 1023 ve 640 çubuğun alt menüye göre
+   Ölçüler ilahiler sayfasıyla aynı kademeleri izler (>768 / ≤768 / ≤480); 1023 çubuğun alt menüye göre
    konumunu ve yerleşimini (geniş: kontroller üst satırda; dar: kontroller en alt satırda) belirler. */
 body {
     --ilahi-bar-h: 128px;
@@ -1250,7 +1250,7 @@ html[data-keyboard-open] .tefekkur-ilahi-bar {
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     /* Alt menü 59px'e iner; dar çubukta kontroller kendi satırına iner. */
     body {
         --ilahi-bar-h: 170px;

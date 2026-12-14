@@ -501,7 +501,7 @@ body {
 }
 
 /* ---------- Mobil düzen ---------- */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     body {
         padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     }

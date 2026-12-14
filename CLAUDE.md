@@ -53,7 +53,7 @@ Requires a `.env` (see `.env.example`): `MONGO_URI`, `DB_NAME`, `SESSION_SECRET`
 ## Conventions enforced by tests/lint
 
 - `tests/integration/client/app-shell.test.js` asserts concrete markup, CSS values, and structure of the shell/fragments (e.g. nav item count/order, unique DOM ids across fragments, specific colors). UI changes often require updating these assertions.
-- CSS `@media (max-width: …)` breakpoints must be one of **1023, 768, 640, 480** px.
+- CSS `@media (max-width: …)` breakpoints must be one of **1023, 768, 480** px.
 - Files/folders use `kebab-case` with descriptive names (no generic `script.js`, `style.css`, `index.js`).
 - ESLint: `public/app/**` is ESM with `no-undef` as error; other client code is `script` mode with `no-undef` off; server code is CommonJS. Unused args prefixed with `_` are ignored.
 - Terser strips `console.log/debug/info` from client bundles; use `console.warn/error` for anything that must survive in production.

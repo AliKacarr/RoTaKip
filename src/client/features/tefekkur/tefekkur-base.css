@@ -539,7 +539,7 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .tefekkur-page {
         --tf-bottom-offset: calc(58px + env(safe-area-inset-bottom, 0px));
     }

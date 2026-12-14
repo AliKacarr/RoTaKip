@@ -1160,7 +1160,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .ok-stats-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

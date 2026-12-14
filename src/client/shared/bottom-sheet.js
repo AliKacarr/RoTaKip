@@ -164,7 +164,7 @@
 
     // Aşağı sürükleyerek kapatma (telefon). Tutamaç, başlık ya da içerik sürüklenebilir; içerik
     // kaydırılmışsa (en üstte değilse) önce normal kaydırma çalışır, panel ancak en üstteyken iner.
-    const sheetMode = window.matchMedia('(max-width: 640px)');
+    const sheetMode = window.matchMedia('(max-width: 768px)');
     const drag = { state: 'idle', startX: 0, startY: 0, offset: 0, lastY: 0, lastTime: 0, velocity: 0 };
 
     function isScrolledInside(target) {

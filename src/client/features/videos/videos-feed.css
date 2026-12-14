@@ -1044,7 +1044,7 @@
 }
 
 /* Dar ekranda kutular alt alta, yatay satırlar olur: simge solda, metin ortada, oynat düğmesi sağda. */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .videos-listen-head {
     align-items: center;
   }

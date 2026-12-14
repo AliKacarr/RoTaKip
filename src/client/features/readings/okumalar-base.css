@@ -691,7 +691,7 @@ img.rk-fade.is-revealing {
   cursor: default;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .okumalar-sections {
     margin-top: 10px;
   }

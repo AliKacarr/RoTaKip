@@ -1331,7 +1331,7 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .videos.has-mini-player .videos-watch-stage {
     bottom: calc(59px + env(safe-area-inset-bottom, 0px) + 52px);
     width: 58vw;

@@ -168,7 +168,7 @@
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
-    const SHEET_MOBILE_QUERY = '(max-width: 640px)';
+    const SHEET_MOBILE_QUERY = '(max-width: 768px)';
     const SHEET_DRAG_CLOSE_RATIO = 0.3;
     const SHEET_DRAG_CLOSE_MIN = 90;
     const SHEET_FLING_VELOCITY = 0.6;

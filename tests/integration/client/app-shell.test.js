@@ -34,7 +34,7 @@ function assertUniqueIds(files) {
 }
 
 test('istemci stilleri ortak responsive breakpoint setini kullanır', () => {
-  const allowedBreakpoints = new Set([1023, 768, 640, 480]);
+  const allowedBreakpoints = new Set([1023, 768, 480]);
   const violations = [];
   fs.readdirSync(clientDir, { recursive: true })
     .filter(fileName => fileName.endsWith('.css'))
@@ -142,7 +142,7 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.match(shellStyles, /@media \(max-width:\s*1023px\)[\s\S]*?\.app-navigation-icon\s*\{[^}]*font-size:\s*36px;/s);
   assert.match(shellStyles, /\.app-navigation-item\.is-tap-feedback::before\s*\{[^}]*app-navigation-tap-fade 560ms ease-in-out both/s);
   assert.match(shellStyles, /\.app-navigation-item::before\s*\{[^}]*inset:\s*0 -10px;[^}]*border-radius:\s*16px \/ 50%;[^}]*background:\s*#c4c4c4/s);
-  assert.match(shellStyles, /@media \(max-width:\s*640px\)[\s\S]*?\.app-navigation-item::before\s*\{[^}]*inset:\s*0 -8px;[^}]*border-radius:\s*12px \/ 50%;/s);
+  assert.match(shellStyles, /@media \(max-width:\s*768px\)[\s\S]*?\.app-navigation-item::before\s*\{[^}]*inset:\s*0 -8px;[^}]*border-radius:\s*12px \/ 50%;/s);
   assert.match(shellStyles, /\.app-navigation-item:first-child\s*\{[^}]*border-radius:\s*0 20px 20px 0 \/ 0 44px 44px 0/s);
   assert.match(shellStyles, /\.app-navigation-item:last-child\s*\{[^}]*border-radius:\s*20px 0 0 20px \/ 44px 0 0 44px/s);
   assert.match(shellStyles, /\.app-navigation-icon\s*\{[^}]*display:\s*flex;[^}]*width:\s*1em;[^}]*height:\s*1em;[^}]*line-height:\s*1/s);
@@ -177,8 +177,8 @@ test('ilk dört sekme ve ortak alanlar mobilde taşmadan kompakt düzene geçer'
   const cookies = readClient('shared/cookies.css');
 
   assert.match(base, /@media \(max-width:\s*768px\)[\s\S]*?body\.app-shell-body > \.app-shell-container[\s\S]*?box-sizing:\s*border-box;[\s\S]*?overflow-x:\s*clip;/);
-  assert.match(shell, /@media \(max-width:\s*640px\)[\s\S]*?min-height:\s*58px;[\s\S]*?font-size:\s*11px;[\s\S]*?font-size:\s*clamp\(20px, 5\.8vw, 24px\)/);
-  assert.match(shell, /@media \(max-width:\s*640px\)[\s\S]*?\.app-navigation\s*\{[^}]*height:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(shell, /@media \(max-width:\s*768px\)[\s\S]*?min-height:\s*58px;[\s\S]*?font-size:\s*11px;[\s\S]*?font-size:\s*clamp\(20px, 5\.8vw, 24px\)/);
+  assert.match(shell, /@media \(max-width:\s*768px\)[\s\S]*?\.app-navigation\s*\{[^}]*height:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(tefekkurHome, /@media \(max-width:\s*768px\)[\s\S]*?\.tefekkur-section-row\s*\{[^}]*min-height:\s*68px;/);
   assert.match(tefekkurSlider, /@media \(max-width:\s*768px\)[\s\S]*?\.tefekkur-slider-action\s*\{[^}]*min-height:\s*56px;/);
   assert.match(videosBase, /@media \(max-width:\s*768px\)[\s\S]*?\.videos-sections\s*\{[^}]*padding:\s*0 14px;/);
@@ -207,9 +207,9 @@ test('ilk dört sekme ve ortak alanlar mobilde taşmadan kompakt düzene geçer'
   assert.match(footer, /\.footer-section\.app-download \.social-contact-link\s*\{[^}]*color:\s*#fff;[^}]*background:\s*#0095f6;[\s\S]*?\.footer-section\.app-download \.social-contact-link i\s*\{[^}]*display:\s*inline-flex;[^}]*align-items:\s*center;[^}]*color:\s*#fff;/);
   assert.doesNotMatch(footer, /@media \(min-width:\s*769px\)/);
   assert.doesNotMatch(footerHtml, /wa\.me|>Bize Ulaşın</);
-  assert.match(cookies, /@media \(max-width:\s*640px\)[\s\S]*?\.cookie-consent-banner\s*\{[^}]*max-height:\s*calc\(100dvh - 96px - env\(safe-area-inset-bottom, 0px\)\);[^}]*overflow-y:\s*auto;/);
-  assert.match(cookies, /@media \(max-width:\s*640px\)[\s\S]*?\.cookie-button\s*\{[^}]*min-height:\s*36px;[^}]*flex:\s*1 1 0;[^}]*font-size:\s*14px;/);
-  assert.match(shell, /@media \(max-width:\s*640px\)[\s\S]*?\.route-loader-star\s*\{[^}]*font-size:\s*30px;[\s\S]*?\.route-loader-line\s*\{[^}]*width:\s*27px;[\s\S]*?\.route-loader-line span\s*\{[^}]*font-size:\s*16px;/);
+  assert.match(cookies, /@media \(max-width:\s*768px\)[\s\S]*?\.cookie-consent-banner\s*\{[^}]*max-height:\s*calc\(100dvh - 96px - env\(safe-area-inset-bottom, 0px\)\);[^}]*overflow-y:\s*auto;/);
+  assert.match(cookies, /@media \(max-width:\s*768px\)[\s\S]*?\.cookie-button\s*\{[^}]*min-height:\s*36px;[^}]*flex:\s*1 1 0;[^}]*font-size:\s*14px;/);
+  assert.match(shell, /@media \(max-width:\s*768px\)[\s\S]*?\.route-loader-star\s*\{[^}]*font-size:\s*30px;[\s\S]*?\.route-loader-line\s*\{[^}]*width:\s*27px;[\s\S]*?\.route-loader-line span\s*\{[^}]*font-size:\s*16px;/);
 });
 
 test('uygulama kabuğundaki yukarı çık butonunu yalnız shell stillendirir', () => {
@@ -650,7 +650,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(directory, /openCreateGroupBtn\.addEventListener\('click', \(\) => this\.openInviteCodeSheet\(\)\)[\s\S]*?openGroupCreateFab\?\.addEventListener\('click', \(\) => this\.openCreateModal\(\)\)/);
   assert.match(directory, /openInviteCodeSheet\(\) \{\s*window\.RoTaKipInviteCode\?\.open\(\);/);
   assert.match(readClient('shared/invite-code-sheet.js'), /fetch\('\/api\/invite-code\/resolve'[\s\S]*?window\.location\.assign\(`\/grup\/\$\{encodeURIComponent\(data\.groupId\)\}\/\?quick-login&invite=\$\{encodeURIComponent\(code\)\}`\)/);
-  assert.match(directoryStyles, /@media \(max-width:\s*640px\)\s*\{\s*\.create-group-fab\s*\{[^}]*bottom:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\) \+ 14px\)/);
+  assert.match(directoryStyles, /@media \(max-width:\s*768px\)\s*\{\s*\.create-group-fab\s*\{[^}]*bottom:\s*calc\(59px \+ env\(safe-area-inset-bottom, 0px\) \+ 14px\)/);
     assert.doesNotMatch(directoryHtml, /<!DOCTYPE|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>)|id="appNavigation"|<script(?:\s|>)|class="site-footer"/i);
   assert.match(router, /activeView && activeView !== view\) activeView\.remove\(\)/);
   assert.match(router, /isPreparingGroupsFirstLoad = route\.name === 'groups' && !lifecycleCache\.has\(view\)[\s\S]*?classList\.toggle\('is-preparing-return', isPreparingGroupsFirstLoad\)[\s\S]*?tabContent\.appendChild\(view\)/);
@@ -692,7 +692,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.doesNotMatch(directoryStyles, /\.tab-view-groups \.join-modal-content(?:::before)?\s*[,{][^}]*(?:border-radius:\s*24px 24px 0 0|mg-sheet-up)/);
   // Pencereler alt menünün görünen üst kenarına oturur (menü -1px ile durduğu için 80px / 58px).
   assert.match(directoryStyles, /@media \(max-width:\s*1023px\)[\s\S]*?\.tab-view-groups \.modal\s*\{[^}]*bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(directoryStyles, /@media \(max-width:\s*640px\)[\s\S]*?\.tab-view-groups \.modal\s*\{[^}]*bottom:\s*calc\(58px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(directoryStyles, /@media \(max-width:\s*768px\)[\s\S]*?\.tab-view-groups \.modal\s*\{[^}]*bottom:\s*calc\(58px \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(directoryStyles, /html\[data-keyboard-open\] \.tab-view-groups \.modal\s*\{\s*bottom:\s*0;/);
   assert.match(directoryHtml, /class="groups-directory-ready-images-btn"[\s\S]*?avatar-picker-sparkle[^>]*>✨<[\s\S]*?Avatar seç/);
   assert.equal((directoryHtml.match(/✨/g) || []).length, 3);
@@ -1419,7 +1419,7 @@ test('Avatar seçici pencereleri tek ortak bileşendir ve üye özeti iki sütun
   assert.match(baseStyles, /\.avatar-pick-modal\s*\{[^}]*display:\s*none;[^}]*position:\s*fixed;/s);
   assert.match(baseStyles, /\.avatar-pick-modal\.show\s*\{[^}]*display:\s*flex;/s);
   assert.match(baseStyles, /\.avatar-pick-item\s*\{[^}]*width:\s*var\(--avatar-pick-size, 80px\)/s);
-  assert.match(baseStyles, /@media \(max-width: 640px\)\s*\{\s*\.avatar-pick-modal\s*\{[^}]*--avatar-pick-size:\s*68px/s);
+  assert.match(baseStyles, /@media \(max-width: 768px\)\s*\{\s*\.avatar-pick-modal\s*\{[^}]*--avatar-pick-size:\s*68px/s);
   assert.doesNotMatch(cardStyles, /\.user-card\b/);
   assert.match(cardStyles, /\.ok-member-facts\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
 });

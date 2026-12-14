@@ -1214,7 +1214,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .videos {
     --videos-shorts-height: calc(100dvh - 59px - env(safe-area-inset-bottom, 0px));
   }

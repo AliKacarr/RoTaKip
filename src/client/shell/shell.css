@@ -340,7 +340,7 @@ body.initial-tab-loading { overflow: hidden; }
   50% { transform: translateY(-10px); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .initial-tab-loader {
     padding: max(20px, env(safe-area-inset-top, 0px)) 20px
       max(20px, env(safe-area-inset-bottom, 0px));
@@ -498,7 +498,7 @@ body.initial-tab-loading { overflow: hidden; }
   #scrollToTopBtn { bottom: calc(80px + 18px + env(safe-area-inset-bottom, 0px)); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   body.app-shell-body {
     padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
   }

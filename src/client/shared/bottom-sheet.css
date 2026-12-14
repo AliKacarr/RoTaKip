@@ -120,7 +120,7 @@ body.rk-sheet-open {
   opacity: 0;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .rk-sheet-backdrop {
     align-items: flex-end;
     padding: 0;
@@ -154,7 +154,7 @@ body.app-shell-body > .rk-sheet-backdrop {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   body.app-shell-body > .rk-sheet-backdrop {
     padding-left: 0;
   }

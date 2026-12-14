@@ -110,7 +110,7 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .cookie-consent-banner {
         max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
         overflow-y: auto;
