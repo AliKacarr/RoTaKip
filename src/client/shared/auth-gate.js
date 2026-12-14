@@ -36,8 +36,11 @@
         return false;
     }
 
+    // Bilinen bir hesap yoksa giriş yapılmamış sayılır: internetsiz açılışta ('offline') yalnız bu cihazda
+    // daha önce giriş yapılmış hesap (önbellek) kapıyı geçirir; hiç giriş yapılmamışsa kapı açılır.
     function isSignedOut() {
-        return accountApi.current().status === 'signed-out';
+        const current = accountApi.current();
+        return current.status === 'signed-out' || !current.account;
     }
 
     function escapeHtml(value) {

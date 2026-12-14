@@ -15,7 +15,8 @@
     radial-gradient(120% 60% at 50% 0%, rgba(26, 113, 255, 0.10), transparent 70%),
     linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
   opacity: 0;
-  transition: opacity 0.25s ease;
+  /* Sekmelerin giriş animasyonuyla (global-tab-view-enter) aynı süre ve eğri. */
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auth-gate.is-open {
@@ -47,15 +48,13 @@ body.auth-gate-open .app-navigation {
   background: #fff;
   box-shadow: 0 18px 50px rgba(30, 42, 74, 0.12);
   color: #1f2430;
-  /* Kapı açılırken kart hafifçe yukarı kayarak belirir. */
+  /* Kapı açılırken kart, sekmelerdeki gibi yalnızca opaklıkla belirir. */
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.35s ease 0.05s, transform 0.35s ease 0.05s;
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auth-gate.is-open .auth-gate-card {
   opacity: 1;
-  transform: none;
 }
 
 .auth-gate-brand {

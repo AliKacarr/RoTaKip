@@ -59,7 +59,13 @@
             options.headers['Content-Type'] = 'application/json';
             options.body = JSON.stringify(body);
         }
-        const response = await fetch(url, options);
+        let response;
+        try {
+            response = await fetch(url, options);
+        } catch (_error) {
+            // status'suz hata = sunucuya ulaşılamadı (refresh bunu 'offline' sayar).
+            throw new Error('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.');
+        }
         let data = {};
         try {
             data = await response.json();
@@ -90,7 +96,8 @@
             .then(applyAccountResponse)
             .then(() => snapshot())
             .catch(error => {
-                // İnternet yok ya da sunucuya ulaşılamadı: son bilinen hesapla devam edilir, kimse kilitlenmez.
+                // İnternet yok ya da sunucuya ulaşılamadı: bu cihazda giriş yapılmış hesap (önbellek) varsa onunla
+                // devam edilir; yoksa account null kalır ve giriş kapısı açılır (auth-gate.js isSignedOut).
                 if (!error.status) {
                     const cached = readCache();
                     setState('offline', cached ? cached.account : null, cached ? cached.groups : []);
@@ -171,6 +178,11 @@
     window.addEventListener('rotakip:auth-changed', () => {
         window.clearTimeout(authChangedTimer);
         authChangedTimer = window.setTimeout(refresh, 150);
+    });
+
+    // İnternet geri gelince hesap yeniden okunur: oturum sunucuda açıksa giriş kapısı kendiliğinden kapanır.
+    window.addEventListener('online', () => {
+        if (state.status === 'offline') refresh();
     });
 
     const cached = readCache();
