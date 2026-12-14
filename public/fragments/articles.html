@@ -54,4 +54,45 @@
     <div id="articlesStatus" class="articles-status" role="status" aria-live="polite" hidden></div>
     <div id="articlesSentinel" class="articles-sentinel" aria-hidden="true"></div>
   </section>
+
+  <section class="articles-view articles-reader" data-view="article" aria-labelledby="articlesReaderTitle" hidden>
+    <header class="articles-reader-bar">
+      <button type="button" class="articles-back" data-back aria-label="Geri dön"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <p id="articlesReaderBarTitle" class="articles-reader-bar-title" aria-hidden="true"></p>
+      <div class="articles-reader-actions">
+        <button type="button" class="articles-reader-action articles-reader-font" id="articlesReaderFontButton" data-reader-font aria-haspopup="true" aria-expanded="false" aria-controls="articlesReaderFontMenu" aria-label="Yazı boyutu" title="Yazı boyutu">Aa</button>
+        <button type="button" class="articles-reader-action articles-reader-save" data-reader-save aria-pressed="false" aria-label="Makaleyi kaydet" title="Makaleyi kaydet"><i class="fa-regular fa-bookmark" aria-hidden="true"></i></button>
+        <button type="button" class="articles-reader-action" data-reader-share aria-label="Makaleyi paylaş" title="Makaleyi paylaş"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>
+      </div>
+      <div id="articlesReaderFontMenu" class="articles-reader-font-menu" role="group" aria-label="Yazı boyutu" hidden>
+        <button type="button" data-reader-font-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
+        <span class="articles-reader-font-level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <button type="button" data-reader-font-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
+      </div>
+      <span class="articles-reader-progress" aria-hidden="true"><span id="articlesReaderProgress"></span></span>
+    </header>
+
+    <article id="articlesReader" class="articles-reader-article">
+      <figure class="articles-reader-cover" hidden>
+        <img class="articles-reader-cover-backdrop" alt="" aria-hidden="true" decoding="async" referrerpolicy="no-referrer">
+        <img class="articles-reader-cover-image" alt="" decoding="async" referrerpolicy="no-referrer">
+      </figure>
+      <div class="articles-reader-head">
+        <h1 id="articlesReaderTitle" class="articles-reader-title"></h1>
+        <p id="articlesReaderMeta" class="articles-reader-meta" hidden></p>
+      </div>
+      <div id="articlesReaderContent" class="articles-reader-content"></div>
+      <div id="articlesReaderStatus" class="articles-status" role="status" aria-live="polite" hidden></div>
+      <footer id="articlesReaderSource" class="articles-reader-source" hidden>
+        <i class="fa-solid fa-feather" aria-hidden="true"></i>
+        <span>Kaynak:</span>
+        <a id="articlesReaderSourceLink" target="_blank" rel="noopener noreferrer"></a>
+      </footer>
+    </article>
+
+    <section id="articlesReaderMore" class="articles-reader-more" aria-labelledby="articlesReaderMoreTitle" hidden>
+      <h2 id="articlesReaderMoreTitle" class="articles-reader-more-title">Bu kategoriden</h2>
+      <div id="articlesReaderMoreList" class="articles-container"></div>
+    </section>
+  </section>
 </div>

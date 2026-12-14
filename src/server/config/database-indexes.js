@@ -63,12 +63,16 @@ async function ensureJoinRequestTtlIndex() {
   }
 }
 
-// Makale kategori sayfaları `category` filtresi ve `_id` sırasıyla sayfalanır.
+// Makale kategori sayfaları `category` filtresi ve `_id` sırasıyla sayfalanır; okuma sayfası
+// makaleyi `slug` ile bulur (scripts/import-article-contents.js verir, kısa ad tekildir).
 async function ensureArticleIndexes() {
   try {
-    await mongoose.connection.db
-      .collection('articles')
-      .createIndex({ category: 1, _id: 1 }, { name: 'articles_category_id' });
+    const collection = mongoose.connection.db.collection('articles');
+    await collection.createIndex({ category: 1, _id: 1 }, { name: 'articles_category_id' });
+    await collection.createIndex(
+      { slug: 1 },
+      { name: 'articles_slug', unique: true, partialFilterExpression: { slug: { $type: 'string' } } }
+    );
   } catch (error) {
     console.error('articles index hatası:', error.message);
   }

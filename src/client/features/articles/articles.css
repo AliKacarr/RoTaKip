@@ -15,12 +15,18 @@
 .articles-status[hidden],
 .articles-category-grid[hidden],
 .articles-search-results[hidden],
-.articles-search-clear[hidden] {
+.articles-search-clear[hidden],
+.articles-reader [hidden] {
   display: none;
 }
 
 /* Kategori sayfasında (data-view="category") alt bilgi (footer) gösterilmez. */
 body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) #footerRoot {
+  display: none;
+}
+
+/* Okuma sayfasında da alt bilgi yoktur; makalenin altında kaynak ve aynı kategoriden makaleler durur. */
+body:has(.tab-view-articles .articles-view[data-view="article"]:not([hidden])) #footerRoot {
   display: none;
 }
 
@@ -364,6 +370,413 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
 
 .articles-sentinel {
   height: 1px;
+}
+
+/* ---------- Okuma sayfası ---------- */
+
+/* Uzun metin için serif yazı tipi: paylaşım görseli penceresiyle aynı, sitede barındırılan Lora (OFL).
+   Türkçe harfler (ş, ğ, İ) latin-ext dosyasındadır; ı ve â latin dosyasında. */
+@font-face {
+  font-family: 'RoTaKip Reader';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/share/lora-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'RoTaKip Reader';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/share/lora-latin-ext-400.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'RoTaKip Reader';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/share/lora-latin-700.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'RoTaKip Reader';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/share/lora-latin-ext-700.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+.articles-reader {
+  /* Yazı boyutu düğmesi (Aa) bu çarpanı değiştirir (articles.js READER_FONT_STEPS). */
+  --reader-font-scale: 1;
+  --reader-measure: 700px;
+  /* Sabit çubuk, sayfa başlığı çubuğu gibi sayfanın kenar boşluklarını geri alıp ekran genişliğine yayılır. */
+  --reader-bleed-x: 20px;
+  --reader-bleed-top: 10px;
+}
+
+.articles-reader-bar {
+  position: sticky;
+  top: -1px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: calc(-1 * var(--reader-bleed-top)) calc(-1 * var(--reader-bleed-x)) 22px;
+  padding: 10px var(--reader-bleed-x);
+  box-sizing: content-box;
+  background: #fcfdfe;
+  box-shadow: 0 1px 0 rgba(36, 50, 70, 0.08);
+}
+
+/* Çubuktaki geri düğmesi sade bir ikondur; kategori sayfasındaki yuvarlak düğmenin gölgesi yoktur. */
+.articles-reader-bar .articles-back {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+  color: var(--articles-text);
+  font-size: 18px;
+}
+
+.articles-reader-bar .articles-back:hover {
+  border-color: transparent;
+  background: rgba(31, 36, 48, 0.06);
+  box-shadow: none;
+}
+
+/* Makale adı üst çubukta her zaman görünür. */
+.articles-reader-bar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--articles-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.articles-reader-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.articles-reader-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4a5361;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.articles-reader-action:hover,
+.articles-reader-action:focus-visible {
+  background: color-mix(in srgb, var(--articles-accent) 10%, #ffffff);
+  color: var(--articles-accent);
+  outline: none;
+}
+
+.articles-reader-save.is-saved {
+  color: var(--articles-accent);
+}
+
+/* "Aa": Tesbihat okuyucusundaki gibi dokununca yazı boyutu paneli (A− · basamaklar · A+) açılır. */
+.articles-reader-font {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.articles-reader-font.is-open {
+  background: color-mix(in srgb, var(--articles-accent) 10%, #ffffff);
+  color: var(--articles-accent);
+}
+
+.articles-reader-font-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: var(--reader-bleed-x, 20px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+}
+
+.articles-reader-font-menu[hidden] {
+  display: none;
+}
+
+.articles-reader-font-menu button {
+  min-width: 44px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--articles-accent) 30%, #ffffff);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--articles-accent) 8%, #ffffff);
+  color: var(--articles-accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.articles-reader-font-menu button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.articles-reader-font-level {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.articles-reader-font-level i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--articles-accent) 22%, #ffffff);
+  transition: background-color 0.2s ease;
+}
+
+.articles-reader-font-level i.is-on {
+  background: var(--articles-accent);
+}
+
+.articles-reader-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.articles-reader-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--articles-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+
+.articles-reader-article {
+  max-width: var(--reader-measure);
+  margin: 0 auto;
+}
+
+/* Kapak: kaynak sitedeki görseller başlık yazılı kare afişlerdir; kırpılmadan ortada durur, arkasını
+   aynı görselin bulanık hali doldurur. */
+.articles-reader-cover {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 24px;
+  padding: 26px 20px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--articles-accent) 10%, #eef2f6);
+}
+
+.articles-reader-cover-backdrop {
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(30px) saturate(1.25);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.articles-reader-cover-image {
+  display: block;
+  width: min(340px, 82%);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 18px 40px rgba(20, 30, 45, 0.25);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.articles-reader-cover.is-loaded .articles-reader-cover-image {
+  opacity: 1;
+}
+
+.articles-reader-cover.is-loaded .articles-reader-cover-backdrop {
+  opacity: 0.6;
+}
+
+.articles-reader-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.articles-reader-title {
+  margin: 0;
+  color: var(--articles-text);
+  font-size: clamp(26px, 3.4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.articles-reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  color: #6c757d;
+  font-size: 15px;
+}
+
+.articles-reader-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Kategori meta satırının son öğesi, diğerleriyle aynı renkte: dokununca sekmedeki kategori sayfası açılır. */
+.articles-reader-meta-category {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.articles-reader-meta-category:hover,
+.articles-reader-meta-category:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.articles-reader-content {
+  margin-top: 24px;
+  padding-top: 26px;
+  border-top: 1px solid #e6ebf1;
+  color: #2a303b;
+  font-family: 'RoTaKip Reader', Georgia, 'Times New Roman', serif;
+  font-size: calc(19px * var(--reader-font-scale));
+  line-height: 1.8;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.articles-reader-content p {
+  margin: 0 0 1.15em;
+  white-space: pre-line;
+}
+
+.articles-reader-content p:first-child {
+  color: #1f2430;
+  font-size: 1.06em;
+}
+
+.articles-reader-content p:last-child {
+  margin-bottom: 0;
+}
+
+.articles-reader-content .articles-loader {
+  min-height: 30vh;
+}
+
+.articles-reader-article .articles-status {
+  padding: 36px 8px;
+}
+
+.articles-reader-article .articles-status a.articles-retry {
+  text-decoration: none;
+}
+
+.articles-reader-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #f3f6f9;
+  color: #5f6875;
+  font-size: 15px;
+}
+
+.articles-reader-source i {
+  flex: 0 0 auto;
+  color: var(--articles-accent);
+}
+
+.articles-reader-source span {
+  flex: 0 0 auto;
+}
+
+/* Tam adres yazılır; sığmazsa sonu "…" ile kısalır. */
+.articles-reader-source a {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--articles-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.articles-reader-source a:hover {
+  text-decoration: underline;
+}
+
+/* Okuma sütunuyla aynı genişlikte, tek sütun kartlar. */
+.articles-reader-more {
+  max-width: var(--reader-measure);
+  margin: 40px auto 10px;
+}
+
+.articles-reader-more .articles-container {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.articles-reader-more-title {
+  margin: 0 0 16px;
+  color: var(--articles-text);
+  font-size: 20px;
+  font-weight: 600;
 }
 
 /* ---------- Yükleme animasyonu ---------- */
@@ -930,7 +1343,103 @@ body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) 
   }
 }
 
+/* Okuma sayfası telefonda: sayfa başlığı çubuğuyla aynı taşma değerleri (kabuk yanlarda dolgu verir),
+   kapak kenardan kenara uzanır, metin 18 px. */
+@media (max-width: 768px) {
+  .articles-reader {
+    --reader-bleed-x: calc(20px + clamp(12px, 4vw, 20px));
+    --reader-bleed-top: 30px;
+  }
+
+  .articles-reader-bar {
+    gap: 8px;
+    min-height: 36px;
+    margin-bottom: 0;
+    padding: 12px calc(var(--reader-bleed-x) - 8px) 10px;
+  }
+
+  .articles-reader-bar .articles-back,
+  .articles-reader-action {
+    width: 38px;
+    height: 38px;
+  }
+
+  .articles-reader-action {
+    font-size: 17px;
+  }
+
+  .articles-reader-bar-title {
+    font-size: 15px;
+  }
+
+  /* Kare afiş tam genişlikte durur; bulanık arka plan yalnız görselin köşelerinde görünür. */
+  .articles-reader-cover {
+    margin: 0 calc(-1 * var(--reader-bleed-x)) 20px;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .articles-reader-cover-image {
+    width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .articles-reader-head {
+    gap: 10px;
+  }
+
+  /* Kapak yoksa (internetsiz, görsel açılmadı) başlık çubuğa yapışmasın. */
+  .articles-reader-cover[hidden] + .articles-reader-head {
+    margin-top: 22px;
+  }
+
+  .articles-reader-title {
+    font-size: 25px;
+  }
+
+  .articles-reader-meta {
+    font-size: 14px;
+  }
+
+  .articles-reader-content {
+    margin-top: 20px;
+    padding-top: 22px;
+    font-size: calc(18px * var(--reader-font-scale));
+    line-height: 1.75;
+  }
+
+  .articles-reader-source {
+    margin-top: 28px;
+    font-size: 14px;
+  }
+
+  .articles-reader-more {
+    margin-top: 32px;
+  }
+
+  .articles-reader-more-title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .articles-reader-title {
+    font-size: 23px;
+  }
+
+  .articles-reader-actions {
+    gap: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .articles-reader-progress > span,
+  .articles-reader-cover-image,
+  .articles-reader-cover-backdrop {
+    transition: none;
+  }
+
   .article-card,
   .article-image img,
   .articles-category-card,

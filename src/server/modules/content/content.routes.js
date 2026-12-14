@@ -69,6 +69,34 @@ function registerArticleRoutes(app, { articleService = createArticleService({ ge
       return respondWithFailure(res, error, 'Makaleler yüklenirken hata:');
     }
   });
+
+  // Uygulamanın internetsiz okuma paketi (public/offline-worker.js 12 saatte bir indirir).
+  app.get('/api/articles/offline', async (_req, res) => {
+    try {
+      const bundle = await articleService.listOfflineArticles();
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.json({ success: true, ...bundle });
+    } catch (error) {
+      return respondWithFailure(res, error, 'İnternetsiz makale paketi hazırlanırken hata:');
+    }
+  });
+
+  // Okuma sayfası (`/makaleler?makale=<slug>`). Sabit yollardan (preview, search, offline) sonra kaydedilir.
+  app.get('/api/articles/:key', async (req, res) => {
+    try {
+      const article = await articleService.getArticle(req.params.key);
+      if (article === null) {
+        return res.status(400).json({ success: false, message: 'Geçersiz makale adresi' });
+      }
+      if (!article) {
+        return res.status(404).json({ success: false, message: 'Makale bulunamadı' });
+      }
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.json({ success: true, article });
+    } catch (error) {
+      return respondWithFailure(res, error, 'Makale yüklenirken hata:');
+    }
+  });
 }
 
 function registerContentRoutes(app, options = {}) {

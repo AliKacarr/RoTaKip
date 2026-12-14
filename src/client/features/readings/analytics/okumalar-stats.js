@@ -1563,7 +1563,8 @@
     window.navigateRoTaKip?.(url);
   }
 
-  // Günün makalesi: Makaleler'deki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makalenin bağlantısını açar.
+  // Günün makalesi: Makaleler'deki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makaleyi
+  // uygulama içindeki okuma sayfasında açar (metni hazır değilse kaynak sitede).
   async function openDailyArticle() {
     let pool = [];
     try {
@@ -1571,8 +1572,13 @@
       const data = response.ok ? await response.json() : null;
       (data && Array.isArray(data.categories) ? data.categories : []).forEach(category => {
         (Array.isArray(category.articles) ? category.articles : []).forEach(article => {
+          const slug = typeof article.slug === 'string' && /^[a-z0-9-]+$/.test(article.slug) ? article.slug : '';
+          if (slug && Number(article.reading_minutes) > 0) {
+            pool.push({ route: `/makaleler?makale=${encodeURIComponent(slug)}` });
+            return;
+          }
           const link = typeof window.safeExternalUrl === 'function' ? window.safeExternalUrl(article.destination_url) : '';
-          if (link) pool.push(link);
+          if (link) pool.push({ link });
         });
       });
     } catch (_error) {
@@ -1582,7 +1588,10 @@
       window.showNotification?.('Şu an önerilecek makale bulunamadı.', 'info');
       return;
     }
-    window.open(pool[Math.floor(Math.random() * pool.length)], '_blank', 'noopener');
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick.route && typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(pick.route);
+    else if (pick.link) window.open(pick.link, '_blank', 'noopener');
+    else window.location.assign(pick.route);
   }
 
   const GROUP_ACTIONS = { tefekkur: openDailyTefekkur, article: openDailyArticle };

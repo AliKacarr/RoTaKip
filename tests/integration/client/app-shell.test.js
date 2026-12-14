@@ -576,6 +576,36 @@ test('makaleler ana sayfasında kategori kartlarının üstünde arama kutusu bu
   assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.articles-search-input\s*\{[^}]*font-size:\s*16px;/);
 });
 
+test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, internetsiz paket', () => {
+  const articles = readPublic('fragments/articles.html');
+  const script = readClient('features/articles/articles.js');
+  const styles = readClient('features/articles/articles.css');
+  const worker = readPublic('offline-worker.js');
+
+  // Üçüncü görünüm: sabit çubuk (geri, yazı boyutu, kaydet, paylaş, ilerleme), kapak, başlık, metin, kaynak.
+  assert.match(articles, /data-view="category"[\s\S]*?data-view="article"[\s\S]*?class="articles-reader-bar"[\s\S]*?data-back[\s\S]*?data-reader-font[\s\S]*?data-reader-save[\s\S]*?data-reader-share[\s\S]*?id="articlesReaderFontMenu"[\s\S]*?data-reader-font-step="-1"[\s\S]*?data-reader-font-step="1"[\s\S]*?id="articlesReaderProgress"/);
+  assert.match(articles, /id="articlesReaderTitle"[\s\S]*?id="articlesReaderContent"[\s\S]*?id="articlesReaderSource"[\s\S]*?id="articlesReaderMore"/);
+  assert.doesNotMatch(articles, /data-view="article"[\s\S]*?app-page-header/);
+
+  // Kart tıklaması makaleyi başka sekmede açmaz; okuma görünümü sekme içinde açılır.
+  assert.match(script, /readRoute\(\)[\s\S]*?get\('makale'\)/);
+  assert.match(script, /\/api\/articles\/\$\{encodeURIComponent\(key\)\}/);
+  assert.match(script, /const open = \(\) => \{\s*if \(readable\) this\.openArticle\(article\);/);
+  // Metin HTML olarak değil, paragraf paragraf textContent ile çizilir.
+  assert.match(script, /paragraph\.textContent = String\(text\)/);
+  assert.doesNotMatch(script, /reader\.content\.innerHTML/);
+  assert.match(script, /keepVisibleInTab: true/);
+
+  assert.match(styles, /body:has\(\.tab-view-articles \.articles-view\[data-view="article"\]:not\(\[hidden\]\)\) #footerRoot\s*\{\s*display:\s*none;/);
+  assert.match(styles, /\.articles-reader-content p\s*\{[^}]*white-space:\s*pre-line;/);
+  assert.match(styles, /\.articles-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*-1px;/);
+
+  // Uygulamada tam metinler internetsiz paketle iner; okuma sayfası internet yokken paketten açılır.
+  assert.match(worker, /const ARTICLES_OFFLINE_URL = '\/api\/articles\/offline';/);
+  assert.match(worker, /OFFLINE_DATA_URLS = \[[\s\S]*?ARTICLES_OFFLINE_URL,/);
+  assert.match(worker, /handleArticleDetail\(request, articleDetail\[1\]\.toLowerCase\(\)\)/);
+});
+
 test('makaleler kategori sayfası hazır olunca efektle açılır; makaleler önceden hazırlanır ve kaydırdıkça yüklenir', () => {
   const script = readClient('features/articles/articles.js');
   const styles = readClient('features/articles/articles.css');

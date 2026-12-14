@@ -1,7 +1,9 @@
 // RoTaKip Android uygulamasının internetsiz çalışma işçisi (Service Worker).
 // Yalnızca uygulamada kaydedilir (src/client/shared/native-app.js); web sitesinde kayıtlı değildir.
-// Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın, Makaleler'de de kart listesi görünsün
-// (makalelerin kendisi başka sitede açılır; görselleri yerine /images/default-article.png gösterilir).
+// Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın, Makaleler'de kart listesi görünsün ve
+// makaleler okunabilsin (tam metinler /api/articles/offline paketiyle, görselleri public/images/articles/
+// klasöründen ilk açılıştan sonra arka planda iner; bir görsel inmediyse kartta /images/default-article.png
+// çıkar, okuma sayfasında kapak gizlenir).
 // Uygulama kabuğu (app-shell.html, public/app/*.js, paketler, parçalar, yazı tipleri) ve bu sekmelerin
 // herkese açık verileri saklanır.
 // Oturum gerektiren grup/okuma API'leri, POST istekleri ve diğer siteler hiç saklanmaz (doğrudan ağa gider).
@@ -52,14 +54,23 @@ const TEFEKKUR_TEXT_CATEGORIES = ['ayet', 'hadis', 'dua', 'risale'];
 const TEFEKKUR_IMAGE_CATEGORIES = ['risale'];
 // articles.js loadPreview adresiyle aynı tutulur (PREVIEW_PER_CATEGORY = 4).
 const ARTICLES_PREVIEW_URL = '/api/articles/preview?perCategory=4';
+// Tam metni hazır tüm makaleler (~1 MB metin). Okuma sayfası (`/api/articles/<slug>`) ve kategori
+// sayfaları (`/api/articles?category=`) internetsizken bu paketten yanıtlanır.
+const ARTICLES_OFFLINE_URL = '/api/articles/offline';
+const ARTICLE_DETAIL_PATTERN = /^\/api\/articles\/(?!(?:preview|search|offline)$)([a-z0-9-]{1,120})$/i;
+const ARTICLE_LIST_MAX_LIMIT = 12;
 const OFFLINE_DATA_URLS = [
   '/esmaulhusna.json',
   ARTICLES_PREVIEW_URL,
+  ARTICLES_OFFLINE_URL,
   '/api/prayer-locations',
   ...TEFEKKUR_TEXT_CATEGORIES.map(category => `/api/tefekkur/texts/${category}`)
 ];
 // Makale görselleri başka sitelerdedir ve saklanmaz; internetsizken kartlarda bu görsel çıkar (articles.js).
 const ARTICLE_FALLBACK_IMAGE = '/images/default-article.png';
+// Okuma sayfasının serif yazı tipi (articles.css `RoTaKip Reader`); internetsiz okurken de aynı görünsün.
+const ARTICLE_READER_FONTS = ['latin-400', 'latin-ext-400', 'latin-700', 'latin-ext-700']
+  .map(variant => `/fonts/share/lora-${variant}.woff2`);
 // prayer-schedule.js ile aynı adres biçimi; ay boyu vakitler internetsiz de kullanılabilsin diye 31 gün istenir.
 const prayerTimesUrl = locationId => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`;
 
@@ -72,8 +83,8 @@ const NETWORK_FIRST_PATTERNS = [
   /^\/api\/prayer-locations$/,
   /^\/api\/prayer-times$/,
   /^\/api\/tefekkur\/(?:texts|images)\/[\w-]+$/,
-  // Makale listesi: önizleme ve kategori sayfaları (açıldıkça saklanır). Arama internet ister.
-  /^\/api\/articles(?:\/preview)?$/
+  // Makale önizlemesi. Kategori sayfaları ve makale metinleri ayrıca ele alınır; arama internet ister.
+  /^\/api\/articles\/preview$/
 ];
 // İçeriği değişmeyen görseller önce saklanan sürümden verilir.
 const CACHE_FIRST_PATTERNS = [
@@ -126,6 +137,15 @@ self.addEventListener('fetch', event => {
     }
     if (url.searchParams.has('v') && /\.min\.(?:js|css)$/.test(url.pathname)) {
       event.respondWith(handleVersionedAsset(request));
+      return;
+    }
+    const articleDetail = url.pathname.match(ARTICLE_DETAIL_PATTERN);
+    if (articleDetail) {
+      event.respondWith(handleArticleDetail(request, articleDetail[1].toLowerCase()));
+      return;
+    }
+    if (url.pathname === '/api/articles') {
+      event.respondWith(handleArticleList(request, url));
       return;
     }
     if (NETWORK_FIRST_PATTERNS.some(pattern => pattern.test(url.pathname))) {
@@ -330,15 +350,101 @@ async function cacheTefekkurImages() {
   });
 }
 
+// ---------- Makaleler ----------
+
+// Makale paketindeki her makalenin kendi sunucumuzdaki görseli (public/images/articles/<slug>.webp) saklanır.
+async function cacheArticleImages() {
+  const articles = await readOfflineArticles();
+  const urls = [...new Set(articles
+    .map(article => article?.image_url)
+    .filter(url => typeof url === 'string' && /^\/images\/articles\/[\w-]+\.webp$/.test(url)))];
+  await runLimited(urls, 3, url => cacheIfMissing(url));
+}
+
+function jsonResponse(body) {
+  return new Response(JSON.stringify(body), {
+    headers: { 'Content-Type': 'application/json; charset=utf-8' }
+  });
+}
+
+// İndirilen makale paketi işçi açık kaldıkça bellekte tutulur; paket tazelenince yeniden okunur.
+let offlineArticlesPromise = null;
+
+function readOfflineArticles() {
+  if (!offlineArticlesPromise) {
+    offlineArticlesPromise = (async () => {
+      const cached = await matchCache(ARTICLES_OFFLINE_URL);
+      if (!cached) return [];
+      const data = await cached.json();
+      return Array.isArray(data?.articles) ? data.articles : [];
+    })().catch(error => {
+      console.warn('İnternetsiz makale paketi okunamadı:', error);
+      return [];
+    });
+    // Paket henüz inmediyse sonraki istek yeniden bakar.
+    offlineArticlesPromise.then(articles => {
+      if (!articles.length) offlineArticlesPromise = null;
+    });
+  }
+  return offlineArticlesPromise;
+}
+
+// Okuma sayfası: önce ağ (açılan makale ayrıca saklanır); internet yoksa saklanan yanıt ya da paket.
+async function handleArticleDetail(request, key) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) await putInCache(request, response.clone());
+    return response;
+  } catch (error) {
+    const cached = await matchCache(request);
+    if (cached) return cached;
+    const articles = await readOfflineArticles();
+    const article = articles.find(item => item?.slug === key || String(item?.id || '').toLowerCase() === key);
+    if (article) return jsonResponse({ success: true, article });
+    throw error;
+  }
+}
+
+function clampInteger(value, fallback, min, max) {
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isInteger(parsed)) return fallback;
+  return Math.min(Math.max(parsed, min), max);
+}
+
+// Kategori sayfası: önce ağ; internet yoksa saklanan sayfa, o da yoksa paketten aynı biçimde bir sayfa.
+async function handleArticleList(request, url) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) await putInCache(request, response.clone());
+    return response;
+  } catch (error) {
+    const cached = await matchCache(request);
+    if (cached) return cached;
+    const category = url.searchParams.get('category');
+    const all = (await readOfflineArticles()).filter(article => article?.category === category);
+    if (!category || !all.length) throw error;
+    const offset = clampInteger(url.searchParams.get('offset'), 0, 0, 100000);
+    const limit = clampInteger(url.searchParams.get('limit'), 6, 1, ARTICLE_LIST_MAX_LIMIT);
+    // Kart listesinde tam metin taşınmaz (sunucunun liste yanıtıyla aynı alanlar).
+    const articles = all.slice(offset, offset + limit).map(({ content: _content, ...article }) => article);
+    return jsonResponse({ success: true, articles, total: all.length, hasMore: offset + articles.length < all.length });
+  }
+}
+
 async function warmOfflineContent({ prayerLocationId } = {}) {
   const locationId = Number.parseInt(prayerLocationId, 10);
   await cacheShell();
   await settleAll([
     ...OFFLINE_DATA_URLS.map(refresh),
     cacheIfMissing(ARTICLE_FALLBACK_IMAGE),
+    ...ARTICLE_READER_FONTS.map(url => cacheIfMissing(url)),
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerTimesUrl(locationId)) : null,
     cacheFonts()
   ].filter(Boolean));
-  // Görseller en sona bırakılır: en büyük indirme budur (~6 MB) ve yalnızca bir kez iner.
+  // Yeni makale paketi bir sonraki internetsiz istekte okunur.
+  offlineArticlesPromise = null;
+  // Görseller en sona bırakılır: en büyük indirmeler bunlardır (Tefekkür ~6 MB, makaleler ~34 MB) ve
+  // yalnızca bir kez iner; inenler atlanır, yarıda kalan indirme bir sonraki tazelemede kaldığı yerden sürer.
   await cacheTefekkurImages();
+  await cacheArticleImages();
 }

@@ -1,6 +1,9 @@
 'use strict';
 
+const { ObjectId } = require('mongodb');
+
 const { foldText, foldWithMap, highlightRanges, matchToken, searchTokens } = require('../../shared/text-search');
+const { isArticleSlug, isObjectIdHex, normalizeParagraphs } = require('./article-content');
 
 const PREVIEW_DEFAULT_PER_CATEGORY = 4;
 const PREVIEW_MAX_PER_CATEGORY = 8;
@@ -22,8 +25,20 @@ const ARTICLE_PROJECTION = {
   category: 1,
   category_url: 1,
   image_url: 1,
-  destination_url: 1
+  destination_url: 1,
+  slug: 1,
+  date: 1,
+  reading_minutes: 1
 };
+
+// Okuma sayfası ve internetsiz paket kart alanlarına ek olarak tam metni taşır.
+const ARTICLE_DETAIL_PROJECTION = {
+  ...ARTICLE_PROJECTION,
+  content: 1
+};
+
+// Tam metni hazırlanmış makaleler (scripts/import-article-contents.js).
+const HAS_CONTENT_FILTER = { reading_minutes: { $gt: 0 } };
 
 function clampInteger(value, fallback, min, max) {
   const parsed = Number.parseInt(value, 10);
@@ -44,17 +59,46 @@ function truncateText(value, maxLength = MAX_TEXT_LENGTH) {
   return text.length <= maxLength ? text : `${text.slice(0, maxLength).trimEnd()}…`;
 }
 
+function readingMinutesOf(document) {
+  const minutes = Number(document.reading_minutes);
+  return Number.isInteger(minutes) && minutes > 0 ? minutes : 0;
+}
+
 // Liste yanıtlarında makalenin tam metni taşınmaz; kartlarda yalnız kısa özet görünür.
+// `reading_minutes` > 0 ise makale uygulama içinde okunabilir (`slug` ile açılır).
 function toPublicArticle(document) {
   return {
     id: String(document._id),
+    slug: isArticleSlug(document.slug) ? document.slug : '',
     title: String(document.title || ''),
     text: truncateText(document.text),
     category: document.category || '',
     category_url: document.category_url || '',
     image_url: document.image_url || '',
-    destination_url: document.destination_url || ''
+    destination_url: document.destination_url || '',
+    date: typeof document.date === 'string' ? document.date : '',
+    reading_minutes: readingMinutesOf(document)
   };
+}
+
+// Okuma sayfası: kart alanları + düz metin paragrafları.
+function toArticleDetail(document) {
+  return {
+    ...toPublicArticle(document),
+    content: normalizeParagraphs(document.content)
+  };
+}
+
+// Adresteki makale anahtarı: kısa ad ("inkar-mumkun-mu") ya da eski kayıtlar için 24 haneli kimlik.
+function normalizeArticleKey(value) {
+  if (typeof value !== 'string') return null;
+  const key = value.trim().toLowerCase();
+  return isArticleSlug(key) || isObjectIdHex(key) ? key : null;
+}
+
+function articleKeyFilter(key) {
+  if (!isObjectIdHex(key)) return { slug: key };
+  return { $or: [{ slug: key }, { _id: new ObjectId(key) }] };
 }
 
 // ---------- Arama ----------
@@ -103,6 +147,38 @@ function scoreEntry(entry, tokens, phrase) {
 function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFAULT_CACHE_TTL_MS }) {
   const previewCache = new Map();
   let searchCorpus = null;
+  let offlineCache = null;
+
+  // Tek makalenin tam metni; anahtar geçersizse `null`, makale yoksa ya da metni hazır değilse `false`.
+  async function getArticle(rawKey) {
+    const key = normalizeArticleKey(rawKey);
+    if (!key) return null;
+    const collection = await getCollection();
+    const document = await collection.findOne(articleKeyFilter(key), { projection: ARTICLE_DETAIL_PROJECTION });
+    if (!document) return false;
+    const article = toArticleDetail(document);
+    return article.content.length ? article : false;
+  }
+
+  // Uygulamanın internetsiz okuma paketi: tam metni hazır tüm makaleler (kategori, `_id` sırasıyla).
+  // Toplam ~1 MB metindir; kısa süre bellekte tutulur, uygulama 12 saatte bir indirir.
+  async function listOfflineArticles() {
+    if (offlineCache && now() - offlineCache.createdAt < cacheTtlMs) return offlineCache.promise;
+    const promise = (async () => {
+      const collection = await getCollection();
+      const documents = await collection.find(HAS_CONTENT_FILTER, { projection: ARTICLE_DETAIL_PROJECTION })
+        .sort({ category: 1, _id: 1 })
+        .limit(SEARCH_CORPUS_MAX)
+        .toArray();
+      const articles = documents.map(toArticleDetail).filter(article => article.content.length);
+      return { generatedAt: new Date(now()).toISOString(), total: articles.length, articles };
+    })();
+    offlineCache = { promise, createdAt: now() };
+    promise.catch(() => {
+      if (offlineCache?.promise === promise) offlineCache = null;
+    });
+    return promise;
+  }
 
   async function listCategoryPage(category, options = {}) {
     const normalized = normalizeCategory(category);
@@ -216,10 +292,11 @@ function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFA
     };
   }
 
-  return { listCategoryPage, listPreview, searchArticles };
+  return { getArticle, listCategoryPage, listOfflineArticles, listPreview, searchArticles };
 }
 
 module.exports = {
+  ARTICLE_DETAIL_PROJECTION,
   ARTICLE_PROJECTION,
   PAGE_DEFAULT_LIMIT,
   PAGE_MAX_LIMIT,
@@ -230,9 +307,11 @@ module.exports = {
   createArticleService,
   foldText,
   foldWithMap,
+  normalizeArticleKey,
   normalizeCategory,
   normalizeSearchQuery,
   searchTokens,
+  toArticleDetail,
   toPublicArticle,
   truncateText
 };

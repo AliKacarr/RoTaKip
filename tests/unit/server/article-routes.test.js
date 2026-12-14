@@ -119,8 +119,12 @@ test('liste yanıtında makale metni kısaltılır ve yalnız kart alanları dö
     _id: 'x1', title: 'Başlık', text: 'b'.repeat(500), category: 'Kader', secret: 'gizli'
   });
   assert.deepEqual(Object.keys(article).sort(), [
-    'category', 'category_url', 'destination_url', 'id', 'image_url', 'text', 'title'
+    'category', 'category_url', 'date', 'destination_url', 'id', 'image_url', 'reading_minutes',
+    'slug', 'text', 'title'
   ]);
+  // Tam metin (content) liste yanıtında taşınmaz; metni olmayan makale okuma sayfasında açılmaz.
+  assert.equal(article.reading_minutes, 0);
+  assert.equal(article.slug, '');
   assert.equal(article.id, 'x1');
   assert.equal(article.text.length, 221);
 });

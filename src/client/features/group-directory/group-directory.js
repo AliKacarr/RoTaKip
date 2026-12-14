@@ -792,35 +792,50 @@ class GroupsPage {
     setupInfiniteScroll() {
         let ticking = false;
         let lastLoadTime = 0;
+        let retryTimer = null;
         let hasMoreGroups = true;
         let loadedGroupIds = new Set();
-        
-        window.addEventListener('scroll', () => {
-            if (!ticking) {
-                requestAnimationFrame(() => {
-                    const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
-                    const nearBottom = scrollTop + clientHeight >= scrollHeight - CONFIG.SCROLL_THRESHOLD_PX;
-                    const now = Date.now();
 
-                    if (nearBottom && !this.isLoading && this.searchQuery === '' && hasMoreGroups && now - lastLoadTime > CONFIG.MIN_LOAD_INTERVAL_MS) {
-                        this.loadGroups();
-                        lastLoadTime = now;
-                    }
-                    ticking = false;
-                });
-                ticking = true;
+        // Yalnızca Gruplar sekmesi görünürken yüklenir: başka sekmede (ör. Makaleler) en alta inmek
+        // burada gizlice grup çekmesin.
+        const isGridVisible = () => {
+            const grid = document.getElementById('groupsGrid');
+            return Boolean(grid && grid.offsetParent !== null);
+        };
+
+        const loadMoreIfNeeded = () => {
+            if (this.isLoading || this.searchQuery !== '' || !hasMoreGroups || !isGridVisible()) return;
+            const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+            if (scrollTop + clientHeight < scrollHeight - CONFIG.SCROLL_THRESHOLD_PX) return;
+            const wait = CONFIG.MIN_LOAD_INTERVAL_MS - (Date.now() - lastLoadTime);
+            if (wait > 0) {
+                // Çok sık istek atılmasın; süre dolunca yeniden bakılır.
+                window.clearTimeout(retryTimer);
+                retryTimer = window.setTimeout(loadMoreIfNeeded, wait + 20);
+                return;
             }
-        });
-        
+            lastLoadTime = Date.now();
+            this.loadGroups();
+        };
+
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                ticking = false;
+                loadMoreIfNeeded();
+            });
+        }, { passive: true });
+
         // hasMoreGroups'u güncellemek için loadGroups'u override et
         const originalLoadGroups = this.loadGroups.bind(this);
         this.loadGroups = async (reset = false) => {
             const result = await originalLoadGroups(reset);
-            
+
             if (result && result.groups) {
                 // Yeni gelen grupları kontrol et
                 const newGroups = result.groups.filter(group => !loadedGroupIds.has(group.groupId));
-                
+
                 // Eğer yeni grup yoksa veya çok az varsa daha fazla grup yok demektir
                 if (newGroups.length === 0 || result.groups.length < this.groupsPerPage) {
                     hasMoreGroups = false;
@@ -829,6 +844,9 @@ class GroupsPage {
                 // Yüklenen grup ID'lerini kaydet
                 result.groups.forEach(group => loadedGroupIds.add(group.groupId));
             }
+
+            // Kartlar ekranı doldurmadıysa (geniş/uzun ekran) kaydırma olayı gelmez; yeniden bakılır.
+            if (hasMoreGroups) window.setTimeout(loadMoreIfNeeded, CONFIG.MIN_LOAD_INTERVAL_MS + 50);
 
             return result;
         };

@@ -1,7 +1,9 @@
 // ==================== Articles Section JavaScript ====================
-// Makaleler sekmesi iki görünümden oluşur: kategori listesi (home) ve seçilen kategorinin
-// makale listesi (category). Her kategorinin ilk birkaç makalesi (ve görselleri) sekme açılırken
-// önceden hazırlanır; kalan makaleler kategori sayfasında kaydırıldıkça yüklenir.
+// Makaleler sekmesi üç görünümden oluşur: kategori listesi (home), seçilen kategorinin makale
+// listesi (category) ve makalenin uygulama içinde okunduğu sayfa (article, `?makale=<slug>`).
+// Her kategorinin ilk birkaç makalesi (ve görselleri) sekme açılırken önceden hazırlanır; kalan
+// makaleler kategori sayfasında kaydırıldıkça yüklenir. Makale metni `GET /api/articles/<slug>`
+// ile gelir; uygulamada internetsizken offline-worker.js aynı yanıtı indirdiği paketten verir.
 
 (function () {
     const TAB_PATH = '/makaleler';
@@ -19,6 +21,57 @@
     const SAVED_CATEGORY = 'Kaydedilenler';
     const SAVED_STORAGE_KEY = 'rotakip:articles:saved';
     const SAVED_MAX = 500;
+    // Okuma sayfası: adresteki anahtar makalenin kısa adıdır (eski kayıtlarda 24 haneli kimlik).
+    const ARTICLE_KEY_PATTERN = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[a-f0-9]{24})$/;
+    const ARTICLE_KEY_MAX = 120;
+    const ARTICLE_CACHE_SIZE = 60;
+    const READER_MORE_COUNT = 3;
+    // Tesbihat okuyucusundaki yazı boyutu paneliyle aynı basamaklar (tesbihat-reader.js).
+    const READER_FONT_KEY = 'rotakip:articles:reader-font-scale';
+    const READER_FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
+    const READER_FONT_DEFAULT_INDEX = 1;
+
+    function isArticleKey(value) {
+        return typeof value === 'string' && value.length <= ARTICLE_KEY_MAX && ARTICLE_KEY_PATTERN.test(value);
+    }
+
+    function articleKeyOf(article) {
+        const slug = String(article?.slug || '');
+        if (isArticleKey(slug)) return slug;
+        const id = String(article?.id || '').toLowerCase();
+        return /^[a-f0-9]{24}$/.test(id) ? id : '';
+    }
+
+    // Sunucu `reading_minutes: 0` dönerse makalenin metni hazır değildir; kaynak sitede açılır.
+    // Eski kayıtlı özetlerde bu alan yoktur: okuma sayfası denenir, metin yoksa kaynak bağlantısı sunulur.
+    function canReadInApp(article) {
+        if (!articleKeyOf(article)) return false;
+        return article.reading_minutes === undefined || Number(article.reading_minutes) > 0;
+    }
+
+    // Paylaşılan bağlantı da makaleyi uygulama içinde açar.
+    function articleShareUrl(article) {
+        if (canReadInApp(article)) {
+            return new URL(`${TAB_PATH}?makale=${encodeURIComponent(articleKeyOf(article))}`, window.location.origin).href;
+        }
+        return window.safeExternalUrl(article?.destination_url);
+    }
+
+    function readStoredValue(key) {
+        try {
+            return window.localStorage.getItem(key);
+        } catch (_error) {
+            return null;
+        }
+    }
+
+    function writeStoredValue(key, value) {
+        try {
+            window.localStorage.setItem(key, value);
+        } catch (_error) {
+            // Depolama kapalı: tercih yalnız bu oturumda geçerli kalır.
+        }
+    }
 
     function readSavedArticles() {
         try {
@@ -39,16 +92,21 @@
         }
     }
 
-    // Arama sonucundaki `matches` gibi geçici alanlar saklanmaz.
+    // Arama sonucundaki `matches` ve okuma sayfasının tam metni (`content`) saklanmaz; uygulamada
+    // makalenin metni internetsiz paketten gelir.
     function toSavedArticle(article) {
         return {
             id: String(article.id),
+            slug: String(article.slug || ''),
             title: String(article.title || ''),
             text: String(article.text || ''),
             category: String(article.category || ''),
             category_url: String(article.category_url || ''),
             image_url: String(article.image_url || ''),
             destination_url: String(article.destination_url || ''),
+            date: String(article.date || ''),
+            // Metni henüz hazır olmayan makalede alan yazılmaz; açılınca okuma sayfası yeniden denenir.
+            ...(Number(article.reading_minutes) > 0 ? { reading_minutes: Number(article.reading_minutes) } : {}),
             savedAt: Date.now()
         };
     }
@@ -133,6 +191,38 @@
             this.observer = null;
             this.saved = readSavedArticles();
             this.savedCountElement = null;
+            // Okuma sayfasından geri dönülünce liste kaldığı yerden görünsün diye görünüm başına kaydırma.
+            this.scrollMemory = new Map();
+            this.articleCache = new Map();
+            this.categoryFilled = false;
+            this.reader = {
+                section: null,
+                bar: null,
+                barTitle: null,
+                progress: null,
+                body: null,
+                cover: null,
+                coverImage: null,
+                coverBackdrop: null,
+                category: null,
+                title: null,
+                meta: null,
+                content: null,
+                source: null,
+                sourceLink: null,
+                status: null,
+                more: null,
+                moreList: null,
+                saveButton: null,
+                fontButton: null,
+                key: null,
+                summary: null,
+                article: null,
+                fontIndex: 1,
+                attached: false,
+                frame: null,
+                onScroll: null
+            };
             this.search = {
                 input: null,
                 clearButton: null,
@@ -173,6 +263,7 @@
             });
             this.savedCountElement = this.page.querySelector('#articlesSavedCount');
             this.updateSavedCount();
+            this.setupReader();
 
             this.bindEvents();
             // Kategori listesi statik olduğundan beklenmez; makale verisi hemen arka planda istenir.
@@ -185,15 +276,20 @@
 
         // ---------- Yönlendirme ----------
 
-        // URL biçimi: /makaleler, /makaleler?kategori=kader, /makaleler?kategori=kaydedilenler
+        // URL biçimi: /makaleler, /makaleler?kategori=kader, /makaleler?kategori=kaydedilenler,
+        // /makaleler?makale=inkar-mumkun-mu
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
-            const slug = new URLSearchParams(window.location.search).get('kategori');
+            const params = new URLSearchParams(window.location.search);
+            const key = String(params.get('makale') || '').trim().toLowerCase();
+            if (isArticleKey(key)) return { view: 'article', key };
+            const slug = params.get('kategori');
             const category = slug ? this.categoryBySlug.get(slug) : null;
             return category ? { view: 'category', category } : { view: 'home' };
         }
 
         routeUrl(route) {
+            if (route.view === 'article') return `${TAB_PATH}?makale=${encodeURIComponent(route.key)}`;
             if (route.view !== 'category') return TAB_PATH;
             const button = this.cards.get(route.category);
             return `${TAB_PATH}?kategori=${encodeURIComponent(button?.dataset.slug || '')}`;
@@ -206,19 +302,51 @@
             this.render(route, { animate: true });
         }
 
+        // Makale kartından okuma sayfası açılır; liste kaydırma konumu geri dönüş için saklanır.
+        openArticle(article) {
+            const key = articleKeyOf(article);
+            if (!key) return;
+            this.scrollMemory.set(this.currentView, window.scrollY);
+            const route = { view: 'article', key, summary: article };
+            window.history.pushState({ [HISTORY_MARKER]: true }, '', this.routeUrl(route));
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            logArticleAction('Makale okuma');
+            this.render(route, { animate: true });
+        }
+
         back() {
-            // Sekme içinde açılan kategoride tarayıcı geçmişi kullanılır; doğrudan açılan
-            // bağlantıda ise geçmişten çıkmamak için kategori listesine geçilir.
+            // Sekme içinde açılan kategoride/makalede tarayıcı geçmişi kullanılır; doğrudan açılan
+            // bağlantıda ise geçmişten çıkmamak için makalenin kategorisine ya da kategori listesine geçilir.
             if (window.history.state?.[HISTORY_MARKER]) {
                 window.history.back();
                 return;
             }
-            window.history.replaceState({}, '', TAB_PATH);
-            this.render({ view: 'home' }, { animate: true });
+            const readerCategory = this.currentView === 'article'
+                ? (this.reader.article || this.reader.summary)?.category
+                : null;
+            const route = readerCategory && this.cards.has(readerCategory)
+                ? { view: 'category', category: readerCategory }
+                : { view: 'home' };
+            window.history.replaceState({}, '', this.routeUrl(route));
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            this.render(route, { animate: true });
         }
 
         async resume() {
             const route = this.readRoute();
+            if (route.view === 'article') {
+                if (this.currentView === 'article' && route.key === this.reader.key) {
+                    this.attachReader();
+                    return;
+                }
+                this.render(route, { animate: true });
+                return;
+            }
+            // Okuma sayfasından geri dönüş: liste yeniden çizilmez, kaldığı konuma kaydırılır.
+            if (this.currentView === 'article' && this.canReturnTo(route)) {
+                this.returnFromReader(route);
+                return;
+            }
             const alreadyShown = route.view === this.currentView
                 && (route.view === 'home' || route.category === this.currentCategory);
             if (alreadyShown) {
@@ -228,8 +356,24 @@
             this.render(route, { animate: true });
         }
 
+        canReturnTo(route) {
+            if (route.view === 'home') return true;
+            return route.view === 'category' && route.category === this.currentCategory && this.categoryFilled;
+        }
+
+        returnFromReader(route) {
+            this.renderSequence += 1;
+            if (route.view === 'home') this.currentCategory = null;
+            this.setView(route.view, { animate: true });
+            // Okurken kaydedilenlerden çıkarılan makale Kaydedilenler listesinden de düşer.
+            this.refreshSavedState();
+            if (route.view === 'category') this.observeSentinel();
+            window.scrollTo({ top: this.scrollMemory.get(route.view) || 0, left: 0, behavior: 'auto' });
+        }
+
         suspend() {
             this.observer?.disconnect();
+            this.detachReader();
         }
 
         bindEvents() {
@@ -255,6 +399,7 @@
                     this.runSearch(this.search.input.value);
                     return;
                 }
+                if (this.handleReaderClick(event)) return;
                 const card = event.target.closest('.articles-category-card');
                 if (card) {
                     const category = this.categoryOfCard(card);
@@ -306,11 +451,11 @@
             if (icon) icon.className = `${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark`;
         }
 
-        // Aynı makale hem arama sonuçlarında hem kategori sayfasında açık olabilir; hepsi birlikte güncellenir.
+        // Aynı makale arama sonuçlarında, kategori sayfasında ve okuma sayfasında açık olabilir; hepsi birlikte güncellenir.
         refreshSavedState() {
             this.updateSavedCount();
             const ids = new Set(this.saved.map(item => item.id));
-            this.page.querySelectorAll('.article-save').forEach(button => {
+            this.page.querySelectorAll('.article-save, [data-reader-save]').forEach(button => {
                 this.syncSaveButton(button, ids.has(button.dataset.articleId));
             });
             if (this.currentView === 'category' && this.currentCategory === SAVED_CATEGORY) {
@@ -500,8 +645,9 @@
 
         // ---------- Rastgele makale ----------
 
-        // Üst çubuktaki gazete düğmesi: önizlemesi hazır kategorilerden rastgele bir makaleyi açar.
-        // Önizleme sekme açılırken zaten hazırlandığından genelde beklemeden açılır.
+        // Üst çubuktaki gazete düğmesi: önizlemesi hazır kategorilerden rastgele bir makaleyi uygulama
+        // içinde açar (metni hazır değilse kaynak sitede). Önizleme sekme açılırken zaten hazırlandığından
+        // genelde beklemeden açılır.
         async openRandomArticle() {
             const button = this.page.querySelector('[data-random-article]');
             if (button?.disabled) return;
@@ -515,7 +661,7 @@
                 const pool = [];
                 this.entries.forEach(entry => {
                     entry.articles.forEach(article => {
-                        if (window.safeExternalUrl(article.destination_url)) pool.push(article);
+                        if (canReadInApp(article) || window.safeExternalUrl(article.destination_url)) pool.push(article);
                     });
                 });
                 if (!pool.length) {
@@ -524,7 +670,8 @@
                 }
                 const article = pool[Math.floor(Math.random() * pool.length)];
                 logArticleAction('Rastgele makale');
-                window.open(window.safeExternalUrl(article.destination_url), '_blank', 'noopener');
+                if (canReadInApp(article)) this.openArticle(article);
+                else window.open(window.safeExternalUrl(article.destination_url), '_blank', 'noopener');
             } finally {
                 if (button) button.disabled = false;
             }
@@ -647,6 +794,7 @@
         // Dönen söz içerik dolunca çözülür; çağıranlar beklemek zorunda değildir.
         render(route, options = {}) {
             const sequence = ++this.renderSequence;
+            if (route.view === 'article') return this.showReader(route, sequence, options);
             if (route.view !== 'category') {
                 this.showHome(options);
                 return Promise.resolve(true);
@@ -675,6 +823,7 @@
         setView(name, options = {}) {
             const previous = this.currentView;
             this.currentView = name;
+            if (previous === 'article' && name !== 'article') this.detachReader();
             let shown = null;
             this.page.querySelectorAll(':scope > .articles-view').forEach(view => {
                 const visible = view.dataset.view === name;
@@ -682,7 +831,8 @@
                 view.classList.remove('is-entering');
                 if (visible) shown = view;
             });
-            if (shown && options.animate && previous !== name && !prefersReducedMotion()) {
+            // Okuma sayfasından başka bir makaleye geçerken (`replay`) de efekt yeniden oynar.
+            if (shown && options.animate && (previous !== name || options.replay) && !prefersReducedMotion()) {
                 void shown.offsetWidth;
                 shown.classList.add('is-entering');
             }
@@ -691,6 +841,7 @@
         showHome(options) {
             this.observer?.disconnect();
             this.currentCategory = null;
+            this.categoryFilled = false;
             this.setView('home', options);
         }
 
@@ -705,6 +856,7 @@
         showCategoryLoading(category, options) {
             this.observer?.disconnect();
             this.currentCategory = category;
+            this.categoryFilled = false;
             this.loadingMore = false;
             this.titleElement.textContent = category;
             this.updateCount(this.entries.get(category));
@@ -715,6 +867,7 @@
         }
 
         showCategoryContent(entry) {
+            this.categoryFilled = Boolean(entry);
             this.updateCount(entry);
             this.container.replaceChildren();
             this.container.removeAttribute('aria-busy');
@@ -836,6 +989,426 @@
             if (this.currentCategory === category) this.observeSentinel();
         }
 
+        // ---------- Okuma sayfası ----------
+
+        setupReader() {
+            const section = this.page.querySelector('.articles-view[data-view="article"]');
+            if (!section) return;
+            const reader = this.reader;
+            Object.assign(reader, {
+                section,
+                bar: section.querySelector('.articles-reader-bar'),
+                barTitle: section.querySelector('#articlesReaderBarTitle'),
+                progress: section.querySelector('#articlesReaderProgress'),
+                body: section.querySelector('#articlesReader'),
+                cover: section.querySelector('.articles-reader-cover'),
+                coverImage: section.querySelector('.articles-reader-cover-image'),
+                coverBackdrop: section.querySelector('.articles-reader-cover-backdrop'),
+                title: section.querySelector('#articlesReaderTitle'),
+                meta: section.querySelector('#articlesReaderMeta'),
+                content: section.querySelector('#articlesReaderContent'),
+                source: section.querySelector('#articlesReaderSource'),
+                sourceLink: section.querySelector('#articlesReaderSourceLink'),
+                status: section.querySelector('#articlesReaderStatus'),
+                more: section.querySelector('#articlesReaderMore'),
+                moreList: section.querySelector('#articlesReaderMoreList'),
+                saveButton: section.querySelector('[data-reader-save]'),
+                fontButton: section.querySelector('[data-reader-font]'),
+                fontMenu: section.querySelector('#articlesReaderFontMenu'),
+                fontStepButtons: Array.from(section.querySelectorAll('[data-reader-font-step]')),
+                fontLevels: Array.from(section.querySelectorAll('.articles-reader-font-level i'))
+            });
+            const storedFont = READER_FONT_SCALES.indexOf(Number.parseFloat(readStoredValue(READER_FONT_KEY)));
+            reader.fontIndex = storedFont >= 0 ? storedFont : READER_FONT_DEFAULT_INDEX;
+            this.applyReaderFont();
+            // Panel, yazı boyutunu birkaç kez ayarlamak için açık kalır; dışarı dokununca ya da Esc ile kapanır
+            // (Android geri düğmesi de Escape gönderir).
+            document.addEventListener('click', event => {
+                if (reader.fontMenu.hidden || event.target.closest('#articlesReaderFontMenu, #articlesReaderFontButton')) return;
+                this.setReaderFontMenuOpen(false);
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !reader.fontMenu.hidden) this.setReaderFontMenuOpen(false);
+            });
+
+            // Kapak açılmazsa (ör. görsel henüz önbellekte yokken internetsiz) kapak alanı tamamen
+            // gizlenir: metin yine okunur.
+            reader.coverImage?.addEventListener('error', () => {
+                reader.cover.hidden = true;
+            });
+            reader.coverImage?.addEventListener('load', () => {
+                reader.cover.classList.add('is-loaded');
+            });
+            reader.onScroll = () => {
+                if (reader.frame !== null) return;
+                reader.frame = window.requestAnimationFrame(() => {
+                    reader.frame = null;
+                    this.updateReaderProgress();
+                });
+            };
+        }
+
+        handleReaderClick(event) {
+            const reader = this.reader;
+            if (event.target.closest('[data-reader-font]')) {
+                this.setReaderFontMenuOpen(reader.fontMenu.hidden);
+                return true;
+            }
+            const fontStep = event.target.closest('[data-reader-font-step]');
+            if (fontStep) {
+                this.stepReaderFont(Number(fontStep.dataset.readerFontStep));
+                return true;
+            }
+            const current = reader.article || reader.summary;
+            if (event.target.closest('[data-reader-save]')) {
+                if (current) this.toggleSaved(current);
+                return true;
+            }
+            if (event.target.closest('[data-reader-share]')) {
+                const shareUrl = current ? articleShareUrl(current) : '';
+                if (shareUrl) window.shareArticle(shareUrl, String(current.title || ''));
+                return true;
+            }
+            if (event.target.closest('[data-reader-category]')) {
+                if (current) this.openCategoryOf(current);
+                return true;
+            }
+            if (event.target.closest('[data-reader-retry]')) {
+                if (reader.key) this.render({ view: 'article', key: reader.key }, { animate: false });
+                return true;
+            }
+            return false;
+        }
+
+        // Kart/okuma sayfasındaki kategori etiketi sekmedeki kategori sayfasını açar (uygulamada kalınır).
+        openCategoryOf(article) {
+            const category = article?.category;
+            if (category && this.cards.has(category)) {
+                if (this.currentView === 'category' && this.currentCategory === category) {
+                    window.scrollTo({ top: 0, left: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+                    return;
+                }
+                logArticleAction('Makale kategori değiştirme');
+                this.openCategory(category);
+                return;
+            }
+            const categoryUrl = window.safeExternalUrl(article?.category_url);
+            if (categoryUrl) window.open(categoryUrl, '_blank', 'noopener');
+        }
+
+        applyReaderFont() {
+            const reader = this.reader;
+            reader.section?.style.setProperty('--reader-font-scale', String(READER_FONT_SCALES[reader.fontIndex]));
+            reader.fontLevels?.forEach((level, index) => level.classList.toggle('is-on', index <= reader.fontIndex));
+            reader.fontStepButtons?.forEach(button => {
+                const nextIndex = reader.fontIndex + Number(button.dataset.readerFontStep);
+                button.disabled = nextIndex < 0 || nextIndex >= READER_FONT_SCALES.length;
+            });
+        }
+
+        stepReaderFont(direction) {
+            const reader = this.reader;
+            const nextIndex = reader.fontIndex + direction;
+            if (nextIndex < 0 || nextIndex >= READER_FONT_SCALES.length) return;
+            reader.fontIndex = nextIndex;
+            writeStoredValue(READER_FONT_KEY, READER_FONT_SCALES[nextIndex]);
+            this.applyReaderFont();
+            this.updateReaderProgress();
+        }
+
+        setReaderFontMenuOpen(open) {
+            const { fontMenu, fontButton } = this.reader;
+            if (!fontMenu) return;
+            fontMenu.hidden = !open;
+            fontButton?.setAttribute('aria-expanded', String(open));
+            fontButton?.classList.toggle('is-open', open);
+        }
+
+        // Listelerde (önizleme, kategori sayfaları, kaydedilenler) bilinen makale özeti: okuma sayfası
+        // metin gelmeden başlığı, kategoriyi ve kapağı hemen gösterebilsin.
+        findKnownArticle(key) {
+            const matches = article => article && (article.slug === key || String(article.id) === key);
+            for (const entry of this.entries.values()) {
+                const found = entry.articles.find(matches);
+                if (found) return found;
+            }
+            return this.saved.find(matches) || null;
+        }
+
+        rememberArticle(article) {
+            [article.slug, String(article.id || '').toLowerCase()].filter(isArticleKey).forEach(key => {
+                this.articleCache.delete(key);
+                this.articleCache.set(key, article);
+            });
+            while (this.articleCache.size > ARTICLE_CACHE_SIZE) {
+                this.articleCache.delete(this.articleCache.keys().next().value);
+            }
+        }
+
+        async fetchArticle(key) {
+            const response = await fetch(`/api/articles/${encodeURIComponent(key)}`, {
+                headers: { Accept: 'application/json' }
+            });
+            if (response.status === 404 || response.status === 400) {
+                const error = new Error('Makale bulunamadı');
+                error.notFound = true;
+                throw error;
+            }
+            if (!response.ok) throw new Error('Makale yüklenemedi');
+            const data = await response.json();
+            const article = data?.article;
+            if (!article || !Array.isArray(article.content) || !article.content.length) {
+                const error = new Error('Makale metni yok');
+                error.notFound = true;
+                throw error;
+            }
+            this.rememberArticle(article);
+            return article;
+        }
+
+        // Başlık, kategori ve kapak bilinen özetle hemen çizilir; metin yüklenirken yerinde üç nokta döner.
+        showReader(route, sequence, options = {}) {
+            this.observer?.disconnect();
+            const reader = this.reader;
+            const changed = reader.key !== route.key;
+            reader.key = route.key;
+            const cached = this.articleCache.get(route.key) || null;
+            reader.article = cached;
+            reader.summary = cached || route.summary || this.findKnownArticle(route.key);
+
+            this.fillReaderHead(reader.summary);
+            reader.status.hidden = true;
+            reader.status.replaceChildren();
+            reader.more.hidden = true;
+            reader.moreList.replaceChildren();
+            reader.content.replaceChildren(this.createLoader());
+            reader.body.setAttribute('aria-busy', 'true');
+            this.setView('article', { ...options, replay: changed && options.animate });
+            this.attachReader();
+            this.updateReaderProgress();
+
+            if (cached) {
+                this.fillReaderBody(cached);
+                return Promise.resolve(true);
+            }
+            return this.loadReaderArticle(route.key, sequence);
+        }
+
+        async loadReaderArticle(key, sequence) {
+            let article = null;
+            let failure = null;
+            try {
+                article = await this.fetchArticle(key);
+            } catch (error) {
+                failure = error;
+            }
+            if (sequence !== this.renderSequence || this.reader.key !== key) return false;
+            if (!article) {
+                if (!failure?.notFound) console.warn('Makale yüklenemedi:', failure);
+                this.showReaderError(failure);
+                return false;
+            }
+            this.reader.article = article;
+            this.reader.summary = article;
+            this.fillReaderHead(article);
+            this.fillReaderBody(article);
+            return true;
+        }
+
+        fillReaderHead(article) {
+            const reader = this.reader;
+            const title = String(article?.title || '');
+            reader.title.textContent = title;
+            reader.barTitle.textContent = title;
+            reader.title.hidden = !title;
+
+            const metaParts = [];
+            if (article?.date) metaParts.push({ icon: 'fa-regular fa-calendar', text: String(article.date) });
+            const minutes = Number(article?.reading_minutes) || 0;
+            if (minutes > 0) metaParts.push({ icon: 'fa-regular fa-clock', text: `${minutes} dk okuma` });
+            // Kategori satırın sonundadır; dokununca sekmedeki kategori sayfası açılır.
+            const category = String(article?.category || '');
+            if (category) metaParts.push({ icon: 'fa-regular fa-folder', text: category, category: true });
+            reader.meta.replaceChildren(...metaParts.map(part => {
+                const item = document.createElement(part.category ? 'button' : 'span');
+                item.className = 'articles-reader-meta-item';
+                if (part.category) {
+                    item.type = 'button';
+                    item.dataset.readerCategory = '';
+                    item.classList.add('articles-reader-meta-category');
+                }
+                const icon = document.createElement('i');
+                icon.className = part.icon;
+                icon.setAttribute('aria-hidden', 'true');
+                item.append(icon, part.text);
+                return item;
+            }));
+            reader.meta.hidden = !metaParts.length;
+
+            this.setReaderCover(article);
+
+            const articleId = String(article?.id || '');
+            reader.saveButton.hidden = !articleId;
+            reader.saveButton.dataset.articleId = articleId;
+            this.syncSaveButton(reader.saveButton, Boolean(articleId) && this.isSaved(articleId));
+
+            const sourceUrl = window.safeExternalUrl(article?.destination_url);
+            reader.source.hidden = !sourceUrl;
+            if (sourceUrl) {
+                reader.sourceLink.href = sourceUrl;
+                reader.sourceLink.textContent = sourceUrl;
+            } else {
+                reader.sourceLink.removeAttribute('href');
+            }
+        }
+
+        setReaderCover(article) {
+            const reader = this.reader;
+            const cover = window.safeExternalUrl(article?.image_url);
+            if (!cover) {
+                reader.cover.hidden = true;
+                reader.coverImage.removeAttribute('src');
+                reader.coverBackdrop.removeAttribute('src');
+                return;
+            }
+            // Aynı görsel zaten yüklüyse (özetten tam metne geçiş) yeniden istenmez.
+            if (reader.coverImage.dataset.requested === cover) return;
+            reader.coverImage.dataset.requested = cover;
+            reader.cover.classList.remove('is-loaded');
+            reader.cover.hidden = false;
+            reader.coverImage.alt = String(article?.title || '');
+            reader.coverImage.src = cover;
+            reader.coverBackdrop.src = cover;
+        }
+
+        fillReaderBody(article) {
+            const reader = this.reader;
+            const fragment = document.createDocumentFragment();
+            article.content.forEach(text => {
+                const paragraph = document.createElement('p');
+                // Paragraf içi satır sonları ("\n") CSS `white-space: pre-line` ile korunur.
+                paragraph.textContent = String(text);
+                fragment.appendChild(paragraph);
+            });
+            reader.content.replaceChildren(fragment);
+            reader.body.removeAttribute('aria-busy');
+            reader.status.hidden = true;
+            this.upgradeSavedSnapshot(article);
+            this.updateReaderProgress();
+            this.renderReaderMore(article).catch(error => console.warn('Benzer makaleler gösterilemedi:', error));
+        }
+
+        showReaderError(error) {
+            const reader = this.reader;
+            reader.content.replaceChildren();
+            reader.body.removeAttribute('aria-busy');
+            const notFound = Boolean(error?.notFound);
+            const offline = !notFound && navigator.onLine === false;
+            const message = notFound
+                ? (reader.summary ? 'Bu makalenin metni henüz uygulamada yok.' : 'Bu makale bulunamadı.')
+                : offline
+                    ? 'Bu makaleyi açmak için internet bağlantısı gerekiyor.'
+                    : 'Makale yüklenemedi.';
+            const text = document.createElement('span');
+            text.textContent = message;
+            const children = [text];
+            if (!notFound) {
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'articles-retry';
+                retry.dataset.readerRetry = '';
+                retry.textContent = 'Yeniden dene';
+                children.push(retry);
+            }
+            const sourceUrl = window.safeExternalUrl(reader.summary?.destination_url);
+            if (sourceUrl && !offline) {
+                const link = document.createElement('a');
+                link.className = 'articles-retry';
+                link.href = sourceUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Kaynak sitede aç';
+                children.push(link);
+            }
+            reader.status.replaceChildren(...children);
+            reader.status.classList.toggle('is-error', !notFound);
+            reader.status.hidden = false;
+            if (!reader.summary) {
+                reader.title.hidden = true;
+                reader.cover.hidden = true;
+            }
+        }
+
+        // Okunan makale kayıtlıysa ve kayıt eski biçimdeyse (kısa ad, okuma süresi yok) sessizce güncellenir.
+        upgradeSavedSnapshot(article) {
+            const index = this.saved.findIndex(item => item.id === String(article.id));
+            if (index < 0) return;
+            const current = this.saved[index];
+            if (current.slug === article.slug && current.reading_minutes === article.reading_minutes) return;
+            const next = this.saved.slice();
+            next[index] = { ...toSavedArticle(article), savedAt: current.savedAt };
+            if (writeSavedArticles(next)) this.saved = next;
+        }
+
+        // Metnin altında aynı kategoriden sıradaki makaleler (önizlemeden; en fazla 3).
+        async renderReaderMore(article) {
+            const reader = this.reader;
+            const key = reader.key;
+            let entry = this.entries.get(article.category);
+            if (!entry) {
+                try {
+                    await this.loadPreview();
+                } catch (_error) {
+                    return;
+                }
+                entry = this.entries.get(article.category);
+            }
+            if (reader.key !== key || this.currentView !== 'article' || !entry) return;
+            const list = entry.articles;
+            const index = list.findIndex(item => item.id === article.id);
+            const ordered = index >= 0
+                ? [...list.slice(index + 1), ...list.slice(0, index)]
+                : list.filter(item => item.id !== article.id);
+            const picks = ordered.filter(canReadInApp).slice(0, READER_MORE_COUNT);
+            reader.moreList.replaceChildren(...picks.map((item, position) => this.createArticleCard(item, position)));
+            reader.more.hidden = !picks.length;
+        }
+
+        // Okurken: üst çubuktaki ilerleme çizgisi.
+        attachReader() {
+            const reader = this.reader;
+            if (reader.attached || this.currentView !== 'article' || !reader.section) return;
+            reader.attached = true;
+            window.addEventListener('scroll', reader.onScroll, { passive: true });
+            window.addEventListener('resize', reader.onScroll, { passive: true });
+            this.updateReaderProgress();
+        }
+
+        detachReader() {
+            const reader = this.reader;
+            if (!reader.attached) return;
+            reader.attached = false;
+            window.removeEventListener('scroll', reader.onScroll);
+            window.removeEventListener('resize', reader.onScroll);
+            this.setReaderFontMenuOpen(false);
+            if (reader.frame !== null) {
+                window.cancelAnimationFrame(reader.frame);
+                reader.frame = null;
+            }
+        }
+
+        updateReaderProgress() {
+            const reader = this.reader;
+            if (!reader.progress || this.currentView !== 'article') return;
+            let progress = 0;
+            if (!reader.body.hasAttribute('aria-busy') && reader.content.childElementCount) {
+                const rect = reader.content.getBoundingClientRect();
+                const total = rect.height - window.innerHeight * 0.6;
+                progress = total <= 0 ? 1 : Math.min(1, Math.max(0, -(rect.top - window.innerHeight * 0.4) / total));
+            }
+            reader.progress.style.transform = `scaleX(${progress.toFixed(4)})`;
+        }
+
         // ---------- Kart ----------
 
         // `matches` yalnız arama sonuçlarında gelir; başlık ve metindeki eşleşmeler vurgulanır.
@@ -848,15 +1421,20 @@
             const textHtml = matches ? highlightHtml(article.text, matches.text) : window.escapeHtml(article.text || '');
             const imageUrl = this.imageUrlFor(article);
             const destinationUrl = window.safeExternalUrl(article.destination_url);
-            const categoryUrl = window.safeExternalUrl(article.category_url);
+            const readable = canReadInApp(article);
             const category = window.escapeHtml(article.category || 'Makale');
             const articleId = String(article.id || '');
             if (articleId) card.dataset.articleId = articleId;
 
-            if (destinationUrl) {
+            // Metni hazır makale uygulama içinde okunur; değilse (eski kayıt) kaynak sitede açılır.
+            const open = () => {
+                if (readable) this.openArticle(article);
+                else if (destinationUrl) window.open(destinationUrl, '_blank', 'noopener');
+            };
+            if (readable || destinationUrl) {
                 card.setAttribute('role', 'link');
                 card.setAttribute('tabindex', '0');
-                card.setAttribute('aria-label', `${article.title || 'Makale'} makalesini aç`);
+                card.setAttribute('aria-label', `${article.title || 'Makale'} makalesini ${readable ? 'oku' : 'aç'}`);
             }
 
             card.innerHTML = `
@@ -886,6 +1464,7 @@
 
             const image = card.querySelector('.article-image img');
             image.addEventListener('error', () => {
+                // Görsel açılmazsa varsayılan görsel gösterilir.
                 const fallback = new URL(FALLBACK_IMAGE, window.location.origin).href;
                 if (image.src !== fallback) {
                     image.closest('.article-image').classList.add('is-fallback');
@@ -894,12 +1473,14 @@
             });
             image.src = imageUrl;
 
-            card.querySelector('.article-category').addEventListener('click', () => {
-                if (categoryUrl) window.open(categoryUrl, '_blank', 'noopener');
+            card.querySelector('.article-category').addEventListener('click', event => {
+                event.stopPropagation();
+                this.openCategoryOf(article);
             });
             card.querySelector('.article-share').addEventListener('click', event => {
                 event.stopPropagation();
-                if (destinationUrl) window.shareArticle(destinationUrl, String(article.title || ''));
+                const shareUrl = articleShareUrl(article);
+                if (shareUrl) window.shareArticle(shareUrl, String(article.title || ''));
             });
 
             const saveButton = card.querySelector('.article-save');
@@ -918,14 +1499,14 @@
                 // Kategori, kaydet ve paylaş düğmeleri kendi işlemlerini yapar.
                 if (event.target.closest('.article-category, .article-save, .article-share')) return;
                 logArticleAction('Makale kartına tıklama');
-                if (destinationUrl) window.open(destinationUrl, '_blank', 'noopener');
+                open();
             });
 
             card.addEventListener('keydown', event => {
-                if (!destinationUrl || event.target !== card) return;
+                if (!(readable || destinationUrl) || event.target !== card) return;
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    window.open(destinationUrl, '_blank', 'noopener');
+                    open();
                 }
             });
 
@@ -977,6 +1558,9 @@
     window.ArticlesManager = ArticlesManager;
     window.RoTaKipArticlesTab = {
         prepareBeforeReveal: true,
+        // Sekme içinde gezinirken (liste ↔ okuma sayfası, geri tuşu) kabuk görünümü gizleyip yeniden
+        // açmaz; geçişi makale görünümlerinin kendi efekti yapar.
+        keepVisibleInTab: true,
         async init() {
             if (!window.articlesManager) {
                 window.articlesManager = new ArticlesManager();
@@ -989,7 +1573,7 @@
             await manager.resume();
         },
         destroy() {
-            // Makale DOM'u sekme önbelleğinde korunur; yalnızca kaydırma gözlemcisi bırakılır.
+            // Makale DOM'u sekme önbelleğinde korunur; yalnızca kaydırma gözlemcileri bırakılır.
             window.articlesManager?.suspend();
         }
     };
