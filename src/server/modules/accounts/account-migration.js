@@ -31,7 +31,7 @@ function uniqueUsername(base, takenKeys) {
 //     diğerine "_2", "_3"… eklenir.
 //   - Aynı _id iki grupta varsa (elle kopyalanmış aynı kişi) tek hesap olur, ikinci grup eklenir.
 //   - Kullanıcı adı olmayan dokümana addan/kimlikten bir ad verilir.
-function buildAccountMigrationPlan({ groups, existingAccounts = [], siteAdminGroupId = null }) {
+function buildAccountMigrationPlan({ groups, existingAccounts = [] }) {
   const accountsById = new Map();
   const takenKeys = new Set();
   existingAccounts.forEach(account => {
@@ -55,13 +55,11 @@ function buildAccountMigrationPlan({ groups, existingAccounts = [], siteAdminGro
   const groupAdditions = [];
   const renamed = [];
   const sharedIds = [];
-  const siteAdminIds = new Set();
   let withoutPassword = 0;
 
   members.forEach(({ groupId, user }) => {
     const id = String(user._id);
     const joinedAt = objectIdDate(user._id) || new Date();
-    if (groupId === siteAdminGroupId && user.authority === 'admin') siteAdminIds.add(id);
 
     const known = accountsById.get(id);
     if (known) {
@@ -94,7 +92,6 @@ function buildAccountMigrationPlan({ groups, existingAccounts = [], siteAdminGro
       passwordHash: typeof user.userpassword === 'string' && user.userpassword ? user.userpassword : null,
       name: (typeof user.name === 'string' && user.name.trim()) || username,
       profileImage: user.profileImage || DEFAULT_PROFILE_IMAGE,
-      siteRole: null,
       groups: [{ groupId, joinedAt }],
       migratedFrom: { groupId },
       usernameChangedAt: null,
@@ -106,16 +103,11 @@ function buildAccountMigrationPlan({ groups, existingAccounts = [], siteAdminGro
     accountsById.set(id, { existing: false, groups: new Set([groupId]), document });
   });
 
-  accountsToInsert.forEach(document => {
-    if (siteAdminIds.has(String(document._id))) document.siteRole = 'admin';
-  });
-
   return {
     accountsToInsert,
     groupAdditions,
     renamed,
     sharedIds,
-    siteAdminIds: [...siteAdminIds],
     stats: {
       members: members.length,
       newAccounts: accountsToInsert.length,

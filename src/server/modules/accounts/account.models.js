@@ -25,7 +25,6 @@ const accountSchema = new mongoose.Schema({
   name: { type: String, default: '' },
   profileImage: { type: String, default: '/images/default.png' },
   // Site yönetimi (admin.html, erişim/giriş kayıtları).
-  siteRole: { type: String, enum: ['admin', null], default: null },
   groups: { type: [accountGroupSchema], default: [] },
   // Göçle eski bir users_<groupId> dokümanından oluşturulduysa o grup.
   migratedFrom: { type: { groupId: String }, default: undefined, _id: false },

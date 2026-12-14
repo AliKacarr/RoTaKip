@@ -71,7 +71,6 @@ function publicAccount(account) {
     hasGoogle: Boolean(account.googleSub),
     usernamePending: Boolean(account.usernamePending),
     usernameNextChangeAt: usernameNextChangeAt(account)?.toISOString() || null,
-    siteRole: account.siteRole || null,
     groupIds: (account.groups || []).map(group => group.groupId),
     createdAt: account.createdAt || null
   };

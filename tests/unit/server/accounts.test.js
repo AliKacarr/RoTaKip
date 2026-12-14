@@ -67,15 +67,14 @@ test('göç planı her üyeliği _id korunarak ayrı hesap yapar, şifre özetin
     groups: [
       { groupId: 'a', users: [{ _id: aliId, username: 'ali', userpassword: '$2b$hash', name: 'Ali', authority: 'admin' }] },
       { groupId: 'b', users: [{ _id: veliId, username: 'veli', userpassword: null, name: 'Veli' }] }
-    ],
-    siteAdminGroupId: 'a'
+    ]
   });
   assert.equal(plan.accountsToInsert.length, 2);
   const ali = plan.accountsToInsert.find(account => account._id === aliId);
   assert.equal(ali.passwordHash, '$2b$hash');
   assert.equal(ali.usernameLower, 'ali');
   assert.deepEqual(ali.groups.map(group => group.groupId), ['a']);
-  assert.equal(ali.siteRole, 'admin');
+  assert.equal('siteRole' in ali, false);
   assert.deepEqual(ali.migratedFrom, { groupId: 'a' });
   assert.equal(plan.accountsToInsert.find(account => account._id === veliId).passwordHash, null);
   assert.equal(plan.stats.withoutPassword, 1);

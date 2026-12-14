@@ -4,11 +4,11 @@
 //
 //   node scripts/migrate-accounts.js --dry-run   # yalnız rapor verir, hiçbir şey yazmaz
 //   node scripts/migrate-accounts.js             # hesapları oluşturur
-//   node scripts/migrate-accounts.js --cleanup   # + hesabı oluşmuş üyeliklerden eski şifre özetini ve
-//                                                #   artık kullanılmayan kişiye özel davet kodlarını (invites) siler
+//   node scripts/migrate-accounts.js --cleanup   # + hesabı oluşmuş üyeliklerden eski şifre özetini,
+//                                                #   artık kullanılmayan kişiye özel davet kodlarını (invites)
+//                                                #   ve hesaplardaki eski siteRole alanını siler
 //
-// Gerekli ortam değişkenleri: MONGO_URI, DB_NAME (.env); site yöneticisi grubu için
-// SITE_ACTIVITY_ADMIN_GROUP_ID (varsayılan catikati23). Çalıştırmadan önce yedek alın.
+// Gerekli ortam değişkenleri: MONGO_URI, DB_NAME (.env). Çalıştırmadan önce yedek alın.
 //
 // Her users_<groupId> dokümanı ayrı bir hesap olur; hesap _id'si = doküman _id'si, böylece
 // readingstatuses_/cetele_ kayıtlarındaki userId'ler değişmez. Eski kullanıcı adı ve şifre
@@ -61,7 +61,6 @@ function printReport(plan, skippedGroups) {
   console.log(`Var olan hesaba grup ekleme: ${plan.groupAdditions.length}`);
   console.log(`Şifresi olmayan:            ${stats.withoutPassword}`);
   console.log(`Hiç giriş yapmamış:         ${stats.neverLoggedIn}`);
-  console.log(`Site yöneticisi:            ${plan.siteAdminIds.length}`);
   if (skippedGroups.length) console.log(`Geçersiz kimlikli grup (atlandı): ${skippedGroups.join(', ')}`);
   if (plan.renamed.length) {
     console.log(`\nKullanıcı adı değişenler (${plan.renamed.length}):`);
@@ -98,10 +97,6 @@ async function applyPlan(db, plan) {
       { _id: accountId, 'groups.groupId': { $ne: groupId } },
       { $push: { groups: { groupId, joinedAt } } }
     );
-  }
-
-  if (plan.siteAdminIds.length) {
-    await Account.updateMany({ _id: { $in: plan.siteAdminIds } }, { $set: { siteRole: 'admin' } });
   }
 
   // Kullanıcı adı değişenlerin gruptaki kopyası da güncellenir.
@@ -145,19 +140,25 @@ async function cleanupLegacyPasswords(db, groups, dryRun) {
     if (!dryRun) await db.collection('invites').drop();
     console.log(`Eski davet kodu koleksiyonu (invites) ${dryRun ? 'silinecek' : 'silindi'}: ${count} kayıt`);
   }
+
+  // siteRole kaldırıldı: site yönetimi yalnız SITE_ACTIVITY_ADMIN_GROUP_ID grubunun yöneticilerine açık.
+  const withSiteRole = { siteRole: { $exists: true } };
+  const siteRoleCount = dryRun
+    ? await Account.collection.countDocuments(withSiteRole)
+    : (await Account.collection.updateMany(withSiteRole, { $unset: { siteRole: '' } })).modifiedCount;
+  console.log(`Hesaplardaki eski siteRole alanı ${dryRun ? 'silinecek' : 'silinen'}: ${siteRoleCount}`);
 }
 
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
   const cleanup = process.argv.includes('--cleanup');
-  const siteAdminGroupId = process.env.SITE_ACTIVITY_ADMIN_GROUP_ID || 'catikati23';
 
   const connection = await connectDatabase();
   const db = connection.db || connection.connection?.db;
   try {
     const { groups, skipped } = await loadGroups(db);
     const existingAccounts = await Account.find({}).select('_id usernameLower groups.groupId').lean();
-    const plan = buildAccountMigrationPlan({ groups, existingAccounts, siteAdminGroupId });
+    const plan = buildAccountMigrationPlan({ groups, existingAccounts });
     printReport(plan, skipped);
     if (dryRun) {
       if (cleanup) await cleanupLegacyPasswords(db, groups, true);

@@ -137,8 +137,7 @@ function createAuthMiddleware(dependencies) {
     });
   }
 
-  // Site yönetimi: hesabın siteRole'ü admin ya da (göç sırasında atanana kadar) site yönetici
-  // grubunda aktif yönetici olmak.
+  // Site yönetimi: site yönetici grubunda (SITE_ACTIVITY_ADMIN_GROUP_ID) aktif yönetici olmak.
   async function requireSiteActivityAdmin(req, res, next) {
     const deny = (status, error) => (req.path === '/admin.html'
       ? res.redirect('/')
@@ -146,12 +145,8 @@ function createAuthMiddleware(dependencies) {
     try {
       const account = await getSessionAccount(req);
       if (!account) return deny(401, 'Bu işlem için giriş yapmalısınız');
-      let allowed = account.siteRole === 'admin';
-      if (!allowed) {
-        const membership = await getRequestMembership(req, SITE_ACTIVITY_ADMIN_GROUP_ID);
-        allowed = membership?.authority === 'admin';
-      }
-      if (!allowed) return deny(403, 'Bu işlem için site yöneticisi olmalısınız');
+      const membership = await getRequestMembership(req, SITE_ACTIVITY_ADMIN_GROUP_ID);
+      if (membership?.authority !== 'admin') return deny(403, 'Bu işlem için site yöneticisi olmalısınız');
       req.account = account;
       req.auth = {
         groupId: SITE_ACTIVITY_ADMIN_GROUP_ID,
