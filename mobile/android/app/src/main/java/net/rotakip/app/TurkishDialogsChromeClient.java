@@ -1,15 +1,21 @@
 package net.rotakip.app;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JsResult;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -22,9 +28,45 @@ import com.getcapacitor.BridgeWebChromeClient;
 public class TurkishDialogsChromeClient extends BridgeWebChromeClient {
     private final Bridge bridge;
 
+    // Konum yalnızca Tesbihat'ta şehri bulmak (namaz vakitleri) için kullanılır; yaklaşık konum yeterlidir,
+    // manifestte ACCESS_FINE_LOCATION yoktur (Play konum izinleri beyanı gerekmesin). Capacitor'ın köprüsü
+    // her seferinde FINE + COARSE ister ve FINE verilmeyince Android 12 öncesinde konumu reddeder; burada
+    // yalnızca COARSE istenir.
+    private final ActivityResultLauncher<String> coarseLocationLauncher;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
+
     public TurkishDialogsChromeClient(Bridge bridge) {
         super(bridge);
         this.bridge = bridge;
+        this.coarseLocationLauncher = bridge.registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            granted -> {
+                if (pendingGeoCallback != null) {
+                    pendingGeoCallback.invoke(pendingGeoOrigin, Boolean.TRUE.equals(granted), false);
+                }
+                pendingGeoCallback = null;
+                pendingGeoOrigin = null;
+            }
+        );
+    }
+
+    @Override
+    public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+        if (
+            ContextCompat.checkSelfPermission(bridge.getContext(), Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            callback.invoke(origin, true, false);
+            return;
+        }
+        if (pendingGeoCallback != null) {
+            // Önceki istek yanıtsız kaldıysa onu reddet; izin sonucu en son isteğe verilir.
+            pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+        }
+        pendingGeoCallback = callback;
+        pendingGeoOrigin = origin;
+        coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
     }
 
     // Video tam ekranı (YouTube iframe'inin büyütme düğmesi): Capacitor özel görünümü hemen kapattığı için

@@ -26,6 +26,14 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_rotakip",
       "iconColor": "#16805a"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": true,
+        "twitter": true
+      }
     }
   }
 }

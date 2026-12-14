@@ -35,10 +35,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Tesbihat: "Konumumu kullan" (navigator.geolocation) -->
+    <!-- Tesbihat: "Konumumu kullan" (navigator.geolocation) yalnızca şehri bulur (namaz vakitleri), yaklaşık
+         konum yeterli. ACCESS_FINE_LOCATION bilerek yok: eklenirse Play "Konum izinleri" beyanı ister.
+         İzin isteği TurkishDialogsChromeClient.onGeolocationPermissionsShowPrompt'ta (yalnızca COARSE). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- Zikirmatik / tesbihat titreşimi (navigator.vibrate) -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Paylaşım görseli "Galeriye kaydet" (Pictures/RoTaKip). Android 11+ kendi görsellerini izinsiz yazar. -->
