@@ -104,7 +104,7 @@
             ${user.usernamePending ? `
             <div class="sayfam-notice">
                 <span>Kullanıcı adın otomatik oluşturuldu. İstersen değiştir.</span>
-                <button type="button" data-sayfam-username>Kullanıcı adını seç</button>
+                <button type="button" data-sayfam-username>Kullanıcı adını belirle</button>
             </div>` : ''}`;
     }
 
@@ -545,7 +545,7 @@
             </label>
             <p class="sayfam-form-message" role="alert" hidden></p>
             <button type="submit" class="sayfam-submit">Kaydet</button>`;
-        const sheet = openSheet({ title: 'Kullanıcı adı', subtitle: 'Gruplarda ve sıralamalarda bu adla gözükürsün.', content: form });
+        const sheet = openSheet({ title: 'Kullanıcı adı', subtitle: 'Giriş yapmak ve davet için bulunmak bu adla olur.', content: form });
         if (!sheet) return;
         const input = form.elements.username;
         const status = form.querySelector('[data-username-status]');

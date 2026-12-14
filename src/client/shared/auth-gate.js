@@ -219,8 +219,8 @@
                     </p>
                 </section>
                 <section class="auth-gate-step" data-step="username" hidden>
-                    <h2 class="auth-gate-title">Kullanıcı adını seç</h2>
-                    <p class="auth-gate-lead">Gruplarda ve sıralamalarda bu adla gözükürsün. İstediğin zaman Sayfam'dan değiştirebilirsin.</p>
+                    <h2 class="auth-gate-title">Kullanıcı adını belirle</h2>
+                    <p class="auth-gate-lead">Bu ad hesabına giriş yapmanı ve başkalarının seni davet için bulmasını sağlar. İstediğin zaman Sayfam'dan değiştirebilirsin.</p>
                     <form class="auth-gate-form" data-form="username" novalidate>
                         <label class="auth-gate-field">
                             <span>Kullanıcı adı</span>
