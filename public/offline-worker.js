@@ -1,6 +1,6 @@
 // RoTaKip Android uygulamasının internetsiz çalışma işçisi (Service Worker).
 // Yalnızca uygulamada kaydedilir (src/client/shared/native-app.js); web sitesinde kayıtlı değildir.
-// Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın, Makaleler'de kart listesi görünsün ve
+// Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın, Kitaplık'ta makale kart listesi görünsün ve
 // makaleler okunabilsin (tam metinler /api/articles/offline paketiyle, görselleri public/images/articles/
 // klasöründen ilk açılıştan sonra arka planda iner; bir görsel inmediyse kartta /images/default-article.png
 // çıkar, okuma sayfasında kapak gizlenir).
@@ -16,7 +16,7 @@ const SHELL_CACHE_KEY = '/__rotakip-app-shell';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 // app-shell.html'in sunulduğu sekme adresleri (src/server/modules/pages/page.routes.js).
-const SHELL_PATH_PATTERN = /^\/(?:tesbihat|tefekkur|videolar|makaleler|gruplar|grup\/[^/]+)\/?$/i;
+const SHELL_PATH_PATTERN = /^\/(?:tesbihat|tefekkur|videolar|kitaplik|sayfam|gruplar|grup\/[^/]+)\/?$/i;
 
 // public/app-shell.html içindeki modulepreload listesiyle aynı tutulur.
 const APP_MODULES = [
@@ -34,7 +34,7 @@ const SHELL_FRAGMENTS = [
   '/fragments/global-overlays.html',
   '/fragments/tesbihat.html',
   '/fragments/tefekkur.html',
-  '/fragments/articles.html'
+  '/fragments/library.html'
 ];
 // Sekmeler kabukla birlikte bu paketlere ihtiyaç duyar (public/app/route-config.js ROUTE_ASSETS + COMMON_SCRIPTS).
 const OFFLINE_BUNDLES = [
@@ -350,7 +350,7 @@ async function cacheTefekkurImages() {
   });
 }
 
-// ---------- Makaleler ----------
+// ---------- Kitaplık (makaleler) ----------
 
 // Makale paketindeki her makalenin kendi sunucumuzdaki görseli (public/images/articles/<slug>.webp) saklanır.
 async function cacheArticleImages() {

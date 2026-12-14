@@ -113,12 +113,12 @@ body.app-shell-body { padding-left: 100px; }
   color: #dc2626;
 }
 
-.app-navigation-item[data-route="articles"].is-active .app-navigation-icon-filled {
+.app-navigation-item[data-route="library"].is-active .app-navigation-icon-filled {
   color: #1a9948;
 }
 
-.app-navigation-item[data-route="okumalar"].is-active .app-navigation-icon-filled {
-  color: #1a71ff;
+.app-navigation-item[data-route="sayfam"].is-active .app-navigation-icon-filled {
+  color: #2563eb;
 }
 .app-navigation-item.is-active:focus-visible {
   color: #111;
@@ -245,7 +245,8 @@ body.app-shell-body { padding-left: 100px; }
 }
 .tab-view-videos:not(.visible),
 .tab-view-tefekkur:not(.visible),
-.tab-view-articles:not(.visible) {
+.tab-view-sayfam:not(.visible),
+.tab-view-library:not(.visible) {
   opacity: 0;
   visibility: hidden;
   transform: none;
@@ -253,12 +254,14 @@ body.app-shell-body { padding-left: 100px; }
 }
 .tab-view-videos.visible,
 .tab-view-tefekkur.visible,
-.tab-view-articles.visible {
+.tab-view-sayfam.visible,
+.tab-view-library.visible {
   animation: global-tab-view-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .tab-view-videos.visible.is-initial-route-reveal,
 .tab-view-tefekkur.visible.is-initial-route-reveal,
-.tab-view-articles.visible.is-initial-route-reveal {
+.tab-view-sayfam.visible.is-initial-route-reveal,
+.tab-view-library.visible.is-initial-route-reveal {
   animation-duration: 0.9s;
 }
 @keyframes global-tab-view-enter {
@@ -550,5 +553,6 @@ html[data-keyboard-open] #scrollToTopBtn {
   .tab-view.visible { opacity: 1; transform: none; }
   .tab-view-videos.visible,
   .tab-view-tefekkur.visible,
-  .tab-view-articles.visible { animation: none; }
+  .tab-view-sayfam.visible,
+  .tab-view-library.visible { animation: none; }
 }

@@ -1,27 +1,46 @@
 'use strict';
 
-const bcrypt = require('bcrypt');
-const mongoose = require('mongoose');
-
 const MAX_READING_GOAL = 1440; // dakika biriminde bir gün; sayfa için de yeterli üst sınır
 
+// Ad, kullanıcı adı, şifre ve profil resmi kişisel hesabındır: değişiklik hesaba yazılır ve
+// hesabın tüm gruplarındaki kopyalara yansır (account.service updateAccountProfile).
 function registerProfileRoutes(app, dependencies) {
   const {
+    AccountError,
+    accountService,
     deleteFromDropboxByUrl,
     getGroupCollections,
-    invalidateUserSessions,
     isAllowedAvatarPath,
     isDropboxHostedUrl,
     isValidPassword,
     isValidText,
-    requireSelf,
-    requireSelfOrAdmin,
-    saveSession,
-    setSessionMembership,
-    userSchema
+    requireSelf
   } = dependencies;
 
-  app.post('/api/update-user-avatar', requireSelfOrAdmin, async (req, res) => {
+  // Hesabın profil resmini değiştirir; eski Dropbox resmi farklıysa silinir.
+  async function replaceProfileImage(userId, groupId, imageUrl) {
+    let oldImageUrl = null;
+    const account = await accountService.findAccountById(userId);
+    if (account) {
+      const { previous } = await accountService.updateAccountProfile(userId, { profileImage: imageUrl });
+      oldImageUrl = previous.profileImage;
+    } else {
+      // Göç edilmemiş eski üyelik: yalnız gruptaki doküman.
+      const { users } = getGroupCollections(groupId);
+      const user = await users.findByIdAndUpdate(userId, { profileImage: imageUrl }).lean();
+      if (!user) return false;
+      oldImageUrl = user.profileImage;
+    }
+    if (oldImageUrl && oldImageUrl !== imageUrl && isDropboxHostedUrl(oldImageUrl)) {
+      deleteFromDropboxByUrl(oldImageUrl).catch(error =>
+        console.error('Eski profil resmi temizlenemedi:', error)
+      );
+    }
+    return true;
+  }
+
+  // Profil resmi hesabındır: yalnız kişinin kendisi değiştirir (yönetici başkasınınkini değiştiremez).
+  app.post('/api/update-user-avatar', requireSelf, async (req, res) => {
     try {
       const { userId, groupId, avatarPath } = req.body;
       if (!userId || !groupId || !avatarPath) {
@@ -32,18 +51,10 @@ function registerProfileRoutes(app, dependencies) {
       }
 
       const { users } = getGroupCollections(groupId);
-      const user = await users.findById(userId).lean();
-      if (!user) {
+      if (!(await users.exists({ _id: userId }))) {
         return res.status(404).json({ success: false, message: 'Kullanıcı bulunamadı' });
       }
-
-      await users.findByIdAndUpdate(userId, { profileImage: avatarPath });
-      if (avatarPath !== user.profileImage && isDropboxHostedUrl(user.profileImage)) {
-        deleteFromDropboxByUrl(user.profileImage).catch(error =>
-          console.error('Eski profil resmi temizlenemedi:', error)
-        );
-      }
-
+      await replaceProfileImage(userId, groupId, avatarPath);
       return res.json({ success: true, message: 'Avatar güncellendi' });
     } catch (error) {
       console.error('Avatar güncellenirken hata:', error);
@@ -51,10 +62,11 @@ function registerProfileRoutes(app, dependencies) {
     }
   });
 
+  // Eski profil penceresi: username = görünen ad, memberName = kullanıcı adı.
   app.post('/api/update-user-settings', requireSelf, async (req, res) => {
     try {
-      const { userId, groupId, username, memberName, password } = req.body;
-      if (!userId || !groupId) {
+      const { userId, username, memberName, password } = req.body;
+      if (!userId) {
         return res.status(400).json({ success: false, message: 'Kullanıcı ID ve Grup ID gerekli' });
       }
       if ((username && !isValidText(username, 40)) || (memberName && !isValidText(memberName, 40))) {
@@ -63,30 +75,26 @@ function registerProfileRoutes(app, dependencies) {
       if (password && !isValidPassword(password)) {
         return res.status(400).json({ success: false, message: 'Şifre 6-40 karakter arasında olmalıdır' });
       }
-
-      const { users } = getGroupCollections(groupId);
-      const updateData = {};
-      if (username) updateData.name = username;
-      if (memberName) updateData.username = memberName;
-      if (password) updateData.userpassword = await bcrypt.hash(password, 10);
-
-      const updatedUser = await users.findByIdAndUpdate(userId, updateData, { returnDocument: 'after' });
-      if (!updatedUser) {
-        return res.status(404).json({ success: false, message: 'Kullanıcı bulunamadı' });
+      if (memberName && !(await accountService.isUsernameAvailable(memberName, req.auth.accountId))) {
+        return res.status(409).json({ success: false, message: 'Bu kullanıcı adı zaten kullanılıyor' });
       }
 
+      await accountService.updateAccountProfile(req.auth.accountId, {
+        name: username || undefined,
+        username: memberName || undefined,
+        legacyUsername: true
+      });
       if (password) {
-        await invalidateUserSessions(groupId, userId);
-        setSessionMembership(req, groupId, updatedUser);
-        await saveSession(req);
+        await accountService.setAccountPassword(req.auth.accountId, password, { legacy: true });
+        await accountService.invalidateAccountSessions(req.auth.accountId, req.sessionID);
       }
 
       return res.json({ success: true, message: 'Ayarlar güncellendi' });
     } catch (error) {
-      console.error('Ayarlar güncellenirken hata:', error);
-      if (error?.code === 11000) {
-        return res.status(409).json({ success: false, message: 'Bu üye adı zaten kullanılıyor' });
+      if (error instanceof AccountError) {
+        return res.status(error.status).json({ success: false, message: error.message });
       }
+      console.error('Ayarlar güncellenirken hata:', error);
       return res.status(500).json({ success: false, message: 'Ayarlar güncellenemedi' });
     }
   });
@@ -113,26 +121,17 @@ function registerProfileRoutes(app, dependencies) {
     }
   });
 
-  app.post('/api/remove-user-profile-image', requireSelfOrAdmin, async (req, res) => {
+  app.post('/api/remove-user-profile-image', requireSelf, async (req, res) => {
     try {
       const { userId, groupId } = req.body;
       if (!userId || !groupId) {
         return res.status(400).json({ success: false, message: 'Kullanıcı ID ve Grup ID gerekli' });
       }
-
-      const User = mongoose.model(`users_${groupId}`, userSchema, `users_${groupId}`);
-      const user = await User.findById(userId).lean();
-      if (!user) {
+      const { users } = getGroupCollections(groupId);
+      if (!(await users.exists({ _id: userId }))) {
         return res.status(404).json({ success: false, message: 'Kullanıcı bulunamadı' });
       }
-
-      await User.findByIdAndUpdate(userId, { profileImage: '/images/default.png' });
-      if (isDropboxHostedUrl(user.profileImage)) {
-        deleteFromDropboxByUrl(user.profileImage).catch(error =>
-          console.error('Eski profil resmi silme hatası:', error)
-        );
-      }
-
+      await replaceProfileImage(userId, groupId, '/images/default.png');
       return res.json({ success: true, message: 'Profil resmi silindi' });
     } catch (error) {
       console.error('Profil resmi silinirken hata:', error);

@@ -220,7 +220,7 @@
     revealPanel(panel);
   }
 
-  // Bugün bölümündeki katlanır "Grup mesajları" kartının özet çipleri.
+  // Ben bölümündeki katlanır "Grup mesajları" kartının özet çipleri.
   function syncMessagesSummary(counts) {
     const card = document.getElementById('okumalarMessages');
     const chips = document.getElementById('okumalarMessagesChips');

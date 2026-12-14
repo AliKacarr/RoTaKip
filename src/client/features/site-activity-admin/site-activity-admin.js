@@ -249,7 +249,7 @@ function createRefreshButton(button) {
         return 'Tefekkür: ' + label + mode + ' açıldı';
       }
 
-      /** Makale kategori kaydı → okunur cümle, örn. "Makaleler: Kader kategorisi açıldı" */
+      /** Makale kategori kaydı → okunur cümle, örn. "Kitaplık: Kader kategorisi açıldı" */
       function formatMakaleKategoriEylem(log) {
         const categoryLabels = {
           'think-it': 'Think It',
@@ -266,8 +266,8 @@ function createRefreshButton(button) {
           evrim: 'Evrim',
           'ozgurluk-dini': 'Özgürlük Dini'
         };
-        if (log.section === 'kaydedilenler') return 'Makaleler: Kaydedilenler açıldı';
-        return 'Makaleler: ' + (categoryLabels[log.section] || 'Bir') + ' kategorisi açıldı';
+        if (log.section === 'kaydedilenler') return 'Kitaplık: Kaydedilen makaleler açıldı';
+        return 'Kitaplık: ' + (categoryLabels[log.section] || 'Bir') + ' kategorisi açıldı';
       }
 
       /** Video bölüm kaydı → okunur cümle, örn. "Videolar: Shorts açıldı" */
@@ -307,7 +307,7 @@ function createRefreshButton(button) {
           case 'tefekkur_bölüm_görüntüleme':
             return escapeHtml(formatTefekkurBolumEylem(log));
           case 'makaleler_görüntüleme':
-            return 'Makaleler sekmesi açıldı';
+            return 'Kitaplık sekmesi açıldı';
           case 'makaleler_kategori_görüntüleme':
             return escapeHtml(formatMakaleKategoriEylem(log));
           default:

@@ -62,17 +62,20 @@ const UserGroup = mongoose.model('UserGroup', {
   // Günlük çetele alanları. İlk açık alan okuma alanıdır (varsayılan "Kitap okuma");
   // lig ve seri ona göre hesaplanır. Kayıt yoksa varsayılan tek alan kullanılır.
   ceteleFields: { type: [ceteleFieldSchema], default: undefined },
+  // Grubu kuran hesap (hesap başına kurulabilecek grup sayısı sınırlıdır). Hesap sistemi öncesi gruplarda boştur.
+  createdByAccountId: { type: String, default: null, index: true },
   createdAt: { type: Date, default: Date.now }
 });
 
 
 
 // Global şemalar
+// Grup üyeliği: _id = hesabın _id'si (accounts); name/profileImage/username hesabın kopyasıdır
+// (accountService.updateAccountProfile eşitler). Kimlik ve şifre hesaptadır.
 const userSchema = new mongoose.Schema({
   name: String,
   profileImage: String,
   username: String,
-  userpassword: String,
   authority: String,
   visibility: {
     type: String,

@@ -355,7 +355,12 @@
 
   async function removeUploaded() {
     if (saving || uploading) return;
-    if (!window.confirm('Yüklediğin kapak resmi kaldırılsın mı?')) return;
+    const confirmed = await window.okumalarAskConfirm?.({
+      title: 'Kapak resmini kaldır',
+      text: 'Yüklediğin kapak resmi kaldırılsın mı?',
+      confirmLabel: 'Kaldır'
+    });
+    if (!confirmed || saving || uploading) return;
     saving = true;
     render();
     try {

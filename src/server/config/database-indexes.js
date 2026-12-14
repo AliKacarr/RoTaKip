@@ -2,30 +2,17 @@
 
 const mongoose = require('mongoose');
 
+const { Account, AccountData } = require('../modules/accounts/account.models');
 const { UserGroup } = require('../modules/groups/group.models');
-const { Invite } = require('../modules/invitations/invitation.models');
+const { GroupInvitation, GroupLink } = require('../modules/invitations/invitation.models');
 const { JoinRequest } = require('../modules/join-requests/join-request.models');
 
-async function ensureInviteTtlIndex() {
+// Kullanıcı adıyla davetler ve grup davet linkleri (TTL + tekil anahtarlar, invitation.models.js).
+async function ensureInvitationIndexes() {
   try {
-    await Invite.collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-  } catch (err) {
-    if (err.code !== 85 && err.code !== 86 && !/already exists/i.test(err.message)) {
-      console.error('invites TTL index hatası:', err.message);
-      return;
-    }
-    try {
-      await Invite.collection.dropIndex('expiresAt_1');
-      await Invite.collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-    } catch (retryErr) {
-      console.error('invites TTL index hatası:', retryErr.message);
-    }
-  }
-  // Davet kodu girildiğinde grup bilinmeden yalnız kod özetiyle aranır.
-  try {
-    await Invite.collection.createIndex({ inviteTokenHash: 1 }, { name: 'idx_invite_token_hash' });
-  } catch (err) {
-    console.error('invites kod index hatası:', err.message);
+    await Promise.all([GroupInvitation.createIndexes(), GroupLink.createIndexes()]);
+  } catch (error) {
+    console.error('davet index hatası:', error.message);
   }
 }
 
@@ -120,13 +107,25 @@ async function ensureVideoCommentIndexes() {
   }
 }
 
+// Kişisel hesaplar: tekil kullanıcı adı / Google kimliği / e-posta ve grup dizini (account.models.js).
+// Katılma istekleri girişli hesapta accountId ile aranır.
+async function ensureAccountIndexes() {
+  try {
+    await Promise.all([Account.createIndexes(), AccountData.createIndexes()]);
+    await JoinRequest.collection.createIndex({ groupId: 1, accountId: 1, status: 1 }, { name: 'idx_group_account_status' });
+  } catch (error) {
+    console.error('accounts index hatası:', error.message);
+  }
+}
+
 async function initializeDatabaseIndexes() {
   await Promise.all([
+    ensureAccountIndexes(),
     ensureArticleIndexes(),
     ensureIlahiIndexes(),
     ensureVideoCommentIndexes(),
     ensureApplicationIndexes(),
-    ensureInviteTtlIndex(),
+    ensureInvitationIndexes(),
     ensureJoinRequestTtlIndex()
   ]);
 }

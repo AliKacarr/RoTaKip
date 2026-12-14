@@ -87,16 +87,6 @@ export function configureNavigation(route, onNavigate) {
   const nav = document.getElementById('appNavigation');
   if (!nav) return;
   initializeNavigationIcons(nav);
-  // Okumalar sekmesi son açılan grubu açar; hiç grup açılmadıysa grup dizinine (/gruplar) gider.
-  const okumalarPath = route.groupId
-    ? groupRoutePath(route.groupId)
-    : getRememberedReadingPath();
-  const okumalar = nav.querySelector('[data-route="okumalar"]');
-  if (okumalar) {
-    okumalar.href = okumalarPath;
-    okumalar.dataset.missingGroup = okumalarPath === '/gruplar' ? 'true' : 'false';
-  }
-
   setNavigationSelection(nav, route.navigationName || route.name);
 
   if (nav.dataset.bound === 'true') return;

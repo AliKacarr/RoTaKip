@@ -8,8 +8,6 @@
   const PANEL_TITLES = {
     info: 'Grup bilgileri',
     rules: 'Kurallar',
-    add: 'Üye ekle',
-    invite: 'Davet kodu oluştur',
     requests: 'Katılma istekleri',
     logs: 'Etkinlik kayıtları'
   };
@@ -64,8 +62,6 @@
   function openPanel(name) {
     const body = panel(name);
     if (!body || !window.RoTaKipBottomSheet) return;
-    // Davet paneli üye satırından açılırsa üye seçimi gizlenir; her açılışta sıfırlanır.
-    if (name === 'invite') body.classList.remove('is-member-invite');
     // Grup bilgileri: sayfa en üste kayar, panel alçak ve alta yaslıdır; kapak (ad, resim, arka plan)
     // panel kapatılmadan üstte değişirken görünür.
     if (name === 'info') {
@@ -87,7 +83,6 @@
     });
     if (name === 'info') window.renderHeroThemePicker?.({ reset: true });
     if (name === 'requests' && typeof window.loadJoinRequests === 'function') void window.loadJoinRequests();
-    if (name === 'add') window.setTimeout(() => document.getElementById('newUserInput')?.focus(), 60);
   }
 
   // Web'de pasif üyeler sağ sütunda her zaman açık görünür; dar ekranda açılır listedir.
@@ -105,7 +100,16 @@
     window.matchMedia('(max-width: 768px)').addEventListener('change', syncPassiveSection);
     area.addEventListener('click', event => {
       const row = event.target.closest('[data-manage-panel]');
-      if (row) openPanel(row.dataset.managePanel);
+      if (row) {
+        openPanel(row.dataset.managePanel);
+        return;
+      }
+      // Üye davet et / Davet linki: ortak üyelik panelleri (shared/group-membership.js).
+      if (event.target.closest('[data-member-invite]')) {
+        window.RoTaKipGroupMembership?.openInviteMembers(window.groupid);
+      } else if (event.target.closest('[data-group-link]')) {
+        window.RoTaKipGroupMembership?.openGroupLink(window.groupid, window.currentGroupData?.groupName || '');
+      }
     });
     // Paneller sayfa dışına taşındığında da değişiklikleri yakalamak için olaylar panellere bağlanır.
     Object.keys(PANEL_TITLES).forEach(name => panel(name)?.addEventListener('change', updateSummaries));

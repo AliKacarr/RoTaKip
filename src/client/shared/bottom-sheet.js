@@ -106,6 +106,7 @@
       if (index >= 0) openSheets.splice(index, 1);
       document.removeEventListener('keydown', onKeyDown, true);
       if (resizeObserver) resizeObserver.disconnect();
+      if (contentObserver) contentObserver.disconnect();
       backdrop.classList.remove('is-open');
       if (!openSheets.length) document.body.classList.remove('rk-sheet-open');
       window.setTimeout(() => backdrop.remove(), 260);
@@ -119,11 +120,64 @@
     // bir kerede sıçramasın: eski yükseklikten yenisine yumuşakça geçilir.
     // Ekran yüksekliği değiştiyse (uygulamada klavye açıldı/kapandı) boy geçişi yapılmaz; klavye hareketi
     // native-app.js'tedir.
+    // Sonradan eklenen (ya da hidden'ı kalkan) öğeler paneli büyütüp küçültüyorsa bir kerede belirmez:
+    // boy geçişi sürerken gizli kalır, panel yeni boyuna oturunca opaklıkla belirir. Boyu değiştirmeyen
+    // yeniden çizimler (seçim, chip…) olduğu gibi kalır.
     let lastHeight = 0;
     let lastViewportHeight = window.innerHeight;
     let resizing = false;
     let resizeObserver = null;
+    let contentObserver = null;
+    // Son değişiklikte eklenen öğeler: boy geçişi aynı karede (ResizeObserver, çizimden önce) başlarsa gizlenir.
+    const added = new Set();
+    let addedGeneration = 0;
+    const entering = new Set();
+
+    function collectAdded(node) {
+      if (node instanceof HTMLElement && !node.hidden) added.add(node);
+    }
+
+    function hideAdded() {
+      added.forEach(element => {
+        if (!element.isConnected || element.hidden) return;
+        element.classList.remove('rk-sheet-revealing');
+        element.classList.add('rk-sheet-entering');
+        entering.add(element);
+      });
+      added.clear();
+    }
+
+    function revealEntering() {
+      if (!entering.size) return;
+      const items = Array.from(entering);
+      entering.clear();
+      items.forEach(element => {
+        element.classList.add('rk-sheet-revealing');
+        element.classList.remove('rk-sheet-entering');
+      });
+      window.setTimeout(() => {
+        items.forEach(element => {
+          if (!element.classList.contains('rk-sheet-entering')) element.classList.remove('rk-sheet-revealing');
+        });
+      }, 320);
+    }
+
     if (typeof ResizeObserver === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      contentObserver = new MutationObserver(mutations => {
+        // Açılışta gövde zaten bütünüyle opaklıkla belirir.
+        if (closed || !sheet.classList.contains('is-ready')) return;
+        mutations.forEach(mutation => {
+          if (mutation.type === 'attributes') collectAdded(mutation.target);
+          else mutation.addedNodes.forEach(collectAdded);
+        });
+        if (!added.size) return;
+        // Boy değişmediyse ResizeObserver hiç gelmez; iki kare sonra liste unutulur.
+        const generation = ++addedGeneration;
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          if (generation === addedGeneration) added.clear();
+        }));
+      });
+      contentObserver.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
       resizeObserver = new ResizeObserver(() => {
         if (closed || resizing || sheet.classList.contains('is-dragging')) return;
         const next = sheet.offsetHeight;
@@ -136,6 +190,8 @@
         if (!sheet.classList.contains('is-ready')) return;
         if (viewportChanged || !previous || Math.abs(next - previous) < 2) return;
         resizing = true;
+        hideAdded();
+        sheet.classList.add('is-resizing');
         sheet.style.transition = 'none';
         sheet.style.height = `${previous}px`;
         void sheet.offsetHeight;
@@ -146,8 +202,10 @@
           window.clearTimeout(timer);
           sheet.style.transition = '';
           sheet.style.height = '';
+          sheet.classList.remove('is-resizing');
           resizing = false;
           lastHeight = sheet.offsetHeight;
+          revealEntering();
         };
         const onEnd = event => { if (event.target === sheet && event.propertyName === 'height') finish(); };
         const timer = window.setTimeout(finish, 400);

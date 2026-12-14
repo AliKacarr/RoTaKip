@@ -21,12 +21,12 @@
 }
 
 /* Kategori sayfasında (data-view="category") alt bilgi (footer) gösterilmez. */
-body:has(.tab-view-articles .articles-view[data-view="category"]:not([hidden])) #footerRoot {
+body:has(.tab-view-library .articles-view[data-view="category"]:not([hidden])) #footerRoot {
   display: none;
 }
 
 /* Okuma sayfasında da alt bilgi yoktur; makalenin altında kaynak ve aynı kategoriden makaleler durur. */
-body:has(.tab-view-articles .articles-view[data-view="article"]:not([hidden])) #footerRoot {
+body:has(.tab-view-library .articles-view[data-view="article"]:not([hidden])) #footerRoot {
   display: none;
 }
 

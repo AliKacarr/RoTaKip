@@ -1,8 +1,8 @@
 <div class="main-container">
         <!-- Ortak sayfa başlığı (shared/page-header.css) -->
         <header class="app-page-header">
-            <button type="button" class="app-page-header-menu" data-app-menu-open aria-label="Menüyü aç" aria-controls="appMenu" aria-expanded="false">
-                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            <button type="button" id="groupsBackButton" class="app-page-header-menu" aria-label="Geri dön" title="Geri dön">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             </button>
             <h2 class="app-page-header-title">Gruplar</h2>
             <div class="app-page-header-actions">
@@ -13,21 +13,31 @@
             </div>
         </header>
 
-        <!-- Search and Create Section -->
+        <!-- Arama, davet linki ve büyüklük süzgeci -->
         <div class="actions-section">
             <div class="search-container">
                 <div class="search-box">
-                    <i class="fas fa-search search-icon"></i>
-                    <input type="text" id="searchInput" placeholder="Grup Ara..." class="search-input">
-                    <button id="clearSearch" class="clear-btn" style="display: none;">
-                        <i class="fas fa-times"></i>
+                    <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                    <input type="search" id="searchInput" placeholder="Grup ara (en az 3 harf)" class="search-input" autocomplete="off" enterkeyhint="search" aria-label="Grup ara">
+                    <button type="button" id="clearSearch" class="clear-btn" aria-label="Aramayı temizle" hidden>
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
-            <button type="button" id="openCreateGroupBtn" class="create-btn" aria-label="Davet koduyla gruba katıl">
-                <i class="fas fa-link" aria-hidden="true"></i>
-                Davet Koduyla Katıl
+            <button type="button" id="openCreateGroupBtn" class="groups-invite-row" aria-label="Davet linkiyle gruba katıl">
+                <span class="groups-invite-icon" aria-hidden="true"><i class="fa-solid fa-link"></i></span>
+                <span class="groups-invite-text">
+                    <strong>Davet linkim var</strong>
+                    <small>Gruptan aldığınız linkle onaysız katılın</small>
+                </span>
+                <i class="fa-solid fa-chevron-right groups-invite-chevron" aria-hidden="true"></i>
             </button>
+            <div id="groupsSizeFilters" class="groups-size-filters" role="group" aria-label="Grup büyüklüğü">
+                <button type="button" class="groups-size-chip" data-size="4" aria-pressed="false">4 kişilik</button>
+                <button type="button" class="groups-size-chip" data-size="16" aria-pressed="false">16 kişilik</button>
+                <button type="button" class="groups-size-chip" data-size="30" aria-pressed="false">30 kişilik</button>
+                <button type="button" class="groups-size-chip" data-size="more" aria-pressed="false">Daha fazla</button>
+            </div>
         </div>
 
         <!-- İlk kez gelen (hiçbir grubu olmayan) ziyaretçiye kısa yönlendirme -->
@@ -44,11 +54,11 @@
                 <ul class="guest-guide-list">
                     <li>
                         <span class="guest-guide-step-icon" aria-hidden="true"><i class="fas fa-right-to-bracket"></i></span>
-                        <span class="guest-guide-step-text"><strong>Grubunuzu bulun</strong>Kartına dokunup <b>Giriş Yap</b>'ı seçin.</span>
+                        <span class="guest-guide-step-text"><strong>Grubunuzu bulun</strong>Grubun adına dokunup <b>Gruba katıl</b>'ı seçin.</span>
                     </li>
                     <li>
                         <span class="guest-guide-step-icon" aria-hidden="true"><i class="fas fa-link"></i></span>
-                        <span class="guest-guide-step-text"><strong>Davet kodunuz mu var?</strong><b>Davet Koduyla Katıl</b>'a dokunun.</span>
+                        <span class="guest-guide-step-text"><strong>Davet linkiniz mi var?</strong><b>Davet linkim var</b>'a dokunun.</span>
                     </li>
                     <li>
                         <span class="guest-guide-step-icon" aria-hidden="true"><i class="fas fa-plus"></i></span>
@@ -59,30 +69,17 @@
             </div>
         </aside>
 
-        <!-- Groups Grid -->
+        <!-- Gruplarım + bu ayki sıralama (ya da arama sonuçları); satırlar group-directory.js ile çizilir -->
         <div class="groups-section is-initial-loading">
-            <div id="groupsGrid" class="groups-grid">
-                <!-- Groups will be loaded here -->
-            </div>
+            <div id="groupsList" class="groups-list" aria-live="polite"></div>
 
-            <!-- LoadingSpinner -->
-            <div id="loadingSpinner" class="group-loading-spinner">
-                <div class="group-load-spinner"></div>
-                <p>Gruplar Yükleniyor...</p>
-            </div>
+            <button type="button" id="groupsLoadMore" class="groups-load-more" hidden>Daha fazla yükle</button>
 
-            <!-- No Results Message -->
-            <div id="noResults" class="no-results" style="display: none;">
-                <i class="fas fa-search"></i>
-                <h3>Grup Bulunamadı</h3>
-                <p>Arama kriterlerinizi değiştirerek tekrar deneyin</p>
-            </div>
-
-            <!-- No public groups to discover (homepage, not search) -->
-            <div id="noPublicGroups" class="no-results" style="display: none;">
-                <i class="fas fa-users"></i>
-                <h3>Henüz keşfedilecek grup yok</h3>
-                <p>Kendi topluluğunuzu kurarak okuma serüveninize başlayın.</p>
+            <!-- Aramada sonuç yok -->
+            <div id="noResults" class="no-results" hidden>
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <h3>Grup bulunamadı</h3>
+                <p>Başka bir adla aramayı deneyin.</p>
             </div>
         </div>
 
@@ -93,336 +90,3 @@
         </button>
 
     </div>
-
-    <!-- Create Group Modal -->
-    <div id="createGroupModal" class="modal" style="display: none; opacity: 0; visibility: hidden;">
-        <div class="group-modal-content">
-            <div class="groups-directory-modal-header">
-                <div class="modal-title-container">
-                    <div class="modal-icon">
-                        <i class="fas fa-users-gear"></i>
-                    </div>
-                    <h2 id="createModalTitle">Yeni Grup Oluştur</h2>
-                </div>
-                <button class="group-modal-close-btn" id="closeModal">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-
-            <!-- Stage 1: Group Information -->
-            <form id="createGroupForm" class="groups-directory-modal-body">
-                <div id="groupInfoStage" class="form-stage">
-                    <div class="groups-directory-form-group">
-                        <label>Grup Resmi</label>
-                        <div class="input-container image-source-picker">
-                            <label for="groupImageInput" class="file-input-label">
-                                <i class="fas fa-image file-input-icon"></i>
-                                <span class="file-input-text">Cihazdan yükle</span>
-                            </label>
-                            <input type="file" id="groupImageInput" accept="image/*">
-                            <button type="button" class="groups-directory-ready-images-btn" id="readyImagesBtn">
-                                <span class="avatar-picker-sparkle" aria-hidden="true">✨</span>
-                                <span class="avatar-picker-label">Avatar seç</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="groups-directory-form-group">
-                        <label for="groupNameInput">Grup İsmi</label>
-                        <div class="input-container">
-                            <i class="fas fa-layer-group input-icon"></i>
-                            <input type="text" id="groupNameInput" required placeholder="Grup adı giriniz"
-                                maxlength="40">
-                        </div>
-                    </div>
-
-                    <div class="groups-directory-form-group">
-                        <label for="groupDescInput">Grup Açıklaması</label>
-                        <div class="input-container">
-                            <i class="fas fa-align-left input-icon"></i>
-                            <textarea id="groupDescInput" placeholder="Grup açıklamasını giriniz"
-                                maxlength="200"></textarea>
-                        </div>
-                    </div>
-
-                    <div class="groups-directory-form-group">
-                        <label for="groupVisibilityInput">Grup Görünürlüğü</label>
-                        <div class="input-container">
-                            <div class="select-wrapper">
-                                <i class="fas fa-eye input-icon"></i>
-                                <select id="groupVisibilityInput">
-                                    <option value="public" selected>Herkese Açık</option>
-                                    <option value="private">Gizli Grup</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="groups-directory-visibility-info" id="createGroupVisibilityInfo">
-                            <i class="fa-solid fa-info-circle"></i>
-                            <span>Herkes bu grubu görüntüleyebilir.</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Stage 2: Admin Information -->
-                <div id="adminInfoStage" class="form-stage" style="display: none;">
-                    <div class="form-section">
-                        <h4 class="section-title">
-                            <i class="fas fa-user"></i>
-                            Yönetici Bilgileriniz
-                        </h4>
-
-                        <div class="groups-directory-form-group">
-                            <label for="adminProfileImageInput">Profil Resmi</label>
-                            <div class="input-container image-source-picker">
-                                <label for="adminProfileImageInput" class="file-input-label">
-                                    <i class="fas fa-image file-input-icon"></i>
-                                    <span class="file-input-text">Cihazdan yükle</span>
-                                </label>
-                                <input type="file" id="adminProfileImageInput" accept="image/*">
-                                <button type="button" class="admin-avatar-btn" id="adminAvatarBtn">
-                                    <span class="avatar-picker-sparkle" aria-hidden="true">✨</span>
-                                    <span class="avatar-picker-label">Avatar seç</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="groups-directory-form-group">
-                            <label for="adminUserNameInput">Kullanıcı Adı</label>
-                            <div class="input-container">
-                                <i class="fas fa-user input-icon"></i>
-                                <input type="text" id="adminUserNameInput" required
-                                    placeholder="Kullanıcı adınızı giriniz" maxlength="40">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-section">
-                        <h4 class="section-title">
-                            <i class="fas fa-key"></i>
-                            Yönetici Girişi Bilgileriniz
-                        </h4>
-
-                        <div class="groups-directory-form-group">
-                            <label for="adminNameInput">Yönetici Adı</label>
-                            <div class="input-container">
-                                <i class="fas fa-id-card input-icon"></i>
-                                <input type="text" id="adminNameInput" required placeholder="Benzersiz yönetici adınızı giriniz"
-                                    maxlength="40" autocomplete="username">
-                            </div>
-                        </div>
-
-                        <div class="groups-directory-form-group">
-                            <label for="adminPasswordInput">Yönetici Şifresi</label>
-                            <div class="input-container">
-                                <i class="fas fa-lock input-icon"></i>
-                                <input type="password" id="adminPasswordInput" required minlength="6"
-                                    placeholder="En az 6 karakter" maxlength="40" autocomplete="new-password">
-                                <button type="button" class="password-toggle" id="passwordToggle">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                            </div>
-                            <div id="adminPasswordError" class="groups-directory-error-message" style="display: none;"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="group-form-actions">
-                    <button type="button" class="btn-secondary" id="cancelCreate">
-                        <i class="fas fa-times-circle"></i>
-                        İptal
-                    </button>
-                    <button type="button" class="btn-secondary" id="backToGroupInfo" style="display: none;">
-                        <i class="fas fa-arrow-left"></i>
-                        Geri
-                    </button>
-                    <button type="button" class="btn-primary" id="nextToAdminInfo">
-                        <i class="fas fa-arrow-right"></i>
-                        İleri
-                    </button>
-                    <button type="submit" class="btn-primary" id="createGroupBtn" style="display: none;">
-                        <i class="fas fa-plus-circle"></i>
-                        Grup Oluştur
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Hazır Görseller Modal -->
-    <div id="groupsDirectoryReadyImagesModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="groupsDirectoryReadyImagesModalTitle">
-        <div class="avatar-pick-dialog">
-            <div class="avatar-pick-header">
-                <h3 id="groupsDirectoryReadyImagesModalTitle">
-                    <i class="fa-solid fa-images" aria-hidden="true"></i>
-                    Hazır Görseller
-                </h3>
-                <button type="button" class="avatar-pick-close" id="closeReadyImagesModal" aria-label="Kapat">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="avatar-pick-body">
-                <div class="avatar-pick-grid" id="groupsDirectoryAvatarGrid">
-                    <!-- Grup avatarları JavaScript ile yüklenecek -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Admin Avatar Selection Modal -->
-    <div id="adminAvatarModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="adminAvatarModalTitle">
-        <div class="avatar-pick-dialog">
-            <div class="avatar-pick-header">
-                <h3 id="adminAvatarModalTitle">
-                    <i class="fa-solid fa-images" aria-hidden="true"></i>
-                    Avatar Seç
-                </h3>
-                <button type="button" class="avatar-pick-close" id="closeAdminAvatarModal" aria-label="Kapat">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="avatar-pick-body">
-                <div class="avatar-pick-grid" id="adminAvatarGrid">
-                    <!-- Kullanıcı avatarları JavaScript ile yüklenecek -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Join Group Request Modal -->
-    <div id="joinGroupModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="joinGroupName"
-        style="display: none; opacity: 0; visibility: hidden;">
-        <div class="join-modal-content">
-            <form id="joinGroupForm" class="groups-directory-modal-body">
-                <div class="join-info-section">
-                    <button type="button" class="join-modal-close-btn" id="closeJoinModal"
-                        aria-label="Katılma penceresini kapat" title="Kapat">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                    <div class="join-group-info">
-                        <div class="join-group-avatar">
-                            <img id="joinGroupAvatar" src="/images/open-book.webp" alt="Grup Avatar">
-                        </div>
-                        <div class="join-group-details">
-                            <h3 id="joinGroupName">Grup Adı</h3>
-                            <p id="joinGroupId">@grup-id</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="join-form-content">
-                    <div class="form-section">
-                        <h4 class="section-title">
-                            <i class="fas fa-user"></i>
-                            Kullanıcı Bilgileriniz
-                        </h4>
-
-                        <div class="groups-directory-form-group">
-                            <label for="joinProfileImageInput">Profil Resmi</label>
-                            <div class="input-container image-source-picker">
-                                <label for="joinProfileImageInput" class="file-input-label">
-                                    <i class="fas fa-image file-input-icon"></i>
-                                    <span class="file-input-text">Cihazdan yükle</span>
-                                </label>
-                                <input type="file" id="joinProfileImageInput" accept="image/*">
-                                <button type="button" class="join-avatar-btn" id="joinAvatarBtn">
-                                    <span class="avatar-picker-sparkle" aria-hidden="true">✨</span>
-                                    <span class="avatar-picker-label">Avatar seç</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="groups-directory-form-group">
-                            <label for="joinUserNameInput">Kullanıcı Adı</label>
-                            <div class="input-container">
-                                <i class="fas fa-user input-icon"></i>
-                                <input type="text" id="joinUserNameInput" required
-                                    placeholder="Kullanıcı adınızı giriniz" maxlength="40">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-section">
-                        <h4 class="section-title">
-                            <i class="fas fa-key"></i>
-                            Üye Girişi Bilgileriniz
-                        </h4>
-
-                        <div class="groups-directory-form-group">
-                            <label for="joinMemberNameInput">Üye Adı</label>
-                            <div class="input-container">
-                                <i class="fas fa-id-card input-icon"></i>
-                                <input type="text" id="joinMemberNameInput" required placeholder="Üye adınızı giriniz"
-                                    maxlength="40" autocomplete="username">
-                            </div>
-                        </div>
-
-                        <div class="groups-directory-form-group">
-                            <label for="joinMemberPasswordInput">Üye Şifresi</label>
-                            <div class="input-container">
-                                <i class="fas fa-lock input-icon"></i>
-                                <input type="password" id="joinMemberPasswordInput" required minlength="6"
-                                    placeholder="En az 6 karakter" maxlength="40" autocomplete="new-password">
-                                <button type="button" class="password-toggle" id="joinPasswordToggle">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                            </div>
-                            <div id="joinPasswordError" class="groups-directory-error-message" style="display: none;"></div>
-                        </div>
-                    </div>
-
-                    <div class="join-status-message" id="joinStatusMessage" style="display: none;">
-                        <div class="status-icon">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                        <div class="status-text">
-                            <h4>İstek Gönderildi!</h4>
-                            <p>Katılma isteğiniz grup yöneticisine iletildi. Onay bekleniyor...</p>
-                        </div>
-                    </div>
-
-                    <div class="group-form-actions">
-                        <button type="button" class="btn-secondary" id="cancelJoin">
-                            <i class="fas fa-times-circle"></i>
-                            İptal
-                        </button>
-                        <button type="submit" class="btn-primary" id="submitJoinRequest">
-                            <i class="fas fa-paper-plane"></i>
-                            Katılma İsteği Gönder
-                        </button>
-                        <div id="successActions" style="display: none;">
-                            <button type="button" class="btn-danger" id="cancelJoinRequest">
-                                <i class="fas fa-times-circle"></i>
-                                İsteği İptal Et
-                            </button>
-                            <button type="button" class="btn-primary" id="goToHomePage">
-                                <i class="fas fa-arrow-right"></i>
-                                Grubu Görüntüle
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Join Avatar Selection Modal -->
-    <div id="joinAvatarModal" class="avatar-pick-modal" role="dialog" aria-modal="true" aria-labelledby="joinAvatarModalTitle">
-        <div class="avatar-pick-dialog">
-            <div class="avatar-pick-header">
-                <h3 id="joinAvatarModalTitle">
-                    <i class="fa-solid fa-images" aria-hidden="true"></i>
-                    Avatar Seç
-                </h3>
-                <button type="button" class="avatar-pick-close" id="closeJoinAvatarModal" aria-label="Kapat">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="avatar-pick-body">
-                <div class="avatar-pick-grid" id="joinAvatarGrid">
-                    <!-- Kullanıcı avatarları JavaScript ile yüklenecek -->
-                </div>
-            </div>
-        </div>
-    </div>
-

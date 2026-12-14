@@ -1,6 +1,7 @@
-/* exported deleteUser, saveUserName, editUserName, changeUserImage,
-   toggleDeleteButton, cancelEditUserName, cancelSettings, changeUserAuthority, changeUserVisibility,
-   inviteSelectedUser, acceptJoinRequest, rejectJoinRequest */
+/* exported deleteUser, toggleDeleteButton, cancelSettings, changeUserAuthority, changeUserVisibility,
+   acceptJoinRequest, rejectJoinRequest */
+// Üyelerin adı ve profil resmi kendi hesaplarındır (Sayfam); yönetici burada yetki, aktiflik ve üyeliği yönetir.
+// Üye davet etme ve davet linki: shared/group-membership.js.
 
 // Global değişkenler
 let renderUserListTimeout = null;
@@ -74,113 +75,6 @@ function processMessageQueue() {
     }, 3000);
 }
 
-document.getElementById('newUserForm')?.addEventListener('submit', async (e) => {  //Kullanıcı ekleme fonksiyonu
-    e.preventDefault();
-    if (typeof window.logActionForAudit === 'function') {
-        window.logActionForAudit('gruba_yeni_kullanıcı_ekleme');
-    }
-
-    // Check if user is authenticated and has admin rights
-    if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Yeni kullanıcı ekleme');
-        return;
-    }
-
-    const input = document.getElementById('newUserInput');
-    const imageInput = document.getElementById('profileImage');
-    const authorityInput = document.getElementById('newUserAuthority');
-    const visibilityInput = document.getElementById('newUserVisibility');
-    const submitBtn = document.querySelector('#newUserForm button[type="submit"]');
-    const name = input.value.trim();
-    const authority = authorityInput ? authorityInput.value : 'member';
-    const visibility = visibilityInput ? visibilityInput.value : 'aktif';
-
-    if (!name) return;
-
-    // Loading göstergesi
-    const originalBtnText = submitBtn.textContent;
-    submitBtn.textContent = 'Ekleniyor...';
-    submitBtn.disabled = true;
-
-    try {
-        const formData = new FormData();
-        formData.append('name', name);
-        formData.append('authority', authority);
-        formData.append('visibility', visibility);
-
-        if (imageInput.files.length > 0) {
-            formData.append('profileImage', imageInput.files[0]);
-        }
-        if (selectedAddUserAvatarPath) {
-            formData.append('selectedAvatarPath', selectedAddUserAvatarPath);
-        }
-
-        // Kullanıcıyı ekle (yeni sistem: önce uploads klasörüne, sonra Dropbox)
-        formData.append('useTempFolder', 'true'); // uploads klasörünü kullan
-        const response = await fetch(`/api/add-user/${window.groupid}`, {
-            method: 'POST',
-            body: formData
-        });
-
-        if (!response.ok) {
-            throw new Error('Kullanıcı ekleme başarısız');
-        }
-
-        const result = await response.json();
-
-        // Form alanlarını temizle
-        input.value = '';
-        imageInput.value = '';
-        if (authorityInput) authorityInput.value = 'member';
-        if (visibilityInput) visibilityInput.value = 'aktif';
-        if (uploadBtn) {
-            uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i>Yükle';
-        }
-        setImagePreviewVisible(false);
-
-        // Input-profile-image'i varsayılan resme döndür
-        inputProfileImage.src = '/images/default.png';
-
-        // Add-user-input-profile-image'i de varsayılan resme döndür
-        const addUserInputProfileImage = document.getElementById('addUserInputProfileImage');
-        if (addUserInputProfileImage) {
-            addUserInputProfileImage.src = '/images/default.png';
-        }
-
-        // Avatar seçimini sıfırla
-        selectedAddUserAvatarPath = null;
-
-        // GlobalDataStore'u güncelle
-        if (visibility === 'aktif' && window.globalDataStore) {
-            // Yeni kullanıcıyı users array'ine ekle
-            window.globalDataStore.users.push(result.user);
-            // Index'leri yeniden oluştur
-            window.globalDataStore._rebuildIndexes();
-            // En uzun serileri yeniden hesapla
-            await window.globalDataStore._buildLongestStreaks();
-        }
-
-        // UI'ı güncelle (yerel resim ile başlar, Dropbox yüklemesi arka planda olur)
-        if (LocalStorageManager.isAdmin()) {
-            renderUserList();
-        }
-        loadTrackerTable();
-        loadUserCards();
-        loadReadingStats();
-        renderLongestSeries();
-        showSuccessMessage('Kullanıcı başarıyla eklendi!');
-        if (window.updateMonthlyCalendarUsers) window.updateMonthlyCalendarUsers();
-
-    } catch (error) {
-        console.error('Kullanıcı ekleme hatası:', error);
-        showErrorMessage('Kullanıcı eklenirken hata oluştu!');
-    } finally {
-        // Loading göstergesini kaldır
-        submitBtn.textContent = originalBtnText;
-        submitBtn.disabled = false;
-    }
-});
-
 async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
     if (typeof window.logActionForAudit === 'function') {
         window.logActionForAudit('gruptan_kullanıcı_silme');
@@ -217,18 +111,17 @@ async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
         return;
     }
 
-    let confirmMessage;
-
-    if (isDeletingSelf) {
-        confirmMessage = `Kendi hesabınızı silmek istediğinizi onaylıyor musunuz?\n\n` +
-            `Bu işlem sonrasında otomatik olarak çıkış yapacaksınız ve hesabınız tamamen silinecektir.\n\n` +
-            `Bu işlem geri alınamaz!`;
-    } else {
-        confirmMessage = `Kullanıcıyı silmek istediğinize emin misiniz: ->  ${userName}  <- Bu işlem geri alınamaz.`;
-    }
-
-    // Ask for confirmation before deleting
-    const confirmed = confirm(confirmMessage);
+    const confirmed = await askManagementConfirm(isDeletingSelf
+        ? {
+            title: 'Gruptan ayrıl',
+            text: 'Bu gruptaki üyeliğin ve okuma, alışkanlık kayıtların silinir; hesabın ve diğer grupların kalır. Bu işlem geri alınamaz.',
+            confirmLabel: 'Gruptan ayrıl'
+        }
+        : {
+            title: 'Üyeyi sil',
+            text: `${userName} gruptan çıkarılsın mı? Bu gruptaki okuma ve alışkanlık kayıtları da silinir. Bu işlem geri alınamaz.`,
+            confirmLabel: 'Üyeyi sil'
+        });
 
     if (confirmed) {
         // Loading göstergesi
@@ -256,7 +149,7 @@ async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
                 showSuccessMessage('Kullanıcı ve grup silindi. Ana sayfaya yönlendiriliyorsunuz...');
                 LocalStorageManager.logoutUser();
                 setTimeout(() => {
-                    window.location.href = '/gruplar';
+                    window.location.href = '/sayfam';
                 }, 1500);
                 return;
             }
@@ -305,350 +198,6 @@ async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
             }
         }
     }
-}
-
-async function saveUserName(userId) {   //Kullanıcı adını güncelleme fonksiyonu
-    if (typeof window.logActionForAudit === 'function') {
-        window.logActionForAudit('kullanıcı_listesinden_kullanıcı_adi_değiştirme');
-    }
-    // Check if user is authenticated and has admin rights
-    if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı adı güncelleme');
-        return;
-    }
-
-    const userContainer = getManagedUserContainer(userId);
-    if (!userContainer) {
-        console.error('User container not found for userId:', userId);
-        return;
-    }
-    const userItem = userContainer.querySelector('li');
-    if (!userItem) {
-        console.error('1-User item not found in container for userId:', userId);
-        return;
-    }
-    const nameSpan = userItem.querySelector('.profil-image-user-name');
-    const nameInput = userItem.querySelector('.edit-name-input');
-    const saveButton = userItem.querySelector('.save-name-button');
-
-    const newName = nameInput.value.trim();
-    if (!newName) {
-        showErrorMessage('Kullanıcı adı boş olamaz!');
-        return; // Don't save empty names
-    }
-
-    saveButton.disabled = true;
-
-    try {
-        // Update the user name in the database
-        const response = await fetch(`/api/update-user/${window.groupid}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, name: newName })
-        });
-
-        if (!response.ok) {
-            throw new Error('Kullanıcı adı güncellenemedi');
-        }
-
-        // Hide input, save button and cancel button, show name span, edit button and settings button
-        nameSpan.style.display = 'inline-block';
-        nameInput.style.display = 'none';
-        saveButton.style.display = 'none';
-
-        const cancelButton = userItem.querySelector('.cancel-edit-button');
-        if (cancelButton) {
-            cancelButton.style.display = 'none';
-        }
-
-        // Show edit button and settings button
-        const editButton = userItem.querySelector('.edit-name-button');
-        if (editButton) {
-            editButton.style.display = 'inline-block';
-        }
-
-        const settingsButton = userItem.querySelector('.settings-button');
-        if (settingsButton) {
-            settingsButton.style.display = 'inline-block';
-        }
-
-        // Update the name span with new name
-        nameSpan.textContent = newName;
-
-        // GlobalDataStore'u güncelle
-        if (window.globalDataStore) {
-            // Kullanıcı adını güncelle
-            const userIndex = window.globalDataStore.users.findIndex(u => u._id === userId);
-            if (userIndex !== -1) {
-                window.globalDataStore.users[userIndex].name = newName;
-                // Index'leri yeniden oluştur
-                window.globalDataStore._rebuildIndexes();
-            }
-        }
-
-        // Profile image'ı normal haline döndür
-        const profileImage = userItem.querySelector('.user-profile-image');
-        if (profileImage) {
-            profileImage.style.border = '';
-            profileImage.style.boxShadow = '';
-            profileImage.style.transform = '';
-            profileImage.style.transition = '';
-        }
-
-        // Update other components that might show the user name
-        loadTrackerTable();
-        loadUserCards();
-        loadReadingStats();
-        renderLongestSeries();
-        if (window.updateMonthlyCalendarUsers) window.updateMonthlyCalendarUsers();
-
-        // Update user select dropdown for invites (only the dropdown, not the entire list)
-        updateUserSelectDropdownForSingleUser(userId, newName);
-
-        saveButton.disabled = false;
-        showSuccessMessage('Kullanıcı adı başarıyla güncellendi!');
-
-    } catch (error) {
-        console.error('Kullanıcı adı güncelleme hatası:', error);
-        showErrorMessage('Kullanıcı adı güncellenirken hata oluştu!');
-
-        // Reset button state
-        saveButton.disabled = false;
-
-        // Hide cancel button and show edit button and settings button again on error
-        const cancelButton = userItem.querySelector('.cancel-edit-button');
-        if (cancelButton) {
-            cancelButton.style.display = 'none';
-        }
-
-        const editButton = userItem.querySelector('.edit-name-button');
-        if (editButton) {
-            editButton.style.display = 'inline-block';
-        }
-
-        const settingsButton = userItem.querySelector('.settings-button');
-        if (settingsButton) {
-            settingsButton.style.display = 'inline-block';
-        }
-    }
-}
-
-function editUserName(userId) {     //Kullanıcı adını düzenleme fonksiyonu
-    // Check if user is authenticated and has admin rights
-    if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı adı düzenleme');
-        return;
-    }
-
-    const userContainer = getManagedUserContainer(userId);
-    if (!userContainer) {
-        console.error('User container bulunamadı, userId:', userId);
-        return;
-    }
-
-    const userItem = userContainer.querySelector('li');
-    if (!userItem) {
-        console.error('Li element bulunamadı, userId:', userId);
-        return;
-    }
-
-    const nameSpan = userItem.querySelector('.profil-image-user-name');
-    const nameInput = userItem.querySelector('.edit-name-input');
-    const editButton = userItem.querySelector('.edit-name-button');
-    const saveButton = userItem.querySelector('.save-name-button');
-    const cancelButton = userItem.querySelector('.cancel-edit-button');
-    const settingsButton = userItem.querySelector('.settings-button');
-    const profileImage = userItem.querySelector('.user-profile-image');
-
-    // Hide name span, edit button and settings button, show input, save button and cancel button
-    if (nameSpan) nameSpan.style.display = 'none';
-    if (editButton) editButton.style.display = 'none';
-    if (settingsButton) settingsButton.style.display = 'none';
-    if (nameInput) nameInput.style.display = 'inline-block';
-    if (saveButton) saveButton.style.display = 'inline-block';
-    if (cancelButton) cancelButton.style.display = 'inline-block';
-
-    // Profile image'ı belirgin hale getir
-    if (profileImage) {
-        profileImage.style.border = '1px solid rgb(0 13 255)';
-        profileImage.style.boxShadow = '0 0 5px rgba(78, 84, 200, 0.5)'
-        profileImage.style.transition = 'all 0.3s ease';
-    }
-
-    // Focus on input and select text
-    if (nameInput) {
-        nameInput.focus();
-        nameInput.select();
-    }
-}
-
-function changeUserImage(userId) {     //Kullanıcı resmi değiştirme fonksiyonu
-    // Check if user is authenticated and has admin rights
-    if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı resmi değiştirme');
-        return;
-    }
-
-    avatarSelectionContext = { mode: 'existing-user', userId };
-    toggleAddUserAvatarModal();
-}
-
-// File input display handler
-const profileImageInput = document.getElementById('profileImage');
-const uploadBtn = document.getElementById('uploadBtn');
-const imagePreview = document.getElementById('imagePreview');
-const imagePreviewContainer = document.getElementById('imagePreviewContainer');
-const closePreviewButton = document.getElementById('closePreview');
-const inputProfileImage = document.getElementById('imagePreview'); // imagePreview element'ini kullan
-
-function setImagePreviewVisible(isVisible) {
-    if (!imagePreviewContainer) return;
-
-    imagePreviewContainer.style.display = isVisible ? 'flex' : 'none';
-    const previewColumn = imagePreviewContainer.closest('.form-right-column');
-    if (previewColumn) {
-        previewColumn.classList.toggle('is-visible', isVisible);
-    }
-}
-
-// Add User Avatar Selection
-let selectedAddUserAvatarPath = null; // Kullanıcı ekleme için seçilen avatar yolu
-let avatarSelectionContext = { mode: 'add-user', userId: null }; // add-user | existing-user
-
-// Upload butonu event listener
-if (uploadBtn) {
-    uploadBtn.addEventListener('click', function () {
-        if (profileImageInput) {
-            profileImageInput.click();
-        }
-    });
-}
-
-// Avatar seç butonu event listener
-const addUserAvatarBtn = document.getElementById('addUserAvatarBtn');
-if (addUserAvatarBtn) {
-    addUserAvatarBtn.addEventListener('click', () => {
-        if (typeof logUnauthorizedAccess === 'function') {
-            logUnauthorizedAccess('Kullanıcı ekleme avatar seçimi');
-        }
-        toggleAddUserAvatarModal();
-    });
-}
-
-// Sil butonu event listener
-const addUserRemoveBtn = document.getElementById('addUserRemoveBtn');
-if (addUserRemoveBtn) {
-    addUserRemoveBtn.addEventListener('click', function () {
-        if (typeof logUnauthorizedAccess === 'function') {
-            logUnauthorizedAccess('Kullanıcı ekleme resim silme');
-        }
-
-        // Profil önizlemesini varsayılan resme döndür
-        const previewImg = document.getElementById('addUserInputProfileImage');
-        if (previewImg) {
-            previewImg.src = '/images/default.png';
-        }
-
-        // Dosya input'unu temizle
-        if (profileImageInput) {
-            profileImageInput.value = '';
-        }
-
-        // Avatar seçimini sıfırla
-        selectedAddUserAvatarPath = null;
-
-        // Resim önizleme container'ını gizle
-        setImagePreviewVisible(false);
-
-        // Buton metnini sıfırla
-        if (uploadBtn) {
-            uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i>Yükle';
-        }
-
-    });
-}
-
-// inputProfileImage tıklanınca file seçim işlemi
-if (inputProfileImage) {
-    inputProfileImage.addEventListener('click', function () {
-        const fileInputLabel = document.querySelector('label.custom-file-input');
-        if (fileInputLabel) {
-            fileInputLabel.click();
-        }
-    });
-}
-
-// addUserInputProfileImage tıklanınca file seçim işlemi
-const addUserInputProfileImage = document.getElementById('addUserInputProfileImage');
-if (addUserInputProfileImage) {
-    addUserInputProfileImage.addEventListener('click', function () {
-        if (profileImageInput) {
-            profileImageInput.click();
-        }
-    });
-}
-
-function resetImagePreview() {    // Resim önizleme kapatma fonksiyonu
-    setImagePreviewVisible(false);
-    if (uploadBtn) {
-        uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i>Yükle';
-    }
-    profileImageInput.value = ''; // Input değerini de temizle
-
-    // Input-profile-image'i varsayılan resme döndür
-    inputProfileImage.src = '/images/default.png';
-
-    // Add-user-input-profile-image'i de varsayılan resme döndür
-    const addUserInputProfileImage = document.getElementById('addUserInputProfileImage');
-    if (addUserInputProfileImage) {
-        addUserInputProfileImage.src = '/images/default.png';
-    }
-
-    // Avatar seçimini de sıfırla
-    selectedAddUserAvatarPath = null;
-}
-
-if (closePreviewButton) {
-    closePreviewButton.addEventListener('click', function (e) {
-        e.preventDefault();
-        resetImagePreview();
-    });
-}
-
-if (profileImageInput) {
-    profileImageInput.addEventListener('change', function () {
-        if (this.files.length > 0) {
-            if (uploadBtn) {
-                uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i>Değiştir';
-            }
-
-            // Resim ön izlemesi göster
-            const file = this.files[0];
-            const reader = new FileReader();
-
-            reader.onload = function (e) {
-                // Ana önizleme alanını güncelle
-                imagePreview.src = e.target.result;
-                setImagePreviewVisible(true);
-
-                // Input-profile-image'i güncelle
-                inputProfileImage.src = e.target.result;
-
-                // Add-user-input-profile-image'i de güncelle
-                const addUserInputProfileImage = document.getElementById('addUserInputProfileImage');
-                if (addUserInputProfileImage) {
-                    addUserInputProfileImage.src = e.target.result;
-                }
-
-                // Avatar seçimini sıfırla (tek seçim mantığı)
-                selectedAddUserAvatarPath = null;
-            }
-
-            reader.readAsDataURL(file);
-        } else {
-            resetImagePreview();
-        }
-    });
 }
 
 function showSuccessMessage(message) {
@@ -708,51 +257,6 @@ function toggleDeleteButton(userId) {     //Kullanıcı silme butonunu açma fon
     }
 }
 
-function cancelEditUserName(userId) {     //Kullanıcı adı düzenleme iptal fonksiyonu
-    // Check if user is authenticated and has admin rights
-    if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı adı düzenleme iptal');
-        return;
-    }
-
-    const userContainer = getManagedUserContainer(userId);
-    if (!userContainer) {
-        console.error('User container not found for userId:', userId);
-        return;
-    }
-    const userItem = userContainer.querySelector('li');
-    if (!userItem) {
-        console.error('4-User item not found in container for userId:', userId);
-        return;
-    }
-    const nameSpan = userItem.querySelector('.profil-image-user-name');
-    const nameInput = userItem.querySelector('.edit-name-input');
-    const editButton = userItem.querySelector('.edit-name-button');
-    const saveButton = userItem.querySelector('.save-name-button');
-    const cancelButton = userItem.querySelector('.cancel-edit-button');
-    const settingsButton = userItem.querySelector('.settings-button');
-    const profileImage = userItem.querySelector('.user-profile-image');
-
-    // Reset to original state: hide input, save and cancel buttons, show name span, edit button and settings button
-    nameSpan.style.display = 'inline-block';
-    nameInput.style.display = 'none';
-    saveButton.style.display = 'none';
-    cancelButton.style.display = 'none';
-    editButton.style.display = 'inline-block';
-    settingsButton.style.display = 'inline-block';
-
-    // Profile image'ı normal haline döndür
-    if (profileImage) {
-        profileImage.style.border = '';
-        profileImage.style.boxShadow = '';
-        profileImage.style.transform = '';
-        profileImage.style.transition = '';
-    }
-
-    // Reset input value to original name
-    nameInput.value = nameSpan.textContent;
-}
-
 function cancelSettings(userId) {     //Ayarlar iptal fonksiyonu
     // Check if user is authenticated and has admin rights
     if (!LocalStorageManager.isAdmin()) {
@@ -780,6 +284,12 @@ function cancelSettings(userId) {     //Ayarlar iptal fonksiyonu
     cancelButton.style.display = 'none';
     settingsButton.style.display = 'inline-block';
     editButton.style.display = 'inline-block';
+}
+
+// Tarayıcının confirm() penceresi yerine sayfa içi onay penceresi (okumalar-tab.js); onaylanırsa true.
+function askManagementConfirm(options) {
+    if (typeof window.okumalarAskConfirm !== 'function') return Promise.resolve(false);
+    return window.okumalarAskConfirm(options);
 }
 
 // Güncel aktif yönetici sayısını kontrol eden yardımcı fonksiyon
@@ -859,10 +369,11 @@ async function changeUserAuthority(userId, newAuthority) {
         }
 
         // Kendi yetkisini değiştirmek istediğini onayla
-        const confirmed = confirm(
-            `Kendi yetkinizi "${currentAuthorityText}" den "${newAuthorityText}" ye değiştirmek istediğinizi onaylıyor musunuz?\n\n` +
-            `Bu işlem sonrasında yetkiniz değişecek ve bazı işlemler için yeniden giriş yapmanız gerekebilir.`
-        );
+        const confirmed = await askManagementConfirm({
+            title: 'Yetkini değiştir',
+            text: `Kendi yetkin "${currentAuthorityText}" yerine "${newAuthorityText}" olsun mu? Yönetim sekmesine artık erişemeyebilirsin.`,
+            confirmLabel: 'Değiştir'
+        });
 
         if (!confirmed) {
             // Onaylanmadı, combobox'ı eski değerine döndür
@@ -996,212 +507,6 @@ async function changeUserVisibility(userId, newVisibility, selectElement) {
     }
 }
 
-// Kullanıcı seçim kutusunu güncelle
-function updateUserSelectDropdown(users) {
-    const userSelect = document.getElementById('userSelectForInvite');
-    if (!userSelect) return;
-
-    // Mevcut seçimi temizle (ilk seçenek hariç)
-    userSelect.innerHTML = '<option value="">Kullanıcı seçiniz...</option>';
-
-    // Kullanıcıları seçim kutusuna ekle
-    users.forEach(user => {
-        const option = document.createElement('option');
-        option.value = user._id;
-        option.textContent = user.name;
-        userSelect.appendChild(option);
-    });
-}
-
-// Tek bir kullanıcının adını dropdown'da güncelle (performans için)
-function updateUserSelectDropdownForSingleUser(userId, newName) {
-    const userSelect = document.getElementById('userSelectForInvite');
-    if (!userSelect) return;
-
-    // İlgili kullanıcının option'ını bul ve güncelle
-    const options = userSelect.querySelectorAll('option');
-    options.forEach(option => {
-        if (option.value === userId) {
-            option.textContent = newName;
-        }
-    });
-}
-
-// Seçili üyeye özel davet kodu oluştur. Üye kodu Gruplar › "Davet kodum var" bölümüne yazar;
-// mobil uygulamada bağlantı açılamadığı için davet bağlantı değil koddur.
-function formatInviteCode(code) {
-    const value = String(code || '');
-    return value.length === 8 ? `${value.slice(0, 4)} ${value.slice(4)}` : value;
-}
-
-function buildInviteCodeText({ groupName, inviteCode, userName }) {
-    const directoryUrl = `${window.location.origin}/gruplar`;
-    // Grubun tam adresi (gizli grup olsa bile) en altta yer alır.
-    const groupUrl = window.groupid
-        ? `${window.location.origin}/grup/${encodeURIComponent(window.groupid)}/`
-        : '';
-    return `*${groupName}* okuma grubuna davetlisiniz${userName ? `, ${userName}` : ''}.
-
-RoTaKip'te *Gruplar › Davet kodum var* bölümüne şu kodu yazın:
-*${formatInviteCode(inviteCode)}*
-
-Kod size özeldir, 7 gün geçerlidir ve bir kez kullanılır.
-${directoryUrl}${groupUrl ? `\n\nGrubun adresi:\n${groupUrl}` : ''}`;
-}
-
-async function copyInviteCodeText(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch (_error) {
-        return false;
-    }
-}
-
-function showInviteCodeCard(data) {
-    const card = document.getElementById('inviteCodeCard');
-    const value = document.getElementById('inviteCodeValue');
-    const owner = document.getElementById('inviteCodeFor');
-    if (!card || !value) return;
-
-    const text = buildInviteCodeText(data);
-    if (owner) owner.textContent = `${data.userName || 'Üye'} için davet kodu`;
-    value.textContent = formatInviteCode(data.inviteCode);
-    card.classList.remove('is-loading', 'is-error');
-    card.hidden = false;
-
-    // Geri bildirim bildirim şeridiyle değil düğmenin üstünde verilir: mobilde şerit alt menünün
-    // hemen üstünde durduğu için kodu ve düğmeleri örterdi.
-    const copyBtn = document.getElementById('inviteCodeCopyBtn');
-    const shareBtn = document.getElementById('inviteCodeShareBtn');
-    const copyLabel = copyBtn?.querySelector('span');
-    const copyIcon = copyBtn?.querySelector('i');
-    let copiedTimer = null;
-    const flashCopied = () => {
-        if (!copyBtn || !copyLabel || !copyIcon) return;
-        copyLabel.textContent = 'Kopyalandı';
-        copyIcon.className = 'fa-solid fa-check';
-        copyBtn.classList.add('is-copied');
-        clearTimeout(copiedTimer);
-        copiedTimer = setTimeout(() => {
-            copyLabel.textContent = 'Kopyala';
-            copyIcon.className = 'fa-regular fa-copy';
-            copyBtn.classList.remove('is-copied');
-        }, 2000);
-    };
-    const copyText = async () => {
-        if (await copyInviteCodeText(text)) flashCopied();
-        else window.prompt('Davet metnini kopyalayın:', text);
-    };
-    if (copyBtn) copyBtn.onclick = copyText;
-    if (shareBtn) {
-        shareBtn.onclick = async () => {
-            if (navigator.share) {
-                try {
-                    await navigator.share({ title: `${data.groupName} daveti`, text });
-                    return;
-                } catch (error) {
-                    if (error && error.name === 'AbortError') return;
-                }
-            }
-            await copyText();
-        };
-    }
-}
-
-async function requestInviteCode(userId, fallbackUserName) {
-    if (typeof logUnauthorizedAccess === 'function') {
-        logUnauthorizedAccess('Kullanıcı davet etme');
-    }
-
-    const response = await fetch(`/api/create-invite/${encodeURIComponent(window.groupid)}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ userId })
-    });
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.inviteCode) {
-        throw new Error(data.error || 'Davet kodu oluşturulamadı');
-    }
-
-    showInviteCodeCard({
-        groupName: data.groupName,
-        inviteCode: data.inviteCode,
-        userName: data.userName || fallbackUserName
-    });
-}
-
-// Panelden (Yönetim › Davet kodu oluştur) üye seçilerek kod üretilir.
-async function inviteSelectedUser() {
-    const userSelect = document.getElementById('userSelectForInvite');
-    const inviteBtn = document.querySelector('.invite-selected-btn');
-
-    if (!userSelect || !inviteBtn) {
-        showErrorMessage('Davet sistemi bulunamadı!');
-        return;
-    }
-
-    const selectedUserId = userSelect.value;
-    if (!selectedUserId) {
-        showErrorMessage('Lütfen davet edilecek kullanıcıyı seçiniz!');
-        return;
-    }
-
-    const selectedUserName = userSelect.options[userSelect.selectedIndex].textContent.trim();
-
-    inviteBtn.disabled = true;
-    const originalText = inviteBtn.innerHTML;
-    inviteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-
-    try {
-        await requestInviteCode(selectedUserId, selectedUserName);
-        userSelect.value = '';
-    } catch (error) {
-        console.error('Davet hatası:', error);
-        showErrorMessage('Davet kodu oluşturulamadı. Lütfen tekrar deneyin.');
-    } finally {
-        inviteBtn.disabled = false;
-        inviteBtn.innerHTML = originalText;
-    }
-}
-
-// Üye satırındaki "davet kodu" düğmesi: kişi belli olduğundan panelde üye seçimi gösterilmez,
-// kod hemen o üye için üretilir.
-async function inviteMemberFromRow(userId, userName) {
-    if (typeof window.openOkumalarManagePanel === 'function') {
-        window.openOkumalarManagePanel('invite');
-    }
-    const panel = document.querySelector('[data-manage-body="invite"]');
-    const card = document.getElementById('inviteCodeCard');
-    const owner = document.getElementById('inviteCodeFor');
-    const value = document.getElementById('inviteCodeValue');
-    if (panel) panel.classList.add('is-member-invite');
-
-    // Kart baştan tam boyutuyla görünür; kod sonradan gelir, panel yüksekliği değişmez.
-    if (card && owner && value) {
-        card.hidden = false;
-        card.classList.remove('is-error');
-        card.classList.add('is-loading');
-        owner.textContent = `${userName || 'Üye'} için davet kodu`;
-        value.textContent = '•••• ••••';
-    }
-
-    try {
-        await requestInviteCode(userId, userName);
-    } catch (error) {
-        console.error('Davet hatası:', error);
-        if (card && value) {
-            card.classList.add('is-error');
-            value.textContent = '—';
-        }
-        showErrorMessage('Davet kodu oluşturulamadı. Lütfen tekrar deneyin.');
-    }
-}
-
-// renderUserList için debounce mekanizması
 function getIstanbulDateParts(date = new Date()) {
     const formatter = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Europe/Istanbul',
@@ -1364,7 +669,7 @@ function performRenderUserList() {
                 const safeUserName = window.escapeHtml(user.name);
                 const lastLogin = getLastLoginDisplay(user.lastLoginDate);
                 const lastLoginClass = lastLogin.isEmpty ? ' is-empty' : '';
-                const liHTML = `<div class="kullanıcı-item"><img src="${window.escapeHtml(userProfileImage)}" alt="${safeUserName}" class="user-profile-image user-profile-image-loading ${window.photoFadeClass(userProfileImage)}" loading="lazy" decoding="async" onclick="changeUserImage('${user._id}')" onload="this.classList.remove('user-profile-image-loading')" onerror="this.classList.remove('user-profile-image-loading'); this.src='/images/default.png'"/><span class="profil-image-user-name">${safeUserName}</span><input type="text" class="edit-name-input" value="${safeUserName}" style="display:none;"><button class="edit-name-button" onclick="editUserName('${user._id}')" alt="Düzenle" title="İsmi Düzenle"><i class="fa-solid fa-pen"></i></button><button class="save-name-button" onclick="saveUserName('${user._id}')" alt="Onayla" title="İsmi Onayla" style="display:none; justify-content:center;"><i class="fa-solid fa-check"></i></button><button class="cancel-edit-button" onclick="cancelEditUserName('${user._id}')" alt="İptal" title="Düzenlemeyi İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div><div class="user-actions"><button class="settings-button" onclick="toggleDeleteButton('${user._id}')"><i class="fa-solid fa-user-minus"></i> Sil</button><button class="delete-button" style="display:none;" onclick="deleteUser('${user._id}')"><i class="fa-solid fa-trash-can"></i></button><button class="cancel-settings-button" onclick="cancelSettings('${user._id}')" alt="İptal" title="Ayarları İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div>`;
+                const liHTML = `<div class="kullanıcı-item"><img src="${window.escapeHtml(userProfileImage)}" alt="${safeUserName}" class="user-profile-image user-profile-image-loading ${window.photoFadeClass(userProfileImage)}" loading="lazy" decoding="async" onload="this.classList.remove('user-profile-image-loading')" onerror="this.classList.remove('user-profile-image-loading'); this.src='/images/default.png'"/><span class="profil-image-user-name">${safeUserName}</span><span class="user-username">@${window.escapeHtml(user.username || '')}</span></div><div class="user-actions"><button class="settings-button" onclick="toggleDeleteButton('${user._id}')"><i class="fa-solid fa-user-minus"></i> Sil</button><button class="delete-button" style="display:none;" onclick="deleteUser('${user._id}')"><i class="fa-solid fa-trash-can"></i></button><button class="cancel-settings-button" onclick="cancelSettings('${user._id}')" alt="İptal" title="Ayarları İptal Et" style="display:none;"><i class="fa-solid fa-times"></i></button></div>`;
 
                 // Kullanıcı container'ı oluştur
                 const userContainer = document.createElement('div');
@@ -1390,19 +695,11 @@ function performRenderUserList() {
                 lastLoginElement.className = `user-last-login${lastLoginClass}`;
                 lastLoginElement.title = lastLogin.title;
                 lastLoginElement.innerHTML = `<i class="fa-regular fa-clock" aria-hidden="true"></i><span>${window.escapeHtml(lastLogin.text)}</span>`;
-                // Son giriş solda, davet kodu düğmesi sağda: üst satır yalnız isim + işlem düğmelerini taşır.
+                // Son giriş isim satırının altında durur; üst satır yalnız isim + işlem düğmelerini taşır.
                 const metaRow = document.createElement('div');
                 metaRow.className = 'user-meta-row';
                 metaRow.appendChild(lastLoginElement);
 
-                const inviteButton = document.createElement('button');
-                inviteButton.type = 'button';
-                inviteButton.className = 'invite-member-button';
-                inviteButton.title = 'Davet kodu oluştur';
-                inviteButton.setAttribute('aria-label', `${user.name} için davet kodu oluştur`);
-                inviteButton.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span>Davet kodu</span>';
-                inviteButton.addEventListener('click', () => inviteMemberFromRow(String(user._id), user.name));
-                metaRow.appendChild(inviteButton);
 
                 userCardColumn.appendChild(metaRow);
                 userContainer.appendChild(userCardColumn);
@@ -1450,8 +747,6 @@ function performRenderUserList() {
             passiveUserList.hidden = !hasPassiveUsers;
             if (passiveEmpty) passiveEmpty.hidden = hasPassiveUsers;
 
-            // Pasif kullanıcılar davet ve normal site seçimlerinde gösterilmez.
-            updateUserSelectDropdown(users.filter(user => user.visibility !== 'pasif'));
         })
         .catch(error => {
             console.error('Kullanıcı listesi yüklenirken hata:', error);
@@ -2130,7 +1425,11 @@ async function removeGroupImage() {
         return;
     }
 
-    const confirmed = confirm('Grup resmini kaldırmak istediğinize emin misiniz?');
+    const confirmed = await askManagementConfirm({
+        title: 'Grup resmini kaldır',
+        text: 'Grup resmi kaldırılsın mı? Yerine varsayılan kitap görseli gösterilir.',
+        confirmLabel: 'Kaldır'
+    });
     if (!confirmed) return;
 
     const removeBtn = document.querySelector('.group-image-remove-btn');
@@ -2214,16 +1513,22 @@ async function deleteGroup() {
     }
 
     const groupName = document.getElementById('groupName').value || 'Bu grup';
-    const confirmed = confirm(`"${groupName}" grubunu silmek istediğinize emin misiniz?\n\nBu işlem geri alınamaz ve tüm grup verileri (kullanıcılar, okuma kayıtları, vb.) kalıcı olarak silinecektir.`);
+    // Tarayıcının confirm() penceresi yerine okumalar-tab.js'in sayfa içi onay penceresi.
+    if (typeof window.openOkumalarConfirm !== 'function') return;
+    window.openOkumalarConfirm({
+        title: 'Grubu sil',
+        text: `"${groupName}" grubu silinsin mi? Tüm üyelikler, okuma ve alışkanlık kayıtları kalıcı olarak silinir. Bu işlem geri alınamaz.`,
+        confirmLabel: 'Grubu sil',
+        onConfirm: performGroupDeletion
+    });
+}
 
-    if (!confirmed) {
-        return;
-    }
-
+// Onaydan sonra grubu siler; başarısızsa false döner (onay penceresi açık kalır).
+async function performGroupDeletion() {
     const deleteBtn = document.querySelector('.danger-toggle-btn');
     if (!deleteBtn) {
         showErrorMessage('Sil butonu bulunamadı!');
-        return;
+        return false;
     }
 
     const originalText = deleteBtn.innerHTML;
@@ -2257,23 +1562,23 @@ async function deleteGroup() {
             LocalStorageManager.logoutUser();
 
             setTimeout(() => {
-                window.location.href = '/gruplar';
+                window.location.href = '/sayfam';
             }, 1500);
-        } else {
-            let errorData;
-            try {
-                errorData = await response.json();
-            } catch (parseError) {
-                errorData = { message: `HTTP ${response.status}: ${response.statusText}` };
-            }
-            throw new Error(errorData.message || 'Grup silinemedi');
+            return true;
         }
+        let errorData;
+        try {
+            errorData = await response.json();
+        } catch (_parseError) {
+            errorData = { message: `HTTP ${response.status}: ${response.statusText}` };
+        }
+        throw new Error(errorData.message || errorData.error || 'Grup silinemedi');
     } catch (error) {
         console.error('Grup silme hatası:', error);
         showErrorMessage('Grup silinirken hata oluştu: ' + error.message);
-    } finally {
         deleteBtn.innerHTML = originalText;
         deleteBtn.disabled = false;
+        return false;
     }
 }
 
@@ -2417,16 +1722,6 @@ window.initializeGroupManagement = function initializeGroupManagement() {
         readyImagesModal.addEventListener('click', function (e) {
             if (e.target === readyImagesModal) {
                 toggleReadyImagesModal();
-            }
-        });
-    }
-
-    // Add user avatar modal dışına tıklandığında kapat
-    const addUserAvatarModal = document.getElementById('addUserAvatarModal');
-    if (addUserAvatarModal) {
-        addUserAvatarModal.addEventListener('click', function (e) {
-            if (e.target === addUserAvatarModal) {
-                toggleAddUserAvatarModal();
             }
         });
     }
@@ -2578,9 +1873,12 @@ async function acceptJoinRequest(requestId) {
 
 // Katılma isteğini reddet
 async function rejectJoinRequest(requestId) {
-    if (!confirm('Bu katılma isteğini reddetmek istediğinizden emin misiniz?')) {
-        return;
-    }
+    const confirmed = await askManagementConfirm({
+        title: 'İsteği reddet',
+        text: 'Bu katılma isteği reddedilsin mi?',
+        confirmLabel: 'Reddet'
+    });
+    if (!confirmed) return;
 
     // Katılma isteği reddetme işlemini logla
     if (typeof logUnauthorizedAccess === 'function') {
@@ -2631,329 +1929,5 @@ function showNotification(message, type = 'info') {
     // Eğer şu anda mesaj gösterilmiyorsa, kuyruktan mesaj göster
     if (!isShowingMessage) {
         processMessageQueue();
-    }
-}
-
-// Add User Avatar Modal Functions
-async function toggleAddUserAvatarModal() {
-    const modal = document.getElementById('addUserAvatarModal');
-    ensureExistingUserUploadAreaInAvatarModal();
-    const headerTitle = modal ? modal.querySelector('.avatar-pick-header h3') : null;
-    const uploadWrap = modal ? modal.querySelector('.existing-user-upload-wrap') : null;
-    if (headerTitle) {
-        if (avatarSelectionContext.mode === 'existing-user') {
-            headerTitle.innerHTML = '<i class="fa-solid fa-user"></i> Profil Resmi';
-        } else {
-            headerTitle.innerHTML = '<i class="fa-solid fa-images"></i> Avatar Seç';
-        }
-    }
-    if (uploadWrap) {
-        uploadWrap.style.display = avatarSelectionContext.mode === 'existing-user' ? 'block' : 'none';
-    }
-    if (modal.classList.contains('show')) {
-        modal.classList.remove('show');
-        document.body.style.overflow = 'auto';
-        avatarSelectionContext = { mode: 'add-user', userId: null };
-    } else {
-        modal.classList.add('show');
-        document.body.style.overflow = 'hidden';
-        if (modal.dataset.avatarsLoaded !== '1') {
-            await loadAddUserAvatarOptions();
-            modal.dataset.avatarsLoaded = '1';
-        }
-    }
-}
-
-async function updateExistingUserImageFromAvatar(userId, avatarPath) {
-    try {
-        if (typeof window.logActionForAudit === 'function') {
-            window.logActionForAudit('kullanıcı_listesinden_profil_resmi_degistirme');
-        }
-        const response = await fetch('/api/update-user-avatar', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                userId,
-                groupId: window.groupid,
-                avatarPath
-            })
-        });
-
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || 'Avatar güncellenemedi');
-        }
-
-        if (window.globalDataStore) {
-            const userIndex = window.globalDataStore.users.findIndex(u => u._id === userId);
-            if (userIndex !== -1) {
-                window.globalDataStore.users[userIndex].profileImage = avatarPath;
-                window.globalDataStore._rebuildIndexes();
-                await window.globalDataStore._buildLongestStreaks();
-            }
-        }
-
-        const userContainer = getManagedUserContainer(userId);
-        if (userContainer) {
-            const userImage = userContainer.querySelector('.user-profile-image');
-            if (userImage) {
-                userImage.src = avatarPath;
-            }
-        }
-
-        loadTrackerTable();
-        loadUserCards();
-        loadReadingStats();
-        renderLongestSeries();
-        if (window.updateMonthlyCalendarUsers) window.updateMonthlyCalendarUsers();
-        showSuccessMessage('Kullanıcı avatarı başarıyla güncellendi!');
-    } catch (error) {
-        console.error('Kullanıcı avatar güncelleme hatası:', error);
-        showErrorMessage('Avatar güncellenirken hata oluştu!');
-    }
-}
-
-async function updateExistingUserImageFromFile(userId, file) {
-    try {
-        if (typeof window.logActionForAudit === 'function') {
-            window.logActionForAudit('kullanıcı_listesinden_profil_resmi_degistirme');
-        }
-        const userContainer = getManagedUserContainer(userId);
-        const userItem = userContainer ? userContainer.querySelector('li') : null;
-        if (userItem) {
-            const userImage = userItem.querySelector('.user-profile-image');
-            if (userImage) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    userImage.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        const formData = new FormData();
-        formData.append('userId', userId);
-        formData.append('profileImage', file);
-        formData.append('useTempFolder', 'true');
-
-        const response = await fetch(`/api/update-user-image/${window.groupid}/${userId}`, {
-            method: 'POST',
-            body: formData
-        });
-
-        if (!response.ok) {
-            throw new Error('Resim güncelleme başarısız');
-        }
-
-        const result = await response.json();
-        if (window.globalDataStore) {
-            const userIndex = window.globalDataStore.users.findIndex(u => u._id === userId);
-            if (userIndex !== -1) {
-                window.globalDataStore.users[userIndex].profileImage = result.imageUrl;
-                window.globalDataStore._rebuildIndexes();
-                await window.globalDataStore._buildLongestStreaks();
-            }
-        }
-
-        loadTrackerTable();
-        loadUserCards();
-        loadReadingStats();
-        renderLongestSeries();
-        if (window.updateMonthlyCalendarUsers) window.updateMonthlyCalendarUsers();
-        showSuccessMessage('Kullanıcı resmi başarıyla güncellendi!');
-    } catch (error) {
-        console.error('Resim güncelleme hatası:', error);
-        showErrorMessage('Resim güncellenirken hata oluştu!');
-    }
-}
-
-async function removeExistingUserImage(userId) {
-    try {
-        if (typeof window.logActionForAudit === 'function') {
-            window.logActionForAudit('kullanıcı_listesinden_profil_resmi_degistirme');
-        }
-        const response = await fetch('/api/remove-user-profile-image', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                userId,
-                groupId: window.groupid
-            })
-        });
-
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || 'Profil resmi silinemedi');
-        }
-
-        if (window.globalDataStore) {
-            const userIndex = window.globalDataStore.users.findIndex(u => u._id === userId);
-            if (userIndex !== -1) {
-                window.globalDataStore.users[userIndex].profileImage = '/images/default.png';
-                window.globalDataStore._rebuildIndexes();
-                await window.globalDataStore._buildLongestStreaks();
-            }
-        }
-
-        const userContainer = getManagedUserContainer(userId);
-        if (userContainer) {
-            const userImage = userContainer.querySelector('.user-profile-image');
-            if (userImage) {
-                userImage.src = '/images/default.png';
-            }
-        }
-
-        loadTrackerTable();
-        loadUserCards();
-        loadReadingStats();
-        renderLongestSeries();
-        if (window.updateMonthlyCalendarUsers) window.updateMonthlyCalendarUsers();
-        showSuccessMessage('Kullanıcı profil resmi kaldırıldı!');
-    } catch (error) {
-        console.error('Profil resmi kaldırma hatası:', error);
-        showErrorMessage('Profil resmi kaldırılırken hata oluştu!');
-    }
-}
-
-function ensureExistingUserUploadAreaInAvatarModal() {
-    const modal = document.getElementById('addUserAvatarModal');
-    if (!modal) return;
-    const modalBody = modal.querySelector('.avatar-pick-body');
-    if (!modalBody) return;
-
-    let uploadWrap = modalBody.querySelector('.existing-user-upload-wrap');
-    if (!uploadWrap) {
-        uploadWrap = document.createElement('div');
-        uploadWrap.className = 'existing-user-upload-wrap';
-        uploadWrap.innerHTML = `
-            <div class="existing-user-upload-row">
-                <div class="existing-user-current-image-wrap">
-                    <img class="existing-user-current-image" src="/images/default.png" alt="Mevcut profil resmi">
-                </div>
-                <div class="existing-user-actions">
-                    <button type="button" class="existing-user-upload-btn">
-                        <i class="fa-solid fa-upload"></i> Cihazdan resim seç
-                    </button>
-                    <button type="button" class="existing-user-remove-btn">
-                        <i class="fa-solid fa-trash"></i> Profil resmini kaldır
-                    </button>
-                </div>
-            </div>
-            <input type="file" class="existing-user-upload-input" accept="image/*">
-        `;
-        modalBody.insertBefore(uploadWrap, modalBody.firstChild);
-    }
-
-    const currentImagePreview = uploadWrap.querySelector('.existing-user-current-image');
-    const uploadBtn = uploadWrap.querySelector('.existing-user-upload-btn');
-    const uploadInput = uploadWrap.querySelector('.existing-user-upload-input');
-    const removeBtn = uploadWrap.querySelector('.existing-user-remove-btn');
-
-    if (currentImagePreview) {
-        const { mode, userId } = avatarSelectionContext;
-        if (mode === 'existing-user' && userId) {
-            let profileImage = '/images/default.png';
-            if (window.globalDataStore && Array.isArray(window.globalDataStore.users)) {
-                const currentUser = window.globalDataStore.users.find(u => u._id === userId);
-                if (currentUser && currentUser.profileImage) {
-                    profileImage = currentUser.profileImage;
-                }
-            } else {
-                const userContainer = getManagedUserContainer(userId);
-                const userImage = userContainer ? userContainer.querySelector('.user-profile-image') : null;
-                if (userImage && userImage.src) {
-                    profileImage = userImage.src;
-                }
-            }
-            currentImagePreview.src = profileImage;
-        } else {
-            currentImagePreview.src = '/images/default.png';
-        }
-    }
-
-    if (uploadBtn && uploadInput && !uploadBtn.dataset.bound) {
-        uploadBtn.dataset.bound = '1';
-        uploadBtn.addEventListener('click', () => uploadInput.click());
-        uploadInput.addEventListener('change', async function () {
-            if (!this.files || this.files.length === 0) return;
-            const { mode, userId } = avatarSelectionContext;
-            if (mode !== 'existing-user' || !userId) return;
-            await updateExistingUserImageFromFile(userId, this.files[0]);
-            this.value = '';
-            toggleAddUserAvatarModal();
-        });
-    }
-    if (removeBtn && !removeBtn.dataset.bound) {
-        removeBtn.dataset.bound = '1';
-        removeBtn.addEventListener('click', async () => {
-            const { mode, userId } = avatarSelectionContext;
-            if (mode !== 'existing-user' || !userId) return;
-            await removeExistingUserImage(userId);
-            toggleAddUserAvatarModal();
-        });
-    }
-}
-
-async function loadAddUserAvatarOptions() {
-    const avatarGrid = document.getElementById('addUserAvatarGrid');
-    if (!avatarGrid) return;
-
-    try {
-        // userAvatars klasöründeki resimleri yükle
-        window.avatarPicker?.showSkeleton(avatarGrid);
-        const response = await fetch('/api/user-avatars');
-        const avatars = await response.json();
-
-        avatarGrid.innerHTML = '';
-
-        avatars.forEach((avatar, index) => {
-            const avatarItem = document.createElement('div');
-            avatarItem.className = 'avatar-pick-item';
-            avatarItem.innerHTML = `
-                <img src="/userAvatars/${avatar}" alt="Avatar ${index + 1}">
-            `;
-
-            window.avatarPicker?.decorate(avatarItem, index);
-
-            avatarItem.addEventListener('click', async function () {
-                const avatarPath = `/userAvatars/${avatar}`;
-
-                if (avatarSelectionContext.mode === 'existing-user' && avatarSelectionContext.userId) {
-                    await updateExistingUserImageFromAvatar(avatarSelectionContext.userId, avatarPath);
-                    toggleAddUserAvatarModal();
-                    return;
-                }
-
-                // Seçili avatar'ı kullanıcı ekleme önizlemesine uygula
-                const previewImg = document.getElementById('addUserInputProfileImage');
-                if (previewImg) {
-                    previewImg.src = avatarPath;
-
-                    // Avatar yolunu kaydet
-                    selectedAddUserAvatarPath = avatarPath;
-
-                    // Dosya yükleme işlemini sıfırla (tek seçim mantığı)
-                    if (profileImageInput) {
-                        profileImageInput.value = '';
-                    }
-                    if (uploadBtn) {
-                        uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i>Yükle';
-                    }
-                    setImagePreviewVisible(false);
-                }
-
-                // Modal'ı kapat
-                toggleAddUserAvatarModal();
-            });
-
-            avatarGrid.appendChild(avatarItem);
-        });
-    } catch (error) {
-        console.error('Avatar yükleme hatası:', error);
-        avatarGrid.innerHTML = '<p>Avatar yüklenirken hata oluştu.</p>';
     }
 }

@@ -89,7 +89,7 @@
         };
     }
 
-    // --- Kayıt (yalnız bu cihazda) ------------------------------------------------------------
+    // --- Kayıt (cihazda; girişli hesapta shared/account-sync.js hesaba eşitler) ---------------
 
     function loadStore() {
         try {
@@ -103,6 +103,12 @@
     function saveStore() {
         ns.writeStorage(STORAGE_KEY, JSON.stringify(state.store));
     }
+
+    // Hesap eşitlemesi ya da başka sekme kaydı değiştirince yeniden okunur; bellekteki eski
+    // durum yeni kaydın üstüne yazılmaz.
+    window.addEventListener('storage', event => {
+        if (event.key === STORAGE_KEY) loadStore();
+    });
 
     function itemsOf(list) {
         return state.data?.listeler?.[list]?.items || [];

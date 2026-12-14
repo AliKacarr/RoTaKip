@@ -56,6 +56,8 @@
         let player = null;
         let playerPromise = null;
         let ready = false;
+        // Oynatıcı hazır olmadan Oynat'a basıldıysa istek hatırlanır, hazır olunca uygulanır.
+        let pendingPlay = false;
         let currentVideoId = '';
         let currentStart = 0;
         let mode = 'hidden';
@@ -124,7 +126,7 @@
                 else if (action === 'toggle') handlers.onMiniToggle?.();
             });
             applyInfo(element);
-            bindDrag(element.querySelector('.tefekkur-ilahi-shield'));
+            bindDrag(element.querySelector('.tefekkur-ilahi-shield'), element.querySelector('.tefekkur-ilahi-mini-info'));
             document.body.appendChild(element);
             edgeTab = edge.createTab({ label: 'Oynatıcıyı göster', onOpen: unfoldFromEdge, onPullStart: pullStart, onPull: pull, onPullEnd: pullEnd });
             return element;
@@ -241,53 +243,58 @@
         // Sürükleme `pointer` olaylarıyla, dokunma (açma) ise `click` ile işlenir. Açma `pointerup`'ta yapılırsa
         // tarayıcının ardından ürettiği click, sayfa açıldıktan sonra parmağın altında kalan düğmeye (Önceki,
         // liste satırı vb.) düşer ve ilahi baştan başlar.
-        function bindDrag(shield) {
+        // Video kalkanı ve altındaki başlık/kanal satırı aynı sürükleme ve açma davranışını paylaşır.
+        function bindDrag(...handles) {
             let drag = null;
             let dragged = false;
             const fling = edge.createFlingTracker();
-            shield.addEventListener('pointerdown', event => {
-                if (mode !== 'mini' || (event.pointerType === 'mouse' && event.button !== 0)) return;
-                const rect = stage.getBoundingClientRect();
-                dragged = false;
-                drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width };
-                fling.reset(event);
-                shield.setPointerCapture?.(event.pointerId);
-            });
-            shield.addEventListener('pointermove', event => {
-                if (!drag || event.pointerId !== drag.id) return;
-                fling.add(event);
-                const dx = event.clientX - drag.startX;
-                const dy = event.clientY - drag.startY;
-                if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-                dragged = true;
-                miniDragging = true;
-                // Sol koordinat sınırlanmaz (ham); dikey sınırlanır.
-                miniPosition = { left: drag.left + dx, top: clampPosition(0, drag.top + dy).top };
-                applyMiniPosition();
-            });
-            const finish = event => {
-                if (!drag || event.pointerId !== drag.id) return;
-                shield.releasePointerCapture?.(event.pointerId);
-                drag = null;
-                if (!dragged) return;
-                // Oynatıcı kenara doğru fırlatıldıysa ya da yarısından fazlası ekran dışındaysa (sekme çıkmışsa)
-                // bırakınca kenara yaslanır.
-                miniDragging = false;
-                miniEdge = fling.side(event, stage.getBoundingClientRect()) || (miniPlacement ? miniPlacement.side : null);
-                miniPlacement = null;
-                if (!miniEdge) miniPosition = clampPosition(miniPosition.left, miniPosition.top);
-                settleAll();
-                applyMiniPosition();
-            };
-            shield.addEventListener('pointerup', finish);
-            shield.addEventListener('pointercancel', finish);
-            shield.addEventListener('click', () => {
-                if (dragged) {
+            handles.forEach(bindHandle);
+
+            function bindHandle(shield) {
+                shield.addEventListener('pointerdown', event => {
+                    if (mode !== 'mini' || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                    const rect = stage.getBoundingClientRect();
                     dragged = false;
-                    return;
-                }
-                if (mode === 'mini') handlers.onMiniOpen?.();
-            });
+                    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width };
+                    fling.reset(event);
+                    shield.setPointerCapture?.(event.pointerId);
+                });
+                shield.addEventListener('pointermove', event => {
+                    if (!drag || event.pointerId !== drag.id) return;
+                    fling.add(event);
+                    const dx = event.clientX - drag.startX;
+                    const dy = event.clientY - drag.startY;
+                    if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+                    dragged = true;
+                    miniDragging = true;
+                    // Sol koordinat sınırlanmaz (ham); dikey sınırlanır.
+                    miniPosition = { left: drag.left + dx, top: clampPosition(0, drag.top + dy).top };
+                    applyMiniPosition();
+                });
+                const finish = event => {
+                    if (!drag || event.pointerId !== drag.id) return;
+                    shield.releasePointerCapture?.(event.pointerId);
+                    drag = null;
+                    if (!dragged) return;
+                    // Oynatıcı kenara doğru fırlatıldıysa ya da yarısından fazlası ekran dışındaysa (sekme çıkmışsa)
+                    // bırakınca kenara yaslanır.
+                    miniDragging = false;
+                    miniEdge = fling.side(event, stage.getBoundingClientRect()) || (miniPlacement ? miniPlacement.side : null);
+                    miniPlacement = null;
+                    if (!miniEdge) miniPosition = clampPosition(miniPosition.left, miniPosition.top);
+                    settleAll();
+                    applyMiniPosition();
+                };
+                shield.addEventListener('pointerup', finish);
+                shield.addEventListener('pointercancel', finish);
+                shield.addEventListener('click', () => {
+                    if (dragged) {
+                        dragged = false;
+                        return;
+                    }
+                    if (mode === 'mini') handlers.onMiniOpen?.();
+                });
+            }
         }
 
         function syncToSlot() {
@@ -361,7 +368,12 @@
                             frame.classList.add('tefekkur-ilahi-frame-element');
                             frame.title = frameTitle;
                             // Hazır olmadan önce başka bir video istendiyse o hazırlanır.
-                            if (currentVideoId && (currentVideoId !== videoId || currentStart !== initialStart)) {
+                            const changed = currentVideoId && (currentVideoId !== videoId || currentStart !== initialStart);
+                            if (pendingPlay) {
+                                pendingPlay = false;
+                                if (changed) player.loadVideoById({ videoId: currentVideoId, startSeconds: currentStart });
+                                else player.playVideo();
+                            } else if (changed) {
                                 player.cueVideoById({ videoId: currentVideoId, startSeconds: currentStart });
                             }
                             resolve(api);
@@ -442,6 +454,7 @@
             player = null;
             playerPromise = null;
             ready = false;
+            pendingPlay = false;
             currentVideoId = '';
             currentStart = 0;
             mode = 'hidden';
@@ -470,16 +483,23 @@
             load(videoId, { autoplay = true, startSeconds = 0 } = {}) {
                 currentVideoId = videoId;
                 currentStart = Math.max(0, Math.floor(Number(startSeconds) || 0));
-                if (!ready) return;
+                if (!ready) {
+                    pendingPlay = Boolean(autoplay);
+                    return;
+                }
                 if (autoplay) player.loadVideoById({ videoId, startSeconds: currentStart });
                 else player.cueVideoById({ videoId, startSeconds: currentStart });
             },
             pause() {
+                pendingPlay = false;
                 if (ready) player.pauseVideo();
             },
             play() {
                 if (ready) player.playVideo();
+                else pendingPlay = true;
             },
+            // Oynatıcı hazırlanırken Oynat'a basıldı; hazır olunca çalacak.
+            isPendingPlay: () => pendingPlay && !ready,
             isReady: () => ready,
             // Videoyu verilen saniyeye sarar (çalma/duraklatma durumu korunur).
             seekTo(seconds) {

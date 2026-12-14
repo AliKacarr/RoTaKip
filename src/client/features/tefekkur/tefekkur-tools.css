@@ -50,6 +50,8 @@
     border-radius: 24px;
     background: linear-gradient(180deg, var(--section-tint) 0%, #fff 70%);
     box-shadow: 0 8px 24px color-mix(in srgb, var(--section-color) 14%, transparent);
+    /* Telefonda kart alt menüye kadar uzar (tefekkur-zikirmatik.js `fitCard` min-height verir); içerik ortada durur. */
+    justify-content: center;
     /* Kartın her yerine dokunmak sayar; çift dokunuşla yakınlaşma ve metin seçimi olmasın. */
     cursor: pointer;
     touch-action: manipulation;
@@ -240,7 +242,7 @@
 .tefekkur-page .tefekkur-zikir-hint {
     margin: 0;
     color: var(--tf-muted);
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .tefekkur-page .tefekkur-zikir-stats {
@@ -464,12 +466,9 @@
 }
 
 @media (max-width: 768px) {
-    /* Telefonda tek satır, parmakla yana kaydırılır; geniş ekranda satırlara sarılır. */
+    /* Zikirler telefonda da satırlara sarılır: hepsi görünür, yana kaydırmak gerekmez. */
     .tefekkur-page .tefekkur-zikir-presets {
-        flex-wrap: nowrap;
         margin-bottom: 14px;
-        overflow-x: auto;
-        scrollbar-width: none;
     }
 
     .tefekkur-page .tefekkur-zikir-presets button,
@@ -480,7 +479,7 @@
     }
 
     .tefekkur-page .tefekkur-zikir-card {
-        gap: 12px;
+        gap: 15px;
         padding: 20px 14px 18px;
         border-radius: 20px;
     }

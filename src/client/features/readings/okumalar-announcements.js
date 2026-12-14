@@ -3,7 +3,7 @@
  * - Kapak çubuğundaki megafon (#okumalarAnnouncementsButton) giriş yapmış üyelere görünür; okunmamış
  *   duyuru sayısı rozette yazar. Dokununca duyurular alttan açılan panelde listelenir ve okundu
  *   işaretlenir (POST /api/announcements/:groupId/seen; bilgi sunucuda, cihazlar arası ortaktır).
- * - Sayfam'ın üstündeki şerit (#okumalarAnnouncementBanner) okunmamış en yeni duyuruyu gösterir.
+ * - Ben bölümünün üstündeki şerit (#okumalarAnnouncementBanner) okunmamış en yeni duyuruyu gösterir.
  * - Yöneticide aynı panelin üstünde yazma formu, duyurularda Düzenle/Sil vardır; Yönetim › Duyurular
  *   satırı ([data-announcements-manage]) paneli yazma alanına odaklı açar. Süresi dolan duyurular
  *   üyelere görünmez, yönetici listesinde "Süresi doldu" etiketiyle kalır. Yönetici duyurunun
@@ -183,7 +183,7 @@
     }
   }
 
-  // ---- Kapak simgesi, Sayfam şeridi, Yönetim özeti ---------------------------------
+  // ---- Kapak simgesi, Bugün şeridi, Yönetim özeti ---------------------------------
 
   function renderButton() {
     const button = document.getElementById('okumalarAnnouncementsButton');
@@ -417,7 +417,12 @@
   }
 
   async function deleteAnnouncement(id, button) {
-    if (!window.confirm('Bu duyuru silinsin mi? Üyeler artık göremez.')) return;
+    const confirmed = await window.okumalarAskConfirm?.({
+      title: 'Duyuruyu sil',
+      text: 'Bu duyuru silinsin mi? Üyeler artık göremez.',
+      confirmLabel: 'Sil'
+    });
+    if (!confirmed) return;
     button.disabled = true;
     try {
       await requestJson(apiUrl(`/${encodeURIComponent(id)}`), { method: 'DELETE' });

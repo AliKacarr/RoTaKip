@@ -908,10 +908,8 @@
         }
 
         confirmDelete(commentId) {
-            const run = () => this.deleteComment(commentId);
-            if (typeof ns.confirmDialog === 'function') {
-                ns.confirmDialog({ title: 'Yorum silinsin mi?', okLabel: 'Sil', onConfirm: run });
-            } else if (window.confirm('Yorum silinsin mi?')) run();
+            // Onay kutusu videos-tab.js'tedir (aynı paket).
+            ns.confirmDialog?.({ title: 'Yorum silinsin mi?', okLabel: 'Sil', onConfirm: () => this.deleteComment(commentId) });
         }
 
         async deleteComment(commentId) {
@@ -938,14 +936,39 @@
         }
     }
 
-    // Cihazda yorum kimliği yoksa sunucudan varsayılan adla ("Okur 1234") bir kimlik alır. Aynı anda gelen çağrılar
-    // tek istek paylaşır; böylece Hesabım ile yorum kutusu art arda açılsa da çift kimlik oluşmaz.
+    // Girişli kişinin yorum adı hesabındaki addır (sunucunun yorum adı kuralına uydurulur: 2–30 karakter, harf ya
+    // da rakamla başlar; yalnız harf, rakam, boşluk ve . _ -). Uymuyorsa null: kimlik varsayılan adı alır.
+    function accountCommentName() {
+        const account = window.RoTaKipAccount?.current?.().account;
+        const raw = String(account?.name || account?.username || '').normalize('NFC');
+        const name = raw.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').replace(/^[ ._-]+/, '').slice(0, 30).trim();
+        return name.length >= 2 ? name : null;
+    }
+
+    // Yorum kimliği (rotakip:videos:comment-author) hesaba eşitlenir; adı hesabın adından farklıysa sessizce düzeltilir.
+    let nameSync = null;
+    function syncAuthorWithAccount() {
+        const name = accountCommentName();
+        const author = ns.store.commentAuthor();
+        if (!name || !author || author.name === name || nameSync === name) return;
+        nameSync = name;
+        controller.renameAuthor(name)
+            .catch(error => console.warn('Yorum adı hesapla eşitlenemedi:', error))
+            .finally(() => { nameSync = null; });
+    }
+
+    // Cihazda yorum kimliği yoksa sunucudan bir kimlik alır: girişliyse hesabın adıyla, değilse varsayılan adla
+    // ("Okur 1234"). Aynı anda gelen çağrılar tek istek paylaşır; böylece Hesabım ile yorum kutusu art arda açılsa da
+    // çift kimlik oluşmaz.
     let authorRequest = null;
     function ensureCommentAuthor() {
         const current = ns.store.commentAuthor();
-        if (current) return Promise.resolve(current);
+        if (current) {
+            syncAuthorWithAccount();
+            return Promise.resolve(current);
+        }
         if (!authorRequest) {
-            authorRequest = ns.api.createCommentAuthor()
+            authorRequest = ns.api.createCommentAuthor(accountCommentName())
                 .then(body => ns.store.commentAuthor() || ns.store.setCommentAuthor(body.author))
                 .finally(() => { authorRequest = null; });
         }
@@ -1275,6 +1298,12 @@
     // Hesabım'dan yorum adı değiştirilir (ya da henüz kimlik yoksa seçilen adla oluşturulur). Yazarın bellekteki
     // eski yorumları da yeni adı gösterir; sunucu kayıtlı yorumları zaten günceller. Hata olursa fırlatır.
     controller.ensureAuthor = ensureCommentAuthor;
+    controller.accountName = accountCommentName;
+    window.addEventListener('rotakip:account-changed', syncAuthorWithAccount);
+    // Girişten sonra hesaptaki yorum kimliği cihaza gelince (account-sync) adı da denetlenir.
+    ns.store.subscribe(type => {
+        if (type === 'comment-author') syncAuthorWithAccount();
+    });
 
     controller.renameAuthor = async function renameAuthor(name) {
         const clean = String(name || '').trim();

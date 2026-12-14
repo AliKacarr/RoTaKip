@@ -62,7 +62,7 @@ function hideBanner() {
   if (banner) banner.hidden = true;
 }
 
-// Android uygulamasında Tesbihat/Tefekkür/Makaleler internetsiz de açılır (public/offline-worker.js);
+// Android uygulamasında Tesbihat/Tefekkür/Kitaplık internetsiz de açılır (public/offline-worker.js);
 // bağlantı bandı gösterilmez. Capacitor köprüsü sayfaya en baştan eklenir, shell paketini beklemeye gerek yoktur.
 function isNativeApp() {
   const capacitor = window.Capacitor;

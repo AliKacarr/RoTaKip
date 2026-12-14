@@ -722,19 +722,30 @@
     }
 
     function clearAllHistory() {
-        closeMenu();
-        if (!window.confirm('İzleme geçmişin bu cihazdan silinsin mi?')) return;
-        ns.store.clearHistory();
-        ns.toast('İzleme geçmişi temizlendi');
+        openConfirm({
+            title: 'İzleme geçmişi temizlensin mi?',
+            text: 'İzlediğin videoların listesi ve kaldığın yerler silinir.',
+            okLabel: 'Temizle',
+            onConfirm: () => {
+                ns.store.clearHistory();
+                ns.toast('İzleme geçmişi temizlendi');
+            }
+        });
     }
 
     function clearCollection() {
         const { store, title, type } = menu?.dataset || {};
         closeMenu();
         if (!store) return;
-        if (!window.confirm(`"${title}" koleksiyonundaki tüm videolar kaldırılsın mı?`)) return;
-        ns.store.clearList(store, type);
-        ns.toast('Koleksiyon temizlendi');
+        openConfirm({
+            title: `${title || 'Bu liste'} temizlensin mi?`,
+            text: 'Listedeki tüm videolar kaldırılır.',
+            okLabel: 'Temizle',
+            onConfirm: () => {
+                ns.store.clearList(store, type);
+                ns.toast('Koleksiyon temizlendi');
+            }
+        });
     }
 
     // ---------- Abonelik ----------
@@ -1067,7 +1078,7 @@
             return;
         }
 
-        // Diğer sekmelere (Tefekkür, Makaleler) kabuk üzerinden, sayfa yenilenmeden geçilir.
+        // Diğer sekmelere (Tefekkür, Kitaplık) kabuk üzerinden, sayfa yenilenmeden geçilir.
         const appLink = event.target.closest('[data-app-path]');
         if (appLink) {
             if (isModifiedClick(event)) return;

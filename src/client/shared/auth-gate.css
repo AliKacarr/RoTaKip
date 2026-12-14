@@ -1,0 +1,421 @@
+/* Giriş kapısı (shared/auth-gate.js): alt menünün (9000) ve sayfa başlığının üstünde tam ekran katman.
+   Alttan açılan ortak paneller (10050) yine üstünde kalır. */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(26, 113, 255, 0.10), transparent 70%),
+    linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.auth-gate.is-open {
+  opacity: 1;
+}
+
+.auth-gate[hidden] {
+  display: none;
+}
+
+body.auth-gate-open {
+  overflow: hidden;
+}
+
+/* Giriş kapısı açılırken (ya da açılıp açılmayacağı belli olana kadar) alt menü görünmez;
+   html.auth-pending sınıfını app-shell.html başlatır, auth-gate.js kaldırır. */
+html.auth-pending .app-navigation,
+body.auth-gate-open .app-navigation {
+  visibility: hidden;
+}
+
+.auth-gate-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto 0;
+  padding: 26px 22px 22px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(30, 42, 74, 0.12);
+  color: #1f2430;
+  /* Kapı açılırken kart hafifçe yukarı kayarak belirir. */
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.35s ease 0.05s, transform 0.35s ease 0.05s;
+}
+
+.auth-gate.is-open .auth-gate-card {
+  opacity: 1;
+  transform: none;
+}
+
+.auth-gate-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.auth-gate-brand img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.auth-gate-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.auth-gate-lead {
+  margin: 0 0 18px;
+  color: #5b6472;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.auth-gate-google-area[hidden] {
+  display: none;
+}
+
+.auth-gate-google {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+/* Google düğmesi (harici betik) hazır olunca yumuşakça belirir; yer min-height ile ayrılı olduğundan sayfa kaymaz. */
+.auth-gate-google > * {
+  animation: auth-gate-fade-in 0.4s ease both;
+}
+
+@keyframes auth-gate-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.auth-gate-google-native {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d6dbe3;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2430;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-gate-google-native:active {
+  background: #f3f5f8;
+}
+
+/* Google'ın çok renkli "G" logosu (resmi renkler, SVG veri adresi). */
+.auth-gate-google-logo {
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z'/%3E%3Cpath fill='%23FBBC05' d='M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.auth-gate-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: #8a92a0;
+  font-size: 13px;
+}
+
+.auth-gate-divider::before,
+.auth-gate-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e3e7ee;
+}
+
+.auth-gate-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f1f3f7;
+}
+
+.auth-gate-tab {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5b6472;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-gate-tab.is-active {
+  background: #fff;
+  color: #1f2430;
+  box-shadow: 0 1px 4px rgba(30, 42, 74, 0.12);
+}
+
+.auth-gate-form,
+.auth-gate-step {
+  animation: auth-gate-fade-in 0.3s ease both;
+}
+
+.auth-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-gate-form[hidden],
+.auth-gate-step[hidden],
+.auth-gate-dismiss[hidden] {
+  display: none;
+}
+
+.auth-gate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #343b49;
+}
+
+.auth-gate-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1.5px solid #d6dbe3;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2430;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.auth-gate-field input:focus {
+  outline: none;
+  border-color: #1a71ff;
+  box-shadow: 0 0 0 3px rgba(26, 113, 255, 0.15);
+}
+
+.auth-gate-password {
+  position: relative;
+  display: block;
+}
+
+.auth-gate-password input {
+  padding-right: 48px;
+}
+
+.auth-gate-valid {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: #1a7f45;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.auth-gate-valid[hidden] { display: none; }
+
+/* Şifre alanında göster/gizle düğmesinin soluna oturur. */
+.auth-gate-valid-beside { right: 50px; }
+.auth-gate-password input[name="password"][autocomplete="new-password"] { padding-right: 78px; }
+
+.auth-gate-reveal {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #6b7380;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.auth-gate-hint {
+  color: #7a8290;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.auth-gate-hint.is-error { color: #c62828; }
+
+.auth-gate-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #4a5160;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.auth-gate-consent input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: #1a71ff;
+}
+
+.auth-gate-consent a {
+  color: #1a71ff;
+}
+
+.auth-gate-legal {
+  margin: 4px 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  color: #8a91a0;
+  font-size: 12.5px;
+}
+
+.auth-gate-legal a {
+  color: #6b7280;
+  text-decoration: none;
+}
+
+.auth-gate-legal a:hover {
+  text-decoration: underline;
+}
+
+.auth-gate-submit {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #1a71ff;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.auth-gate-submit:hover { background: #135fd8; }
+.auth-gate-submit:disabled { opacity: 0.6; cursor: wait; }
+
+
+.auth-gate-dismiss {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #5b6472;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Paylaşılan içerikte (girişsiz) alttaki çağrı çubuğu. */
+.auth-gate-bar {
+  position: fixed;
+  left: calc(100px + 16px);
+  right: 16px;
+  bottom: 16px;
+  z-index: 8990;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 10px 10px 10px 16px;
+  border-radius: 16px;
+  background: #1f2430;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(15, 20, 30, 0.25);
+}
+
+.auth-gate-bar[hidden] {
+  display: none;
+}
+
+.auth-gate-bar-text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.auth-gate-bar-button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2430;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 1023px) {
+  .auth-gate-bar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(81px + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-gate-bar {
+    bottom: calc(59px + env(safe-area-inset-bottom, 0px) + 10px);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-gate {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .auth-gate-card {
+    padding: 22px 16px 18px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-gate,
+  .auth-gate-card { transition: none; transform: none; }
+  .auth-gate-form,
+  .auth-gate-step,
+  .auth-gate-google > * { animation: none; }
+}

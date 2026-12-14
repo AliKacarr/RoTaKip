@@ -1,7 +1,14 @@
 export const ROUTES = Object.freeze({
+  sayfam: {
+    name: 'sayfam',
+    path: '/sayfam',
+    fragment: '/fragments/sayfam.html',
+    title: 'Sayfam',
+    requiresGroup: false
+  },
   groups: {
     name: 'groups',
-    navigationName: 'okumalar',
+    navigationName: 'sayfam',
     path: '/gruplar',
     fragment: '/fragments/gruplar.html',
     title: 'Gruplar',
@@ -9,6 +16,7 @@ export const ROUTES = Object.freeze({
   },
   okumalar: {
     name: 'okumalar',
+    navigationName: 'sayfam',
     fragment: ['/fragments/group-header.html', '/fragments/okumalar.html'],
     title: 'Okumalar',
     requiresGroup: true
@@ -34,16 +42,21 @@ export const ROUTES = Object.freeze({
     title: 'Tefekkür',
     requiresGroup: false
   },
-  articles: {
-    name: 'articles',
-    path: '/makaleler',
-    fragment: '/fragments/articles.html',
-    title: 'Makaleler',
+  // Kitaplık: şimdilik makaleler; ileride kitaplar da bu sekmeye eklenecek.
+  library: {
+    name: 'library',
+    path: '/kitaplik',
+    fragment: '/fragments/library.html',
+    title: 'Kitaplık',
     requiresGroup: false
   }
 });
 
 export const ROUTE_ASSETS = Object.freeze({
+  sayfam: {
+    scripts: ['sayfam.min.js'],
+    styles: ['sayfam.min.css']
+  },
   groups: {
     scripts: ['groups-directory.min.js'],
     styles: ['groups-directory.min.css']
@@ -55,7 +68,7 @@ export const ROUTE_ASSETS = Object.freeze({
   tesbihat: { scripts: ['tesbihat.min.js'], styles: ['tesbihat.min.css'] },
   videos: { scripts: ['videos.min.js'], styles: ['videos.min.css'] },
   tefekkur: { scripts: ['tefekkur.min.js'], styles: ['tefekkur.min.css'] },
-  articles: { scripts: ['articles.min.js'], styles: ['articles.min.css'] }
+  library: { scripts: ['articles.min.js'], styles: ['articles.min.css'] }
 });
 
 const GROUP_ROUTE_PATTERN = /^\/grup\/([^/]+)\/?$/i;

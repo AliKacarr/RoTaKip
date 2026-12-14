@@ -109,7 +109,8 @@ h3 {
   .tab-view-tesbihat,
   .tab-view-tefekkur,
   .tab-view-videos,
-  .tab-view-articles,
+  .tab-view-sayfam,
+  .tab-view-library,
   .tab-view-groups {
     width: 100%;
     min-width: 0;
@@ -203,14 +204,6 @@ h3 {
   font-size: 16px;
   font-weight: 500;
   line-height: 1.3;
-}
-
-.toast.private-group-logout-toast {
-  z-index: 10100;
-}
-
-.toast.profile-settings-toast {
-  z-index: 10100;
 }
 
 

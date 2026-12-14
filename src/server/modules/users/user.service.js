@@ -1,36 +1,18 @@
 'use strict';
 
-const mongoose = require('mongoose');
-const {
-  deleteFromDropboxByUrl,
-  isDropboxHostedUrl
-} = require('../../integrations/dropbox/dropbox.service');
-const { Invite } = require('../invitations/invitation.models');
+const { Account } = require('../accounts/account.models');
+const { GroupInvitation } = require('../invitations/invitation.models');
 const {
   deleteGroupUser,
   passivateGroupUser
 } = require('./group-user-lifecycle.service');
 const { USER_VISIBILITY_PASSIVE } = require('./user-visibility');
 
-async function invalidateUserSessions(groupId, userId) {
-  const membershipPath = `session.memberships.${groupId}`;
-  await mongoose.connection.db.collection('sessions').updateMany(
-    { [`${membershipPath}.userId`]: String(userId) },
-    { $unset: { [membershipPath]: '' } }
-  );
-}
-
-async function invalidateGroupSessions(groupId) {
-  const membershipPath = `session.memberships.${groupId}`;
-  await mongoose.connection.db.collection('sessions').updateMany(
-    { [membershipPath]: { $exists: true } },
-    { $unset: { [membershipPath]: '' } }
-  );
-}
-
-function deleteUserProfileImage(profileImage) {
-  if (!isDropboxHostedUrl(profileImage)) return Promise.resolve();
-  return deleteFromDropboxByUrl(profileImage);
+// Oturum yalnız hesap kimliğini taşır; gruptaki yetki her istekte üyelik dokümanından okunur.
+// Bu yüzden üye çıkarılınca/pasife alınınca oturum temizliği gerekmez; çıkarılan üyelik hesabın
+// grup dizininden düşürülür. Profil resmi hesabındır, gruptan çıkarılınca silinmez.
+function removeGroupFromAccount(groupId, userId) {
+  return Account.updateOne({ _id: userId }, { $pull: { groups: { groupId } } });
 }
 
 function deleteUserWithRelatedData({ groupId, user, users, readingStatuses, ceteleEntries, userFilter }) {
@@ -40,9 +22,9 @@ function deleteUserWithRelatedData({ groupId, user, users, readingStatuses, cete
     users,
     readingStatuses,
     ceteleEntries,
-    invalidateSessions: userId => invalidateUserSessions(groupId, userId),
-    deleteInvites: userId => Invite.deleteMany({ groupId, userId }),
-    deleteProfileImage: deleteUserProfileImage
+    invalidateSessions: userId => removeGroupFromAccount(groupId, userId),
+    deleteInvites: userId => GroupInvitation.deleteMany({ groupId, accountId: String(userId) }),
+    deleteProfileImage: () => Promise.resolve()
   });
 }
 
@@ -52,8 +34,8 @@ function passivateUserWithAccessCleanup({ groupId, user, users, userFilter }) {
     userFilter,
     users,
     passiveVisibility: USER_VISIBILITY_PASSIVE,
-    invalidateSessions: userId => invalidateUserSessions(groupId, userId),
-    deleteInvites: userId => Invite.deleteMany({ groupId, userId })
+    invalidateSessions: () => Promise.resolve(),
+    deleteInvites: userId => GroupInvitation.deleteMany({ groupId, accountId: String(userId) })
   });
 }
 
@@ -92,8 +74,6 @@ async function acquireGroupUserMutationLock(groupId) {
 module.exports = {
   acquireGroupUserMutationLock,
   deleteUserWithRelatedData,
-  invalidateGroupSessions,
-  invalidateUserSessions,
   logUserCleanupErrors,
   passivateUserWithAccessCleanup
 };

@@ -1,12 +1,12 @@
 /*
  * Okumalar istatistikleri (grafikler yalın SVG/CSS'tir; veriler window.globalDataStore'dan
  * istemcide hesaplanır, okuma verisi okuma alanından (ilk alan) gelir).
- *  - Sayfam (#okumalarMyStats): giriş yapan kişinin grafikleri — alışkanlık çizelgesi (satırlar
+ *  - Bugün (#okumalarMyStats): giriş yapan kişinin grafikleri — alışkanlık çizelgesi (satırlar
  *    alışkanlıklar), özet kutuları, son 7 gün, alışkanlık takvimi (alışkanlık seçilir), haftalık okuma,
  *    haftanın günleri, diğer alışkanlıklar, son bir yıl, rozetler.
  *  - Grup › Sıralama ve Grup mesajlarının altı (#okumalarStats): grup grafikleri — özet kutuları,
  *    alışkanlık çizelgesi (satırlar üyeler, alışkanlık seçilir), alışkanlık takvimi (üye + alışkanlık
- *    seçilir; Sayfam'daki takvimle aynı bileşen), haftalık katılım, haftanın günleri.
+ *    seçilir; Bugün'deki takvimle aynı bileşen), haftalık katılım, haftanın günleri.
  *    (Kişi sıralamaları Sıralama'dadır.)
  *  - Sıralamadaki üye panelinden "İstatistikler": aynı kişi grafikleri bir alt panelde açılır.
  *
@@ -494,7 +494,7 @@
       </article>`;
   }
 
-  // Bir üyenin tüm kişi grafikleri; ctx = { habit, rerender, beforeEdit } her çizim alanına (Sayfam / alt panel) özeldir.
+  // Bir üyenin tüm kişi grafikleri; ctx = { habit, rerender, beforeEdit } her çizim alanına (Bugün / alt panel) özeldir.
   function renderPersonal(container, user, ctx) {
     const list = [user];
     const habitConfig = { view: ctx.habit, pickUser: false, user, share: true, beforeEdit: ctx.beforeEdit };
@@ -577,7 +577,7 @@
   }
 
   // ---- Alışkanlık takvimi --------------------------------------------------
-  // Seçilen üyenin seçilen alışkanlığı aylık takvimde görünür; Sayfam'da (ve üye panelinde) üye sabittir,
+  // Seçilen üyenin seçilen alışkanlığı aylık takvimde görünür; Bugün'de (ve üye panelinde) üye sabittir,
   // Grup'ta üye de seçilir. Okuma alışkanlığı tüm okuma geçmişinden, diğerleri son 63 gün için çetele
   // deposundan, daha eski günler için /api/cetele'den ay ay alınır. Kendi günü ve (yönetici) herkesin günü
   // dokununca günlük kayıt paneliyle açılır. config = { view, pickUser, user?, share?, beforeEdit? }.
@@ -879,7 +879,7 @@
   }
 
   // ---- Alışkanlık çizelgesi ------------------------------------------------
-  // Satırlar Sayfam'da (ve üye panelinde) kişinin alışkanlıkları, Grup'ta üyelerdir (alışkanlık seçilir).
+  // Satırlar Bugün'de (ve üye panelinde) kişinin alışkanlıkları, Grup'ta üyelerdir (alışkanlık seçilir).
   // Sütunlar en yeni gün solda olacak biçimde son günlerdir (geniş ekranda 7, telefonda 5); oklar ve yatay
   // kaydırma önceki/sonraki günlere geçer. Hücre: yapıldıysa ✓ ya da miktar, yapılmadıysa ✕, bugün boşsa
   // boş halka. Satır başındaki halka görünen günlerdeki tamamlanma oranıdır. Düzenlenebilen hücreye
@@ -1197,7 +1197,7 @@
             <span class="ok-tracker-range" aria-live="polite">${esc(weekRangeText(days, today))}</span>
             <button type="button" class="ok-icon-btn" data-week-step="1" aria-label="Önceki günler" title="Önceki günler"${start <= minDate ? ' disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           </div>`;
-    // Başarı oranı Sayfam ve Grup'ta aynı düzendedir: etiket gün gezinmesinin soluna, yüzde hemen altına (gün
+    // Başarı oranı Bugün ve Grup'ta aynı düzendedir: etiket gün gezinmesinin soluna, yüzde hemen altına (gün
     // başlıkları satırının soluna) bölünür. Grup'ta alışkanlık seçici bunların da üstünde, tam genişliktedir
     // (uzun ad üç nokta ile kısalır).
     const ratioLabelMarkup = `<span class="ok-tracker-corner is-label"><small>${ratioLabel}</small></span>`;
@@ -1563,7 +1563,7 @@
     window.navigateRoTaKip?.(url);
   }
 
-  // Günün makalesi: Makaleler'deki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makaleyi
+  // Günün makalesi: Kitaplık'taki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makaleyi
   // uygulama içindeki okuma sayfasında açar (metni hazır değilse kaynak sitede).
   async function openDailyArticle() {
     let pool = [];
@@ -1574,7 +1574,7 @@
         (Array.isArray(category.articles) ? category.articles : []).forEach(article => {
           const slug = typeof article.slug === 'string' && /^[a-z0-9-]+$/.test(article.slug) ? article.slug : '';
           if (slug && Number(article.reading_minutes) > 0) {
-            pool.push({ route: `/makaleler?makale=${encodeURIComponent(slug)}` });
+            pool.push({ route: `/kitaplik?makale=${encodeURIComponent(slug)}` });
             return;
           }
           const link = typeof window.safeExternalUrl === 'function' ? window.safeExternalUrl(article.destination_url) : '';
@@ -1693,7 +1693,7 @@
     group: true
   };
 
-  // Sayfam: yalnız giriş yapan üyenin kendi grafikleri.
+  // Bugün: yalnız giriş yapan üyenin kendi grafikleri.
   function renderOwnView() {
     const root = document.getElementById('okumalarMyStats');
     const panel = document.getElementById('okumalarStatsPersonal');
@@ -1713,7 +1713,7 @@
     if (!store()) return;
     // Misafir grup istatistiklerini görmez; giriş yapınca çizilir.
     const groupVisible = sectionVisible('okumalarBolumGrup') && Boolean(currentUser());
-    const ownVisible = sectionVisible('okumalarBolumBugun');
+    const ownVisible = sectionVisible('okumalarBolumBen');
     if (!groupVisible && !ownVisible) {
       state.dirty = true;
       return;
@@ -1740,12 +1740,12 @@
     });
   }
 
-  // Sıralamadaki üye panelinden bir üyenin kişi grafikleri: kendisiyse Sayfam'daki grafiklere iner,
+  // Sıralamadaki üye panelinden bir üyenin kişi grafikleri: kendisiyse Bugün'deki grafiklere iner,
   // başkasıysa aynı grafikler bir alt panelde açılır.
   window.openOkumalarStatsFor = function openOkumalarStatsFor(userId) {
     const me = currentUser();
     if (me && String(me.userId) === String(userId)) {
-      window.RoTaKipOkumalarSections?.open('bugun');
+      window.RoTaKipOkumalarSections?.open('ben');
       window.requestAnimationFrame(() => {
         document.getElementById('okumalarMyStats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });

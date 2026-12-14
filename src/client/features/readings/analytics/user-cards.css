@@ -368,9 +368,16 @@
   display: none;
 }
 
+/* Web: istatistikler üstte, altında "Gruba katıl" ile "Davet linkim var" yan yana; dar ekranda alt alta. */
 .ok-guest-cta {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px 12px;
+}
+
+.ok-guest-cta-stats {
+  grid-column: 1 / -1;
 }
 
 .ok-guest-cta-stats {
@@ -401,8 +408,20 @@
 /* Düğmeler sitenin ortak .ok-btn stilini kullanır (44px, 16px yazı); burada yalnız yan yana dizilir. */
 .ok-guest-cta-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+}
+
+.ok-guest-cta-actions .ok-btn {
+  width: 100%;
+}
+
+/* İstek gönderildi: soluk, çerçeveli "Onay bekliyor" (tekrar dokunmak vazgeçme sorusunu açar). */
+.ok-guest-cta-actions .ok-btn-primary.is-pending {
+  border-color: var(--ok-accent);
+  background: var(--ok-accent-tint);
+  color: var(--ok-accent);
+  box-shadow: none;
 }
 
 /* Giriş Yap: soluk değil, indigo çerçeveli ve yazılı (Katılma İsteği dolu, bu çerçeveli). */
@@ -416,50 +435,77 @@
   background: var(--ok-accent-tint);
 }
 
-/* Davet kodu: kodu olan üye yeni üyelik isteği göndermesin diye iki düğmenin altında, ince bir bağlantı satırı. */
+/* Davet linki: Gruplar sayfasındaki "Davet linkim var" satırıyla (.groups-invite-row) aynı tasarım: çerçevesiz,
+   yuvarlak simge, başlık + açıklama, sağda ok. */
 .ok-guest-cta-invite {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   width: 100%;
-  min-height: 44px;
-  margin-top: -4px;
-  padding: 10px 12px;
-  border: 1px dashed var(--ok-border);
-  border-radius: 12px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 14px;
   background: transparent;
-  color: var(--ok-muted);
+  color: inherit;
   font-family: inherit;
-  font-size: 15px;
-  line-height: 1.35;
-  cursor: pointer;
-}
-
-.ok-guest-cta-invite-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
   text-align: left;
-}
-
-.ok-guest-cta-invite b {
-  color: var(--ok-accent);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.ok-guest-cta-invite small {
-  color: var(--ok-muted);
-  font-size: 14px;
-}
-
-.ok-guest-cta-invite i {
-  color: var(--ok-accent);
+  cursor: pointer;
 }
 
 .ok-guest-cta-invite:hover {
   background: var(--ok-accent-tint);
+}
+
+.ok-guest-cta-invite:focus-visible {
+  outline: 3px solid var(--ok-accent);
+  outline-offset: 2px;
+}
+
+.ok-guest-cta-invite-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--ok-accent-tint);
+  color: var(--ok-accent);
+  font-size: 17px;
+}
+
+.ok-guest-cta-invite-text {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.ok-guest-cta-invite b {
+  display: block;
+  color: var(--ok-accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ok-guest-cta-invite small {
+  display: block;
+  color: var(--ok-muted);
+  font-size: 15px;
+}
+
+.ok-guest-cta-invite-chevron {
+  margin-left: auto;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .ok-guest-cta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ok-guest-cta-invite {
+    margin-top: -4px;
+  }
 }
 
 @media (max-width: 480px) {

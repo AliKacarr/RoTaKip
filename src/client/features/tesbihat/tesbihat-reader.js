@@ -184,6 +184,7 @@
         if (tur === currentTur) return;
         ns.rememberTur(tur);
         ns.navigate({ view: 'reader', vakit, tur }, { replace: true });
+        ns.toast(ns.TUR_LABELS[tur] || 'Tesbihat değişti');
     }
 
     function splitRecitation(text) {

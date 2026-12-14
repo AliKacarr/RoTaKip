@@ -1,6 +1,6 @@
 // ==================== Videolar: cihazda saklanan kullanıcı verisi ====================
-// Beğenilenler, kaydedilenler, izleme geçmişi, abone olunan ve önerilmeyen kanallar yalnızca bu
-// tarayıcıda (localStorage) tutulur. Sekme hiçbir aboneliği olmadan açılır: akışta tüm kanallar
+// Beğenilenler, kaydedilenler, izleme geçmişi, abone olunan ve önerilmeyen kanallar localStorage'da
+// tutulur; girişli hesapta shared/account-sync.js bunları hesaba eşitler (çerez silinse de geri gelir). Sekme hiçbir aboneliği olmadan açılır: akışta tüm kanallar
 // görünür, abone olunanların videoları daha sık çıkar. "Bu kanalı önerme" denen kanallar
 // (yalnız abone olunmayanlar) akışta, Shorts'ta ve önerilerde gösterilmez.
 

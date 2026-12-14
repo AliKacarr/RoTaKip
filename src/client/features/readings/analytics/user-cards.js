@@ -107,6 +107,11 @@
     document.getElementById('okumalarGuestReaders').textContent = String(readers.length);
     document.getElementById('okumalarGuestTotal').textContent = String(Math.round(total));
     document.getElementById('okumalarGuestAverage').textContent = guestAverage(total / Math.max(1, new Date().getDate()));
+    // Düğme bir kez kurulur: katılma isteği gönderir, bekleyen istek varsa "Onay bekliyor" gösterir.
+    window.RoTaKipGroupMembership?.setupJoinButton(document.getElementById('okumalarGuestJoin'), () => ({
+      ...(window.currentGroupData || {}),
+      groupId: window.currentGroupData?.groupId || window.groupid
+    }));
   }
 
   // Misafir kartının altındaki "Yöneticiler" kartı. Grubu ilk açan (en eski) yönetici "Sahip" sayılır.

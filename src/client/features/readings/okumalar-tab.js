@@ -1,13 +1,13 @@
 /*
- * Okumalar bölüm sekmeleri: /grup/:id/?bolum=bugun|grup|yonetim
- * Eski adresler (?bolum=tablo|istatistik|siralama) Grup bölümünü açar.
+ * Okumalar bölüm sekmeleri: /grup/:id/?bolum=ben|grup|yonetim
+ * Eski adresler: ?bolum=bugun Ben bölümünü, ?bolum=tablo|istatistik|siralama Grup bölümünü açar.
  * Bölüm geçişleri history.pushState ile yapılır; shell-router aynı grup içindeki
  * popstate olaylarını sekmeyi yeniden kurmadan RoTaKipOkumalarSections.syncFromUrl()'e iletir.
  */
 (function initializeOkumalarSections() {
-  const SECTIONS = ['bugun', 'grup', 'yonetim'];
-  const LEGACY_SECTIONS = { tablo: 'grup', istatistik: 'grup', siralama: 'grup' };
-  const DEFAULT_SECTION = 'bugun';
+  const SECTIONS = ['ben', 'grup', 'yonetim'];
+  const LEGACY_SECTIONS = { bugun: 'ben', tablo: 'grup', istatistik: 'grup', siralama: 'grup' };
+  const DEFAULT_SECTION = 'ben';
   let activeSection = null;
   let bound = false;
   let renderTimer = 0;
@@ -57,7 +57,7 @@
     const adminTab = document.getElementById('okumalarTabYonetim');
     if (adminTab) adminTab.hidden = !isAdmin();
     if (guest && activeSection && activeSection !== 'grup') apply('grup', { keepScroll: true, scrollTab: false });
-    // Misafir giriş yapınca Grup'tan Sayfam'a (Bugün) geçilir; adres de buna göre güncellenir.
+    // Misafir giriş yapınca Grup'tan Ben'e geçilir; adres de buna göre güncellenir.
     else if (!guest && wasHidden) open(DEFAULT_SECTION, { replace: true, keepScroll: true, scrollTab: false });
     const inviteButton = document.getElementById('okumalarInviteButton');
     // Davet yalnız yöneticiler içindir.
@@ -82,7 +82,7 @@
     if (window.scrollY > naturalTop) window.scrollTo({ top: naturalTop, left: 0, behavior: 'auto' });
   }
 
-  // Grubum'un çizimi kodlar yüklüyken başlatıldıysa, iskelet kalkarken bir daha başlatılmaz (sıralama ve mesajlar
+  // Grup'un çizimi kodlar yüklüyken başlatıldıysa, iskelet kalkarken bir daha başlatılmaz (sıralama ve mesajlar
   // ikinci kez çizilince profil resimleri iki kez parlıyordu).
   const groupRenderStarted = { value: false };
 
@@ -101,7 +101,7 @@
       window.renderOkumalarTrackingSettings?.();
       window.renderOkumalarManage?.();
     }
-    if (section === 'bugun') {
+    if (section === 'ben') {
       window.renderOkumalarToday?.();
       window.renderOkumalarStats?.();
     }
@@ -211,7 +211,7 @@
   // ---- Bölüm hazırlığı (iskelet kartlar) ------------------------------------
   // Sıralama/istatistik ve yönetim kodları arka planda gelir. Kodu henüz gelmemiş bölüm boş ya da yarım görünmesin
   // (altında footer belirmesin) diye yerine iskelet kartlar konur; kod gelince bölüm tek parça, yumuşakça açılır.
-  // Grubum: kod yüklenmiş olması yetmez; sıralama ve istatistik kartları bölüm gizliyken çizilmez (ertelenir), bu yüzden
+  // Grup: kod yüklenmiş olması yetmez; sıralama ve istatistik kartları bölüm gizliyken çizilmez (ertelenir), bu yüzden
   // gerçekten çizilmiş olmaları beklenir. Yoksa bölüm açılırken yalnız çabuk gelen "Grup mesajları" ya da footer görünür.
   function groupSectionRendered() {
     if (document.getElementById('okumalarRanking')?.hidden !== false) return false;
@@ -224,7 +224,7 @@
   const releasedSections = new Set();
 
   const SECTION_READY = {
-    bugun: () => typeof window.renderOkumalarStats === 'function',
+    ben: () => typeof window.renderOkumalarStats === 'function',
     grup: () => typeof window.renderOkumalarRanking === 'function'
       && typeof window.renderOkumalarStats === 'function'
       && groupSectionRendered(),
@@ -268,13 +268,13 @@
   }
 
   const SKELETONS = {
-    bugun: () => skeletonCard(0, { title: true, block: true }),
+    ben: () => skeletonCard(0, { title: true, block: true }),
     grup: () => skeletonCard(5, { title: true, avatar: true }) + skeletonCard(0, { title: true, block: true }),
     yonetim: () => skeletonCard(1, { title: true }) + skeletonCard(6, { avatar: true, twoLine: true })
   };
 
   function ensureSkeleton(panel, section) {
-    const host = section === 'bugun' ? panel.querySelector('.ok-today-side') : panel;
+    const host = section === 'ben' ? panel.querySelector('.ok-today-side') : panel;
     if (!host || host.querySelector(':scope > .ok-skeleton')) return;
     const skeleton = document.createElement('div');
     skeleton.className = 'ok-skeleton';
@@ -454,13 +454,18 @@
     content.className = 'ok-invite-sheet';
     content.innerHTML = `
       <button type="button" class="ok-option" data-invite="member">
+        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
+        <span class="ok-option-text"><strong>Üye davet et</strong><small>RoTaKip hesabı olan kişiyi kullanıcı adıyla bul</small></span>
+        <i class="fa-solid fa-chevron-right ok-option-chevron" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="ok-option" data-invite="link">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-link"></i></span>
-        <span class="ok-option-text"><strong>Davet kodu oluştur</strong><small>Üyeye özel kod; Gruplar › Davet kodum var'a yazar</small></span>
+        <span class="ok-option-text"><strong>Davet linki</strong><small>Linki alan, onay beklemeden katılır</small></span>
         <i class="fa-solid fa-chevron-right ok-option-chevron" aria-hidden="true"></i>
       </button>
       <button type="button" class="ok-option" data-invite="share">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-share-nodes"></i></span>
-        <span class="ok-option-text"><strong>Grup bağlantısını paylaş</strong></span>
+        <span class="ok-option-text"><strong>Grup sayfasını paylaş</strong><small>Görenler katılma isteği gönderebilir</small></span>
         <i class="fa-solid fa-chevron-right ok-option-chevron" aria-hidden="true"></i>
       </button>`;
     const sheet = window.RoTaKipBottomSheet.open({
@@ -469,11 +474,14 @@
       className: 'ok-sheet',
       content
     });
+    // Önceki panel kapanış animasyonunu bitirsin, sonra üyelik paneli açılsın (shared/group-membership.js).
     content.querySelector('[data-invite="member"]').addEventListener('click', () => {
       sheet.close();
-      open('yonetim');
-      // Önceki panel kapanış animasyonunu bitirsin, sonra Davet kodu paneli açılsın.
-      window.setTimeout(() => window.openOkumalarManagePanel?.('invite'), 300);
+      window.setTimeout(() => window.RoTaKipGroupMembership?.openInviteMembers(window.groupid), 300);
+    });
+    content.querySelector('[data-invite="link"]').addEventListener('click', () => {
+      sheet.close();
+      window.setTimeout(() => window.RoTaKipGroupMembership?.openGroupLink(window.groupid, window.currentGroupData?.groupName || ''), 300);
     });
     content.querySelector('[data-invite="share"]').addEventListener('click', () => {
       sheet.close();
@@ -498,59 +506,127 @@
     });
   }
 
-  // Bildir: tek adımlık onay penceresi; sebep seçtirilmez, sunucuya "uygunsuz" gider.
-  function openReportDialog() {
-    if (document.querySelector('.ok-report-dialog-backdrop')) return;
+  // Sayfa içi onay penceresi (tarayıcının confirm() penceresi yerine); grup sayfasındaki tüm onaylar bunu
+  // kullanır: Bildir, Gruptan ayrıl, Yönetim (group-management.js), kapak resmi, duyuru silme.
+  //   onConfirm: async; false dönerse pencere açık kalır (hata). onCancel: onaylanmadan kapanınca.
+  //   tone: 'danger' (turuncu) | 'neutral' (mavi). Açıldıysa true döner.
+  // confirm() yerine await ile: const ok = await window.okumalarAskConfirm({ title, text, confirmLabel }).
+  let confirmSequence = 0;
+  function openConfirmDialog({ title, text, confirmLabel, cancelLabel = 'Vazgeç', tone = 'danger', onConfirm, onCancel }) {
+    if (document.querySelector('.ok-report-dialog-backdrop')) return false;
+    confirmSequence += 1;
+    const titleId = `okConfirmTitle${confirmSequence}`;
+    const textId = `okConfirmText${confirmSequence}`;
     const backdrop = document.createElement('div');
     backdrop.className = 'ok-report-dialog-backdrop';
     backdrop.innerHTML = `
-      <div class="ok-report-dialog" role="alertdialog" aria-modal="true" aria-labelledby="okReportDialogTitle" aria-describedby="okReportDialogText">
-        <h2 id="okReportDialogTitle">Bildir</h2>
-        <p id="okReportDialogText">Bu grupta uygun olmayan isim resim v.s. gibi şeyler olduğunu düşünüyorsanız bildiriniz</p>
+      <div class="ok-report-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="${textId}">
+        <h2 id="${titleId}"></h2>
+        <p id="${textId}"></p>
         <div class="ok-report-dialog-actions">
-          <button type="button" class="ok-report-dialog-cancel">Vazgeç</button>
-          <button type="button" class="ok-report-dialog-confirm">Bildir</button>
+          <button type="button" class="ok-report-dialog-cancel"></button>
+          <button type="button" class="ok-report-dialog-confirm${tone === 'neutral' ? ' is-neutral' : ''}"></button>
         </div>
       </div>`;
+    backdrop.querySelector('h2').textContent = title;
+    backdrop.querySelector('p').textContent = text;
+    const cancelButton = backdrop.querySelector('.ok-report-dialog-cancel');
+    const confirmButton = backdrop.querySelector('.ok-report-dialog-confirm');
+    cancelButton.textContent = cancelLabel;
+    confirmButton.textContent = confirmLabel;
+    let busy = false;
+    let confirmed = false;
     const close = () => {
       document.removeEventListener('keydown', onKeydown);
       backdrop.remove();
+      if (!confirmed) onCancel?.();
     };
     const onKeydown = event => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape' && !busy) close();
     };
-    const confirmButton = backdrop.querySelector('.ok-report-dialog-confirm');
-    backdrop.querySelector('.ok-report-dialog-cancel').addEventListener('click', close);
+    cancelButton.addEventListener('click', () => { if (!busy) close(); });
     backdrop.addEventListener('click', event => {
-      if (event.target === backdrop) close();
+      if (event.target === backdrop && !busy) close();
     });
     confirmButton.addEventListener('click', async () => {
+      busy = true;
       confirmButton.disabled = true;
+      cancelButton.disabled = true;
+      let keepOpen = false;
       try {
-        const response = await fetch(`/api/group-reports/${encodeURIComponent(window.groupid || '')}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason: 'uygunsuz' })
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.message || data.error || 'Bildirim gönderilemedi');
-        close();
-        window.showNotification?.('Bildirimin için teşekkürler', 'success');
+        keepOpen = (await onConfirm?.()) === false;
       } catch (error) {
+        console.error('Onay işlemi başarısız:', error);
+        keepOpen = true;
+      }
+      busy = false;
+      if (keepOpen) {
         confirmButton.disabled = false;
-        window.showNotification?.(error.message || 'Bildirim gönderilemedi', 'error');
+        cancelButton.disabled = false;
+      } else {
+        confirmed = true;
+        close();
       }
     });
     document.addEventListener('keydown', onKeydown);
     document.body.appendChild(backdrop);
     confirmButton.focus();
+    return true;
+  }
+  window.openOkumalarConfirm = openConfirmDialog;
+
+  function askConfirm(options) {
+    return new Promise(resolve => {
+      const opened = openConfirmDialog({ ...options, onConfirm: () => resolve(true), onCancel: () => resolve(false) });
+      if (!opened) resolve(false);
+    });
+  }
+  window.okumalarAskConfirm = askConfirm;
+
+  // Bildir: tek adımlık onay penceresi; sebep seçtirilmez, sunucuya "uygunsuz" gider.
+  function openReportDialog() {
+    openConfirmDialog({
+      title: 'Bildir',
+      text: 'Bu grupta uygun olmayan isim resim v.s. gibi şeyler olduğunu düşünüyorsanız bildiriniz',
+      confirmLabel: 'Bildir',
+      onConfirm: async () => {
+        try {
+          const response = await fetch(`/api/group-reports/${encodeURIComponent(window.groupid || '')}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: 'uygunsuz' })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.message || data.error || 'Bildirim gönderilemedi');
+          window.showNotification?.('Bildirimin için teşekkürler', 'success');
+          return true;
+        } catch (error) {
+          window.showNotification?.(error.message || 'Bildirim gönderilemedi', 'error');
+          return false;
+        }
+      }
+    });
   }
 
-  // Gruptan ayrılmak, kişinin bu gruptaki hesabını silmektir (hesap silme ile aynı uç nokta).
-  async function leaveGroup() {
-    const me = typeof LocalStorageManager !== 'undefined' ? LocalStorageManager.getCurrentUserInfo() : null;
-    if (!me) return;
-    if (!window.confirm('Gruptan ayrılmak istediğinden emin misin? Bu gruptaki hesabın ve okuma kayıtların silinir; bu işlem geri alınamaz.')) return;
+  // Yöneticinin ayrılma durumu: tek aktif yöneticiyse ayrılamaz (başka üye varsa önce yönetici seçer);
+  // gruptaki tek kişiyse ayrılınca grup da silinir. Sunucu aynı kuralları yine denetler.
+  async function adminLeaveState(me) {
+    if (!isAdmin()) return 'member';
+    try {
+      const response = await fetch(`/api/users/${encodeURIComponent(me.groupId || window.groupid)}`);
+      if (!response.ok) return 'member';
+      const data = await response.json();
+      const users = Array.isArray(data.users) ? data.users : [];
+      if (users.length <= 1) return 'last-member';
+      const activeAdmins = users.filter(user => user.authority === 'admin' && user.visibility !== 'pasif');
+      const meActiveAdmin = activeAdmins.some(user => String(user._id) === String(me.userId));
+      return meActiveAdmin && activeAdmins.length <= 1 ? 'only-admin' : 'member';
+    } catch (_error) {
+      return 'member';
+    }
+  }
+
+  async function requestLeave(me) {
     try {
       const response = await fetch(`/api/delete-user/${encodeURIComponent(me.groupId || window.groupid)}`, {
         method: 'POST',
@@ -560,15 +636,52 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) {
         window.showNotification?.(data.error || 'Gruptan ayrılınamadı', 'error');
-        return;
+        return false;
       }
       LocalStorageManager.logoutUser();
+      window.invalidateRoTaKipGroupCache?.(me.groupId || window.groupid);
       window.showNotification?.(data.groupDeleted ? 'Gruptan ayrıldın, grup da silindi' : 'Gruptan ayrıldın', 'success');
-      window.navigateRoTaKip?.('/gruplar');
+      await window.RoTaKipAccount?.refresh?.().catch(() => {});
+      window.dispatchEvent(new CustomEvent('rotakip:membership-changed'));
+      window.navigateRoTaKip?.('/sayfam');
+      return true;
     } catch (error) {
       console.error('Gruptan ayrılırken hata:', error);
       window.showNotification?.('Gruptan ayrılınamadı', 'error');
+      return false;
     }
+  }
+
+  // Gruptan ayrılmak, kişinin bu gruptaki üyeliğini ve kayıtlarını silmektir (yöneticinin üye silmesiyle aynı uç nokta).
+  async function leaveGroup() {
+    const me = typeof LocalStorageManager !== 'undefined' ? LocalStorageManager.getCurrentUserInfo() : null;
+    if (!me) return;
+    const state = await adminLeaveState(me);
+    if (state === 'only-admin') {
+      openConfirmDialog({
+        title: 'Önce yönetici seç',
+        text: 'Grubun tek yöneticisi sensin. Ayrılmadan önce Yönetim\'deki üye listesinden başka bir üyeyi yönetici yap. Grubu tamamen kapatmak istiyorsan Grup bilgileri panelinin altındaki "Grubu sil"i kullanabilirsin.',
+        confirmLabel: 'Yönetime git',
+        tone: 'neutral',
+        onConfirm: () => open('yonetim')
+      });
+      return;
+    }
+    if (state === 'last-member') {
+      openConfirmDialog({
+        title: 'Gruptan ayrıl',
+        text: 'Grupta senden başka üye yok. Ayrılırsan grup ve tüm kayıtları kalıcı olarak silinir; hesabın ve diğer grupların kalır. Bu işlem geri alınamaz.',
+        confirmLabel: 'Grubu sil ve ayrıl',
+        onConfirm: () => requestLeave(me)
+      });
+      return;
+    }
+    openConfirmDialog({
+      title: 'Gruptan ayrıl',
+      text: 'Bu gruptaki okuma ve alışkanlık kayıtların silinir; hesabın ve diğer grupların kalır. Bu işlem geri alınamaz.',
+      confirmLabel: 'Gruptan ayrıl',
+      onConfirm: () => requestLeave(me)
+    });
   }
 
   function openMoreSheet() {
@@ -576,27 +689,20 @@
     const content = document.createElement('div');
     content.className = 'ok-invite-sheet';
     const guest = isGuest();
+    // Hesaptan çıkış ve hesabı silme Sayfam › Ayarlar'dadır; burada yalnız bu gruptan ayrılma var.
     content.innerHTML = `
-      ${guest ? '' : `<button type="button" class="ok-option is-logout" data-more="logout">
-        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-        <span class="ok-option-text"><strong>Çıkış yap</strong><small>Hesabından çıkış yaparsın, kayıtların silinmez.</small></span>
-      </button>`}
       <button type="button" class="ok-option" data-more="report">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-regular fa-flag"></i></span>
         <span class="ok-option-text"><strong>Bildir</strong><small>Bu grupla ilgili bir sorun var.</small></span>
       </button>
       ${guest ? '' : `<button type="button" class="ok-option is-danger" data-more="leave">
-        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-trash"></i></span>
-        <span class="ok-option-text"><strong>Hesabımı sil</strong><small>Hesabın ve okuma kayıtların bu gruptan silinir.</small></span>
+        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+        <span class="ok-option-text"><strong>Gruptan ayrıl</strong><small>Üyeliğin ve bu gruptaki okuma kayıtların silinir; hesabın kalır.</small></span>
       </button>`}`;
     const sheet = window.RoTaKipBottomSheet.open({ title: 'Seçenekler', className: 'ok-sheet', content });
     content.querySelector('[data-more="report"]').addEventListener('click', () => {
       sheet.close();
       openReportDialog();
-    });
-    content.querySelector('[data-more="logout"]')?.addEventListener('click', () => {
-      sheet.close();
-      window.logoutFromProfile?.();
     });
     content.querySelector('[data-more="leave"]')?.addEventListener('click', () => {
       sheet.close();
@@ -619,7 +725,7 @@
       bindTabs();
       refreshAccess();
       window.updateOkumalarHeroMeta();
-      // Kapak ve Sayfam yeniden kuruldu: duyuru simgesi/şeridi eldeki veriyle çizilir, eskiyse yenilenir.
+      // Kapak ve Ben yeniden kuruldu: duyuru simgesi/şeridi eldeki veriyle çizilir, eskiyse yenilenir.
       void window.RoTaKipAnnouncements?.load();
       return apply(sectionFromUrl(), { keepScroll: true, scrollTab: false });
     },

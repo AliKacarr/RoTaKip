@@ -81,7 +81,7 @@ function registerArticleRoutes(app, { articleService = createArticleService({ ge
     }
   });
 
-  // Okuma sayfası (`/makaleler?makale=<slug>`). Sabit yollardan (preview, search, offline) sonra kaydedilir.
+  // Okuma sayfası (`/kitaplik?makale=<slug>`). Sabit yollardan (preview, search, offline) sonra kaydedilir.
   app.get('/api/articles/:key', async (req, res) => {
     try {
       const article = await articleService.getArticle(req.params.key);

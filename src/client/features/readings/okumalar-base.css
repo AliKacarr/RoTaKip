@@ -218,7 +218,7 @@ img.rk-fade.is-revealing {
 }
 
 /* ---- Bölüm hazırlanırken iskelet kartlar (okumalar-tab.js is-pending) ----
-   Grubum ve Yönetim'de gerçek kartlar kodları gelene kadar gizlenir, yerlerinde iskelet durur; Sayfam'da yalnız
+   Grup ve Yönetim'de gerçek kartlar kodları gelene kadar gizlenir, yerlerinde iskelet durur; Ben'de yalnız
    istatistik sütununa iskelet eklenir. Bölüm bekliyorken footer gösterilmez (yarım sayfanın altında belirmesin). */
 .ok-skeleton {
   display: none;
@@ -229,7 +229,7 @@ img.rk-fade.is-revealing {
   gap: 14px;
 }
 
-.okumalar-bolum.is-pending:not([data-okumalar-bolum="bugun"]) > :not(.ok-skeleton) {
+.okumalar-bolum.is-pending:not([data-okumalar-bolum="ben"]) > :not(.ok-skeleton) {
   display: none !important;
 }
 
@@ -587,12 +587,6 @@ img.rk-fade.is-revealing {
   color: #c62828;
 }
 
-/* Çıkış yap seçeneği: Bildir ile karışmasın diye sıcak (amber) ton */
-.ok-option.is-logout .ok-option-icon {
-  background: #fff3e0;
-  color: #e65100;
-}
-
 /* Grup bilgisi paneli */
 .ok-group-info-text {
   margin: 0;
@@ -607,7 +601,7 @@ img.rk-fade.is-revealing {
   color: var(--ok-muted);
 }
 
-/* Bildir onay penceresi (body seviyesinde; --ok-* değişkenlerine bağlı değil) */
+/* Onay penceresi: Bildir, Gruptan ayrıl, Grubu sil (body seviyesinde; --ok-* değişkenlerine bağlı değil) */
 .ok-report-dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -666,6 +660,10 @@ img.rk-fade.is-revealing {
 
 .ok-report-dialog-confirm {
   color: #c2410c;
+}
+
+.ok-report-dialog-confirm.is-neutral {
+  color: #1a73e8;
 }
 
 .ok-report-dialog-actions button:disabled {

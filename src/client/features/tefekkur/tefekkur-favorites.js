@@ -1,6 +1,6 @@
 // ==================== Tefekkür: Kaydedilenler ====================
 // Okuyucudaki yıldızla kaydedilen ayet, hadis, dua, Risale-i Nur (metin/görsel) ve Esmaül Hüsna kartları
-// yalnız bu cihazda (localStorage) saklanır. Kayıt içeriğin o anki kopyasını tutar; böylece liste
+// localStorage'da saklanır (girişli hesapta shared/account-sync.js hesaba eşitler). Kayıt içeriğin o anki kopyasını tutar; böylece liste
 // sunucuya gitmeden çizilir. /tefekkur?bolum=kaydedilenler[&mod=<bölüm>] kayıtları okuyucuyla
 // (sağa-sola kaydırma, Rastgele, türe göre süzme) gösterir; bu dosya yalnız veriyi ve tür seçim
 // penceresini sağlar.

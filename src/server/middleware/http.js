@@ -42,7 +42,11 @@ function configureCoreMiddleware(app) {
     res.setHeader('Referrer-Policy', 'strict-origin');
     next();
   });
-  app.use(express.json({ limit: '100kb' }));
+  // Hesaba eşitlenen kişisel veri (video geçmişi, kaydedilenler…) daha büyük olabilir; sınırı yalnız
+  // orada yükseltilir (asıl sınırlar modules/accounts/account-data.routes.js içindedir).
+  const defaultJson = express.json({ limit: '100kb' });
+  const accountDataJson = express.json({ limit: '2mb' });
+  app.use((req, res, next) => (req.path.startsWith('/api/me/data/') ? accountDataJson : defaultJson)(req, res, next));
 }
 
 function configureStaticFiles(app, publicPath) {

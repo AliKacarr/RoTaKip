@@ -12,28 +12,28 @@ function registerReadingRoutes(app, dependencies) {
     istanbulDateKey,
     istanbulYesterdayKey,
     normalizeReadingEditPolicy,
+    getSessionAccount,
     requireGroupAdmin,
     requireReadableGroup,
     readingSummaryService,
     requireSelfOrAdmin,
-    safeUser,
-    saveSession
+    safeUser
   } = dependencies;
 
-  // Okumalarım ana sayfası: oturumdaki grupların bugünkü durumu, son 7 günü ve serisi.
+  // Sayfam › İstatistiklerim: hesabın gruplarındaki kişisel okuma özeti (reading-summary.service.js).
   app.get('/api/my-groups/summary', async (req, res) => {
     try {
-      const memberships = req.session.memberships || {};
-      const { groups, staleGroupIds, today } = await readingSummaryService.summarizeMemberships(memberships);
-      if (staleGroupIds.length) {
-        staleGroupIds.forEach(groupId => { delete req.session.memberships[groupId]; });
-        await saveSession(req);
-      }
+      // Hesabın aktif üyelikleri (pasif ve silinmiş olanlar özette yer almaz; hesabın grup
+      // dizinini /api/account/me temizler).
+      const account = await getSessionAccount(req);
+      const accountId = account ? String(account._id) : null;
+      const memberships = Object.fromEntries((account?.groups || []).map(({ groupId }) => [groupId, { userId: accountId }]));
+      const { groups, today, overall } = await readingSummaryService.summarizeMemberships(memberships);
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ today: today || null, groups });
+      res.json({ today: today || null, groups, overall: overall || null });
     } catch (error) {
-      console.error('Okumalarım özeti alınamadı:', error);
-      res.status(500).json({ error: 'Okumalarım özeti alınamadı' });
+      console.error('Okuma özeti alınamadı:', error);
+      res.status(500).json({ error: 'Okuma özeti alınamadı' });
     }
   });
 

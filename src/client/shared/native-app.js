@@ -19,6 +19,29 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
+    // Google ile giriş (giriş kapısı, Sayfam › Google'ı bağla): @capgo/capacitor-social-login hesap seçiciyi
+    // açar ve Google'ın imzaladığı ID token'ı döndürür; sunucu bunu POST /api/account/google ile doğrular.
+    // webClientId, sitenin GOOGLE_CLIENT_ID'sidir (token'ın `aud` değeri sunucudakiyle aynı olsun diye).
+    // Eklenti yoksa (eski uygulama sürümü) null döner; çağıran web düğmesine düşmez, güncelleme ister.
+    let socialLoginInitialized = null;
+    window.rotakipGoogleSignIn = async function rotakipGoogleSignIn(webClientId) {
+        const SocialLogin = getPlugin('SocialLogin');
+        if (!SocialLogin || typeof SocialLogin.login !== 'function') return null;
+        if (!socialLoginInitialized) {
+            socialLoginInitialized = SocialLogin.initialize({
+                google: { webClientId, skipAuthOnlyAuthorizationAfterSignIn: true }
+            }).catch(error => {
+                socialLoginInitialized = null;
+                throw error;
+            });
+        }
+        await socialLoginInitialized;
+        const response = await SocialLogin.login({ provider: 'google', options: {} });
+        const idToken = response?.result?.idToken;
+        if (!idToken) throw new Error('Google giriş bilgisi alınamadı');
+        return idToken;
+    };
+
     // Uygulamanın açılış ekranı (kitap ikonu) sayfa gelene kadar ekranda tutulur. Bu dosya çalıştığında
     // sayfanın Ro Ta Kip yükleyicisi (#initialTabLoader, HTML'de hazır) DOM'dadır; açılış ekranı soldurularak
     // kapatılır ve yükleyici görünür. Açılış ekranı dururken WebView kare çizmediği için requestAnimationFrame
@@ -28,12 +51,12 @@
         SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {});
     }
 
-    // İnternetsiz kullanım: Tesbihat, Tefekkür ve Makaleler listesi, public/offline-worker.js ile internet yokken de açılır.
+    // İnternetsiz kullanım: Tesbihat, Tefekkür ve Kitaplık'taki makale listesi, public/offline-worker.js ile internet yokken de açılır.
     // İşçi kurulunca kabuğu saklar; içerik (tefekkür metinleri/görselleri, seçili ilin aylık namaz vakitleri,
     // yazı tipleri) sayfa açıldıktan sonra boşta ve en fazla OFFLINE_WARM_INTERVAL_MS'de bir tazelenir.
     const OFFLINE_WORKER_URL = '/offline-worker.js';
     // İşçinin indirdiği içerik listesi değişince sondaki sürüm artırılır: herkes 12 saati beklemeden yeniden indirir.
-    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at:5';
+    const OFFLINE_WARM_KEY = 'rotakip:offline-warmed-at:6';
     const OFFLINE_WARM_INTERVAL_MS = 12 * 60 * 60 * 1000;
     const PRAYER_LOCATION_KEY = 'rotakip:prayer-location'; // prayer-schedule.js
     const DEFAULT_PRAYER_LOCATION_ID = 9541; // prayer-schedule.js (İstanbul merkez)
@@ -337,6 +360,11 @@
         if (!App || typeof App.addListener !== 'function') return;
         App.addListener('backButton', ({ canGoBack }) => {
             const layer = topmostLayer();
+            // Giriş kapısı gibi kapatılamayan tam ekran katmanlar: geri tuşu uygulamayı arka plana alır.
+            if (layer?.closest('[data-back-minimizes]')) {
+                goBack(false);
+                return;
+            }
             if (layer && closeLayer(layer)) return;
             goBack(canGoBack);
         });

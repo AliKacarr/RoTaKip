@@ -1,8 +1,8 @@
 'use strict';
 
-// Makaleler sekmesindeki makalelerin tam metnini kaynak siteden (WordPress REST API) çekip
+// Kitaplık sekmesindeki makalelerin tam metnini kaynak siteden (WordPress REST API) çekip
 // `articles` koleksiyonundaki belgelere yazar; makaleler böylece uygulama içinde okunur
-// (`/makaleler?makale=<slug>`), uygulamada internetsiz de açılır (public/offline-worker.js).
+// (`/kitaplik?makale=<slug>`), uygulamada internetsiz de açılır (public/offline-worker.js).
 //
 //   node scripts/import-article-contents.js             # içeriği çeker, değişenleri MongoDB'ye yazar
 //   node scripts/import-article-contents.js --dry-run   # yalnız rapor verir, veritabanına yazmaz
@@ -161,7 +161,7 @@ async function main() {
     if (dryRun) {
       const sample = updates.find(item => item.set.content);
       if (sample) {
-        console.log(`\nÖrnek: ${sample.document.title} (/makaleler?makale=${sample.set.slug || sample.document.slug})`);
+        console.log(`\nÖrnek: ${sample.document.title} (/kitaplik?makale=${sample.set.slug || sample.document.slug})`);
         console.log(sample.set.content.slice(0, 2).map(text => `  ${text.slice(0, 160)}…`).join('\n'));
       }
       console.log('\n--dry-run: veritabanına yazılmadı.');

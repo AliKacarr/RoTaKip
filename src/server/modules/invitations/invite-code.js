@@ -2,13 +2,10 @@
 
 const crypto = require('crypto');
 
-// Üyeye özel davet kodu: 8 karakter, karıştırılabilen harf/rakamlar (I, O, 0, 1) yok.
-// Kod veritabanında yalnız SHA-256 özetiyle tutulur.
+// Grup davet linkinin kodu (/katil/<kod>): 8 karakter, karıştırılabilen harf/rakamlar (I, O, 0, 1) yok.
 const INVITE_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const INVITE_CODE_LENGTH = 8;
 const INVITE_CODE_PATTERN = new RegExp(`^[${INVITE_CODE_ALPHABET}]{${INVITE_CODE_LENGTH}}$`);
-// Kod sistemine geçmeden önce paylaşılmış davet bağlantılarının belirteci (süreleri dolana kadar geçerli).
-const LEGACY_INVITE_TOKEN_PATTERN = /^[a-f0-9]{32}$/;
 
 function generateInviteCode() {
   let code = '';
@@ -18,23 +15,18 @@ function generateInviteCode() {
   return code;
 }
 
-// Kullanıcının yazdığı kodu tek biçime getirir: boşluk/tire atılır, büyük harfe çevrilir.
-// Geçersiz biçimde null döner; eski bağlantı belirteçleri olduğu gibi kabul edilir.
+// Kullanıcının yazdığı kodu (ya da yapıştırdığı /katil/<kod> linkini) tek biçime getirir:
+// boşluk/tire atılır, büyük harfe çevrilir. Geçersiz biçimde null döner.
 function normalizeInviteCode(value) {
   if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  if (LEGACY_INVITE_TOKEN_PATTERN.test(trimmed)) return trimmed;
-  const code = trimmed.replace(/[\s-]+/g, '').toLocaleUpperCase('en-US');
+  const linkMatch = value.match(/\/katil\/([^/?#\s]+)/i);
+  const raw = linkMatch ? linkMatch[1] : value;
+  const code = raw.trim().replace(/[\s-]+/g, '').toLocaleUpperCase('en-US');
   return INVITE_CODE_PATTERN.test(code) ? code : null;
-}
-
-function hashInviteCode(code) {
-  return crypto.createHash('sha256').update(code).digest('hex');
 }
 
 module.exports = {
   INVITE_CODE_LENGTH,
   generateInviteCode,
-  hashInviteCode,
   normalizeInviteCode
 };

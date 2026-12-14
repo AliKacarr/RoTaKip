@@ -120,6 +120,20 @@ body.rk-sheet-open {
   opacity: 0;
 }
 
+/* Açıldıktan sonra gelen içerik: panel yeni boyuna geçerken gizli, sonra opaklıkla belirir
+   (bottom-sheet.js markEntering/revealEntering). Geçiş sırasında kaydırma çubuğu görünmesin. */
+.rk-sheet.is-resizing .rk-sheet-body {
+  overflow: hidden;
+}
+
+.rk-sheet-body .rk-sheet-entering {
+  opacity: 0 !important;
+}
+
+.rk-sheet-body .rk-sheet-revealing {
+  transition: opacity 0.25s ease !important;
+}
+
 @media (max-width: 768px) {
   .rk-sheet-backdrop {
     align-items: flex-end;

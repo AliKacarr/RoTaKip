@@ -10,11 +10,17 @@ const clientSourcePath = path.join(projectRoot, 'src', 'client');
 const legacyAssetFiles = ['index.min.css', 'index.min.js'];
 
 const bundles = {
+  // Sayfam: hesap, gruplarım, kaydettiklerim. Ortak panel ve davet kodu paneli diğer paketlerde de var (kopya kendini atlar).
+  sayfam: {
+    sourceRoot: clientSourcePath,
+    css: ['shared/bottom-sheet.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css'],
+    js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'features/sayfam/sayfam-stats.js', 'features/sayfam/sayfam-create-group.js', 'features/sayfam/sayfam.js']
+  },
   'groups-directory': {
     sourceRoot: clientSourcePath,
     // Davet kodu paneli ortak alttan açılan paneli kullanır (ikisi de Okumalar bundle'ında da var; ikinci kopya kendini atlar).
-    css: ['shared/bottom-sheet.css', 'shared/invite-code-sheet.css', 'features/group-directory/group-directory.css'],
-    js: ['shared/bottom-sheet.js', 'shared/invite-code-sheet.js', 'features/group-directory/group-directory.js']
+    css: ['shared/bottom-sheet.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css', 'features/group-directory/group-directory.css'],
+    js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'features/sayfam/sayfam-create-group.js', 'features/group-directory/group-directory.js']
   },
   'access-logs': {
     sourceRoot: path.join(clientSourcePath, 'features', 'activity-logs'),
@@ -45,16 +51,17 @@ const bundles = {
       'shared/app-menu.css',
       'shared/mini-edge-tab.css',
       'shared/location-prompt.css',
+      'shared/auth-gate.css',
       'shell/shell.css'
     ],
-    js: ['shared/native-app.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/page-header.js', 'shared/app-menu.js', 'shared/mini-edge-tab.js', 'shared/location-prompt.js'],
+    // Hesap katmanı (account-store), kişisel verinin hesaba eşitlenmesi (account-sync) ve giriş kapısı (auth-gate) her sekmede gerekir.
+    js: ['shared/native-app.js', 'shared/account-store.js', 'shared/account-sync.js', 'shared/auth-gate.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/page-header.js', 'shared/app-menu.js', 'shared/mini-edge-tab.js', 'shared/location-prompt.js'],
     html: ['app-shell.html']
   },
   'group-common': {
     sourceRoot: clientSourcePath,
     css: [
-      'features/groups/admin-modal.css',
-      'features/profile/profile-modal.css'
+      'features/groups/admin-modal.css'
     ],
     js: [
       'features/groups/league-config.js',
@@ -73,7 +80,7 @@ const bundles = {
     // Sıra önemlidir: temel → ortak yardımcılar → çetele verisi → Bugün → bölüm yönetimi.
     css: [
       'shared/bottom-sheet.css',
-      'shared/invite-code-sheet.css',
+      'shared/group-membership.css',
       'features/readings/okumalar-base.css',
       'features/readings/reading-reveal.css',
       'features/readings/okumalar-dialogs.css',
@@ -85,7 +92,7 @@ const bundles = {
     ],
     js: [
       'shared/bottom-sheet.js',
-      'shared/invite-code-sheet.js',
+      'shared/group-membership.js',
       'features/readings/reading-reveal.js',
       'features/daily-gift/daily-gift.js',
       'features/readings/okumalar-core.js',

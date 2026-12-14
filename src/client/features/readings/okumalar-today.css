@@ -15,7 +15,7 @@
 }
 
 /* Sayfam: günlük kayıt ve Özetim üstte, kişi grafikleri altta. */
-#okumalarBolumBugun:not([hidden]) {
+#okumalarBolumBen:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;

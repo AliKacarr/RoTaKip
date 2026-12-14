@@ -24,7 +24,7 @@ async function withFakeLog(existing, run) {
     return this;
   };
   try {
-    const { logSiteActivity } = createActivityService({ getSessionMembership: () => null });
+    const { logSiteActivity } = createActivityService({ getSessionAccount: async () => null });
     await run(logSiteActivity);
   } finally {
     SiteActivityLog.findOne = originalFindOne;
@@ -129,7 +129,7 @@ test('makale kategori slug listesi fragmentteki kategori kartlarıyla birebir ay
   const fs = require('node:fs');
   const path = require('node:path');
   const { ARTICLE_CATEGORY_SLUGS } = require('../../../src/server/modules/activity/activity.service');
-  const fragment = fs.readFileSync(path.join(__dirname, '../../../public/fragments/articles.html'), 'utf8');
+  const fragment = fs.readFileSync(path.join(__dirname, '../../../public/fragments/library.html'), 'utf8');
   const slugs = Array.from(fragment.matchAll(/data-slug="([^"]+)"/g), match => match[1]);
   assert.deepEqual([...slugs].sort(), [...ARTICLE_CATEGORY_SLUGS].sort());
 });

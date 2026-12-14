@@ -1,11 +1,11 @@
-<!-- Okumalar bölüm sekmeleri: ?bolum=bugun|grup|yonetim (eski tablo|istatistik|siralama → grup) -->
+<!-- Okumalar bölüm sekmeleri: ?bolum=ben|grup|yonetim (eski tablo|istatistik|siralama → grup) -->
 <nav class="okumalar-sections" id="okumalarSections" aria-label="Okumalar bölümleri">
   <div class="okumalar-sections-track" role="tablist">
-    <button type="button" class="okumalar-section-tab is-active" role="tab" id="okumalarTabBugun" data-bolum="bugun" aria-controls="okumalarBolumBugun" aria-selected="true">
-      <i class="fa-solid fa-user" aria-hidden="true"></i><span>Sayfam</span>
+    <button type="button" class="okumalar-section-tab is-active" role="tab" id="okumalarTabBen" data-bolum="ben" aria-controls="okumalarBolumBen" aria-selected="true">
+      <i class="fa-solid fa-user" aria-hidden="true"></i><span>Ben</span>
     </button>
     <button type="button" class="okumalar-section-tab" role="tab" id="okumalarTabGrup" data-bolum="grup" aria-controls="okumalarBolumGrup" aria-selected="false" tabindex="-1">
-      <i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>Grubum</span>
+      <i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>Grup</span>
     </button>
     <button type="button" class="okumalar-section-tab" role="tab" id="okumalarTabYonetim" data-bolum="yonetim" aria-controls="okumalarBolumYonetim" aria-selected="false" tabindex="-1" hidden>
       <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Yönetim</span>
@@ -13,7 +13,7 @@
   </div>
 </nav>
 
-<section class="okumalar-bolum" id="okumalarBolumBugun" data-okumalar-bolum="bugun" role="tabpanel" aria-labelledby="okumalarTabBugun">
+<section class="okumalar-bolum" id="okumalarBolumBen" data-okumalar-bolum="ben" role="tabpanel" aria-labelledby="okumalarTabBen">
   <!-- Okunmamış en yeni duyuru (okumalar-announcements.js doldurur) -->
   <div class="ok-announce-banner" id="okumalarAnnouncementBanner" role="status" hidden></div>
   <div class="ok-today">
@@ -52,12 +52,12 @@
       <div><dt>Günlük ort.</dt><dd id="okumalarGuestAverage">0</dd></div>
     </dl>
     <div class="ok-guest-cta-actions">
-      <button type="button" class="ok-btn ok-btn-primary" onclick="window.openGroupJoin?.()">Katılma İsteği</button>
-      <button type="button" class="ok-btn ok-guest-cta-login" onclick="window.openGroupLogin?.()">Giriş Yap</button>
+      <button type="button" class="ok-btn ok-btn-primary" id="okumalarGuestJoin">Gruba katıl</button>
     </div>
-    <button type="button" class="ok-guest-cta-invite" onclick="window.RoTaKipInviteCode?.open()">
-      <i class="fas fa-link" aria-hidden="true"></i>
-      <span class="ok-guest-cta-invite-text"><b>Davet kodum var</b><small>Gruptan aldığınız kodla katılın</small></span>
+    <button type="button" class="ok-guest-cta-invite" aria-label="Davet linkiyle gruba katıl" onclick="window.RoTaKipInviteCode?.open()">
+      <span class="ok-guest-cta-invite-icon" aria-hidden="true"><i class="fas fa-link"></i></span>
+      <span class="ok-guest-cta-invite-text"><b>Davet linkim var</b><small>Gruptan aldığınız linkle onaysız katılın</small></span>
+      <i class="fas fa-chevron-right ok-guest-cta-invite-chevron" aria-hidden="true"></i>
     </button>
   </article>
   <article class="ok-card ok-ranking-card">
@@ -106,14 +106,14 @@
         <span class="ok-manage-text"><strong>Kurallar</strong><small id="okumalarManageRulesSummary">Düzenleme, otomasyonlar</small></span>
         <i class="fa-solid fa-chevron-right ok-manage-chevron" aria-hidden="true"></i>
       </button></li>
-      <li><button type="button" class="ok-manage-row" data-manage-panel="add">
+      <li><button type="button" class="ok-manage-row" data-member-invite>
         <i class="fa-solid fa-user-plus ok-manage-icon" aria-hidden="true"></i>
-        <span class="ok-manage-text"><strong>Üye ekle</strong><small>Ad ve profil resmiyle</small></span>
+        <span class="ok-manage-text"><strong>Üye davet et</strong><small>RoTaKip hesabı olan kişiyi kullanıcı adıyla</small></span>
         <i class="fa-solid fa-chevron-right ok-manage-chevron" aria-hidden="true"></i>
       </button></li>
-      <li><button type="button" class="ok-manage-row" data-manage-panel="invite">
+      <li><button type="button" class="ok-manage-row" data-group-link>
         <i class="fa-solid fa-link ok-manage-icon" aria-hidden="true"></i>
-        <span class="ok-manage-text"><strong>Davet kodu oluştur</strong><small>Üyeye özel giriş kodu</small></span>
+        <span class="ok-manage-text"><strong>Davet linki</strong><small>Linki alan onaysız katılır</small></span>
         <i class="fa-solid fa-chevron-right ok-manage-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="ok-manage-row" data-manage-panel="requests">
@@ -251,67 +251,6 @@
           </select>
         </div>
         <div class="visibility-info public" id="inactiveMemberActionInfo"><i class="fa-solid fa-info-circle" aria-hidden="true"></i> <span>Okumayanlar için otomatik işlem kapalı.</span></div>
-      </div>
-    </div>
-
-    <div class="ok-manage-panel user-onboarding-column" data-manage-body="add">
-      <form id="newUserForm" enctype="multipart/form-data">
-        <div class="form-left-column">
-          <div class="add-user-form-group">
-            <label for="newUserInput">Ad soyad</label>
-            <div class="add-user-input-container">
-              <div class="add-user-input-icon-container">
-                <img src="/images/default.png" alt="Varsayılan profil resmi" class="add-user-input-profile-image" id="addUserInputProfileImage">
-              </div>
-              <input type="text" id="newUserInput" placeholder="Kullanıcı ismi giriniz" maxlength="40" required />
-            </div>
-          </div>
-          <div class="image-upload">
-            <span class="form-group-label">Profil resmi</span>
-            <div class="file-input-container">
-              <input type="file" id="profileImage" name="profileImage" accept="image/*" />
-              <button type="button" class="upload-btn ok-btn ok-btn-soft" id="uploadBtn"><i class="fa-solid fa-upload" aria-hidden="true"></i> Yükle</button>
-              <button type="button" class="avatar-select-btn ok-btn ok-btn-soft" id="addUserAvatarBtn"><i class="fa-solid fa-images" aria-hidden="true"></i> Avatarlar</button>
-              <button type="button" class="remove-image-btn ok-btn ok-btn-ghost" id="addUserRemoveBtn"><i class="fas fa-trash" aria-hidden="true"></i> Sil</button>
-            </div>
-          </div>
-          <div class="add-user-options-row">
-            <select id="newUserAuthority" class="new-user-option-select" aria-label="Kullanıcı yetkisi">
-              <option value="member" selected>Üye</option>
-              <option value="admin">Yönetici</option>
-            </select>
-            <select id="newUserVisibility" class="new-user-option-select" aria-label="Kullanıcı görünürlüğü">
-              <option value="aktif" selected>Aktif</option>
-              <option value="pasif">Pasif</option>
-            </select>
-          </div>
-          <button type="submit" class="submit-button ok-btn ok-btn-primary ok-btn-block">Ekle</button>
-        </div>
-        <div class="form-right-column">
-          <div id="imagePreviewContainer" style="display: none;">
-            <img id="imagePreview" alt="Profil resmi ön izlemesi" class="profile-preview-image">
-            <button type="button" id="closePreview" class="close-preview-button" aria-label="Önizlemeyi kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-          </div>
-        </div>
-      </form>
-    </div>
-
-    <div class="ok-manage-panel new-user-invite-section" data-manage-body="invite">
-      <p class="invite-code-intro">Üyeyi seçip ona özel 8 karakterlik kod oluşturun. Üye kodu <strong>Gruplar › Davet kodum var</strong> bölümüne yazınca kendi adını ve şifresini belirleyip gruba girer.</p>
-      <div class="invite-controls">
-        <select id="userSelectForInvite" class="user-select-dropdown" aria-label="Üye seç">
-          <option value="">Kullanıcı seçiniz...</option>
-        </select>
-        <button type="button" class="invite-selected-btn ok-btn ok-btn-primary ok-btn-block" onclick="inviteSelectedUser()"><i class="fa-solid fa-link" aria-hidden="true"></i> <span>Kod oluştur</span></button>
-      </div>
-      <div class="invite-code-card" id="inviteCodeCard" hidden>
-        <span class="invite-code-for" id="inviteCodeFor"></span>
-        <strong class="invite-code-value" id="inviteCodeValue" aria-live="polite"></strong>
-        <small class="invite-code-note" id="inviteCodeNote">7 gün geçerli · tek kullanımlık · yalnız bu üyeye özel</small>
-        <div class="invite-code-actions">
-          <button type="button" class="ok-btn ok-btn-soft" id="inviteCodeCopyBtn"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span>Kopyala</span></button>
-          <button type="button" class="ok-btn ok-btn-primary" id="inviteCodeShareBtn"><i class="fa-solid fa-share" aria-hidden="true"></i> <span>Paylaş</span></button>
-        </div>
       </div>
     </div>
 

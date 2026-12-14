@@ -202,21 +202,6 @@ window.getGroupIdFromUrl = function getGroupIdFromUrl() {
   return null;
 };
 
-// URL'den davet parametrelerini kontrol etme fonksiyonu
-window.getInviteParams = function getInviteParams() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const invite = urlParams.get('invite');
-  const quickLogin = urlParams.get('quick-login');
-  
-  // URL'de quick-login parametresi var mı kontrol et
-  const hasQuickLogin = quickLogin !== null;
-  
-  return {
-    hasInvite: hasQuickLogin && invite,
-    inviteToken: invite
-  };
-};
-
 // Global grup ID değişkeni
 window.groupid = getGroupIdFromUrl();
 window.currentGroupData = null;
@@ -370,21 +355,6 @@ async function initializeAuthSystem() {
       })
       .catch(streakError => console.error('Giriş serisi güncelleme hatası:', streakError));
     
-    // Kullanıcı profil bilgilerini UI'da güncelle
-    const profileUsername = document.getElementById('profileUsername');
-    const profileMemberName = document.getElementById('profileMemberName');
-    const profileImagePreview = document.getElementById('profileImagePreview');
-    
-    if (profileUsername && user.name) {
-      profileUsername.textContent = user.name;
-    }
-    if (profileMemberName && user.username) {
-      profileMemberName.textContent = user.username;
-    }
-    if (profileImagePreview && user.profileImage) {
-      profileImagePreview.src = user.profileImage;
-    }
-    
     // 7. 5 çerezi yeniden oluştur
     LocalStorageManager.loginUser(
       groupid,
@@ -419,7 +389,7 @@ async function validateGroup() {
 
       if (!response.ok) {
         if (response.status === 404) {
-          window.location.href = '/gruplar';
+          window.location.href = '/sayfam';
           return false;
         }
         throw new Error('Grup doğrulama hatası');
@@ -431,72 +401,16 @@ async function validateGroup() {
     }
     window.currentGroupVisibility = group.visibility || 'public';
 
-    // Davet parametrelerini kontrol et
-    const inviteParams = getInviteParams();
-    
-    // Eğer davet linki ile gelinmişse hoşgeldiniz panelini aç
-    if (inviteParams.hasInvite) {
-      try {
-        // Token doğrulama
-        const encodedGroupId = encodeURIComponent(window.groupid);
-        const response = await fetch(`/api/verify-invite/${encodedGroupId}?invite=${encodeURIComponent(inviteParams.inviteToken)}`);
-        
-        if (!response.ok) {
-          // 404 veya başka hata - temiz grup linkine yönlendir
-          const cleanUrl = `/grup/${encodeURIComponent(window.groupid)}/`;
-          window.location.href = cleanUrl;
-          return false;
-        }
-        
-        const data = await response.json();
-
-        if (data.success) {
-          // Geçerli token - hoşgeldiniz panelini aç
-          if (typeof window.showWelcomeInviteModal === 'function') {
-            await window.showWelcomeInviteModal(group, data);
-          }
-          return 'invite'; // Davet akışında okuma verilerini henüz yükleme
-        } else {
-          // Geçersiz token - temiz grup linkine yönlendir
-          const cleanUrl = `/grup/${encodeURIComponent(window.groupid)}/`;
-          window.location.href = cleanUrl;
-          return false;
-        }
-      } catch (error) {
-        console.error('Token doğrulama hatası:', error);
-        // Hata durumunda da temiz grup linkine yönlendir
-        const cleanUrl = `/grup/${encodeURIComponent(window.groupid)}/`;
-        window.location.href = cleanUrl;
+    // Gizli grup: yalnız üyeler görür.
+    if (group.visibility === 'private') {
+      // Kişisel hesapla girilmiş ama üye değil: gizli grup için katılma paneli açılır.
+      if (!LocalStorageManager.isUserLoggedIn() && window.RoTaKipAccount?.isSignedIn?.() && window.RoTaKipGroupMembership) {
+        window.RoTaKipGroupMembership.openJoin({ ...group, groupId: group.groupId || window.groupid });
         return false;
       }
-    }
-    
-    // Grup visibility kontrolü (sadece normal linkler için)
-    if (group.visibility === 'private') {
-      // Kullanıcı giriş yapmış mı kontrol et
+      // Kişisel hesapla giriş yapılmamış: giriş kapısı açılır (girişten sonra sayfa yeniden kurulur).
       if (!LocalStorageManager.isUserLoggedIn()) {
-        // Giriş yapmamışsa login modal'ı aç
-        const groupsAuthLoginModal = document.getElementById('groupsAuthLoginModal');
-        if (groupsAuthLoginModal) {
-          // Private grup erişimi için modal açıldığını işaretle
-          window.isPrivateGroupAccessModal = true;
-          
-          showModal(groupsAuthLoginModal);
-          window.updateLoginGroupInfo?.(group);
-          
-          const loginSubtitle = document.querySelector('#groupsAuthLoginModal .groups-auth-login-modal-subtitle');
-          if (loginSubtitle) {
-            loginSubtitle.textContent = 'Bu grup gizlidir. Erişim için giriş yapmanız gerekmektedir.';
-          }
-          
-          // Bilgilendirme mesajını göster
-          const infoMessage = document.getElementById('groupsAuthLoginInfoMessage');
-          const infoText = document.getElementById('groupsAuthLoginInfoText');
-          if (infoMessage && infoText) {
-            infoText.textContent = 'Bu grubu görüntülemek için giriş yapmanız veya üye olmanız gerekmektedir.';
-            infoMessage.style.display = 'flex';
-          }
-        }
+        window.RoTaKipAuthGate?.open();
         return false;
       }
     }
@@ -504,7 +418,7 @@ async function validateGroup() {
     return true;
   } catch (error) {
     console.error('Grup doğrulama hatası:', error);
-    window.location.href = '/gruplar';
+    window.location.href = '/sayfam';
     return false;
   }
 }
@@ -778,7 +692,7 @@ window.initializeGroupPage = async function initializeGroupPage() {
     // Grup ID'si yoksa ana sayfaya yönlendir
     if (window.groupid === null) {
       console.log('❌ Group ID is null, redirecting to home');
-      window.location.href = '/gruplar';
+      window.location.href = '/sayfam';
       return;
     }
 
@@ -791,9 +705,6 @@ window.initializeGroupPage = async function initializeGroupPage() {
     // Grup doğrulama
     const canContinue = await validateGroup();
     if (!canContinue) return;
-    if (canContinue === 'invite') {
-      return { ready: true, invite: true, groupId: window.groupid };
-    }
 
     // Title'ı güncelle
     updatePageTitle();
@@ -1112,8 +1023,6 @@ window.addEventListener('popstate', function() {
   updatePageTitle();
 });
 
-// Private grup erişimi için modal açıldığını belirten flag
-window.isPrivateGroupAccessModal = false;
 
 
 

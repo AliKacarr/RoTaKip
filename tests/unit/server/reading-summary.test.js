@@ -6,7 +6,9 @@ const assert = require('node:assert/strict');
 const {
   createReadingSummaryService,
   currentStreak,
-  summarizeMemberReadings
+  longestStreak,
+  summarizeMemberReadings,
+  summarizeOverall
 } = require('../../../src/server/modules/readings/reading-summary.service');
 const { shiftDateKey } = require('../../../src/server/shared/date-time');
 
@@ -35,7 +37,7 @@ test('seri bugün okumadım ise sıfırlanır, bugün boşsa dünden sayılır',
   assert.equal(run([]), 0);
 });
 
-test('özet bugünkü durumu, miktarı, son 7 günü ve toplam okunan günü verir', () => {
+test('özet bugünkü durumu, miktarı, son 7/30 günü, toplamları ve okunan günü verir; bozuk tarihleri atlar', () => {
   const summary = summarizeMemberReadings(
     [...days([0, 'okudum', 12], [1, 'okumadım'], [2, 'okudum'], [30, 'okudum', 5]), { date: 'x', status: 'okudum' }, { date: TODAY, status: 'bilinmiyor' }, null],
     { today: TODAY, shiftDateKey }
@@ -44,11 +46,30 @@ test('özet bugünkü durumu, miktarı, son 7 günü ve toplam okunan günü ver
   assert.equal(summary.amount, 12);
   assert.equal(summary.streak, 1);
   assert.equal(summary.previousStreak, 0);
-  assert.equal(summary.readDays, 4);
+  assert.equal(summary.readDays, 3);
   assert.equal(summary.week.length, 7);
   assert.equal(summary.week[6].date, TODAY);
   assert.equal(summary.week[0].date, shiftDateKey(TODAY, -6));
   assert.deepEqual(summary.week.slice(4).map(day => day.status), ['okudum', 'okumadım', 'okudum']);
+  assert.equal(summary.recent.length, 30);
+  assert.deepEqual(summary.recent[29], { date: TODAY, status: 'okudum', amount: 12 });
+  assert.equal(summary.recent[0].date, shiftDateKey(TODAY, -29));
+  assert.equal(summary.totalAmount, 17);
+  assert.equal(summary.monthAmount, 12);
+  assert.equal(summary.longestStreak, 1);
+  assert.equal(summary.firstDate, shiftDateKey(TODAY, -30));
+});
+
+test('en uzun seri ardışık okunan günlerin en uzun koşusudur', () => {
+  const dates = days([0], [1], [2], [5], [6], [7], [8], [20]).map(item => item.date);
+  assert.equal(longestStreak(dates, shiftDateKey), 4);
+  assert.equal(longestStreak([], shiftDateKey), 0);
+});
+
+test('gruplar arası ortak sayılar okunan günlerin birleşimidir', () => {
+  const groupA = days([0], [1], [3]).map(item => item.date);
+  const groupB = days([1], [2], [10]).map(item => item.date);
+  assert.deepEqual(summarizeOverall([groupA, groupB], { today: TODAY, shiftDateKey }), { readDays: 5, streak: 4, longestStreak: 4 });
 });
 
 function createFakeGroups() {
@@ -127,6 +148,8 @@ test('üyelik özeti grupları okuma alanına göre özetler; pasif üyeleri ve 
   assert.equal(reading.me.amount, 10);
   assert.equal(reading.me.streak, 2);
   assert.equal(reading.me.previousStreak, 1);
+  assert.equal('readDates' in reading.me, false);
+  assert.equal(result.overall.readDays, 2);
 
   // Her grupta "okudum" bilgisi okuma alanının (ilk alanın) kayıtlarından gelir.
   const multiField = result.groups[1];

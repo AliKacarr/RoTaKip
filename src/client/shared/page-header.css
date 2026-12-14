@@ -1,4 +1,4 @@
-/* Sekme ana sayfalarının ortak sabit üst çubuğu (Tesbihat, Tefekkür, Makaleler).
+/* Sekme ana sayfalarının ortak sabit üst çubuğu (Tesbihat, Tefekkür, Kitaplık).
    Ekranın en üstünde durur, içerik altından kayar. Solda büyük başlık, sağda sayfaya özel
    düğmeler bulunur. Sayfalar `padding: 10px 20px` kullandığı için çubuk, kenar boşluklarını
    negatif margin ile geri alarak ekran genişliğine yayılır (mobilde kabuk dolgusu da eklenir);

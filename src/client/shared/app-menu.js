@@ -73,7 +73,6 @@
     }
 
     function showCookiePreferences() {
-        if (window.isNativeApp?.()) return;
         const banner = document.getElementById('cookieConsentBanner');
         if (banner) banner.style.display = 'block';
     }

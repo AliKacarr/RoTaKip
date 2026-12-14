@@ -15,8 +15,7 @@
         { key: 'allahuekber', label: 'Allâhü Ekber', arabic: 'اَللّٰهُ اَكْبَرُ', target: 33 },
         { key: 'tevhid', label: 'Lâ ilâhe illallah', arabic: 'لَا اِلٰهَ اِلَّا اللّٰهُ', target: 100 },
         { key: 'yabaki', label: 'Yâ Bâkî, Entel Bâkî', arabic: 'يَا بَاقِي اَنْتَ الْبَاقِي', target: 100 },
-        { key: 'istigfar', label: 'Estağfirullah', arabic: 'اَسْتَغْفِرُ اللّٰهَ', target: 100 },
-        { key: 'salavat', label: 'Salavât-ı Şerîfe', arabic: 'اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ', target: 100 }
+        { key: 'istigfar', label: 'Estağfirullah', arabic: 'اَسْتَغْفِرُ اللّٰهَ', target: 100 }
     ]);
 
     const state = {
@@ -180,6 +179,33 @@
         elements.vibration.title = state.vibrationEnabled ? 'Titreşim açık' : 'Titreşim kapalı';
     }
 
+    // Alt menü ekranın altındaki çubuk olduğunda (telefon/tablet) kart, menünün hemen üstüne kadar uzar:
+    // kartın her yeri saydığı için boşta kalan alan da dokunulabilir olur. İçerik kısa ekranda kartı
+    // kendi yüksekliğinden küçültmez (min-height). Gövdenin alt boşluğu (menü kadar) zaten hesaba katıldığı
+    // için sayfa gereksiz yere kaymaz.
+    const FIT_GAP = 12;
+
+    function fitCard() {
+        const { card } = state.elements;
+        if (!card) return;
+        card.style.minHeight = '';
+        if (!card.offsetParent) return;
+        const nav = document.getElementById('appNavigation');
+        const navTop = nav ? nav.getBoundingClientRect().top : 0;
+        if (!nav || navTop <= window.innerHeight / 2) return;
+        let top = 0;
+        let below = parseFloat(window.getComputedStyle(card).marginBottom) || 0;
+        for (let element = card; element; element = element.offsetParent) top += element.offsetTop;
+        // Kartın altında kalan ara kutuların boşlukları (gövde hariç; onun boşluğu menü yüksekliğidir).
+        for (let element = card.parentElement; element && element !== document.body; element = element.parentElement) {
+            const style = window.getComputedStyle(element);
+            below += (parseFloat(style.marginBottom) || 0) + (parseFloat(style.paddingBottom) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+        }
+        // Alt menü ekrana sabit; kart sayfa en üstteyken menünün hemen üstünde bitmeli.
+        const height = navTop - top - below - FIT_GAP;
+        if (height > 0) card.style.minHeight = `${Math.round(height)}px`;
+    }
+
     function pulse(className) {
         const { tap } = state.elements;
         tap.classList.remove('is-pulsing', 'is-lap');
@@ -325,9 +351,13 @@
             renderPresets();
             bindEvents();
             render();
+            window.addEventListener('resize', fitCard);
         },
         show() {
             render();
+            // Görünüm açılırken yerleşim oturduktan sonra ölçülür.
+            fitCard();
+            window.requestAnimationFrame(fitCard);
         }
     };
 })();

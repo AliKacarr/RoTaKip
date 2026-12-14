@@ -1,12 +1,12 @@
 // ==================== Articles Section JavaScript ====================
-// Makaleler sekmesi üç görünümden oluşur: kategori listesi (home), seçilen kategorinin makale
+// Kitaplık sekmesi (şimdilik makaleler) üç görünümden oluşur: kategori listesi (home), seçilen kategorinin makale
 // listesi (category) ve makalenin uygulama içinde okunduğu sayfa (article, `?makale=<slug>`).
 // Her kategorinin ilk birkaç makalesi (ve görselleri) sekme açılırken önceden hazırlanır; kalan
 // makaleler kategori sayfasında kaydırıldıkça yüklenir. Makale metni `GET /api/articles/<slug>`
 // ile gelir; uygulamada internetsizken offline-worker.js aynı yanıtı indirdiği paketten verir.
 
 (function () {
-    const TAB_PATH = '/makaleler';
+    const TAB_PATH = '/kitaplik';
     const HISTORY_MARKER = 'rotakipArticles';
     const PREVIEW_PER_CATEGORY = 4;
     const PAGE_SIZE = 6;
@@ -16,7 +16,7 @@
     const SEARCH_DEBOUNCE_MS = 220;
     const SEARCH_LIMIT = 30;
     const SEARCH_CACHE_SIZE = 40;
-    // Kaydedilen makaleler yalnız bu cihazda (localStorage) tutulur; kart çevrimdışıyken de
+    // Kaydedilen makaleler localStorage'da tutulur (girişli hesapta shared/account-sync.js hesaba eşitler); kart çevrimdışıyken de
     // çizilebilsin diye makalenin liste özeti (başlık, kısa metin, görsel, bağlantı) saklanır.
     const SAVED_CATEGORY = 'Kaydedilenler';
     const SAVED_STORAGE_KEY = 'rotakip:articles:saved';
@@ -276,8 +276,8 @@
 
         // ---------- Yönlendirme ----------
 
-        // URL biçimi: /makaleler, /makaleler?kategori=kader, /makaleler?kategori=kaydedilenler,
-        // /makaleler?makale=inkar-mumkun-mu
+        // URL biçimi: /kitaplik, /kitaplik?kategori=kader, /kitaplik?kategori=kaydedilenler,
+        // /kitaplik?makale=inkar-mumkun-mu (eski /makaleler adresleri sunucuda 301 ile buraya gelir)
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
             const params = new URLSearchParams(window.location.search);

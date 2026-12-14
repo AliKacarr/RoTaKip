@@ -4,11 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur. Tesbihat, tefekkür, video ve makalelerle tek yerde.">
-  <meta name="keywords" content="rotakip, okuma takibi, okuma grupları, okuma alışkanlığı, tesbihat, tefekkür, videolar, makaleler">
+  <meta name="keywords" content="rotakip, okuma takibi, okuma grupları, okuma alışkanlığı, tesbihat, tefekkür, videolar, kitaplık, makaleler">
   <meta name="robots" content="index, follow">
   <link id="canonicalLink" rel="canonical" href="https://rotakip.net/tesbihat">
   <link rel="icon" href="/images/favicon-crescent.webp" type="image/webp">
+  <meta name="application-name" content="RoTaKip">
+  <meta property="og:site_name" content="RoTaKip">
+  <meta property="og:type" content="website">
   <title id="page-title">RoTaKip</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "RoTaKip",
+      "alternateName": ["Ro Ta Kip", "Rotakip"],
+      "url": "https://rotakip.net/"
+    }
+  </script>
+  <script>
+    // Kök adres (/) sunucuda "RoTaKip" başlığıyla 200 döner (Google bu sayfada uygulama adını arar);
+    // tarayıcıda varsayılan sekme Tesbihat'tır, adres shell-router okumadan önce değiştirilir.
+    (() => {
+      const location = window.location;
+      if (location.pathname !== '/') return;
+      window.history.replaceState(window.history.state, '', `/tesbihat${location.search}${location.hash}`);
+    })();
+  </script>
   <script>
     // Android uygulaması her zaman /tesbihat ile açılır; en son açık bırakılan sekme varsa oraya geçilir.
     // Adres, aşağıdaki betikler ve shell-router okumadan önce değiştirilir (anahtar: navigation.js).
@@ -19,7 +40,7 @@
       try {
         const saved = window.localStorage.getItem('rotakip:last-tab-path');
         if (!saved || saved === '/tesbihat') return;
-        if (!/^\/(?:gruplar|tefekkur|videolar|makaleler|grup\/[^/?#]+\/?)$/i.test(saved)) return;
+        if (!/^\/(?:sayfam|gruplar|tefekkur|videolar|kitaplik|grup\/[^/?#]+\/?)$/i.test(saved)) return;
         window.history.replaceState({}, '', saved);
       } catch (_error) { /* localStorage kapalıysa varsayılan sekme açılır */ }
     })();
@@ -27,13 +48,13 @@
   <script>
     (() => {
       const path = window.location.pathname.replace(/\/$/, '') || '/';
-      const selectedRoute = path === '/gruplar' || path.startsWith('/grup/')
-        ? 'okumalar'
+      const selectedRoute = path === '/sayfam' || path === '/gruplar' || path.startsWith('/grup/')
+        ? 'sayfam'
         : ({
             '/tesbihat': 'tesbihat',
             '/tefekkur': 'tefekkur',
             '/videolar': 'videos',
-            '/makaleler': 'articles'
+            '/kitaplik': 'library'
           })[path];
       if (!selectedRoute) return;
 
@@ -52,6 +73,21 @@
         if (markActiveNavigation()) navigationObserver.disconnect();
       });
       navigationObserver.observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+  <script>
+    // Kayıtlı hesap yoksa giriş kapısı açılacak: kapı gelene kadar alt menü gizli kalır (auth-gate.css).
+    // Paylaşılan tek içerik girişsiz açıldığı için o adreslerde menü hemen görünür.
+    (() => {
+      try {
+        if (window.localStorage.getItem('rotakip:account')) return;
+        const url = new URL(window.location.href);
+        const path = url.pathname.replace(/\/+$/, '');
+        const params = url.searchParams;
+        const shared = (path === '/kitaplik' && params.has('makale'))
+          || (path === '/videolar' && (params.has('izle') || (params.get('bolum') === 'shorts' && params.has('v'))));
+        if (!shared) document.documentElement.classList.add('auth-pending');
+      } catch (_error) { /* localStorage kapalıysa menü gizlenmez */ }
     })();
   </script>
   <script>
@@ -92,7 +128,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/shell.min.css?v=d924b9bb5f13">
+  <link rel="stylesheet" href="/shell.min.css?v=1dee3b12ff9f">
 </head>
 <body class="app-shell-body initial-tab-loading">
   <div class="groups-sparkle-overlay" aria-hidden="true"></div>
@@ -122,11 +158,11 @@
       <a class="app-navigation-item" data-route="videos" href="/videolar">
         <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-circle-play app-navigation-icon-outline"></i><i class="fa-solid fa-circle-play app-navigation-icon-filled"></i></span><span>Videolar</span>
       </a>
-      <a class="app-navigation-item" data-route="articles" href="/makaleler">
-        <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-newspaper app-navigation-icon-outline"></i><i class="fa-solid fa-newspaper app-navigation-icon-filled"></i></span><span>Makaleler</span>
+      <a class="app-navigation-item" data-route="library" href="/kitaplik">
+        <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-bookmark app-navigation-icon-outline"></i><i class="fa-solid fa-bookmark app-navigation-icon-filled"></i></span><span>Kitaplık</span>
       </a>
-      <a class="app-navigation-item" data-route="okumalar" href="/gruplar">
-        <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-compass app-navigation-icon-outline"></i><i class="fa-solid fa-compass app-navigation-icon-filled"></i></span><span>Gruplar</span>
+      <a class="app-navigation-item" data-route="sayfam" href="/sayfam">
+        <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-user app-navigation-icon-outline"></i><i class="fa-solid fa-user app-navigation-icon-filled"></i></span><span>Sayfam</span>
       </a>
     </div>
   </nav>
@@ -154,7 +190,12 @@
     </svg>
   </button>
 
-  <noscript>RoTaKip bölümlerini görüntülemek için JavaScript'i etkinleştirin.</noscript>
+  <noscript>
+    <h1>RoTaKip</h1>
+    <p>RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur. Tesbihat, tefekkür, video ve makalelerle tek yerde.</p>
+    <p>RoTaKip bölümlerini görüntülemek için JavaScript'i etkinleştirin.</p>
+    <p><a href="/politikalar/gizlilik-politikasi.html">Gizlilik Politikası</a> · <a href="/politikalar/hakkimizda.html">Hakkımızda</a></p>
+  </noscript>
   <script>
     // Android uygulaması: açılış ekranı, Ro Ta Kip yükleyicisi (#initialTabLoader) ve stilleri hazır olur olmaz
     // kapanır; shell paketlerinin inmesi beklenmez. Tarayıcıda Capacitor yoktur, bu satır hiçbir şey yapmaz.

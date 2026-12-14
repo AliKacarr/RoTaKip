@@ -1,10 +1,12 @@
 'use strict';
 
-const bcrypt = require('bcrypt');
 const fs = require('fs');
 const path = require('path');
+const { SIZE_BUCKETS, createGroupRankingService } = require('./group-ranking.service');
 
 const GROUP_REPORT_COLLECTION = 'grup_bildirimleri';
+// Bir hesabın kurabileceği en fazla grup sayısı (silinen grup yer açar).
+const MAX_GROUPS_PER_ACCOUNT = 10;
 const GROUP_REPORT_REASONS = Object.freeze(['uygunsuz', 'sahte', 'spam', 'diger']);
 
 function registerGroupRoutes(app, dependencies) {
@@ -12,15 +14,15 @@ function registerGroupRoutes(app, dependencies) {
     UserGroup,
     INACTIVE_MEMBER_ACTION_NONE,
     READING_EDIT_POLICY_ALL,
-    USER_VISIBILITY_ACTIVE,
+    Account,
     DEFAULT_HERO_THEME,
     HERO_UPLOADED_THEME,
     VALID_AMOUNT_TYPES,
     VALID_INACTIVE_MEMBER_ACTIONS,
     VALID_READING_EDIT_POLICIES,
     accountCreationLimiter,
+    accountService,
     activeUserQuery,
-    authenticateSession,
     buildDropboxImageFileName,
     convertToWebP,
     createIndexesForGroup,
@@ -34,7 +36,7 @@ function registerGroupRoutes(app, dependencies) {
     groupMonthStatsService,
     heroPictureKey,
     ilahiReportLimiter,
-    invalidateGroupSessions,
+    getSessionAccount,
     isAllowedAvatarPath,
     isDropboxHostedUrl,
     isSafeGroupId,
@@ -42,7 +44,9 @@ function registerGroupRoutes(app, dependencies) {
     isValidPassword,
     isValidText,
     istanbulDateKey,
+    invitationService,
     logSiteActivity,
+    membershipService,
     normalizeAmountType,
     normalizeFileName,
     normalizeHeroTheme,
@@ -55,7 +59,7 @@ function registerGroupRoutes(app, dependencies) {
     requireValidUploadedImages,
     resolveLogActor,
     rollbackGroupCreation,
-    saveSession,
+    signInSession,
     unlinkWithRetry,
     uploadGroupImage,
     uploadToDropbox
@@ -114,6 +118,31 @@ function registerGroupRoutes(app, dependencies) {
     } catch (error) {
       console.error('Grup bildirimi kaydedilemedi:', error);
       res.status(500).json({ error: 'Bildirim gönderilemedi' });
+    }
+  });
+
+  // Gruplar sayfasındaki sıralama: herkese açık gruplar bu ayki toplama göre, birim ve üye sayısı dilimiyle.
+  // `groups` ile istenen (kişinin kendi) grupların sırası `mine` içinde döner.
+  const { groupRankingService } = createGroupRankingService({
+    UserGroup,
+    activeUserQuery,
+    getGroupCollections,
+    groupMonthStatsService,
+    normalizeAmountType
+  });
+  app.get('/api/groups/ranking', async (req, res) => {
+    try {
+      const size = Object.hasOwn(SIZE_BUCKETS, req.query.size) ? String(req.query.size) : '';
+      const unit = ['dakika', 'sayfa'].includes(req.query.unit) ? req.query.unit : '';
+      const skip = Math.min(Math.max(Number.parseInt(req.query.skip, 10) || 0, 0), 10000);
+      const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 50, 1), 100);
+      const groupIds = typeof req.query.groups === 'string'
+        ? req.query.groups.split(',').map(id => id.trim()).filter(id => isSafeGroupId(id)).slice(0, 50)
+        : [];
+      res.json(await groupRankingService.getRanking({ size, unit, skip, limit, groupIds }));
+    } catch (error) {
+      console.error('Grup sıralaması alınamadı:', error);
+      res.status(500).json({ error: 'Sıralama alınamadı' });
     }
   });
 
@@ -204,6 +233,7 @@ function registerGroupRoutes(app, dependencies) {
     let createdGroupRecordId = null;
     let uploadedGroupImageUrl = null;
     let uploadedAdminProfileImageUrl = null;
+    let createdAccountId = null;
 
     try {
       const {
@@ -218,12 +248,27 @@ function registerGroupRoutes(app, dependencies) {
         selectedAdminAvatarPath
       } = req.body;
 
+      // Girişli hesap grubu kendisi kurar ve yönetici olur. Girişsizken (eski form) yönetici
+      // bilgileriyle önce kişisel hesap açılır.
+      const sessionAccount = await getSessionAccount(req);
       if (!isValidText(groupName, 40) || !isValidText(description || '', 200, { allowEmpty: true }) ||
-          !isValidText(adminUserName, 40) || !isValidText(adminName, 40)) {
+          (!sessionAccount && (!isValidText(adminUserName, 40) || !isValidText(adminName, 40)))) {
         return res.status(400).json({ error: 'Grup ve kullanıcı alanlarının uzunluklarını kontrol edin' });
       }
-      if (!isValidPassword(adminPassword)) {
+      if (!sessionAccount && !isValidPassword(adminPassword)) {
         return res.status(400).json({ error: 'Şifre 6-40 karakter arasında olmalıdır' });
+      }
+      if (!sessionAccount && !(await accountService.isUsernameAvailable(adminName))) {
+        return res.status(409).json({ error: 'Bu kullanıcı adı alınmış' });
+      }
+      if (sessionAccount) {
+        const createdCount = await UserGroup.countDocuments({ createdByAccountId: String(sessionAccount._id) });
+        if (createdCount >= MAX_GROUPS_PER_ACCOUNT) {
+          return res.status(409).json({
+            code: 'GROUP_LIMIT_REACHED',
+            error: `Bir hesapla en fazla ${MAX_GROUPS_PER_ACCOUNT} grup kurabilirsiniz.`
+          });
+        }
       }
       if (visibility && !['public', 'private'].includes(visibility)) {
         return res.status(400).json({ error: 'Geçersiz grup görünürlüğü' });
@@ -261,7 +306,7 @@ function registerGroupRoutes(app, dependencies) {
             prefix: 'grup-resmi',
             groupName,
             groupId: finalGroupId,
-            userLabel: adminUserName,
+            userLabel: sessionAccount ? sessionAccount.username : adminUserName,
             sourceBase: base,
             ext
           });
@@ -276,8 +321,10 @@ function registerGroupRoutes(app, dependencies) {
         }
       }
 
-      // Admin profil resmi işleme
-      if (selectedAdminAvatarPath) {
+      // Admin profil resmi işleme (yalnız yeni hesap açılırken; girişli hesabın resmi değişmez)
+      if (sessionAccount) {
+        adminProfileImageUrl = null;
+      } else if (selectedAdminAvatarPath) {
         adminProfileImageUrl = selectedAdminAvatarPath;
       } else if (req.files && req.files.adminProfileImage) {
         try {
@@ -320,27 +367,28 @@ function registerGroupRoutes(app, dependencies) {
         readingEditPolicy: READING_EDIT_POLICY_ALL,
         autoMarkUnread,
         inactiveMemberAction: INACTIVE_MEMBER_ACTION_NONE,
+        createdByAccountId: sessionAccount ? String(sessionAccount._id) : null,
         createdAt: new Date()
       });
 
       await newGroup.save();
       createdGroupRecordId = newGroup._id;
 
-      // Varsayılan kullanıcı ekle (admin olarak)
-      const { users, readingStatuses } = getGroupCollections(finalGroupId);
-
-      // Admin şifresini hash'le
-      const hashedAdminPassword = await bcrypt.hash(adminPassword, 10);
-
-      const defaultUser = new users({
-        name: adminUserName,
-        profileImage: adminProfileImageUrl,
-        username: adminName,
-        userpassword: hashedAdminPassword,
-        authority: "admin",
-        visibility: USER_VISIBILITY_ACTIVE
-      });
-      await defaultUser.save();
+      // Kuran hesap grubun yöneticisi olur.
+      let adminAccount = sessionAccount;
+      if (!adminAccount) {
+        adminAccount = await accountService.createAccount({
+          username: adminName,
+          password: adminPassword,
+          name: adminUserName,
+          profileImage: adminProfileImageUrl,
+          legacyUsername: true
+        });
+        createdAccountId = adminAccount._id;
+        await UserGroup.updateOne({ _id: newGroup._id }, { createdByAccountId: String(adminAccount._id) });
+      }
+      const { readingStatuses } = getGroupCollections(finalGroupId);
+      const defaultUser = await membershipService.addMember(finalGroupId, adminAccount, { authority: 'admin' });
 
       // Varsayılan kullanıcının bugünkü okuma durumunu "okudum" olarak kaydet
       const todayStr = istanbulDateKey();
@@ -356,7 +404,7 @@ function registerGroupRoutes(app, dependencies) {
       // Yeni grup için index'leri oluştur
       await createIndexesForGroup(finalGroupId);
 
-      await authenticateSession(req, finalGroupId, defaultUser);
+      if (!sessionAccount) await signInSession(req, adminAccount);
 
       await logSiteActivity({
         action: 'grup_oluşturma',
@@ -369,12 +417,19 @@ function registerGroupRoutes(app, dependencies) {
     } catch (error) {
       console.error('Error creating group:', error);
 
-      if (finalGroupId && req.session?.memberships) {
-        delete req.session.memberships[finalGroupId];
-        if (Object.keys(req.session.memberships).length === 0) delete req.session.memberships;
-        await saveSession(req).catch(sessionCleanupError =>
-          console.error('Başarısız grup oluşturma oturumu temizlenemedi:', sessionCleanupError)
+      if (finalGroupId && createdGroupRecordId) {
+        await membershipService.removeGroupFromAllAccounts(finalGroupId).catch(cleanupError =>
+          console.error('Başarısız grup oluşturmanın hesap dizini temizlenemedi:', cleanupError)
         );
+      }
+      if (createdAccountId) {
+        await Account.deleteOne({ _id: createdAccountId }).catch(cleanupError =>
+          console.error('Başarısız grup oluşturmanın hesabı silinemedi:', cleanupError)
+        );
+      }
+      if (error?.status && error?.code && error.status < 500) {
+        await removeUploadedFiles(req).catch(() => {});
+        return res.status(error.status).json({ code: error.code, error: error.message });
       }
 
       try {
@@ -882,18 +937,15 @@ function registerGroupRoutes(app, dependencies) {
         return res.status(404).json({ error: 'Grup bulunamadı' });
       }
 
-      // Dinamik koleksiyonları al
-      const { users } = getGroupCollections(groupId);
-      const allUsers = await users.find().lean();
-
       const deletionActor = await resolveLogActor(req, groupId);
 
       // Dropbox temizliği başarısızsa grup kaydını silme; yönetici tekrar deneyebilsin.
-      await invalidateGroupSessions(groupId);
-      await deleteGroupDropboxImages(group, allUsers);
+      // Profil resimleri artık hesabındır; grup silinince yalnız grup görselleri silinir.
+      await deleteGroupDropboxImages(group, []);
       await dropGroupCollections(groupId);
       await UserGroup.findOneAndDelete({ groupId });
-      delete req.session.memberships[groupId];
+      await membershipService.removeGroupFromAllAccounts(groupId);
+      await invitationService.cleanupGroup(groupId);
 
       await logSiteActivity({
         action: 'grup_silme',

@@ -65,6 +65,10 @@ let activeLifecycle = null;
 // Son gösterilen sekme: sekme içi geçişlerde (ör. Tefekkür'de bölümden geri dönmek) "sekme açıldı" tekrar kaydedilmez.
 let activeRouteName = null;
 let mountedGroupId = null;
+// Grup sayfasına hangi sekmeden gelindi (Sayfam / Gruplar dizini): sol üstteki ok oraya döner.
+let groupOriginRouteName = null;
+// Doğrudan açılan grup sayfasında ok Sayfam'a gider (Gruplarım orada).
+window.RoTaKipGroupBackPath = () => (groupOriginRouteName === 'groups' ? '/gruplar' : '/sayfam');
 let navigationSequence = 0;
 let routeTransitionLoader = null;
 let okumalarStylesEnabled = false;
@@ -111,12 +115,6 @@ function hideStatus() {
 
 function hasInitialTabLoader() {
   return Boolean(initialTabLoader?.isConnected);
-}
-
-function isInviteOnboardingRoute(route, url) {
-  return route?.name === 'okumalar'
-    && url.searchParams.has('quick-login')
-    && Boolean(url.searchParams.get('invite'));
 }
 
 function keepInitialTabLoaderVisible() {
@@ -401,9 +399,9 @@ async function initializeGroupUi() {
   if (typeof window.initializeAdminModal === 'function') window.initializeAdminModal();
 }
 
-// Bölümlerin ihtiyaç duyduğu arka plan parçaları: Sayfam ve Grubum istatistik paketini, Yönetim yönetim paketini bekler.
+// Bölümlerin ihtiyaç duyduğu arka plan parçaları: Ben ve Grup istatistik paketini, Yönetim yönetim paketini bekler.
 const OKUMALAR_SECTION_PARTS = Object.freeze({
-  bugun: ['statistics'],
+  ben: ['statistics'],
   grup: ['statistics'],
   yonetim: ['management']
 });
@@ -509,7 +507,8 @@ function runOkumalarBackgroundWork(options = {}) {
 const TAB_VIEW_ACTIONS = Object.freeze({
   videos: 'videolar_görüntüleme',
   tefekkur: 'tefekkur_görüntüleme',
-  articles: 'makaleler_görüntüleme'
+  // Eylem adı eski kayıtlarla aynı kalsın diye değişmedi (Kitaplık sekmesi açılışı).
+  library: 'makaleler_görüntüleme'
 });
 
 function logTabView(route) {
@@ -540,17 +539,7 @@ function logTabView(route) {
   })();
 }
 
-async function initOkumalarTab(options = {}) {
-  if (options.inviteOnboarding === true) {
-    await initializeGroupUi();
-    await window.initializeGroupPage();
-    return {
-      prepareBeforeReveal: false,
-      readyForPrefetch: Promise.resolve(),
-      destroy() {}
-    };
-  }
-
+async function initOkumalarTab() {
   await loadOkumalarStyles(ROUTE_ASSETS.okumalar.styles);
   await loadBundleScripts(ROUTE_ASSETS.okumalar.scripts);
   await window.initializeGroupPage();
@@ -586,11 +575,12 @@ async function initGlobalTab(route) {
   const styleLinks = await loadBundleStyles(assets.styles);
   await loadBundleScripts(assets.scripts);
   const lifecycle = {
+    sayfam: window.RoTaKipSayfamTab,
     groups: window.RoTaKipGroupsTab,
     tesbihat: window.RoTaKipTesbihatTab,
     videos: window.RoTaKipVideoTab,
     tefekkur: window.RoTaKipTefekkurTab,
-    articles: window.RoTaKipArticlesTab
+    library: window.RoTaKipArticlesTab
   }[route.name];
   if (lifecycle && typeof lifecycle.init === 'function') await lifecycle.init();
   if (route.name === 'groups') {
@@ -674,8 +664,8 @@ function preloadOkumalarAssets() {
 
 // Okumalar açılırken grup bağlamı, okuma verisi, görünüm parçaları ve (giriş yapmış üyede) çetele kayıtları
 // birbirini beklemeden istenir; navigate() aynı önbelleklenmiş istekleri kullanır.
-function warmGroupRoute(route, url) {
-  if (!route?.requiresGroup || !route.groupId || isInviteOnboardingRoute(route, url)) return;
+function warmGroupRoute(route) {
+  if (!route?.requiresGroup || !route.groupId) return;
   prefetchGroupData(route.groupId);
   preloadFragment(route.fragment);
   preloadFragment('/fragments/common-overlays.html');
@@ -765,6 +755,12 @@ function schedulePrefetch(route) {
 }
 
 async function navigate(url, options = {}) {
+  // Girişsizken (paylaşılan tek içerik dışında) gezinme yerine giriş kapısı açılır (shared/auth-gate.js).
+  if (activeView !== null && window.RoTaKipAuthGate && await window.RoTaKipAuthGate.blocksNavigation(url)) {
+    const currentRoute = resolveRoute(window.location.pathname);
+    if (currentRoute) configureNavigation(currentRoute, target => navigate(target));
+    return;
+  }
   const sequence = ++navigationSequence;
   keepInitialTabLoaderVisible();
   removeRouteTransitionLoader();
@@ -777,13 +773,13 @@ async function navigate(url, options = {}) {
     window.location.assign(url.href);
     return;
   }
-  const isInviteOnboarding = isInviteOnboardingRoute(route, url);
   const leavesMountedGroup = Boolean(mountedGroupId)
     && (!route.requiresGroup || route.groupId !== mountedGroupId);
   if (leavesMountedGroup) window.invalidateRoTaKipGroupCache(mountedGroupId);
   if (route.requiresGroup) resetOkumalarViewForGroup(route.groupId);
-  warmGroupRoute(route, url);
+  warmGroupRoute(route);
   setScrollToTopEnabled(route.requiresGroup);
+  if (route.name === 'okumalar' && previousRouteName && previousRouteName !== 'okumalar') groupOriginRouteName = previousRouteName;
   if (!options.fromPopState) history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
   if (route.name === 'groups') rememberReadingPath(canonicalPath(route));
   const targetWasReady = hasReadyCachedView(route);
@@ -824,17 +820,9 @@ async function navigate(url, options = {}) {
     // Aynı sekme içinde gezilirken (keepVisibleInTab bildiren sekmeler) görünüm gizlenip yeniden açılmaz.
     let keepVisible = false;
     if (route.requiresGroup) {
-      const criticalScripts = isInviteOnboarding
-        ? GROUP_COMMON_SCRIPTS
-        : [...GROUP_COMMON_SCRIPTS, ...ROUTE_ASSETS[route.name].scripts];
-      // Karşılama formundaki "Avatar Seç" penceresi ortak `avatar-pick-*` stilini shell'den alır;
-      // yönetim CSS'i gerekmez.
-      const criticalStyles = isInviteOnboarding
-        ? ['group-common.min.css']
-        : ['group-common.min.css', ...ROUTE_ASSETS[route.name].styles];
-      const viewPromise = isInviteOnboarding
-        ? createFragmentView('/fragments/group-header.html', route.name)
-        : getView(route);
+      const criticalScripts = [...GROUP_COMMON_SCRIPTS, ...ROUTE_ASSETS[route.name].scripts];
+      const criticalStyles = ['group-common.min.css', ...ROUTE_ASSETS[route.name].styles];
+      const viewPromise = getView(route);
       const [resolvedContext, criticalStyleLinks, preparedView] = await Promise.all([
         resolveGroupContext(route.groupId),
         loadOkumalarStyles(criticalStyles),
@@ -871,7 +859,7 @@ async function navigate(url, options = {}) {
 
       rememberReadingPath(canonicalPath(route));
 
-      const data = isInviteOnboarding ? null : await loadGroupData(groupContext);
+      const data = await loadGroupData(groupContext);
       if (sequence !== navigationSequence) return;
       await ensureGroupCommon(route, groupContext, data);
     } else {
@@ -925,7 +913,7 @@ async function navigate(url, options = {}) {
       }
     } else {
       activeLifecycle = route.name === 'okumalar'
-        ? await initOkumalarTab({ inviteOnboarding: isInviteOnboarding })
+        ? await initOkumalarTab()
         : await initGlobalTab(route);
       lifecycleCache.set(activeView, activeLifecycle);
     }
@@ -938,13 +926,13 @@ async function navigate(url, options = {}) {
     if (revealAfterLifecycle) {
       // Grup sayfası açılırken açık bölümün kartları sırayla belirir; efekt görünüm görünür olmadan kurulur ki
       // kartlar bir kare tam görünüp sonra gizlenmesin.
-      const beforeReveal = route.name === 'okumalar' && !isInviteOnboarding
+      const beforeReveal = route.name === 'okumalar'
         ? () => window.RoTaKipOkumalarSections?.cascade?.()
         : undefined;
       await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, sequence, beforeReveal });
     }
     window.revealPendingReadingMessagePanels?.(activeView);
-    if (route.name === 'okumalar' && !isInviteOnboarding) {
+    if (route.name === 'okumalar') {
       replayReadingPrimarySectionReveal(activeView);
     }
     tabContent.focus({ preventScroll: true });
@@ -974,7 +962,6 @@ function isSameOkumalarView(url) {
   const route = resolveRoute(url.pathname);
   return route?.name === 'okumalar'
     && route.groupId === mountedGroupId
-    && !isInviteOnboardingRoute(route, url)
     && Boolean(window.RoTaKipOkumalarSections);
 }
 
@@ -993,7 +980,7 @@ async function start() {
     return;
   }
   // Grup istekleri ve sekme parçaları shell hazırlığını beklemeden başlar.
-  warmGroupRoute(route, new URL(window.location.href));
+  warmGroupRoute(route);
   await Promise.all([
     loadAssetManifest().then(() => loadBundleScripts(COMMON_SCRIPTS)),
     ensureShellFragments()
@@ -1008,6 +995,8 @@ async function start() {
     }
     navigate(url, { fromPopState: true });
   });
+  // Oturum yoksa giriş kapısı sayfa arkada hazırlanırken açılır.
+  window.RoTaKipAuthGate?.checkCurrentPage();
   await navigate(new URL(window.location.href), { fromPopState: true });
 }
 

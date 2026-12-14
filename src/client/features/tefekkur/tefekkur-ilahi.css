@@ -151,6 +151,9 @@
     gap: 1px;
     min-width: 0;
     padding: 8px 12px 10px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
 }
 
 .tefekkur-ilahi-mini-info strong,

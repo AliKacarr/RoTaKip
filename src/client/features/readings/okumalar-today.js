@@ -1,5 +1,5 @@
 /*
- * Okumalar › Bugün bölümü.
+ * Okumalar › Ben bölümü.
  * - Giriş kartı: okuma alanı (ilk alan, varsayılan "Kitap okuma") ve altında grubun diğer alanları; hepsi
  *   aynı biçimde olumlu (5, 10, Okudum…) ve olumsuz (Okumadım…) seçenek hapları ve isteğe bağlı serbest sayı. Değişiklikler önce taslakta (form.drafts) tutulur; "Kaydet" hepsini
  *   tek seferde yazar, "Temizle" tüm alanları boşaltır, kaydedilmemiş değişiklik varken "Geri al" taslağı atar. Zorunlu alanlar (field.required) kayıtta denetlenir.
@@ -1158,7 +1158,7 @@
     }
     const root = document.getElementById('okumalarEntry');
     if (!root) return;
-    window.RoTaKipOkumalarSections?.open('bugun');
+    window.RoTaKipOkumalarSections?.open('ben');
     const form = formFor(root, userId);
     if (!isSelectableDay(date)) {
       window.showNotification?.('Bu günün kaydı buradan açılamıyor', 'info');
@@ -1320,7 +1320,7 @@
   // ---- Ana çizim -----------------------------------------------------------------
 
   function renderToday() {
-    const section = document.getElementById('okumalarBolumBugun');
+    const section = document.getElementById('okumalarBolumBen');
     if (!section || !metrics() || !store() || !cetele()) return;
     const user = currentUser();
     const entry = document.getElementById('okumalarEntry');

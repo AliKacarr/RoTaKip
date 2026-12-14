@@ -17,6 +17,8 @@ const {
 const rateLimiters = require('./middleware/rate-limits');
 const { uploadErrorHandler } = require('./middleware/upload-error');
 const { createUploadMiddleware } = require('./middleware/uploads');
+const { createAccountModule } = require('./modules/accounts/account.factory');
+const { registerAccountRoutes } = require('./modules/accounts/account.routes');
 const activityModels = require('./modules/activity/activity.models');
 const { registerActivityRoutes } = require('./modules/activity/activity.routes');
 const { createActivityService } = require('./modules/activity/activity.service');
@@ -44,13 +46,13 @@ const inactiveMemberPolicy = require('./modules/groups/inactive-member-policy');
 const { registerGroupRoutes } = require('./modules/groups/group.routes');
 const invitationModel = require('./modules/invitations/invitation.models');
 const { registerInvitationRoutes } = require('./modules/invitations/invitation.routes');
+const { createInvitationService } = require('./modules/invitations/invitation.service');
 const inspirationModels = require('./modules/inspiration/inspiration.models');
 const inspirationService = require('./modules/inspiration/inspiration.service');
 const { registerInspirationRoutes } = require('./modules/inspiration/inspiration.routes');
 const { createIlahiService } = require('./modules/inspiration/ilahi.service');
 const { registerTefekkurRoutes } = require('./modules/inspiration/tefekkur.routes');
 const { createTefekkurService } = require('./modules/inspiration/tefekkur.service');
-const joinRequestClaims = require('./modules/join-requests/join-request.claims');
 const joinRequestModel = require('./modules/join-requests/join-request.models');
 const { registerJoinRequestRoutes } = require('./modules/join-requests/join-request.routes');
 const {
@@ -84,18 +86,20 @@ const sessionConfig = configureSession(app);
 const uploadMiddleware = createUploadMiddleware({
   unlinkWithRetry: dropboxService.unlinkWithRetry
 });
+const accountModule = createAccountModule({
+  USER_VISIBILITY_ACTIVE: userVisibility.USER_VISIBILITY_ACTIVE,
+  getGroupCollections: groupModels.getGroupCollections,
+  isActiveUser: userVisibility.isActiveUser
+});
 const authMiddleware = createAuthMiddleware({
+  ...accountModule,
   JoinRequest: joinRequestModel.JoinRequest,
   SITE_ACTIVITY_ADMIN_GROUP_ID,
   UserGroup: groupModels.UserGroup,
   getAuthGroupId: validation.getAuthGroupId,
-  getGroupCollections: groupModels.getGroupCollections,
-  isActiveUser: userVisibility.isActiveUser,
   isSafeGroupId
 });
-const activityService = createActivityService({
-  getSessionMembership: authMiddleware.getSessionMembership
-});
+const activityService = createActivityService({ getSessionAccount: authMiddleware.getSessionAccount });
 const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeocoder() });
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
@@ -123,6 +127,8 @@ const readingSummaryService = createReadingSummaryService({
   shiftDateKey: dateTime.shiftDateKey
 });
 
+const invitationService = createInvitationService({ ...accountModule, ...invitationModel, ...joinRequestModel, ...groupModels, ...userVisibility });
+
 const groupMonthStatsService = createGroupMonthStatsService({
   activeUserQuery: userVisibility.activeUserQuery,
   getGroupCollections: groupModels.getGroupCollections,
@@ -130,6 +136,7 @@ const groupMonthStatsService = createGroupMonthStatsService({
 });
 
 const routeDependencies = {
+  ...accountModule,
   ...activityModels,
   ...activityService,
   ...announcementService,
@@ -143,9 +150,9 @@ const routeDependencies = {
   ...groupSettings,
   ...ilahiService,
   ...inactiveMemberPolicy,
+  ...invitationService,
   ...invitationModel,
   ...inspirationModels,
-  ...joinRequestClaims,
   ...joinRequestModel,
   ...rateLimiters,
   ...readingEditPolicy,
@@ -177,6 +184,7 @@ registerVideoRoutes(app, routeDependencies);
 registerTesbihatRoutes(app, routeDependencies);
 registerDropboxRoutes(app, routeDependencies);
 registerGroupRoutes(app, routeDependencies);
+registerAccountRoutes(app, routeDependencies);
 registerAuthRoutes(app, routeDependencies);
 registerGoogleAuthRoutes(app, routeDependencies);
 registerUserRoutes(app, routeDependencies);

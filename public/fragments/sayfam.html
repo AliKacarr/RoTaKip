@@ -1,0 +1,79 @@
+<div class="sayfam-page">
+  <section class="sayfam-view" data-view="home" aria-labelledby="sayfamTitle">
+    <header class="app-page-header">
+      <button type="button" class="app-page-header-menu" data-app-menu-open aria-label="Menüyü aç" aria-controls="appMenu" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+      <h2 id="sayfamTitle" class="app-page-header-title">Sayfam</h2>
+      <div class="app-page-header-actions">
+        <button type="button" id="sayfamSettingsButton" class="app-page-header-action" aria-label="Ayarlar" title="Ayarlar" aria-haspopup="dialog">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <section id="sayfamProfile" class="sayfam-profile" aria-live="polite">
+      <div class="sayfam-avatar sayfam-skeleton" aria-hidden="true"></div>
+      <div class="sayfam-profile-text">
+        <p class="sayfam-name sayfam-skeleton-line"></p>
+        <p class="sayfam-username sayfam-skeleton-line is-short"></p>
+      </div>
+    </section>
+
+    <section id="sayfamPending" class="sayfam-card sayfam-pending" aria-labelledby="sayfamPendingTitle" hidden>
+      <div class="sayfam-card-head">
+        <h3 id="sayfamPendingTitle" class="sayfam-card-title">Bekleyenler</h3>
+      </div>
+      <div id="sayfamPendingList" class="sayfam-group-list"></div>
+    </section>
+
+    <section class="sayfam-card" aria-labelledby="sayfamGroupsTitle">
+      <div class="sayfam-card-head">
+        <h3 id="sayfamGroupsTitle" class="sayfam-card-title">Gruplarım <span id="sayfamGroupCount" class="sayfam-card-count" hidden></span></h3>
+        <a class="sayfam-card-link" href="/gruplar" data-sayfam-route>Tüm gruplar <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+      </div>
+      <div id="sayfamGroupList" class="sayfam-group-list">
+        <div class="sayfam-row sayfam-skeleton-row" aria-hidden="true"></div>
+        <div class="sayfam-row sayfam-skeleton-row" aria-hidden="true"></div>
+      </div>
+      <div class="sayfam-group-actions">
+        <button type="button" id="sayfamInviteCodeButton" class="sayfam-action-button">
+          <i class="fa-solid fa-link" aria-hidden="true"></i> Davet linkim var
+        </button>
+        <button type="button" id="sayfamCreateGroupButton" class="sayfam-action-button is-primary">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i> Grup kur
+        </button>
+      </div>
+    </section>
+
+    <section id="sayfamStats" class="sayfam-card sayfam-stats" aria-labelledby="sayfamStatsTitle" hidden>
+      <div class="sayfam-card-head">
+        <h3 id="sayfamStatsTitle" class="sayfam-card-title">İstatistiklerim</h3>
+      </div>
+      <div id="sayfamStatsBody" class="sayfam-stats-body" aria-live="polite"></div>
+    </section>
+
+    <section class="sayfam-card" aria-labelledby="sayfamShortcutsTitle">
+      <div class="sayfam-card-head">
+        <h3 id="sayfamShortcutsTitle" class="sayfam-card-title">Kısayollar</h3>
+      </div>
+      <nav class="sayfam-link-list" aria-labelledby="sayfamShortcutsTitle">
+        <a class="sayfam-row sayfam-link-row" href="/tefekkur?bolum=kaydedilenler" data-sayfam-route style="--row-color: #ff6b33;">
+          <span class="sayfam-row-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
+          <span class="sayfam-row-text"><strong>Kaydedilenler</strong><small>Tefekkür'de beğendiklerin</small></span>
+          <i class="fa-solid fa-chevron-right sayfam-row-chevron" aria-hidden="true"></i>
+        </a>
+        <a class="sayfam-row sayfam-link-row" href="/videolar?bolum=hesabim" data-sayfam-route style="--row-color: #e11d2a;">
+          <span class="sayfam-row-icon" aria-hidden="true"><i class="fa-solid fa-circle-play"></i></span>
+          <span class="sayfam-row-text"><strong>Video kütüphanem</strong><small>Geçmiş, beğenilenler, kanallar</small></span>
+          <i class="fa-solid fa-chevron-right sayfam-row-chevron" aria-hidden="true"></i>
+        </a>
+        <a class="sayfam-row sayfam-link-row" href="/kitaplik?kategori=kaydedilenler" data-sayfam-route style="--row-color: #1a9948;">
+          <span class="sayfam-row-icon" aria-hidden="true"><i class="fa-solid fa-bookmark"></i></span>
+          <span class="sayfam-row-text"><strong>Kaydedilen makaleler</strong><small>Yer imi eklediğin makaleler</small></span>
+          <i class="fa-solid fa-chevron-right sayfam-row-chevron" aria-hidden="true"></i>
+        </a>
+      </nav>
+    </section>
+  </section>
+</div>

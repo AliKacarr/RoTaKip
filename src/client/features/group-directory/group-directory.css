@@ -10,7 +10,7 @@
 .tab-view-groups {
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
     line-height: 1.6;
-    color: #333;
+    color: #1f2430;
     width: 100%;
     min-width: 0;
     min-height: 0;
@@ -85,379 +85,512 @@
     }
 }
 
-/* ==================== Search & Actions Section ==================== */
+/* ==================== Arama, davet linki, büyüklük süzgeci ==================== */
 .actions-section {
     display: flex;
+    flex-direction: column;
     gap: 14px;
-    margin-bottom: clamp(16px, 2.5vw, 24px);
-    align-items: center;
-}
-
-.search-container {
-    flex: 1;
-    min-width: 0;
-}
-
-/* "Davet Koduyla Katıl": masaüstünde aramanın yanında, mobilde (≤768px) altında. */
-.create-btn {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 52px;
-    padding: 0 22px;
-    border: 0;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
-    color: #fff;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: 0 0 8px 1px rgba(59, 130, 246, 0.3);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.create-btn i {
-    font-size: 18px;
-}
-
-.create-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(59, 130, 246, 0.38);
-}
-
-.create-btn:active {
-    transform: scale(0.97);
-}
-
-.create-btn:focus-visible {
-    outline: 3px solid rgba(37, 99, 235, 0.45);
-    outline-offset: 3px;
+    margin-bottom: 18px;
 }
 
 .search-box {
     position: relative;
-    display: flex;
-    align-items: center;
 }
 
 .search-input {
     width: 100%;
-    min-height: 52px;
-    padding: 13px 48px 13px 48px;
+    height: 52px;
+    padding: 0 50px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background: #f1f4f9;
+    color: #1f2430;
+    font-family: inherit;
     font-size: 17px;
-    border: 1px solid #aebfd0;
-    border-radius: 14px;
-    background: #fbfdff;
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
     outline: none;
-    box-shadow: 0 4px 14px rgba(31, 65, 112, 0.08);
-    font-family: 'Poppins', sans-serif;
-    color: #27364a;
-}
-
-.search-input:hover {
-    border-color: #879fb8;
-    background: #ffffff;
-}
-
-.search-input:focus {
-    border-color: #3B82F6;
-    background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14), 0 7px 18px rgba(31, 65, 112, 0.1);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    appearance: none;
 }
 
 .search-input::placeholder {
-    color: #a0aec0;
-    font-weight: 400;
+    color: #8a94a6;
+}
+
+.search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.search-input:focus {
+    border-color: #2563EB;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .search-icon {
     position: absolute;
-    left: 17px;
+    top: 50%;
+    left: 20px;
     color: #64748b;
-    font-size: 19px;
-    z-index: 1;
-    transition: color 180ms ease, transform 180ms ease;
-}
-
-.search-box:focus-within .search-icon {
-    color: #2563EB;
-    transform: scale(1.06);
+    font-size: 18px;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .clear-btn {
     position: absolute;
-    right: 12px;
-    font-size: 20px;
-    background: none;
-    border: none;
-    color: #6c757d;
-    cursor: pointer;
-    padding: 8px;
+    top: 50%;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
     border-radius: 50%;
-    transition: 0.2s ease;
-    z-index: 2;
+    background: transparent;
+    color: #64748b;
+    font-size: 18px;
+    transform: translateY(-50%);
+    cursor: pointer;
 }
 
 .clear-btn:hover {
-    color: #3B82F6;
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(37, 99, 235, 0.1);
+    color: #2563EB;
 }
 
-/* ==================== Groups Grid & Cards ==================== */
-.groups-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 2.4vw, 24px);
-    margin-bottom: 20px;
+.clear-btn[hidden] {
+    display: none;
 }
 
-.groups-grid:not(:has(.group-card)) {
-    margin-bottom: 0;
-}
-
-.group-card {
-    background: white;
-    border-radius: 18px;
-    min-width: 0;
-    min-height: 245px;
-    padding: 21px;
-    position: relative;
-    overflow: hidden;
-    transition: 0.3s ease;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    border: 1px solid #b7c5d3;
+.groups-invite-row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 14px;
+    width: 100%;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
     cursor: pointer;
 }
 
-.group-card.hide {
-    opacity: 0;
-    transform: scale(0.95);
-    pointer-events: none;
+.groups-invite-row:hover {
+    background: #f4f7fc;
 }
 
-/* Kaydırınca eklenen kartlar: sayfa açılışındaki bölüm girişiyle aynı opaklık animasyonu */
-.group-card.is-entering {
-    animation: groups-directory-section-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+.groups-invite-row:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+.groups-invite-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #eaf1ff;
+    color: #2563EB;
+    font-size: 17px;
+}
+
+.groups-invite-text {
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.groups-invite-text strong {
+    display: block;
+    color: #2563EB;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.groups-invite-text small {
+    display: block;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.groups-invite-chevron {
+    margin-left: auto;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.groups-size-filters {
+    display: flex;
+    gap: 8px;
+    margin: 0 -2px;
+    padding: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.groups-size-filters::-webkit-scrollbar {
+    display: none;
+}
+
+.groups-size-filters[hidden] {
+    display: none;
+}
+
+.groups-size-chip {
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 18px;
+    border: 1.5px solid #dbe1ea;
+    border-radius: 999px;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.groups-size-chip:hover {
+    border-color: #b8c4d6;
+}
+
+.groups-size-chip[aria-pressed="true"] {
+    border-color: #2563EB;
+    background: #eaf1ff;
+    color: #2563EB;
+    font-weight: 600;
+}
+
+.groups-size-chip:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+/* ==================== Gruplarım ve sıralama listesi ==================== */
+/* Alttaki yüzen "Grup kur" düğmesi son satırın üstüne binmesin. */
+.groups-section {
+    padding-bottom: 96px;
+}
+
+.groups-section.is-initial-loading {
+    min-height: clamp(340px, 42dvh, 520px);
+}
+
+.groups-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Süzgeç değişince yeni liste gelene kadar eski satırlar olduğu gibi durur (solma/animasyon yok, tıkanma olmasın). */
+
+.groups-block {
+    overflow: hidden;
+    border: 1px solid #e6ebf2;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.groups-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    padding: 8px 12px 8px 16px;
+    border-bottom: 1px solid #e6ebf2;
+    background: #f3f6fa;
+}
+
+/* Genel h3 kuralı (flex, genişlik, alt çizgi) bant başlığına uygulanmasın. */
+.groups-band-title {
+    display: block;
+    width: auto;
+    min-width: 0;
+    border: 0;
+    color: #64748b;
+    font-size: 14px !important;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.groups-unit-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    padding: 3px;
+    border-radius: 999px;
+    background: #e4e9f1;
+}
+
+.groups-unit-option {
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.groups-unit-option[aria-pressed="true"] {
+    background: #fff;
+    color: #2563EB;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.groups-row {
+    display: grid;
+    grid-template-columns: 30px 52px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    width: 100%;
+    padding: 12px 16px 12px 10px;
+    border: 0;
+    border-top: 1px solid #eef1f5;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.groups-band + .groups-row {
+    border-top: 0;
+}
+
+.groups-row.is-unranked {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    padding-left: 16px;
+}
+
+.groups-row:hover {
+    background: #f7f9fc;
+}
+
+.groups-row:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: -3px;
+}
+
+.groups-row-rank {
+    color: #64748b;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.groups-row-rank.is-top-1,
+.groups-row-rank.is-top-2,
+.groups-row-rank.is-top-3 {
+    font-weight: 800;
+}
+
+.groups-row-rank.is-top-1 { color: #d49b0b; }
+.groups-row-rank.is-top-2 { color: #7c8799; }
+.groups-row-rank.is-top-3 { color: #b8692f; }
+
+.groups-row-avatar {
+    display: block;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eef2f7;
+}
+
+.groups-row-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Görsel yüklenince (onload → is-loaded) soluktan belirir; o ana kadar gri zemin görünür. */
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.groups-row-avatar img.is-loaded {
+    opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .group-card.is-entering {
+    .groups-row-avatar img {
+        transition: none;
+    }
+}
+
+.groups-row-text {
+    min-width: 0;
+}
+
+.groups-row-name {
+    display: block;
+    overflow: hidden;
+    color: #1f2430;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.groups-row-lock {
+    margin-left: 6px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.groups-row-meta {
+    display: block;
+    margin-top: 2px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.groups-row-amount {
+    color: #1f2430;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.groups-row-amount small {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.groups-row-amount.is-zero {
+    color: #94a3b8;
+}
+
+/* Yüklenirken satır iskeleti */
+.groups-row.is-skeleton {
+    cursor: default;
+}
+
+.groups-row.is-skeleton:hover {
+    background: transparent;
+}
+
+.groups-row.is-skeleton .groups-row-avatar,
+.groups-skeleton-line {
+    background: linear-gradient(90deg, #eef2f7 25%, #f7f9fc 50%, #eef2f7 75%);
+    background-size: 200% 100%;
+    animation: groups-skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+.groups-skeleton-line {
+    display: block;
+    width: 70%;
+    height: 14px;
+    border-radius: 7px;
+}
+
+.groups-skeleton-line.is-short {
+    width: 40%;
+    margin-top: 8px;
+}
+
+@keyframes groups-skeleton-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .groups-row.is-skeleton .groups-row-avatar,
+    .groups-skeleton-line {
         animation: none;
     }
 }
 
-.group-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background: linear-gradient(90deg, #3B82F6, #60A5FA);
-}
-
-.group-card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 100px;
-    height: 100px;
-    background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent 70%);
-    z-index: 0;
-    border-radius: 0 0 0 100%;
-}
-
-.group-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 35px rgba(59, 130, 246, 0.15);
-    border-color: #879fb8;
-}
-
-.group-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    position: relative;
-    z-index: 1;
-}
-
-.group-avatar {
-    width: 56px;
-    height: 56px;
-    background: #3B82F6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 26px;
-    flex-shrink: 0;
-    border-radius: 8px;
-    overflow: hidden;
-    margin-top: 4px;
-}
-
-.group-avatar:has(.group-avatar-image) {
-    background: none;
-}
-
-.group-avatar .group-avatar-image {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    border-radius: 0;
-    position: relative;
-}
-
-.group-avatar .group-avatar-image.group-avatar-image-loading {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: group-avatar-image-shimmer 1.5s infinite;
-    border: 2px dashed #ccc;
-}
-
-.group-avatar .group-avatar-image.group-avatar-image-loading::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 15px;
-    height: 15px;
-    border: 2px solid #3B82F6;
-    border-top: 2px solid transparent;
-    border-radius: 50%;
-    animation: avatar-loading-spin 1s linear infinite;
-}
-
-.group-avatar span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-}
-
-.group-info {
-    flex: 1;
-    min-width: 0;
-    margin-left: 15px;
-    position: relative;
-    z-index: 1;
-}
-
-.group-name {
-    font-size: 21px !important;
-    font-weight: 700;
-    border: 0;
-    color: #2d3748;
-    margin-bottom: 2px;
-    line-height: 1.4;
-    position: relative;
-    padding-right: 21px;
-    z-index: 1;
-}
-
-.group-id {
+.groups-empty {
+    padding: 24px 16px;
+    color: #64748b;
     font-size: 15px;
-    color: #718096;
-    font-family: 'Courier New', monospace;
-    position: relative;
-    z-index: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 98%;
+    text-align: center;
 }
 
-.groupDescription {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: normal;
-    max-width: 100%;
+.groups-load-more {
+    display: block;
+    margin: 18px auto 0;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #2563EB;
+    font-family: inherit;
     font-size: 16px;
-    color: #4a5568;
-    line-height: 1.5;
-    margin-bottom: 0;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-/* Alt bölüm: üye sayısı ve bu ay okunan miktar (kartın tamamı tıklanır, düğme yoktur). */
-.group-stats {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    position: static;
-    margin: auto 0 0;
-    border-top: 1px solid rgb(185 191 198 / 50%);
-    width: auto;
-    padding-top: 14px;
-    z-index: 1;
+.groups-load-more:hover {
+    background: #eaf1ff;
 }
 
-/* Kullanıcının grupları: sağ üstte üye / yönetici rozeti */
-.user-group-badge {
-    position: absolute;
-    top: 5px;
-    right: 0px;
-    background: #3B82F6;
-    color: white;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
+.groups-load-more:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.groups-load-more[hidden] {
+    display: none;
+}
+
+/* Aramada sonuç yok */
+.no-results {
+    padding: 36px 16px;
+    color: #2563EB;
+    text-align: center;
+}
+
+.no-results[hidden] {
+    display: none;
+}
+
+.no-results i {
+    margin-bottom: 14px;
+    font-size: 40px;
+    opacity: 0.8;
+}
+
+/* Genel h3 kuralı (flex, %98 genişlik, alt çizgi) başlığı ortalatmaz; bu blokta sade ve ortalı olsun. */
+.no-results h3 {
     justify-content: center;
-    font-size: 14px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    z-index: 10;
+    width: 100%;
+    margin-bottom: 6px;
+    border-bottom: 0;
+    font-size: 22px;
 }
 
-.user-group-badge i {
-    font-size: 14px;
+.no-results p {
+    max-width: 420px;
+    margin: 0 auto;
+    color: #4a5568;
+    font-size: 16px;
+    line-height: 1.5;
 }
 
-.user-group-badge.admin-badge {
-    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.user-group-badge.member-badge {
-    background: #3B82F6;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Üyesi olunan gruplar ile diğerlerini ayıran başlıklar */
-.groups-section-title {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: #475569;
-}
-
-.groups-section-title:not(:first-child) {
-    margin-top: 8px;
-}
-
-/* İlk kez gelen ziyaretçi için rehber */
+/* ==================== İlk kez gelen ziyaretçi için rehber ==================== */
 .guest-guide {
     position: fixed;
     inset: 0;
@@ -631,1498 +764,6 @@
     color: #1d4ed8;
 }
 
-
-
-.stat-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: 0;
-    color: #64748b;
-    font-size: 15px;
-    font-weight: 500;
-    transition: 0.3s ease;
-    padding: 7px 11px;
-    background: rgba(59, 130, 246, 0.08);
-    border-radius: 12px;
-    border: 1px solid rgba(59, 130, 246, 0.3);
-}
-
-/* Chip'ler yan yana sığmazsa "Bu ay" öneki gizlenir (group-directory.js fitStatChips) */
-.group-stats.is-compact .stat-prefix {
-    display: none;
-}
-
-/* "Bu ay" chip'i alt şeridin sağ köşesine yaslanır */
-.group-stats .stat-item + .stat-item {
-    margin-left: auto;
-}
-
-.stat-item:hover {
-    color: #3B82F6;
-    background: rgba(59, 130, 246, 0.12);
-    border-color: rgba(59, 130, 246, 0.25);
-    transform: translateY(-1px);
-}
-
-.stat-item i {
-    color: #3381ff;
-    font-size: 16px;
-}
-
-.member-count {
-    background: transparent;
-    color: #1f74fd;
-    padding: 0;
-    border-radius: 0;
-    font-weight: 600;
-    font-size: 15px;
-    margin-left: 0;
-    box-shadow: none;
-    transition: 0.3s ease;
-}
-
-.member-count:hover {
-    color: #3B82F6;
-}
-
-.memberCount {
-    color: #2c72e4;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-/* Private Group Styles */
-.private-group-lock {
-    height: 23px;
-    width: 20px;
-    position: absolute;
-    top: 8px;
-    right: 0px;
-}
-
-.private-group {
-    opacity: 0.8;
-}
-
-.private-group:hover {
-    transform: none !important;
-    box-shadow: 0 1px 1px 0px rgba(99, 102, 241, 0.1) !important;
-    border-color: #aebfd0 !important;
-}
-
-/* User Group Badges */
-.user-group {
-    border: 1px solid #8fb3df !important;
-    background: linear-gradient(135deg, #F8FAFF 0%, #F0F4FF 100%) !important;
-    position: relative;
-}
-
-.user-group:hover {
-    transform: translateY(-5px) !important;
-    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.2) !important;
-    border-color: #6494cf !important;
-}
-
-/* Loading & No Results */
-.groups-section.is-initial-loading {
-    min-height: clamp(340px, 42dvh, 520px);
-}
-
-.group-loading-spinner {
-    text-align: center;
-    padding: 40px 20px;
-    color: #2563EB;
-}
-
-.group-load-spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid rgba(37, 99, 235, 0.2);
-    border-left-color: #2563EB;
-    border-radius: 50%;
-    animation: loading-spin 1s linear infinite;
-    margin: 0 auto 15px;
-}
-
-/* Sonsuz kaydırmada yeni sayfa gelirken listenin altında görünen üç noktalı yükleyici (Videolar sekmesindekiyle aynı) */
-.groups-more-loader {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    min-height: 225px;
-    padding: 20px 0;
-}
-
-.groups-more-loader span {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #2563EB;
-    animation: groups-more-loader-bounce 1s ease-in-out infinite;
-}
-
-.groups-more-loader span:nth-child(2) { animation-delay: 0.15s; }
-.groups-more-loader span:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes groups-more-loader-bounce {
-    0%, 80%, 100% { opacity: 0.3; transform: scale(0.75); }
-    40% { opacity: 1; transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .groups-more-loader span {
-        animation: none;
-    }
-}
-
-.no-results {
-    text-align: center;
-    color: #2563EB;
-}
-
-.no-results i {
-    font-size: 50px;
-    margin-bottom: 20px;
-    opacity: 0.8;
-}
-
-/* Genel h3 kuralı (flex, %98 genişlik, alt çizgi) başlığı ortalatmaz; bu bloklarda sade ve ortalı olsun. */
-.no-results h3 {
-    justify-content: center;
-    width: 100%;
-    border-bottom: 0;
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.no-results p {
-    font-size: 20px;
-    color: #4a5568;
-    max-width: 420px;
-    margin: 0 auto;
-    line-height: 1.5;
-}
-
-/* ==================== Modal Base Styles ==================== */
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
-    padding: clamp(12px, 3vw, 24px);
-    background: rgba(15, 23, 42, 0.56);
-    backdrop-filter: blur(5px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.groups-directory-modal-header {
-    display: flex;
-    align-items: center;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    justify-content: space-between;
-    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
-    border-bottom: 1px solid rgba(226, 232, 240);
-    position: relative;
-    z-index: 1;
-}
-
-.modal-title-container {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: 12px;
-}
-
-.modal-icon {
-    width: var(--panel-head-tile-size);
-    height: var(--panel-head-tile-size);
-    background: linear-gradient(135deg, #38BDF8 0%, #60A5FA 100%);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: var(--panel-head-tile-icon-size);
-    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
-    flex-shrink: 0;
-}
-
-.groups-directory-modal-header h2 {
-    font-size: var(--panel-title-size);
-    font-weight: var(--panel-title-weight);
-    color: #ffffff;
-    line-height: 1.25;
-}
-
-.group-modal-close-btn {
-    background: none;
-    border: none;
-    font-size: var(--panel-close-icon-size);
-    color: #ffffff;
-    cursor: pointer;
-    padding: 0;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    width: var(--panel-close-size);
-    height: var(--panel-close-size);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.group-modal-close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-}
-
-.groups-directory-modal-body {
-    padding: 18px 20px;
-    position: relative;
-    z-index: 1;
-}
-
-/* ==================== Create Group Modal ==================== */
-.group-modal-content {
-    background: white;
-    border-radius: 20px;
-    width: 100%;
-    max-width: var(--panel-width);
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 20px 40px rgba(79, 70, 229, 0.15);
-    transition: 0.3s ease;
-    border: 1px solid rgba(224, 231, 255, 0.8);
-    max-height: calc(100dvh - 24px);
-    overflow-y: auto;
-    animation: modalSlideIn 0.3s ease-out;
-}
-
-.group-modal-content::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 8px;
-    background: linear-gradient(90deg, #38BDF8, #60A5FA);
-}
-
-.group-modal-content::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 150px;
-    height: 150px;
-    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.1), transparent 70%);
-    z-index: 0;
-}
-
-/* Form Elements */
-.groups-directory-form-group {
-    margin-bottom: 12px;
-}
-
-.groups-directory-form-group label {
-    display: block;
-    margin-bottom: 5px;
-    font-weight: bold;
-    color: #4a5568;
-    font-size: 14px;
-}
-
-.input-container {
-    position: relative;
-}
-
-.input-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #2196f3;
-    font-size: 16px;
-    z-index: 1;
-}
-
-.groups-directory-form-group textarea+.input-icon {
-    top: 19px;
-    transform: none;
-}
-
-.groups-directory-form-group input,
-.groups-directory-form-group textarea {
-    width: 100%;
-    padding: 10px 14px 10px 40px;
-    border-radius: 12px;
-    border: 2px solid #64b5f6;
-    font-size: 15px;
-    transition: 0.3s ease;
-    background: #f8f9ff;
-    outline: none;
-    font-family: 'Poppins', sans-serif;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.groups-directory-form-group input:focus,
-.groups-directory-form-group textarea:focus {
-    border-color: #42a5f5;
-    box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.25);
-    background: white;
-    transform: translateY(-1px);
-}
-
-.groups-directory-form-group input::placeholder,
-.groups-directory-form-group textarea::placeholder {
-    color: #a0aec0;
-    font-weight: 400;
-}
-
-.groups-directory-form-group textarea {
-    resize: vertical;
-    min-height: 72px;
-}
-
-.groups-directory-form-group input[type="password"] {
-    padding-right: 60px;
-}
-
-/* File Input */
-.input-container input[type="file"] {
-    display: none;
-}
-
-.input-container.image-source-picker {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: stretch;
-    gap: 10px;
-    font-size: 14px;
-}
-
-.input-container .file-input-label {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    height: 44px;
-    min-width: 0;
-    padding: 0 10px;
-    background-color: #e3f2fd;
-    border: 2px solid #64b5f6;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 100%;
-    box-sizing: border-box;
-    box-shadow: 0 2px 8px rgba(100, 181, 246, 0.15);
-}
-
-.input-container .file-input-label:hover {
-    background-color: #bbdefb;
-    border-color: #42a5f5;
-    box-shadow: 0 4px 12px rgba(66, 165, 245, 0.25);
-    transform: translateY(-1px);
-}
-
-.input-container .file-input-label .file-input-text {
-    margin-left: 10px;
-    min-width: 0;
-    overflow: hidden;
-    color: #1976d2;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.input-container .file-input-label .file-input-icon {
-    color: #2196f3;
-    font-size: 20px;
-}
-
-/* Ready Images Button */
-.tab-view-groups .groups-directory-ready-images-btn,
-.tab-view-groups .admin-avatar-btn,
-.tab-view-groups .join-avatar-btn {
-    min-width: 132px;
-    min-height: 44px;
-    width: auto;
-    height: 44px;
-    padding: 0 10px;
-    background: #f7fbff;
-    color: #1976d2;
-    border: 2px solid #64b5f6;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    transition: 0.3s ease;
-    box-shadow: 0 2px 8px rgba(100, 181, 246, 0.15);
-    position: static;
-    transform: none;
-    white-space: nowrap;
-}
-
-.tab-view-groups .avatar-picker-sparkle {
-    font-size: 20px;
-    line-height: 1;
-}
-
-.tab-view-groups .groups-directory-ready-images-btn.is-selected,
-.tab-view-groups .admin-avatar-btn.is-selected,
-.tab-view-groups .join-avatar-btn.is-selected {
-    color: #16803d;
-    background: #effcf4;
-    border-color: #49a86b;
-}
-
-.tab-view-groups .groups-directory-ready-images-btn:hover,
-.tab-view-groups .admin-avatar-btn:hover,
-.tab-view-groups .join-avatar-btn:hover {
-    background: #e3f2fd;
-    border-color: #42a5f5;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(66, 165, 245, 0.4);
-}
-
-.tab-view-groups .groups-directory-ready-images-btn:active,
-.tab-view-groups .admin-avatar-btn:active,
-.tab-view-groups .join-avatar-btn:active {
-    transform: none;
-    box-shadow: 0 2px 4px rgba(66, 165, 245, 0.3);
-}
-
-.tab-view-groups .groups-directory-ready-images-btn i,
-.tab-view-groups .admin-avatar-btn i,
-.tab-view-groups .join-avatar-btn i {
-    font-size: 18px;
-    transition: 0.3s ease;
-}
-
-.tab-view-groups .groups-directory-ready-images-btn:hover i,
-.tab-view-groups .admin-avatar-btn:hover i,
-.tab-view-groups .join-avatar-btn:hover i {
-    transform: scale(1.1);
-}
-
-/* Select Dropdown */
-.input-container select {
-    width: 100%;
-    padding: 9px 40px 9px 15px;
-    border: 2px solid #64b5f6;
-    border-radius: 8px;
-    background-color: #f8f9ff;
-    color: #1976d2;
-    font-family: 'Poppins', sans-serif;
-    min-height: 44px;
-    font-size: 15px;
-    font-weight: 500;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%231976d2' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 15px center;
-    background-size: 12px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.input-container select:hover {
-    background-color: #e3f2fd;
-    border-color: #42a5f5;
-    box-shadow: 0 4px 12px rgba(66, 165, 245, 0.25);
-}
-
-.input-container select:focus {
-    outline: none;
-    border-color: #42a5f5;
-    box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.25);
-    background-color: white;
-}
-
-.input-container .select-wrapper {
-    position: relative;
-    width: 100%;
-}
-
-.input-container .select-wrapper .input-icon {
-    position: absolute;
-    left: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #2196f3;
-    z-index: 1;
-}
-
-.input-container .select-wrapper select {
-    padding-left: 50px;
-}
-
-/* Password Toggle */
-.password-toggle {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: #6c757d;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-}
-
-.password-toggle:hover {
-    background: rgba(108, 117, 125, 0.1);
-    color: #495057;
-    transform: translateY(-50%) scale(1.05);
-}
-
-.password-toggle:active {
-    transform: translateY(-50%) scale(0.95);
-}
-
-.password-toggle i {
-    font-size: 21px;
-    transition: 0.2s ease;
-}
-
-/* Visibility Info */
-.groups-directory-visibility-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-    padding: 7px 10px;
-    background: #f8f9fa;
-    border-radius: 6px;
-    font-size: 13px;
-    color: #6c757d;
-    border-left: 3px solid #eae4e4;
-}
-
-.groups-directory-visibility-info i {
-    color: #69a3d2;
-    font-size: 18px;
-}
-
-/* Error Message */
-.groups-directory-error-message {
-    color: #dc3545;
-    font-size: 15px;
-    margin-top: 8px;
-    padding: 8px 12px;
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
-    border-radius: 8px;
-    white-space: pre-line;
-    line-height: 1.4;
-}
-
-.groups-directory-error-message:before {
-    content: "⚠️ ";
-    margin-right: 4px;
-}
-
-/* Form Actions */
-.group-form-actions {
-    display: flex;
-    gap: 12px;
-    justify-content: flex-end;
-    margin-top: 10px;
-    padding-top: 16px;
-    border-top: 1px solid #e0e0e0;
-}
-
-.btn-primary,
-.btn-secondary {
-    min-height: 42px;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
-
-.btn-primary {
-    flex: 2;
-    background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
-    color: white;
-    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    border: 2px solid #2563EB;
-}
-
-.btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 25px rgba(56, 189, 248, 0.4);
-    background: linear-gradient(135deg, #0EA5E9 0%, #60A5FA 100%);
-    border-color: #1D4ED8;
-}
-
-.btn-primary:active {
-    transform: scale(0.98);
-    color: #e0e7ff;
-}
-
-.btn-secondary {
-    flex: 1;
-    background: white;
-    color: #38a8f8;
-    border: 2px solid #38BDF8;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.btn-secondary:hover {
-    background: rgba(56, 189, 248, 0.1);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
-}
-
-.btn-secondary:active {
-    transform: scale(0.98);
-    color: #e0e7ff;
-}
-
-.btn-danger {
-    background: #f8f9fa;
-    color: #6c757d;
-    border: 2px solid #c4c7cd;
-    padding: 12px 24px;
-    border-radius: 10px;
-    min-height: 46px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.btn-danger:hover {
-    transform: translateY(-2px);
-    background: #e5e7eb;
-    border-color: #d1d5db;
-    color: #374151;
-}
-
-.btn-danger i {
-    font-size: 18px;
-}
-
-.btn-danger:active {
-    transform: scale(0.98);
-    color: #e0e7ff;
-}
-
-/* ==================== Join Group Modal ==================== */
-.join-modal-content {
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-    max-width: var(--panel-width);
-    width: 100%;
-    max-height: calc(100dvh - 24px);
-    overflow-y: auto;
-    position: relative;
-    animation: modalSlideIn 0.3s ease-out;
-    z-index: 1;
-}
-
-.join-modal-content .groups-directory-modal-body {
-    padding: 0;
-}
-
-.join-info-section {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
-    margin-bottom: 0;
-    position: relative;
-    padding-right: calc(var(--panel-head-pad-x) + var(--panel-close-size) + 8px);
-}
-
-h3#joinGroupName{
-    width: 100%;
-    color: #fff;
-    border: 0;
-}
-
-.join-modal-close-btn {
-    background: none;
-    border: none;
-    font-size: var(--panel-close-icon-size);
-    color: #ffffff;
-    cursor: pointer;
-    padding: 0;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    width: var(--panel-close-size);
-    height: var(--panel-close-size);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 50%;
-    right: var(--panel-head-pad-x);
-    z-index: 10;
-    transform: translateY(-50%);
-}
-
-.join-modal-close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-}
-
-.join-modal-close-btn:focus-visible {
-    outline: 3px solid rgba(59, 130, 246, 0.35);
-    outline-offset: 2px;
-}
-
-.join-form-content {
-    padding: 18px 20px;
-}
-
-.join-group-info {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding-right: 42px;
-}
-
-.join-group-avatar {
-    width: var(--panel-head-avatar-size);
-    height: var(--panel-head-avatar-size);
-    border-radius: 50%;
-    overflow: hidden;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    flex-shrink: 0;
-}
-
-.join-group-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.join-group-details h3 {
-    margin: 0;
-    font-size: var(--panel-title-size) !important;
-    font-weight: var(--panel-title-weight);
-    line-height: 1.25;
-}
-
-.join-group-details p {
-    margin: 5px 0 0 0;
-    opacity: 0.9;
-    font-size: var(--panel-subtitle-size);
-}
-
-.form-section {
-    margin-bottom: 20px;
-    padding-top: 5px;
-}
-
-.section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    color: #374151;
-    font-size: 16px;
-    font-weight: 600;
-    border-bottom: 2px solid #e5e7eb;
-    padding-bottom: 8px;
-}
-
-.section-title i {
-    color: #667eea;
-    font-size: 16px;
-}
-
-.join-status-message {
-    background-color: #f0fdf4;
-    color: #166534;
-    padding: 20px;
-    border: 1px solid #b2c9ba;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.join-modal-content.is-success {
-    max-width: var(--panel-width);
-}
-
-.join-modal-content.is-success .join-form-content {
-    padding: 24px 28px;
-}
-
-.join-modal-content.is-success .join-status-message {
-    margin: 0;
-    padding: 24px 20px;
-}
-
-.join-modal-content.is-success .group-form-actions {
-    border-top: 1px solid #e5e7eb;
-    margin-top: 18px;
-    padding-top: 20px;
-}
-
-.status-icon {
-    font-size: 40px;
-    flex-shrink: 0;
-}
-
-.status-text h4 {
-    margin: 0 0 5px 0;
-    font-size: 23px;
-    font-weight: 600;
-}
-
-.status-text p {
-    margin: 0;
-    opacity: 0.9;
-    font-size: 18px;
-}
-
-#successActions {
-    display: none;
-    gap: 15px;
-    justify-content: center;
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-}
-
-#successActions.show {
-    display: flex;
-}
-
-#successActions button {
-    display: inline-block;
-    visibility: visible;
-    opacity: 1;
-    flex: 1;
-    min-width: 0;
-}
-
-/* Avatar seçici pencerelerinin stili ortaktır: shell'deki `avatar-pick-*` sınıfları. */
-@media (max-width: 1023px) {
-    .group-modal-content,
-    .join-modal-content {
-        scale: 1;
-    }
-}
-
-/* ==================== Confirm Modal ==================== */
-.confirm-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 10000;
-}
-
-.confirm-modal-content {
-    background: white;
-    border-radius: 16px;
-    padding: 30px;
-    max-width: var(--panel-width-sm);
-    width: 90%;
-    text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    animation: modalSlideIn 0.3s ease-out;
-}
-
-.confirm-modal-icon {
-    width: 60px;
-    height: 60px;
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-}
-
-.confirm-modal-icon i {
-    color: white;
-    font-size: 30px;
-}
-
-.confirm-modal-title {
-    margin: 0 0 15px 0;
-    color: #374151;
-    font-size: 25px;
-}
-
-.confirm-modal-text {
-    margin: 0 0 25px 0;
-    color: #6c757d;
-    line-height: 1.5;
-}
-
-.confirm-modal-actions {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-}
-
-.btn-cancel-no {
-    background: #e5e7eb;
-    color: #374151;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: 0.3s ease;
-}
-
-.btn-cancel-no:hover {
-    background: #d1d5db;
-    transform: translateY(-1px);
-}
-
-.btn-cancel-yes {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: 0.3s ease;
-}
-
-.btn-cancel-yes:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-}
-
-/* Toast stilleri tek yerde: kabuğun temel stil dosyasında (shell/base) */
-
-/* ==================== Animations ==================== */
-@keyframes group-avatar-image-shimmer {
-    0% {
-        background-position: -200% 0;
-    }
-    100% {
-        background-position: 200% 0;
-    }
-}
-
-@keyframes avatar-loading-spin {
-    0% { transform: translate(-50%, -50%) rotate(0deg); }
-    100% { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes loading-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: scale(0.9) translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-@keyframes slideOut {
-    from {
-        transform: translateX(0);
-        opacity: 1;
-    }
-    to {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-}
-
-/* ==================== Media Queries - Mobile ==================== */
-@media (max-width: 480px) {
-    .search-input {
-        padding: 14px 50px;
-    }
-
-    #successActions button {
-        max-width: 100%;
-        font-size: 18px;
-        padding: 12px 16px;
-    }
-}
-
-/* ==================== Media Queries - Tablet ==================== */
-@media (max-width: 768px) {
-    #successActions {
-        flex-direction: column;
-        gap: 10px;
-    }
-    
-    #successActions button {
-        width: 100%;
-        max-width: 280px;
-        flex: none;
-    }
-
-    .group-card {
-        padding: 22px;
-    }
-
-    .groupDescription {
-        max-width: 95%;
-    }
-
-    .group-modal-content {
-        width: 95%;
-        margin: 15px;
-    }
-
-    .groups-directory-modal-body {
-        padding: 22px;
-    }
-
-    .group-form-actions {
-        flex-direction: column;
-    }
-
-    .join-modal-content {
-        width: 95%;
-        max-height: 95vh;
-    }
-
-    .join-status-message {
-        flex-direction: column;
-        text-align: center;
-        gap: 10px;
-    }
-
-    .join-modal-content.is-success .join-form-content {
-        padding: 20px;
-    }
-
-    .join-modal-content.is-success .join-status-message {
-        padding: 22px 18px;
-    }
-    
-    .status-icon {
-        font-size: 30px;
-    }
-}
-
-/* ==================== Viewport layout refinements ==================== */
-@media (max-width: 768px) {
-    /* Yan boşluğu mobilde kabuk (shell) taşır; Tesbihat gibi kap dolgusuz kalır. */
-    .tab-view-groups .main-container {
-        padding: 0;
-        background: transparent;
-    }
-
-    .actions-section {
-        gap: 10px;
-        margin-bottom: 15px;
-    }
-
-    /* Mobilde arama kutusu üstte, "Davet Koduyla Katıl" tam genişlikte altında durur. */
-    .actions-section {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .search-container {
-        flex: none;
-        width: 100%;
-    }
-
-    .search-input,
-    .create-btn {
-        min-height: 48px;
-        font-size: 16px;
-    }
-
-    .create-btn {
-        width: 100%;
-    }
-
-    .groups-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 15px;
-        margin-bottom: 15px;
-    }
-
-    .group-card {
-        min-height: 220px;
-        padding: 18px;
-        border-radius: 16px;
-    }
-
-    .user-group-badge {
-        width: 32px;
-        height: 32px;
-    }
-
-    .user-group-badge i {
-        font-size: 12px;
-    }
-
-    .group-card:hover,
-    .user-group:hover {
-        transform: none !important;
-    }
-
-    .group-name {
-        padding-right: 36px;
-        font-size: 20px !important;
-    }
-
-    .groupDescription {
-        max-width: 100%;
-        font-size: 16px;
-    }
-
-    .group-stats {
-        gap: 9px;
-        padding-top: 12px;
-    }
-
-    /* Telefonda üye ve "bu ay" chip'leri alt şeridi kaplar; genişlikleri içeriğiyle orantılıdır (eşit değil) */
-    .group-stats .stat-item {
-        flex: 1 1 auto;
-        min-width: 0;
-        justify-content: center;
-        gap: 7px;
-        padding-inline: 8px;
-    }
-
-    .group-stats .stat-item:only-child {
-        flex: 0 0 auto;
-    }
-
-.guest-guide {
-        /* Panel ekranın tam ortasında durur: üst ve alt boşluk eşittir, alt menü kadar (kısa ekranda da menüyü örtmez) */
-        padding: calc(59px + 12px + env(safe-area-inset-bottom, 0px)) 12px;
-    }
-
-    .guest-guide-panel {
-        max-height: calc(100dvh - 2 * (59px + 12px + env(safe-area-inset-bottom, 0px)));
-        padding: 20px 16px 16px;
-        border-radius: 18px;
-    }
-
-    .guest-guide-icon {
-        width: 48px;
-        height: 48px;
-        margin-bottom: 8px;
-        font-size: 21px;
-    }
-
-    .guest-guide-title {
-        margin-bottom: 6px;
-        font-size: 20px;
-    }
-
-    .guest-guide-lead {
-        margin-bottom: 12px;
-        font-size: 16px;
-    }
-
-    .guest-guide-list {
-        gap: 8px;
-        margin-bottom: 18px;
-    }
-
-    .guest-guide-list li {
-        gap: 10px;
-        padding: 8px 10px;
-    }
-
-    .guest-guide-step-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 14px;
-    }
-
-    .guest-guide-step-text {
-        font-size: 15px;
-    }
-
-    .guest-guide-step-text strong {
-        font-size: 16px;
-    }
-
-    .modal {
-        padding: 12px;
-    }
-
-    .group-modal-content,
-    .join-modal-content {
-        width: 100%;
-        max-width: var(--panel-width);
-        max-height: calc(100dvh - 24px);
-        margin: 0;
-        border-radius: 16px;
-        scale: 1;
-    }
-
-    .groups-directory-modal-body,
-    .join-form-content {
-        padding: 18px;
-    }
-
-    .group-form-actions {
-        gap: 10px;
-    }
-
-    .group-form-actions > button,
-    #successActions button {
-        width: 100%;
-        max-width: none;
-    }
-}
-
-@media (max-width: 480px) {
-    .group-card {
-        padding: 16px;
-    }
-
-    .group-avatar {
-        width: 50px;
-        height: 50px;
-    }
-
-    .group-info {
-        margin-left: 11px;
-    }
-
-    .groups-directory-modal-body,
-    .join-form-content {
-        padding: 15px;
-    }
-}
-
-@media (max-width: 480px) {
-    .input-container.image-source-picker {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
-    }
-
-    .tab-view-groups .groups-directory-ready-images-btn,
-    .tab-view-groups .admin-avatar-btn,
-    .tab-view-groups .join-avatar-btn {
-        min-width: 0;
-        width: 100%;
-        padding-inline: 10px;
-    }
-}
-
-/* Keep fixed dialogs above the bottom application navigation. Menü `bottom: -1px` ile durduğu için
-   görünen yüksekliği 80px / 58px'tir; pencere tam onun üst kenarına oturur (arada boşluk kalmaz). */
-@media (max-width: 1023px) {
-    .tab-view-groups .modal {
-        top: 0;
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-        height: auto;
-    }
-
-    .tab-view-groups .group-modal-content,
-    .tab-view-groups .join-modal-content {
-        max-height: calc(100dvh - 80px - env(safe-area-inset-bottom, 0px) - 24px);
-    }
-
-    /* Uygulamada klavye açıkken alt menü gizlenir; pencere de klavyenin üstüne iner. */
-    html[data-keyboard-open] .tab-view-groups .modal {
-        bottom: 0;
-    }
-
-    html[data-keyboard-open] .tab-view-groups .group-modal-content,
-    html[data-keyboard-open] .tab-view-groups .join-modal-content {
-        max-height: calc(100dvh - 24px);
-    }
-}
-
-@media (max-width: 768px) {
-    .tab-view-groups .modal {
-        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .tab-view-groups .group-modal-content,
-    .tab-view-groups .join-modal-content {
-        max-height: calc(100dvh - 58px - env(safe-area-inset-bottom, 0px) - 24px);
-    }
-
-    html[data-keyboard-open] .tab-view-groups .modal {
-        bottom: 0;
-    }
-
-    html[data-keyboard-open] .tab-view-groups .group-modal-content,
-    html[data-keyboard-open] .tab-view-groups .join-modal-content {
-        max-height: calc(100dvh - 24px);
-    }
-}
-
-/* ==================== Alttan açılan panel (Grup kur) ====================
-   Gruba katıl penceresi her ekranda ortada duran dikdörtgen pencere olarak kalır. */
-@keyframes mg-sheet-up {
-    from { transform: translateY(40px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
-
-/* Arka plan, Davet koduyla katıl paneliyle (shared/bottom-sheet) aynı: bulanıklık yok, yalnızca karartma. */
-#createGroupModal {
-    background: rgba(17, 20, 38, 0.48);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-
-@media (max-width: 768px) {
-    .tab-view-groups #createGroupModal {
-        align-items: flex-end;
-        padding: 0;
-    }
-
-    .tab-view-groups .group-modal-content {
-        width: 100%;
-        max-width: none;
-        margin: 0;
-        border: 0;
-        border-radius: 24px 24px 0 0;
-        box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.18);
-        /* Klavye açılıp kapanınca max-height (dvh) geçişle değişip üst kenar kaymasın. */
-        transition: none;
-        animation: mg-sheet-up 0.28s ease-out;
-        padding-top: 22px;
-    }
-
-    .tab-view-groups .group-modal-content::before {
-        content: '';
-        position: absolute;
-        top: 8px;
-        left: 50%;
-        width: 40px;
-        height: 4px;
-        border-radius: 999px;
-        background: #cbd5e1;
-        transform: translateX(-50%);
-        z-index: 2;
-    }
-
-    .tab-view-groups .group-modal-content::after {
-        display: none;
-    }
-
-    .tab-view-groups .group-modal-content .groups-directory-modal-header {
-        background: #fff;
-        border-bottom: 1px solid #eef0f4;
-        padding: var(--panel-head-pad-y) var(--panel-head-pad-x);
-    }
-
-    .tab-view-groups .group-modal-content .groups-directory-modal-header h2 {
-        color: #1f2430;
-    }
-
-    .tab-view-groups .group-modal-content .modal-icon {
-        display: none;
-    }
-
-    .tab-view-groups .group-modal-content .group-modal-close-btn {
-        color: #6b7280;
-        background: #f3f4f8;
-    }
-
-    .tab-view-groups .group-modal-content .group-form-actions {
-        position: sticky;
-        bottom: 0;
-        z-index: 3;
-        flex-direction: row;
-        gap: 8px;
-        margin-top: 6px;
-        padding: 10px 0 2px;
-        background: #fff;
-    }
-
-    .tab-view-groups .group-modal-content .group-form-actions > button {
-        width: auto;
-        min-width: 0;
-        min-height: 42px;
-        padding: 8px 12px;
-        font-size: 15px;
-        flex: 1 1 0;
-    }
-
-    .tab-view-groups .group-modal-content .group-form-actions > .btn-primary {
-        flex: 1.6 1 0;
-    }
-
-    /* Form alanları: dar ekranda daha kompakt */
-    .tab-view-groups .group-modal-content .groups-directory-modal-body {
-        padding: 14px 16px 12px;
-    }
-
-    .tab-view-groups .group-modal-content .input-container.image-source-picker {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tab-view-groups .group-modal-content {
-        animation: none;
-    }
-}
-
 /* ==================== Grup kur (sağ altta yüzen düğme) ==================== */
 .create-group-fab {
     position: fixed;
@@ -2183,6 +824,7 @@ h3#joinGroupName{
     }
 }
 
+/* ==================== Dar ekranlar ==================== */
 @media (max-width: 768px) {
     .create-group-fab {
         right: 16px;
@@ -2190,5 +832,46 @@ h3#joinGroupName{
         height: 50px;
         padding: 0 20px 0 18px;
         font-size: 16px;
+    }
+
+    /* Kabuk kenar dolgusunu zaten veriyor. */
+    .tab-view-groups .main-container {
+        padding: 0;
+        background: transparent;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-input {
+        height: 48px;
+        font-size: 16px;
+    }
+
+    .groups-row {
+        grid-template-columns: 26px 48px minmax(0, 1fr) auto;
+        column-gap: 12px;
+        padding: 11px 12px 11px 6px;
+    }
+
+    .groups-row.is-unranked {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        padding-left: 12px;
+    }
+
+    .groups-row-avatar {
+        width: 48px;
+        height: 48px;
+    }
+
+    .groups-row-name {
+        font-size: 16px;
+    }
+
+    .groups-row-amount {
+        font-size: 15px;
+    }
+
+    .groups-band {
+        padding-left: 12px;
     }
 }

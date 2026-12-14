@@ -2,13 +2,12 @@
 
 const moment = require('moment');
 const { SiteActivityLog } = require('./activity.models');
-const { getGroupCollections } = require('../groups/group.models');
 const { isSafeGroupId } = require('../../shared/group-id');
 
 const TESBIHAT_VIEW_ACTION = 'tesbihat_görüntüleme';
 /** Tefekkür sekmesinde ana listeden bir bölüm açıldığında (sekmenin kendi açılışı 'tefekkur_görüntüleme') */
 const TEFEKKUR_SECTION_ACTION = 'tefekkur_bölüm_görüntüleme';
-/** Makaleler sekmesinde bir kategori sayfası açıldığında (sekmenin kendi açılışı 'makaleler_görüntüleme') */
+/** Kitaplık sekmesinde bir makale kategorisi sayfası açıldığında (sekmenin kendi açılışı 'makaleler_görüntüleme') */
 const ARTICLE_CATEGORY_ACTION = 'makaleler_kategori_görüntüleme';
 /** Videolar sekmesinde bir bölüm (akış, izleme, shorts, kitaplık) açıldığında (sekmenin kendi açılışı 'videolar_görüntüleme') */
 const VIDEO_SECTION_ACTION = 'videolar_bölüm_görüntüleme';
@@ -36,9 +35,9 @@ const TEFEKKUR_SECTIONS = new Set([
 ]);
 /** Risale-i Nur Metin/Resim ve Kur'an-ı Kerim Sureler/Cüzler seçimi */
 const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz']);
-/** Makaleler sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
+/** Kitaplık sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
 const ARTICLE_VIEWS = new Set(['category']);
-/** public/fragments/articles.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */
+/** public/fragments/library.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */
 const ARTICLE_CATEGORY_SLUGS = new Set([
   'think-it', 'use-it', 'kader', 'allahin-varliginin-delilleri', 'sen-kimsin', 'islamda-adalet', 'hadisler',
   'ahiretin-varliginin-delilleri', 'kainat-rehberi', 'gayeli-ve-planli-yaratilis', 'temel-sorgulama', 'evrim',
@@ -48,7 +47,7 @@ const ARTICLE_CATEGORY_SLUGS = new Set([
 /** Videolar sekmesindeki bölüm değerleri (src/client/features/videos/videos-tab.js ile aynı kalmalıdır) */
 const VIDEO_SECTIONS = new Set(['videolar', 'izle', 'shorts', 'hesabim', 'arama']);
 
-function createActivityService({ getSessionMembership }) {
+function createActivityService({ getSessionAccount }) {
   function getTurkeyMinuteBounds(at = new Date()) {
     const m = moment(at).utcOffset(3);
     const start = m.clone().startOf('minute').toDate();
@@ -94,14 +93,11 @@ function createActivityService({ getSessionMembership }) {
     };
   }
 
-  async function resolveLogActor(req, groupId) {
-    const membership = getSessionMembership(req, groupId);
-    if (!membership) return extractClientIp(req);
-
-    const { users } = getGroupCollections(groupId);
-    const user = await users.findById(membership.userId).select('username').lean();
-    return typeof user?.username === 'string' && user.username.trim()
-      ? user.username.trim().slice(0, 100)
+  // Kaydı yapan: girişli hesabın kullanıcı adı, yoksa IP. (groupId eski imza için duruyor.)
+  async function resolveLogActor(req, _groupId) {
+    const account = await getSessionAccount(req).catch(() => null);
+    return typeof account?.username === 'string' && account.username.trim()
+      ? account.username.trim().slice(0, 100)
       : extractClientIp(req);
   }
 

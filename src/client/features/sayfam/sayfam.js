@@ -1,0 +1,795 @@
+// ==================== Sayfam ====================
+// Kişisel hesabın sayfası (/sayfam): profil kartı, Bekleyenler, Gruplarım (hesabın grupları; aktif olanlarda
+// üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı üç bağlantı) ve dişli düğmesiyle açılan Ayarlar paneli
+// (profili düzenle, kullanıcı adı, şifre, Google hesabı, çıkış, hesabı silme).
+// Hesap verisi window.RoTaKipAccount'tan (shared/account-store.js) gelir; `rotakip:account-changed`
+// olayında yeniden çizilir. Paneller ortak alttan açılan paneli (shared/bottom-sheet.js) kullanır.
+(function () {
+    if (window.RoTaKipSayfamTab) return;
+
+    const DEFAULT_IMAGE = '/images/default.png';
+    const DEFAULT_GROUP_IMAGE = '/images/open-book.webp';
+    // Gruplar sayfasındaki .group-avatar ile aynı: görsel gelene kadar gri, kayan ışıklı, kesik çizgili kutu;
+    // yüklenince (ya da bozuksa varsayılana geçince) yer tutucu sınıfı kalkar.
+    const GROUP_IMAGE_EVENTS = `onerror="this.onerror=null;this.classList.remove('sayfam-group-image-loading');this.src='${DEFAULT_GROUP_IMAGE}'"`;
+    // Bir kez yüklenen grup görselleri liste yeniden çizilince yer tutucu efektine (kayan ışık, kesik çizgi) dönmez.
+    const loadedGroupImages = new Set();
+    document.addEventListener('load', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement) || !image.classList.contains('sayfam-group-image')) return;
+        image.classList.remove('sayfam-group-image-loading');
+        if (image.dataset.src) loadedGroupImages.add(image.dataset.src);
+    }, true);
+    let initialized = false;
+    let groupDetails = new Map();
+    let groupDetailsPromise = null;
+    let avatarListPromise = null;
+
+    function account() {
+        return window.RoTaKipAccount;
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    // Grubun görseli yoksa varsayılan açık kitap görseli (open-book.webp) gösterilir.
+    function groupImageHtml(_name, image) {
+        const src = image || DEFAULT_GROUP_IMAGE;
+        const loading = loadedGroupImages.has(src) ? '' : ' sayfam-group-image-loading';
+        return `<img class="sayfam-group-image${loading}" src="${escapeHtml(src)}" data-src="${escapeHtml(src)}" alt="" width="48" height="48" loading="lazy" ${GROUP_IMAGE_EVENTS}>`;
+    }
+
+    function imageUrl(value) {
+        return typeof value === 'string' && value ? value : DEFAULT_IMAGE;
+    }
+
+    function navigate(path) {
+        if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(path);
+        else window.location.href = path;
+    }
+
+    function page() {
+        return document.querySelector('.sayfam-page');
+    }
+
+    // ---------- Profil kartı ----------
+    // Kartın boş kalan yeri: bu ay en çok okuduğum grubun bu ayki miktarı ve toplam okuması en çok olan grubun toplamı
+    // (birim grubun sayfa/dakikasıdır); her kutuda grubun adı yazar.
+    function profileStatsHtml(current) {
+        if (!current.groups.some(group => group.active)) return '';
+        const month = stats()?.topGroup('monthAmount');
+        const total = stats()?.topGroup('totalAmount');
+        if (!month?.me || !total?.me) return '';
+        const number = value => (Number(value) || 0).toLocaleString('tr-TR');
+        const unitOf = group => (group.amountType === 'dakika' ? 'dk' : 'sayfa');
+        const item = (icon, group, value, label, color) => `
+            <div class="sayfam-profile-stat" style="--stat-color:${color}">
+                <i class="${icon}" aria-hidden="true"></i>
+                <strong>${number(value)} ${unitOf(group)}</strong>
+                <span>${label}</span>
+                <small title="${escapeHtml(group.groupName)}">${escapeHtml(group.groupName)}</small>
+            </div>`;
+        return `
+            <div class="sayfam-profile-stats">
+                ${item('fa-regular fa-calendar', month, month.me.monthAmount, 'Bu ay en çok', 'var(--sf-accent)')}
+                ${item('fa-solid fa-book-open', total, total.me.totalAmount, 'Toplam en çok', '#16a34a')}
+            </div>`;
+    }
+
+    function renderProfile(current) {
+        const container = document.getElementById('sayfamProfile');
+        if (!container) return;
+        const user = current.account;
+        if (!user) {
+            container.innerHTML = `
+                <div class="sayfam-signed-out">
+                    <p>Hesabına giriş yaparak gruplarını ve kaydettiklerini burada gör.</p>
+                    <button type="button" class="sayfam-action-button is-primary" data-sayfam-login>Giriş yap</button>
+                </div>`;
+            return;
+        }
+        container.innerHTML = `
+            <span class="sayfam-avatar-ring">
+                <img class="sayfam-avatar" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
+            </span>
+            <div class="sayfam-profile-text">
+                <p class="sayfam-name">${escapeHtml(user.name || user.username)}</p>
+                <p class="sayfam-username">@${escapeHtml(user.username)}</p>
+            </div>
+            ${profileStatsHtml(current)}
+            <button type="button" class="sayfam-edit-button" data-sayfam-edit-profile aria-label="Profili düzenle" title="Profili düzenle">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            </button>
+            ${user.usernamePending ? `
+            <div class="sayfam-notice">
+                <span>Kullanıcı adın otomatik oluşturuldu. İstersen değiştir.</span>
+                <button type="button" data-sayfam-username>Kullanıcı adını seç</button>
+            </div>` : ''}`;
+    }
+
+    // ---------- Gruplarım ----------
+    function loadGroupDetails() {
+        if (!groupDetailsPromise) {
+            groupDetailsPromise = fetch('/api/auth/memberships', { cache: 'no-store' })
+                .then(response => (response.ok ? response.json() : { memberships: [] }))
+                .then(data => {
+                    groupDetails = new Map((data.memberships || []).map(item => [item.groupId, item]));
+                })
+                .catch(() => {})
+                .finally(() => {
+                    groupDetailsPromise = null;
+                });
+        }
+        return groupDetailsPromise;
+    }
+
+    // Satır özeti (HTML döner): üye sayısı · kişisel güncel seri · bu ayki kişisel miktar.
+    // Web'de üç değer sabit genişlikli sütunlardır (boş olan yer tutucuyla), telefonda adın altında noktayla ayrılır.
+    function groupMetaHtml(group, detail) {
+        if (!group.active) return 'Pasif üyelik · yöneticinle iletişime geç';
+        const mine = stats()?.forGroup(group.groupId);
+        const memberCount = mine?.memberCount || detail?.memberCount;
+        const streak = Number(mine?.me?.streak) || 0;
+        const monthAmount = Number(mine?.me?.monthAmount) || 0;
+        const monthName = new Date().toLocaleDateString('tr-TR', { month: 'long', timeZone: 'Europe/Istanbul' });
+        const items = [
+            ['members', memberCount ? `<i class="fa-solid fa-users" aria-hidden="true"></i> ${memberCount} üye` : ''],
+            ['streak', streak > 0 ? `<i class="fa-solid fa-fire" aria-hidden="true"></i> ${streak.toLocaleString('tr-TR')} gün` : ''],
+            ['month', monthAmount > 0 ? `<i class="fa-regular fa-calendar" aria-hidden="true"></i> ${monthAmount.toLocaleString('tr-TR')} ${(mine.amountType || detail?.amountType) === 'dakika' ? 'dk' : 'sayfa'} (${monthName})` : '']
+        ];
+        if (!items.some(([, html]) => html)) return escapeHtml(group.visibility === 'private' ? 'Gizli grup' : 'Grup');
+        let hasPrevious = false;
+        return items.map(([name, html]) => {
+            const dot = html && hasPrevious ? '<span class="sayfam-meta-dot" aria-hidden="true">·</span>' : '';
+            if (html) hasPrevious = true;
+            return `${dot}<span class="sayfam-meta-item sayfam-meta-${name}${html ? '' : ' is-empty'}">${html}</span>`;
+        }).join('');
+    }
+
+    function renderGroups(current) {
+        const list = document.getElementById('sayfamGroupList');
+        if (!list) return;
+        const countLabel = document.getElementById('sayfamGroupCount');
+        const activeCount = current.account ? current.groups.filter(group => group.active).length : 0;
+        if (countLabel) {
+            countLabel.textContent = `(${activeCount} grup)`;
+            countLabel.hidden = !activeCount;
+        }
+        if (!current.account) {
+            list.innerHTML = '';
+            return;
+        }
+        const groups = current.groups.slice().sort((a, b) => Number(b.active) - Number(a.active));
+        if (!groups.length) {
+            // Bekleyen davet ya da istek varsa boş durum onu anlatır.
+            const emptyText = (pending.invitations || []).length
+                ? 'Davetin onayını bekliyor. Yukarıdan katılabilirsin.'
+                : (pending.requests || []).length
+                    ? 'Katılma isteğin onay bekliyor. Onaylanınca grubun burada görünür.'
+                    : 'Henüz bir grupta değilsin. Gruplara göz at, davet linkiyle katıl ya da grup kur.';
+            list.innerHTML = `
+                <div class="sayfam-empty">
+                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                    <p>${emptyText}</p>
+                </div>`;
+            return;
+        }
+        list.innerHTML = groups.map(group => {
+            const detail = groupDetails.get(group.groupId);
+            const role = group.authority === 'admin' ? '<span class="sayfam-badge">Yönetici</span>' : '';
+            return `
+                <a class="sayfam-row sayfam-group-row${group.active ? '' : ' is-passive'}" href="/grup/${encodeURIComponent(group.groupId)}/" data-sayfam-route ${group.active ? '' : 'data-passive="true"'}>
+                    ${groupImageHtml(group.groupName, group.groupImage || detail?.groupImage)}
+                    <span class="sayfam-row-text">
+                        <strong>${escapeHtml(group.groupName)} ${role}</strong>
+                        <small>${groupMetaHtml(group, detail)}</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-right sayfam-row-chevron" aria-hidden="true"></i>
+                </a>`;
+        }).join('');
+    }
+
+    // ---------- Bekleyenler: gelen davetler ve gönderilen katılma istekleri ----------
+    let pending = { invitations: [], requests: [] };
+
+    async function loadPending() {
+        if (!account()?.isSignedIn()) {
+            pending = { invitations: [], requests: [] };
+            return;
+        }
+        try {
+            const response = await fetch('/api/account/pending', { cache: 'no-store' });
+            if (response.ok) pending = await response.json();
+        } catch (_error) {
+            // İnternet yoksa son liste kalır.
+        }
+    }
+
+    function renderPending() {
+        const section = document.getElementById('sayfamPending');
+        const list = document.getElementById('sayfamPendingList');
+        if (!section || !list) return;
+        const invitations = pending.invitations || [];
+        const requests = pending.requests || [];
+        section.hidden = !account()?.isSignedIn() || (!invitations.length && !requests.length);
+        list.innerHTML = [
+            ...invitations.map(item => `
+                <div class="sayfam-row sayfam-pending-row">
+                    ${groupImageHtml(item.groupName, item.groupImage)}
+                    <span class="sayfam-row-text">
+                        <strong>${escapeHtml(item.groupName)}</strong>
+                        <small>${item.invitedByName ? `${escapeHtml(item.invitedByName)} seni davet etti` : 'Gruba davet edildin'}</small>
+                    </span>
+                    <span class="sayfam-pending-actions">
+                        <button type="button" class="sayfam-mini-button" data-invitation-reject="${escapeHtml(item._id)}" aria-label="Daveti reddet"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        <button type="button" class="sayfam-mini-button is-primary" data-invitation-accept="${escapeHtml(item._id)}" data-group-id="${escapeHtml(item.groupId)}">Katıl</button>
+                    </span>
+                </div>`),
+            ...requests.map(item => `
+                <div class="sayfam-row sayfam-pending-row">
+                    ${groupImageHtml(item.groupName, item.groupImage)}
+                    <span class="sayfam-row-text">
+                        <strong>${escapeHtml(item.groupName)}</strong>
+                        <small>Katılma isteğin onay bekliyor</small>
+                    </span>
+                    <button type="button" class="sayfam-mini-button" data-request-cancel="${escapeHtml(item.groupId)}">Geri çek</button>
+                </div>`)
+        ].join('');
+    }
+
+    async function handlePendingAction(button) {
+        button.disabled = true;
+        const post = (method, url) => fetch(url, { method, headers: { Accept: 'application/json' } }).then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || 'İşlem tamamlanamadı');
+            return data;
+        });
+        try {
+            if (button.dataset.invitationAccept) {
+                await post('POST', `/api/account/invitations/${encodeURIComponent(button.dataset.invitationAccept)}/accept`);
+                await account().refresh();
+                navigate(`/grup/${encodeURIComponent(button.dataset.groupId)}/`);
+                return;
+            }
+            if (button.dataset.invitationReject) {
+                await post('POST', `/api/account/invitations/${encodeURIComponent(button.dataset.invitationReject)}/reject`);
+            } else if (button.dataset.requestCancel) {
+                await post('DELETE', `/api/groups/${encodeURIComponent(button.dataset.requestCancel)}/join-requests/mine`);
+            }
+            await loadPending();
+            render();
+        } catch (error) {
+            button.disabled = false;
+            window.alert(error.message);
+        }
+    }
+
+    // /katil/<kod> → /sayfam?katil=<kod>: linkle katılma paneli açılır, parametre adresten silinir.
+    function openJoinLinkFromUrl() {
+        const url = new URL(window.location.href);
+        const code = url.searchParams.get('katil');
+        if (!code || url.pathname.replace(/\/$/, '') !== '/sayfam') return;
+        url.searchParams.delete('katil');
+        window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+        if (!account()?.isSignedIn()) {
+            // Giriş kapısı açık: girişten sonra (Sayfam yenilenince) yeniden denenir.
+            pendingJoinCode = code;
+            return;
+        }
+        window.RoTaKipGroupMembership?.openLinkCode(code);
+    }
+
+    let pendingJoinCode = null;
+
+    function render() {
+        const current = account() ? account().current() : { account: null, groups: [] };
+        renderProfile(current);
+        renderPending();
+        renderGroups(current);
+        stats()?.render(current);
+    }
+
+    function stats() {
+        return window.RoTaKipSayfamStats;
+    }
+
+    async function refresh() {
+        if (!account()) return;
+        render();
+        await account().refresh();
+        openJoinLinkFromUrl();
+        if (pendingJoinCode && account().isSignedIn()) {
+            const code = pendingJoinCode;
+            pendingJoinCode = null;
+            window.RoTaKipGroupMembership?.openLinkCode(code);
+        }
+        render();
+        await Promise.all([loadGroupDetails(), loadPending(), stats()?.load()]);
+        render();
+    }
+
+    // ---------- Ayarlar ----------
+    function openSheet(options) {
+        if (!window.RoTaKipBottomSheet) return null;
+        return window.RoTaKipBottomSheet.open({ className: 'sayfam-sheet', ...options });
+    }
+
+    function formMessage(form, message, type = 'error') {
+        const element = form.querySelector('.sayfam-form-message');
+        if (!element) return;
+        element.textContent = message || '';
+        element.hidden = !message;
+        element.classList.toggle('is-success', type === 'success');
+    }
+
+    function setFormBusy(form, busy) {
+        form.querySelectorAll('button, input').forEach(element => { element.disabled = busy; });
+    }
+
+    function openSettings() {
+        const current = account().current();
+        const user = current.account;
+        if (!user) {
+            window.RoTaKipAuthGate?.open();
+            return;
+        }
+        const content = document.createElement('div');
+        content.className = 'sayfam-settings';
+        content.innerHTML = `
+            <div class="sayfam-settings-group">
+                <button type="button" class="sayfam-settings-row" data-action="profile">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    <span><strong>Profili düzenle</strong><small>Ad ve profil resmi</small></span>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="sayfam-settings-row" data-action="username">
+                    <i class="fa-solid fa-at" aria-hidden="true"></i>
+                    <span><strong>Kullanıcı adı</strong><small>@${escapeHtml(user.username)}</small></span>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="sayfam-settings-row" data-action="password">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i>
+                    <span><strong>${user.hasPassword ? 'Şifreyi değiştir' : 'Şifre oluştur'}</strong><small>${user.hasPassword ? 'Diğer cihazlardaki oturumların kapanır' : 'Google olmadan da giriş yapabilmek için'}</small></span>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="sayfam-settings-row" data-action="google">
+                    <i class="fa-brands fa-google" aria-hidden="true"></i>
+                    <span><strong>Google hesabı</strong><small>${user.hasGoogle ? escapeHtml(user.email || 'Bağlı') : 'Bağlı değil · şifreni unutursan Google ile girebilirsin'}</small></span>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="sayfam-settings-group">
+                <button type="button" class="sayfam-settings-row" data-action="logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    <span><strong>Çıkış yap</strong></span>
+                </button>
+                <button type="button" class="sayfam-settings-row is-danger" data-action="delete">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    <span><strong>Hesabımı sil</strong><small>Hesabın ve tüm kayıtların kalıcı olarak silinir</small></span>
+                </button>
+            </div>
+            <a class="sayfam-settings-help" href="/politikalar/hesap-silme.html" target="_blank" rel="noopener">Hesap silme nasıl çalışır?</a>`;
+        const sheet = openSheet({ title: 'Ayarlar', content });
+        if (!sheet) return;
+        const actions = {
+            profile: openProfileEditor,
+            username: openUsernameEditor,
+            password: openPasswordEditor,
+            google: openGoogleSettings,
+            logout: confirmLogout,
+            delete: openDeleteAccount
+        };
+        content.addEventListener('click', event => {
+            const row = event.target.closest('[data-action]');
+            if (!row) return;
+            sheet.close();
+            window.setTimeout(() => actions[row.dataset.action]?.(), 120);
+        });
+    }
+
+    function loadAvatarList() {
+        if (!avatarListPromise) {
+            avatarListPromise = fetch('/api/user-avatars')
+                .then(response => (response.ok ? response.json() : []))
+                .then(list => (Array.isArray(list) ? list : []))
+                .catch(() => {
+                    avatarListPromise = null;
+                    return [];
+                });
+        }
+        return avatarListPromise;
+    }
+
+    function openProfileEditor() {
+        const user = account().current().account;
+        if (!user) return;
+        const form = document.createElement('form');
+        form.className = 'sayfam-form';
+        form.noValidate = true;
+        form.innerHTML = `
+            <div class="sayfam-profile-image-editor">
+                <span class="sayfam-avatar-ring is-large"><img class="sayfam-avatar is-large" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="88" height="88"></span>
+                <div class="sayfam-profile-image-actions">
+                    <label class="sayfam-action-button">
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i> Fotoğraf yükle
+                        <input type="file" name="image" accept="image/*" hidden>
+                    </label>
+                    <button type="button" class="sayfam-action-button" data-remove-image>Resmi kaldır</button>
+                </div>
+            </div>
+            <label class="sayfam-field">
+                <span>Adın</span>
+                <input type="text" name="name" maxlength="40" autocomplete="name" value="${escapeHtml(user.name || '')}">
+            </label>
+            <p class="sayfam-form-label">Hazır avatarlar</p>
+            <div class="sayfam-avatar-grid" aria-label="Hazır avatarlar"><span class="sayfam-avatar-loading">Yükleniyor…</span></div>
+            <p class="sayfam-form-message" role="alert" hidden></p>
+            <button type="submit" class="sayfam-submit">Kaydet</button>`;
+        const sheet = openSheet({ title: 'Profili düzenle', content: form });
+        if (!sheet) return;
+        const preview = form.querySelector('.sayfam-avatar');
+        // Resim seçimleri taslaktır; Kaydet'e basılınca uygulanır: { type: 'avatar'|'file'|'remove', ... } | null
+        let imageDraft = null;
+        let previewUrl = null;
+
+        const showPreview = src => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+            preview.src = src;
+        };
+
+        loadAvatarList().then(list => {
+            const grid = form.querySelector('.sayfam-avatar-grid');
+            if (!list.length) {
+                grid.innerHTML = '<span class="sayfam-avatar-loading">Avatarlar yüklenemedi.</span>';
+                return;
+            }
+            grid.innerHTML = list.map(name => `
+                <button type="button" class="sayfam-avatar-option" data-avatar="/userAvatars/${escapeHtml(name)}" aria-label="Avatarı seç">
+                    <img src="/userAvatars/${escapeHtml(name)}" alt="" loading="lazy" width="56" height="56">
+                </button>`).join('');
+        });
+
+        form.addEventListener('click', event => {
+            const option = event.target.closest('[data-avatar]');
+            if (option) {
+                imageDraft = { type: 'avatar', path: option.dataset.avatar };
+                showPreview(option.dataset.avatar);
+                formMessage(form, '');
+                return;
+            }
+            if (event.target.closest('[data-remove-image]')) {
+                imageDraft = { type: 'remove' };
+                showPreview(DEFAULT_IMAGE);
+                formMessage(form, '');
+            }
+        });
+
+        form.elements.image.addEventListener('change', event => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            imageDraft = { type: 'file', file };
+            const url = URL.createObjectURL(file);
+            showPreview(url);
+            previewUrl = url;
+            formMessage(form, '');
+            event.target.value = '';
+        });
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const name = form.elements.name.value.trim();
+            if (!name) {
+                formMessage(form, 'Ad boş olamaz.');
+                return;
+            }
+            setFormBusy(form, true);
+            try {
+                if (imageDraft?.type === 'avatar') await account().setAvatar(imageDraft.path);
+                else if (imageDraft?.type === 'file') await account().uploadProfileImage(imageDraft.file);
+                else if (imageDraft?.type === 'remove') await account().removeProfileImage();
+                imageDraft = null;
+                if (name !== (account().current().account?.name || '')) await account().updateProfile({ name });
+                sheet.close();
+            } catch (error) {
+                formMessage(form, error.message);
+                setFormBusy(form, false);
+            }
+        });
+    }
+
+    // Kullanıcı adı 3 günde bir değişir: kilitliyse açıklama metni, değilse null.
+    function usernameCooldownText(user) {
+        const next = user?.usernameNextChangeAt ? new Date(user.usernameNextChangeAt) : null;
+        if (!next || Number.isNaN(next.getTime()) || next.getTime() <= Date.now()) return null;
+        const when = next.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        return `Kullanıcı adını 3 günde bir değiştirebilirsin. ${when} tarihinden sonra tekrar değiştirebilirsin.`;
+    }
+
+    // Kullanıcı adı alanına yazarken uygunluğu denetler (durum metni .is-ok / .is-error).
+    function bindUsernameCheck(input, status, currentUsername) {
+        let timer = null;
+        let sequence = 0;
+        input.addEventListener('input', () => {
+            window.clearTimeout(timer);
+            const value = input.value.trim();
+            const current = ++sequence;
+            status.classList.remove('is-ok', 'is-error');
+            if (!value || value === currentUsername) return;
+            timer = window.setTimeout(async () => {
+                try {
+                    const result = await account().checkUsername(value);
+                    if (current !== sequence) return;
+                    status.textContent = result.available ? 'Bu kullanıcı adı uygun.' : result.error;
+                    status.classList.toggle('is-ok', Boolean(result.available));
+                    status.classList.toggle('is-error', !result.available);
+                } catch (_error) {
+                    // Gönderimde sunucu yine denetler.
+                }
+            }, 350);
+        });
+    }
+
+    function openUsernameEditor() {
+        const user = account().current().account;
+        if (!user) return;
+        const form = document.createElement('form');
+        form.className = 'sayfam-form';
+        form.noValidate = true;
+        form.innerHTML = `
+            <label class="sayfam-field">
+                <span>Kullanıcı adı</span>
+                <input type="text" name="username" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${escapeHtml(user.username)}">
+                <small class="sayfam-hint" data-username-status>Küçük harf, rakam, nokta ve alt çizgi; 3-30 karakter.</small>
+            </label>
+            <p class="sayfam-form-message" role="alert" hidden></p>
+            <button type="submit" class="sayfam-submit">Kaydet</button>`;
+        const sheet = openSheet({ title: 'Kullanıcı adı', subtitle: 'Gruplarda ve sıralamalarda bu adla gözükürsün.', content: form });
+        if (!sheet) return;
+        const input = form.elements.username;
+        const status = form.querySelector('[data-username-status]');
+        const cooldown = usernameCooldownText(user);
+        if (cooldown) {
+            status.textContent = cooldown;
+            input.disabled = true;
+            form.querySelector('.sayfam-submit').disabled = true;
+        }
+        bindUsernameCheck(input, status, user.username);
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const username = input.value.trim();
+            if (!username) return;
+            setFormBusy(form, true);
+            try {
+                await account().updateProfile({ username });
+                sheet.close();
+            } catch (error) {
+                formMessage(form, error.message);
+                setFormBusy(form, false);
+            }
+        });
+        window.setTimeout(() => input.focus({ preventScroll: true }), 80);
+    }
+
+    function openPasswordEditor() {
+        const user = account().current().account;
+        if (!user) return;
+        const form = document.createElement('form');
+        form.className = 'sayfam-form';
+        form.noValidate = true;
+        form.innerHTML = `
+            <input type="text" name="username" value="${escapeHtml(user.username)}" autocomplete="username" hidden>
+            ${user.hasPassword ? `
+            <label class="sayfam-field">
+                <span>Mevcut şifre</span>
+                <input type="password" name="currentPassword" autocomplete="current-password" maxlength="72">
+            </label>` : ''}
+            <label class="sayfam-field">
+                <span>Yeni şifre</span>
+                <input type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="72">
+                <small class="sayfam-hint">En az 8 karakter.</small>
+            </label>
+            <p class="sayfam-form-message" role="alert" hidden></p>
+            <button type="submit" class="sayfam-submit">${user.hasPassword ? 'Şifreyi değiştir' : 'Şifre oluştur'}</button>`;
+        const sheet = openSheet({ title: user.hasPassword ? 'Şifreyi değiştir' : 'Şifre oluştur', content: form });
+        if (!sheet) return;
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const newPassword = form.elements.newPassword.value;
+            if (newPassword.length < 8) {
+                formMessage(form, 'Yeni şifre en az 8 karakter olmalıdır.');
+                return;
+            }
+            setFormBusy(form, true);
+            try {
+                await account().changePassword(form.elements.currentPassword?.value || '', newPassword);
+                await account().refresh();
+                formMessage(form, 'Şifren güncellendi.', 'success');
+                window.setTimeout(() => sheet.close(), 900);
+            } catch (error) {
+                formMessage(form, error.message);
+                setFormBusy(form, false);
+            }
+        });
+    }
+
+    function openGoogleSettings() {
+        const user = account().current().account;
+        if (!user) return;
+        const content = document.createElement('div');
+        content.className = 'sayfam-form';
+        if (user.hasGoogle) {
+            content.innerHTML = `
+                <p class="sayfam-text">Hesabın <strong>${escapeHtml(user.email || 'Google hesabına')}</strong> bağlı. Bu Google hesabıyla her cihazda giriş yapabilirsin.</p>`;
+            openSheet({ title: 'Google hesabı', content });
+            return;
+        }
+        content.innerHTML = `
+            <p class="sayfam-text">Google hesabını bağlarsan şifreni hatırlamadan da giriş yapabilirsin.</p>
+            <div class="sayfam-google-button"></div>
+            <p class="sayfam-form-message" role="alert" hidden></p>`;
+        const sheet = openSheet({ title: 'Google hesabını bağla', content });
+        if (!sheet) return;
+        const showMessage = message => formMessage(content, message);
+        const mounted = window.RoTaKipAuthGate?.mountGoogleButton?.(
+            content.querySelector('.sayfam-google-button'),
+            async credential => {
+                showMessage('');
+                try {
+                    await account().googleLogin(credential, 'link');
+                    formMessage(content, 'Google hesabın bağlandı.', 'success');
+                    window.setTimeout(() => sheet.close(), 900);
+                } catch (error) {
+                    showMessage(error.message);
+                }
+            },
+            showMessage
+        );
+        Promise.resolve(mounted).then(ok => {
+            if (!ok) showMessage('Google ile bağlama şu anda kullanılamıyor.');
+        });
+    }
+
+    function confirmLogout() {
+        const content = document.createElement('div');
+        content.className = 'sayfam-form';
+        content.innerHTML = `
+            <p class="sayfam-text">Bu cihazdan çıkış yapılsın mı? Kayıtların hesabında kalır; tekrar giriş yapınca geri gelir.</p>
+            <div class="sayfam-button-row">
+                <button type="button" class="sayfam-action-button" data-cancel>Vazgeç</button>
+                <button type="button" class="sayfam-submit" data-confirm>Çıkış yap</button>
+            </div>`;
+        const sheet = openSheet({ title: 'Çıkış yap', content });
+        if (!sheet) return;
+        content.querySelector('[data-cancel]').addEventListener('click', () => sheet.close());
+        content.querySelector('[data-confirm]').addEventListener('click', async () => {
+            setFormBusy(content, true);
+            try {
+                await account().logout();
+            } catch (error) {
+                console.warn('Çıkış yapılamadı:', error);
+            }
+            sheet.close();
+        });
+    }
+
+    async function openDeleteAccount() {
+        const user = account().current().account;
+        if (!user) return;
+        const content = document.createElement('form');
+        content.className = 'sayfam-form';
+        content.noValidate = true;
+        content.innerHTML = '<p class="sayfam-text">Kontrol ediliyor…</p>';
+        const sheet = openSheet({ title: 'Hesabımı sil', content });
+        if (!sheet) return;
+
+        let check;
+        try {
+            check = await account().deletionCheck();
+        } catch (error) {
+            content.innerHTML = `<p class="sayfam-form-message">${escapeHtml(error.message)}</p>`;
+            return;
+        }
+        if (check.blockers?.length) {
+            content.innerHTML = `
+                <p class="sayfam-text">Şu grupların tek yöneticisisin. Hesabını silmeden önce bu gruplarda başka bir üyeyi yönetici yap:</p>
+                <ul class="sayfam-list">${check.blockers.map(group => `<li>${escapeHtml(group.groupName)}</li>`).join('')}</ul>
+                <button type="button" class="sayfam-action-button" data-close-sheet>Tamam</button>`;
+            content.querySelector('[data-close-sheet]').addEventListener('click', () => sheet.close());
+            return;
+        }
+        const deletedGroups = check.groupsToDelete || [];
+        content.innerHTML = `
+            <p class="sayfam-text">Hesabın; adın, kullanıcı adın, profil resmin, tüm gruplardaki okuma ve alışkanlık kayıtların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+            ${deletedGroups.length ? `<p class="sayfam-text">Tek üyesi olduğun şu gruplar da silinecek:</p>
+            <ul class="sayfam-list">${deletedGroups.map(group => `<li>${escapeHtml(group.groupName)}</li>`).join('')}</ul>` : ''}
+            <label class="sayfam-field">
+                <span>${user.hasPassword ? 'Onaylamak için şifreni yaz' : `Onaylamak için kullanıcı adını yaz (${escapeHtml(user.username)})`}</span>
+                <input type="${user.hasPassword ? 'password' : 'text'}" name="confirmation" autocomplete="${user.hasPassword ? 'current-password' : 'off'}" autocapitalize="none" maxlength="72">
+            </label>
+            <p class="sayfam-form-message" role="alert" hidden></p>
+            <button type="submit" class="sayfam-submit is-danger">Hesabımı kalıcı olarak sil</button>`;
+        content.addEventListener('submit', async event => {
+            event.preventDefault();
+            const value = content.elements.confirmation.value;
+            if (!value) return;
+            setFormBusy(content, true);
+            try {
+                await account().deleteAccount(user.hasPassword ? { password: value } : { confirmUsername: value });
+                sheet.close();
+            } catch (error) {
+                formMessage(content, error.message);
+                setFormBusy(content, false);
+            }
+        });
+    }
+
+    // ---------- Olaylar ----------
+    function onPageClick(event) {
+        const pendingButton = event.target.closest('[data-invitation-accept], [data-invitation-reject], [data-request-cancel]');
+        if (pendingButton) {
+            if (!pendingButton.disabled) handlePendingAction(pendingButton);
+            return;
+        }
+        const link = event.target.closest('a[data-sayfam-route]');
+        if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            navigate(link.getAttribute('href'));
+            return;
+        }
+        if (event.target.closest('#sayfamSettingsButton')) {
+            openSettings();
+            return;
+        }
+        if (event.target.closest('[data-sayfam-edit-profile]')) {
+            openProfileEditor();
+            return;
+        }
+        if (event.target.closest('[data-sayfam-username]')) {
+            openUsernameEditor();
+            return;
+        }
+        if (event.target.closest('[data-sayfam-login]')) {
+            window.RoTaKipAuthGate?.open();
+            return;
+        }
+        if (event.target.closest('#sayfamInviteCodeButton')) {
+            window.RoTaKipInviteCode?.open();
+            return;
+        }
+        if (event.target.closest('#sayfamCreateGroupButton')) {
+            window.RoTaKipSayfamCreateGroup?.open();
+        }
+    }
+
+    function init() {
+        if (!initialized) {
+            initialized = true;
+            page()?.addEventListener('click', onPageClick);
+            if (page()) stats()?.bind(page(), render);
+            window.addEventListener('rotakip:account-changed', event => {
+                if (event.detail?.switched) {
+                    groupDetails = new Map();
+                    pending = { invitations: [], requests: [] };
+                    stats()?.reset();
+                }
+                render();
+                if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), stats()?.load()]).then(render);
+                if (event.detail?.account && pendingJoinCode) {
+                    const code = pendingJoinCode;
+                    pendingJoinCode = null;
+                    window.RoTaKipGroupMembership?.openLinkCode(code);
+                }
+            });
+            window.addEventListener('rotakip:membership-changed', () => Promise.all([loadPending(), stats()?.load()]).then(render));
+        }
+        return refresh();
+    }
+
+    window.RoTaKipSayfamTab = {
+        init,
+        resume: refresh,
+        destroy() {}
+    };
+})();

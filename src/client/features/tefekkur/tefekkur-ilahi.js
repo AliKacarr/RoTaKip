@@ -100,7 +100,7 @@
         };
     }
 
-    // --- Kayıtlı tercihler (yalnız bu cihazda) ------------------------------------------------
+    // --- Kayıtlı tercihler (cihazda; girişli hesapta shared/account-sync.js hesaba eşitler) ----
 
     function loadStats() {
         try {
@@ -116,6 +116,13 @@
     function saveStats() {
         ns.writeStorage(STORAGE_KEY, JSON.stringify(state.stats));
     }
+
+    // Hesap eşitlemesi ya da başka sekme kaydı değiştirince yeniden okunur.
+    window.addEventListener('storage', event => {
+        if (event.key !== STORAGE_KEY) return;
+        state.stats = { v: 1, items: {} };
+        loadStats();
+    });
 
     function statsOf(videoId) {
         return ns.ilahiQueue.statsOf(state.stats.items, videoId);
@@ -351,7 +358,7 @@
 
     function renderToggle(forcedState) {
         const { toggle } = state.elements;
-        const playing = ns.ilahiPlayer.isPlaying();
+        const playing = ns.ilahiPlayer.isPlaying() || ns.ilahiPlayer.isPendingPlay();
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
         toggle.querySelector('i').className = `fa-solid ${playing ? 'fa-pause' : 'fa-play'}`;
         syncBar(forcedState);
@@ -434,13 +441,19 @@
 
     function togglePlayback() {
         clearAdvanceTimer();
-        if (ns.ilahiPlayer.isPlaying()) {
+        if (ns.ilahiPlayer.isPlaying() || ns.ilahiPlayer.isPendingPlay()) {
+            const wasPending = ns.ilahiPlayer.isPendingPlay();
             ns.ilahiPlayer.pause();
+            // Hazır olmayan oynatıcıda durum olayı gelmez; bekleyen istek iptal edildiyse çubuk "duraklatıldı" olur.
+            if (wasPending) renderToggle('paused');
+            return;
         } else {
             // Varsayılan ilk ilahi Oynat ile başlatıldığında da alt çalar çubuğu devreye girer.
+            // Oynatıcı hâlâ yükleniyorsa istek hatırlanır ve hazır olunca çalar.
             ns.ilahiBar.engage();
             ns.ilahiPlayer.play();
         }
+        renderToggle();
     }
 
     // Yalnız açık 👎 ilahiyi karışımdan çıkarır; kısa geçilenler listede kalıp alta iner. Çalan ilahi

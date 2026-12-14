@@ -14,6 +14,12 @@ const SITE_ORIGIN = 'https://rotakip.net';
 // app-shell.html tüm sekmeler için ortaktır; arama motorları ilk HTML'deki başlık/canonical/açıklamayı
 // okuduğundan bunlar rota başına sunucuda yazılır (istemci shell-router.js sonradan aynı başlığı atar).
 const SHELL_PAGE_META = Object.freeze({
+  // Ana sayfa: Google (OAuth marka doğrulaması, arama sonucundaki site adı) uygulama adını burada arar,
+  // bu yüzden başlık yalnızca "RoTaKip"tir. Tarayıcıda adres app-shell.html'deki ilk betikle /tesbihat olur.
+  '/': {
+    title: 'RoTaKip',
+    description: 'RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur. Tesbihat, tefekkür, video ve makalelerle tek yerde.'
+  },
   '/gruplar': {
     title: 'RoTaKip · Gruplar',
     description: 'RoTaKip ile okuma gruplarına katılın, okuma alışkanlıklarınızı ve grup ilerlemenizi takip edin.'
@@ -30,9 +36,13 @@ const SHELL_PAGE_META = Object.freeze({
     title: 'RoTaKip · Videolar',
     description: 'RoTaKip Videolar: sohbet, ders ve ilahi videolarını izleyin, kaydedin ve takip edin.'
   },
-  '/makaleler': {
-    title: 'RoTaKip · Makaleler',
-    description: 'RoTaKip Makaleler: kategorilere göre makaleleri okuyun ve arayın.'
+  '/sayfam': {
+    title: 'RoTaKip · Sayfam',
+    description: 'RoTaKip Sayfam: hesabın, grupların ve kaydettiklerin tek yerde.'
+  },
+  '/kitaplik': {
+    title: 'RoTaKip · Kitaplık',
+    description: 'RoTaKip Kitaplık: kategorilere göre makaleleri okuyun ve arayın.'
   }
 });
 
@@ -193,8 +203,9 @@ function registerDropboxImageProxy(app, imageProxyLimiter) {
 }
 
 function registerPublicPageRoutes(app, { publicPath, imageProxyLimiter }) {
+  // Yönlendirme yok: kök adres 200 ile shell'i ("RoTaKip" başlığıyla) döndürür.
   app.get('/', (req, res) => {
-    res.redirect(302, '/tesbihat');
+    return sendAppShell(res, publicPath, '/', SHELL_PAGE_META['/']);
   });
 
   app.get('/gruplar', (req, res) => {
@@ -225,7 +236,18 @@ function registerPublicPageRoutes(app, { publicPath, imageProxyLimiter }) {
     return sendAppShell(res, publicPath, `/grup/${encodeURIComponent(req.params.groupId)}/`, null);
   });
 
-  app.get(['/tesbihat', '/videolar', '/tefekkur', '/makaleler'], (req, res) => {
+  // Grup davet linki: Sayfam açılır ve kodla katılma paneli gelir (girişsizse önce giriş kapısı).
+  app.get('/katil/:code', (req, res) => {
+    const code = String(req.params.code || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16);
+    return res.redirect(302, code ? `/sayfam?katil=${encodeURIComponent(code)}` : '/sayfam');
+  });
+
+  // Eski Makaleler adresi (paylaşılmış linkler): sorgu korunarak Kitaplık'a kalıcı yönlendirilir.
+  app.get('/makaleler', (req, res) => {
+    return res.redirect(301, appendQueryString('/kitaplik', req.query));
+  });
+
+  app.get(['/tesbihat', '/videolar', '/tefekkur', '/kitaplik', '/sayfam'], (req, res) => {
     const pagePath = req.path.replace(/\/+$/, '').toLowerCase();
     return sendAppShell(res, publicPath, pagePath, SHELL_PAGE_META[pagePath]);
   });

@@ -1,56 +1,38 @@
 'use strict';
 
-const mongoose = require('mongoose');
-
+// Grup sayfası ve grup dizini için hesap/üyelik uçları (eski istemcinin yanıt biçimi korunur).
+// Hesabın kendisi: modules/accounts/account.routes.js (/api/account/*).
 function registerAuthRoutes(app, dependencies) {
   const {
     UserGroup,
-    USER_VISIBILITY_ACTIVE,
     activeUserQuery,
     getGroupCollections,
+    getSessionAccount,
     groupMonthStatsService,
-    isProduction,
     isActiveUser,
+    isProduction,
+    membershipService,
     normalizeAmountType,
     normalizeInactiveMemberAction,
     normalizeReadingEditPolicy,
     requireGroupAuth,
     safeUser,
-    saveSession,
     sessionCookieName,
-    setSessionMembership
+    signOutSession
   } = dependencies;
 
+  // Grup dizinindeki "Gruplarım": hesabın aktif üyelikleri.
   app.get('/api/auth/memberships', async (req, res) => {
     try {
-      const memberships = req.session.memberships || {};
-      const groupIds = Object.keys(memberships);
-      if (groupIds.length === 0) return res.json({ memberships: [] });
+      const account = await getSessionAccount(req);
+      const groupIds = (account?.groups || []).map(group => group.groupId);
+      if (!groupIds.length) return res.json({ memberships: [] });
 
       const groups = await UserGroup.find({ groupId: { $in: groupIds } }).lean();
-      const existingIds = new Set(groups.map(group => group.groupId));
-      for (const groupId of groupIds) {
-        if (!existingIds.has(groupId)) delete req.session.memberships[groupId];
-      }
-
       const result = await Promise.all(groups.map(async group => {
-        const membership = memberships[group.groupId];
         const { users } = getGroupCollections(group.groupId);
-
-        // Oturum kaydı tek başına üyelik kanıtı değildir. Kullanıcı başka bir
-        // cihazdan silinmiş olabileceği için ana sayfada gerçek kaydı doğrula.
-        const membershipUserId = String(membership?.userId || '');
-        const user = mongoose.Types.ObjectId.isValid(membershipUserId)
-          ? await users.findById(membershipUserId).select('_id authority visibility').lean()
-          : null;
-        if (!user || !isActiveUser(user)) {
-          delete req.session.memberships[group.groupId];
-          return null;
-        }
-
-        // Veritabanındaki güncel yetkiyi oturuma yansıt.
-        membership.authority = user.authority;
-        membership.visibility = USER_VISIBILITY_ACTIVE;
+        const user = await users.findById(account._id).select('_id authority visibility').lean();
+        if (!user || !isActiveUser(user)) return null;
 
         // Grup dizini kartındaki "bu ay" bilgisi; hesaplanamazsa kart onsuz çizilir.
         let monthStats = null;
@@ -64,7 +46,7 @@ function registerAuthRoutes(app, dependencies) {
 
         return {
           groupId: group.groupId,
-          userId: membership.userId,
+          userId: String(account._id),
           authority: user.authority,
           groupName: group.groupName,
           description: group.description,
@@ -79,7 +61,12 @@ function registerAuthRoutes(app, dependencies) {
         };
       }));
 
-      await saveSession(req);
+      // Silinmiş grup dizinde kalmışsa temizlenir.
+      const foundIds = new Set(groups.map(group => group.groupId));
+      await Promise.all(groupIds.filter(groupId => !foundIds.has(groupId)).map(groupId =>
+        membershipService.removeAccountGroup(account._id, groupId).catch(() => {})
+      ));
+
       res.json({ memberships: result.filter(Boolean) });
     } catch (error) {
       console.error('Oturum grupları alınamadı:', error);
@@ -94,17 +81,22 @@ function registerAuthRoutes(app, dependencies) {
       if (!group) return res.status(404).json({ error: 'Grup bulunamadı' });
 
       const { users } = getGroupCollections(groupId);
-      const user = await users.findById(req.auth.userId).lean();
-      if (!user || !isActiveUser(user)) {
-        delete req.session.memberships[groupId];
-        await saveSession(req);
-        return res.status(401).json({ error: 'Oturum kullanıcısı bulunamadı' });
+      const [user, account] = await Promise.all([
+        users.findById(req.auth.accountId).lean(),
+        getSessionAccount(req)
+      ]);
+      if (!user || !isActiveUser(user) || !account) {
+        return res.status(401).json({ code: 'NOT_MEMBER', error: 'Oturum kullanıcısı bulunamadı' });
       }
 
-      setSessionMembership(req, groupId, user);
-      await saveSession(req);
       res.json({
-        user: safeUser(user, true),
+        user: {
+          ...safeUser(user, true),
+          // Kimlik bilgileri hesaptan gelir (gruptaki kopya eskimiş olabilir).
+          name: account.name || user.name,
+          profileImage: account.profileImage || user.profileImage,
+          username: account.username
+        },
         group: {
           ...group,
           amountType: normalizeAmountType(group.amountType),
@@ -118,26 +110,17 @@ function registerAuthRoutes(app, dependencies) {
     }
   });
 
+  // Tek hesap olduğu için gruptan "çıkış" hesabın oturumunu kapatır.
   app.post('/api/auth/logout/:groupId', async (req, res) => {
-    const { groupId } = req.params;
-    if (req.session.memberships) delete req.session.memberships[groupId];
-    const hasMemberships = Object.keys(req.session.memberships || {}).length > 0;
-    const hasJoinClaims = Object.keys(req.session.joinClaims || {}).length > 0;
-
-    if (!hasMemberships) delete req.session.memberships;
-
-    if (!hasMemberships && !hasJoinClaims) {
-      return req.session.destroy(error => {
-        if (error) return res.status(500).json({ error: 'Oturum kapatılamadı' });
-        res.clearCookie(sessionCookieName, { httpOnly: true, sameSite: 'lax', secure: isProduction, path: '/' });
-        res.json({ success: true });
-      });
+    try {
+      await signOutSession(req);
+      res.clearCookie(sessionCookieName, { httpOnly: true, sameSite: 'lax', secure: isProduction, path: '/' });
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Oturum kapatılamadı:', error);
+      res.status(500).json({ error: 'Oturum kapatılamadı' });
     }
-    await saveSession(req);
-    res.json({ success: true });
   });
-
-
 }
 
 module.exports = {
