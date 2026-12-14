@@ -94,14 +94,28 @@ window.openDailyGift = async function openDailyGift() {
     content.appendChild(description);
 
     const videoUrl = esma.esmaulhusna_video_url;
+    // Videolar sekmesinde bulunan video YouTube'a gitmeden sitenin izleme sayfasında açılır.
+    const siteVideoId = /^[\w-]{11}$/.test(esma.esmaulhusna_site_video_id || '') ? esma.esmaulhusna_site_video_id : '';
+    let sheet = null;
     const thumbnail = videoUrl && isSafeExternalUrl(videoUrl) ? getYouTubeThumbnail(videoUrl) : null;
     if (thumbnail) {
         const link = document.createElement('a');
         link.className = 'daily-gift-video-link';
-        link.href = videoUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
         link.setAttribute('aria-label', `${esma.esmaulhusna_name} videosunu izle`);
+        if (siteVideoId) {
+            const watchPath = `/videolar?izle=${siteVideoId}`;
+            link.href = watchPath;
+            link.addEventListener('click', event => {
+                if (typeof window.navigateRoTaKip !== 'function' || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                sheet?.close();
+                window.navigateRoTaKip(watchPath);
+            });
+        } else {
+            link.href = videoUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+        }
         const image = document.createElement('img');
         image.className = 'daily-gift-video-thumbnail';
         image.src = thumbnail;
@@ -119,7 +133,7 @@ window.openDailyGift = async function openDailyGift() {
     quote.textContent = 'En güzel isimler Allah\'ındır; bu güzel isimlerle O\'na dua edin. (A\'râf Sûresi, 180)';
     content.appendChild(quote);
 
-    window.RoTaKipBottomSheet.open({
+    sheet = window.RoTaKipBottomSheet.open({
         title: esma.esmaulhusna_name || 'Esmaül Hüsna',
         subtitle: 'Günün hediyesi',
         className: 'daily-gift-panel',

@@ -273,3 +273,8 @@ body.app-menu-open {
     transition: none;
   }
 }
+
+/* Android uygulamasında çerez kutusu yok; onay otomatik verilir (cookies.js). */
+html[data-native-app] [data-app-menu-cookies] {
+  display: none;
+}

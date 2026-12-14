@@ -349,11 +349,34 @@
         renderToggle();
     }
 
-    function renderToggle() {
+    function renderToggle(forcedState) {
         const { toggle } = state.elements;
         const playing = ns.ilahiPlayer.isPlaying();
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
         toggle.querySelector('i').className = `fa-solid ${playing ? 'fa-pause' : 'fa-play'}`;
+        syncBar(forcedState);
+    }
+
+    // Alttaki çalar çubuğunun durumu: ses gelene kadar "loading", sonra "playing"; duraklatılınca "paused".
+    function barState() {
+        const { STATES } = ns.ilahiPlayer;
+        const code = ns.ilahiPlayer.state();
+        if (code === STATES.PLAYING) return 'playing';
+        if (code === STATES.PAUSED || code === STATES.CUED) return 'paused';
+        return 'loading';
+    }
+
+    function syncBar(forcedState) {
+        const ilahi = current();
+        const stats = ilahi ? statsOf(ilahi.videoId) : ns.ilahiQueue.emptyStats();
+        ns.ilahiBar.update({
+            videoId: ilahi ? ilahi.videoId : '',
+            title: ilahi ? ilahi.baslik : '',
+            channel: ilahi ? ilahi.kanalAdi : '',
+            state: forcedState || barState(),
+            liked: Boolean(stats.liked),
+            disliked: Boolean(stats.disliked)
+        });
     }
 
     // --- Çalma akışı --------------------------------------------------------------------------
@@ -387,8 +410,11 @@
         if (!ilahi) return;
         state.trackStarted = false;
         ns.ilahiPlayer.load(ilahi.videoId, { autoplay: true });
+        // Alt çalar çubuğu hemen "yükleniyor" gösterir; ses başlayınca oynatıcı olayı durumu "çalıyor"a çevirir.
+        ns.ilahiBar.engage();
         ensureQueueRendered();
         renderCurrent();
+        syncBar('loading');
     }
 
     // Kullanıcı kaynaklı geçişler mevcut ilahinin dinlenme süresini değerlendirir; otomatik geçişler etmez.
@@ -408,8 +434,13 @@
 
     function togglePlayback() {
         clearAdvanceTimer();
-        if (ns.ilahiPlayer.isPlaying()) ns.ilahiPlayer.pause();
-        else ns.ilahiPlayer.play();
+        if (ns.ilahiPlayer.isPlaying()) {
+            ns.ilahiPlayer.pause();
+        } else {
+            // Varsayılan ilk ilahi Oynat ile başlatıldığında da alt çalar çubuğu devreye girer.
+            ns.ilahiBar.engage();
+            ns.ilahiPlayer.play();
+        }
     }
 
     // Yalnız açık 👎 ilahiyi karışımdan çıkarır; kısa geçilenler listede kalıp alta iner. Çalan ilahi
@@ -514,6 +545,9 @@
             return;
         }
         state.index = index;
+        // Oynatıcı hazırlanırken de alt çubuk "yükleniyor" göstersin.
+        ns.ilahiBar.engage();
+        syncBar('loading');
         if (rebuildList) renderList();
         ns.ilahiPlayer.ensure(videoId)
             .then(() => {
@@ -537,6 +571,8 @@
             clearAdvanceTimer();
             state.errorStreak = 0;
             state.started = true;
+            // Oynatma hangi yoldan başlarsa başlasın (iframe'in kendi düğmesi dâhil) çubuk etkin olur.
+            ns.ilahiBar.engage();
             const ilahi = current();
             if (ilahi && !state.trackStarted) {
                 state.trackStarted = true;
@@ -556,7 +592,10 @@
     function handlePlayerError() {
         state.trackStarted = false;
         state.errorStreak += 1;
-        if (state.errorStreak > Math.min(state.queue.length, MAX_ERROR_STREAK)) return;
+        if (state.errorStreak > Math.min(state.queue.length, MAX_ERROR_STREAK)) {
+            syncBar('paused');
+            return;
+        }
         scheduleAdvance(ERROR_NEXT_DELAY_MS);
     }
 
@@ -566,6 +605,7 @@
         clearAdvanceTimer();
         finishTrack(false);
         ns.ilahiPlayer.destroy();
+        ns.ilahiBar.reset();
         state.queue = [];
         state.index = -1;
         state.trackStarted = false;
@@ -603,6 +643,8 @@
     function hide() {
         state.visible = false;
         setScrollToTopVisible(false);
+        // Başka görünüme geçince alt çubuk kalkar; çalan ilahi köşedeki mini oynatıcıda sürer.
+        ns.ilahiBar.unwatch();
         if (!ns.ilahiPlayer.exists()) return;
         if (state.started) ns.ilahiPlayer.dock();
         else dispose();
@@ -638,6 +680,7 @@
             renderCurrent();
         }
         ns.ilahiPlayer.attach(slot);
+        ns.ilahiBar.watch(slot);
     }
 
     // --- Menü: Yeni ilahi öner / videoyu bildir ----------------------------------------------------
@@ -825,6 +868,14 @@
                 onMiniToggle: togglePlayback,
                 onMiniClose: dispose,
                 onMiniOpen: openFull
+            });
+            ns.ilahiBar.configure({
+                onToggle: togglePlayback,
+                onPrev: () => goTo(state.index > 0 ? state.index - 1 : 0),
+                onNext: () => goTo(state.index + 1),
+                onLike: toggleLike,
+                onDislike: toggleDislike,
+                onShare: shareCurrent
             });
             bindEvents();
             renderCurrent();

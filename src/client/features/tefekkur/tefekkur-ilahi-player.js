@@ -481,6 +481,10 @@
                 if (ready) player.playVideo();
             },
             isReady: () => ready,
+            // Videoyu verilen saniyeye sarar (çalma/duraklatma durumu korunur).
+            seekTo(seconds) {
+                if (ready) player.seekTo(Math.max(0, Number(seconds) || 0), true);
+            },
             setInfo(title, channel) {
                 info = { title: title || '', channel: channel || '' };
                 applyInfo();

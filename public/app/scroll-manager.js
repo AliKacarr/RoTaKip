@@ -2,10 +2,16 @@ let bound = false;
 let routeEnabled = false;
 // Rota dışından (örn. Tefekkür > İlahi bölümü) istenen açma; rota değişince sıfırlanmaz.
 let extraEnabled = false;
+// Dışarıdan (örn. İlahi alt çalar çubuğu açıkken) kaydırma eşiğine bakmadan gösterme isteği.
+let extraShow = false;
 let button = null;
 
+// `detail.enabled`: düğmeyi bu bölümde açar/kapatır; `detail.show`: eşiği beklemeden görünür kılar.
+// Yalnız olayda bulunan alan güncellenir.
 window.addEventListener('rotakip:scroll-to-top-visibility', event => {
-  extraEnabled = Boolean(event.detail?.enabled);
+  const detail = event.detail || {};
+  if ('enabled' in detail) extraEnabled = Boolean(detail.enabled);
+  if ('show' in detail) extraShow = Boolean(detail.show);
   updateButtonVisibility();
 });
 
@@ -15,7 +21,7 @@ function updateButtonVisibility() {
   const root = document.documentElement;
   const atBottom = window.scrollY > 160 && window.innerHeight + window.scrollY >= root.scrollHeight - 80;
   const enabled = routeEnabled || extraEnabled;
-  const shouldShow = enabled && (window.scrollY > 700 || atBottom);
+  const shouldShow = enabled && (extraShow || window.scrollY > 700 || atBottom);
   button.hidden = !enabled;
   button.classList.toggle('show', shouldShow);
   button.classList.toggle('hidden', !shouldShow);

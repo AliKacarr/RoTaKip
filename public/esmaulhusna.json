@@ -4,532 +4,608 @@
         "esmaulhusna_name": "ALLAH",
         "esmaulhusna_arabic": "اللَّهُ",
         "esmaulhusna_description": "Varlığı zorunlu olan ve bütün övgülere layık bulunan zâtın husûsî ve en kapsamlı ism-i şerifi.",
-        "esmaulhusna_video_url": "https://youtu.be/SP_HcCBFugQ?si=JDkygJ8vnyb9KTir"
+        "esmaulhusna_video_url": "https://youtu.be/SP_HcCBFugQ?si=JDkygJ8vnyb9KTir",
+        "esmaulhusna_site_video_id": "SP_HcCBFugQ"
     },
     {
         "id": 2,
         "esmaulhusna_name": "ER-RAHMAN",
         "esmaulhusna_arabic": "الرَّحْمَنُ",
         "esmaulhusna_description": "Bütün mahlûkâta merhamet eden, hepsine de nîmetler veren.",
-        "esmaulhusna_video_url": "https://youtu.be/_fpGS5dfSEI?si=OM4OctxhLFsvi_pk"
+        "esmaulhusna_video_url": "https://youtu.be/_fpGS5dfSEI?si=OM4OctxhLFsvi_pk",
+        "esmaulhusna_site_video_id": "_fpGS5dfSEI"
     },
     {
         "id": 3,
         "esmaulhusna_name": "ER-RAHİM",
         "esmaulhusna_arabic": "الرَّحِيمُ",
         "esmaulhusna_description": "Pek ziyâde merhamet edici, bilhassa mü'minlere rahmet eden.",
-        "esmaulhusna_video_url": "https://youtu.be/l8lh_GyWBK8?si=DUUL6vggSQsFxWzZ"
+        "esmaulhusna_video_url": "https://youtu.be/l8lh_GyWBK8?si=DUUL6vggSQsFxWzZ",
+        "esmaulhusna_site_video_id": "l8lh_GyWBK8"
     },
     {
         "id": 4,
         "esmaulhusna_name": "EL-MELİK",
         "esmaulhusna_arabic": "الْمَلِكُ",
         "esmaulhusna_description": "Bütün varlıkların sahibi ve hükümdârı.",
-        "esmaulhusna_video_url": "https://youtu.be/GEf6_9Xj0JI?si=mJCSS84Pp-xs61Hv"
+        "esmaulhusna_video_url": "https://youtu.be/GEf6_9Xj0JI?si=mJCSS84Pp-xs61Hv",
+        "esmaulhusna_site_video_id": "GEf6_9Xj0JI"
     },
     {
         "id": 5,
         "esmaulhusna_name": "EL-KUDDUS",
         "esmaulhusna_arabic": "الْقُدُّوسُ",
         "esmaulhusna_description": "Eksiklik ve kusurlardan münezzeh olan, bütün kemâl sıfatları kendisinde toplayan.",
-        "esmaulhusna_video_url": "https://youtu.be/0VIxQqvKyFw?si=7Rg38U2dmWJmKrZY"
+        "esmaulhusna_video_url": "https://youtu.be/0VIxQqvKyFw?si=7Rg38U2dmWJmKrZY",
+        "esmaulhusna_site_video_id": "0VIxQqvKyFw"
     },
     {
         "id": 6,
         "esmaulhusna_name": "ES-SELAM",
         "esmaulhusna_arabic": "السَّلَامُ",
         "esmaulhusna_description": "Esenlik ve selâmet veren, yaratılmışlara özgü değişikliklerden ve yok oluştan münezzeh olan.",
-        "esmaulhusna_video_url": "https://youtu.be/dPCwelL0kQo?si=1dVjlrhTqZ-sS85q"
+        "esmaulhusna_video_url": "https://youtu.be/dPCwelL0kQo?si=1dVjlrhTqZ-sS85q",
+        "esmaulhusna_site_video_id": "dPCwelL0kQo"
     },
     {
         "id": 7,
         "esmaulhusna_name": "EL-MÜ'MİN",
         "esmaulhusna_arabic": "الْمُؤْمِنُ",
         "esmaulhusna_description": "Bütün mahlûkâta emniyet ve güven veren ve kendisine güvenilen.",
-        "esmaulhusna_video_url": "https://youtu.be/zK95Gdx93IA?si=jTb9HnfGGkcxqviq"
+        "esmaulhusna_video_url": "https://youtu.be/zK95Gdx93IA?si=jTb9HnfGGkcxqviq",
+        "esmaulhusna_site_video_id": "zK95Gdx93IA"
     },
     {
         "id": 8,
         "esmaulhusna_name": "EL-MÜHEYMİN",
         "esmaulhusna_arabic": "الْمُهَيْمِنُ",
         "esmaulhusna_description": "Kâinatın bütün işlerini gözetip yöneten, her şeyi hükmü altına alan.",
-        "esmaulhusna_video_url": "https://youtu.be/Bfv1s3Hn3k0?si=byvFtgyVv15gJjai"
+        "esmaulhusna_video_url": "https://youtu.be/Bfv1s3Hn3k0?si=byvFtgyVv15gJjai",
+        "esmaulhusna_site_video_id": "Bfv1s3Hn3k0"
     },
     {
         "id": 9,
         "esmaulhusna_name": "EL-AZİZ",
         "esmaulhusna_arabic": "الْعَزِيزُ",
         "esmaulhusna_description": "Ulu, galip, her şeye üstün gelen izzet sahibi.",
-        "esmaulhusna_video_url": "https://youtu.be/MSf0QpjRxcA?si=y5SlYq3lVMvxcMSY"
+        "esmaulhusna_video_url": "https://youtu.be/MSf0QpjRxcA?si=y5SlYq3lVMvxcMSY",
+        "esmaulhusna_site_video_id": "MSf0QpjRxcA"
     },
     {
         "id": 10,
         "esmaulhusna_name": "EL-CEBBAR",
         "esmaulhusna_arabic": "الْجَبَّارُ",
         "esmaulhusna_description": "Dilediğini yaptırma gücüne sahip olan, her şeyi tasarrufu altına alan ve irâdesini her durumda yürüten.",
-        "esmaulhusna_video_url": "https://youtu.be/oBq9ZNSh758?si=TvQRXLWQtXuUxssP"
+        "esmaulhusna_video_url": "https://youtu.be/oBq9ZNSh758?si=TvQRXLWQtXuUxssP",
+        "esmaulhusna_site_video_id": "oBq9ZNSh758"
     },
     {
         "id": 11,
         "esmaulhusna_name": "EL-MÜTEKEBBİR",
         "esmaulhusna_arabic": "الْمُتَكَبِّرُ",
         "esmaulhusna_description": "Büyüklüğünü izhar eden, son derece ulu ve yüce.",
-        "esmaulhusna_video_url": "https://youtu.be/8kzffigyCBQ?si=rSOjKZDSLews_ldA"
+        "esmaulhusna_video_url": "https://youtu.be/8kzffigyCBQ?si=rSOjKZDSLews_ldA",
+        "esmaulhusna_site_video_id": "8kzffigyCBQ"
     },
     {
         "id": 12,
         "esmaulhusna_name": "EL-HALIK",
         "esmaulhusna_arabic": "الْخَالِقُ",
         "esmaulhusna_description": "Her şeyin yaratıcısı, hikmeti gereği her şeyi ölçülü yaratan.",
-        "esmaulhusna_video_url": "https://youtu.be/VaITF6Bef4g?si=JRe2tjX6mK80vgZQ"
+        "esmaulhusna_video_url": "https://youtu.be/VaITF6Bef4g?si=JRe2tjX6mK80vgZQ",
+        "esmaulhusna_site_video_id": "VaITF6Bef4g"
     },
     {
         "id": 13,
         "esmaulhusna_name": "EL-BARİ",
         "esmaulhusna_arabic": "الْبَارِئُ",
         "esmaulhusna_description": "Yoktan yaratan, maddesi ve örneği olmadan îcat eden.",
-        "esmaulhusna_video_url": "https://youtu.be/97Mh0StNizQ?si=76NXJ-QN8sjW_9Fo"
+        "esmaulhusna_video_url": "https://youtu.be/97Mh0StNizQ?si=76NXJ-QN8sjW_9Fo",
+        "esmaulhusna_site_video_id": "97Mh0StNizQ"
     },
     {
         "id": 14,
         "esmaulhusna_name": "EL-MUSAVVİR",
         "esmaulhusna_arabic": "الْمُصَوِّرُ",
         "esmaulhusna_description": "Varlığa şekil ve sûret veren.",
-        "esmaulhusna_video_url": "https://youtu.be/fDTQwATwLRE?si=X1_SRhfNrZTQhajw"
+        "esmaulhusna_video_url": "https://youtu.be/fDTQwATwLRE?si=X1_SRhfNrZTQhajw",
+        "esmaulhusna_site_video_id": "fDTQwATwLRE"
     },
     {
         "id": 15,
         "esmaulhusna_name": "EL-GAFFAR",
         "esmaulhusna_arabic": "الْغَفَّارُ",
         "esmaulhusna_description": "Kusur ve günahları örten, çokça bağışlayan.",
-        "esmaulhusna_video_url": "https://youtu.be/JTkJCbdkcvc?si=scFG_-Fski9EXPZT"
+        "esmaulhusna_video_url": "https://youtu.be/JTkJCbdkcvc?si=scFG_-Fski9EXPZT",
+        "esmaulhusna_site_video_id": "JTkJCbdkcvc"
     },
     {
         "id": 16,
         "esmaulhusna_name": "EL-KAHHAR",
         "esmaulhusna_arabic": "الْقَهَّارُ",
         "esmaulhusna_description": "Yenilmeyen, dilediğini yerine getiren, kendisine her şeyin boyun eğdiği yegâne kudret ve tasarruf sahibi.",
-        "esmaulhusna_video_url": "https://youtu.be/5kUQ8GR_vNg?si=rULbLhLgFKe2f_b2"
+        "esmaulhusna_video_url": "https://youtu.be/5kUQ8GR_vNg?si=rULbLhLgFKe2f_b2",
+        "esmaulhusna_site_video_id": "5kUQ8GR_vNg"
     },
     {
         "id": 17,
         "esmaulhusna_name": "EL-VEHHAB",
         "esmaulhusna_arabic": "الْوَهَّابُ",
         "esmaulhusna_description": "Karşılıksız olarak çokça nimet veren ve ihsanda bulunan.",
-        "esmaulhusna_video_url": "https://youtu.be/tTLPbXvvOZ4?si=EHjpjoDTmLvPr59u"
+        "esmaulhusna_video_url": "https://youtu.be/tTLPbXvvOZ4?si=EHjpjoDTmLvPr59u",
+        "esmaulhusna_site_video_id": "tTLPbXvvOZ4"
     },
     {
         "id": 18,
         "esmaulhusna_name": "ER-REZZAK",
         "esmaulhusna_arabic": "الرَّزَّاقُ",
         "esmaulhusna_description": "Maddî ve manevî bol rızık veren, her türlü rızık imkânlarını yaratan.",
-        "esmaulhusna_video_url": "https://youtu.be/jsv91V-oMOo?si=GgB8JXoF4tzdn6oY"
+        "esmaulhusna_video_url": "https://youtu.be/jsv91V-oMOo?si=GgB8JXoF4tzdn6oY",
+        "esmaulhusna_site_video_id": "jsv91V-oMOo"
     },
     {
         "id": 19,
         "esmaulhusna_name": "EL-FETTAH",
         "esmaulhusna_arabic": "الْفَتَّاحُ",
         "esmaulhusna_description": "Hayır kapılarını açan, hükmüyle adaleti sağlayan.",
-        "esmaulhusna_video_url": "https://youtu.be/8jANHkllRAk?si=EClmPHFckKyi6PqU"
+        "esmaulhusna_video_url": "https://youtu.be/8jANHkllRAk?si=EClmPHFckKyi6PqU",
+        "esmaulhusna_site_video_id": "8jANHkllRAk"
     },
     {
         "id": 20,
         "esmaulhusna_name": "EL-ALİM",
         "esmaulhusna_arabic": "الْعَلِيمُ",
         "esmaulhusna_description": "İlmi her şeyi kuşatan.",
-        "esmaulhusna_video_url": "https://youtu.be/bAnRQ8T6a0w?si=u_9myDTeVBIomtwU"
+        "esmaulhusna_video_url": "https://youtu.be/bAnRQ8T6a0w?si=u_9myDTeVBIomtwU",
+        "esmaulhusna_site_video_id": "bAnRQ8T6a0w"
     },
     {
         "id": 21,
         "esmaulhusna_name": "EL-KABIZ",
         "esmaulhusna_arabic": "الْقَابِضُ",
         "esmaulhusna_description": "Her şeyi teslim alan, hikmeti gereği rızkı ve her türlü nimeti ölçülü veren, eceli gelenlerin ruhlarını teslim alan.",
-        "esmaulhusna_video_url": "https://youtu.be/A8M-CMLPT-s?si=rZBOqG3_UdqK7b-A"
+        "esmaulhusna_video_url": "https://youtu.be/A8M-CMLPT-s?si=rZBOqG3_UdqK7b-A",
+        "esmaulhusna_site_video_id": "A8M-CMLPT-s"
     },
     {
         "id": 22,
         "esmaulhusna_name": "EL-BASIT",
         "esmaulhusna_arabic": "الْبَاسِطُ",
         "esmaulhusna_description": "Rızkı ve her türlü rızık imkânını genişleten, ömürleri uzatan.",
-        "esmaulhusna_video_url": "https://youtu.be/jpoiEjYV-uA?si=bZwukaUPZPXSrbTC"
+        "esmaulhusna_video_url": "https://youtu.be/jpoiEjYV-uA?si=bZwukaUPZPXSrbTC",
+        "esmaulhusna_site_video_id": "jpoiEjYV-uA"
     },
     {
         "id": 23,
         "esmaulhusna_name": "EL-HAFID",
         "esmaulhusna_arabic": "الْخَافِضُ",
         "esmaulhusna_description": "Kâfirleri ve zalimleri alçaltan.",
-        "esmaulhusna_video_url": "https://youtu.be/H-UzebT2HqM?si=WAHkh4A0oQRcKtcb"
+        "esmaulhusna_video_url": "https://youtu.be/H-UzebT2HqM?si=WAHkh4A0oQRcKtcb",
+        "esmaulhusna_site_video_id": "H-UzebT2HqM"
     },
     {
         "id": 24,
         "esmaulhusna_name": "ER-RAFİ",
         "esmaulhusna_arabic": "الرَّافِعُ",
         "esmaulhusna_description": "Müminleri yükselten, izzetli ve şerefli kılan.",
-        "esmaulhusna_video_url": "https://youtu.be/998wX1akGKk?si=jRO8XwRmTb6LTzPV"
+        "esmaulhusna_video_url": "https://youtu.be/998wX1akGKk?si=jRO8XwRmTb6LTzPV",
+        "esmaulhusna_site_video_id": "998wX1akGKk"
     },
     {
         "id": 25,
         "esmaulhusna_name": "EL-MUİZZ",
         "esmaulhusna_arabic": "الْمُعِزُّ",
         "esmaulhusna_description": "Yücelten, güçlü ve aziz kılan.",
-        "esmaulhusna_video_url": "https://youtu.be/ZQSG1YwpkFo?si=M8H4dPlWS4-aFhZP"
+        "esmaulhusna_video_url": "https://youtu.be/ZQSG1YwpkFo?si=M8H4dPlWS4-aFhZP",
+        "esmaulhusna_site_video_id": "ZQSG1YwpkFo"
     },
     {
         "id": 26,
         "esmaulhusna_name": "EL-MÜZİLL",
         "esmaulhusna_arabic": "الْمُذِلُّ",
         "esmaulhusna_description": "Boyun eğdiren, değersiz kılan.",
-        "esmaulhusna_video_url": "https://youtu.be/5QMRdmfBIr8?si=8mKWTlEqzn3F9FFD"
+        "esmaulhusna_video_url": "https://youtu.be/5QMRdmfBIr8?si=8mKWTlEqzn3F9FFD",
+        "esmaulhusna_site_video_id": "5QMRdmfBIr8"
     },
     {
         "id": 27,
         "esmaulhusna_name": "ES-SEMİ",
         "esmaulhusna_arabic": "السَّمِيعُ",
         "esmaulhusna_description": "Her şeyi işiten.",
-        "esmaulhusna_video_url": "https://youtu.be/nFF_VbKxTtE?si=RaNoQvMSbxAZAWcS"
+        "esmaulhusna_video_url": "https://youtu.be/nFF_VbKxTtE?si=RaNoQvMSbxAZAWcS",
+        "esmaulhusna_site_video_id": "nFF_VbKxTtE"
     },
     {
         "id": 28,
         "esmaulhusna_name": "EL-BASİR",
         "esmaulhusna_arabic": "الْبَصِيرُ",
         "esmaulhusna_description": "Her şeyi gören.",
-        "esmaulhusna_video_url": "https://youtu.be/0ERM3nWjRa0?si=0oZTp7lPGMELdqeS"
+        "esmaulhusna_video_url": "https://youtu.be/0ERM3nWjRa0?si=0oZTp7lPGMELdqeS",
+        "esmaulhusna_site_video_id": "0ERM3nWjRa0"
     },
     {
         "id": 29,
         "esmaulhusna_name": "EL-HAKEM",
         "esmaulhusna_arabic": "الْحَكَمُ",
         "esmaulhusna_description": "Nihaî hükmü veren.",
-        "esmaulhusna_video_url": "https://youtu.be/xrFzGvyz0e8?si=EeGHWlPugWAm3YbH"
+        "esmaulhusna_video_url": "https://youtu.be/xrFzGvyz0e8?si=EeGHWlPugWAm3YbH",
+        "esmaulhusna_site_video_id": "xrFzGvyz0e8"
     },
     {
         "id": 30,
         "esmaulhusna_name": "EL-ADL",
         "esmaulhusna_arabic": "الْعَدْلُ",
         "esmaulhusna_description": "Adaletli, her şeyi yerli yerinde yapan.",
-        "esmaulhusna_video_url": "https://youtu.be/viCeLDlqLAQ?si=88CV5NhyfT5Yck5E"
+        "esmaulhusna_video_url": "https://youtu.be/viCeLDlqLAQ?si=88CV5NhyfT5Yck5E",
+        "esmaulhusna_site_video_id": "viCeLDlqLAQ"
     },
     {
         "id": 31,
         "esmaulhusna_name": "EL-LATİF",
         "esmaulhusna_arabic": "اللَّطِيفُ",
         "esmaulhusna_description": "En gizli ve ince hususları dahi bilen, lütufta bulunan, zâtı duyularla algılanamayan, fiillerini rıfk ile gerçekleştiren.",
-        "esmaulhusna_video_url": "https://youtu.be/C_NVJtoZtNQ?si=Motct25KzSEvbG08"
+        "esmaulhusna_video_url": "https://youtu.be/C_NVJtoZtNQ?si=Motct25KzSEvbG08",
+        "esmaulhusna_site_video_id": "C_NVJtoZtNQ"
     },
     {
         "id": 32,
         "esmaulhusna_name": "EL-HABİR",
         "esmaulhusna_arabic": "الْخَبِيرُ",
         "esmaulhusna_description": "Gizli ve açık her şeyden haberdar olan, dilediğini haber veren.",
-        "esmaulhusna_video_url": "https://youtu.be/woAExyBKL4o?si=r9AK3pW9oBwpzvuE"
+        "esmaulhusna_video_url": "https://youtu.be/woAExyBKL4o?si=r9AK3pW9oBwpzvuE",
+        "esmaulhusna_site_video_id": "woAExyBKL4o"
     },
     {
         "id": 33,
         "esmaulhusna_name": "EL-HALİM",
         "esmaulhusna_arabic": "الْحَلِيمُ",
         "esmaulhusna_description": "Sabırlı, acele ve kızgınlıkla muamele etmeyen, kudreti olduğu hâlde hemen cezalandırmayan.",
-        "esmaulhusna_video_url": "https://youtu.be/HJe1SJbKk_U?si=NAiciAepVYsLD0-c"
+        "esmaulhusna_video_url": "https://youtu.be/HJe1SJbKk_U?si=NAiciAepVYsLD0-c",
+        "esmaulhusna_site_video_id": "HJe1SJbKk_U"
     },
     {
         "id": 34,
         "esmaulhusna_name": "EL-AZİM",
         "esmaulhusna_arabic": "الْعَظِيمُ",
         "esmaulhusna_description": "Zât ve sıfatları bakımından pek yüce olan, azametli olan.",
-        "esmaulhusna_video_url": "https://youtu.be/tNPUgNyvvr8?si=2FufHyRoJhB_0nkX"
+        "esmaulhusna_video_url": "https://youtu.be/tNPUgNyvvr8?si=2FufHyRoJhB_0nkX",
+        "esmaulhusna_site_video_id": "tNPUgNyvvr8"
     },
     {
         "id": 35,
         "esmaulhusna_name": "EL-GAFUR",
         "esmaulhusna_arabic": "الْغَفُورُ",
         "esmaulhusna_description": "Çok affedici ve bağışlayıcı olan.",
-        "esmaulhusna_video_url": "https://youtu.be/_YaG6PZ3t0A?si=hRLJ0jR75-UMBFRb"
+        "esmaulhusna_video_url": "https://youtu.be/_YaG6PZ3t0A?si=hRLJ0jR75-UMBFRb",
+        "esmaulhusna_site_video_id": "_YaG6PZ3t0A"
     },
     {
         "id": 36,
         "esmaulhusna_name": "EŞ-ŞEKUR",
         "esmaulhusna_arabic": "الشَّكُورُ",
         "esmaulhusna_description": "Yapılan iyi amellerin karşılığını bolca veren.",
-        "esmaulhusna_video_url": "https://youtu.be/QLhGhPoFGus?si=Xx2OSnHR0XgjhLxP"
+        "esmaulhusna_video_url": "https://youtu.be/QLhGhPoFGus?si=Xx2OSnHR0XgjhLxP",
+        "esmaulhusna_site_video_id": "QLhGhPoFGus"
     },
     {
         "id": 37,
         "esmaulhusna_name": "EL-ALİYY",
         "esmaulhusna_arabic": "الْعَلِيُّ",
         "esmaulhusna_description": "Yücelik ve hükümranlıkta kendisine eşit veya kendisinden daha üstün bir varlık bulunmayan.",
-        "esmaulhusna_video_url": "https://youtu.be/cG0veNNdQgA?si=pAAk_4eH1lC2j8FK"
+        "esmaulhusna_video_url": "https://youtu.be/cG0veNNdQgA?si=pAAk_4eH1lC2j8FK",
+        "esmaulhusna_site_video_id": "cG0veNNdQgA"
     },
     {
         "id": 38,
         "esmaulhusna_name": "EL-KEBİR",
         "esmaulhusna_arabic": "الْكَبِيرُ",
         "esmaulhusna_description": "Zâtının ve sıfatlarının mahiyeti bilinemeyecek kadar büyük ve ulu olan.",
-        "esmaulhusna_video_url": "https://youtu.be/COQ8r3skcJw?si=FtZ4SLbvQxSAVRlR"
+        "esmaulhusna_video_url": "https://youtu.be/COQ8r3skcJw?si=FtZ4SLbvQxSAVRlR",
+        "esmaulhusna_site_video_id": "COQ8r3skcJw"
     },
     {
         "id": 39,
         "esmaulhusna_name": "EL-HAFİZ",
         "esmaulhusna_arabic": "الْحَفِيظُ",
         "esmaulhusna_description": "Her şey gözetiminde olan, koruyan ve kâinatı dengede tutan.",
-        "esmaulhusna_video_url": "https://youtu.be/11qSRA5Rsjs?si=ucLlIr_xjaM0RJvu"
+        "esmaulhusna_video_url": "https://youtu.be/11qSRA5Rsjs?si=ucLlIr_xjaM0RJvu",
+        "esmaulhusna_site_video_id": "11qSRA5Rsjs"
     },
     {
         "id": 40,
         "esmaulhusna_name": "EL-MUKİT",
         "esmaulhusna_arabic": "الْمُقِيتُ",
         "esmaulhusna_description": "Mahlukatın gıdasını yaratıp veren, güç yetiren ve koruyup gözeten.",
-        "esmaulhusna_video_url": "https://youtu.be/Oat7aRwlFE8?si=VEyw018MB6RVAsPS"
+        "esmaulhusna_video_url": "https://youtu.be/Oat7aRwlFE8?si=VEyw018MB6RVAsPS",
+        "esmaulhusna_site_video_id": "Oat7aRwlFE8"
     },
     {
         "id": 41,
         "esmaulhusna_name": "EL-HASİB",
         "esmaulhusna_arabic": "الْحَسِيبُ",
         "esmaulhusna_description": "Hesaba çeken, her şeyin neticesini bilen.",
-        "esmaulhusna_video_url": "https://youtu.be/p777l1oZ4JY?si=b7xzqXlxXtENPmhf"
+        "esmaulhusna_video_url": "https://youtu.be/p777l1oZ4JY?si=b7xzqXlxXtENPmhf",
+        "esmaulhusna_site_video_id": "p777l1oZ4JY"
     },
     {
         "id": 42,
         "esmaulhusna_name": "EL-CELİL",
         "esmaulhusna_arabic": "الْجَلِيلُ",
         "esmaulhusna_description": "Hiçbir kayıt ve kıyas kabul etmeksizin azamet sahibi, kıymeti ve mertebesi en yüce olan.",
-        "esmaulhusna_video_url": "https://youtu.be/gRS6EJln0wc?si=V0kF7-u8gZ57F_sv"
+        "esmaulhusna_video_url": "https://youtu.be/gRS6EJln0wc?si=V0kF7-u8gZ57F_sv",
+        "esmaulhusna_site_video_id": "gRS6EJln0wc"
     },
     {
         "id": 43,
         "esmaulhusna_name": "EL-KERİM",
         "esmaulhusna_arabic": "الْكَرِيمُ",
         "esmaulhusna_description": "Çok cömert, nimet ve ihsanı bol olan.",
-        "esmaulhusna_video_url": "https://youtu.be/qlSouHNX04A?si=42NCSP3Ac4Mn9_yM"
+        "esmaulhusna_video_url": "https://youtu.be/qlSouHNX04A?si=42NCSP3Ac4Mn9_yM",
+        "esmaulhusna_site_video_id": "qlSouHNX04A"
     },
     {
         "id": 44,
         "esmaulhusna_name": "ER-RAKİB",
         "esmaulhusna_arabic": "الرَّقِيبُ",
         "esmaulhusna_description": "Gözeten, koruyan ve bütün işler murakabesi/kontrolü altında olan.",
-        "esmaulhusna_video_url": "https://youtu.be/BMxaswxHosw?si=TpfB7rc8dv_JVD_v"
+        "esmaulhusna_video_url": "https://youtu.be/BMxaswxHosw?si=TpfB7rc8dv_JVD_v",
+        "esmaulhusna_site_video_id": "BMxaswxHosw"
     },
     {
         "id": 45,
         "esmaulhusna_name": "EL-MÜCİB",
         "esmaulhusna_arabic": "الْمُجِيبُ",
         "esmaulhusna_description": "Dua ve dilekleri kabul eden.",
-        "esmaulhusna_video_url": "https://youtu.be/uwT0QriAco0?si=swUyVmorir1wYnZq"
+        "esmaulhusna_video_url": "https://youtu.be/uwT0QriAco0?si=swUyVmorir1wYnZq",
+        "esmaulhusna_site_video_id": "uwT0QriAco0"
     },
     {
         "id": 46,
         "esmaulhusna_name": "EL-VASİ",
         "esmaulhusna_arabic": "الْوَاسِعُ",
         "esmaulhusna_description": "İlmi, rahmeti ve kudreti her şeyi kuşatan.",
-        "esmaulhusna_video_url": "https://youtu.be/xtzq5UagQJE?si=10adM_N0DpmwFEoi"
+        "esmaulhusna_video_url": "https://youtu.be/xtzq5UagQJE?si=10adM_N0DpmwFEoi",
+        "esmaulhusna_site_video_id": "xtzq5UagQJE"
     },
     {
         "id": 47,
         "esmaulhusna_name": "EL-HAKİM",
         "esmaulhusna_arabic": "الْحَكِيمُ",
         "esmaulhusna_description": "Her işi, emri ve yasağı yerli yerinde olan.",
-        "esmaulhusna_video_url": "https://youtu.be/k8psvZoSiD4?si=FfCJ5LOdMqrEQXix"
+        "esmaulhusna_video_url": "https://youtu.be/k8psvZoSiD4?si=FfCJ5LOdMqrEQXix",
+        "esmaulhusna_site_video_id": "k8psvZoSiD4"
     },
     {
         "id": 48,
         "esmaulhusna_name": "EL-VEDUD",
         "esmaulhusna_arabic": "الْوَدُودُ",
         "esmaulhusna_description": "Müminleri seven ve onlar tarafından da sevilen.",
-        "esmaulhusna_video_url": "https://youtu.be/VT6mbbhkE5Y?si=JB_2SeBXMoE_D0pY"
+        "esmaulhusna_video_url": "https://youtu.be/VT6mbbhkE5Y?si=JB_2SeBXMoE_D0pY",
+        "esmaulhusna_site_video_id": "VT6mbbhkE5Y"
     },
     {
         "id": 49,
         "esmaulhusna_name": "EL-MECİD",
         "esmaulhusna_arabic": "الْمَجِيدُ",
         "esmaulhusna_description": "Her türlü eksiklikten münezzeh, lütuf ve ikramı bol olan.",
-        "esmaulhusna_video_url": "https://youtu.be/HrsTdQBE-I8?si=7u_KzwHtay2X_d5j"
+        "esmaulhusna_video_url": "https://youtu.be/HrsTdQBE-I8?si=7u_KzwHtay2X_d5j",
+        "esmaulhusna_site_video_id": "HrsTdQBE-I8"
     },
     {
         "id": 50,
         "esmaulhusna_name": "EL-BAİS",
         "esmaulhusna_arabic": "الْبَاعِثُ",
         "esmaulhusna_description": "Ölüleri dirilten, peygamberler gönderen.",
-        "esmaulhusna_video_url": "https://youtu.be/a-8MllslN3E?si=vDU4yVOsJpVQzJ2P"
+        "esmaulhusna_video_url": "https://youtu.be/a-8MllslN3E?si=vDU4yVOsJpVQzJ2P",
+        "esmaulhusna_site_video_id": "a-8MllslN3E"
     },
     {
         "id": 51,
         "esmaulhusna_name": "EŞ-ŞEHİD",
         "esmaulhusna_arabic": "الشَّهِيدُ",
         "esmaulhusna_description": "Her şeye muttali olan, kendisine hiçbir şey gizli kalmayan.",
-        "esmaulhusna_video_url": "https://youtu.be/ait1G6eScA4?si=_IGYo97tnKVhEQgT"
+        "esmaulhusna_video_url": "https://youtu.be/ait1G6eScA4?si=_IGYo97tnKVhEQgT",
+        "esmaulhusna_site_video_id": "ait1G6eScA4"
     },
     {
         "id": 52,
         "esmaulhusna_name": "EL-HAKK",
         "esmaulhusna_arabic": "الْحَقُّ",
         "esmaulhusna_description": "Bizzat ve sürekli olarak var olan, varlığı kendinden olan, uluhiyet ve rububiyeti gerçek olan.",
-        "esmaulhusna_video_url": "https://youtu.be/skUCFHMMjg8?si=Ha5_WYFRK4g-Qk_C"
+        "esmaulhusna_video_url": "https://youtu.be/skUCFHMMjg8?si=Ha5_WYFRK4g-Qk_C",
+        "esmaulhusna_site_video_id": "skUCFHMMjg8"
     },
     {
         "id": 53,
         "esmaulhusna_name": "EL-VEKİL",
         "esmaulhusna_arabic": "الْوَكِيلُ",
         "esmaulhusna_description": "Bütün yaratıkların işlerinin görülmesinde güvenilip dayanılan, bu konuda tam yeterli olan.",
-        "esmaulhusna_video_url": "https://youtu.be/IRJSIyhJJQA?si=oudj5wk4hqCtP4gY"
+        "esmaulhusna_video_url": "https://youtu.be/IRJSIyhJJQA?si=oudj5wk4hqCtP4gY",
+        "esmaulhusna_site_video_id": "IRJSIyhJJQA"
     },
     {
         "id": 54,
         "esmaulhusna_name": "EL-KAVİ",
         "esmaulhusna_arabic": "الْقَوِيُّ",
         "esmaulhusna_description": "Gücü ve kuvveti her şeye yeten.",
-        "esmaulhusna_video_url": "https://youtu.be/oHirql7KxOU?si=e8Co2mX-_UViAEUV"
+        "esmaulhusna_video_url": "https://youtu.be/oHirql7KxOU?si=e8Co2mX-_UViAEUV",
+        "esmaulhusna_site_video_id": "oHirql7KxOU"
     },
     {
         "id": 55,
         "esmaulhusna_name": "EL-METİN",
         "esmaulhusna_arabic": "الْمَتِينُ",
         "esmaulhusna_description": "Âcizliği, zafiyeti ve güçsüzlüğü olmayan, güçlü olan.",
-        "esmaulhusna_video_url": "https://youtu.be/W6m7w1k-SJw?si=-XP7VOqmWw62fhDr"
+        "esmaulhusna_video_url": "https://youtu.be/W6m7w1k-SJw?si=-XP7VOqmWw62fhDr",
+        "esmaulhusna_site_video_id": "W6m7w1k-SJw"
     },
     {
         "id": 56,
         "esmaulhusna_name": "EL-VELİYY",
         "esmaulhusna_arabic": "الْوَلِيُّ",
         "esmaulhusna_description": "Müminlere dost ve yardımcı olan.",
-        "esmaulhusna_video_url": "https://youtu.be/sqpbViP9OrU?si=ZmxZYR0sdC13uaYO"
+        "esmaulhusna_video_url": "https://youtu.be/sqpbViP9OrU?si=ZmxZYR0sdC13uaYO",
+        "esmaulhusna_site_video_id": "sqpbViP9OrU"
     },
     {
         "id": 57,
         "esmaulhusna_name": "EL-HAMİD",
         "esmaulhusna_arabic": "الْحَمِيدُ",
         "esmaulhusna_description": "Çok övülen, bütün övgülere ve övgülerin en yücesine layık olan.",
-        "esmaulhusna_video_url": "https://youtu.be/x2dsekuXzYU?si=_SGrb3KIQyipMsm1"
+        "esmaulhusna_video_url": "https://youtu.be/x2dsekuXzYU?si=_SGrb3KIQyipMsm1",
+        "esmaulhusna_site_video_id": "x2dsekuXzYU"
     },
     {
         "id": 58,
         "esmaulhusna_name": "EL-MUHSİ",
         "esmaulhusna_arabic": "الْمُحْصِي",
         "esmaulhusna_description": "Gizli ve âşikâr her şeyin ölçü ve sayısını bütün ayrıntılarıyla bilen.",
-        "esmaulhusna_video_url": "https://youtu.be/vCxRru2Al7A?si=24bt2fBYhJ9N4FsC"
+        "esmaulhusna_video_url": "https://youtu.be/vCxRru2Al7A?si=24bt2fBYhJ9N4FsC",
+        "esmaulhusna_site_video_id": "vCxRru2Al7A"
     },
     {
         "id": 59,
         "esmaulhusna_name": "EL-MÜBDİ",
         "esmaulhusna_arabic": "الْمُبْدِئُ",
         "esmaulhusna_description": "Her şeyi yoktan var eden.",
-        "esmaulhusna_video_url": "https://youtu.be/1v0mX54bFTk?si=W7_bg5ZEPV_keYzL"
+        "esmaulhusna_video_url": "https://youtu.be/1v0mX54bFTk?si=W7_bg5ZEPV_keYzL",
+        "esmaulhusna_site_video_id": "1v0mX54bFTk"
     },
     {
         "id": 60,
         "esmaulhusna_name": "EL-MUİD",
         "esmaulhusna_arabic": "الْمُعِيدُ",
         "esmaulhusna_description": "Varlıkları ölümlerinden sonra tekrar yaratan.",
-        "esmaulhusna_video_url": "https://youtu.be/wUnC7tb6aak?si=53bH7bLlu8uDypi1"
+        "esmaulhusna_video_url": "https://youtu.be/wUnC7tb6aak?si=53bH7bLlu8uDypi1",
+        "esmaulhusna_site_video_id": "wUnC7tb6aak"
     },
     {
         "id": 61,
         "esmaulhusna_name": "EL-MUHYİ",
         "esmaulhusna_arabic": "الْمُحْيِي",
         "esmaulhusna_description": "Hayat veren, yaşatan ve dirilten.",
-        "esmaulhusna_video_url": "https://youtu.be/JNrVyQ5rq_g?si=B6rd5qSD4EKlqcbY"
+        "esmaulhusna_video_url": "https://youtu.be/JNrVyQ5rq_g?si=B6rd5qSD4EKlqcbY",
+        "esmaulhusna_site_video_id": "JNrVyQ5rq_g"
     },
     {
         "id": 62,
         "esmaulhusna_name": "EL-MÜMİT",
         "esmaulhusna_arabic": "الْمُمِيتُ",
         "esmaulhusna_description": "Öldüren, canları kabzeden.",
-        "esmaulhusna_video_url": "https://youtu.be/LyCKYRhLBrs?si=aXfQsy7FAUWyaHjA"
+        "esmaulhusna_video_url": "https://youtu.be/LyCKYRhLBrs?si=aXfQsy7FAUWyaHjA",
+        "esmaulhusna_site_video_id": "LyCKYRhLBrs"
     },
     {
         "id": 63,
         "esmaulhusna_name": "EL-HAYY",
         "esmaulhusna_arabic": "الْحَيُّ",
         "esmaulhusna_description": "Ezelî ve ebedî olarak diri ve ölümsüz olan.",
-        "esmaulhusna_video_url": "https://youtu.be/9GwLRclR5WY?si=HqBdfxSBLOgGCzaJ"
+        "esmaulhusna_video_url": "https://youtu.be/9GwLRclR5WY?si=HqBdfxSBLOgGCzaJ",
+        "esmaulhusna_site_video_id": "9GwLRclR5WY"
     },
     {
         "id": 64,
         "esmaulhusna_name": "EL-KAYYUM",
         "esmaulhusna_arabic": "الْقَيُّومُ",
         "esmaulhusna_description": "Varlığı kendinden olan, her şeyin varlığı kendisine bağlı olan, kâinatı idare eden.",
-        "esmaulhusna_video_url": "https://youtu.be/qjb620-19tU?si=EaYgcPlSdbG6Roil"
+        "esmaulhusna_video_url": "https://youtu.be/qjb620-19tU?si=EaYgcPlSdbG6Roil",
+        "esmaulhusna_site_video_id": "qjb620-19tU"
     },
     {
         "id": 65,
         "esmaulhusna_name": "EL-VACİD",
         "esmaulhusna_arabic": "الْوَاجِدُ",
         "esmaulhusna_description": "Her şeyi bilen, hiçbir şeye muhtaç olmayan, emrini ve isteğini daima gerçekleştiren.",
-        "esmaulhusna_video_url": "https://youtu.be/YR52KqxEZqc?si=2ypQ8LgkyjdRH8Sj"
+        "esmaulhusna_video_url": "https://youtu.be/YR52KqxEZqc?si=2ypQ8LgkyjdRH8Sj",
+        "esmaulhusna_site_video_id": "YR52KqxEZqc"
     },
     {
         "id": 66,
         "esmaulhusna_name": "EL-MACİD",
         "esmaulhusna_arabic": "الْمَاجِدُ",
         "esmaulhusna_description": "Şânı yüce ve sonsuz kerem sahibi olan.",
-        "esmaulhusna_video_url": "https://youtu.be/WWuWmT0N6No?si=HkKxh1TdoLymqrka"
+        "esmaulhusna_video_url": "https://youtu.be/WWuWmT0N6No?si=HkKxh1TdoLymqrka",
+        "esmaulhusna_site_video_id": "WWuWmT0N6No"
     },
     {
         "id": 67,
         "esmaulhusna_name": "EL-VAHİD",
         "esmaulhusna_arabic": "الْوَاحِدُ",
         "esmaulhusna_description": "Bir, tek, yegâne varlık; zâtında, ilah ve rab oluşunda ortağı olmayan.",
-        "esmaulhusna_video_url": "https://youtu.be/dIfIpZiScl4?si=zb7P2MGMiOHdBYP5"
+        "esmaulhusna_video_url": "https://youtu.be/dIfIpZiScl4?si=zb7P2MGMiOHdBYP5",
+        "esmaulhusna_site_video_id": "dIfIpZiScl4"
     },
     {
         "id": 68,
         "esmaulhusna_name": "ES-SAMED",
         "esmaulhusna_arabic": "الصَّمَدُ",
         "esmaulhusna_description": "Herkesin kendisine muhtaç olduğu, kendisi ise kimseye muhtaç olmayan, ezelî ve ebedî olan.",
-        "esmaulhusna_video_url": "https://youtu.be/PnJT3wKqLA4?si=ySVWqsQZuVF3Ca7C"
+        "esmaulhusna_video_url": "https://youtu.be/PnJT3wKqLA4?si=ySVWqsQZuVF3Ca7C",
+        "esmaulhusna_site_video_id": "PnJT3wKqLA4"
     },
     {
         "id": 69,
         "esmaulhusna_name": "EL-KADİR",
         "esmaulhusna_arabic": "الْقَادِرُ",
         "esmaulhusna_description": "Her şeye gücü yeten.",
-        "esmaulhusna_video_url": "https://youtu.be/OXXcOntFyH4?si=8dwZ1hhcuUFimvnu"
+        "esmaulhusna_video_url": "https://youtu.be/OXXcOntFyH4?si=8dwZ1hhcuUFimvnu",
+        "esmaulhusna_site_video_id": "OXXcOntFyH4"
     },
     {
         "id": 70,
         "esmaulhusna_name": "EL-MUKTEDİR",
         "esmaulhusna_arabic": "الْمُقْتَدِرُ",
         "esmaulhusna_description": "Güç ve kuvvetinde hiçbir sınır olmayan.",
-        "esmaulhusna_video_url": "https://youtu.be/OXXcOntFyH4?si=8dwZ1hhcuUFimvnu"
+        "esmaulhusna_video_url": "https://youtu.be/OXXcOntFyH4?si=8dwZ1hhcuUFimvnu",
+        "esmaulhusna_site_video_id": "OXXcOntFyH4"
     },
     {
         "id": 71,
         "esmaulhusna_name": "EL-MUKADDİM",
         "esmaulhusna_arabic": "الْمُقَدِّمُ",
         "esmaulhusna_description": "Hikmeti gereği istediğini öne alan, ileri geçiren.",
-        "esmaulhusna_video_url": "https://youtu.be/iQaD__mhIy0?si=rTD10h4_Usr8cQMw"
+        "esmaulhusna_video_url": "https://youtu.be/iQaD__mhIy0?si=rTD10h4_Usr8cQMw",
+        "esmaulhusna_site_video_id": "iQaD__mhIy0"
     },
     {
         "id": 72,
         "esmaulhusna_name": "EL-MUAHHİR",
         "esmaulhusna_arabic": "الْمُؤَخِّرُ",
         "esmaulhusna_description": "Hikmeti gereği dilediğini geriye bırakan.",
-        "esmaulhusna_video_url": "https://youtu.be/iQaD__mhIy0?si=rTD10h4_Usr8cQMw"
+        "esmaulhusna_video_url": "https://youtu.be/iQaD__mhIy0?si=rTD10h4_Usr8cQMw",
+        "esmaulhusna_site_video_id": "iQaD__mhIy0"
     },
     {
         "id": 73,
         "esmaulhusna_name": "EL-EVVEL",
         "esmaulhusna_arabic": "الْأَوَّلُ",
         "esmaulhusna_description": "Varlığının başlangıcı olmayan, ezelî olan.",
-        "esmaulhusna_video_url": "https://youtu.be/epRP-Q--cb8?si=PwUCdbYbk9ylX_Tk"
+        "esmaulhusna_video_url": "https://youtu.be/epRP-Q--cb8?si=PwUCdbYbk9ylX_Tk",
+        "esmaulhusna_site_video_id": "epRP-Q--cb8"
     },
     {
         "id": 74,
         "esmaulhusna_name": "EL-AHİR",
         "esmaulhusna_arabic": "الْآخِرُ",
         "esmaulhusna_description": "Varlığının sonu olmayan, ebedî olan.",
-        "esmaulhusna_video_url": "https://youtu.be/epRP-Q--cb8?si=PwUCdbYbk9ylX_Tk"
+        "esmaulhusna_video_url": "https://youtu.be/epRP-Q--cb8?si=PwUCdbYbk9ylX_Tk",
+        "esmaulhusna_site_video_id": "epRP-Q--cb8"
     },
     {
         "id": 75,
         "esmaulhusna_name": "EZ-ZAHİR",
         "esmaulhusna_arabic": "الظَّاهِرُ",
         "esmaulhusna_description": "Varlığını ve birliğini belgeleyen birçok delilin bulunması açısından varlığı açık olan.",
-        "esmaulhusna_video_url": "https://youtu.be/3-HdTkb7WTk?si=ne-HtNQM4u1-32vT"
+        "esmaulhusna_video_url": "https://youtu.be/3-HdTkb7WTk?si=ne-HtNQM4u1-32vT",
+        "esmaulhusna_site_video_id": "3-HdTkb7WTk"
     },
     {
         "id": 76,
         "esmaulhusna_name": "EL-BATIN",
         "esmaulhusna_arabic": "الْبَاطِنُ",
         "esmaulhusna_description": "Zâtı itibarıyla gizli olan, bütün gizlilikleri bilen.",
-        "esmaulhusna_video_url": "https://youtu.be/3-HdTkb7WTk?si=ne-HtNQM4u1-32vT"
+        "esmaulhusna_video_url": "https://youtu.be/3-HdTkb7WTk?si=ne-HtNQM4u1-32vT",
+        "esmaulhusna_site_video_id": "3-HdTkb7WTk"
     },
     {
         "id": 77,

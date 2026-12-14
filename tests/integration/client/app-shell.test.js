@@ -224,7 +224,7 @@ test('uygulama kabuğundaki yukarı çık butonunu yalnız shell stillendirir', 
   assert.doesNotMatch(groupBootstrap, /scrollToTopBtn/);
   assert.match(scrollManager, /setScrollToTopEnabled\(isEnabled\)[\s\S]*?routeEnabled = Boolean\(isEnabled\)/);
   assert.match(scrollManager, /enabled = routeEnabled \|\| extraEnabled/);
-  assert.match(scrollManager, /shouldShow = enabled && \(window\.scrollY > 700 \|\| atBottom\)/);
+  assert.match(scrollManager, /shouldShow = enabled && \(extraShow \|\| window\.scrollY > 700 \|\| atBottom\)/);
   assert.match(scrollManager, /button\.hidden = !enabled/);
   // Rota dışı bölümler (Tefekkür > İlahi) düğmeyi bu olayla açar; rota değişimi bunu sıfırlamaz.
   assert.match(scrollManager, /rotakip:scroll-to-top-visibility/);

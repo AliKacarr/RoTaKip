@@ -845,3 +845,506 @@
         padding-right: 66px;
     }
 }
+
+/* --- Alt çalar --------------------------------------------------------------------------------- */
+/* Listede aşağı inilince oynatıcı ekrandan çıkar; alt menünün üstünde tek bir panel (tefekkur-ilahi-bar.js) durur:
+   kapak, ilahi adı, kanal adı, süre çubuğu (geçen / toplam süre), beğen, önceki, oynat/duraklat, sonraki, beğenme.
+   Ölçüler ilahiler sayfasıyla aynı kademeleri izler (>768 / ≤768 / ≤480); 1023 ve 640 çubuğun alt menüye göre
+   konumunu ve yerleşimini (geniş: kontroller üst satırda; dar: kontroller en alt satırda) belirler. */
+body {
+    --ilahi-bar-h: 128px;
+    --ilahi-bar-bottom: 20px;
+    /* Çubuğun yatay konumu: "Yukarı çık" düğmesi de bunlardan hesaplanıp çubuğun sağ kenarına hizalanır
+       (yüzdeler iki öğede de görüntü alanına göre çözülür). */
+    --ilahi-bar-left: 100px;
+    --ilahi-bar-w: min(720px, calc(100% - 100px - 32px));
+    --ilahi-bar-from: #4f1f70;
+    --ilahi-bar-to: #8a46bc;
+}
+
+.tefekkur-ilahi-bar {
+    position: fixed;
+    right: 0;
+    bottom: var(--ilahi-bar-bottom);
+    left: var(--ilahi-bar-left);
+    z-index: 8400;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 76px 28px;
+    grid-template-areas:
+        "thumb text controls"
+        "seek seek seek";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+    width: var(--ilahi-bar-w);
+    height: var(--ilahi-bar-h);
+    margin-inline: auto;
+    padding: 10px 14px 8px;
+    overflow: hidden;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ilahi-bar-from) 0%, var(--ilahi-bar-to) 100%);
+    box-shadow: 0 10px 28px rgba(60, 20, 90, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+    opacity: 0;
+    visibility: hidden;
+    /* Gelip gitme: yalnız opaklık (kayma yok); "Yukarı çık" düğmesi de aynı süreyle solar. */
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.tefekkur-ilahi-bar.is-shown {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.tefekkur-ilahi-bar button {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tefekkur-ilahi-bar button:focus-visible,
+.tefekkur-ilahi-bar input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Kapak: ilahiler sayfasındaki küçük resimler gibi 16:9; üstünde çalma durumu. */
+.tefekkur-ilahi-bar-thumb {
+    position: relative;
+    grid-area: thumb;
+    display: block;
+    width: 136px;
+    height: 76px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.tefekkur-ilahi-bar-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tefekkur-ilahi-bar-thumb img[hidden] {
+    display: none;
+}
+
+.tefekkur-ilahi-bar-text {
+    grid-area: text;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tefekkur-ilahi-bar-text strong,
+.tefekkur-ilahi-bar-text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tefekkur-ilahi-bar-text strong {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.tefekkur-ilahi-bar-text small {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 15px;
+    line-height: 1.25;
+}
+
+/* Süre çubuğu: sürüklenip bırakılınca video o saniyeye sarılır. Dokunma alanı 28px, çizgi 6px'tir. */
+.tefekkur-ilahi-bar-seek {
+    grid-area: seek;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tefekkur-ilahi-bar-time {
+    flex: 0 0 auto;
+    min-width: 40px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-ilahi-bar-time:last-child {
+    text-align: right;
+}
+
+.tefekkur-ilahi-bar-seek input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.tefekkur-ilahi-bar-seek input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, #fff var(--ilahi-seek, 0%), rgba(255, 255, 255, 0.3) var(--ilahi-seek, 0%));
+}
+
+.tefekkur-ilahi-bar-seek input::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.tefekkur-ilahi-bar-seek input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.tefekkur-ilahi-bar-seek input::-moz-range-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: #fff;
+}
+
+.tefekkur-ilahi-bar-seek input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.tefekkur-ilahi-bar-seek input:disabled {
+    cursor: default;
+}
+
+.tefekkur-ilahi-bar-seek input:disabled::-webkit-slider-thumb,
+.tefekkur-ilahi-bar-seek input:disabled::-moz-range-thumb {
+    visibility: hidden;
+}
+
+/* Kontroller: solda beğen / beğenme / paylaş (sayfadaki tepki düğmeleri gibi yalın ikonlar), sağda önceki / oynat / sonraki
+   (sayfadaki oynatma düğmeleri gibi hepsi aynı ölçüde; yalnız oynat düğmesi renkli). */
+.tefekkur-ilahi-bar-controls {
+    grid-area: controls;
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.tefekkur-ilahi-bar-reactions,
+.tefekkur-ilahi-bar-transport {
+    display: inline-flex;
+    align-items: center;
+}
+
+.tefekkur-ilahi-bar-reactions {
+    gap: 3px;
+}
+
+.tefekkur-ilahi-bar-transport {
+    gap: 10px;
+}
+
+.tefekkur-ilahi-bar-controls button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.tefekkur-ilahi-bar-controls button:active {
+    transform: scale(0.94);
+}
+
+.tefekkur-ilahi-bar-controls .is-react {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+.tefekkur-ilahi-bar-controls .is-react:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.tefekkur-ilahi-bar-controls .is-react.is-active {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.tefekkur-ilahi-bar-controls .is-side,
+.tefekkur-ilahi-bar-controls .is-main {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.tefekkur-ilahi-bar-controls .is-side {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.tefekkur-ilahi-bar-controls .is-side:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.tefekkur-ilahi-bar-controls .is-main {
+    color: #4f1f70;
+    background: #fff;
+}
+
+.tefekkur-ilahi-bar-controls .is-main:hover {
+    background: #f1e6f8;
+}
+
+/* Çalma durumu: çalarken hareketli ekolayzır, yüklenirken dönen halka, duraklatılınca sönük çubuklar. */
+.tefekkur-ilahi-bar-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 8, 32, 0.5);
+}
+
+.tefekkur-ilahi-bar-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    width: 24px;
+    height: 22px;
+}
+
+.tefekkur-ilahi-bar-eq i {
+    flex: 1 1 0;
+    height: 30%;
+    border-radius: 2px;
+    background: #fff;
+}
+
+.tefekkur-ilahi-bar[data-state="playing"] .tefekkur-ilahi-bar-eq i {
+    animation: tefekkur-eq 0.9s ease-in-out infinite;
+}
+
+.tefekkur-ilahi-bar[data-state="playing"] .tefekkur-ilahi-bar-eq i:nth-child(2) { animation-delay: -0.3s; }
+.tefekkur-ilahi-bar[data-state="playing"] .tefekkur-ilahi-bar-eq i:nth-child(3) { animation-delay: -0.6s; }
+
+.tefekkur-ilahi-bar[data-state="paused"] .tefekkur-ilahi-bar-eq {
+    opacity: 0.55;
+}
+
+.tefekkur-ilahi-bar-spinner {
+    display: none;
+    width: 28px;
+    height: 28px;
+    box-sizing: border-box;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: tefekkur-ilahi-bar-spin 0.8s linear infinite;
+}
+
+.tefekkur-ilahi-bar[data-state="loading"] .tefekkur-ilahi-bar-eq {
+    display: none;
+}
+
+.tefekkur-ilahi-bar[data-state="loading"] .tefekkur-ilahi-bar-spinner {
+    display: block;
+}
+
+/* Çubuk açıkken listenin son satırları ve "Yukarı çık" düğmesi çubuğun altında kalmasın. */
+body.ilahi-bar-engaged .tefekkur-page .tefekkur-view[data-view="ilahi"] {
+    padding-bottom: calc(var(--ilahi-bar-h) + var(--ilahi-bar-bottom) + 16px);
+}
+
+/* "Yukarı çık" düğmesi: ilahi çalmaya başlayınca çubuğun daha açık tonunda mora döner. Geniş ekranda içerik sütununun (860px)
+   sağındaki boş alanda, çubukla dikey olarak ortalı durur; yer yoksa (dar pencere) sağ kenara 12px yaklaşır. Konum yalnız
+   "etkin" durumda değiştiği için düğme belirirken köşeden kaymaz, yerinde solarak gelir. */
+body.ilahi-bar-engaged #scrollToTopBtn {
+    right: max(12px, calc((100% - 100px - 860px) / 2 - 80px));
+    bottom: calc(var(--ilahi-bar-bottom) + (var(--ilahi-bar-h) - 56px) / 2);
+    background: linear-gradient(135deg, #8a46bc 0%, #b88be0 100%);
+    box-shadow: 0 8px 22px rgba(138, 70, 188, 0.38);
+}
+
+body.ilahi-bar-engaged #scrollToTopBtn:hover {
+    box-shadow: 0 11px 28px rgba(138, 70, 188, 0.5);
+}
+
+html[data-keyboard-open] .tefekkur-ilahi-bar {
+    display: none;
+}
+
+@keyframes tefekkur-ilahi-bar-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1023px) {
+    /* Alt menü ekranın altında: çubuk onun hemen üstünde durur. */
+    body {
+        --ilahi-bar-bottom: calc(80px + env(safe-area-inset-bottom, 0px) + 10px);
+    }
+
+    body {
+        --ilahi-bar-left: 0px;
+        --ilahi-bar-w: min(720px, calc(100% - 20px));
+    }
+
+    /* Sayfa sütunu tüm genişliği kaplar: düğme çubuğun sağ kenarına hizalı, hemen üstünde durur. */
+    body.ilahi-bar-engaged #scrollToTopBtn {
+        right: calc((100% - var(--ilahi-bar-left) - var(--ilahi-bar-w)) / 2);
+        bottom: calc(var(--ilahi-bar-bottom) + var(--ilahi-bar-h) + 12px);
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        --ilahi-bar-h: 120px;
+    }
+
+    .tefekkur-ilahi-bar {
+        grid-template-rows: 68px 28px;
+    }
+
+    .tefekkur-ilahi-bar-thumb {
+        width: 120px;
+        height: 68px;
+    }
+
+    .tefekkur-ilahi-bar-text strong {
+        font-size: 18px;
+    }
+
+    .tefekkur-ilahi-bar-controls .is-react {
+        width: 40px;
+        height: 40px;
+    }
+
+    .tefekkur-ilahi-bar-controls .is-side,
+    .tefekkur-ilahi-bar-controls .is-main {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Alt menü 59px'e iner; dar çubukta kontroller kendi satırına iner. */
+    body {
+        --ilahi-bar-h: 170px;
+        --ilahi-bar-w: min(720px, calc(100% - 16px));
+        --ilahi-bar-bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 8px);
+    }
+
+    .tefekkur-ilahi-bar {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: 64px 28px 48px;
+        grid-template-areas:
+            "thumb text"
+            "seek seek"
+            "controls controls";
+        row-gap: 5px;
+        padding: 10px 14px 10px;
+    }
+
+    .tefekkur-ilahi-bar-thumb {
+        width: 112px;
+        height: 63px;
+        border-radius: 10px;
+    }
+
+    .tefekkur-ilahi-bar-text strong {
+        font-size: 17px;
+    }
+
+    .tefekkur-ilahi-bar-controls {
+        justify-content: center;
+        gap: 50px;
+        width: 100%;
+    }
+
+    .tefekkur-ilahi-bar-controls .is-react {
+        width: 44px;
+        height: 44px;
+    }
+
+    .tefekkur-ilahi-bar-controls .is-side,
+    .tefekkur-ilahi-bar-controls .is-main {
+        width: 42px;
+        height: 42px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        --ilahi-bar-h: 158px;
+    }
+
+    .tefekkur-ilahi-bar {
+        grid-template-rows: 56px 26px 46px;
+        column-gap: 10px;
+        padding: 10px 12px;
+    }
+
+    .tefekkur-ilahi-bar-thumb {
+        width: 100px;
+        height: 56px;
+    }
+
+    .tefekkur-ilahi-bar-text strong {
+        font-size: 16px;
+    }
+
+    .tefekkur-ilahi-bar-text small {
+        font-size: 14px;
+    }
+
+    .tefekkur-ilahi-bar-time {
+        min-width: 36px;
+        font-size: 14px;
+    }
+
+    .tefekkur-ilahi-bar-seek {
+        gap: 8px;
+    }
+
+    .tefekkur-ilahi-bar-controls .is-react {
+        width: 40px;
+        height: 40px;
+    }
+
+    .tefekkur-ilahi-bar-controls .is-side,
+    .tefekkur-ilahi-bar-controls .is-main {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tefekkur-ilahi-bar[data-state="playing"] .tefekkur-ilahi-bar-eq i {
+        height: 70%;
+        animation: none;
+    }
+}

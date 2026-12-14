@@ -166,6 +166,7 @@ const bundles = {
       'tefekkur-favorites.js',
       'tefekkur-ilahi-queue.js',
       'tefekkur-ilahi-player.js',
+      'tefekkur-ilahi-bar.js',
       'tefekkur-ilahi.js',
       'tefekkur-kuran-progress.js',
       'tefekkur-kuran.js',

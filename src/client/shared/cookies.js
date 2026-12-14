@@ -1,3 +1,19 @@
+// Android uygulamasında çerez kutusu gösterilmez; onay baştan "kabul edilmiş" sayılır.
+function acceptCookiesInNativeApp() {
+    if (!window.isNativeApp?.()) return false;
+    try {
+        if (localStorage.getItem('cookieConsent') !== 'accepted') {
+            localStorage.setItem('cookieConsent', 'accepted');
+            const date = new Date();
+            date.setHours(date.getHours() + 3);
+            localStorage.setItem('cookieConsentDate', date.toISOString());
+        }
+    } catch (_) {
+        // localStorage kullanılamıyorsa kutu yine de gösterilmez.
+    }
+    return true;
+}
+
 window.initializeCookieConsent = function initializeCookieConsent() {
 
     const cookieConsentBanner = document.getElementById('cookieConsentBanner');
@@ -6,6 +22,14 @@ window.initializeCookieConsent = function initializeCookieConsent() {
     if (!cookieConsentBanner || !acceptCookiesBtn || !declineCookiesBtn) return;
     if (cookieConsentBanner.dataset.consentBound === 'true') return;
     cookieConsentBanner.dataset.consentBound = 'true';
+
+    if (acceptCookiesInNativeApp()) {
+        cookieConsentBanner.style.display = 'none';
+        if (typeof window.scheduleGoogleAnalyticsAfterPrimaryContent === 'function') {
+            window.scheduleGoogleAnalyticsAfterPrimaryContent();
+        }
+        return;
+    }
 
     function checkCookieConsent() {
         const cookieConsent = localStorage.getItem('cookieConsent');

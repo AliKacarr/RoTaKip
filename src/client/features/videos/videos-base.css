@@ -227,7 +227,7 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-top: 1px solid color-mix(in srgb, var(--videos-text) 12%, transparent);
 }
 
@@ -237,7 +237,7 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   margin-right: auto;
   overflow: hidden;
   color: var(--videos-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -245,12 +245,13 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
 
 .videos .videos-channel-cancel,
 .videos .videos-channel-save {
-  height: 36px;
-  padding: 0 16px;
+  min-width: 88px;
+  height: 44px;
+  padding: 0 22px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 22px;
   background: transparent;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }

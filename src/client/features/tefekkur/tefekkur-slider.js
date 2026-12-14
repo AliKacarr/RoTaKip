@@ -67,6 +67,12 @@
         }
     }
 
+    // Videolar sekmesinde bulunan videonun kimliği (esmaulhusna.json'da `esmaulhusna_site_video_id`).
+    function safeSiteVideoId(value) {
+        const id = String(value || '');
+        return /^[\w-]{11}$/.test(id) ? id : '';
+    }
+
     async function requestItems(source) {
         if (source.type === 'esma') {
             const response = await fetch('/esmaulhusna.json');
@@ -77,7 +83,8 @@
                 arabic: entry.esmaulhusna_arabic || '',
                 title: ns.toTitleCaseTr(entry.esmaulhusna_name),
                 text: entry.esmaulhusna_description || '',
-                videoUrl: safeVideoUrl(entry.esmaulhusna_video_url)
+                videoUrl: safeVideoUrl(entry.esmaulhusna_video_url),
+                siteVideoId: safeSiteVideoId(entry.esmaulhusna_site_video_id)
             }));
         }
         if (source.type === 'image') {
@@ -234,7 +241,20 @@
         if (item.title) slide.appendChild(createElement('h5', 'tefekkur-slide-title', item.title));
         if (item.text) slide.appendChild(createElement('p', 'tefekkur-slide-text', item.text));
         if (item.caption) slide.appendChild(createElement('p', 'tefekkur-slide-caption', `— ${item.caption}`));
-        if (item.videoUrl) {
+        if (item.siteVideoId) {
+            // Videolar sekmesinde olan video YouTube'a gitmeden sitenin izleme sayfasında açılır.
+            const video = createElement('a', 'tefekkur-slide-video');
+            const watchPath = `/videolar?izle=${item.siteVideoId}`;
+            video.href = watchPath;
+            video.innerHTML = '<i class="fa-brands fa-youtube" aria-hidden="true"></i><span>Tefekkür videosu</span>';
+            video.setAttribute('aria-label', `${item.title || 'Esmaül Hüsna'} tefekkür videosunu Videolar sekmesinde izle`);
+            video.addEventListener('click', event => {
+                if (typeof window.navigateRoTaKip !== 'function' || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                window.navigateRoTaKip(watchPath);
+            });
+            slide.appendChild(video);
+        } else if (item.videoUrl) {
             const video = createElement('a', 'tefekkur-slide-video');
             video.href = item.videoUrl;
             video.target = '_blank';
