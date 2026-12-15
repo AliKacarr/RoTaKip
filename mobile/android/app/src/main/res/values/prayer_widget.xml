@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_widget_label">Namaz vakitleri</string>
+    <string name="prayer_widget_wide_label">Namaz vakitleri (şerit)</string>
+    <string name="prayer_widget_description">Seçili konumun namaz vakitleri ve sıradaki vakte kalan süre</string>
+
+    <!-- Araç yazıları: boyut çizimde aracın büyüklüğüne göre verilir. Hafif gölge, şeffaf temada duvar kâğıdı
+         üstünde okunurluk içindir. -->
+    <style name="PrayerWidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:shadowColor">#40000000</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">2</item>
+    </style>
+
+    <style name="PrayerWidgetText.Time">
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="PrayerWidgetText.Message">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">4</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Ayar ekranı duvar kâğıdının üstünde açılır: önizleme gerçek ana ekrandaki gibi görünür. -->
+    <style name="PrayerWidgetConfigTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@color/prayer_widget_config_scrim</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">#2B67C4</item>
+    </style>
+
+    <style name="PrayerWidgetConfigChip">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <color name="prayer_widget_config_scrim">#59000000</color>
+</resources>

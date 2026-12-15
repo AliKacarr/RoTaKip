@@ -165,9 +165,10 @@ function registerInspirationRoutes(app, dependencies) {
   });
 
   // Android uygulamasının yerel sabah/akşam bildirimleri: uygulama bu listeyi önceden indirip günlere dağıtır.
+  // `?types=ayet,hadis,dua,soz,hatirlatma` kullanıcının seçtiği türlerdir (yoksa hepsi).
   app.get('/api/notifications/daily', async (req, res) => {
     try {
-      const notifications = await getDailyNotificationBatch(req.query.count);
+      const notifications = await getDailyNotificationBatch(req.query.count, req.query.types);
       res.set('Cache-Control', 'no-store');
       res.json({ notifications });
     } catch (error) {

@@ -22,6 +22,53 @@
             </intent-filter>
         </activity>
 
+        <!-- Namaz vakti ana ekran aracı: kare (2x2) ve şerit (4x1). Veri Tesbihat sayfasından gelir
+             (PrayerWidgetPlugin), çizim PrayerWidgetRenderer'da. -->
+        <receiver
+            android:name=".PrayerWidgetProvider"
+            android:exported="false"
+            android:label="@string/prayer_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".PrayerWidgetWideProvider"
+            android:exported="false"
+            android:label="@string/prayer_widget_wide_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_wide_info" />
+        </receiver>
+        <!-- Vakit geçişi alarmı ve aracı yeniden kurması gereken sistem olayları (sistem yayınları için exported). -->
+        <receiver
+            android:name=".PrayerWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <!-- Vakit uyarıları (PrayerAlerts): yalnız uygulamanın kendi alarmı tetikler. -->
+        <receiver
+            android:name=".PrayerAlertReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".PrayerWidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/PrayerWidgetConfigTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -40,6 +87,8 @@
          İzin isteği TurkishDialogsChromeClient.onGeolocationPermissionsShowPrompt'ta (yalnızca COARSE). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <!-- Namaz vakti aracı: açılışta vakit geçişi alarmını yeniden kurar (yerel bildirim eklentisi de ister). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Zikirmatik / tesbihat titreşimi (navigator.vibrate) -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Paylaşım görseli "Galeriye kaydet" (Pictures/RoTaKip). Android 11+ kendi görsellerini izinsiz yazar. -->

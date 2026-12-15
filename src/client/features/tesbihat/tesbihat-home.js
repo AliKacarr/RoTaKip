@@ -221,6 +221,7 @@
     // Panel sekme görünümünün dışında (body) durur: sekme geçiş animasyonu `position: fixed`
     // öğelerin konumunu bozar. İçindeki kap, OneSignal Custom Link'inin yerleştiği yerdir ve
     // SDK yüklenmeden önce DOM'da hazır bulunması için başlangıçta (gizli) oluşturulur.
+    // Başlık sabit kalır; içerik ekrana sığmazsa `.tesbihat-notification-body` kendi içinde kayar.
     function ensureNotificationPanel() {
         if (notificationPanel?.isConnected) return notificationPanel;
         notificationPanel = document.getElementById('tesbihatNotificationPanel');
@@ -236,7 +237,9 @@
                     <h2 id="tesbihatNotificationTitle">Bildirimler</h2>
                     <button type="button" class="tesbihat-notification-close" data-notification-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
-                <div class="onesignal-customlink-container"></div>
+                <div class="tesbihat-notification-body">
+                    <div class="onesignal-customlink-container"></div>
+                </div>
             </div>
         `;
         notificationPanel.addEventListener('click', event => {
@@ -257,9 +260,21 @@
         closeNotificationPanel();
     }
 
+    const PANEL_CLOSE_MS = 220;
+    let panelCloseToken = 0;
+
+    function prefersReducedMotion() {
+        return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    }
+
     function openNotificationPanel() {
         const panel = ensureNotificationPanel();
+        if (!panel.hidden && !panel.classList.contains('is-closing')) return;
+        // Kapanırken yeniden açılırsa kapanış yarıda bırakılır.
+        panelCloseToken += 1;
+        panel.classList.remove('is-closing');
         if (getLocalNotifications()) updateLocalNotificationToggle();
+        panel.querySelector('.tesbihat-notification-body').scrollTop = 0;
         panel.hidden = false;
         document.addEventListener('keydown', onNotificationKeyDown, true);
         panel.querySelector('[data-notification-close]').focus({ preventScroll: true });
@@ -267,17 +282,33 @@
         if (typeof window.loadOneSignalDeferred === 'function') window.loadOneSignalDeferred();
     }
 
+    // Kapanış: arka plan solar, pencere hafifçe aşağı kayarak kaybolur; sonra `hidden` verilir.
     function closeNotificationPanel() {
-        if (!notificationPanel || notificationPanel.hidden) return;
-        notificationPanel.hidden = true;
+        const panel = notificationPanel;
+        if (!panel || panel.hidden || panel.classList.contains('is-closing')) return;
         document.removeEventListener('keydown', onNotificationKeyDown, true);
         elements?.notificationButton.focus({ preventScroll: true });
+        const token = ++panelCloseToken;
+        const finish = () => {
+            if (token !== panelCloseToken) return;
+            panel.classList.remove('is-closing');
+            panel.hidden = true;
+        };
+        if (prefersReducedMotion()) {
+            finish();
+            return;
+        }
+        panel.classList.add('is-closing');
+        window.setTimeout(finish, PANEL_CLOSE_MS);
     }
 
     function bindEvents() {
         elements.view.addEventListener('click', event => {
             if (event.target.closest('#tesbihatNotificationButton')) {
-                openNotificationPanel();
+                // Uygulamanın yeni sürümünde zil Bildirim ayarları sayfasını açar (tesbihat-settings.js);
+                // web sitesinde ve eski sürümlerde bildirim paneli açılır.
+                if (ns.settings?.isAvailable()) ns.navigate({ view: 'settings' });
+                else openNotificationPanel();
                 return;
             }
             if (event.target.closest('[data-open-location]')) {

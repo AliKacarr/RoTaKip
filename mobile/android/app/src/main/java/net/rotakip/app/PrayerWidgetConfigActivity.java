@@ -1,0 +1,220 @@
+package net.rotakip.app;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.RemoteViews;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+// Araç eklenirken (ve Android 12+'da araca uzun basıp "Ayarlar" ile) açılan tema ekranı: duvar kâğıdının
+// üstünde canlı önizleme, hazır temalar (Koyu, Açık, Yeşil, Şeffaf) ve arka plan opaklığı.
+// Konum burada seçilmez: araç, uygulamada Tesbihat sayfasında seçili konumu gösterir.
+public class PrayerWidgetConfigActivity extends Activity {
+
+    // Bildirimler panelinden sabitlenip ana ekrana zaten eklenmiş araç (PrayerWidgetReceiver.ACTION_PINNED).
+    static final String EXTRA_PINNED = "rotakip_pinned";
+
+    private static final int[] CHIP_IDS = {
+        R.id.config_theme_koyu, R.id.config_theme_acik, R.id.config_theme_yesil, R.id.config_theme_seffaf
+    };
+    private static final int CHIP_SELECTED = 0xFF2B67C4;
+    private static final int CHIP_BORDER = 0xFFD1D5DB;
+    private static final int TEXT_DARK = 0xFF1F2937;
+
+    private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private boolean wide;
+    private String themeKey = "koyu";
+    private int opacity = PrayerWidgetTheme.defaultOpacity("koyu");
+
+    private FrameLayout preview;
+    private View opacityRow;
+    private SeekBar opacitySeek;
+    private TextView opacityValue;
+    private View exactRow;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Kullanıcı geri tuşuyla çıkarsa araç eklenmez.
+        setResult(RESULT_CANCELED);
+
+        Bundle extras = getIntent() == null ? null : getIntent().getExtras();
+        if (extras != null) {
+            appWidgetId = extras.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        }
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            finish();
+            return;
+        }
+        wide = PrayerWidgetRenderer.isWide(this, appWidgetId);
+        PrayerWidgetTheme saved = PrayerWidgetTheme.load(this, appWidgetId);
+        themeKey = saved.key;
+        opacity = PrayerWidgetTheme.hasOpacity(themeKey) ? saved.opacity : PrayerWidgetTheme.defaultOpacity("koyu");
+
+        setContentView(R.layout.activity_prayer_widget_config);
+        applySystemBarInsets(findViewById(R.id.config_root), findViewById(R.id.config_sheet));
+
+        preview = findViewById(R.id.config_preview);
+        opacityRow = findViewById(R.id.config_opacity_row);
+        opacitySeek = findViewById(R.id.config_opacity);
+        opacityValue = findViewById(R.id.config_opacity_value);
+        exactRow = findViewById(R.id.config_exact_row);
+
+        renderLocation();
+
+        for (int i = 0; i < CHIP_IDS.length; i++) {
+            TextView chip = findViewById(CHIP_IDS[i]);
+            String key = PrayerWidgetTheme.KEYS[i];
+            chip.setText(PrayerWidgetTheme.LABELS[i]);
+            chip.setOnClickListener(view -> selectTheme(key));
+        }
+
+        opacitySeek.setMax(100);
+        opacitySeek.setProgress(opacity);
+        opacitySeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                opacity = progress;
+                opacityValue.setText("%" + progress);
+                renderPreview();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+
+        TextView save = findViewById(R.id.config_save);
+        // Android 12+'da var olan araç da bu ekranla yeniden ayarlanır.
+        boolean existing = getIntent().getBooleanExtra(EXTRA_PINNED, false)
+            || AppWidgetManager.getInstance(this).getAppWidgetOptions(appWidgetId).containsKey("rotakip_configured");
+        save.setText(existing ? "Kaydet" : "Ekle");
+        save.setBackground(rounded(CHIP_SELECTED, 0, 24));
+        save.setOnClickListener(view -> confirm());
+        findViewById(R.id.config_cancel).setOnClickListener(view -> finish());
+        findViewById(R.id.config_exact_button).setOnClickListener(view -> openExactAlarmSettings());
+        findViewById(R.id.config_exact_button).setBackground(rounded(0x142B67C4, 0, 18));
+
+        selectTheme(themeKey);
+        fetchIfEmpty();
+    }
+
+    private void renderLocation() {
+        String location = PrayerWidgetData.locationName(this);
+        TextView locationText = findViewById(R.id.config_location);
+        locationText.setText((location.isEmpty() ? "Konum: İstanbul" : "Konum: " + location)
+            + " · Değiştirmek için uygulamada Tesbihat sayfasından konum seçin.");
+    }
+
+    // Uygulama hiç açılmadıysa elde vakit yoktur: önizleme gerçek vakitlerle dolsun diye hemen indirilir.
+    private void fetchIfEmpty() {
+        if (PrayerWidgetData.snapshot(this, System.currentTimeMillis()).hasData) return;
+        new Thread(() -> {
+            if (!PrayerWidgetData.fetch(getApplicationContext())) return;
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                renderLocation();
+                renderPreview();
+            });
+        }, "PrayerWidgetConfigFetch").start();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // İzin ekranından dönünce uyarı kalkar.
+        exactRow.setVisibility(PrayerWidgetRenderer.canScheduleExact(this) ? View.GONE : View.VISIBLE);
+    }
+
+    private void selectTheme(String key) {
+        themeKey = key;
+        for (int i = 0; i < CHIP_IDS.length; i++) {
+            TextView chip = findViewById(CHIP_IDS[i]);
+            boolean selected = PrayerWidgetTheme.KEYS[i].equals(key);
+            chip.setBackground(rounded(selected ? CHIP_SELECTED : 0xFFFFFFFF, selected ? 0 : CHIP_BORDER, 20));
+            chip.setTextColor(selected ? 0xFFFFFFFF : TEXT_DARK);
+        }
+        boolean adjustable = PrayerWidgetTheme.hasOpacity(key);
+        opacityRow.setVisibility(adjustable ? View.VISIBLE : View.GONE);
+        if (adjustable) {
+            opacitySeek.setProgress(opacity);
+            opacityValue.setText("%" + opacity);
+        }
+        renderPreview();
+    }
+
+    private void renderPreview() {
+        if (preview == null) return;
+        float width = wide ? 320 : 160;
+        float height = wide ? 84 : 176;
+        RemoteViews views = PrayerWidgetRenderer.build(this, wide, width, height,
+            PrayerWidgetData.snapshot(this, System.currentTimeMillis()),
+            PrayerWidgetTheme.of(themeKey, opacity), true);
+        preview.removeAllViews();
+        View view = views.apply(this, preview);
+        preview.addView(view, new FrameLayout.LayoutParams(dp(width), dp(height), android.view.Gravity.CENTER));
+    }
+
+    private void confirm() {
+        PrayerWidgetTheme.save(this, appWidgetId, themeKey, PrayerWidgetTheme.hasOpacity(themeKey) ? opacity : 0);
+        AppWidgetManager manager = AppWidgetManager.getInstance(this);
+        Bundle options = manager.getAppWidgetOptions(appWidgetId);
+        options.putBoolean("rotakip_configured", true);
+        manager.updateAppWidgetOptions(appWidgetId, options);
+        PrayerWidgetRenderer.updateAll(this, false);
+        // Elde vakit yoksa (uygulama hiç açılmadıysa) arka planda indirilir.
+        sendBroadcast(new Intent(this, PrayerWidgetReceiver.class).setAction(PrayerWidgetRenderer.ACTION_TICK));
+        setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId));
+        finish();
+    }
+
+    private void openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                Uri.parse("package:" + getPackageName())));
+        } catch (Exception error) {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName())));
+        }
+    }
+
+    // Android 15+ (targetSdk 35+) pencereyi kenardan kenara çizer: beyaz panel gezinme çubuğunun arkasına kadar
+    // uzanır, düğmeleri ise çubuğun üstünde kalır.
+    private void applySystemBarInsets(View root, View sheet) {
+        int sheetBottom = sheet.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(bars.left, bars.top, bars.right, 0);
+            sheet.setPadding(sheet.getPaddingLeft(), sheet.getPaddingTop(), sheet.getPaddingRight(), sheetBottom + bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
+    private GradientDrawable rounded(int fill, int stroke, int radiusDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(fill);
+        drawable.setCornerRadius(dp(radiusDp));
+        if (stroke != 0) drawable.setStroke(dp(1), stroke);
+        return drawable;
+    }
+
+    private int dp(float value) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
+    }
+}

@@ -42,6 +42,91 @@
         return idToken;
     };
 
+    // Namaz vakti ana ekran aracı (mobile/…/PrayerWidget*.java). Eklentisi olmayan eski uygulama sürümlerinde
+    // tanımlanmaz; çağıranlar `window.RoTaKipPrayerWidget?.` ile sorar.
+    // - update: Tesbihat sayfası vakitleri yükleyince (prayer-schedule.js) seçili konum ve 31 günlük vakitler araca verilir.
+    // - status / pin: Tesbihat › Bildirimler panelindeki "Ana ekran aracı" bölümü (tesbihat-home.js).
+    // - statusBar / setStatusBar: "Bildirim çubuğu" ayarı (açık mı, tema: seffaf | beyaz | siyah).
+    // - alerts / setAlert / previewSound / openExactAlarmSettings: vakit uyarıları ve kesin alarm izni.
+    // status/statusBar/alerts Tesbihat › Bildirim ayarları sayfasında kullanılır (tesbihat-settings.js).
+    const PrayerWidget = window.Capacitor?.isPluginAvailable?.('PrayerWidget') ? getPlugin('PrayerWidget') : null;
+    if (PrayerWidget && typeof PrayerWidget.save === 'function') {
+        window.RoTaKipPrayerWidget = {
+            // Vakit uyarılarını bilen sürüm (1.4+): Tesbihat'ta zil, Bildirim ayarları sayfasını açar.
+            hasAlerts: typeof PrayerWidget.alerts === 'function',
+            update(payload) {
+                if (!payload?.location || !Array.isArray(payload.times) || !payload.times.length) return;
+                PrayerWidget.save({ location: payload.location, times: payload.times }).catch(() => {});
+            },
+            // { canPin, square, wide }; ilk 1.4 öncesi derlemelerde yöntem yoksa null.
+            async status() {
+                if (typeof PrayerWidget.status !== 'function') return null;
+                try {
+                    return await PrayerWidget.status();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // size: 'kare' | 'serit'. Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
+            async pin(size) {
+                if (typeof PrayerWidget.pin !== 'function') return false;
+                try {
+                    return (await PrayerWidget.pin({ size })).requested === true;
+                } catch (_error) {
+                    return false;
+                }
+            },
+            // { enabled, theme }; yöntemi olmayan derlemelerde null.
+            async statusBar() {
+                if (typeof PrayerWidget.statusBar !== 'function') return null;
+                try {
+                    return await PrayerWidget.statusBar();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // { enabled?, theme? } → { enabled, theme, reason? }; reason 'permission': bildirim izni yok.
+            async setStatusBar(options) {
+                try {
+                    return await PrayerWidget.setStatusBar(options);
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // { once: [{ vakit, enabled, minutes, sound }], vakit: [{ vakit, enabled, sound }], sounds: [{ key, label }],
+            //   exact, canNotify }; yöntemi olmayan derlemelerde null (ayar sayfası açılmaz).
+            async alerts() {
+                if (typeof PrayerWidget.alerts !== 'function') return null;
+                try {
+                    return await PrayerWidget.alerts();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // { kind: 'once' | 'vakit', vakit, enabled?, minutes?, sound? } → alerts() biçimi (+ reason).
+            async setAlert(options) {
+                try {
+                    return await PrayerWidget.setAlert(options);
+                } catch (_error) {
+                    return null;
+                }
+            },
+            previewSound(sound) {
+                PrayerWidget.previewSound?.({ sound }).catch(() => {});
+            },
+            async exactAlarm() {
+                try {
+                    return (await PrayerWidget.exactAlarm()).granted === true;
+                } catch (_error) {
+                    return true;
+                }
+            },
+            openExactAlarmSettings() {
+                PrayerWidget.openExactAlarmSettings?.().catch(() => {});
+            }
+        };
+    }
+
     // Uygulamanın açılış ekranı (kitap ikonu) sayfa gelene kadar ekranda tutulur. Bu dosya çalıştığında
     // sayfanın Ro Ta Kip yükleyicisi (#initialTabLoader, HTML'de hazır) DOM'dadır; açılış ekranı soldurularak
     // kapatılır ve yükleyici görünür. Açılış ekranı dururken WebView kare çizmediği için requestAnimationFrame
@@ -132,10 +217,12 @@
 
     setupOfflineSupport();
 
-    // Güncel uygulamada klavye sayfanın üstüne açılır (WebView küçülmez), aşağıdaki kod hiç devreye girmez.
-    // Eski uygulama sürümlerinde klavye açılınca WebView klavyenin üstüne kadar küçülür; sabit alt menü de
-    // klavyenin üstüne çıkıp yazma alanını daraltır. Klavye açıkken `html[data-keyboard-open]` konur ve menü
-    // gizlenir (shell.css). Klavye: bir yazı alanı odaktayken pencere yüksekliğinin belirgin biçimde azalması.
+    // Klavye açıkken `html[data-keyboard-open]` konur ve alt menü gizlenir (shell.css).
+    // Güncel uygulamada klavye sayfanın üstüne açılır (WebView küçülmez): MainActivity klavye yüksekliğini
+    // `RoTaKipKeyboard.setInset` ile bildirir, `--keyboard-inset` olur; alta yaslı paneller (ortak alt panel,
+    // video yorumları, giriş kapısı…) bu kadar yukarı çıkar, odaktaki alan da görünür alana kaydırılır.
+    // Eski uygulama sürümlerinde klavye açılınca WebView klavyenin üstüne kadar küçülür; o zaman klavye,
+    // bir yazı alanı odaktayken pencere yüksekliğinin belirgin biçimde azalmasından anlaşılır.
     const EDITABLE_SELECTOR = [
         'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="file"]):not([type="color"])',
         'textarea',
@@ -145,6 +232,8 @@
     const KEYBOARD_MIN_SHRINK = 120;
     let viewportBaseline = { width: window.innerWidth, height: window.innerHeight };
     let keyboardFocusTimer = 0;
+    let keyboardInset = 0;
+    let revealTimer = 0;
 
     function updateKeyboardState() {
         const { innerWidth: width, innerHeight: height } = window;
@@ -155,9 +244,67 @@
             viewportBaseline.height = height;
         }
         const editing = Boolean(document.activeElement?.matches?.(EDITABLE_SELECTOR));
-        const keyboardOpen = editing && viewportBaseline.height - height > KEYBOARD_MIN_SHRINK;
+        const keyboardOpen = keyboardInset > 0 || (editing && viewportBaseline.height - height > KEYBOARD_MIN_SHRINK);
         document.documentElement.toggleAttribute('data-keyboard-open', keyboardOpen);
     }
+
+    // Alanı kaydırabilecek en yakın üst öğe; sayfanın kendisi için `window`. Alan sabit (fixed) bir katmanın
+    // içindeyse ve o katmanda kaydırma alanı yoksa null: arkadaki sayfayı kaydırmak işe yaramaz.
+    function scrollableParent(element) {
+        for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+            if (style.position === 'fixed') return null;
+        }
+        return window;
+    }
+
+    // Odaktaki yazı alanı klavyenin altında kaldıysa içinde bulunduğu kaydırma alanı (panel gövdesi ya da
+    // sayfa) onu klavyenin hemen üstüne getirecek kadar kaydırılır. Alta yaslı paneller CSS ile zaten
+    // klavyenin üstüne çıkar (`--keyboard-inset`); bu yalnızca panelin/sayfanın içindeki konumu düzeltir.
+    function revealFocusedField() {
+        const field = document.activeElement;
+        if (!keyboardInset || !field?.matches?.(EDITABLE_SELECTOR)) return;
+        const rect = field.getBoundingClientRect();
+        const visibleBottom = window.innerHeight - keyboardInset - 12;
+        const scroller = scrollableParent(field);
+        if (!scroller) return;
+        const box = scroller === window ? null : scroller.getBoundingClientRect();
+        const scrollerTop = box ? box.top : 0;
+        const limitBottom = box ? Math.min(visibleBottom, box.bottom - 8) : visibleBottom;
+        let delta = rect.bottom - limitBottom;
+        // Alan, görünen yükseklikten büyükse (çok satırlı metin) üst kenarı görünür kalsın.
+        if (delta > 0 && rect.top - delta < scrollerTop + 8) delta = rect.top - scrollerTop - 8;
+        if (delta <= 0) return;
+        scroller.scrollBy({ top: delta, behavior: 'smooth' });
+    }
+
+    // MainActivity klavyenin WebView'i örten yüksekliğini (CSS px) açılışta ve kapanışta bildirir.
+    function setKeyboardInset(value) {
+        const inset = Math.max(0, Math.round(Number(value) || 0));
+        if (inset === keyboardInset) return;
+        keyboardInset = inset;
+        const root = document.documentElement;
+        if (inset) root.style.setProperty('--keyboard-inset', `${inset}px`);
+        else root.style.removeProperty('--keyboard-inset');
+        updateKeyboardState();
+        window.clearTimeout(revealTimer);
+        // Paneller klavyeyle birlikte yukarı kayar (CSS / bottom-sheet.js boy geçişi, ~0.28 sn); ölçü geçiş
+        // bitince alınır.
+        if (inset) revealTimer = window.setTimeout(revealFocusedField, 400);
+    }
+
+    window.RoTaKipKeyboard = Object.freeze({
+        setInset: setKeyboardInset,
+        inset: () => keyboardInset
+    });
+    if (window.__rotakipKeyboardInset) setKeyboardInset(window.__rotakipKeyboardInset);
+    document.addEventListener('focusin', () => {
+        // Klavye açıkken başka bir alana geçilince o alan da görünür olsun.
+        if (!keyboardInset) return;
+        window.clearTimeout(revealTimer);
+        revealTimer = window.setTimeout(revealFocusedField, 120);
+    });
 
     function scheduleKeyboardStateUpdate() {
         // Bir alandan diğerine geçerken odak bir anlığına body'ye düşer; menü yanıp sönmesin.
@@ -276,7 +423,7 @@
         '#readingEditRestrictionPanel'
     ].join(',');
     // Kapanış animasyonu süren katmanlar açık sayılmaz; art arda basılan geri tuşu sayfayı geri götürür.
-    const CLOSING_SELECTOR = '.rk-sheet-backdrop:not(.is-open), .app-menu:not(.is-open)';
+    const CLOSING_SELECTOR = '.rk-sheet-backdrop:not(.is-open), .app-menu:not(.is-open), .tesbihat-dialog-backdrop.is-closing';
     const CLOSE_BUTTON_SELECTOR = '[aria-label="Kapat"], [data-close], [data-dismiss], [id^="close"], button[class*="-close"]';
 
     function isShown(element) {

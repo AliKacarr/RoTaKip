@@ -118,8 +118,9 @@
 
     // İçerik açıldıktan sonra (istek listesi, çetele verisi…) dolup panelin boyu değişirse üst kenar
     // bir kerede sıçramasın: eski yükseklikten yenisine yumuşakça geçilir.
-    // Ekran yüksekliği değiştiyse (uygulamada klavye açıldı/kapandı) boy geçişi yapılmaz; klavye hareketi
-    // native-app.js'tedir.
+    // Ekran yüksekliği değiştiyse (eski uygulama sürümünde klavye açıldı/kapandı) boy geçişi yapılmaz.
+    // Güncel uygulamada klavye yalnızca panelin alt dolgusunu (bottom-sheet.css --keyboard-inset, CSS geçişi)
+    // değiştirir; içerik kutusu küçülse de dış boy (offsetHeight) aynı kaldıkça buradaki boy geçişi çalışmaz.
     // Sonradan eklenen (ya da hidden'ı kalkan) öğeler paneli büyütüp küçültüyorsa bir kerede belirmez:
     // boy geçişi sürerken gizli kalır, panel yeni boyuna oturunca opaklıkla belirir. Boyu değiştirmeyen
     // yeniden çizimler (seçim, chip…) olduğu gibi kalır.

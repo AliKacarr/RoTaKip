@@ -9,14 +9,16 @@
   justify-content: center;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+  /* Alt dolgu, uygulamada klavye kadar büyür (native-app.js --keyboard-inset): kart klavyenin üstündeki
+     alanda ortalanır ve formun son alanları da klavyenin üstüne kaydırılabilir. */
+  padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px), calc(16px + var(--keyboard-inset, 0px)));
   box-sizing: border-box;
   background:
     radial-gradient(120% 60% at 50% 0%, rgba(26, 113, 255, 0.10), transparent 70%),
     linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
   opacity: 0;
   /* Sekmelerin giriş animasyonuyla (global-tab-view-enter) aynı süre ve eğri. */
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .auth-gate.is-open {

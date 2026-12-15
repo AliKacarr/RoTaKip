@@ -9,6 +9,7 @@
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
         const params = new URLSearchParams(window.location.search);
         if (params.has('konum')) return { view: 'location' };
+        if (params.has('bildirimler')) return { view: 'settings' };
         const vakit = params.get('vakit');
         const tur = params.get('tur');
         if (!ns.findVakit(vakit)) return { view: 'home' };
@@ -17,6 +18,7 @@
 
     function routeUrl(route) {
         if (route.view === 'location') return `${TAB_PATH}?konum`;
+        if (route.view === 'settings') return `${TAB_PATH}?bildirimler`;
         if (route.view === 'reader') {
             return `${TAB_PATH}?vakit=${encodeURIComponent(route.vakit)}&tur=${encodeURIComponent(route.tur)}`;
         }
@@ -64,6 +66,11 @@
         // görünüm içeriğiyle birlikte giriş animasyonuyla açılır.
         if (route.view === 'location') {
             await ns.locationPicker.open();
+            if (sequence !== renderSequence) return;
+        }
+        // Ayarlar yerel taraftan okunur (birkaç ms); sayfa dolu hâliyle açılsın diye görünüm sonra değişir.
+        if (route.view === 'settings') {
+            await ns.settings.render();
             if (sequence !== renderSequence) return;
         }
         currentRoute = route;

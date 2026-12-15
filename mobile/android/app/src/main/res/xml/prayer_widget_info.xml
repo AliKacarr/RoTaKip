@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kare namaz vakti aracı (2x2). updatePeriodMillis: 6 saatte bir vakitlerin bitmek üzere olup olmadığına bakılır;
+     vakit geçişleri ayrıca alarmla çizilir (PrayerWidgetRenderer). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="net.rotakip.app.PrayerWidgetConfigActivity"
+    android:description="@string/prayer_widget_description"
+    android:initialLayout="@layout/widget_prayer_loading"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="80dp"
+    android:minResizeHeight="80dp"
+    android:previewLayout="@layout/widget_prayer"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2" />

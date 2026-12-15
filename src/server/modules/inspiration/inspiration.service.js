@@ -47,14 +47,16 @@ async function getRandomVecizeForPush() {
 
 // Android uygulamasının yerel (cihazda zamanlanan) sabah/akşam bildirimleri için toplu içerik.
 // Uygulama bunları önceden indirip günlere dağıtır; böylece bildirim anında internet gerekmez.
-// Kaynaklar ve başlıklar OneSignal bildirimleriyle (getRandomVecizeForPush, onesignal.service.js) aynıdır.
+// Başlıklar OneSignal bildirimleriyle (onesignal.service.js) aynıdır. `key`, uygulamanın tür seçimindeki
+// adıdır (Tesbihat › Bildirim ayarları, native-notifications.js `types`).
 const DAILY_NOTIFICATION_SOURCES = Object.freeze([
-  { model: Vecize, type: 'vecize', heading: 'Bir Söz' },
-  { model: Ayet, type: 'ayet', heading: 'Bir Ayet' },
-  { model: Hadis, type: 'hadis', heading: 'Bir Hadis' },
-  { model: Dua, type: 'dua', heading: 'Bir Dua' },
-  { model: Hatirlatma, type: 'hatırlatma', heading: 'Bir Hatırlatma' }
+  { key: 'ayet', model: Ayet, type: 'ayet', heading: 'Bir Ayet' },
+  { key: 'hadis', model: Hadis, type: 'hadis', heading: 'Bir Hadis' },
+  { key: 'dua', model: Dua, type: 'dua', heading: 'Bir Dua' },
+  { key: 'soz', model: Vecize, type: 'vecize', heading: 'Bir Söz' },
+  { key: 'hatirlatma', model: Hatirlatma, type: 'hatırlatma', heading: 'Bir Hatırlatma' }
 ]);
+const DAILY_NOTIFICATION_TYPES = Object.freeze(DAILY_NOTIFICATION_SOURCES.map(source => source.key));
 const DAILY_NOTIFICATION_MAX_COUNT = 200;
 
 function normalizeDailyNotificationCount(value) {
@@ -63,31 +65,56 @@ function normalizeDailyNotificationCount(value) {
   return Math.min(count, DAILY_NOTIFICATION_MAX_COUNT);
 }
 
-function shuffleInPlace(items) {
+// `?types=ayet,hadis` → geçerli türler; boş ya da hiçbiri geçerli değilse tüm türler.
+function normalizeDailyNotificationTypes(value) {
+  const requested = String(value ?? '').split(',').map(type => type.trim()).filter(Boolean);
+  const types = DAILY_NOTIFICATION_TYPES.filter(type => requested.includes(type));
+  return types.length ? types : DAILY_NOTIFICATION_TYPES.slice();
+}
+
+function shuffleInPlace(items, random = Math.random) {
   for (let index = items.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
+    const swapIndex = Math.floor(random() * (index + 1));
     [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
   }
   return items;
 }
 
-async function getDailyNotificationBatch(requestedCount) {
-  const count = normalizeDailyNotificationCount(requestedCount);
-  const counts = await Promise.all(DAILY_NOTIFICATION_SOURCES.map(source => source.model.estimatedDocumentCount()));
-  const available = DAILY_NOTIFICATION_SOURCES.filter((_source, index) => counts[index] > 0);
-  if (!available.length) return [];
-
-  // Her bildirim için kaynak eşit ihtimalle seçilir (OneSignal'deki gibi), sonra her kaynaktan o kadar belge çekilir.
-  const picksBySource = new Map();
-  for (let index = 0; index < count; index += 1) {
-    const source = available[Math.floor(Math.random() * available.length)];
-    picksBySource.set(source, (picksBySource.get(source) || 0) + 1);
+// Seçilen türlerin bütün metinleri tek bir torba sayılır ve torbadan tekrar etmeden `count` metin çekilir:
+// her metnin seçilme şansı eşittir. Her çekilişte bir kaynağın seçilme olasılığı o kaynakta kalan metin
+// sayısıyla orantılıdır; dönen dizi her kaynaktan kaç metin alınacağıdır (kalandan fazla olamaz).
+function allocateDailyPicks(counts, count, random = Math.random) {
+  const remaining = counts.map(value => Math.max(0, Math.floor(Number(value) || 0)));
+  const picks = remaining.map(() => 0);
+  let left = remaining.reduce((sum, value) => sum + value, 0);
+  for (let draw = 0; draw < count && left > 0; draw += 1) {
+    let target = Math.floor(random() * left);
+    let index = 0;
+    while (target >= remaining[index]) {
+      target -= remaining[index];
+      index += 1;
+    }
+    remaining[index] -= 1;
+    picks[index] += 1;
+    left -= 1;
   }
+  return picks;
+}
 
-  const groups = await Promise.all(Array.from(picksBySource, async ([source, size]) => {
+async function getDailyNotificationBatch(requestedCount, requestedTypes) {
+  const count = normalizeDailyNotificationCount(requestedCount);
+  const types = normalizeDailyNotificationTypes(requestedTypes);
+  const sources = DAILY_NOTIFICATION_SOURCES.filter(source => types.includes(source.key));
+  const filter = { sentence: { $type: 'string', $regex: /\S/ } };
+  const counts = await Promise.all(sources.map(source => source.model.countDocuments(filter)));
+  const picks = allocateDailyPicks(counts, count);
+
+  // $sample, istenen sayı koleksiyondakinden azsa aynı belgeyi iki kez vermez.
+  const groups = await Promise.all(sources.map(async (source, index) => {
+    if (!picks[index]) return [];
     const docs = await source.model.aggregate([
-      { $match: { sentence: { $type: 'string', $regex: /\S/ } } },
-      { $sample: { size } },
+      { $match: filter },
+      { $sample: { size: picks[index] } },
       { $project: { _id: 0, sentence: 1 } }
     ]);
     return docs.map(doc => ({
@@ -101,6 +128,9 @@ async function getDailyNotificationBatch(requestedCount) {
 }
 
 module.exports = {
+  DAILY_NOTIFICATION_TYPES,
+  allocateDailyPicks,
   getDailyNotificationBatch,
+  normalizeDailyNotificationTypes,
   getRandomVecizeForPush
 };

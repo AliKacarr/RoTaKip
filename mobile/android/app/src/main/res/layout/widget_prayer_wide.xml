@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Namaz vakti aracı, şerit (4x1): üstte şehir + geri sayım, altında altı vakit sütunu. Alçak şeritte üst satır
+     gizlenir ve geri sayım yedinci sütuna (widget_side_box) geçer. Örnek değerler yalnız önizlemede görünür. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_prayer_background" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="7dp">
+
+        <LinearLayout
+            android:id="@+id/widget_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp">
+
+            <TextView
+                android:id="@+id/widget_city"
+                style="@style/PrayerWidgetText"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="İstanbul"
+                android:textStyle="bold" />
+
+            <Chronometer
+                android:id="@+id/widget_countdown"
+                style="@style/PrayerWidgetText.Time"
+                android:layout_marginStart="6dp"
+                android:format="2:25:30"
+                android:textColor="#FFA63D"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_label_0"
+                    style="@style/PrayerWidgetText"
+                    android:text="İmsak"
+                    android:textColor="#B3FFFFFF" />
+
+                <TextView
+                    android:id="@+id/widget_time_0"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="06:39" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_label_1"
+                    style="@style/PrayerWidgetText"
+                    android:text="Güneş"
+                    android:textColor="#B3FFFFFF" />
+
+                <TextView
+                    android:id="@+id/widget_time_1"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="08:12" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_label_2"
+                    style="@style/PrayerWidgetText"
+                    android:text="Öğle"
+                    android:textColor="#B3FFFFFF" />
+
+                <TextView
+                    android:id="@+id/widget_time_2"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="13:07" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_label_3"
+                    style="@style/PrayerWidgetText"
+                    android:text="İkindi"
+                    android:textColor="#FFA63D" />
+
+                <TextView
+                    android:id="@+id/widget_time_3"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="15:26" android:textColor="#FFA63D" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_label_4"
+                    style="@style/PrayerWidgetText"
+                    android:text="Akşam"
+                    android:textColor="#B3FFFFFF" />
+
+                <TextView
+                    android:id="@+id/widget_time_4"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="17:51" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_label_5"
+                    style="@style/PrayerWidgetText"
+                    android:text="Yatsı"
+                    android:textColor="#B3FFFFFF" />
+
+                <TextView
+                    android:id="@+id/widget_time_5"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="19:19" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_side_box"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.2"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <Chronometer
+                    android:id="@+id/widget_side_countdown"
+                    style="@style/PrayerWidgetText.Time"
+                    android:textColor="#FFA63D"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_message"
+        style="@style/PrayerWidgetText.Message"
+        android:visibility="gone" />
+</FrameLayout>

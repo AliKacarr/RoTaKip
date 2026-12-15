@@ -195,29 +195,42 @@
                 <input type="text" class="join-code-input" name="code" placeholder="ABCD 2345" maxlength="80"
                     autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
             </label>
-            <div class="gm-preview" hidden></div>
-            <p class="gm-message join-code-error" role="alert" hidden></p>
+            <div class="join-code-slot" data-state="idle" aria-live="polite">
+                <div class="join-code-idle">Kodu girince grup burada görünür</div>
+                <div class="join-code-skeleton" aria-hidden="true">
+                    <span class="join-code-skeleton-image"></span>
+                    <span class="join-code-skeleton-lines"><span></span><span></span></span>
+                </div>
+                <div class="gm-preview"></div>
+                <p class="gm-message join-code-error" role="alert" hidden></p>
+            </div>
             <button type="submit" class="join-code-submit" disabled>Gruba katıl</button>`;
         const sheet = openSheet({ title: 'Davet linkim var', className: 'join-code-sheet', content: form });
         if (!sheet) return;
         const input = form.elements.code;
         const submit = form.querySelector('.join-code-submit');
+        const slot = form.querySelector('.join-code-slot');
         const preview = form.querySelector('.gm-preview');
         let previewSequence = 0;
         let previewGroup = null;
 
+        // Grup alanı hep yer kaplar; durumlar (boş / yükleniyor / hazır / hata) aynı yerde yumuşakça değişir,
+        // böylece panel kod yazılırken zıplamaz.
         async function loadPreview(code) {
             const sequence = ++previewSequence;
             previewGroup = null;
-            preview.hidden = true;
             submit.disabled = true;
-            if (code.length !== 8) return;
+            if (code.length !== 8) {
+                slot.dataset.state = 'idle';
+                return;
+            }
+            slot.dataset.state = 'loading';
             try {
                 const data = await request('GET', `/api/group-link/${encodeURIComponent(code)}`);
                 if (sequence !== previewSequence) return;
                 previewGroup = data.group;
                 preview.innerHTML = groupHeaderHtml(data.group);
-                preview.hidden = false;
+                slot.dataset.state = 'ready';
                 submit.disabled = false;
                 // Zaten üyeyse katılmak yerine gruba gidilir.
                 const isMember = (window.RoTaKipAccount?.current?.().groups || [])
@@ -227,6 +240,7 @@
                 message(form, '');
             } catch (error) {
                 if (sequence !== previewSequence) return;
+                slot.dataset.state = 'error';
                 message(form, error.message);
             }
         }
@@ -388,6 +402,21 @@
         return `${date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} ${date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} tarihine kadar geçerli`;
     }
 
+    // Seçilen süreye göre linkin son geçerlilik anı (sunucu da oluşturma anından itibaren gün sayar).
+    function durationExpiryText(days) {
+        if (!(days > 0)) return 'Süresiz: sen kapatana ya da yenileyene kadar geçerli.';
+        const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+        const day = date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+        const time = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        return `Son geçerlilik: ${day}, ${time}`;
+    }
+
+    function durationField(label) {
+        const options = LINK_DURATIONS.map(item => `<option value="${item.days}">${item.label}</option>`).join('');
+        return `<label class="gm-field"><span>${label}</span><select name="days">${options}</select>`
+            + `<small class="gm-field-hint" data-expiry-hint>${escapeHtml(durationExpiryText(LINK_DURATIONS[0].days))}</small></label>`;
+    }
+
     function shareText(groupName, link) {
         return `*${groupName || 'Okuma grubumuza'}* davetlisin! RoTaKip'te gruba katılmak için linke dokun:\n${linkUrl(link)}\n\nUygulamada: Sayfam › Davet linkim var › ${link.code.slice(0, 4)} ${link.code.slice(4)}`;
     }
@@ -400,13 +429,12 @@
         const sheet = openSheet({ title: 'Davet linki', content });
         if (!sheet) return;
         const base = `/api/groups/${encodeURIComponent(groupId)}/link`;
-        const durationOptions = LINK_DURATIONS.map(item => `<option value="${item.days}">${item.label}</option>`).join('');
 
         function render(link) {
             if (!link) {
                 content.innerHTML = `
                     <p class="gm-text">Linki alan, giriş yapmış herkes onay beklemeden gruba katılır. Linki yalnız grubuna katılmasını istediğin kişilerle paylaş.</p>
-                    <label class="gm-field"><span>Geçerlilik süresi</span><select name="days">${durationOptions}</select></label>
+                    ${durationField('Geçerlilik süresi')}
                     <p class="gm-message" role="alert" hidden></p>
                     <div class="gm-actions"><button type="button" class="gm-button is-primary" data-create>Link oluştur</button></div>`;
                 return;
@@ -424,7 +452,7 @@
                 <details class="gm-more">
                     <summary>Linki yenile ya da kapat</summary>
                     <p class="gm-muted">Yenilersen eski link çalışmaz.</p>
-                    <label class="gm-field"><span>Yeni linkin süresi</span><select name="days">${durationOptions}</select></label>
+                    ${durationField('Yeni linkin süresi')}
                     <div class="gm-actions">
                         <button type="button" class="gm-button" data-create>Linki yenile</button>
                         <button type="button" class="gm-button is-danger" data-disable>Linki kapat</button>
@@ -442,6 +470,12 @@
             }
         }
 
+        content.addEventListener('change', event => {
+            const select = event.target.closest('select[name="days"]');
+            const hint = select?.closest('.gm-field')?.querySelector('[data-expiry-hint]');
+            if (hint) hint.textContent = durationExpiryText(Number(select.value));
+        });
+
         content.addEventListener('click', async event => {
             const button = event.target.closest('button');
             if (!button || button.disabled) return;
@@ -452,7 +486,7 @@
                     const days = Number(content.querySelector('select[name="days"]').value);
                     const data = await request('POST', base, { days });
                     render(data.link);
-                    message(content, 'Link hazır. Paylaşabilirsin.', 'success');
+                    message(content, 'Davet linki oluşturuldu.', 'success');
                 } else if (button.matches('[data-disable]')) {
                     button.disabled = true;
                     await request('DELETE', base);

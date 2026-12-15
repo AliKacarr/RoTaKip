@@ -216,7 +216,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 20px 20px calc(20px + var(--keyboard-inset, 0px));
     background: rgba(15, 23, 42, 0.55);
     animation: tefekkur-sheet-fade 0.18s ease-out both;
 }
@@ -226,7 +226,7 @@
     flex-direction: column;
     width: 100%;
     max-width: 420px;
-    max-height: min(80dvh, 720px);
+    max-height: min(80dvh, 720px, 100%);
     border-radius: 20px;
     color: #111;
     background: #fff;
@@ -554,9 +554,15 @@
     .tefekkur-sheet.is-index {
         max-width: none;
         max-height: 86dvh;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        /* Android uygulaması: içerik klavyenin üstünde kalır (native-app.js --keyboard-inset). */
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
         border-radius: 22px 22px 0 0;
         animation-name: tefekkur-sheet-rise;
+        transition: padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    html[data-keyboard-open] .tefekkur-sheet {
+        max-height: calc(100vh - 16px);
     }
 
     .tefekkur-sheet.is-confirm {

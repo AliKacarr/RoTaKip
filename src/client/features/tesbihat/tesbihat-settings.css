@@ -1,0 +1,475 @@
+/* Tesbihat › Bildirim ayarları (tesbihat-settings.js, yalnız Android uygulamasında). */
+
+/* Tesbihat sayfasında genel border-box kuralı yok; en düşük yükseklikler iç boşluğu da kapsasın. */
+.tesbihat-page .tesbihat-settings,
+.tesbihat-page .tesbihat-settings *,
+.tesbihat-settings-dialog,
+.tesbihat-settings-dialog * {
+    box-sizing: border-box;
+}
+
+.tesbihat-page .tesbihat-settings {
+    display: grid;
+    gap: 22px;
+    margin-top: 18px;
+    padding-bottom: 24px;
+}
+
+.tesbihat-page .tesbihat-settings[aria-busy="true"] {
+    cursor: progress;
+}
+
+.tesbihat-page .tesbihat-settings-empty {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid var(--tb-border);
+    border-radius: 14px;
+    color: var(--tb-muted);
+    background: #fff;
+    font-size: 16px;
+}
+
+.tesbihat-page .tesbihat-settings-group h5 {
+    margin: 0 0 8px 4px;
+    color: var(--tb-muted);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.tesbihat-page .tesbihat-settings-card {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--tb-card-shadow);
+}
+
+.tesbihat-page .tesbihat-settings-card-padded {
+    padding: 16px;
+}
+
+.tesbihat-page .tesbihat-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 60px;
+    padding: 12px 16px;
+}
+
+.tesbihat-page .tesbihat-settings-row + .tesbihat-settings-row {
+    border-top: 1px solid #eef2f7;
+}
+
+.tesbihat-page .tesbihat-settings-text {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tesbihat-page .tesbihat-settings-name {
+    color: var(--tb-text);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.tesbihat-page .tesbihat-settings-sub {
+    margin: 0;
+    color: var(--tb-muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tesbihat-page .tesbihat-settings-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.tesbihat-page .tesbihat-settings-options[hidden],
+.tesbihat-page .tesbihat-settings-chips[hidden],
+.tesbihat-page .tesbihat-settings-actions[hidden] {
+    display: none;
+}
+
+.tesbihat-page .tesbihat-settings-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    max-width: 100%;
+    padding: 0 12px;
+    border: 1px solid #cfe0f7;
+    border-radius: 999px;
+    color: var(--tb-primary);
+    background: var(--tb-tint-soft);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-settings-option:active {
+    background: var(--tb-tint);
+}
+
+.tesbihat-page .tesbihat-settings-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 16px;
+}
+
+.tesbihat-page .tesbihat-settings-chips button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    color: #1f2937;
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tesbihat-page .tesbihat-settings-chips button[aria-pressed="true"],
+.tesbihat-page .tesbihat-settings-chips button[aria-checked="true"] {
+    border-color: var(--tb-primary);
+    color: #fff;
+    background: var(--tb-primary);
+}
+
+.tesbihat-page .tesbihat-settings-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.tesbihat-page .tesbihat-settings-actions button {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cfe0f7;
+    border-radius: 10px;
+    color: var(--tb-primary);
+    background: #eef4ff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-settings-actions button:active {
+    background: #e0ebfd;
+}
+
+/* Günlük hatırlatma satırları: dokununca düzenleme penceresi açılır. */
+.tesbihat-page .tesbihat-settings-slot,
+.tesbihat-page .tesbihat-settings-add {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-settings-slot:active,
+.tesbihat-page .tesbihat-settings-add:active {
+    background: var(--tb-tint-soft);
+}
+
+.tesbihat-page .tesbihat-settings-slot-time {
+    color: var(--tb-text);
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.tesbihat-page .tesbihat-settings-slot > i {
+    color: #94a3b8;
+}
+
+.tesbihat-page .tesbihat-settings-add {
+    justify-content: flex-start;
+    gap: 10px;
+    color: var(--tb-primary);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Kesin alarm izni yoksa en üstte duran uyarı. */
+.tesbihat-page .tesbihat-settings-notice {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #f3d9a4;
+    border-radius: 14px;
+    color: #7a5311;
+    background: #fff8e8;
+}
+
+.tesbihat-page .tesbihat-settings-notice > i {
+    margin-top: 3px;
+    font-size: 18px;
+}
+
+.tesbihat-page .tesbihat-settings-notice strong {
+    display: block;
+    font-size: 16px;
+}
+
+.tesbihat-page .tesbihat-settings-notice p {
+    margin: 4px 0 10px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tesbihat-page .tesbihat-settings-notice button {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: #b7791f;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-settings :is(button):focus-visible {
+    outline: 3px solid var(--tb-primary-light);
+    outline-offset: 2px;
+}
+
+/* Aç/kapa anahtarı. */
+.tesbihat-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 52px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #cbd5e1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.tesbihat-switch span {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.tesbihat-switch[aria-checked="true"] {
+    background: #2b67c4;
+}
+
+.tesbihat-switch[aria-checked="true"] span {
+    transform: translateX(20px);
+}
+
+/* Dakika ve ses seçim pencereleri (body'de açılır; .tesbihat-dialog stilleri tesbihat-base.css'te). */
+.tesbihat-dialog.tesbihat-settings-dialog {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 40px);
+    max-height: min(640px, calc(100dvh - 40px));
+}
+
+.tesbihat-settings-dialog .tesbihat-settings-dialog-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Hatırlatma düzenleme penceresi. */
+.tesbihat-slot-editor {
+    display: grid;
+    gap: 12px;
+}
+
+.tesbihat-slot-time {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #475569;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tesbihat-slot-time input {
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesbihat-slot-time input:focus {
+    border-color: #2b67c4;
+    outline: 3px solid rgba(43, 103, 196, 0.2);
+}
+
+.tesbihat-slot-label {
+    margin-top: 4px;
+    color: #475569;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tesbihat-slot-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tesbihat-slot-types button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    color: #1f2937;
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tesbihat-slot-types button[aria-pressed="true"] {
+    border-color: #2b67c4;
+    color: #fff;
+    background: #2b67c4;
+}
+
+.tesbihat-slot-types button:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+.tesbihat-settings-dialog .tesbihat-dialog-actions .tesbihat-dialog-delete {
+    min-width: 0;
+    margin-right: auto;
+}
+
+.tesbihat-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.tesbihat-stepper button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    color: #2b67c4;
+    background: #e6efff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.tesbihat-stepper button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tesbihat-stepper output {
+    display: grid;
+    justify-items: center;
+}
+
+.tesbihat-stepper output strong {
+    color: #e8590c;
+    font-size: 44px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.tesbihat-stepper output span {
+    color: #475569;
+    font-size: 15px;
+}
+
+.tesbihat-sound-list {
+    display: grid;
+}
+
+.tesbihat-sound-list button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 4px;
+    border: 0;
+    border-bottom: 1px solid #eef2f7;
+    color: #111;
+    background: transparent;
+    font: inherit;
+    font-size: 17px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tesbihat-sound-list button:last-child {
+    border-bottom: 0;
+}
+
+.tesbihat-sound-mark {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #94a3b8;
+    border-radius: 50%;
+}
+
+.tesbihat-sound-list button[aria-checked="true"] .tesbihat-sound-mark {
+    border: 7px solid #2b67c4;
+}
+
+.tesbihat-switch:focus-visible,
+.tesbihat-stepper button:focus-visible,
+.tesbihat-sound-list button:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .tesbihat-page .tesbihat-settings-row {
+        padding: 12px 14px;
+    }
+
+    .tesbihat-page .tesbihat-settings-name {
+        font-size: 16px;
+    }
+}

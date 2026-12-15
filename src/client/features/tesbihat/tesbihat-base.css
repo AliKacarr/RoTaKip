@@ -228,15 +228,23 @@
 
 /* Bildirim paneli: içeriği (metin ve buton) OneSignal sitesindeki Custom Link ayarı üretir. */
 /* Sabit varsayılan yükseklik: içerik (OneSignal) geç gelse ya da boş kalsa da panel boyut değiştirmez. */
+/* Panel ekrana sığmazsa başlık sabit kalır, içerik (.tesbihat-notification-body) kendi içinde kayar. */
 .tesbihat-dialog.tesbihat-notification-dialog {
     display: flex;
     flex-direction: column;
     min-height: 200px;
-    padding-bottom: 24px;
+    max-height: calc(100vh - 40px);
+    max-height: min(680px, calc(100dvh - 40px));
+    padding-bottom: 0;
 }
 
-.tesbihat-notification-dialog .onesignal-customlink-container {
+.tesbihat-notification-body {
     flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .tesbihat-notification-dialog-header {
@@ -327,6 +335,26 @@
     to { opacity: 1; }
 }
 
+/* Bildirim paneli kapanışı (tesbihat-home.js closeNotificationPanel): açılışın tersi. Kapanırken dokunma alınmaz. */
+.tesbihat-dialog-backdrop.is-closing {
+    pointer-events: none;
+    animation: tesbihat-dialog-fade-out 0.2s ease-in both;
+}
+
+.tesbihat-dialog-backdrop.is-closing .tesbihat-dialog {
+    animation: tesbihat-dialog-drop 0.2s ease-in both;
+}
+
+@keyframes tesbihat-dialog-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes tesbihat-dialog-drop {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
 @media (max-width: 768px) {
     .tesbihat-page {
         padding: 0;
@@ -369,7 +397,9 @@
     .tab-view-tesbihat:not(.visible) .tesbihat-page .tesbihat-view,
     .tab-view-tesbihat.visible .tesbihat-page .tesbihat-view:not([hidden]),
     .tesbihat-dialog-backdrop,
-    .tesbihat-dialog {
+    .tesbihat-dialog,
+    .tesbihat-dialog-backdrop.is-closing,
+    .tesbihat-dialog-backdrop.is-closing .tesbihat-dialog {
         animation: none;
     }
 }

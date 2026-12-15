@@ -1017,6 +1017,13 @@
   background: #ffffff;
 }
 
+/* Android uygulaması: klavye sayfanın üstüne açılır; yorum kutusu klavye kadar beyaz alt dolguyla
+   klavyenin hemen üstüne çıkar, liste kısalır (native-app.js --keyboard-inset). */
+.videos-comments[data-mode="sheet"] .videos-comments-compose-slot {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
+  transition: padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* Başlık satırı alt sayfanın tutamağıdır: tutup aşağı çekince sayfa kapanır (✕ ve Esc de kapatır). */
 .videos-comments[data-mode="sheet"] .videos-comments-head {
   cursor: grab;

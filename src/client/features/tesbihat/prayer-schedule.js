@@ -78,6 +78,8 @@
             if (sequence !== state.loadSequence) return false;
             state.payload = payload;
             state.location = payload.location;
+            // Uygulamada ana ekrandaki namaz vakti aracı da aynı konumu gösterir (native-app.js).
+            window.RoTaKipPrayerWidget?.update(payload);
         } catch (error) {
             if (sequence !== state.loadSequence) return false;
             console.warn('Namaz vakitleri yüklenemedi:', error);
