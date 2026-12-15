@@ -17,8 +17,7 @@
         { key: 'ayet', label: 'Ayet' },
         { key: 'hadis', label: 'Hadis' },
         { key: 'dua', label: 'Dua' },
-        { key: 'soz', label: 'Söz' },
-        { key: 'hatirlatma', label: 'Hatırlatma' }
+        { key: 'soz', label: 'Risale-i Nur' }
     ]);
     const STATUS_BAR_THEMES = Object.freeze([
         { key: 'seffaf', label: 'Şeffaf' },
@@ -128,8 +127,8 @@
                 <div class="tesbihat-settings-card">
                     <div class="tesbihat-settings-row">
                         <div class="tesbihat-settings-text">
-                            <span class="tesbihat-settings-name">Hatırlatmaları al</span>
-                            <span class="tesbihat-settings-sub">Seçtiğiniz saatlerde ayet, hadis, dua, söz veya hatırlatma bildrimleri alın</span>
+                            <span class="tesbihat-settings-name">Bildirimleri aç</span>
+                            <span class="tesbihat-settings-sub">Seçtiğiniz saatlerde ayet, hadis, dua ve Risale-i Nur vecizeleri bildirim olarak gelir.</span>
                         </div>
                         ${switchHtml({ checked: enabled, action: 'daily', label: 'Günlük hatırlatmalar' })}
                     </div>
@@ -140,7 +139,7 @@
         `;
     }
 
-    // Satır: vakit adı + altında seçili ses; açıkken ortada "30 dk önce" ve "Sesi değiştir" bağlantıları, sağda anahtar.
+    // Satır: üstte vakit adı + (açıkken) "30 dk önce" ve "Sesi değiştir" bağlantıları aynı hizada, altında seçili ses (uzun durabilir), sağda anahtar.
     function alertRowsHtml(kind) {
         return VAKITS.map(vakit => {
             const alert = alertOf(kind, vakit.key);
@@ -150,10 +149,8 @@
                 : '';
             return `
                 <div class="tesbihat-settings-row tesbihat-alert-row${alert.enabled ? ' is-on' : ''}">
-                    <div class="tesbihat-settings-text">
-                        <span class="tesbihat-settings-name">${vakit.label}</span>
-                        <span class="tesbihat-alert-sound">${escapeHtml(soundLabel(alert.sound))}</span>
-                    </div>
+                    <span class="tesbihat-settings-name">${vakit.label}</span>
+                    <span class="tesbihat-alert-sound">${escapeHtml(soundLabel(alert.sound))}</span>
                     <div class="tesbihat-alert-links" ${alert.enabled ? '' : 'hidden'}>
                         ${minutes}
                         <button type="button" class="tesbihat-alert-link" data-action="sound" data-kind="${kind}" data-vakit="${vakit.key}" aria-label="${vakit.label} uyarı sesini değiştir">Sesi değiştir</button>
@@ -189,7 +186,7 @@
         const pin = state.pin;
         if (!pin) return '';
         const text = pin.canPin
-            ? 'Namaz vakitlerini ve sıradaki vakte kalan süreyi uygulamayı açmadan görün.'
+            ? 'Namaz vakitlerini ana ekranınızda görün.'
             : 'Ana ekranda boş bir yere uzun basın, Araçlar (Widget) listesinden RoTaKip\'i seçin.';
         return `
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsWidgetTitle">

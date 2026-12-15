@@ -88,21 +88,39 @@
     display: none;
 }
 
-/* Vakit uyarısı satırı: ad + altında ses adı | "30 dk önce" "Sesi değiştir" bağlantıları | anahtar. */
+/* Vakit uyarısı satırı (grid):
+   üst satır  = vakit adı | "30 dk önce" "Sesi değiştir" (aynı hizada) | anahtar
+   alt satır  = seçili ses adı (anahtarın soluna kadar tüm genişlik, gerekirse alt satıra sarar) */
 .tesbihat-page .tesbihat-alert-row {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "name links switch"
+        "sound sound switch";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 0;
 }
 
-.tesbihat-page .tesbihat-alert-row .tesbihat-settings-text {
-    gap: 2px;
+.tesbihat-page .tesbihat-alert-row .tesbihat-settings-name {
+    grid-area: name;
+}
+
+.tesbihat-page .tesbihat-alert-row .tesbihat-alert-links {
+    grid-area: links;
+}
+
+.tesbihat-page .tesbihat-alert-row .tesbihat-switch {
+    grid-area: switch;
+    align-self: center;
 }
 
 .tesbihat-page .tesbihat-alert-sound {
-    overflow: hidden;
+    grid-area: sound;
     color: #94a3b8;
     font-size: 13px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .tesbihat-page .tesbihat-alert-row.is-on .tesbihat-alert-sound {
@@ -115,12 +133,10 @@
 
 .tesbihat-page .tesbihat-alert-links {
     display: flex;
-    flex: 0 1 auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
     align-items: center;
     column-gap: 14px;
-    row-gap: 2px;
     min-width: 0;
 }
 

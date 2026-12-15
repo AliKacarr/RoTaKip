@@ -53,8 +53,8 @@ const DAILY_NOTIFICATION_SOURCES = Object.freeze([
   { key: 'ayet', model: Ayet, type: 'ayet', heading: 'Bir Ayet' },
   { key: 'hadis', model: Hadis, type: 'hadis', heading: 'Bir Hadis' },
   { key: 'dua', model: Dua, type: 'dua', heading: 'Bir Dua' },
-  { key: 'soz', model: Vecize, type: 'vecize', heading: 'Bir Söz' },
-  { key: 'hatirlatma', model: Hatirlatma, type: 'hatırlatma', heading: 'Bir Hatırlatma' }
+  // `soz` anahtarı eski sürümlerle uyum için kalır; içerik Risale-i Nur vecizeleridir (`vecizeler`).
+  { key: 'soz', model: Vecize, type: 'vecize', heading: 'Bir Söz' }
 ]);
 const DAILY_NOTIFICATION_TYPES = Object.freeze(DAILY_NOTIFICATION_SOURCES.map(source => source.key));
 const DAILY_NOTIFICATION_MAX_COUNT = 200;

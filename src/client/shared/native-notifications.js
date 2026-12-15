@@ -12,7 +12,7 @@
     const SLOTS_KEY = 'rotakip:local-notifications-slots';
     // Önceki sürümün tek tür seçimi: hatırlatmalar hiç kaydedilmediyse 09.00 ve 21.00'e bu türlerle taşınır.
     const LEGACY_TYPES_KEY = 'rotakip:local-notifications-types';
-    const TYPES = Object.freeze(['ayet', 'hadis', 'dua', 'soz', 'hatirlatma']);
+    const TYPES = Object.freeze(['ayet', 'hadis', 'dua', 'soz']);
     const MAX_SLOTS = 6;
     const STATE_KEY = 'rotakip:local-notifications-state';
     const PUSH_CACHE_KEY = 'rotakip:push-enabled'; // tesbihat-home.js zil simgesi
@@ -29,8 +29,7 @@
     const FALLBACK_ITEMS = Object.freeze([
         { heading: 'Bir Ayet', message: "Andolsun ki, Resûlullah, sizin için, Allah'a ve Ahiret gününe kavuşmayı umanlar ve Allah'ı çok zikredenler için güzel bir örnektir. (Ahzâb sûresi, 33/21)" },
         { heading: 'Bir Hadis', message: "İlmin tâlibi (talebesi), Rahman'ın tâlibidir. İlmin talipçisi, İslâm'ın rüknüdür. Onun ser-ü mükâfatı, Peygamberlerle beraber verilir. (Hadis-i Şerif)" },
-        { heading: 'Bir Dua', message: "Allah'ım! Senden Seni sevmeyi Seni sevenleri sevmeyi ve Senin sevgine ulaştıran ameli yapmayı isterim. Allah'ım! Senin sevgini, bana canımdan, ailemden ve soğuk sudan daha sevgili kıl. (Tirmizî, Deavât,73)" },
-        { heading: 'Bir Hatırlatma', message: 'Her gün küçük adımlarla büyük hedeflere ulaşabilirsin. Bugün de bir adım at!' }
+        { heading: 'Bir Dua', message: "Allah'ım! Senden Seni sevmeyi Seni sevenleri sevmeyi ve Senin sevgine ulaştıran ameli yapmayı isterim. Allah'ım! Senin sevgini, bana canımdan, ailemden ve soğuk sudan daha sevgili kıl. (Tirmizî, Deavât,73)" }
     ]);
 
     const LocalNotifications = window.isNativeApp?.() ? window.Capacitor?.Plugins?.LocalNotifications : null;
@@ -95,7 +94,9 @@
         (Array.isArray(value) ? value : []).forEach(slot => {
             const hour = Number(slot?.hour);
             const minute = Number(slot?.minute);
-            const types = validTypes(slot?.types);
+            let types = validTypes(slot?.types);
+            // Kaldırılan türlerden (ör. eski "hatirlatma") başka tür seçmemiş hatırlatma silinmez, tüm türlere döner.
+            if (!types.length && Array.isArray(slot?.types) && slot.types.length) types = TYPES.slice();
             if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) return;
             if (!types.length || seen.has(hour * 60 + minute) || slots.length >= MAX_SLOTS) return;
             seen.add(hour * 60 + minute);

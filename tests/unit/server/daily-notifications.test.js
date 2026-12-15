@@ -49,5 +49,5 @@ test('günlük bildirim türleri: geçersizler atılır, boşsa hepsi', () => {
   assert.deepEqual(normalizeDailyNotificationTypes('hadis,ayet,bilinmeyen'), ['ayet', 'hadis']);
   assert.deepEqual(normalizeDailyNotificationTypes(''), DAILY_NOTIFICATION_TYPES.slice());
   assert.deepEqual(normalizeDailyNotificationTypes('yok'), DAILY_NOTIFICATION_TYPES.slice());
-  assert.deepEqual(DAILY_NOTIFICATION_TYPES, ['ayet', 'hadis', 'dua', 'soz', 'hatirlatma']);
+  assert.deepEqual(DAILY_NOTIFICATION_TYPES, ['ayet', 'hadis', 'dua', 'soz']);
 });
