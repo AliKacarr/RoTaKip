@@ -59,8 +59,9 @@
                 if (!payload?.location || !Array.isArray(payload.times) || !payload.times.length) return;
                 PrayerWidget.save({ location: payload.location, times: payload.times }).catch(() => {});
             },
-            // { canPin, square, wide, mini?, shortcut? }; ilk 1.4 öncesi derlemelerde yöntem yoksa null. mini (vakit sayacı)
-            // ve shortcut (1x1 Tesbihat kısayolu) sayıları yalnız onları bilen derlemelerde gelir.
+            // { canPin, square, wide, mini?, shortcut?, tefekkur? }; ilk 1.4 öncesi derlemelerde yöntem yoksa null. mini (vakit
+            // sayacı), shortcut (1x1 Tesbihat kısayolu) ve tefekkur (4x2 Tefekkür araçları) sayıları yalnız onları bilen
+            // derlemelerde gelir.
             async status() {
                 if (typeof PrayerWidget.status !== 'function') return null;
                 try {
@@ -69,7 +70,8 @@
                     return null;
                 }
             },
-            // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' (son ikisi yalnız status() mini/shortcut döndürüyorsa). Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
+            // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' (sayac/tesbihat yalnız
+            // status() mini/shortcut, son dördü yalnız tefekkur döndürüyorsa). Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
             async pin(size) {
                 if (typeof PrayerWidget.pin !== 'function') return false;
                 try {

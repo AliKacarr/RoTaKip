@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tefekkur_widget_ayet_label">Bir Ayet</string>
+    <string name="tefekkur_widget_ayet_description">Her saat başı değişen bir ayet</string>
+    <string name="tefekkur_widget_hadis_label">Bir Hadis</string>
+    <string name="tefekkur_widget_hadis_description">Her saat başı değişen bir hadis</string>
+    <string name="tefekkur_widget_vecize_label">Bir Vecize</string>
+    <string name="tefekkur_widget_vecize_description">Her saat başı değişen bir Risale-i Nur vecizesi</string>
+    <string name="tefekkur_widget_mixed_label">Karışık</string>
+    <string name="tefekkur_widget_mixed_description">Her saat ayet, hadis ve vecize sırayla</string>
+
+    <!-- Tefekkür aracının metni: Android 8+'da alana sığacak boyuta küçülür (10–19sp); daha eskide boyutu
+         TefekkurWidgetRenderer tahmin eder. -->
+    <style name="TefekkurWidgetBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.12</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">19sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:shadowColor">#40000000</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">2</item>
+    </style>
+
+    <style name="TefekkurWidgetShare">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:background">@drawable/widget_tefekkur_pill_dark</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:text">Paylaş</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

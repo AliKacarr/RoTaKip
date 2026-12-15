@@ -81,6 +81,48 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/tesbihat_shortcut_widget_info" />
         </receiver>
+        <!-- Tefekkür araçları (4x2): her saat başı değişen bir ayet, hadis, Risale-i Nur vecizesi ya da sırayla üçü
+             (TefekkurWidgetRenderer). Tema ekranı namaz aracıyla ortaktır. -->
+        <receiver
+            android:name=".TefekkurAyetWidgetProvider"
+            android:exported="false"
+            android:label="@string/tefekkur_widget_ayet_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tefekkur_widget_ayet_info" />
+        </receiver>
+        <receiver
+            android:name=".TefekkurHadisWidgetProvider"
+            android:exported="false"
+            android:label="@string/tefekkur_widget_hadis_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tefekkur_widget_hadis_info" />
+        </receiver>
+        <receiver
+            android:name=".TefekkurVecizeWidgetProvider"
+            android:exported="false"
+            android:label="@string/tefekkur_widget_vecize_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tefekkur_widget_vecize_info" />
+        </receiver>
+        <receiver
+            android:name=".TefekkurMixedWidgetProvider"
+            android:exported="false"
+            android:label="@string/tefekkur_widget_mixed_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tefekkur_widget_mixed_info" />
+        </receiver>
+        <!-- Tefekkür araçlarının saat başı alarmı: yalnız uygulamanın kendi alarmı tetikler. -->
+        <receiver
+            android:name=".TefekkurWidgetReceiver"
+            android:exported="false" />
         <!-- Vakit geçişi alarmı ve aracı yeniden kurması gereken sistem olayları (sistem yayınları için exported). -->
         <receiver
             android:name=".PrayerWidgetReceiver"

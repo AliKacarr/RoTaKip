@@ -35,6 +35,8 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
     private int kind;
+    // Tefekkür aracıysa türü ("ayet" … "karisik"); konum ve kesin alarm satırları gizlenir, önizleme ona göre çizilir.
+    private String tefekkurType;
     private String themeKey = "koyu";
     private int opacity = PrayerWidgetTheme.defaultOpacity("koyu");
 
@@ -59,6 +61,7 @@ public class PrayerWidgetConfigActivity extends Activity {
             return;
         }
         kind = PrayerWidgetRenderer.kind(this, appWidgetId);
+        tefekkurType = TefekkurWidgetRenderer.typeOf(this, appWidgetId);
         PrayerWidgetTheme saved = PrayerWidgetTheme.load(this, appWidgetId);
         themeKey = saved.key;
         opacity = PrayerWidgetTheme.hasOpacity(themeKey) ? saved.opacity : PrayerWidgetTheme.defaultOpacity("koyu");
@@ -114,6 +117,18 @@ public class PrayerWidgetConfigActivity extends Activity {
     }
 
     private void renderLocation() {
+        if (tefekkurType != null) {
+            ((TextView) findViewById(R.id.config_title)).setText("Tefekkür aracı");
+            String description;
+            switch (tefekkurType) {
+                case "ayet": description = "Her saat başı yeni bir ayet gösterir."; break;
+                case "hadis": description = "Her saat başı yeni bir hadis gösterir."; break;
+                case "vecize": description = "Her saat başı yeni bir Risale-i Nur vecizesi gösterir."; break;
+                default: description = "Her saat başı sırayla bir ayet, bir hadis ve bir vecize gösterir.";
+            }
+            ((TextView) findViewById(R.id.config_location)).setText(description);
+            return;
+        }
         String location = PrayerWidgetData.locationName(this);
         TextView locationText = findViewById(R.id.config_location);
         locationText.setText((location.isEmpty() ? "Konum: İstanbul" : "Konum: " + location)
@@ -122,6 +137,25 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     // Uygulama hiç açılmadıysa elde vakit yoktur: önizleme gerçek vakitlerle dolsun diye hemen indirilir.
     private void fetchIfEmpty() {
+        if (tefekkurType != null) {
+            boolean missing = false;
+            for (String type : TefekkurWidgetRenderer.textTypes(tefekkurType)) {
+                if (!TefekkurWidgetData.hasTexts(this, type)) missing = true;
+            }
+            if (!missing) return;
+            new Thread(() -> {
+                boolean fetched = false;
+                for (String type : TefekkurWidgetRenderer.textTypes(tefekkurType)) {
+                    if (!TefekkurWidgetData.hasTexts(getApplicationContext(), type)
+                        && TefekkurWidgetData.fetch(getApplicationContext(), type)) fetched = true;
+                }
+                if (!fetched) return;
+                runOnUiThread(() -> {
+                    if (!isFinishing()) renderPreview();
+                });
+            }, "TefekkurWidgetConfigFetch").start();
+            return;
+        }
         if (PrayerWidgetData.snapshot(this, System.currentTimeMillis()).hasData) return;
         new Thread(() -> {
             if (!PrayerWidgetData.fetch(getApplicationContext())) return;
@@ -137,7 +171,8 @@ public class PrayerWidgetConfigActivity extends Activity {
     protected void onResume() {
         super.onResume();
         // İzin ekranından dönünce uyarı kalkar.
-        exactRow.setVisibility(PrayerWidgetRenderer.canScheduleExact(this) ? View.GONE : View.VISIBLE);
+        // Tefekkür araçları saat başında birkaç dakika sapabilir, kesin alarm istemez.
+        exactRow.setVisibility(tefekkurType != null || PrayerWidgetRenderer.canScheduleExact(this) ? View.GONE : View.VISIBLE);
     }
 
     private void selectTheme(String key) {
@@ -159,6 +194,15 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private void renderPreview() {
         if (preview == null) return;
+        if (tefekkurType != null) {
+            float width = 320;
+            float height = 160;
+            RemoteViews views = TefekkurWidgetRenderer.build(this, tefekkurType, appWidgetId, width, height,
+                PrayerWidgetTheme.of(themeKey, opacity), System.currentTimeMillis());
+            preview.removeAllViews();
+            preview.addView(views.apply(this, preview), new FrameLayout.LayoutParams(dp(width), dp(height), android.view.Gravity.CENTER));
+            return;
+        }
         float width = kind == PrayerWidgetRenderer.KIND_WIDE ? 320 : kind == PrayerWidgetRenderer.KIND_MINI ? 84 : 160;
         float height = kind == PrayerWidgetRenderer.KIND_WIDE ? 84 : kind == PrayerWidgetRenderer.KIND_MINI ? 84 : 176;
         RemoteViews views = PrayerWidgetRenderer.build(this, kind, width, height,
@@ -175,6 +219,14 @@ public class PrayerWidgetConfigActivity extends Activity {
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
         options.putBoolean("rotakip_configured", true);
         manager.updateAppWidgetOptions(appWidgetId, options);
+        if (tefekkurType != null) {
+            TefekkurWidgetRenderer.updateAll(this);
+            // Metin yoksa (ya da liste bitmek üzereyse) arka planda indirilir.
+            sendBroadcast(new Intent(this, TefekkurWidgetReceiver.class).setAction(TefekkurWidgetRenderer.ACTION_HOUR));
+            setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId));
+            finish();
+            return;
+        }
         PrayerWidgetRenderer.updateAll(this, false);
         // Elde vakit yoksa (uygulama hiç açılmadıysa) arka planda indirilir.
         sendBroadcast(new Intent(this, PrayerWidgetReceiver.class).setAction(PrayerWidgetRenderer.ACTION_TICK));

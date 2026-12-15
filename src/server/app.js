@@ -165,6 +165,7 @@ const routeDependencies = {
   ...validation,
   SITE_ACTIVITY_ADMIN_GROUP_ID,
   getDailyNotificationBatch: inspirationService.getDailyNotificationBatch,
+  getWidgetTexts: inspirationService.getWidgetTexts,
   handleLoginStreak,
   isProduction: sessionConfig.isProduction,
   isSafeGroupId,

@@ -204,8 +204,23 @@
                     </div>
                     ${'mini' in pin ? '<p class="tesbihat-settings-sub">Sayaç (1x1, yana genişletilebilir) sıradaki vakti ve kalan süreyi gösterir: "Akşama 01:03".</p>' : ''}
                     ${'shortcut' in pin ? '<p class="tesbihat-settings-sub">Tesbihat kısayolu (1x1) dokununca o anki vaktin tesbihatını açar.</p>' : ''}
+                    ${'tefekkur' in pin && pin.canPin ? tefekkurWidgetsHtml() : ''}
                 </div>
             </section>
+        `;
+    }
+
+    // Tefekkür araçları (4x2, app 1.4.2+): her saat başı değişen ayet / hadis / Risale-i Nur vecizesi ya da üçü sırayla
+    // (TefekkurWidgetRenderer.java). Yalnız status() `tefekkur` döndüren derlemelerde görünür.
+    function tefekkurWidgetsHtml() {
+        return `
+            <p class="tesbihat-settings-sub tesbihat-settings-sub-section">Tefekkür araçları (4x2) her saat başı yeni bir ayet, hadis ya da Risale-i Nur vecizesi gösterir; Karışık üçünü sırayla gösterir.</p>
+            <div class="tesbihat-settings-actions">
+                <button type="button" data-action="pin" data-size="ayet"><i class="fa-solid fa-book-quran" aria-hidden="true"></i> Bir Ayet</button>
+                <button type="button" data-action="pin" data-size="hadis"><i class="fa-solid fa-scroll" aria-hidden="true"></i> Bir Hadis</button>
+                <button type="button" data-action="pin" data-size="vecize"><i class="fa-solid fa-feather" aria-hidden="true"></i> Bir Vecize</button>
+                <button type="button" data-action="pin" data-size="karisik"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Karışık</button>
+            </div>
         `;
     }
 

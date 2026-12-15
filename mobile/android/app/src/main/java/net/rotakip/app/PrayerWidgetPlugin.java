@@ -71,11 +71,14 @@ public class PrayerWidgetPlugin extends Plugin {
         result.put("mini", manager.getAppWidgetIds(new ComponentName(getContext(), PrayerWidgetMiniProvider.class)).length);
         // Alanın varlığı sitede "Tesbihat kısayolu" düğmesini açar (bu alanı bilmeyen eski derlemelerde gizli kalır).
         result.put("shortcut", manager.getAppWidgetIds(new ComponentName(getContext(), TesbihatShortcutProvider.class)).length);
+        // Alanın varlığı sitede Tefekkür araçları düğmelerini açar (Bir Ayet / Hadis / Vecize / Karışık).
+        result.put("tefekkur", TefekkurWidgetRenderer.count(getContext()));
         call.resolve(result);
     }
 
-    // size: "kare" (2x2) | "serit" (4x1) | "sayac" (1x1 vakit sayacı) | "tesbihat" (1x1 Tesbihat kısayolu). requested=false ise başlatıcı
-    // sabitlemeyi desteklemiyordur.
+    // size: "kare" (2x2) | "serit" (4x1) | "sayac" (1x1 vakit sayacı) | "tesbihat" (1x1 Tesbihat kısayolu) |
+    // "ayet" | "hadis" | "vecize" | "karisik" (4x2 Tefekkür araçları; sabitlenince tema ekranı açılır).
+    // requested=false ise başlatıcı sabitlemeyi desteklemiyordur.
     @PluginMethod
     public void pin(PluginCall call) {
         AppWidgetManager manager = AppWidgetManager.getInstance(getContext());
@@ -85,7 +88,9 @@ public class PrayerWidgetPlugin extends Plugin {
             requested = manager.requestPinAppWidget(new ComponentName(getContext(), TesbihatShortcutProvider.class), null, null);
         } else if (canPin(manager)) {
             String size = call.getString("size");
-            Class<?> provider = "serit".equals(size) ? PrayerWidgetWideProvider.class
+            Class<?> tefekkur = TefekkurWidgetRenderer.providerFor(size);
+            Class<?> provider = tefekkur != null ? tefekkur
+                : "serit".equals(size) ? PrayerWidgetWideProvider.class
                 : "sayac".equals(size) ? PrayerWidgetMiniProvider.class : PrayerWidgetProvider.class;
             // Sabitleme onaylanınca sistem bu yayını aracın kimliğiyle (EXTRA_APPWIDGET_ID) gönderir; alıcı tema
             // ekranını açar. Kimliğin eklenebilmesi için PendingIntent değiştirilebilir olmalıdır (hedefi açıkça

@@ -11,6 +11,7 @@ function registerInspirationRoutes(app, dependencies) {
     Hatirlatma,
     Vecize,
     getDailyNotificationBatch,
+    getWidgetTexts,
     publicPath
   } = dependencies;
 
@@ -173,6 +174,20 @@ function registerInspirationRoutes(app, dependencies) {
       res.json({ notifications });
     } catch (error) {
       console.error('Günlük bildirim içerikleri alınamadı:', error);
+      res.status(500).json({ error: 'Sunucu hatası' });
+    }
+  });
+
+  // Android "Tefekkür" ana ekran araçları (Bir Ayet / Hadis / Vecize / Karışık): araç bu listeyi indirip her saat
+  // başı sıradakini gösterir. `type=ayet|hadis|vecize`, `count` (≤100), `maxLength` (araca sığacak uzunluk).
+  app.get('/api/widget-texts', async (req, res) => {
+    try {
+      const texts = await getWidgetTexts(req.query.type, req.query.count, req.query.maxLength);
+      if (!texts) return res.status(400).json({ error: 'Geçersiz tür' });
+      res.set('Cache-Control', 'no-store');
+      res.json({ texts });
+    } catch (error) {
+      console.error('Araç metinleri alınamadı:', error);
       res.status(500).json({ error: 'Sunucu hatası' });
     }
   });

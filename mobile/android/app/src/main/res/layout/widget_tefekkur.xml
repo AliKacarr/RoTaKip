@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Tefekkür" ana ekran aracı (4x2): başlık, metin, kaynak + Paylaş. Yazılar, renkler ve görünürlükler
+     TefekkurWidgetRenderer.build'de her çizimde verilir; ilk çizime kadar "Yükleniyor…" görünür. Metin Android 8+'da
+     alana sığacak boyuta kendiliğinden küçülür (autoSize). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_prayer_background" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tefekkur_title"
+            style="@style/PrayerWidgetText"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tefekkur_text"
+            style="@style/TefekkurWidgetBody" />
+
+        <LinearLayout
+            android:id="@+id/tefekkur_footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tefekkur_source"
+                style="@style/PrayerWidgetText"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tefekkur_share"
+                style="@style/TefekkurWidgetShare" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_message"
+        style="@style/PrayerWidgetText.Message"
+        android:text="Yükleniyor…" />
+</FrameLayout>

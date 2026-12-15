@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Bir Ayet" Tefekkür aracı (4x2, TefekkurWidgetProvider). Saat başı değişimi alarmla çizilir (TefekkurWidgetRenderer),
+     updatePeriodMillis yalnız alarm kaybolursa diye 6 saatlik yedektir. Tema ekranı namaz aracıyla ortaktır. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="net.rotakip.app.PrayerWidgetConfigActivity"
+    android:description="@string/tefekkur_widget_ayet_description"
+    android:initialLayout="@layout/widget_tefekkur"
+    android:previewLayout="@layout/widget_tefekkur_preview_ayet"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="80dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2" />

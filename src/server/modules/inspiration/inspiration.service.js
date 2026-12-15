@@ -127,9 +127,75 @@ async function getDailyNotificationBatch(requestedCount, requestedTypes) {
   return shuffleInPlace(groups.flat());
 }
 
+// Android "Tefekkür" ana ekran araçları (Bir Ayet / Bir Hadis / Bir Vecize / Karışık; TefekkurWidgetData.java):
+// araç her saat başı sıradaki metni gösterir, metinleri önceden toplu indirir. Araca sığsın diye yalnız
+// `maxLength` karakteri aşmayan metinler verilir. Risale-i Nur vecizeleri Tefekkür'deki gibi `vecizeler`dir.
+const WIDGET_TEXT_SOURCES = Object.freeze({
+  ayet: Ayet,
+  hadis: Hadis,
+  vecize: Vecize
+});
+const WIDGET_TEXT_TYPES = Object.freeze(Object.keys(WIDGET_TEXT_SOURCES));
+const WIDGET_TEXT_DEFAULT_COUNT = 48;
+const WIDGET_TEXT_MAX_COUNT = 100;
+const WIDGET_TEXT_DEFAULT_LENGTH = 260;
+
+function isWidgetTextType(value) {
+  return typeof value === 'string' && WIDGET_TEXT_TYPES.includes(value);
+}
+
+function clampInteger(value, fallback, min, max) {
+  const number = Number.parseInt(value, 10);
+  if (!Number.isInteger(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+// "Metin… (Mektubat, On Altıncı Mektup)" → { text: 'Metin…', source: 'Mektubat, On Altıncı Mektup' }.
+// Kaynak, metnin sonundaki dengeli parantezdir (metnin içindeki "(sav)" gibi parantezlere dokunulmaz). Hadis
+// kaynaklarındaki "B2446 Buhârî" gibi numara önekleri atılır. Sonda parantez yoksa kaynak boştur.
+function splitTextSource(sentence) {
+  const value = String(sentence ?? '').trim().replace(/\)\s*\.$/, ')');
+  if (!value.endsWith(')')) return { text: value, source: '' };
+  let depth = 0;
+  for (let index = value.length - 1; index >= 0; index -= 1) {
+    const char = value[index];
+    if (char === ')') depth += 1;
+    else if (char === '(') {
+      depth -= 1;
+      if (depth === 0) {
+        const text = value.slice(0, index).trim();
+        const source = value.slice(index + 1, -1)
+          .replace(/(^|;\s*)[A-ZÇĞİÖŞÜ]{1,2}\d+\s+/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return text ? { text, source } : { text: value, source: '' };
+      }
+    }
+  }
+  return { text: value, source: '' };
+}
+
+async function getWidgetTexts(type, requestedCount, requestedMaxLength) {
+  if (!isWidgetTextType(type)) return null;
+  const count = clampInteger(requestedCount, WIDGET_TEXT_DEFAULT_COUNT, 1, WIDGET_TEXT_MAX_COUNT);
+  const maxLength = clampInteger(requestedMaxLength, WIDGET_TEXT_DEFAULT_LENGTH, 80, 1000);
+  // Uzunluk ayrı aşamada süzülür: $strLenCP yalnız metin olan belgelerde çalışır.
+  const docs = await WIDGET_TEXT_SOURCES[type].aggregate([
+    { $match: { sentence: { $type: 'string', $regex: /\S/ } } },
+    { $match: { $expr: { $lte: [{ $strLenCP: '$sentence' }, maxLength] } } },
+    { $sample: { size: count } },
+    { $project: { _id: 0, sentence: 1 } }
+  ]);
+  return docs.map(doc => splitTextSource(doc.sentence)).filter(item => item.text);
+}
+
 module.exports = {
   DAILY_NOTIFICATION_TYPES,
+  WIDGET_TEXT_TYPES,
   allocateDailyPicks,
+  getWidgetTexts,
+  isWidgetTextType,
+  splitTextSource,
   getDailyNotificationBatch,
   normalizeDailyNotificationTypes,
   getRandomVecizeForPush
