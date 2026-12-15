@@ -120,9 +120,18 @@ window.initializeCookieConsent = function initializeCookieConsent() {
         });
     }
 
+    // Giriş kapısı solarak kapanıyorsa (girişten hemen sonra) kutu, alttaki sayfa belirene kadar beklenir.
+    function whenGateFaded() {
+        if (!window.RoTaKipAuthGate?.isClosing?.()) return Promise.resolve();
+        return new Promise(resolve => {
+            window.addEventListener('rotakip:auth-gate-closed', resolve, { once: true });
+            window.setTimeout(resolve, MAX_WAIT_MS);
+        });
+    }
+
     function showCookieBanner() {
         cookieConsentBanner.dataset.consentPending = 'true';
-        whenPrimaryContentReady().then(() => {
+        whenPrimaryContentReady().then(whenGateFaded).then(() => {
             window.setTimeout(() => {
                 if (cookieConsentBanner.dataset.consentPending !== 'true') return;
                 // Bu arada giriş kapısı açıldıysa (ör. başka sayfaya geçildi) kutu kapı kapanınca gelir.

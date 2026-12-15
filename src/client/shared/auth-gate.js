@@ -460,12 +460,23 @@
     }
 
     let googleStarted = false;
+    let closing = false;
+    let closeTimer = 0;
+    // auth-gate.css'teki opacity geçişi (0.7s) bitince kapı gizlenir.
+    const CLOSE_FADE_MS = 720;
 
     function open(options = {}) {
         if (!gate) gate = buildGate();
         returnTo = options.returnTo ? String(options.returnTo) : null;
         dismissible = isSharedContentUrl(new URL(window.location.href));
         gate.querySelector('.auth-gate-dismiss').hidden = !dismissible;
+        const wasClosing = closing;
+        if (wasClosing) cancelClosing();
+        if (!gate.hidden && wasClosing) {
+            // Solarak kapanırken yeniden istendi: kapı geri açılır.
+            document.body.classList.add('auth-gate-open');
+            gate.classList.add('is-open');
+        }
         if (gate.hidden) {
             resetSteps();
             showError('');
@@ -481,17 +492,37 @@
         if (options.tab) selectTab(options.tab);
     }
 
+    // Kapı anında yok olmaz: sekmelerin girişindeki gibi opaklıkla solar, alttaki sayfa böylece belirir.
+    // Çerez kutusu da bu süre bitince gelir (`rotakip:auth-gate-closed`).
+    function cancelClosing() {
+        window.clearTimeout(closeTimer);
+        closing = false;
+        if (gate) gate.style.pointerEvents = '';
+    }
+
+    function finishClosing() {
+        cancelClosing();
+        if (gate) gate.hidden = true;
+        window.dispatchEvent(new CustomEvent('rotakip:auth-gate-closed'));
+    }
+
     function close() {
-        if (!gate || gate.hidden) return;
+        if (!gate || gate.hidden || closing) return;
+        closing = true;
+        gate.style.pointerEvents = 'none';
         gate.classList.remove('is-open');
-        gate.hidden = true;
         document.body.classList.remove('auth-gate-open');
         returnTo = null;
         updateBar();
+        closeTimer = window.setTimeout(finishClosing, CLOSE_FADE_MS);
+    }
+
+    function isClosing() {
+        return closing;
     }
 
     function isOpen() {
-        return Boolean(gate && !gate.hidden);
+        return Boolean(gate && !gate.hidden && !closing);
     }
 
     // Giriş yapıldı: kapı kapanır, bekleyen adrese gidilir; açık sayfa grup verisine bağlıysa yenilenir.
@@ -567,6 +598,7 @@
         open,
         close,
         isOpen,
+        isClosing,
         isSharedContentUrl,
         mountGoogleButton: setupGoogle
     };
