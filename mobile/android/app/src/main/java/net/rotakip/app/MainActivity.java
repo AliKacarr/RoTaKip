@@ -1,6 +1,7 @@
 package net.rotakip.app;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import androidx.activity.EdgeToEdge;
@@ -8,6 +9,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -24,15 +26,55 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().setWebChromeClient(new TurkishDialogsChromeClient(getBridge()));
         EdgeToEdge.enable(this);
         keepWebViewInsideSystemBars();
+        // Uygulama bir rotakip.net linkiyle açıldıysa (App Links, AndroidManifest) /tesbihat yerine o adres
+        // yüklenir. Capacitor açılış adresini (server.url) super.onCreate içinde yüklemeye başlar; bu çağrı
+        // onu hemen değiştirir, böylece Tesbihat boşuna açılıp kapanmaz. Yeniden kurulan aktivitede
+        // (savedInstanceState) link tekrar açılmaz.
+        if (savedInstanceState == null && getBridge().isMinimumWebViewInstalled()) {
+            String deepLink = appLinkUrl(getIntent());
+            if (deepLink != null) getBridge().getWebView().loadUrl(deepLink);
+        }
+    }
+
+    private static final String SITE_HOST = "rotakip.net";
+
+    // Gelen VIEW isteğinden yalnızca https://rotakip.net adresini kabul eder (etkinlik dışa açık olduğu için
+    // başka uygulamalar her türlü veri gönderebilir) ve kullanıcı adı/port gibi parçaları atarak yeniden kurar.
+    static String appLinkUrl(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return null;
+        Uri uri = intent.getData();
+        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme()) || !SITE_HOST.equalsIgnoreCase(uri.getHost())) {
+            return null;
+        }
+        String path = uri.getEncodedPath();
+        if (path == null || !path.startsWith("/")) path = "/";
+        StringBuilder url = new StringBuilder("https://").append(SITE_HOST).append(path);
+        if (uri.getEncodedQuery() != null) url.append('?').append(uri.getEncodedQuery());
+        if (uri.getEncodedFragment() != null) url.append('#').append(uri.getEncodedFragment());
+        return url.toString();
     }
 
     // Namaz vakti aracına dokunulunca (PrayerWidgetRenderer.ACTION_OPEN_TESBIHAT) açık uygulama Tesbihat'a geçer.
     // Soğuk açılışta gerek yok: uygulama zaten /tesbihat ile açılır (capacitor.config.json → server.url).
+    // Uygulama açıkken bir rotakip.net linkine (App Links) basılırsa o adrese geçilir: shell sayfasındaysa
+    // window.navigateRoTaKip ile sayfa yenilenmeden (shell'in bilmediği /katil/… gibi adreslerde router
+    // kendisi tam yükleme yapar), değilse (ör. çevrimdışı sayfası) adres doğrudan yüklenir.
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (intent == null || !PrayerWidgetRenderer.ACTION_OPEN_TESBIHAT.equals(intent.getAction())) return;
         if (getBridge() == null) return;
+        String deepLink = appLinkUrl(intent);
+        if (deepLink != null) {
+            String target = JSONObject.quote(deepLink);
+            getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(
+                "(function(u){try{var t=new URL(u);"
+                    + "if(location.origin===t.origin&&typeof window.navigateRoTaKip==='function'){"
+                    + "window.navigateRoTaKip(t.pathname+t.search+t.hash);return;}}catch(e){}"
+                    + "location.href=u;})(" + target + ");",
+                null));
+            return;
+        }
+        if (intent == null || !PrayerWidgetRenderer.ACTION_OPEN_TESBIHAT.equals(intent.getAction())) return;
         getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(
             "(function(){if(location.pathname+location.search==='/tesbihat')return;"
                 + "if(typeof window.navigateRoTaKip==='function')window.navigateRoTaKip('/tesbihat');"

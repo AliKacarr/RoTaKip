@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
+    <!-- Cihazdan eklenen vakit uyarısı sesleri (PrayerAlerts): bildirim kanalına bu adresle verilir. -->
+    <files-path name="alert_sounds" path="alert-sounds/" />
 </paths>

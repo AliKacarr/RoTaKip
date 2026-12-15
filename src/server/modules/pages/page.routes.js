@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { isSafeGroupId } = require('../../shared/group-id');
+const { registerAndroidAppLinks } = require('./android-app-links');
 
 function sendHtmlFile(res, publicPath, fileName) {
   res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate');
@@ -203,6 +204,9 @@ function registerDropboxImageProxy(app, imageProxyLimiter) {
 }
 
 function registerPublicPageRoutes(app, { publicPath, imageProxyLimiter }) {
+  // Android App Links doğrulama dosyası (statik sunucu noktalı klasörleri vermez).
+  registerAndroidAppLinks(app);
+
   // Yönlendirme yok: kök adres 200 ile shell'i ("RoTaKip" başlığıyla) döndürür.
   app.get('/', (req, res) => {
     return sendAppShell(res, publicPath, '/', SHELL_PAGE_META['/']);

@@ -48,6 +48,7 @@
     // - status / pin: Tesbihat › Bildirimler panelindeki "Ana ekran aracı" bölümü (tesbihat-home.js).
     // - statusBar / setStatusBar: "Bildirim çubuğu" ayarı (açık mı, tema: seffaf | beyaz | siyah).
     // - alerts / setAlert / previewSound / openExactAlarmSettings: vakit uyarıları ve kesin alarm izni.
+    // - pickSound / removeSound: cihazdan uyarı sesi ekleme ve silme.
     // status/statusBar/alerts Tesbihat › Bildirim ayarları sayfasında kullanılır (tesbihat-settings.js).
     const PrayerWidget = window.Capacitor?.isPluginAvailable?.('PrayerWidget') ? getPlugin('PrayerWidget') : null;
     if (PrayerWidget && typeof PrayerWidget.save === 'function') {
@@ -113,6 +114,24 @@
             },
             previewSound(sound) {
                 PrayerWidget.previewSound?.({ sound }).catch(() => {});
+            },
+            // Cihazdan uyarı sesi ekleme (1.4.1+; yoksa düğme çizilmez). Dosya seçiciyi açar; alerts() biçimi +
+            // added (yeni sesin anahtarı) | cancelled | reason: 'limit' | 'too-large' | 'invalid'.
+            canPickSound: typeof PrayerWidget.pickSound === 'function',
+            async pickSound() {
+                try {
+                    return await PrayerWidget.pickSound();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // Cihazdan eklenen sesi siler; onu kullanan uyarılar Ding dong'a döner. alerts() biçimi döner.
+            async removeSound(sound) {
+                try {
+                    return await PrayerWidget.removeSound({ sound });
+                } catch (_error) {
+                    return null;
+                }
             },
             async exactAlarm() {
                 try {

@@ -66,11 +66,11 @@
     }
 
     function soundLabel(key) {
-        return state.alerts?.sounds?.find(sound => sound.key === key)?.label || 'Telefonun bildirim sesi';
+        return state.alerts?.sounds?.find(sound => sound.key === key)?.label || 'Ding dong';
     }
 
     function alertOf(kind, vakit) {
-        return state.alerts?.[kind]?.find(item => item.vakit === vakit) || { enabled: false, sound: 'telefon', minutes: 30 };
+        return state.alerts?.[kind]?.find(item => item.vakit === vakit) || { enabled: false, sound: 'ding_dong', minutes: 30 };
     }
 
     function switchHtml({ checked, action, label, attrs = '' }) {
@@ -140,21 +140,23 @@
         `;
     }
 
+    // Satır: vakit adı + altında seçili ses; açıkken ortada "30 dk önce" ve "Sesi değiştir" bağlantıları, sağda anahtar.
     function alertRowsHtml(kind) {
         return VAKITS.map(vakit => {
             const alert = alertOf(kind, vakit.key);
             const label = kind === 'once' ? `${vakit.label} vaktinden önce uyar` : `${vakit.label} vakti girince uyar`;
             const minutes = kind === 'once'
-                ? `<button type="button" class="tesbihat-settings-option" data-action="minutes" data-vakit="${vakit.key}"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${alert.minutes} dk önce</button>`
+                ? `<button type="button" class="tesbihat-alert-link" data-action="minutes" data-vakit="${vakit.key}" aria-label="${vakit.label} uyarısı: ${alert.minutes} dakika önce, değiştir">${alert.minutes} dk önce</button>`
                 : '';
             return `
-                <div class="tesbihat-settings-row">
+                <div class="tesbihat-settings-row tesbihat-alert-row${alert.enabled ? ' is-on' : ''}">
                     <div class="tesbihat-settings-text">
                         <span class="tesbihat-settings-name">${vakit.label}</span>
-                        <div class="tesbihat-settings-options" ${alert.enabled ? '' : 'hidden'}>
-                            ${minutes}
-                            <button type="button" class="tesbihat-settings-option" data-action="sound" data-kind="${kind}" data-vakit="${vakit.key}"><i class="fa-solid fa-music" aria-hidden="true"></i> ${escapeHtml(soundLabel(alert.sound))}</button>
-                        </div>
+                        <span class="tesbihat-alert-sound">${escapeHtml(soundLabel(alert.sound))}</span>
+                    </div>
+                    <div class="tesbihat-alert-links" ${alert.enabled ? '' : 'hidden'}>
+                        ${minutes}
+                        <button type="button" class="tesbihat-alert-link" data-action="sound" data-kind="${kind}" data-vakit="${vakit.key}" aria-label="${vakit.label} uyarı sesini değiştir">Sesi değiştir</button>
                     </div>
                     ${switchHtml({ checked: alert.enabled, action: 'alert', label, attrs: `data-kind="${kind}" data-vakit="${vakit.key}"` })}
                 </div>
@@ -346,26 +348,83 @@
         });
     }
 
+    // Ses listesi: Sessiz, telefonun sesi, hazır sesler, titreşim ve cihazdan eklenenler (çöp kutusuyla silinir).
+    // Altta "Cihazdan ses ekle" dosya seçiciyi açar (uygulama 1.4.1+); eklenen ses seçili gelir ve bir kez çalınır.
     function openSound(kind, vakit) {
-        const current = alertOf(kind, vakit.key).sound;
+        const widget = bridge();
+        let current = alertOf(kind, vakit.key).sound;
         let value = current;
+        let picking = false;
         const content = document.createElement('div');
-        content.className = 'tesbihat-sound-list';
-        content.setAttribute('role', 'radiogroup');
-        content.setAttribute('aria-label', 'Uyarı sesi');
-        content.innerHTML = (state.alerts?.sounds || []).map(sound => `
-            <button type="button" role="radio" aria-checked="${sound.key === value}" data-sound="${escapeHtml(sound.key)}">
-                <span class="tesbihat-sound-mark" aria-hidden="true"></span>${escapeHtml(sound.label)}
-            </button>
-        `).join('');
-        content.addEventListener('click', event => {
-            const button = event.target.closest('[data-sound]');
-            if (!button) return;
-            value = button.dataset.sound;
-            content.querySelectorAll('[data-sound]').forEach(item => item.setAttribute('aria-checked', String(item === button)));
-            // Dokunulan ses bir kez çalınır.
-            bridge().previewSound(value);
+        content.className = 'tesbihat-sound-picker';
+        const render = () => {
+            const sounds = state.alerts?.sounds || [];
+            const customCount = sounds.filter(sound => sound.custom).length;
+            const canAdd = widget.canPickSound && customCount < (state.alerts?.maxCustomSounds || 10);
+            content.innerHTML = `
+                <div class="tesbihat-sound-list" role="radiogroup" aria-label="Uyarı sesi">
+                    ${sounds.map(sound => `
+                        <div class="tesbihat-sound-item">
+                            <button type="button" role="radio" aria-checked="${sound.key === value}" data-sound="${escapeHtml(sound.key)}">
+                                <span class="tesbihat-sound-mark" aria-hidden="true"></span>
+                                <span class="tesbihat-sound-name">${escapeHtml(sound.label)}</span>
+                                ${sound.custom ? '<span class="tesbihat-sound-tag">Cihazdan</span>' : ''}
+                            </button>
+                            ${sound.custom ? `<button type="button" class="tesbihat-sound-remove" data-remove="${escapeHtml(sound.key)}" aria-label="${escapeHtml(sound.label)} sesini sil"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+                ${canAdd ? '<button type="button" class="tesbihat-sound-add" data-add-sound><i class="fa-solid fa-plus" aria-hidden="true"></i> Cihazdan ses ekle</button>' : ''}
+            `;
+        };
+        const refreshFrom = result => {
+            state.alerts = result;
+            current = alertOf(kind, vakit.key).sound;
+            if (!result.sounds?.some(sound => sound.key === value)) value = current;
+            render();
+            draw();
+        };
+        content.addEventListener('click', async event => {
+            const choose = event.target.closest('[data-sound]');
+            if (choose) {
+                value = choose.dataset.sound;
+                content.querySelectorAll('[data-sound]').forEach(item => item.setAttribute('aria-checked', String(item === choose)));
+                // Dokunulan ses bir kez çalınır.
+                widget.previewSound(value);
+                return;
+            }
+            const remove = event.target.closest('[data-remove]');
+            if (remove) {
+                const key = remove.dataset.remove;
+                const label = state.alerts?.sounds?.find(sound => sound.key === key)?.label || 'Bu ses';
+                if (!window.confirm(`"${label}" sesi silinsin mi? Bu sesi kullanan uyarılar Ding dong sesine döner.`)) return;
+                const result = await widget.removeSound(key);
+                if (!result) {
+                    ns.toast('Ses silinemedi. Lütfen tekrar deneyin.', 'error');
+                    return;
+                }
+                refreshFrom(result);
+                return;
+            }
+            if (!event.target.closest('[data-add-sound]') || picking) return;
+            picking = true;
+            const result = await widget.pickSound();
+            picking = false;
+            if (!result) {
+                ns.toast('Ses eklenemedi. Lütfen tekrar deneyin.', 'error');
+                return;
+            }
+            if (result.reason === 'limit') ns.toast('En fazla 10 ses ekleyebilirsiniz. Yenisi için birini silin.', 'error');
+            else if (result.reason === 'too-large') ns.toast('Ses dosyası çok büyük (en fazla 15 MB).', 'error');
+            else if (result.reason === 'invalid') ns.toast('Bu dosya çalınamadı. Başka bir ses dosyası seçin.', 'error');
+            if (result.added) value = result.added;
+            refreshFrom(result);
+            if (result.added) {
+                widget.previewSound(result.added);
+                content.querySelector(`[data-sound="${CSS.escape(result.added)}"]`)?.scrollIntoView({ block: 'nearest' });
+            }
         });
+        render();
         openDialog({
             title: `${vakit.label} ${kind === 'once' ? 'öncesi' : 'vakti'} uyarı sesi`,
             content,

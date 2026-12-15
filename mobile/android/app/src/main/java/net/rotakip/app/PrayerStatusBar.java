@@ -1,9 +1,8 @@
 package net.rotakip.app;
 
-import android.app.AlarmManager;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -16,8 +15,8 @@ import androidx.core.app.NotificationManagerCompat;
 
 // Bildirim çubuğunda namaz vakitleri: sürekli duran, sessiz bir bildirim. Kapalı hali Android'in standart bildirimi:
 // başlık satırında "Elazığ • Öğle:12:23 • 1:37:22" (geri sayımı sistem sayar), altında "1 saat 37 dk kaldı.";
-// bu yazı her dakika yenilenir (uyandırmayan dakika alarmı). Açılınca şehir, hicri tarih, "Öğlene 1:37:49" ve
-// altı vakit. Veri ve vakit geçişi alarmı ana ekran aracıyla ortaktır
+// bu yazı her dakika yenilenir (aracınkiyle ortak, uyandırmayan dakika alarmı: PrayerWidgetRenderer.ACTION_MINUTE).
+// Açılınca şehir, hicri tarih, "Öğlene 1:37:49" ve altı vakit. Veri ve vakit geçişi alarmı ana ekran aracıyla ortaktır
 // (PrayerWidgetData, PrayerWidgetRenderer.updateAll). Açma/kapama ve tema Tesbihat › Bildirimler panelindedir
 // (PrayerWidgetPlugin.setStatusBar).
 final class PrayerStatusBar {
@@ -25,10 +24,11 @@ final class PrayerStatusBar {
     static final String[] THEMES = { "seffaf", "beyaz", "siyah" };
 
     private static final String PREFS = "rotakip_prayer_status_bar";
-    private static final String CHANNEL_ID = "prayer_times_bar";
+    // Kilit ekranında görünmesi için önem düzeyi DEFAULT (sessiz). Kanalın önemi sonradan yükseltilemediği için
+    // eski IMPORTANCE_LOW kanal ("prayer_times_bar") silinip yenisi açılır.
+    private static final String CHANNEL_ID = "prayer_times_bar_v2";
+    private static final String OLD_CHANNEL_ID = "prayer_times_bar";
     private static final int NOTIFICATION_ID = 7300;
-    // "… dk kaldı." yazısını dakikada bir yeniler; PrayerWidgetReceiver karşılar.
-    static final String ACTION_MINUTE = "net.rotakip.app.PRAYER_STATUS_BAR_MINUTE";
     private static final String[] HIJRI_MONTHS = {
         "Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
         "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"
@@ -79,12 +79,12 @@ final class PrayerStatusBar {
         return NotificationManagerCompat.from(context).areNotificationsEnabled();
     }
 
-    // Açıksa bildirimi yeniden çizer, kapalıysa kaldırır. true: bildirim gösteriliyor (alarm gerekir).
+    // Açıksa bildirimi yeniden çizer, kapalıysa kaldırır. true: bildirim gösteriliyor (alarmlar gerekir; dakika
+    // alarmını PrayerWidgetRenderer kurar).
     static boolean update(Context context, PrayerWidgetData.Snapshot snapshot, boolean loading) {
         NotificationManagerCompat manager = NotificationManagerCompat.from(context);
         if (!isEnabled(context) || !manager.areNotificationsEnabled()) {
             if (!isEnabled(context)) manager.cancel(NOTIFICATION_ID);
-            cancelMinuteTick(context);
             return false;
         }
         ensureChannel(context);
@@ -104,7 +104,6 @@ final class PrayerStatusBar {
         if (!snapshot.hasData) {
             builder.setContentTitle("Namaz vakitleri")
                 .setContentText(loading ? "Vakitler yükleniyor…" : "Vakitler alınamadı. Uygulamayı açmak için dokunun.");
-            cancelMinuteTick(context);
         } else {
             // Kapalı hal standart şablondur (özel görünüm verilmez); açık hal özel görünümdür.
             builder.setContentTitle(snapshot.locationName)
@@ -118,9 +117,6 @@ final class PrayerStatusBar {
                     .setShowWhen(true)
                     .setUsesChronometer(true)
                     .setChronometerCountDown(true);
-                scheduleMinuteTick(context, remaining);
-            } else {
-                cancelMinuteTick(context);
             }
         }
         try {
@@ -131,11 +127,6 @@ final class PrayerStatusBar {
         return true;
     }
 
-    // Dakika alarmından: yalnız bildirim çubuğu yeniden çizilir.
-    static void refresh(Context context) {
-        update(context, PrayerWidgetData.snapshot(context, System.currentTimeMillis()), false);
-    }
-
     // "1 saat 37 dk kaldı." (dakikalar aşağı yuvarlanır; başlıktaki 1:37:22 ile aynı).
     static String remainingText(long remaining) {
         long minutes = remaining / 60_000L;
@@ -144,34 +135,6 @@ final class PrayerStatusBar {
         if (hours > 0) return rest > 0 ? hours + " saat " + rest + " dk kaldı." : hours + " saat kaldı.";
         if (rest > 0) return rest + " dk kaldı.";
         return "1 dakikadan az kaldı.";
-    }
-
-    private static PendingIntent minuteIntent(Context context) {
-        Intent intent = new Intent(context, PrayerWidgetReceiver.class).setAction(ACTION_MINUTE);
-        return PendingIntent.getBroadcast(context, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
-    // Kalan dakika değiştiği an için uyandırmayan (RTC) alarm: ekran kapalıyken çalışmaz, açılınca hemen gelir.
-    private static void scheduleMinuteTick(Context context, long remaining) {
-        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (alarms == null) return;
-        long untilChange = remaining % 60_000L;
-        long at = System.currentTimeMillis() + (untilChange == 0 ? 60_000L : untilChange) + 300L;
-        PendingIntent intent = minuteIntent(context);
-        try {
-            if (PrayerWidgetRenderer.canScheduleExact(context)) {
-                alarms.setExact(AlarmManager.RTC, at, intent);
-                return;
-            }
-        } catch (SecurityException error) {
-            // İzin geri alındı: kesin olmayan alarma düşülür.
-        }
-        alarms.set(AlarmManager.RTC, at, intent);
-    }
-
-    private static void cancelMinuteTick(Context context) {
-        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (alarms != null) alarms.cancel(minuteIntent(context));
     }
 
     private static String nextTime(PrayerWidgetData.Snapshot snapshot) {
@@ -251,13 +214,18 @@ final class PrayerStatusBar {
     private static void ensureChannel(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager == null || manager.getNotificationChannel(CHANNEL_ID) != null) return;
+        if (manager == null) return;
+        if (manager.getNotificationChannel(OLD_CHANNEL_ID) != null) manager.deleteNotificationChannel(OLD_CHANNEL_ID);
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return;
+        // DEFAULT: "sessiz" bölümüne düşmez, kilit ekranında da görünür; ses/titreşim yok, açılır pencere (heads-up) yok.
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Bildirim çubuğunda namaz vakitleri",
-            NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Sıradaki vakit ve kalan süre bildirim çubuğunda sürekli görünür.");
+            NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("Sıradaki vakit ve kalan süre bildirim çubuğunda ve kilit ekranında sürekli görünür.");
         channel.setShowBadge(false);
         channel.enableVibration(false);
+        channel.enableLights(false);
         channel.setSound(null, null);
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         manager.createNotificationChannel(channel);
     }
 

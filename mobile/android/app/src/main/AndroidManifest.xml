@@ -20,6 +20,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Android App Links: bu rotakip.net linkleri (WhatsApp, SMS, e-posta…) tarayıcı yerine uygulamada
+                 açılır. Doğrulama sitedeki /.well-known/assetlinks.json ile yapılır
+                 (src/server/modules/pages/android-app-links.js); açılan adresi MainActivity WebView'e yükler.
+                 Yalnız uygulamada da açılan sayfalar burada; /api, yönetim sayfaları vb. tarayıcıda kalır. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="rotakip.net" />
+                <data android:pathPrefix="/katil/" />
+                <data android:pathPrefix="/grup/" />
+                <data android:path="/sayfam" />
+                <data android:path="/gruplar" />
+                <data android:path="/tesbihat" />
+                <data android:path="/tefekkur" />
+                <data android:path="/videolar" />
+                <data android:path="/kitaplik" />
+                <data android:path="/makaleler" />
+            </intent-filter>
         </activity>
 
         <!-- Namaz vakti ana ekran aracı: kare (2x2) ve şerit (4x1). Veri Tesbihat sayfasından gelir

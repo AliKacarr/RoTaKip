@@ -1,21 +1,32 @@
 package net.rotakip.app;
 
+import android.app.Activity;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
+import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 // Namaz vakti ana ekran aracının site köprüsü (native-app.js → window.RoTaKipPrayerWidget):
 // - save: Tesbihat sayfası vakitleri yükleyince seçili konum ve 31 günlük vakitler buraya verilir; araç bu
@@ -24,6 +35,7 @@ import com.getcapacitor.annotation.PermissionCallback;
 //   "Ana ekrana ekle" penceresini açar (Android 8+, başlatıcı destekliyorsa).
 // - statusBar / setStatusBar: "Bildirim çubuğu" ayarı (PrayerStatusBar); açarken Android 13+'da bildirim izni istenir.
 // - alerts / setAlert / previewSound: vakit uyarıları (PrayerAlerts); açarken de bildirim izni istenir.
+// - pickSound / removeSound: cihazdan uyarı sesi ekleme (dosya seçici) ve eklenen sesi silme.
 // - exactAlarm / openExactAlarmSettings: uyarıların tam vaktinde gelmesi için kesin alarm izni (Android 12+).
 // Bunlar Tesbihat › Bildirim ayarları sayfasından (tesbihat-settings.js) çağrılır.
 @CapacitorPlugin(
@@ -179,6 +191,131 @@ public class PrayerWidgetPlugin extends Plugin {
     public void previewSound(PluginCall call) {
         PrayerAlerts.preview(getContext(), call.getString("sound"));
         call.resolve();
+    }
+
+    // Dosya seçiciyle cihazdan ses ekler. Sonuç alerts() biçimindedir; eklendiyse "added" yeni sesin anahtarı,
+    // vazgeçildiyse "cancelled": true, olmadıysa "reason": "limit" | "too-large" | "invalid".
+    @PluginMethod
+    public void pickSound(PluginCall call) {
+        if (PrayerAlerts.customSounds(getContext()).size() >= PrayerAlerts.MAX_CUSTOM_SOUNDS) {
+            call.resolve(alertsResult("limit"));
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT)
+            .setType("audio/*")
+            .addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(call, Intent.createChooser(intent, "Uyarı sesi seçin"), "pickSoundResult");
+        } catch (Exception error) {
+            call.resolve(alertsResult("invalid"));
+        }
+    }
+
+    @ActivityCallback
+    private void pickSoundResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Uri uri = result.getData() == null ? null : result.getData().getData();
+        if (result.getResultCode() != Activity.RESULT_OK || uri == null) {
+            JSObject cancelled = alertsResult(null);
+            cancelled.put("cancelled", true);
+            call.resolve(cancelled);
+            return;
+        }
+        Context context = getContext().getApplicationContext();
+        // Kopyalama birkaç MB sürebilir: ana iş parçacığı bekletilmez.
+        new Thread(() -> {
+            String reason = null;
+            String added = null;
+            try {
+                added = importSound(context, uri);
+            } catch (TooLargeException error) {
+                reason = "too-large";
+            } catch (Exception error) {
+                reason = "invalid";
+            }
+            JSObject response = alertsResult(reason);
+            if (added != null) response.put("added", added);
+            call.resolve(response);
+        }, "rotakip-alert-sound").start();
+    }
+
+    private static final long MAX_SOUND_BYTES = 15L * 1024 * 1024;
+
+    private static final class TooLargeException extends Exception {}
+
+    // Seçilen dosyayı files/alert-sounds'a kopyalar, çalınabildiğini denetler ve listeye ekler.
+    private static String importSound(Context context, Uri uri) throws Exception {
+        String name = displayName(context, uri);
+        String extension = "";
+        int dot = name.lastIndexOf('.');
+        if (dot > 0 && name.length() - dot <= 6) {
+            extension = name.substring(dot).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9.]", "");
+            name = name.substring(0, dot);
+        }
+        String label = name.trim().isEmpty() ? "Özel ses" : name.trim();
+        if (label.length() > 40) label = label.substring(0, 40).trim();
+        File dir = PrayerAlerts.customDir(context);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IllegalStateException("klasör");
+        String fileName = PrayerAlerts.CUSTOM_PREFIX + System.currentTimeMillis() + extension;
+        File target = new File(dir, fileName);
+        long total = 0;
+        try (InputStream in = context.getContentResolver().openInputStream(uri);
+             OutputStream out = new FileOutputStream(target)) {
+            if (in == null) throw new IllegalStateException("okunamadı");
+            byte[] buffer = new byte[16 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                total += read;
+                if (total > MAX_SOUND_BYTES) throw new TooLargeException();
+                out.write(buffer, 0, read);
+            }
+        } catch (Exception error) {
+            //noinspection ResultOfMethodCallIgnored
+            target.delete();
+            throw error;
+        }
+        if (total == 0 || !isPlayableAudio(target)) {
+            //noinspection ResultOfMethodCallIgnored
+            target.delete();
+            throw new IllegalStateException("ses değil");
+        }
+        return PrayerAlerts.addCustomSound(context, label, fileName);
+    }
+
+    private static String displayName(Context context, Uri uri) {
+        try (Cursor cursor = context.getContentResolver().query(uri, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getString(0);
+        } catch (Exception error) {
+            // Ad alınamazsa varsayılan ad kullanılır.
+        }
+        String last = uri.getLastPathSegment();
+        return last == null ? "" : last;
+    }
+
+    private static boolean isPlayableAudio(File file) {
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            retriever.setDataSource(file.getAbsolutePath());
+            String audio = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO);
+            String duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            return "yes".equals(audio) || (duration != null && Long.parseLong(duration) > 0);
+        } catch (Exception error) {
+            return false;
+        } finally {
+            try {
+                retriever.release();
+            } catch (Exception error) {
+                // Zaten bırakılmış.
+            }
+        }
+    }
+
+    // { sound }: cihazdan eklenen sesi siler; onu kullanan uyarılar Ding dong'a döner.
+    @PluginMethod
+    public void removeSound(PluginCall call) {
+        boolean removed = PrayerAlerts.removeCustomSound(getContext(), call.getString("sound"));
+        if (removed) PrayerWidgetRenderer.refreshInBackground(getContext(), null);
+        call.resolve(alertsResult(null));
     }
 
     @PluginMethod

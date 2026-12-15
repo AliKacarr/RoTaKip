@@ -141,10 +141,10 @@
                 android:text="19:19" />
         </LinearLayout>
 
-        <Chronometer
+        <TextView
             android:id="@+id/widget_countdown"
             style="@style/PrayerWidgetText.Time"
-            android:format="2:25:30"
+            android:text="02 : 25"
             android:textColor="#FFA63D"
             android:textStyle="bold" />
     </LinearLayout>

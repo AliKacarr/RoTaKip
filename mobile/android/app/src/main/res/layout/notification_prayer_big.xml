@@ -6,9 +6,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="10dp"
+    android:paddingStart="4dp"
     android:paddingTop="8dp"
-    android:paddingEnd="10dp"
+    android:paddingEnd="4dp"
     android:paddingBottom="10dp">
 
     <LinearLayout
@@ -83,7 +83,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notif_time_0"
@@ -92,7 +92,7 @@
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -109,7 +109,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notif_time_1"
@@ -118,7 +118,7 @@
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -135,7 +135,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notif_time_2"
@@ -144,7 +144,7 @@
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -161,7 +161,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notif_time_3"
@@ -170,7 +170,7 @@
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -187,7 +187,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notif_time_4"
@@ -196,7 +196,7 @@
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -213,7 +213,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notif_time_5"
@@ -222,7 +222,7 @@
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

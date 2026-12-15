@@ -82,38 +82,67 @@
     line-height: 1.45;
 }
 
-.tesbihat-page .tesbihat-settings-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 4px;
-}
-
-.tesbihat-page .tesbihat-settings-options[hidden],
+.tesbihat-page .tesbihat-alert-links[hidden],
 .tesbihat-page .tesbihat-settings-chips[hidden],
 .tesbihat-page .tesbihat-settings-actions[hidden] {
     display: none;
 }
 
-.tesbihat-page .tesbihat-settings-option {
-    display: inline-flex;
+/* Vakit uyarısı satırı: ad + altında ses adı | "30 dk önce" "Sesi değiştir" bağlantıları | anahtar. */
+.tesbihat-page .tesbihat-alert-row {
+    gap: 10px;
+}
+
+.tesbihat-page .tesbihat-alert-row .tesbihat-settings-text {
+    gap: 2px;
+}
+
+.tesbihat-page .tesbihat-alert-sound {
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tesbihat-page .tesbihat-alert-row.is-on .tesbihat-alert-sound {
+    color: var(--tb-muted);
+}
+
+.tesbihat-page .tesbihat-alert-row:not(.is-on) .tesbihat-settings-name {
+    color: #64748b;
+}
+
+.tesbihat-page .tesbihat-alert-links {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    gap: 6px;
-    min-height: 34px;
-    max-width: 100%;
-    padding: 0 12px;
-    border: 1px solid #cfe0f7;
-    border-radius: 999px;
-    color: var(--tb-primary);
-    background: var(--tb-tint-soft);
+    column-gap: 14px;
+    row-gap: 2px;
+    min-width: 0;
+}
+
+.tesbihat-page .tesbihat-alert-link {
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    color: var(--tb-text);
+    background: transparent;
     font: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: #94a3b8;
+    text-underline-offset: 4px;
+    white-space: nowrap;
     cursor: pointer;
 }
 
-.tesbihat-page .tesbihat-settings-option:active {
-    background: var(--tb-tint);
+.tesbihat-page .tesbihat-alert-link:active {
+    color: var(--tb-primary);
+    text-decoration-color: currentColor;
 }
 
 .tesbihat-page .tesbihat-settings-chips {
@@ -425,14 +454,25 @@
     display: grid;
 }
 
-.tesbihat-sound-list button {
+.tesbihat-sound-item {
     display: flex;
     align-items: center;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.tesbihat-sound-item:last-child {
+    border-bottom: 0;
+}
+
+.tesbihat-sound-item [data-sound] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
     gap: 14px;
+    min-width: 0;
     min-height: 52px;
     padding: 0 4px;
     border: 0;
-    border-bottom: 1px solid #eef2f7;
     color: #111;
     background: transparent;
     font: inherit;
@@ -441,8 +481,21 @@
     cursor: pointer;
 }
 
-.tesbihat-sound-list button:last-child {
-    border-bottom: 0;
+.tesbihat-sound-name {
+    overflow: hidden;
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tesbihat-sound-tag {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #475569;
+    background: #f1f5f9;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .tesbihat-sound-mark {
@@ -453,13 +506,55 @@
     border-radius: 50%;
 }
 
-.tesbihat-sound-list button[aria-checked="true"] .tesbihat-sound-mark {
+.tesbihat-sound-item [aria-checked="true"] .tesbihat-sound-mark {
     border: 7px solid #2b67c4;
+}
+
+.tesbihat-sound-remove {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    color: #b42318;
+    background: transparent;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.tesbihat-sound-remove:active {
+    background: #fef3f2;
+}
+
+/* Liste kayarken altta kalır. */
+.tesbihat-sound-add {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    border: 1px dashed #9db8e3;
+    border-radius: 12px;
+    color: #2b67c4;
+    background: #f5f9ff;
+    box-shadow: 0 -8px 12px #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-sound-add:active {
+    background: #e6efff;
 }
 
 .tesbihat-switch:focus-visible,
 .tesbihat-stepper button:focus-visible,
-.tesbihat-sound-list button:focus-visible {
+.tesbihat-sound-picker button:focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 2px;
 }
@@ -471,5 +566,13 @@
 
     .tesbihat-page .tesbihat-settings-name {
         font-size: 16px;
+    }
+
+    .tesbihat-page .tesbihat-alert-link {
+        font-size: 14px;
+    }
+
+    .tesbihat-page .tesbihat-alert-links {
+        column-gap: 12px;
     }
 }

@@ -52,10 +52,11 @@ const bundles = {
       'shared/mini-edge-tab.css',
       'shared/location-prompt.css',
       'shared/auth-gate.css',
+      'shared/app-update.css',
       'shell/shell.css'
     ],
     // Hesap katmanı (account-store), kişisel verinin hesaba eşitlenmesi (account-sync) ve giriş kapısı (auth-gate) her sekmede gerekir.
-    js: ['shared/native-app.js', 'shared/account-store.js', 'shared/account-sync.js', 'shared/auth-gate.js', 'shared/native-notifications.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/page-header.js', 'shared/app-menu.js', 'shared/mini-edge-tab.js', 'shared/location-prompt.js'],
+    js: ['shared/native-app.js', 'shared/account-store.js', 'shared/account-sync.js', 'shared/auth-gate.js', 'shared/native-notifications.js', 'shared/app-update.js', 'shared/third-party.js', 'shared/cookies.js', 'shared/page-header.js', 'shared/app-menu.js', 'shared/mini-edge-tab.js', 'shared/location-prompt.js'],
     html: ['app-shell.html']
   },
   'group-common': {

@@ -18,6 +18,10 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -27,6 +31,8 @@ import org.json.JSONObject;
 // alarm çalınca (PrayerAlertReceiver) bildirim gösterilir ve bir sonraki kurulur. Açılış, saat değişimi ve vakitlerin
 // tazelenmesinde PrayerWidgetRenderer.updateAll üzerinden yeniden hesaplanır.
 // Sesler bildirim kanalına bağlıdır (Android 8+ kanal sesi sonradan değişmez): her ses için ayrı kanal vardır.
+// Kullanıcı cihazından ses de ekleyebilir (PrayerWidgetPlugin.pickSound): dosya uygulamanın kendi klasörüne
+// (files/alert-sounds) kopyalanır ve FileProvider adresiyle kanala verilir; silinince kanalı ve dosyası da silinir.
 final class PrayerAlerts {
 
     static final String KIND_BEFORE = "once";
@@ -36,26 +42,44 @@ final class PrayerAlerts {
     static final int MAX_MINUTES = 120;
     static final int DEFAULT_MINUTES = 30;
 
+    static final String SILENT = "sessiz";
+    static final String VIBRATE = "titresim";
+    static final String DEFAULT_SOUND = "ding_dong";
+    static final String CUSTOM_PREFIX = "ozel_";
+    static final int MAX_CUSTOM_SOUNDS = 10;
+    static final String CUSTOM_DIR = "alert-sounds";
+
     static final class Sound {
         final String key;
         final String label;
-        final int raw; // 0: telefonun sesi ya da titreşim
+        final int raw;     // 0: telefonun sesi, sessiz, titreşim ya da cihazdan eklenen ses
+        final String file; // cihazdan eklenen sesin files/alert-sounds içindeki adı, yoksa null
 
         Sound(String key, String label, int raw) {
+            this(key, label, raw, null);
+        }
+
+        Sound(String key, String label, int raw, String file) {
             this.key = key;
             this.label = label;
             this.raw = raw;
+            this.file = file;
+        }
+
+        boolean isCustom() {
+            return file != null;
         }
     }
 
     // Yeni bir ses eklenince mobile/scripts/generate-alert-sounds.py ile res/raw'a da eklenmelidir.
     static final Sound[] SOUNDS = {
+        new Sound(SILENT, "Sessiz", 0),
         new Sound("telefon", "Telefonun bildirim sesi", 0),
         new Sound("ding_dong", "Ding dong", R.raw.uyari_ding_dong),
         new Sound("zil", "Çan", R.raw.uyari_zil),
         new Sound("tatli_zil", "Tatlı zil", R.raw.uyari_tatli_zil),
         new Sound("masa_saati", "Masa saati", R.raw.uyari_masa_saati),
-        new Sound("titresim", "Yalnız titreşim", 0)
+        new Sound(VIBRATE, "Yalnız titreşim", 0)
     };
 
     // Bildirim başlıkları: "Öğle vaktine 30 dakika kaldı", "Öğle vakti girdi".
@@ -90,8 +114,9 @@ final class PrayerAlerts {
     }
 
     static String sound(Context context, String kind, int index) {
-        String key = prefs(context).getString("sound_" + kind + "_" + index, KIND_AT.equals(kind) ? "zil" : "ding_dong");
-        return findSound(key) != null ? key : "telefon";
+        // Varsayılan ses hem "önce" hem "vakit girince" uyarısında Ding dong.
+        String key = prefs(context).getString("sound_" + kind + "_" + index, DEFAULT_SOUND);
+        return findSound(context, key) != null ? key : DEFAULT_SOUND;
     }
 
     static boolean anyEnabled(Context context) {
@@ -107,11 +132,87 @@ final class PrayerAlerts {
         return Math.max(MIN_MINUTES, Math.min(MAX_MINUTES, value));
     }
 
-    static Sound findSound(String key) {
+    static Sound findSound(Context context, String key) {
+        if (key == null) return null;
         for (Sound sound : SOUNDS) {
             if (sound.key.equals(key)) return sound;
         }
+        for (Sound sound : customSounds(context)) {
+            if (sound.key.equals(key)) return sound;
+        }
         return null;
+    }
+
+    // Cihazdan eklenen sesler, eklenme sırasıyla: prefs "custom_sounds" = [{ key, label, file }].
+    static List<Sound> customSounds(Context context) {
+        List<Sound> list = new ArrayList<>();
+        try {
+            JSONArray stored = new JSONArray(prefs(context).getString("custom_sounds", "[]"));
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject item = stored.optJSONObject(i);
+                if (item == null) continue;
+                String key = item.optString("key");
+                String file = item.optString("file");
+                if (!key.startsWith(CUSTOM_PREFIX) || file.isEmpty()) continue;
+                list.add(new Sound(key, item.optString("label", "Özel ses"), 0, file));
+            }
+        } catch (Exception error) {
+            // Bozuk kayıt: özel ses yok sayılır.
+        }
+        return list;
+    }
+
+    private static void saveCustomSounds(Context context, List<Sound> list) {
+        JSONArray stored = new JSONArray();
+        try {
+            for (Sound sound : list) {
+                stored.put(new JSONObject().put("key", sound.key).put("label", sound.label).put("file", sound.file));
+            }
+        } catch (Exception error) {
+            return;
+        }
+        prefs(context).edit().putString("custom_sounds", stored.toString()).apply();
+    }
+
+    static File customDir(Context context) {
+        return new File(context.getApplicationContext().getFilesDir(), CUSTOM_DIR);
+    }
+
+    // Kopyalanmış dosyayı listeye ekler; yeni sesin anahtarını döner.
+    static String addCustomSound(Context context, String label, String fileName) {
+        List<Sound> list = customSounds(context);
+        String key = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
+        list.add(new Sound(key, label, 0, fileName));
+        saveCustomSounds(context, list);
+        return key;
+    }
+
+    // Cihazdan eklenen sesi siler; onu kullanan uyarılar varsayılan sese (Ding dong) döner.
+    static boolean removeCustomSound(Context context, String key) {
+        List<Sound> list = customSounds(context);
+        Sound removed = null;
+        for (Sound sound : list) {
+            if (sound.key.equals(key)) removed = sound;
+        }
+        if (removed == null) return false;
+        list.remove(removed);
+        saveCustomSounds(context, list);
+        SharedPreferences.Editor editor = prefs(context).edit();
+        for (String kind : KINDS) {
+            for (int i = 0; i < PrayerWidgetData.KEYS.length; i++) {
+                if (key.equals(prefs(context).getString("sound_" + kind + "_" + i, null))) {
+                    editor.putString("sound_" + kind + "_" + i, DEFAULT_SOUND);
+                }
+            }
+        }
+        editor.apply();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) manager.deleteNotificationChannel(channelId(removed));
+        }
+        //noinspection ResultOfMethodCallIgnored
+        new File(customDir(context), removed.file).delete();
+        return true;
     }
 
     static boolean isKind(String kind) {
@@ -123,7 +224,7 @@ final class PrayerAlerts {
         SharedPreferences.Editor editor = prefs(context).edit();
         if (enabled != null) editor.putBoolean("enabled_" + kind + "_" + index, enabled);
         if (minutes > 0 && KIND_BEFORE.equals(kind)) editor.putInt("minutes_" + index, clampMinutes(minutes));
-        if (sound != null && findSound(sound) != null) editor.putString("sound_" + kind + "_" + index, sound);
+        if (sound != null && findSound(context, sound) != null) editor.putString("sound_" + kind + "_" + index, sound);
         editor.apply();
     }
 
@@ -147,7 +248,11 @@ final class PrayerAlerts {
             for (Sound sound : SOUNDS) {
                 sounds.put(new JSONObject().put("key", sound.key).put("label", sound.label));
             }
+            for (Sound sound : customSounds(context)) {
+                sounds.put(new JSONObject().put("key", sound.key).put("label", sound.label).put("custom", true));
+            }
             result.put("sounds", sounds);
+            result.put("maxCustomSounds", MAX_CUSTOM_SOUNDS);
         } catch (Exception error) {
             // JSONObject.put yalnız geçersiz sayıda hata verir.
         }
@@ -243,7 +348,7 @@ final class PrayerAlerts {
     private static void show(Context context, String kind, int index, long vakitAt) {
         NotificationManagerCompat manager = NotificationManagerCompat.from(context);
         if (!manager.areNotificationsEnabled()) return;
-        Sound sound = findSound(sound(context, kind, index));
+        Sound sound = findSound(context, sound(context, kind, index));
         String channelId = ensureChannel(context, sound);
         String time = formatTime(vakitAt);
         String title = KIND_BEFORE.equals(kind)
@@ -266,8 +371,8 @@ final class PrayerAlerts {
             .setContentIntent(PrayerWidgetRenderer.openAppIntent(context));
         // Android 8 öncesinde kanal yoktur: ses ve titreşim bildirimin kendisine verilir.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            if ("titresim".equals(sound.key)) builder.setVibrate(new long[] { 0, 400, 200, 400 });
-            else builder.setSound(soundUri(context, sound));
+            if (VIBRATE.equals(sound.key)) builder.setVibrate(new long[] { 0, 400, 200, 400 });
+            else if (!SILENT.equals(sound.key)) builder.setSound(soundUri(context, sound));
         }
         try {
             manager.notify(NOTIFICATION_BASE_ID + (KIND_AT.equals(kind) ? 10 : 0) + index, builder.build());
@@ -284,13 +389,33 @@ final class PrayerAlerts {
     }
 
     private static Uri soundUri(Context context, Sound sound) {
+        if (sound.isCustom()) {
+            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider",
+                new File(customDir(context), sound.file));
+            // Android 9+ bildirim servisi kanal sesine okuma iznini kendisi verir; 8.x'te sesi çalan
+            // Sistem Arayüzü'ne elle verilir.
+            for (String target : new String[] { "com.android.systemui", "android" }) {
+                try {
+                    context.grantUriPermission(target, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception error) {
+                    // Paket yok ya da izin verilemedi.
+                }
+            }
+            return uri;
+        }
         if (sound.raw == 0) return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/" + sound.raw);
     }
 
+    private static String channelId(Sound sound) {
+        return "vakit_uyari_" + sound.key;
+    }
+
     private static String ensureChannel(Context context, Sound sound) {
-        String id = "vakit_uyari_" + sound.key;
+        String id = channelId(sound);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return id;
+        // Kanal varsa da 8.x için okuma izni yenilenir (izin yeniden başlatmada düşer).
+        if (sound.isCustom()) soundUri(context, sound);
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null || manager.getNotificationChannel(id) != null) return id;
         manager.createNotificationChannelGroup(new NotificationChannelGroup(CHANNEL_GROUP, "Vakit uyarıları"));
@@ -299,10 +424,13 @@ final class PrayerAlerts {
         channel.setGroup(CHANNEL_GROUP);
         channel.setDescription("Vakitten önce ve vakit girince gelen uyarılar (" + sound.label + ")");
         channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-        if ("titresim".equals(sound.key)) {
+        if (VIBRATE.equals(sound.key)) {
             channel.setSound(null, null);
             channel.enableVibration(true);
             channel.setVibrationPattern(new long[] { 0, 400, 200, 400 });
+        } else if (SILENT.equals(sound.key)) {
+            channel.setSound(null, null);
+            channel.enableVibration(false);
         } else {
             channel.setSound(soundUri(context, sound), new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
@@ -315,11 +443,11 @@ final class PrayerAlerts {
 
     // Ayar sayfasındaki ses listesinde dokunulan sesi bir kez çalar.
     static void preview(Context context, String key) {
-        Sound sound = findSound(key);
-        if (sound == null) return;
         Context app = context.getApplicationContext();
+        Sound sound = findSound(app, key);
         stopPreview();
-        if ("titresim".equals(sound.key)) {
+        if (sound == null || SILENT.equals(sound.key)) return;
+        if (VIBRATE.equals(sound.key)) {
             Vibrator vibrator = (Vibrator) app.getSystemService(Context.VIBRATOR_SERVICE);
             if (vibrator == null) return;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -335,7 +463,8 @@ final class PrayerAlerts {
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build());
-            player.setDataSource(app, soundUri(app, sound));
+            if (sound.isCustom()) player.setDataSource(new File(customDir(app), sound.file).getAbsolutePath());
+            else player.setDataSource(app, soundUri(app, sound));
             player.setOnCompletionListener(done -> stopPreview());
             player.prepare();
             player.start();

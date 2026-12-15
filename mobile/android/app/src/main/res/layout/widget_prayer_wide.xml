@@ -42,11 +42,11 @@
                 android:text="İstanbul"
                 android:textStyle="bold" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_countdown"
                 style="@style/PrayerWidgetText.Time"
                 android:layout_marginStart="6dp"
-                android:format="2:25:30"
+                android:text="02 : 25"
                 android:textColor="#FFA63D"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -181,9 +181,13 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <Chronometer
+                <!-- "03 dakika" dar sütunda iki satıra bölünür ("03" / "dakika"). -->
+                <TextView
                     android:id="@+id/widget_side_countdown"
                     style="@style/PrayerWidgetText.Time"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:text="02 : 25"
                     android:textColor="#FFA63D"
                     android:textStyle="bold" />
             </LinearLayout>

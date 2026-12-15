@@ -6,16 +6,17 @@ import android.content.Context;
 import android.content.Intent;
 
 // Vakit geçişi alarmı (PrayerWidgetRenderer.ACTION_TICK) ve aracın yeniden kurulması gereken sistem olayları:
-// açılış (alarmlar ve Chronometer'ın dayandığı elapsedRealtime sıfırlanır), saat/saat dilimi değişimi,
+// açılış (alarmlar ve bildirim çubuğundaki Chronometer'ın dayandığı elapsedRealtime sıfırlanır), saat/saat dilimi değişimi,
 // uygulama güncellemesi, kesin alarm izninin değişmesi.
 public class PrayerWidgetReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent == null ? null : intent.getAction();
-        // Bildirim çubuğundaki "… dk kaldı." yazısı: yalnız o bildirim yenilenir (alarm uygulamanın kendisinden).
-        if (PrayerStatusBar.ACTION_MINUTE.equals(action)) {
-            PrayerStatusBar.refresh(context.getApplicationContext());
+        // Kalan dakika değişti: aracın sayacı ve bildirim çubuğundaki "… dk kaldı." yazısı yeniden çizilir
+        // (alarm uygulamanın kendisinden). Sıfır geçtiyse sıradaki vakit çizilir.
+        if (PrayerWidgetRenderer.ACTION_MINUTE.equals(action)) {
+            PrayerWidgetRenderer.redrawMinute(context.getApplicationContext());
             return;
         }
         if (!PrayerWidgetRenderer.ACTION_TICK.equals(action)

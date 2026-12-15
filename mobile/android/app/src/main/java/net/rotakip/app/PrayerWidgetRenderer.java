@@ -11,7 +11,6 @@ import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
@@ -20,13 +19,17 @@ import android.view.View;
 import android.widget.RemoteViews;
 
 // Namaz vakti aracını (kare 2x2: PrayerWidgetProvider, şerit 4x1: PrayerWidgetWideProvider) çizer ve bir sonraki
-// değişim anı için alarm kurar. Geri sayım Chronometer'dır: saniyeleri başlatıcı kendisi sayar, araç yalnız
-// vakit geçişlerinde ve gece yarısı yeniden çizilir. Yazı boyutu aracın o anki boyutundan hesaplanır, böylece
+// değişim anı için alarm kurar. Geri sayım düz yazıdır ("01 : 37", bir saatten azsa "03 dakika"); kalan dakika
+// değiştikçe uyandırmayan dakika alarmıyla (ACTION_MINUTE) araç ve bildirim çubuğu yeniden çizilir. Sıfıra gelince
+// aynı alarm sıradaki vakti çizer, sayaç eksiye düşmez. Vakit geçişi/gece yarısı alarmı (ACTION_TICK) ayrıca
+// vakitleri tazeler ve uyarıları yeniden kurar. Yazı boyutu aracın o anki boyutundan hesaplanır, böylece
 // küçültülen araçta satırlar kesilmez; yer kalmazsa önce şehir adı (şeritte üst satır) çıkarılır.
 final class PrayerWidgetRenderer {
 
     static final String ACTION_TICK = "net.rotakip.app.PRAYER_WIDGET_TICK";
     static final String ACTION_OPEN_TESBIHAT = "net.rotakip.app.OPEN_TESBIHAT";
+    // Kalan dakika değişince araç ve bildirim çubuğu yeniden çizilir; PrayerWidgetReceiver karşılar.
+    static final String ACTION_MINUTE = "net.rotakip.app.PRAYER_STATUS_BAR_MINUTE";
 
     private static final int[] LABEL_IDS = {
         R.id.widget_label_0, R.id.widget_label_1, R.id.widget_label_2,
@@ -82,6 +85,18 @@ final class PrayerWidgetRenderer {
 
     // `loading`: veri yoksa "yükleniyor" yazar (tazeleme sürüyor), yoksa "alınamadı".
     static void updateAll(Context context, boolean loading) {
+        redraw(context, loading);
+        // Vakit uyarıları ayrı alarmla kurulur; vakitler, saat ya da ayarlar değişince yeniden hesaplanır.
+        PrayerAlerts.schedule(context);
+    }
+
+    // Dakika alarmından: araçlar ve bildirim çubuğu güncel kalan süreyle yeniden çizilir (vakit sıfırı geçtiyse
+    // sıradaki vakit seçilir).
+    static void redrawMinute(Context context) {
+        redraw(context, false);
+    }
+
+    private static void redraw(Context context, boolean loading) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         PrayerWidgetData.Snapshot snapshot = PrayerWidgetData.snapshot(context, System.currentTimeMillis());
         boolean any = false;
@@ -97,10 +112,17 @@ final class PrayerWidgetRenderer {
         }
         // Bildirim çubuğu da aynı veriyle ve aynı alarmla yenilenir.
         if (PrayerStatusBar.update(context, snapshot, loading)) any = true;
-        if (any) scheduleNext(context, snapshot);
-        else cancelAlarm(context);
-        // Vakit uyarıları ayrı alarmla kurulur; vakitler, saat ya da ayarlar değişince yeniden hesaplanır.
-        PrayerAlerts.schedule(context);
+        if (any) {
+            scheduleNext(context, snapshot);
+            if (snapshot.hasData && snapshot.nextIndex >= 0) {
+                scheduleMinuteTick(context, Math.max(0L, snapshot.nextAtMillis - System.currentTimeMillis()));
+            } else {
+                cancelMinuteTick(context);
+            }
+        } else {
+            cancelAlarm(context);
+            cancelMinuteTick(context);
+        }
     }
 
     // Dikey ekranda genişlik en küçük, yükseklik en büyük değerdir; yatayda tersi (AppWidgetManager belgeleri).
@@ -131,8 +153,6 @@ final class PrayerWidgetRenderer {
             views.setTextViewText(R.id.widget_message, loading
                 ? "Namaz vakitleri yükleniyor…"
                 : "Namaz vakitleri alınamadı. Uygulamayı açmak için dokunun.");
-            views.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime(), null, false);
-            if (wide) views.setChronometer(R.id.widget_side_countdown, SystemClock.elapsedRealtime(), null, false);
             return views;
         }
         views.setViewVisibility(R.id.widget_content, View.VISIBLE);
@@ -171,34 +191,35 @@ final class PrayerWidgetRenderer {
             views.setTextViewTextSize(TIME_IDS[i], TypedValue.COMPLEX_UNIT_DIP, size);
         }
 
-        // Şeritte üst satır yoksa geri sayım sağdaki sütuna geçer; görünmeyen sayaç durdurulur.
-        int chronometerId = R.id.widget_countdown;
-        if (wide) {
-            views.setViewVisibility(R.id.widget_side_box, header ? View.GONE : View.VISIBLE);
-            if (!header) {
-                views.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime(), null, false);
-                chronometerId = R.id.widget_side_countdown;
-            } else {
-                views.setChronometer(R.id.widget_side_countdown, SystemClock.elapsedRealtime(), null, false);
-            }
-        }
-        setCountdown(views, chronometerId, snapshot, theme, wide && !header ? size * 0.92f : size);
+        // Şeritte üst satır yoksa geri sayım sağdaki dar sütuna geçer ("03 dakika" orada iki satır olur).
+        boolean side = wide && !header;
+        if (wide) views.setViewVisibility(R.id.widget_side_box, side ? View.VISIBLE : View.GONE);
+        setCountdown(views, side ? R.id.widget_side_countdown : R.id.widget_countdown, snapshot, theme,
+            side ? size * 0.92f : size, side);
         return views;
     }
 
-    private static void setCountdown(RemoteViews views, int chronometerId,
-                                     PrayerWidgetData.Snapshot snapshot, PrayerWidgetTheme theme, float size) {
+    private static void setCountdown(RemoteViews views, int countdownId, PrayerWidgetData.Snapshot snapshot,
+                                     PrayerWidgetTheme theme, float size, boolean narrow) {
         boolean visible = snapshot.nextIndex >= 0;
-        views.setViewVisibility(chronometerId, visible ? View.VISIBLE : View.INVISIBLE);
-        if (!visible) {
-            views.setChronometer(chronometerId, SystemClock.elapsedRealtime(), null, false);
-            return;
-        }
+        views.setViewVisibility(countdownId, visible ? View.VISIBLE : View.INVISIBLE);
+        if (!visible) return;
         long remaining = Math.max(0L, snapshot.nextAtMillis - System.currentTimeMillis());
-        views.setTextColor(chronometerId, theme.accent);
-        views.setTextViewTextSize(chronometerId, TypedValue.COMPLEX_UNIT_DIP, size);
-        views.setChronometer(chronometerId, SystemClock.elapsedRealtime() + remaining, null, true);
-        views.setChronometerCountDown(chronometerId, true);
+        views.setTextViewText(countdownId, countdownText(remaining, narrow));
+        views.setTextColor(countdownId, theme.accent);
+        views.setTextViewTextSize(countdownId, TypedValue.COMPLEX_UNIT_DIP, size);
+    }
+
+    // Bir saat ve fazlası "01 : 37", azı "03 dakika", son dakika "1 dakikadan az" (dakikalar aşağı yuvarlanır,
+    // bildirim çubuğundaki "1 saat 37 dk kaldı." ile aynı). `narrow`: dar sütunda "dakika" alt satıra iner.
+    static String countdownText(long remaining, boolean narrow) {
+        long minutes = remaining / 60_000L;
+        String gap = narrow ? "\n" : " ";
+        if (minutes >= 60) {
+            return String.format(java.util.Locale.US, "%02d : %02d", minutes / 60, minutes % 60);
+        }
+        if (minutes >= 1) return String.format(java.util.Locale.US, "%02d", minutes) + gap + "dakika";
+        return "1 dakikadan" + gap + "az";
     }
 
     private static CharSequence styled(String text, boolean bold) {
@@ -218,6 +239,34 @@ final class PrayerWidgetRenderer {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(context, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent minuteIntent(Context context) {
+        Intent intent = new Intent(context, PrayerWidgetReceiver.class).setAction(ACTION_MINUTE);
+        return PendingIntent.getBroadcast(context, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    // Kalan dakikanın değiştiği an için uyandırmayan (RTC) alarm: ekran kapalıyken çalışmaz, açılınca hemen gelir.
+    private static void scheduleMinuteTick(Context context, long remaining) {
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms == null) return;
+        long untilChange = remaining % 60_000L;
+        long at = System.currentTimeMillis() + (untilChange == 0 ? 60_000L : untilChange) + 300L;
+        PendingIntent intent = minuteIntent(context);
+        try {
+            if (canScheduleExact(context)) {
+                alarms.setExact(AlarmManager.RTC, at, intent);
+                return;
+            }
+        } catch (SecurityException error) {
+            // İzin geri alındı: kesin olmayan alarma düşülür.
+        }
+        alarms.set(AlarmManager.RTC, at, intent);
+    }
+
+    private static void cancelMinuteTick(Context context) {
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms != null) alarms.cancel(minuteIntent(context));
     }
 
     private static PendingIntent tickIntent(Context context) {
