@@ -4,16 +4,28 @@
     const HISTORY_MARKER = 'rotakipTesbihat';
     let initPromise = null;
     let currentRoute = { view: 'home' };
+    // Ana ekrandaki 1x1 "Tesbihat" kısayolu (mobile/…/TesbihatShortcutProvider.java) /tesbihat?vakit=simdi açar:
+    // o anki vaktin tesbihatı. Güneş vaktinde (kendi tesbihatı yok) sabah tesbihatı; vakitler yüklenemediyse
+    // ana görünüm. Adres hemen gerçek vakitle değiştirilir (geri/yenile o tesbihatta kalır).
+    const CURRENT_VAKIT = 'simdi';
+
+    function currentVakitKey() {
+        const schedule = ns.schedule.snapshot().schedule;
+        if (!schedule) return null;
+        return schedule.current.tesbihat || 'sabah';
+    }
 
     function readRoute() {
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
         const params = new URLSearchParams(window.location.search);
         if (params.has('konum')) return { view: 'location' };
         if (params.has('bildirimler')) return { view: 'settings' };
-        const vakit = params.get('vakit');
+        const requested = params.get('vakit');
+        const resolved = requested === CURRENT_VAKIT;
+        const vakit = resolved ? currentVakitKey() : requested;
         const tur = params.get('tur');
-        if (!ns.findVakit(vakit)) return { view: 'home' };
-        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.preferredTur() };
+        if (!ns.findVakit(vakit)) return { view: 'home', resolved };
+        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.preferredTur(), resolved };
     }
 
     function routeUrl(route) {
@@ -62,6 +74,7 @@
 
     async function render(route) {
         const sequence = ++renderSequence;
+        if (route.resolved) window.history.replaceState(window.history.state, '', routeUrl(route));
         // Konum listesi hazır olana kadar önceki görünüm ekranda kalır; liste yüklenince
         // görünüm içeriğiyle birlikte giriş animasyonuyla açılır.
         if (route.view === 'location') {

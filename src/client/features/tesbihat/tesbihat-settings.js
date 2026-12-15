@@ -199,7 +199,11 @@
                     <div class="tesbihat-settings-actions" ${pin.canPin ? '' : 'hidden'}>
                         <button type="button" data-action="pin" data-size="kare"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Kare ekle</button>
                         <button type="button" data-action="pin" data-size="serit"><i class="fa-solid fa-grip-lines" aria-hidden="true"></i> Şerit ekle</button>
+                        ${'mini' in pin ? '<button type="button" data-action="pin" data-size="sayac"><i class="fa-regular fa-clock" aria-hidden="true"></i> Sayaç ekle</button>' : ''}
+                        ${'shortcut' in pin ? '<button type="button" data-action="pin" data-size="tesbihat"><i class="fa-solid fa-book" aria-hidden="true"></i> Tesbihat kısayolu</button>' : ''}
                     </div>
+                    ${'mini' in pin ? '<p class="tesbihat-settings-sub">Sayaç (1x1, yana genişletilebilir) sıradaki vakti ve kalan süreyi gösterir: "Akşama 01:03".</p>' : ''}
+                    ${'shortcut' in pin ? '<p class="tesbihat-settings-sub">Tesbihat kısayolu (1x1) dokununca o anki vaktin tesbihatını açar.</p>' : ''}
                 </div>
             </section>
         `;

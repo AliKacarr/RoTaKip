@@ -24,6 +24,8 @@ final class PrayerWidgetData {
     static final int DEFAULT_LOCATION_ID = 9541; // İstanbul merkez (prayer-schedule.js)
     static final String[] KEYS = { "imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi" };
     static final String[] LABELS = { "İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı" };
+    // Sıradaki vakte kalan sürenin önündeki ad: "Akşama 01:03" (sayaç aracı), "Öğlene 1:37:49" (bildirim çubuğu).
+    static final String[] TO_LABELS = { "İmsaka", "Güneşe", "Öğlene", "İkindiye", "Akşama", "Yatsıya" };
 
     private static final String PREFS = "rotakip_prayer_widget";
     private static final String KEY_LOCATION_ID = "locationId";

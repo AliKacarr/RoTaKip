@@ -33,8 +33,6 @@ final class PrayerStatusBar {
         "Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
         "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"
     };
-    // Açık haldeki geri sayımın önündeki "Öğlene 2:15:20" yazısı.
-    private static final String[] TO_LABELS = { "İmsaka", "Güneşe", "Öğlene", "İkindiye", "Akşama", "Yatsıya" };
     private static final int[] LABEL_IDS = {
         R.id.notif_label_0, R.id.notif_label_1, R.id.notif_label_2,
         R.id.notif_label_3, R.id.notif_label_4, R.id.notif_label_5
@@ -153,7 +151,7 @@ final class PrayerStatusBar {
         colorText(views, R.id.notif_city, colors.text);
         colorText(views, R.id.notif_hijri, colors.muted);
         if (snapshot.nextIndex >= 0) {
-            views.setTextViewText(R.id.notif_next_label, TO_LABELS[snapshot.nextIndex]);
+            views.setTextViewText(R.id.notif_next_label, PrayerWidgetData.TO_LABELS[snapshot.nextIndex]);
             colorText(views, R.id.notif_next_label, colors.text);
         } else {
             views.setViewVisibility(R.id.notif_next_label, View.GONE);

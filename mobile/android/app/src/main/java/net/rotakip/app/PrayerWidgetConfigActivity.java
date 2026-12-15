@@ -34,7 +34,7 @@ public class PrayerWidgetConfigActivity extends Activity {
     private static final int TEXT_DARK = 0xFF1F2937;
 
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
-    private boolean wide;
+    private int kind;
     private String themeKey = "koyu";
     private int opacity = PrayerWidgetTheme.defaultOpacity("koyu");
 
@@ -58,7 +58,7 @@ public class PrayerWidgetConfigActivity extends Activity {
             finish();
             return;
         }
-        wide = PrayerWidgetRenderer.isWide(this, appWidgetId);
+        kind = PrayerWidgetRenderer.kind(this, appWidgetId);
         PrayerWidgetTheme saved = PrayerWidgetTheme.load(this, appWidgetId);
         themeKey = saved.key;
         opacity = PrayerWidgetTheme.hasOpacity(themeKey) ? saved.opacity : PrayerWidgetTheme.defaultOpacity("koyu");
@@ -159,9 +159,9 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private void renderPreview() {
         if (preview == null) return;
-        float width = wide ? 320 : 160;
-        float height = wide ? 84 : 176;
-        RemoteViews views = PrayerWidgetRenderer.build(this, wide, width, height,
+        float width = kind == PrayerWidgetRenderer.KIND_WIDE ? 320 : kind == PrayerWidgetRenderer.KIND_MINI ? 84 : 160;
+        float height = kind == PrayerWidgetRenderer.KIND_WIDE ? 84 : kind == PrayerWidgetRenderer.KIND_MINI ? 84 : 176;
+        RemoteViews views = PrayerWidgetRenderer.build(this, kind, width, height,
             PrayerWidgetData.snapshot(this, System.currentTimeMillis()),
             PrayerWidgetTheme.of(themeKey, opacity), true);
         preview.removeAllViews();

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1x1 Tesbihat kısayolu: başlatıcı ikonları gibi üstte ikon, altta yazı. İkon hücreye sığacak kadar küçülür
+     (en çok 56dp), yazı duvar kâğıdı üstünde okunsun diye gölgeli beyazdır. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tesbihat_shortcut_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="2dp">
+
+    <ImageView
+        android:layout_width="56dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="@string/tesbihat_shortcut_label"
+        android:scaleType="fitCenter"
+        android:src="@drawable/tesbihat_shortcut_icon" />
+
+    <TextView
+        style="@style/PrayerWidgetText"
+        android:layout_marginTop="3dp"
+        android:shadowColor="#99000000"
+        android:text="@string/tesbihat_shortcut_label"
+        android:textSize="12sp" />
+</LinearLayout>

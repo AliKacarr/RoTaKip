@@ -18,7 +18,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
-// Namaz vakti aracını (kare 2x2: PrayerWidgetProvider, şerit 4x1: PrayerWidgetWideProvider) çizer ve bir sonraki
+// Namaz vakti aracını (kare 2x2: PrayerWidgetProvider, şerit 4x1: PrayerWidgetWideProvider, sayaç 1x1:
+// PrayerWidgetMiniProvider) çizer ve bir sonraki
 // değişim anı için alarm kurar. Geri sayım düz yazıdır ("01 : 37", bir saatten azsa "03 dakika"); kalan dakika
 // değiştikçe uyandırmayan dakika alarmıyla (ACTION_MINUTE) araç ve bildirim çubuğu yeniden çizilir. Sıfıra gelince
 // aynı alarm sıradaki vakti çizer, sayaç eksiye düşmez. Vakit geçişi/gece yarısı alarmı (ACTION_TICK) ayrıca
@@ -41,18 +42,31 @@ final class PrayerWidgetRenderer {
     };
     private static final float LINE_HEIGHT = 1.32f;
 
+    // Aracın boyut türü (sağlayıcı sınıfından): düzeni ve yazı boyutu hesabını seçer.
+    static final int KIND_SQUARE = 0;
+    static final int KIND_WIDE = 1;
+    static final int KIND_MINI = 2;
+
     private PrayerWidgetRenderer() {}
 
     static ComponentName[] providers(Context context) {
         return new ComponentName[] {
             new ComponentName(context, PrayerWidgetProvider.class),
-            new ComponentName(context, PrayerWidgetWideProvider.class)
+            new ComponentName(context, PrayerWidgetWideProvider.class),
+            new ComponentName(context, PrayerWidgetMiniProvider.class)
         };
     }
 
-    static boolean isWide(Context context, int appWidgetId) {
+    static int kind(ComponentName provider) {
+        String name = provider.getClassName();
+        if (PrayerWidgetWideProvider.class.getName().equals(name)) return KIND_WIDE;
+        if (PrayerWidgetMiniProvider.class.getName().equals(name)) return KIND_MINI;
+        return KIND_SQUARE;
+    }
+
+    static int kind(Context context, int appWidgetId) {
         android.appwidget.AppWidgetProviderInfo info = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId);
-        return info != null && PrayerWidgetWideProvider.class.getName().equals(info.provider.getClassName());
+        return info == null ? KIND_SQUARE : kind(info.provider);
     }
 
     // Yayın alıcısından (onUpdate, alarm, açılış…) çağrılır: önce eldekiyle çizer, vakitler bitmek üzereyse
@@ -101,11 +115,11 @@ final class PrayerWidgetRenderer {
         PrayerWidgetData.Snapshot snapshot = PrayerWidgetData.snapshot(context, System.currentTimeMillis());
         boolean any = false;
         for (ComponentName provider : providers(context)) {
-            boolean wide = PrayerWidgetWideProvider.class.getName().equals(provider.getClassName());
+            int kind = kind(provider);
             for (int id : manager.getAppWidgetIds(provider)) {
                 any = true;
-                float[] size = widgetSizeDp(context, manager.getAppWidgetOptions(id), wide);
-                RemoteViews views = build(context, wide, size[0], size[1], snapshot,
+                float[] size = widgetSizeDp(context, manager.getAppWidgetOptions(id), kind);
+                RemoteViews views = build(context, kind, size[0], size[1], snapshot,
                     PrayerWidgetTheme.load(context, id), loading);
                 manager.updateAppWidget(id, views);
             }
@@ -126,19 +140,21 @@ final class PrayerWidgetRenderer {
     }
 
     // Dikey ekranda genişlik en küçük, yükseklik en büyük değerdir; yatayda tersi (AppWidgetManager belgeleri).
-    static float[] widgetSizeDp(Context context, Bundle options, boolean wide) {
+    static float[] widgetSizeDp(Context context, Bundle options, int kind) {
         boolean landscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         int width = options == null ? 0 : options.getInt(landscape
             ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
         int height = options == null ? 0 : options.getInt(landscape
             ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        if (width <= 0) width = wide ? 300 : 150;
-        if (height <= 0) height = wide ? 80 : 170;
+        if (width <= 0) width = kind == KIND_WIDE ? 300 : kind == KIND_MINI ? 74 : 150;
+        if (height <= 0) height = kind == KIND_WIDE ? 80 : kind == KIND_MINI ? 74 : 170;
         return new float[] { width, height };
     }
 
-    static RemoteViews build(Context context, boolean wide, float widthDp, float heightDp,
+    static RemoteViews build(Context context, int kind, float widthDp, float heightDp,
                              PrayerWidgetData.Snapshot snapshot, PrayerWidgetTheme theme, boolean loading) {
+        if (kind == KIND_MINI) return buildMini(context, widthDp, heightDp, snapshot, theme, loading);
+        boolean wide = kind == KIND_WIDE;
         RemoteViews views = new RemoteViews(context.getPackageName(),
             wide ? R.layout.widget_prayer_wide : R.layout.widget_prayer);
 
@@ -197,6 +213,46 @@ final class PrayerWidgetRenderer {
         setCountdown(views, side ? R.id.widget_side_countdown : R.id.widget_countdown, snapshot, theme,
             side ? size * 0.92f : size, side);
         return views;
+    }
+
+    // Sayaç (1x1, yana 2x1'e kadar genişletilebilir): sıradaki vaktin adı ("Akşama") ve altında kalan süre
+    // ("01:03"). Yazı boyutu aracın boyutuna göre; genişletilince yükseklik sınırı belirler.
+    private static RemoteViews buildMini(Context context, float widthDp, float heightDp,
+                                         PrayerWidgetData.Snapshot snapshot, PrayerWidgetTheme theme, boolean loading) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_mini);
+        views.setInt(R.id.widget_bg, "setColorFilter", theme.background);
+        views.setInt(R.id.widget_bg, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
+        views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context));
+
+        // Ad 1 birim, süre 1.55 birim; ikisi alt alta. Genişlikte en uzun ad ("İkindiye") ve "01:03" sığmalı.
+        float size = clamp(Math.min((widthDp - 12) / 4.7f, (heightDp - 10) / (2.55f * LINE_HEIGHT)), 8f, 22f);
+        if (!snapshot.hasData || snapshot.nextIndex < 0) {
+            views.setViewVisibility(R.id.widget_content, View.GONE);
+            views.setViewVisibility(R.id.widget_message, View.VISIBLE);
+            views.setTextColor(R.id.widget_message, theme.text);
+            views.setTextViewTextSize(R.id.widget_message, TypedValue.COMPLEX_UNIT_DIP, Math.max(8f, size * 0.85f));
+            views.setTextViewText(R.id.widget_message, loading || snapshot.hasData ? "Yükleniyor…" : "Vakitler alınamadı");
+            return views;
+        }
+        views.setViewVisibility(R.id.widget_content, View.VISIBLE);
+        views.setViewVisibility(R.id.widget_message, View.GONE);
+        long remaining = Math.max(0L, snapshot.nextAtMillis - System.currentTimeMillis());
+        views.setTextViewText(R.id.widget_mini_label, PrayerWidgetData.TO_LABELS[snapshot.nextIndex]);
+        views.setTextColor(R.id.widget_mini_label, theme.text);
+        views.setTextViewTextSize(R.id.widget_mini_label, TypedValue.COMPLEX_UNIT_DIP, size);
+        views.setTextViewText(R.id.widget_mini_countdown, miniCountdownText(remaining));
+        views.setTextColor(R.id.widget_mini_countdown, theme.accent);
+        views.setTextViewTextSize(R.id.widget_mini_countdown, TypedValue.COMPLEX_UNIT_DIP, size * 1.55f);
+        views.setContentDescription(R.id.widget_root, PrayerWidgetData.TO_LABELS[snapshot.nextIndex] + " "
+            + countdownText(remaining, false) + " kaldı");
+        return views;
+    }
+
+    // Sayaçta her zaman saat:dakika ("01:03", "00:45"; dakikalar aşağı yuvarlanır); son dakikada "<1 dk".
+    static String miniCountdownText(long remaining) {
+        long minutes = remaining / 60_000L;
+        if (minutes < 1) return "<1 dk";
+        return String.format(java.util.Locale.US, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
     private static void setCountdown(RemoteViews views, int countdownId, PrayerWidgetData.Snapshot snapshot,

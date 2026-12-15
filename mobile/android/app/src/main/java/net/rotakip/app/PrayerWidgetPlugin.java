@@ -67,16 +67,26 @@ public class PrayerWidgetPlugin extends Plugin {
         result.put("canPin", canPin(manager));
         result.put("square", manager.getAppWidgetIds(new ComponentName(getContext(), PrayerWidgetProvider.class)).length);
         result.put("wide", manager.getAppWidgetIds(new ComponentName(getContext(), PrayerWidgetWideProvider.class)).length);
+        // Alanın varlığı sitede "Sayaç ekle" düğmesini açar (eski derlemelerde gizli kalır).
+        result.put("mini", manager.getAppWidgetIds(new ComponentName(getContext(), PrayerWidgetMiniProvider.class)).length);
+        // Alanın varlığı sitede "Tesbihat kısayolu" düğmesini açar (bu alanı bilmeyen eski derlemelerde gizli kalır).
+        result.put("shortcut", manager.getAppWidgetIds(new ComponentName(getContext(), TesbihatShortcutProvider.class)).length);
         call.resolve(result);
     }
 
-    // size: "kare" (2x2) | "serit" (4x1). requested=false ise başlatıcı sabitlemeyi desteklemiyordur.
+    // size: "kare" (2x2) | "serit" (4x1) | "sayac" (1x1 vakit sayacı) | "tesbihat" (1x1 Tesbihat kısayolu). requested=false ise başlatıcı
+    // sabitlemeyi desteklemiyordur.
     @PluginMethod
     public void pin(PluginCall call) {
         AppWidgetManager manager = AppWidgetManager.getInstance(getContext());
         boolean requested = false;
-        if (canPin(manager)) {
-            Class<?> provider = "serit".equals(call.getString("size")) ? PrayerWidgetWideProvider.class : PrayerWidgetProvider.class;
+        if (canPin(manager) && "tesbihat".equals(call.getString("size"))) {
+            // Kısayolun teması yok: sabitlenince ayar ekranı açılmaz.
+            requested = manager.requestPinAppWidget(new ComponentName(getContext(), TesbihatShortcutProvider.class), null, null);
+        } else if (canPin(manager)) {
+            String size = call.getString("size");
+            Class<?> provider = "serit".equals(size) ? PrayerWidgetWideProvider.class
+                : "sayac".equals(size) ? PrayerWidgetMiniProvider.class : PrayerWidgetProvider.class;
             // Sabitleme onaylanınca sistem bu yayını aracın kimliğiyle (EXTRA_APPWIDGET_ID) gönderir; alıcı tema
             // ekranını açar. Kimliğin eklenebilmesi için PendingIntent değiştirilebilir olmalıdır (hedefi açıkça
             // belirtildiği için başkası yönlendiremez).

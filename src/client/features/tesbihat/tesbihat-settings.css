@@ -175,8 +175,22 @@
 
 .tesbihat-page .tesbihat-settings-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 14px;
+}
+
+/* Kare, Şerit, Sayaç, Tesbihat kısayolu: satırda ikişer; tek kalan düğme satırı doldurur. */
+.tesbihat-page .tesbihat-settings-actions button[data-size] {
+    flex: 1 1 40%;
+}
+
+.tesbihat-page .tesbihat-settings-actions + .tesbihat-settings-sub {
+    margin-top: 10px;
+}
+
+.tesbihat-page .tesbihat-settings-sub + .tesbihat-settings-sub {
+    margin-top: 6px;
 }
 
 .tesbihat-page .tesbihat-settings-actions button {

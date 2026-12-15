@@ -42,7 +42,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Namaz vakti ana ekran aracı: kare (2x2) ve şerit (4x1). Veri Tesbihat sayfasından gelir
+        <!-- Namaz vakti ana ekran aracı: kare (2x2), şerit (4x1) ve sayaç (1x1). Veri Tesbihat sayfasından gelir
              (PrayerWidgetPlugin), çizim PrayerWidgetRenderer'da. -->
         <receiver
             android:name=".PrayerWidgetProvider"
@@ -61,6 +61,25 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_wide_info" />
+        </receiver>
+        <receiver
+            android:name=".PrayerWidgetMiniProvider"
+            android:exported="false"
+            android:label="@string/prayer_widget_mini_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_mini_info" />
+        </receiver>
+        <!-- 1x1 Tesbihat kısayolu: dokununca o anki vaktin tesbihatı açılır (TesbihatShortcutProvider). -->
+        <receiver
+            android:name=".TesbihatShortcutProvider"
+            android:exported="false"
+            android:label="@string/tesbihat_shortcut_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tesbihat_shortcut_widget_info" />
         </receiver>
         <!-- Vakit geçişi alarmı ve aracı yeniden kurması gereken sistem olayları (sistem yayınları için exported). -->
         <receiver

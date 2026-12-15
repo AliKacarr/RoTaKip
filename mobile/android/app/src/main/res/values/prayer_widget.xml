@@ -3,6 +3,10 @@
     <string name="prayer_widget_label">Namaz vakitleri</string>
     <string name="prayer_widget_wide_label">Namaz vakitleri (şerit)</string>
     <string name="prayer_widget_description">Seçili konumun namaz vakitleri ve sıradaki vakte kalan süre</string>
+    <string name="prayer_widget_mini_label">Vakit sayacı</string>
+    <string name="prayer_widget_mini_description">Sıradaki vakit ve kalan süre (Akşama 01:03)</string>
+    <string name="tesbihat_shortcut_label">Tesbihat</string>
+    <string name="tesbihat_shortcut_description">Dokununca o anki vaktin tesbihatını açar</string>
 
     <!-- Araç yazıları: boyut çizimde aracın büyüklüğüne göre verilir. Hafif gölge, şeffaf temada duvar kâğıdı
          üstünde okunurluk içindir. -->

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Namaz vakti sayacı (1x1; yalnız yana, 2x1'e kadar genişler). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="net.rotakip.app.PrayerWidgetConfigActivity"
+    android:description="@string/prayer_widget_mini_description"
+    android:initialLayout="@layout/widget_prayer_mini_loading"
+    android:resizeMode="horizontal"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="40dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="40dp"
+    android:maxResizeWidth="180dp"
+    android:previewLayout="@layout/widget_prayer_mini"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1" />
