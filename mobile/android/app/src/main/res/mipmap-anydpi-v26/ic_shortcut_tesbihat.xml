@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tesbihat kısayolunun ikonu (TesbihatShortcut): beyaz zemin üstünde bordo kitap; şeklini (yuvarlak köşe, daire…)
+     başlatıcı verir, böylece uygulama ikonlarıyla aynı boyda ve hizada durur. Ön plan
+     mobile/scripts/generate-tesbihat-shortcut-icon.py ile üretilir; Android 8 öncesi mipmap-nodpi'deki PNG'yi kullanır. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white" />
+    <foreground android:drawable="@drawable/tesbihat_shortcut_foreground" />
+</adaptive-icon>

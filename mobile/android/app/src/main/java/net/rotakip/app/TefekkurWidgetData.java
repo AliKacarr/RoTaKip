@@ -20,8 +20,8 @@ final class TefekkurWidgetData {
 
     static final String[] TYPES = { "ayet", "hadis", "vecize" };
     static final String[] HEADINGS = { "Bir Ayet", "Bir Hadis", "Bir Vecize" };
-    // Uygulamada açılacak Tefekkür bölümü (?bolum=); Risale-i Nur vecizeleri "risale" bölümündedir.
-    static final String[] SECTIONS = { "ayet", "hadis", "risale" };
+    // Uygulamada açılacak Tefekkür bölümü (?bolum=…); Risale-i Nur vecizeleri "risale" bölümünün metin kipindedir.
+    static final String[] SECTIONS = { "ayet", "hadis", "risale&mod=metin" };
 
     private static final String PREFS = "rotakip_tefekkur_widget";
     private static final long HOUR = 60 * 60 * 1000L;
@@ -37,11 +37,13 @@ final class TefekkurWidgetData {
 
     static final class Item {
         final int typeIndex;
+        final String id;      // Tefekkür kartının kimliği (Mongo _id); eski indirilmiş listelerde boş
         final String text;
         final String source;
 
-        Item(int typeIndex, String text, String source) {
+        Item(int typeIndex, String id, String text, String source) {
             this.typeIndex = typeIndex;
+            this.id = id;
             this.text = text;
             this.source = source;
         }
@@ -99,15 +101,19 @@ final class TefekkurWidgetData {
         if (reversed) index = length - 1 - index;
         JSONObject row = texts.optJSONObject(index);
         if (row == null) return null;
-        return new Item(typeIndex, row.optString("text"), row.optString("source"));
+        return new Item(typeIndex, row.optString("id"), row.optString("text"), row.optString("source"));
     }
 
     static boolean needsFetch(Context context, String type, long now) {
         SharedPreferences store = prefs(context);
         long lastAttempt = store.getLong("attempt_" + type, 0L);
-        int length = stored(context, type).length();
+        JSONArray texts = stored(context, type);
+        int length = texts.length();
         if (length == 0) return now - lastAttempt >= RETRY_EMPTY_AFTER_MS;
         if (now - lastAttempt < RETRY_AFTER_MS) return false;
+        // Kart kimliği olmayan eski liste (araca dokununca ilgili kartı açamaz) yenisiyle değiştirilir.
+        JSONObject first = texts.optJSONObject(0);
+        if (first == null || first.optString("id").isEmpty()) return true;
         long start = store.getLong("start_" + type, hourIndex(now));
         return start + length - hourIndex(now) < REFRESH_WHEN_LEFT;
     }
@@ -137,6 +143,7 @@ final class TefekkurWidgetData {
                     String text = row == null ? "" : row.optString("text").trim();
                     if (text.isEmpty()) continue;
                     JSONObject copy = new JSONObject();
+                    copy.put("id", row.optString("id").trim());
                     copy.put("text", text);
                     copy.put("source", row.optString("source").trim());
                     clean.put(copy);

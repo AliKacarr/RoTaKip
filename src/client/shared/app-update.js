@@ -1,19 +1,23 @@
-// Android uygulamasında Google Play'de daha yeni bir sürüm varsa "Uygulamanın yeni sürümü bulundu" penceresini
-// gösterir: "Sonra hatırlat" (REMIND_LATER_MS boyunca o sürüm için bir daha sorulmaz) ve "Şimdi güncelle"
-// (Play'in uygulama içi güncellemesi açılır; izin verilmiyorsa Play Store sayfası).
-// Güncel sürümü Google Play'e @capawesome/capacitor-app-update `getAppUpdateInfo()` sorar; sunucuda ya da
-// ortam değişkeninde sürüm tutulmaz. Play yalnızca mağazadan kurulmuş uygulamada güncelleme bildirir
-// (APK'yı elle kuran ya da Android Studio'dan çalıştıran için `UPDATE_NOT_AVAILABLE` döner, pencere çıkmaz).
-// Eklenti 1.4.1 (versionCode 6) ve sonrası APK'lardadır; eski sürümlerde tanımlı olmadığından hiçbir şey yapılmaz.
-// Tarayıcıda (web sitesinde) bu dosyanın etkisi yoktur.
+// Android uygulamasında Google Play'deki son sürümden eski bir sürüm kuruluysa "Uygulamanın yeni sürümü bulundu"
+// penceresini gösterir: "Sonra hatırlat" (REMIND_LATER_MS boyunca o sürüm için bir daha sorulmaz) ve "Şimdi güncelle"
+// (Play'in uygulama içi güncellemesi açılır; olmazsa Play Store sayfası).
+// Son sürüm aşağıdaki LATEST_APP_VERSION'dadır: uygulama siteyi canlı yüklediği için site yayımlanınca bütün
+// telefonlar yeni değeri görür. Yüklü sürüm @capacitor/app `App.getInfo()` ile okunur (`build` = versionCode);
+// bu eklenti her sürümde olduğundan eski APK'lara da uyarı gider. Tarayıcıda (web sitesinde) bu dosyanın etkisi yoktur.
 (function () {
     'use strict';
 
-    const native = window.isNativeApp?.();
-    const AppUpdate = native && window.Capacitor?.isPluginAvailable?.('AppUpdate') ? window.Capacitor.Plugins.AppUpdate : null;
-    const App = native ? window.Capacitor?.Plugins?.App : null;
-    if (!AppUpdate || typeof AppUpdate.getAppUpdateInfo !== 'function') return;
+    // Play'de yayında olan son sürüm. Yeni sürüm Play'de herkese açıldıktan SONRA artırın (build.gradle'daki
+    // versionCode/versionName ile aynı); daha önce artırılırsa Play Store sayfası henüz "Güncelle" göstermez.
+    const LATEST_APP_VERSION = Object.freeze({ code: 8, name: '1.4.3' });
 
+    const native = window.isNativeApp?.();
+    const App = native ? window.Capacitor?.Plugins?.App : null;
+    if (typeof App?.getInfo !== 'function') return;
+    // 1.4.1+ APK'larda Play'in uygulama içi güncellemesi için; eskilerde yoktur, mağaza sayfası açılır.
+    const AppUpdate = window.Capacitor?.isPluginAvailable?.('AppUpdate') ? window.Capacitor.Plugins.AppUpdate : null;
+
+    const PLAY_STORE_URL = 'market://details?id=net.rotakip.app';
     // AppUpdateAvailability.UPDATE_AVAILABLE (eklentinin sayısal değeri).
     const UPDATE_AVAILABLE = 2;
     // { versionCode, until }: bu sürüm (ve daha eskisi) için `until` zamanına kadar sorulmaz.
@@ -21,7 +25,7 @@
     const REMIND_LATER_MS = 3 * 24 * 60 * 60 * 1000;
     // "Şimdi güncelle"ye basıp güncellemeden dönen kullanıcıya ertesi gün yeniden sorulur.
     const AFTER_STORE_MS = 24 * 60 * 60 * 1000;
-    // Uygulama arka plandan dönünce en fazla bu sıklıkla yeniden bakılır.
+    // Uygulama arka plandan dönünce en fazla bu sıklıkla yeniden bakılır (erteleme süresi dolmuş olabilir).
     const RECHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
     const SHOW_DELAY_MS = 1500;
 
@@ -50,17 +54,15 @@
         return Boolean(saved) && Number(saved.versionCode) >= versionCode && Number(saved.until) > Date.now();
     }
 
-    // Play'e sorulur; güncelleme yoksa (ya da uygulama mağazadan kurulmadıysa) null.
+    // Yüklü sürüm LATEST_APP_VERSION'dan eskiyse { code, name, currentName }, değilse null.
     async function availableUpdate() {
-        const info = await AppUpdate.getAppUpdateInfo();
-        if (info?.updateAvailability !== UPDATE_AVAILABLE) return null;
-        const code = Number.parseInt(info.availableVersionCode, 10);
-        if (!Number.isInteger(code) || code <= 0) return null;
+        const info = await App.getInfo();
+        const installed = Number.parseInt(info?.build, 10);
+        if (!Number.isInteger(installed) || installed <= 0 || installed >= LATEST_APP_VERSION.code) return null;
         return {
-            code,
-            name: String(info.availableVersionName || ''),
-            currentName: String(info.currentVersionName || ''),
-            immediateAllowed: info.immediateUpdateAllowed === true
+            code: LATEST_APP_VERSION.code,
+            name: LATEST_APP_VERSION.name,
+            currentName: String(info?.version || '')
         };
     }
 
@@ -84,18 +86,28 @@
         });
     }
 
-    // Play'in tam ekran güncelleme ekranı: indirir, kurar ve uygulamayı yeniden başlatır. İzin verilmiyorsa
-    // (ör. Play güncellemeyi uygulama içinde sunmuyor) mağaza sayfası açılır.
-    async function startUpdate(update) {
+    // Capacitor, uygulama dışı adresleri (market://) ilgili uygulamada açar; WebView sayfada kalır.
+    function openPlayStore() {
+        window.location.href = PLAY_STORE_URL;
+    }
+
+    // Play'in tam ekran güncelleme ekranı: indirir, kurar ve uygulamayı yeniden başlatır. Eklenti yoksa ya da Play
+    // güncellemeyi uygulama içinde sunmuyorsa (ör. sürüm bu cihaza henüz açılmadı) mağaza sayfası açılır.
+    async function startUpdate() {
+        if (!AppUpdate) {
+            openPlayStore();
+            return;
+        }
         try {
-            if (update.immediateAllowed) {
+            const info = await AppUpdate.getAppUpdateInfo();
+            if (info?.updateAvailability === UPDATE_AVAILABLE && info.immediateUpdateAllowed === true) {
                 await AppUpdate.performImmediateUpdate();
                 return;
             }
             await AppUpdate.openAppStore();
         } catch (error) {
             console.warn('Güncelleme başlatılamadı:', error);
-            AppUpdate.openAppStore?.().catch(() => {});
+            openPlayStore();
         }
     }
 
@@ -153,7 +165,7 @@
             if (event.target.closest('[data-app-update-now]')) {
                 snooze(latest.code, AFTER_STORE_MS);
                 close();
-                startUpdate(latest);
+                startUpdate();
             } else if (event.target.closest('[data-app-update-later]')) {
                 remindLater();
             }
@@ -170,6 +182,7 @@
     }
 
     async function check() {
+        // Çevrimdışıyken mağaza açılamaz; bağlantı gelince (açılış/dönüş) yeniden bakılır.
         if (checking || dialogOpen || navigator.onLine === false) return;
         checking = true;
         lastCheckAt = Date.now();
@@ -191,14 +204,14 @@
 
     function start() {
         check();
-        if (typeof App?.addListener === 'function') {
+        if (typeof App.addListener === 'function') {
             App.addListener('resume', () => {
                 if (Date.now() - lastCheckAt >= RECHECK_INTERVAL_MS) check();
             });
         }
     }
 
-    window.RoTaKipAppUpdate = Object.freeze({ check });
+    window.RoTaKipAppUpdate = Object.freeze({ check, latest: LATEST_APP_VERSION });
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', start, { once: true });

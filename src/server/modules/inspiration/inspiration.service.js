@@ -184,9 +184,13 @@ async function getWidgetTexts(type, requestedCount, requestedMaxLength) {
     { $match: { sentence: { $type: 'string', $regex: /\S/ } } },
     { $match: { $expr: { $lte: [{ $strLenCP: '$sentence' }, maxLength] } } },
     { $sample: { size: count } },
-    { $project: { _id: 0, sentence: 1 } }
+    { $project: { _id: 1, sentence: 1 } }
   ]);
-  return docs.map(doc => splitTextSource(doc.sentence)).filter(item => item.text);
+  // `id`, Tefekkür okuyucusundaki kartın kimliğidir (tefekkur.service.js normalizeTextDocument): araca dokununca
+  // uygulama o kartı açar (/tefekkur?bolum=…&kart=<id>, tefekkur-tab.js readRoute).
+  return docs
+    .map(doc => ({ id: String(doc._id), ...splitTextSource(doc.sentence) }))
+    .filter(item => item.text);
 }
 
 module.exports = {

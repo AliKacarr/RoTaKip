@@ -1,8 +1,11 @@
-"""Tesbihat kısayolu (1x1 ana ekran aracı) ikonunu üretir.
+"""Tesbihat kısayolunun ikonlarını üretir (altın süslemeli bordo kitap, ortada "Tesbihat").
 
-Çıktı: android/app/src/main/res/drawable-nodpi/tesbihat_shortcut_icon.png (beyaz yuvarlak köşeli zemin
-üstünde altın süslemeli bordo kitap, ortada "Tesbihat"). Yazı, sitenin paylaşım fontlarından Playfair Display
-Bold (OFL, public/fonts/share/) ile çizilir.
+Çıktılar (android/app/src/main/res/):
+- drawable-nodpi/tesbihat_shortcut_icon.png: beyaz yuvarlak köşeli zemin üstünde kitap. Eski 1x1 aracın
+  (TesbihatShortcutProvider) ve Android 8 öncesi kısayolun ikonu (mipmap-nodpi/ic_shortcut_tesbihat.png ile aynı).
+- drawable-nodpi/tesbihat_shortcut_foreground.png: uyarlanabilir ikonun (mipmap-anydpi-v26/ic_shortcut_tesbihat.xml)
+  ön planı, saydam 108dp tuval ortasında yalnız kitap; zemini beyaz renktir ve şeklini başlatıcı verir.
+Yazı, sitenin paylaşım fontlarından Playfair Display Bold (OFL, public/fonts/share/) ile çizilir.
 
 Gerekenler: Pillow, fonttools ve brotli (woff2 → ttf için).
     python mobile/scripts/generate-tesbihat-shortcut-icon.py
@@ -15,10 +18,16 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FONT = os.path.join(ROOT, 'public', 'fonts', 'share', 'playfair-display-latin-700.woff2')
-OUT = os.path.join(ROOT, 'mobile', 'android', 'app', 'src', 'main', 'res', 'drawable-nodpi', 'tesbihat_shortcut_icon.png')
+RES = os.path.join(ROOT, 'mobile', 'android', 'app', 'src', 'main', 'res')
+OUT = os.path.join(RES, 'drawable-nodpi', 'tesbihat_shortcut_icon.png')
+OUT_LEGACY = os.path.join(RES, 'mipmap-nodpi', 'ic_shortcut_tesbihat.png')
+OUT_FOREGROUND = os.path.join(RES, 'drawable-nodpi', 'tesbihat_shortcut_foreground.png')
 
 S = 1024           # çizim boyutu; sonda küçültülür (kenar yumuşatma)
 OUT_SIZE = 288     # ~96dp @ xxxhdpi; araç ImageView'u bunu küçülterek gösterir
+FG_SIZE = 432      # uyarlanabilir ikon tuvali: 108dp @ xxxhdpi (görünen alan ortadaki 72dp)
+# Kitabın yüksekliği tuvalin bu oranı (görünen 72dp'nin ~%80'i): daire maskede de köşeleri kesilmez.
+FG_BOOK_HEIGHT = 0.53
 
 GOLD = (222, 178, 92)
 GOLD_LIGHT = (246, 214, 140)
@@ -64,10 +73,10 @@ def corner_ornament(draw, cx, cy, sx, sy, r):
     draw.ellipse([c[0] - d, c[1] - d, c[0] + d, c[1] + d], fill=GOLD_LIGHT)
 
 
-def main():
+def draw_book():
+    # Saydam tuval üstünde gölgesiyle kitap; beyaz zemin ayrıca eklenir.
     tile = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     td = ImageDraw.Draw(tile)
-    td.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=(255, 255, 255, 255))
 
     # Kitap: dikey, hafif sağa kayık; sağ ve altta sayfa kenarları görünür.
     bx0, by0, bx1, by1 = 232, 112, 780, 900
@@ -130,10 +139,32 @@ def main():
     gloss = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(gloss).polygon([(bx0 + 60, by0), (bx0 + 300, by0), (bx0 + 60, by0 + 420)], fill=(255, 255, 255, 22))
     tile.alpha_composite(gloss)
+    return tile
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    tile.resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS).save(OUT, optimize=True)
-    print('Yazıldı:', OUT)
+
+def save(image, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path, optimize=True)
+    print('Yazıldı:', path)
+
+
+def main():
+    book = draw_book()
+
+    tile = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(tile).rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=(255, 255, 255, 255))
+    tile.alpha_composite(book)
+    tile = tile.resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
+    save(tile, OUT)
+    save(tile, OUT_LEGACY)
+
+    # Ön plan: kitabın (gölge dahil) sınırları kırpılır, tuvalin ortasına FG_BOOK_HEIGHT yüksekliğinde konur.
+    cropped = book.crop(book.getbbox())
+    scale = FG_SIZE * FG_BOOK_HEIGHT / cropped.size[1]
+    cropped = cropped.resize((round(cropped.size[0] * scale), round(cropped.size[1] * scale)), Image.LANCZOS)
+    foreground = Image.new('RGBA', (FG_SIZE, FG_SIZE), (0, 0, 0, 0))
+    foreground.alpha_composite(cropped, ((FG_SIZE - cropped.size[0]) // 2, (FG_SIZE - cropped.size[1]) // 2))
+    save(foreground, OUT_FOREGROUND)
 
 
 if __name__ == '__main__':

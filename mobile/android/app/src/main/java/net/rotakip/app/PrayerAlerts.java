@@ -54,16 +54,22 @@ final class PrayerAlerts {
         final String label;
         final int raw;     // 0: telefonun sesi, sessiz, titreşim ya da cihazdan eklenen ses
         final String file; // cihazdan eklenen sesin files/alert-sounds içindeki adı, yoksa null
+        final String group; // ayar sayfasındaki ses listesinde başlık ("Ezan", "Doğa"…); temel seçeneklerde null
 
         Sound(String key, String label, int raw) {
-            this(key, label, raw, null);
+            this(key, label, raw, null, null);
         }
 
         Sound(String key, String label, int raw, String file) {
+            this(key, label, raw, file, GROUP_CUSTOM);
+        }
+
+        Sound(String key, String label, int raw, String file, String group) {
             this.key = key;
             this.label = label;
             this.raw = raw;
             this.file = file;
+            this.group = group;
         }
 
         boolean isCustom() {
@@ -71,16 +77,59 @@ final class PrayerAlerts {
         }
     }
 
-    // Yeni bir ses eklenince mobile/scripts/generate-alert-sounds.py ile res/raw'a da eklenmelidir.
+    static final String GROUP_CUSTOM = "Cihazdan eklenenler";
+    private static final String GROUP_EZAN = "Ezan";
+    private static final String GROUP_BELL = "Zil ve çan";
+    private static final String GROUP_INSTRUMENT = "Enstrüman";
+    private static final String GROUP_NATURE = "Doğa";
+    private static final String GROUP_ALARM = "Alarm ve bildirim";
+
+    // Yeni bir ses eklenince res/raw'a da eklenmelidir: sentezlenenler mobile/scripts/generate-alert-sounds.py,
+    // internetten alınan CC0 kayıtlar (kaynakları orada) mobile/scripts/import-alert-sounds.py ile üretilir.
+    // Anahtarlar kalıcıdır (kanal kimliği ve kayıtlı tercih); sıra ve gruplar ayar sayfasındaki listeyi belirler.
     static final Sound[] SOUNDS = {
         new Sound(SILENT, "Sessiz", 0),
         new Sound("telefon", "Telefonun bildirim sesi", 0),
-        new Sound("ding_dong", "Ding dong", R.raw.uyari_ding_dong),
-        new Sound("zil", "Çan", R.raw.uyari_zil),
-        new Sound("tatli_zil", "Tatlı zil", R.raw.uyari_tatli_zil),
-        new Sound("masa_saati", "Masa saati", R.raw.uyari_masa_saati),
-        new Sound(VIBRATE, "Yalnız titreşim", 0)
+        new Sound(VIBRATE, "Yalnız titreşim", 0),
+        bundled(GROUP_EZAN, "ezan_mardin", "Mardin ezanı", R.raw.uyari_ezan_mardin),
+        bundled(GROUP_EZAN, "ezan_mardin_kisa", "Mardin ezanı (kısa)", R.raw.uyari_ezan_mardin_kisa),
+        bundled(GROUP_EZAN, "ezan_alanya", "Alanya ezanı", R.raw.uyari_ezan_alanya),
+        bundled(GROUP_EZAN, "ezan_uzun", "Ezan (uzun okuyuş)", R.raw.uyari_ezan_uzun),
+        bundled(GROUP_EZAN, "ezan_kisa", "Ezan (kısa okuyuş)", R.raw.uyari_ezan_kisa),
+        bundled(GROUP_EZAN, "ramazan_topu", "Ramazan topu", R.raw.uyari_ramazan_topu),
+        bundled(GROUP_BELL, "ding_dong", "Ding dong", R.raw.uyari_ding_dong),
+        bundled(GROUP_BELL, "zil", "Çan", R.raw.uyari_zil),
+        bundled(GROUP_BELL, "tatli_zil", "Tatlı zil", R.raw.uyari_tatli_zil),
+        bundled(GROUP_BELL, "kucuk_can", "Küçük çan", R.raw.uyari_kucuk_can),
+        bundled(GROUP_BELL, "el_zili", "El zili", R.raw.uyari_el_zili),
+        bundled(GROUP_BELL, "resepsiyon_zili", "Resepsiyon zili", R.raw.uyari_resepsiyon_zili),
+        bundled(GROUP_BELL, "kapi_zili", "Kapı zili", R.raw.uyari_kapi_zili),
+        bundled(GROUP_BELL, "yankili_zil", "Yankılı zil", R.raw.uyari_yankili_zil),
+        bundled(GROUP_BELL, "ruzgar_cani", "Rüzgâr çanı", R.raw.uyari_ruzgar_cani),
+        bundled(GROUP_BELL, "cubuk_canlar", "Çubuk çanlar", R.raw.uyari_cubuk_canlar),
+        bundled(GROUP_INSTRUMENT, "ney", "Ney", R.raw.uyari_ney),
+        bundled(GROUP_INSTRUMENT, "ney_2", "Ney 2", R.raw.uyari_ney_2),
+        bundled(GROUP_INSTRUMENT, "ud_ney", "Ud ve ney", R.raw.uyari_ud_ney),
+        bundled(GROUP_INSTRUMENT, "kanun", "Kanun", R.raw.uyari_kanun),
+        bundled(GROUP_INSTRUMENT, "davul", "Davul", R.raw.uyari_davul),
+        bundled(GROUP_INSTRUMENT, "asma_davul", "Asma davul", R.raw.uyari_asma_davul),
+        bundled(GROUP_INSTRUMENT, "arp", "Arp", R.raw.uyari_arp),
+        bundled(GROUP_INSTRUMENT, "muzik_kutusu", "Müzik kutusu", R.raw.uyari_muzik_kutusu),
+        bundled(GROUP_INSTRUMENT, "tibet_kasesi", "Tibet kâsesi", R.raw.uyari_tibet_kasesi),
+        bundled(GROUP_INSTRUMENT, "ahenk_canlari", "Ahenk çanları", R.raw.uyari_ahenk_canlari),
+        bundled(GROUP_NATURE, "kus_sesi", "Kuş sesi", R.raw.uyari_kus_sesi),
+        bundled(GROUP_NATURE, "kus_sesi_2", "Kuş sesi 2", R.raw.uyari_kus_sesi_2),
+        bundled(GROUP_NATURE, "bulbul", "Bülbül", R.raw.uyari_bulbul),
+        bundled(GROUP_NATURE, "horoz", "Horoz", R.raw.uyari_horoz),
+        bundled(GROUP_ALARM, "masa_saati", "Masa saati", R.raw.uyari_masa_saati),
+        bundled(GROUP_ALARM, "calar_saat", "Çalar saat", R.raw.uyari_calar_saat),
+        bundled(GROUP_ALARM, "calar_saat_2", "Çalar saat 2", R.raw.uyari_calar_saat_2),
+        bundled(GROUP_ALARM, "mesaj", "Mesaj sesi", R.raw.uyari_mesaj)
     };
+
+    private static Sound bundled(String group, String key, String label, int raw) {
+        return new Sound(key, label, raw, null, group);
+    }
 
     // Bildirim başlıkları: "Öğle vaktine 30 dakika kaldı", "Öğle vakti girdi".
     private static final String[] BEFORE_TITLES = {
@@ -246,10 +295,13 @@ final class PrayerAlerts {
             }
             JSONArray sounds = new JSONArray();
             for (Sound sound : SOUNDS) {
-                sounds.put(new JSONObject().put("key", sound.key).put("label", sound.label));
+                JSONObject item = new JSONObject().put("key", sound.key).put("label", sound.label);
+                if (sound.group != null) item.put("group", sound.group);
+                sounds.put(item);
             }
             for (Sound sound : customSounds(context)) {
-                sounds.put(new JSONObject().put("key", sound.key).put("label", sound.label).put("custom", true));
+                sounds.put(new JSONObject().put("key", sound.key).put("label", sound.label).put("custom", true)
+                    .put("group", sound.group));
             }
             result.put("sounds", sounds);
             result.put("maxCustomSounds", MAX_CUSTOM_SOUNDS);

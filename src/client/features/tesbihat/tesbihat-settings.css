@@ -83,8 +83,7 @@
 }
 
 .tesbihat-page .tesbihat-alert-links[hidden],
-.tesbihat-page .tesbihat-settings-chips[hidden],
-.tesbihat-page .tesbihat-settings-actions[hidden] {
+.tesbihat-page .tesbihat-settings-chips[hidden] {
     display: none;
 }
 
@@ -189,53 +188,216 @@
     background: var(--tb-primary);
 }
 
-.tesbihat-page .tesbihat-settings-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 14px;
-}
-
-/* Kare, Şerit, Sayaç, Tesbihat kısayolu, Tefekkür araçları: satırda ikişer; tek kalan düğme satırı doldurur. */
-.tesbihat-page .tesbihat-settings-actions button[data-size] {
-    flex: 1 1 40%;
-}
-
-.tesbihat-page .tesbihat-settings-actions + .tesbihat-settings-sub {
-    margin-top: 10px;
-}
-
 .tesbihat-page .tesbihat-settings-sub + .tesbihat-settings-sub {
     margin-top: 6px;
 }
 
-/* Tefekkür araçları, namaz vakti araçlarından ince bir çizgiyle ayrılır. */
-.tesbihat-page .tesbihat-settings-card .tesbihat-settings-sub-section {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid #eef2f7;
+/* Ana ekran araçları: düğmeler, ana ekran ızgarası gibi açık mavi bir zemin üstünde eklenecek aracın gerçek şeklinde
+   koyu "araç" kartlarıdır. Namaz vakti zemini 4 sütun: Kare 2×2, sağında Mini kare 1×1, altında Şerit 4×1; boş
+   hücreler kesik çizgili. Hücre yüksekliğini kare hücreler (aspect-ratio 1) verir. */
+.tesbihat-page .tesbihat-widget-card {
+    padding: 12px;
 }
 
-.tesbihat-page .tesbihat-settings-actions button {
-    display: inline-flex;
-    flex: 1 1 0;
+.tesbihat-page .tesbihat-widget-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #eaf1fd 0%, #dbe7fa 100%);
+}
+
+.tesbihat-page .tesbihat-widget-slot {
+    aspect-ratio: 1;
+    border: 1.5px dashed rgba(43, 103, 196, 0.22);
+    border-radius: 14px;
+}
+
+.tesbihat-page .tesbihat-widget-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid #cfe0f7;
-    border-radius: 10px;
-    color: var(--tb-primary);
-    background: #eef4ff;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px;
+    border: 0;
+    border-radius: 16px;
+    color: #fff;
+    background: linear-gradient(145deg, #2a313b 0%, #12161b 100%);
+    box-shadow: 0 6px 14px rgba(18, 22, 27, 0.18);
     font: inherit;
-    font-size: 15px;
-    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+}
+
+.tesbihat-page .tesbihat-widget-tile:active {
+    transform: scale(0.97);
+}
+
+.tesbihat-page .tesbihat-widget-tile:focus-visible {
+    outline: 3px solid var(--tb-primary-light);
+    outline-offset: 2px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-kare {
+    grid-column: span 2;
+    grid-row: span 2;
+    border-radius: 20px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-mini {
+    aspect-ratio: 1;
+    gap: 3px;
+    padding: 16px 4px 6px;
+    border-radius: 14px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-serit {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 10px;
+    min-height: 64px;
+}
+
+.tesbihat-page .tesbihat-widget-name {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-kare .tesbihat-widget-name {
+    font-size: 22px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-mini .tesbihat-widget-name {
+    font-size: 12px;
+}
+
+.tesbihat-page .tesbihat-widget-cells {
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: #ffc078;
+    background: rgba(255, 166, 61, 0.16);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-mini .tesbihat-widget-cells {
+    padding: 1px 6px;
+    font-size: 11px;
+}
+
+.tesbihat-page .tesbihat-widget-plus {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--tb-primary);
+    font-size: 11px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-mini .tesbihat-widget-plus {
+    top: 4px;
+    right: 4px;
+    width: 16px;
+    height: 16px;
+    font-size: 8px;
+}
+
+/* Tefekkür araçları: iki sütun, her düğme aracın 4×2 oranında (2:1) küçük önizlemesi. */
+.tesbihat-page .tesbihat-widget-board.is-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-quote {
+    aspect-ratio: 2;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.tesbihat-page .tesbihat-widget-quote-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 22px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-quote .tesbihat-widget-name {
+    font-size: 13px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-quote .tesbihat-widget-cells {
+    padding: 0 6px;
+    font-size: 10px;
+}
+
+.tesbihat-page .tesbihat-widget-quote-text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 12px;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-quote .tesbihat-widget-plus {
+    top: 7px;
+    right: 7px;
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+}
+
+/* Kısayol: uygulama simgesi + ad + "Ekle". */
+.tesbihat-page .tesbihat-shortcut-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 72px;
+    padding: 12px 16px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
 }
 
-.tesbihat-page .tesbihat-settings-actions button:active {
-    background: #e0ebfd;
+.tesbihat-page .tesbihat-shortcut-row:active {
+    background: var(--tb-tint-soft);
+}
+
+.tesbihat-page .tesbihat-shortcut-icon {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(36, 50, 70, 0.18);
+}
+
+.tesbihat-page .tesbihat-shortcut-add {
+    flex: 0 0 auto;
+    padding: 8px 18px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--tb-primary);
+    font-size: 15px;
+    font-weight: 600;
 }
 
 /* Günlük hatırlatma satırları: dokununca düzenleme penceresi açılır. */
@@ -323,8 +485,8 @@
 .tesbihat-switch {
     position: relative;
     flex: 0 0 auto;
-    width: 52px;
-    height: 32px;
+    width: 44px;
+    height: 27px;
     padding: 0;
     border: 0;
     border-radius: 999px;
@@ -335,10 +497,10 @@
 
 .tesbihat-switch span {
     position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 24px;
-    height: 24px;
+    top: 3.5px;
+    left: 3.5px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
@@ -350,7 +512,7 @@
 }
 
 .tesbihat-switch[aria-checked="true"] span {
-    transform: translateX(20px);
+    transform: translateX(17px);
 }
 
 /* Dakika ve ses seçim pencereleri (body'de açılır; .tesbihat-dialog stilleri tesbihat-base.css'te). */
@@ -499,6 +661,19 @@
 
 .tesbihat-sound-item:last-child {
     border-bottom: 0;
+}
+
+/* Grup başlığı (Ezan, Zil ve çan…): liste kayarken üstte kalır. */
+.tesbihat-sound-group {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 14px 4px 6px;
+    color: #2b67c4;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
 }
 
 .tesbihat-sound-item [data-sound] {

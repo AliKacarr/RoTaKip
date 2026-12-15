@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         // Uygulamaya özel eklentiler super.onCreate'ten önce kaydedilmelidir.
         registerPlugin(LocationSettingsPlugin.class);
         registerPlugin(FullscreenModePlugin.class);
+        registerPlugin(SystemBarsThemePlugin.class);
         registerPlugin(PrayerWidgetPlugin.class);
         // Önce BridgeActivity açılış temasından uygulama temasına geçer; kenardan kenara çizim ondan
         // sonra açılmalıdır. Daha önce açılırsa pencere açılış temasıyla (başlık çubuğu + gerilmiş
@@ -34,6 +35,8 @@ public class MainActivity extends BridgeActivity {
             String deepLink = appLinkUrl(getIntent());
             if (deepLink != null) getBridge().getWebView().loadUrl(deepLink);
         }
+        // Eski 1x1 Tesbihat aracı hiç eklenmemişse araç listesinden kaldırılır (yerine gerçek kısayol var).
+        TesbihatShortcut.retireLegacyWidget(this);
     }
 
     private static final String SITE_HOST = "rotakip.net";

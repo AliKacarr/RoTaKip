@@ -216,16 +216,32 @@ final class PrayerWidgetRenderer {
     }
 
     // Sayaç (1x1, yana 2x1'e kadar genişletilebilir): sıradaki vaktin adı ("Akşama") ve altında kalan süre
-    // ("01:03"). Yazı boyutu aracın boyutuna göre; genişletilince yükseklik sınırı belirler.
+    // ("01:03"). 1x1 hücre uygulama adı için uzundur: zemin hücre genişliğinde, üste yaslı bir kare olur (uygulama
+    // ikonlarıyla aynı hizada) ve yazılar o kareye ortalanır. Yana genişletilince bütün alan kullanılır.
     private static RemoteViews buildMini(Context context, float widthDp, float heightDp,
                                          PrayerWidgetData.Snapshot snapshot, PrayerWidgetTheme theme, boolean loading) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_mini);
-        views.setInt(R.id.widget_bg, "setColorFilter", theme.background);
-        views.setInt(R.id.widget_bg, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
+        boolean square = heightDp > widthDp * 1.05f;
+        int background = square ? R.id.widget_bg_square : R.id.widget_bg;
+        views.setViewVisibility(R.id.widget_bg, square ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_bg_square, square ? View.VISIBLE : View.GONE);
+        views.setInt(background, "setColorFilter", theme.background);
+        views.setInt(background, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
         views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context));
+        float boxHeight = square ? widthDp : heightDp;
+        // Yazılar karenin içinde kalsın diye altta karenin dışındaki boşluk kadar iç boşluk bırakılır (yanlar 5dp).
+        float density = context.getResources().getDisplayMetrics().density;
+        int edge = Math.round(5 * density);
+        int bottomGap = edge + (square ? Math.round((heightDp - widthDp) * density) : 0);
+        views.setViewPadding(R.id.widget_content, edge, edge, edge, bottomGap);
+        views.setViewPadding(R.id.widget_message, edge, edge, edge, bottomGap);
 
-        // Ad 1 birim, süre 1.55 birim; ikisi alt alta. Genişlikte en uzun ad ("İkindiye") ve "01:03" sığmalı.
-        float size = clamp(Math.min((widthDp - 12) / 4.7f, (heightDp - 10) / (2.55f * LINE_HEIGHT)), 8f, 22f);
+        // Süre adın 1.3 katı; ikisi alt alta kareye sığar. Genişlikte "01:03" (~2.7 birim) ve vaktin adı
+        // (harf başına ~0.56 birim) sığmalı; ad kısa olan vakitlerde ("İmsaka") yazı biraz daha büyük olur.
+        String label = snapshot.hasData && snapshot.nextIndex >= 0 ? PrayerWidgetData.TO_LABELS[snapshot.nextIndex] : "İkindiye";
+        float inner = widthDp - 12;
+        float size = Math.min(inner / (label.length() * 0.56f), inner / (2.7f * 1.3f));
+        size = clamp(Math.min(size, (boxHeight - 12) / (2.3f * 1.25f)), 8f, 24f);
         if (!snapshot.hasData || snapshot.nextIndex < 0) {
             views.setViewVisibility(R.id.widget_content, View.GONE);
             views.setViewVisibility(R.id.widget_message, View.VISIBLE);
@@ -242,7 +258,7 @@ final class PrayerWidgetRenderer {
         views.setTextViewTextSize(R.id.widget_mini_label, TypedValue.COMPLEX_UNIT_DIP, size);
         views.setTextViewText(R.id.widget_mini_countdown, miniCountdownText(remaining));
         views.setTextColor(R.id.widget_mini_countdown, theme.accent);
-        views.setTextViewTextSize(R.id.widget_mini_countdown, TypedValue.COMPLEX_UNIT_DIP, size * 1.55f);
+        views.setTextViewTextSize(R.id.widget_mini_countdown, TypedValue.COMPLEX_UNIT_DIP, size * 1.3f);
         views.setContentDescription(R.id.widget_root, PrayerWidgetData.TO_LABELS[snapshot.nextIndex] + " "
             + countdownText(remaining, false) + " kaldı");
         return views;

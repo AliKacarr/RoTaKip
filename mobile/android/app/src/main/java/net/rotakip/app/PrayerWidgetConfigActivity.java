@@ -14,6 +14,7 @@ import android.widget.FrameLayout;
 import android.widget.RemoteViews;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -217,6 +218,10 @@ public class PrayerWidgetConfigActivity extends Activity {
         PrayerWidgetTheme.save(this, appWidgetId, themeKey, PrayerWidgetTheme.hasOpacity(themeKey) ? opacity : 0);
         AppWidgetManager manager = AppWidgetManager.getInstance(this);
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
+        // İlk kez ayarlanan araç yeni eklenmiştir; ayarlı bir araç yeniden düzenleniyordur. Araç ana ekrana
+        // eklenince kullanıcı ana ekrana döner (sitedeki toast görünmez), bu yüzden onay yerel toast'la verilir.
+        boolean added = !options.containsKey("rotakip_configured");
+        Toast.makeText(getApplicationContext(), added ? "Araç ana ekrana eklendi" : "Araç ayarları kaydedildi", Toast.LENGTH_SHORT).show();
         options.putBoolean("rotakip_configured", true);
         manager.updateAppWidgetOptions(appWidgetId, options);
         if (tefekkurType != null) {

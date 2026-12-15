@@ -15,6 +15,16 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_prayer_background" />
 
+    <!-- 1x1'de görünen kare zemin (hücre uzun olduğu için): genişliği doldurur, üste yaslanır. -->
+    <ImageView
+        android:id="@+id/widget_bg_square"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitStart"
+        android:src="@drawable/widget_prayer_square_background"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/widget_content"
         android:layout_width="match_parent"

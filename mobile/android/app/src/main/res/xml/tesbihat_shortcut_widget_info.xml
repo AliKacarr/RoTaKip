@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1x1 Tesbihat kısayolu (TesbihatShortcutProvider). Kendiliğinden güncellenmez (updatePeriodMillis 0):
-     hangi vaktin tesbihatının açılacağına dokunulunca site karar verir. -->
+<!-- ESKİ 1x1 Tesbihat aracı (TesbihatShortcutProvider): yalnız önceden eklenmiş olanlar için kayıtlı, araç listesinde
+     gizli (hide_from_picker, Android 13+). Yerine gerçek kısayol eklenir (TesbihatShortcut). Kendiliğinden
+     güncellenmez (updatePeriodMillis 0): hangi vaktin tesbihatının açılacağına dokunulunca site karar verir. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/tesbihat_shortcut_description"
     android:initialLayout="@layout/widget_tesbihat_shortcut"
@@ -9,6 +10,7 @@
     android:resizeMode="none"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
+    android:widgetFeatures="hide_from_picker"
     android:minWidth="40dp"
     android:minHeight="40dp"
     android:targetCellWidth="1"

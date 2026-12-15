@@ -182,42 +182,97 @@
         `;
     }
 
+    // Ana ekran araçları (yalnız uygulamada). Namaz vakti araçlarının düğmeleri, ana ekran ızgarası gibi bir zemin
+    // üstünde eklenecek aracın gerçek şeklinde durur (Kare 2×2, Mini kare 1×1, Şerit 4×1; boş hücreler kesik çizgili).
+    // Tefekkür araçları (4×2) ve Tesbihat kısayolu ayrı bölümlerdedir. Alanları (mini, tefekkur, shortcut) status()
+    // döndürmeyen eski derlemelerde ilgili düğme çizilmez.
     function widgetHtml() {
         const pin = state.pin;
         if (!pin) return '';
-        const text = pin.canPin
-            ? 'Namaz vakitlerini ana ekranınızda görün.'
-            : 'Ana ekranda boş bir yere uzun basın, Araçlar (Widget) listesinden RoTaKip\'i seçin.';
+        if (!pin.canPin) {
+            return `
+                <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsWidgetTitle">
+                    <h5 id="tesbihatSettingsWidgetTitle">Ana ekran araçları</h5>
+                    <div class="tesbihat-settings-card tesbihat-settings-card-padded">
+                        <p class="tesbihat-settings-sub">Ana ekranda boş bir yere uzun basın, Araçlar listesinden RoTaKip'i seçin.</p>
+                    </div>
+                </section>
+            `;
+        }
+        const slot = '<span class="tesbihat-widget-slot" aria-hidden="true"></span>';
         return `
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsWidgetTitle">
-                <h5 id="tesbihatSettingsWidgetTitle">Ana ekran aracı</h5>
-                <div class="tesbihat-settings-card tesbihat-settings-card-padded">
-                    <p class="tesbihat-settings-sub">${text}</p>
-                    <div class="tesbihat-settings-actions" ${pin.canPin ? '' : 'hidden'}>
-                        <button type="button" data-action="pin" data-size="kare"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Kare ekle</button>
-                        <button type="button" data-action="pin" data-size="serit"><i class="fa-solid fa-grip-lines" aria-hidden="true"></i> Şerit ekle</button>
-                        ${'mini' in pin ? '<button type="button" data-action="pin" data-size="sayac"><i class="fa-regular fa-clock" aria-hidden="true"></i> Sayaç ekle</button>' : ''}
-                        ${'shortcut' in pin ? '<button type="button" data-action="pin" data-size="tesbihat"><i class="fa-solid fa-book" aria-hidden="true"></i> Tesbihat kısayolu</button>' : ''}
+                <h5 id="tesbihatSettingsWidgetTitle">Namaz vakti araçları</h5>
+                <div class="tesbihat-settings-card tesbihat-widget-card">
+                    <div class="tesbihat-widget-board">
+                        ${widgetTile('kare', 'Kare', '2×2')}
+                        ${'mini' in pin ? widgetTile('sayac', 'Mini kare', '1×1', 'is-mini') : slot}
+                        ${slot}${slot}${slot}
+                        ${widgetTile('serit', 'Şerit', '4×1', 'is-serit')}
                     </div>
-                    ${'mini' in pin ? '<p class="tesbihat-settings-sub">Sayaç (1x1, yana genişletilebilir) sıradaki vakti ve kalan süreyi gösterir: "Akşama 01:03".</p>' : ''}
-                    ${'shortcut' in pin ? '<p class="tesbihat-settings-sub">Tesbihat kısayolu (1x1) dokununca o anki vaktin tesbihatını açar.</p>' : ''}
-                    ${'tefekkur' in pin && pin.canPin ? tefekkurWidgetsHtml() : ''}
+                </div>
+            </section>
+            ${'tefekkur' in pin ? tefekkurWidgetsHtml() : ''}
+            ${'shortcut' in pin ? shortcutHtml() : ''}
+        `;
+    }
+
+    function widgetTile(size, name, cells, modifier = 'is-kare') {
+        return `
+            <button type="button" class="tesbihat-widget-tile ${modifier}" data-action="pin" data-size="${size}" aria-label="${name} (${cells}) ekle">
+                <span class="tesbihat-widget-name">${name}</span>
+                <span class="tesbihat-widget-cells">${cells}</span>
+                <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+            </button>
+        `;
+    }
+
+    // Tefekkür araçları (4×2, TefekkurWidgetRenderer.java): her saat başı yeni bir ayet / hadis / Risale-i Nur vecizesi
+    // ya da üçü sırayla. Düğmeler aracın küçük önizlemesidir (koyu kart, başlık, örnek metin).
+    const TEFEKKUR_WIDGETS = [
+        { size: 'ayet', name: 'Bir Ayet', sample: 'Kalpler ancak Allah’ı anmakla huzur bulur.' },
+        { size: 'hadis', name: 'Bir Hadis', sample: 'Kolaylaştırınız, zorlaştırmayınız.' },
+        { size: 'vecize', name: 'Bir Vecize', sample: 'Güzel gören güzel düşünür.' },
+        { size: 'karisik', name: 'Karışık', sample: 'Ayet, hadis ve vecize sırayla.' }
+    ];
+
+    function tefekkurWidgetsHtml() {
+        const tiles = TEFEKKUR_WIDGETS.map(item => `
+            <button type="button" class="tesbihat-widget-tile is-quote" data-action="pin" data-size="${item.size}" aria-label="${item.name} aracı (4×2) ekle">
+                <span class="tesbihat-widget-quote-head">
+                    <span class="tesbihat-widget-name">${item.name}</span>
+                    <span class="tesbihat-widget-cells">4×2</span>
+                </span>
+                <span class="tesbihat-widget-quote-text">${item.sample}</span>
+                <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+            </button>
+        `).join('');
+        return `
+            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsTefekkurWidgetTitle">
+                <h5 id="tesbihatSettingsTefekkurWidgetTitle">Tefekkür araçları</h5>
+                <div class="tesbihat-settings-card tesbihat-widget-card">
+                    <div class="tesbihat-widget-board is-quotes">${tiles}</div>
                 </div>
             </section>
         `;
     }
 
-    // Tefekkür araçları (4x2, app 1.4.2+): her saat başı değişen ayet / hadis / Risale-i Nur vecizesi ya da üçü sırayla
-    // (TefekkurWidgetRenderer.java). Yalnız status() `tefekkur` döndüren derlemelerde görünür.
-    function tefekkurWidgetsHtml() {
+    // Tesbihat kısayolu (TesbihatShortcut.java): uygulama simgesi gibi durur, klasöre konabilir.
+    function shortcutHtml() {
         return `
-            <p class="tesbihat-settings-sub tesbihat-settings-sub-section">Tefekkür araçları (4x2) her saat başı yeni bir ayet, hadis ya da Risale-i Nur vecizesi gösterir; Karışık üçünü sırayla gösterir.</p>
-            <div class="tesbihat-settings-actions">
-                <button type="button" data-action="pin" data-size="ayet"><i class="fa-solid fa-book-quran" aria-hidden="true"></i> Bir Ayet</button>
-                <button type="button" data-action="pin" data-size="hadis"><i class="fa-solid fa-scroll" aria-hidden="true"></i> Bir Hadis</button>
-                <button type="button" data-action="pin" data-size="vecize"><i class="fa-solid fa-feather" aria-hidden="true"></i> Bir Vecize</button>
-                <button type="button" data-action="pin" data-size="karisik"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Karışık</button>
-            </div>
+            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsShortcutTitle">
+                <h5 id="tesbihatSettingsShortcutTitle">Kısayol</h5>
+                <div class="tesbihat-settings-card">
+                    <button type="button" class="tesbihat-shortcut-row" data-action="pin" data-size="tesbihat">
+                        <img class="tesbihat-shortcut-icon" src="/images/tesbihat-kisayol.png" alt="" width="48" height="48">
+                        <span class="tesbihat-settings-text">
+                            <span class="tesbihat-settings-name">Tesbihat</span>
+                            <span class="tesbihat-settings-sub">Vaktin tesbihatını açar</span>
+                        </span>
+                        <span class="tesbihat-shortcut-add">Ekle</span>
+                    </button>
+                </div>
+            </section>
         `;
     }
 
@@ -251,7 +306,7 @@
 
     // Küçük seçim pencereleri (dakika, ses): Esc ve Android geri tuşuyla (native-app.js) kapanır.
     // onConfirm false dönerse pencere açık kalır (ör. eksik seçim). onDelete verilirse solda "Sil" düğmesi olur.
-    function openDialog({ title, content, onConfirm, onDelete = null }) {
+    function openDialog({ title, content, onConfirm, onDelete = null, onClose = null }) {
         const backdrop = document.createElement('div');
         backdrop.className = 'tesbihat-dialog-backdrop';
         backdrop.innerHTML = `
@@ -271,6 +326,7 @@
             document.removeEventListener('keydown', onKeyDown, true);
             backdrop.remove();
             returnFocus?.focus?.({ preventScroll: true });
+            onClose?.();
         };
         function onKeyDown(event) {
             if (event.key !== 'Escape') return;
@@ -364,31 +420,44 @@
         });
     }
 
-    // Ses listesi: Sessiz, telefonun sesi, hazır sesler, titreşim ve cihazdan eklenenler (çöp kutusuyla silinir).
+    // Ses listesi: Sessiz, telefonun sesi, titreşim, gruplu hazır sesler (Ezan, Zil ve çan, Enstrüman, Doğa,
+    // Alarm ve bildirim; uygulama `group` gönderiyorsa başlıkla ayrılır) ve cihazdan eklenenler (çöp kutusuyla silinir).
     // Altta "Cihazdan ses ekle" dosya seçiciyi açar (uygulama 1.4.1+); eklenen ses seçili gelir ve bir kez çalınır.
+    // Önizleme (ezanlar dakikalarca sürebilir) pencere kapanınca durdurulur: "sessiz" önizlemesi çalanı keser.
     function openSound(kind, vakit) {
         const widget = bridge();
         let current = alertOf(kind, vakit.key).sound;
         let value = current;
         let picking = false;
+        let previewing = false;
+        const preview = key => {
+            previewing = true;
+            widget.previewSound(key);
+        };
         const content = document.createElement('div');
         content.className = 'tesbihat-sound-picker';
         const render = () => {
             const sounds = state.alerts?.sounds || [];
             const customCount = sounds.filter(sound => sound.custom).length;
             const canAdd = widget.canPickSound && customCount < (state.alerts?.maxCustomSounds || 10);
+            let lastGroup = null;
             content.innerHTML = `
                 <div class="tesbihat-sound-list" role="radiogroup" aria-label="Uyarı sesi">
-                    ${sounds.map(sound => `
+                    ${sounds.map(sound => {
+                        const heading = sound.group && sound.group !== lastGroup
+                            ? `<div class="tesbihat-sound-group" role="presentation">${escapeHtml(sound.group)}</div>`
+                            : '';
+                        lastGroup = sound.group || null;
+                        return `${heading}
                         <div class="tesbihat-sound-item">
                             <button type="button" role="radio" aria-checked="${sound.key === value}" data-sound="${escapeHtml(sound.key)}">
                                 <span class="tesbihat-sound-mark" aria-hidden="true"></span>
                                 <span class="tesbihat-sound-name">${escapeHtml(sound.label)}</span>
-                                ${sound.custom ? '<span class="tesbihat-sound-tag">Cihazdan</span>' : ''}
+                                ${sound.custom && !sound.group ? '<span class="tesbihat-sound-tag">Cihazdan</span>' : ''}
                             </button>
                             ${sound.custom ? `<button type="button" class="tesbihat-sound-remove" data-remove="${escapeHtml(sound.key)}" aria-label="${escapeHtml(sound.label)} sesini sil"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>` : ''}
-                        </div>
-                    `).join('')}
+                        </div>`;
+                    }).join('')}
                 </div>
                 ${canAdd ? '<button type="button" class="tesbihat-sound-add" data-add-sound><i class="fa-solid fa-plus" aria-hidden="true"></i> Cihazdan ses ekle</button>' : ''}
             `;
@@ -406,7 +475,7 @@
                 value = choose.dataset.sound;
                 content.querySelectorAll('[data-sound]').forEach(item => item.setAttribute('aria-checked', String(item === choose)));
                 // Dokunulan ses bir kez çalınır.
-                widget.previewSound(value);
+                preview(value);
                 return;
             }
             const remove = event.target.closest('[data-remove]');
@@ -436,7 +505,7 @@
             if (result.added) value = result.added;
             refreshFrom(result);
             if (result.added) {
-                widget.previewSound(result.added);
+                preview(result.added);
                 content.querySelector(`[data-sound="${CSS.escape(result.added)}"]`)?.scrollIntoView({ block: 'nearest' });
             }
         });
@@ -446,6 +515,9 @@
             content,
             onConfirm: () => {
                 if (value !== current) saveAlert({ kind, vakit: vakit.key, sound: value });
+            },
+            onClose: () => {
+                if (previewing) widget.previewSound('sessiz');
             }
         });
     }

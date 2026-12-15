@@ -143,7 +143,7 @@ final class TefekkurWidgetRenderer {
         int typeIndex = mixed ? TefekkurWidgetData.mixedTypeIndex(now) : TefekkurWidgetData.typeIndex(widgetType);
         if (typeIndex < 0) typeIndex = 0;
         TefekkurWidgetData.Item item = TefekkurWidgetData.current(context, typeIndex, now, mixed);
-        views.setOnClickPendingIntent(R.id.widget_root, openIntent(context, appWidgetId, typeIndex));
+        views.setOnClickPendingIntent(R.id.widget_root, openIntent(context, appWidgetId, typeIndex, item));
 
         if (item == null) {
             views.setViewVisibility(R.id.widget_content, View.GONE);
@@ -187,7 +187,7 @@ final class TefekkurWidgetRenderer {
     }
 
     private static float estimateTextSize(String text, float widthDp, float heightDp) {
-        for (float size = 19f; size > 10f; size -= 1f) {
+        for (float size = 16f; size > 10f; size -= 1f) {
             float perLine = Math.max(1f, widthDp / (size * 0.52f));
             int lines = (int) Math.ceil(text.length() * 1.1f / perLine);
             if (lines * size * 1.38f <= heightDp) return size;
@@ -195,20 +195,22 @@ final class TefekkurWidgetRenderer {
         return 10f;
     }
 
-    private static PendingIntent openIntent(Context context, int appWidgetId, int typeIndex) {
-        Uri uri = Uri.parse(PrayerWidgetData.BASE_URL + "/tefekkur?bolum=" + TefekkurWidgetData.SECTIONS[typeIndex]);
+    // Uygulama ilgili Tefekkür bölümünde, araçta görünen metnin kartıyla açılır (&kart=<id>, tefekkur-tab.js
+    // readRoute); kimlik yoksa (eski liste) bölüm kaldığı yerden açılır.
+    private static PendingIntent openIntent(Context context, int appWidgetId, int typeIndex, TefekkurWidgetData.Item item) {
+        String url = PrayerWidgetData.BASE_URL + "/tefekkur?bolum=" + TefekkurWidgetData.SECTIONS[typeIndex];
+        if (item != null && item.id.matches("[0-9a-fA-F]{24}")) url += "&kart=" + item.id;
+        Uri uri = Uri.parse(url);
         Intent intent = new Intent(Intent.ACTION_VIEW, uri, context, MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(context, 20000 + appWidgetId, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    // Paylaş: metin + kaynak + site adresiyle sistemin paylaşım penceresi.
+    // Paylaş: metin + kaynakla sistemin paylaşım penceresi.
     private static PendingIntent shareIntent(Context context, int appWidgetId, TefekkurWidgetData.Item item) {
         StringBuilder text = new StringBuilder(item.text);
         if (!item.source.isEmpty()) text.append("\n— ").append(item.source);
-        text.append("\n\n").append(PrayerWidgetData.BASE_URL).append("/tefekkur?bolum=")
-            .append(TefekkurWidgetData.SECTIONS[item.typeIndex]);
         Intent send = new Intent(Intent.ACTION_SEND)
             .setType("text/plain")
             .putExtra(Intent.EXTRA_TEXT, text.toString());

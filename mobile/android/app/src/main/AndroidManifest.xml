@@ -71,7 +71,27 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_mini_info" />
         </receiver>
-        <!-- 1x1 Tesbihat kısayolu: dokununca o anki vaktin tesbihatı açılır (TesbihatShortcutProvider). -->
+        <!-- Tesbihat kısayolu (TesbihatShortcut): araç listesinde "Tesbihat" olarak görünür; seçilince başlatıcıya gerçek
+             kısayol verilir (uygulama ikonu gibi durur, klasöre konabilir). Dokununca o anki vaktin tesbihatı açılır. -->
+        <activity
+            android:name=".TesbihatShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_shortcut_tesbihat"
+            android:label="@string/tesbihat_shortcut_label"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Kısayol ana ekrana eklenince onay toast'ı (yalnız uygulamanın kendi geri çağrısı tetikler). -->
+        <receiver
+            android:name=".TesbihatShortcutPinnedReceiver"
+            android:exported="false" />
+        <!-- ESKİ 1x1 Tesbihat aracı: yalnız önceden eklenmiş olanlar için; araç listesinde gizli (TesbihatShortcutProvider). -->
         <receiver
             android:name=".TesbihatShortcutProvider"
             android:exported="false"

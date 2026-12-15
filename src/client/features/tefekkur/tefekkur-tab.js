@@ -15,13 +15,25 @@
         return ns.findMode(section, stored) ? stored : section.defaultMode;
     }
 
+    // Tefekkür ana ekran aracının (Android, TefekkurWidgetRenderer) gösterdiği metnin kart kimliği (Mongo _id).
+    const CARD_ID_PATTERN = /^[a-f0-9]{24}$/i;
+
     // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim, /tefekkur?bolum=kuran&mod=sure|cuz
+    // `&kart=<id>` (ana ekran aracına dokununca): okuyucu kaldığı yerden değil o karttan açılır. Kart anahtarı okuyucuya
+    // bir kez verilir (Tesbihat › Günün Ayeti ile aynı yol, slider focusNext) ve adresten silinir.
     function readRoute() {
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
         const params = new URLSearchParams(window.location.search);
         const bolum = params.get('bolum');
         if (!ns.findSection(bolum)) return { view: 'home' };
-        return routeForSection(bolum, params.get('mod'));
+        const route = routeForSection(bolum, params.get('mod'));
+        const card = params.get('kart');
+        if (card !== null) {
+            const source = route.view === 'slider' ? sliderSource(route).source : null;
+            if (source?.type === 'text' && CARD_ID_PATTERN.test(card)) ns.slider.focusNext(`text:${source.category}:${card}`);
+            window.history.replaceState(window.history.state, '', routeUrl(route));
+        }
+        return route;
     }
 
     function routeUrl(route) {

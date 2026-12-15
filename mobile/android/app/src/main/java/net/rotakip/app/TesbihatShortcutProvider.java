@@ -8,13 +8,16 @@ import android.content.Intent;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
-// 1x1 "Tesbihat" kısayolu (ana ekran aracı): kitap ikonu + "Tesbihat" yazısı. Dokununca uygulama
+// ESKİ 1x1 "Tesbihat" aracı: yerini gerçek kısayol aldı (TesbihatShortcut; araç hücrede uygulama ikonlarından
+// farklı hizada duruyor ve klasöre konamıyordu). Önceden eklenmiş araçlar bozulmasın diye kayıtlıdır; araç listesinden
+// gizlidir (hide_from_picker, Android 13 öncesinde TesbihatShortcut.retireLegacyWidget bileşeni kapatır).
+// Kitap ikonu + "Tesbihat" yazısı. Dokununca uygulama
 // https://rotakip.net/tesbihat?vakit=simdi adresiyle açılır (MainActivity.appLinkUrl: soğuk açılışta o adres
 // yüklenir, uygulama açıksa window.navigateRoTaKip ile geçilir); site o anki vaktin tesbihatını açar
 // (tesbihat-tab.js `CURRENT_VAKIT`). Vakit hesabı sitede olduğu için aracın kendisi hiç güncellenmez.
 public class TesbihatShortcutProvider extends AppWidgetProvider {
 
-    static final String CURRENT_TESBIHAT_URL = "https://rotakip.net/tesbihat?vakit=simdi";
+    static final String CURRENT_TESBIHAT_URL = TesbihatShortcut.URL;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
