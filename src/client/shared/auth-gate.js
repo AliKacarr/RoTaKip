@@ -2,13 +2,19 @@
 // Site ve uygulama girişlidir: oturum yoksa her sekmenin üstünde tam ekran giriş/kayıt katmanı açılır
 // (Google ile devam et, kullanıcı adı/e-posta + şifre, hesap oluştur). Kapatılamaz; Android'de geri tuşu
 // uygulamayı arka plana alır (`data-back-minimizes`, native-app.js).
+// Misafir modu (App Store 5.1.1(v)): kapının altındaki "Misafir olarak devam et" kapıyı kapatır ve
+// `localStorage` `rotakip:guest` işaretini koyar; misafir hesapsız bölümleri (Tesbihat, Tefekkür, Videolar,
+// Kitaplık) girişsiz gezer. Hesaba bağlı bölümler (Sayfam, Gruplar, grup sayfası) kapıyı yine açar; o zaman
+// düğme "Vazgeç" olur (Android geri tuşu da aynı işi görür). Giriş yapılınca işaret silinir; çıkışta kapı yeniden açılır.
+// Kayıt bırakan işlemler (makale/tefekkür kaydetme, video beğenme/kaydetme, abonelik, yorum…) misafirde
+// `requireAccount('Makale kaydetmek')` ile kapıyı o işleme özel açıklama ve "Vazgeç" düğmesiyle açar.
 // İstisna — paylaşılan tek içerik: `/kitaplik?makale=`, `/videolar?izle=`, `/videolar?bolum=shorts&v=`
-// girişsiz açılır; altta "Devam etmek için giriş yap" çubuğu durur, başka bir yere geçilince kapı açılır
-// (bu durumda kapı "Paylaşılan içeriğe dön" ile kapatılabilir).
+// girişsiz açılır; altta "Devam etmek için giriş yap" çubuğu durur.
 // İnternet yokken (hesap okunamadı) kimse kilitlenmez.
 //   window.RoTaKipAuthGate.blocksNavigation(url) → shell-router her gezinmede sorar (true: gezinme durdu, kapı açıldı)
 //   window.RoTaKipAuthGate.checkCurrentPage()    → ilk açılıştan sonra
 //   window.RoTaKipAuthGate.open({ returnTo })
+//   window.RoTaKipAuthGate.requireAccount(eylem) → girişliyse true; değilse kapı açılır, false
 (function () {
     if (window.RoTaKipAuthGate) return;
     const accountApi = window.RoTaKipAccount;
@@ -16,11 +22,17 @@
 
     const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
     const PRIVACY_URL = '/politikalar/gizlilik-politikasi.html';
+    const GUEST_KEY = 'rotakip:guest';
+    // Misafir hesaba bağlı bir sayfada kapıdan vazgeçerse buraya gider.
+    const GUEST_HOME = '/tesbihat';
+    const DEFAULT_LEAD = 'Tesbihat, tefekkür, video ve makalelerle günlük alışkanlıklarınızı kolayca takip edin.';
+    const ACCOUNT_LEAD = 'Sayfam, gruplar ve okuma takibi hesabınla çalışır. Giriş yap ya da ücretsiz hesap oluştur.';
 
     let gate = null;
     let bar = null;
     let returnTo = null;
-    let dismissible = false;
+    // Kapı bir işlem için açıldı (requireAccount): açıklama işleme özeldir, "Vazgeç" yalnız kapatır.
+    let actionLead = '';
     let googleConfigPromise = null;
     let gisScriptPromise = null;
     let usernameCheckTimer = null;
@@ -34,6 +46,32 @@
         if (path === '/kitaplik' && params.has('makale')) return true;
         if (path === '/videolar' && (params.has('izle') || (params.get('bolum') === 'shorts' && params.has('v')))) return true;
         return false;
+    }
+
+    // Hesap olmadan anlamı olmayan bölümler: Sayfam, grup dizini, grup sayfası (ve eski grup adresi).
+    function isAccountUrl(url) {
+        const path = url.pathname.replace(/\/+$/, '');
+        return path === '/sayfam' || path === '/gruplar' || /^\/grup\//.test(`${path}/`) || path.startsWith('/groupid=');
+    }
+
+    function isGuest() {
+        try {
+            return window.localStorage.getItem(GUEST_KEY) === '1';
+        } catch (_error) {
+            return false;
+        }
+    }
+
+    function setGuest(value) {
+        try {
+            if (value) window.localStorage.setItem(GUEST_KEY, '1');
+            else window.localStorage.removeItem(GUEST_KEY);
+        } catch (_error) { /* localStorage kapalıysa misafirlik bu oturumla sınırlı kalır */ }
+    }
+
+    // Girişsiz açılabilen adres: paylaşılan tek içerik ya da misafirin gezdiği hesapsız bölüm.
+    function canBrowseSignedOut(url) {
+        return isSharedContentUrl(url) || (isGuest() && !isAccountUrl(url));
     }
 
     // Bilinen bir hesap yoksa giriş yapılmamış sayılır: internetsiz açılışta ('offline') yalnız bu cihazda
@@ -161,7 +199,7 @@
                 </div>
                 <section class="auth-gate-step" data-step="main">
                     <h2 id="authGateTitle" class="auth-gate-title">RoTaKip'e Hoş Geldin</h2>
-                    <p class="auth-gate-lead">Tesbihat, tefekkür, video ve kitaplıkla günlük alışkanlıklarınızı kolayca takip edin.</p>
+                    <p class="auth-gate-lead" data-gate-lead>${DEFAULT_LEAD}</p>
                     <div class="auth-gate-google-area">
                         <div class="auth-gate-google"></div>
                         <div class="auth-gate-divider"><span>veya</span></div>
@@ -233,7 +271,7 @@
                         <button type="submit" class="auth-gate-submit">Devam et</button>
                     </form>
                 </section>
-                <button type="button" class="auth-gate-dismiss" hidden>Paylaşılan içeriğe dön</button>
+                <button type="button" class="auth-gate-dismiss">Misafir olarak devam et</button>
             </div>`;
 
         element.querySelectorAll('.auth-gate-tab').forEach(tab => {
@@ -269,10 +307,12 @@
         usernameForm.elements.username.addEventListener('input', event => scheduleUsernameCheck(event.target));
         // Yazmaya başlayınca eski hata silinir.
         element.addEventListener('input', () => showError(''));
-        element.querySelector('.auth-gate-dismiss').addEventListener('click', close);
-        // Kapı Esc ile kapanmaz (yalnız paylaşılan içerikteyken "Paylaşılan içeriğe dön" kapatır).
+        element.querySelector('.auth-gate-dismiss').addEventListener('click', continueAsGuest);
+        // Kapı Esc ile kapanmaz; yalnız düğme "Vazgeç"ken (misafir ya da işlem için açıldı) Esc / Android geri tuşu vazgeçer.
         element.addEventListener('keydown', event => {
-            if (event.key === 'Escape') event.stopPropagation();
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            if ((isGuest() || actionLead) && !signingIn && gate.querySelector('[data-step="username"]').hidden) continueAsGuest();
         });
 
         document.body.appendChild(element);
@@ -456,7 +496,40 @@
         if (!gate) return;
         gate.querySelector('[data-step="main"]').hidden = false;
         gate.querySelector('[data-step="username"]').hidden = true;
+        gate.querySelector('.auth-gate-dismiss').hidden = false;
         selectTab('login');
+    }
+
+    // "Misafir olarak devam et" / "Vazgeç": kapı kapanır; bekleyen adres hesapsız bir bölümse oraya gidilir,
+    // açık sayfa hesaba bağlıysa misafir Tesbihat'a geçer.
+    function continueAsGuest() {
+        if (actionLead) {
+            // İşlemden vazgeçildi: kişi bulunduğu sayfada kalır.
+            close();
+            return;
+        }
+        const target = returnTo;
+        const current = new URL(window.location.href);
+        setGuest(true);
+        close();
+        if (target && !isAccountUrl(new URL(target, window.location.origin))) {
+            window.navigateRoTaKip?.(target);
+        } else if (isAccountUrl(current)) {
+            window.navigateRoTaKip?.(GUEST_HOME);
+        }
+    }
+
+    // Düğme yazısı ve açıklama, kapının neden açıldığına göre değişir.
+    function updateGuestChoice() {
+        if (!gate) return;
+        const target = returnTo ? new URL(returnTo, window.location.origin) : new URL(window.location.href);
+        const forAccount = isAccountUrl(target);
+        const guest = isGuest();
+        gate.querySelector('[data-gate-lead]').textContent = actionLead || (forAccount ? ACCOUNT_LEAD : DEFAULT_LEAD);
+        gate.querySelector('.auth-gate-dismiss').textContent = actionLead || (guest && forAccount) ? 'Vazgeç' : 'Misafir olarak devam et';
+        // Düğme "Vazgeç"se ya da misafir seçildiyse geri tuşu uygulamayı küçültmez, kapıdan vazgeçer (Esc).
+        if (guest || actionLead) delete gate.dataset.backMinimizes;
+        else gate.dataset.backMinimizes = 'true';
     }
 
     let googleStarted = false;
@@ -468,8 +541,9 @@
     function open(options = {}) {
         if (!gate) gate = buildGate();
         returnTo = options.returnTo ? String(options.returnTo) : null;
-        dismissible = isSharedContentUrl(new URL(window.location.href));
-        gate.querySelector('.auth-gate-dismiss').hidden = !dismissible;
+        actionLead = options.action
+            ? `${options.action} için giriş yap ya da ücretsiz hesap oluştur. Kayıtların hesabında saklanır, her cihazda görünür.`
+            : '';
         const wasClosing = closing;
         if (wasClosing) cancelClosing();
         if (!gate.hidden && wasClosing) {
@@ -489,6 +563,7 @@
             document.body.classList.add('auth-gate-open');
             window.requestAnimationFrame(() => gate.classList.add('is-open'));
         }
+        updateGuestChoice();
         if (options.tab) selectTab(options.tab);
     }
 
@@ -513,6 +588,7 @@
         gate.classList.remove('is-open');
         document.body.classList.remove('auth-gate-open');
         returnTo = null;
+        actionLead = '';
         updateBar();
         closeTimer = window.setTimeout(finishClosing, CLOSE_FADE_MS);
     }
@@ -541,6 +617,14 @@
         }
     }
 
+    // Kayıt bırakan işlem (kaydet, abone ol, beğen, yorum…): girişliyse true; değilse kapı işleme özel
+    // açıklama ve "Vazgeç" düğmesiyle açılır, işlem yapılmaz (false). `action`: "Makale kaydetmek" gibi.
+    function requireAccount(action) {
+        if (!isSignedOut()) return true;
+        open({ action: String(action || 'Bu işlem') });
+        return false;
+    }
+
     // ---------- Paylaşılan içerik çubuğu ----------
     function updateBar() {
         const show = isSignedOut() && !isOpen() && isSharedContentUrl(new URL(window.location.href));
@@ -563,7 +647,7 @@
     // ---------- Shell-router bağlantısı ----------
     async function blocksNavigation(url) {
         await accountApi.ready;
-        if (!isSignedOut() || isSharedContentUrl(url)) {
+        if (!isSignedOut() || canBrowseSignedOut(url)) {
             updateBar();
             return false;
         }
@@ -574,7 +658,7 @@
     async function checkCurrentPage() {
         await accountApi.ready;
         const url = new URL(window.location.href);
-        if (isSignedOut() && !isSharedContentUrl(url)) open();
+        if (isSignedOut() && !canBrowseSignedOut(url)) open();
         document.documentElement.classList.remove('auth-pending');
         updateBar();
     }
@@ -583,7 +667,8 @@
     window.addEventListener('rotakip:account-changed', event => {
         document.documentElement.classList.remove('auth-pending');
         const signedOut = !event.detail?.account && isSignedOut();
-        if (signedOut && !isSharedContentUrl(new URL(window.location.href))) {
+        if (!signedOut) setGuest(false);
+        if (signedOut && !canBrowseSignedOut(new URL(window.location.href))) {
             open();
         } else if (!signedOut && isOpen() && !signingIn && gate.querySelector('[data-step="username"]').hidden) {
             // Başka sekmede ya da grup sayfasındaki eski formla giriş yapıldı.
@@ -597,9 +682,12 @@
         checkCurrentPage,
         open,
         close,
+        requireAccount,
         isOpen,
         isClosing,
         isSharedContentUrl,
+        isAccountUrl,
+        isGuest,
         mountGoogleButton: setupGoogle
     };
 })();

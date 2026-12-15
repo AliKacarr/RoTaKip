@@ -315,6 +315,8 @@
     function toggleSaved() {
         const item = currentItem();
         if (state.status !== 'ready' || !item) return;
+        // Kaydetmek hesap ister: girişsizse giriş kapısı açılır (shared/auth-gate.js).
+        if (window.RoTaKipAuthGate?.requireAccount?.('Tefekkürleri kaydetmek') === false) return;
         // Kaydedilenler okuyucusunda kartlar kendi bölümlerini taşır. Yıldızı çıkarılan kart okuyucudan
         // silinmez; yanlışlıkla çıkarılırsa yıldıza yeniden dokunarak geri eklenebilir.
         // Kayıt değişince `favorites.onChange` düğmeyi yeniden çizer; bu çizim animasyonlu olsun diye bayrak açılır.

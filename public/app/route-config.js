@@ -47,7 +47,7 @@ export const ROUTES = Object.freeze({
     name: 'library',
     path: '/kitaplik',
     fragment: '/fragments/library.html',
-    title: 'Kitaplık',
+    title: 'Makaleler',
     requiresGroup: false
   }
 });

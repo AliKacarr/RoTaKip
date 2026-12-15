@@ -107,21 +107,42 @@
         }
     }
 
-    // İki kaydı birleştirir (ilk girişte cihaz verisi + hesap verisi): diziler kimliğe (id/key) ya da
-    // değere göre birleşir (önce hesaptakiler), nesneler alan alan birleşir, tek değerlerde hesap kazanır.
+    // Kaydın zamanı: video geçmişi/beğeni/kaydedilen ve Kur'an ilerlemesi `at`, Tefekkür favorileri ve
+    // kaydedilen makaleler `savedAt` taşır. Zamanı olmayan kayıtta null.
+    function stampOf(value) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+        const stamp = Number(value.at ?? value.savedAt);
+        return Number.isFinite(stamp) && stamp > 0 ? stamp : null;
+    }
+
+    // İki kaydı birleştirir (ilk girişte cihaz verisi, ör. misafirken biriken, + hesap verisi): diziler
+    // kimliğe (id/key) ya da değere göre birleşir (önce hesaptakiler), nesneler alan alan birleşir, tek
+    // değerlerde hesap kazanır. Zamanı olan kayıtlarda (aynı video/ayet iki tarafta da varsa) yenisi kazanır;
+    // bütün öğeleri zamanlı listeler en yeni başta sıralanır, böylece sekmelerin liste sınırı (ör. geçmişte 200)
+    // cihazdaki yeni kayıtları değil eskileri keser.
     function mergeValues(remote, local) {
         if (Array.isArray(remote) && Array.isArray(local)) {
-            const seen = new Set();
-            const merged = [];
+            const byMark = new Map();
             [...remote, ...local].forEach(item => {
                 const id = item && typeof item === 'object' ? (item.id ?? item.key ?? JSON.stringify(item)) : item;
                 const mark = typeof id === 'object' ? JSON.stringify(id) : String(id);
-                if (seen.has(mark)) return;
-                seen.add(mark);
-                merged.push(item);
+                if (!byMark.has(mark)) {
+                    byMark.set(mark, item);
+                    return;
+                }
+                const previousStamp = stampOf(byMark.get(mark));
+                const stamp = stampOf(item);
+                if (previousStamp !== null && stamp !== null && stamp > previousStamp) byMark.set(mark, item);
             });
+            const merged = [...byMark.values()];
+            if (merged.length && merged.every(item => stampOf(item) !== null)) {
+                merged.sort((a, b) => stampOf(b) - stampOf(a));
+            }
             return merged;
         }
+        const remoteStamp = stampOf(remote);
+        const localStamp = stampOf(local);
+        if (remoteStamp !== null && localStamp !== null) return localStamp > remoteStamp ? local : remote;
         const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
         if (isObject(remote) && isObject(local)) {
             const merged = { ...local, ...remote };

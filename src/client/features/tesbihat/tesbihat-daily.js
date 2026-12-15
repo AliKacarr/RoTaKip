@@ -392,6 +392,8 @@
 
     function toggleSave() {
         if (!state.shown) return;
+        // Kaydetmek hesap ister: girişsizse giriş kapısı açılır (shared/auth-gate.js).
+        if (window.RoTaKipAuthGate?.requireAccount?.('Tefekkürleri kaydetmek') === false) return;
         const { category, pick } = state.shown;
         const key = itemKey(category, pick);
         const items = readFavorites();

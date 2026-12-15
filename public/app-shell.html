@@ -77,7 +77,7 @@
   </script>
   <script>
     // Kayıtlı hesap yoksa giriş kapısı açılacak: kapı gelene kadar alt menü gizli kalır (auth-gate.css).
-    // Paylaşılan tek içerik girişsiz açıldığı için o adreslerde menü hemen görünür.
+    // Paylaşılan tek içerik ve misafirin hesapsız bölümleri girişsiz açıldığı için o adreslerde menü hemen görünür.
     (() => {
       try {
         if (window.localStorage.getItem('rotakip:account')) return;
@@ -86,7 +86,9 @@
         const params = url.searchParams;
         const shared = (path === '/kitaplik' && params.has('makale'))
           || (path === '/videolar' && (params.has('izle') || (params.get('bolum') === 'shorts' && params.has('v'))));
-        if (!shared) document.documentElement.classList.add('auth-pending');
+        const accountPage = path === '/sayfam' || path === '/gruplar' || /^\/grup\//.test(`${path}/`) || path.startsWith('/groupid=');
+        const guest = window.localStorage.getItem('rotakip:guest') === '1' && !accountPage;
+        if (!shared && !guest) document.documentElement.classList.add('auth-pending');
       } catch (_error) { /* localStorage kapalıysa menü gizlenmez */ }
     })();
   </script>
@@ -159,7 +161,7 @@
         <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-circle-play app-navigation-icon-outline"></i><i class="fa-solid fa-circle-play app-navigation-icon-filled"></i></span><span>Videolar</span>
       </a>
       <a class="app-navigation-item" data-route="library" href="/kitaplik">
-        <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-bookmark app-navigation-icon-outline"></i><i class="fa-solid fa-bookmark app-navigation-icon-filled"></i></span><span>Kitaplık</span>
+        <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-bookmark app-navigation-icon-outline"></i><i class="fa-solid fa-bookmark app-navigation-icon-filled"></i></span><span>Makaleler</span>
       </a>
       <a class="app-navigation-item" data-route="sayfam" href="/sayfam">
         <span class="app-navigation-icon" aria-hidden="true"><i class="fa-regular fa-user app-navigation-icon-outline"></i><i class="fa-solid fa-user app-navigation-icon-filled"></i></span><span>Sayfam</span>

@@ -70,7 +70,7 @@ test('shell tek navigasyonu taşır ve grup dizini yalnız görünüm içeriği 
   assert.equal((shell.match(/<a[^>]+data-route=/g) || []).length, 5);
   assert.doesNotMatch(shell, /app-navigation-brand/);
   assert.match(shell, /data-route="sayfam"[\s\S]*?fa-regular fa-user[\s\S]*?<span>Sayfam<\/span>/);
-  assert.match(shell, /data-route="library" href="\/kitaplik"[\s\S]*?<span>Kitaplık<\/span>/);
+  assert.match(shell, /data-route="library" href="\/kitaplik"[\s\S]*?<span>Makaleler<\/span>/);
   assert.equal((shell.match(/class="app-navigation-icon"/g) || []).length, 5);
   assert.equal((shell.match(/app-navigation-icon-outline/g) || []).length, 5);
   assert.equal((shell.match(/app-navigation-icon-filled/g) || []).length, 5);
@@ -442,7 +442,7 @@ test('Tesbihat, Tefekkür ve Kitaplık ana sayfaları ortak sayfa başlığıyla
   [
     ['fragments/tesbihat.html', 'Tesbihat'],
     ['fragments/tefekkur.html', 'Tefekkür'],
-    ['fragments/library.html', 'Kitaplık']
+    ['fragments/library.html', 'Makaleler']
   ].forEach(([file, title]) => {
     const content = readPublic(file);
     assert.equal((content.match(/class="app-page-header"/g) || []).length, 1, file);
@@ -1732,6 +1732,18 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(gate, /path === '\/kitaplik' && params\.has\('makale'\)/);
   assert.match(gate, /path === '\/videolar' && \(params\.has\('izle'\) \|\| \(params\.get\('bolum'\) === 'shorts' && params\.has\('v'\)\)\)/);
   assert.match(gate, /element\.dataset\.backMinimizes = 'true'/);
+  // Misafir modu (App Store 5.1.1(v)): hesapsız bölümler girişsiz gezilir, hesaba bağlı bölümler kapıyı açar.
+  assert.match(gate, />Misafir olarak devam et<\/button>/);
+  assert.match(gate, /const GUEST_KEY = 'rotakip:guest'/);
+  assert.match(gate, /path === '\/sayfam' \|\| path === '\/gruplar' \|\| \/\^\\\/grup\\\/\/\.test/);
+  assert.match(gate, /return isSharedContentUrl\(url\) \|\| \(isGuest\(\) && !isAccountUrl\(url\)\)/);
+  assert.match(readPublic('app-shell.html'), /localStorage\.getItem\('rotakip:guest'\) === '1' && !accountPage/);
+  // Kayıt bırakan işlemler misafirde giriş kapısını açar.
+  assert.match(gate, /function requireAccount\(action\) \{\s*if \(!isSignedOut\(\)\) return true;/);
+  assert.match(readClient('features/articles/articles.js'), /requireAccount\?\.\('Makale kaydetmek'\) === false\) return;/);
+  assert.match(readClient('features/tefekkur/tefekkur-slider.js'), /requireAccount\?\.\('Tefekkürleri kaydetmek'\) === false\) return;/);
+  assert.match(readClient('features/videos/videos-tab.js'), /ns\.signedInFor\('Kanallara abone olmak'\)/);
+  assert.match(readClient('features/videos/videos-comments.js'), /onFocusIn\(event\) \{[\s\S]*?ns\.signedInFor\('Yorum yazmak'\)/);
   const nativeApp = readClient('shared/native-app.js');
   assert.match(nativeApp, /layer\?\.closest\('\[data-back-minimizes\]'\)[\s\S]*?goBack\(false\)/);
   assert.match(nativeApp, /window\.rotakipGoogleSignIn = async function[\s\S]*?SocialLogin\.login\(\{ provider: 'google'/);

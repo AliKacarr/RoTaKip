@@ -15,6 +15,12 @@
         return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     };
 
+    // Kayıt bırakan işlemler (abone ol, beğen, kaydet, yorum…) hesap ister: girişsizse giriş kapısı
+    // işleme özel açıklamayla açılır ve false döner (shared/auth-gate.js).
+    ns.signedInFor = function signedInFor(action) {
+        return window.RoTaKipAuthGate?.requireAccount?.(action) !== false;
+    };
+
     ns.connectionAllowsPreparation = function connectionAllowsPreparation() {
         const connection = navigator.connection;
         if (!connection) return true;

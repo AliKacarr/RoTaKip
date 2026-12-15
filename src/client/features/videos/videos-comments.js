@@ -14,6 +14,13 @@
     const ns = window.RoTaKipVideos;
     const DATA_MAX_AGE_MS = 60 * 1000;
     const MAX_TEXT_LENGTH = 1000;
+    // Hesap isteyen yorum işlemleri: girişsizse kapı bu açıklamayla açılır (ns.signedInFor).
+    const ACCOUNT_ACTIONS = Object.freeze({
+        reply: 'Yorum yazmak',
+        like: 'Yorumları beğenmek',
+        dislike: 'Yorumları beğenmek',
+        'report-menu': 'Yorumları bildirmek'
+    });
     const REPORT_REASONS = [
         ['spam', 'Spam veya yanıltıcı'],
         ['taciz', 'Nefret söylemi veya taciz'],
@@ -231,6 +238,7 @@
             this.element.addEventListener('click', event => this.onClick(event));
             this.element.addEventListener('input', event => this.onInput(event));
             this.element.addEventListener('submit', event => this.onSubmit(event));
+            this.element.addEventListener('focusin', event => this.onFocusIn(event));
             this.element.addEventListener('keydown', event => this.onKeydown(event));
             this.body.addEventListener('scroll', () => this.closePopup(), { passive: true });
         }
@@ -660,6 +668,10 @@
             if (!button) return;
             const action = button.dataset.commentAction;
             const commentId = button.dataset.commentId;
+            if (ACCOUNT_ACTIONS[action] && !ns.signedInFor(ACCOUNT_ACTIONS[action])) {
+                this.closePopup();
+                return;
+            }
             if (action === 'close') this.onClose?.();
             else if (action === 'retry') this.load({ force: true });
             else if (action === 'sort-menu') this.openSortMenu(button);
@@ -740,10 +752,19 @@
             if (this.mode !== 'inline') event.stopPropagation();
         }
 
+        // Girişsiz kişi yorum kutusuna dokununca klavye açılmadan giriş kapısı gelir.
+        onFocusIn(event) {
+            const field = event.target.closest?.('.videos-compose textarea');
+            if (!field || ns.signedInFor('Yorum yazmak')) return;
+            field.blur();
+            field.closest('.videos-compose').classList.remove('is-open');
+        }
+
         onSubmit(event) {
             const form = event.target.closest('.videos-compose');
             if (!form) return;
             event.preventDefault();
+            if (!ns.signedInFor('Yorum yazmak')) return;
             this.submit(form);
         }
 

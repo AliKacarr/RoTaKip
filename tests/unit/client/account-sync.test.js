@@ -87,6 +87,29 @@ test('birleştirme: diziler kimliğe göre (önce hesaptakiler), nesneler alan a
   });
 });
 
+test('birleştirme: zamanlı kayıtlarda yenisi kazanır, liste en yeni başta sıralanır (misafir → hesap)', () => {
+  const env = createEnvironment({ account: null });
+  const merged = env.api.mergeValues(
+    {
+      v: 2,
+      subscribed: ['a'],
+      history: [{ id: 'eski', at: 100 }, { id: 'ortak', at: 200, position: 10 }],
+      kuran: { items: { s1: { t: 30, done: false, at: 500 } } }
+    },
+    {
+      v: 2,
+      subscribed: ['misafir'],
+      history: [{ id: 'ortak', at: 900, position: 80 }, { id: 'yeni', at: 800 }],
+      kuran: { items: { s1: { t: 5, done: false, at: 100 }, s2: { t: 1, done: false, at: 50 } } }
+    }
+  );
+  const plain = JSON.parse(JSON.stringify(merged));
+  assert.deepEqual(plain.subscribed, ['a', 'misafir']);
+  assert.deepEqual(plain.history.map(item => [item.id, item.at]), [['ortak', 900], ['yeni', 800], ['eski', 100]]);
+  assert.equal(plain.history[0].position, 80);
+  assert.deepEqual(plain.kuran.items, { s1: { t: 30, done: false, at: 500 }, s2: { t: 1, done: false, at: 50 } });
+});
+
 test('ilk girişte cihazdaki kayıt hesaptakiyle birleşir ve hesaba gönderilir', async () => {
   const env = createEnvironment({
     account: { _id: 'u1' },

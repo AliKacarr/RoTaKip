@@ -41,8 +41,8 @@ const SHELL_PAGE_META = Object.freeze({
     description: 'RoTaKip Sayfam: hesabın, grupların ve kaydettiklerin tek yerde.'
   },
   '/kitaplik': {
-    title: 'RoTaKip · Kitaplık',
-    description: 'RoTaKip Kitaplık: kategorilere göre makaleleri okuyun ve arayın.'
+    title: 'RoTaKip · Makaleler',
+    description: 'RoTaKip Makaleler: kategorilere göre makaleleri okuyun ve arayın.'
   }
 });
 

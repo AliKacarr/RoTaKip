@@ -474,6 +474,8 @@
         toggleSaved(article) {
             const id = String(article?.id || '');
             if (!id) return;
+            // Kaydetmek hesap ister: girişsizse giriş kapısı açılır (shared/auth-gate.js).
+            if (window.RoTaKipAuthGate?.requireAccount?.('Makale kaydetmek') === false) return;
             const wasSaved = this.isSaved(id);
             const next = wasSaved
                 ? this.saved.filter(item => item.id !== id)

@@ -635,6 +635,7 @@
     function notInterested(videoId) {
         const video = findVideo(videoId);
         if (!video) return;
+        if (!ns.signedInFor('Tercihlerini kaydetmek')) return;
         if (!ns.store.isDisliked(video.id)) ns.store.toggleDislike(video);
         ns.feed.replaceShelfTile(video.id);
         ns.toast('Bu Shorts videosu artık gösterilmeyecek', {
@@ -751,13 +752,15 @@
     // ---------- Abonelik ----------
 
     function subscribeChannel(channelId) {
-        if (!channelId || !ns.store.setSubscribed(channelId, true)) return;
+        if (!channelId || !ns.signedInFor('Kanallara abone olmak')) return;
+        if (!ns.store.setSubscribed(channelId, true)) return;
         ns.toast(`${ns.channelLabel(channelId)} kanalına abone olundu`);
     }
 
     // "Bu kanalı önerme" yalnız abone olunmayan kanallarda çıkar; bildirimdeki "Geri al" kararı geri alır.
     function hideChannel(channelId) {
-        if (!channelId || !ns.store.setHidden(channelId, true)) return;
+        if (!channelId || !ns.signedInFor('Tercihlerini kaydetmek')) return;
+        if (!ns.store.setHidden(channelId, true)) return;
         ns.toast(`${ns.channelLabel(channelId)} artık önerilmeyecek`, {
             label: 'Geri al',
             onClick: () => ns.store.setHidden(channelId, false)
@@ -863,6 +866,10 @@
         if (action === 'like' || action === 'dislike' || action === 'save') {
             const video = findVideo(videoId);
             if (!video) return;
+            if (!ns.signedInFor(action === 'save' ? 'Videoları kaydetmek' : 'Videoları beğenmek')) {
+                closeMenu();
+                return;
+            }
             if (action === 'like') ns.store.toggleLike(video);
             else if (action === 'dislike') ns.store.toggleDislike(video);
             else {

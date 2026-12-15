@@ -889,6 +889,7 @@
             const video = this.currentVideo();
             const slide = this.slideAt(this.activeIndex);
             if (!video || !slide) return;
+            if (!ns.signedInFor('Videoları beğenmek')) return;
             if (!ns.store.isLiked(video.id)) ns.store.toggleLike(video);
             this.showHeart(slide, point);
         },

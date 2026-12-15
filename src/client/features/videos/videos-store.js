@@ -75,6 +75,18 @@
         state.hidden = channelList(raw.hidden).filter(id => !subscribed.has(id));
         state.liked = Array.isArray(raw.liked) ? raw.liked.filter(isSnapshot).slice(0, LIST_LIMIT) : [];
         state.disliked = Array.isArray(raw.disliked) ? raw.disliked.filter(isSnapshot).slice(0, LIST_LIMIT) : [];
+        // Girişte birleştirilen kayıtta (misafirken biriken + hesaptaki) aynı video hem beğenilen hem
+        // beğenilmeyen olabilir: son verilen tepki kalır.
+        const dislikedAt = new Map(state.disliked.map(item => [item.id, Number(item.at) || 0]));
+        const dropLiked = new Set();
+        const dropDisliked = new Set();
+        state.liked.forEach(item => {
+            if (!dislikedAt.has(item.id)) return;
+            if ((Number(item.at) || 0) >= dislikedAt.get(item.id)) dropDisliked.add(item.id);
+            else dropLiked.add(item.id);
+        });
+        if (dropLiked.size) state.liked = state.liked.filter(item => !dropLiked.has(item.id));
+        if (dropDisliked.size) state.disliked = state.disliked.filter(item => !dropDisliked.has(item.id));
         state.saved = Array.isArray(raw.saved) ? raw.saved.filter(isSnapshot).slice(0, LIST_LIMIT) : [];
         state.history = Array.isArray(raw.history) ? raw.history.filter(isSnapshot).slice(0, HISTORY_LIMIT) : [];
         state.shelfHiddenUntil = Number.isFinite(raw.shelfHiddenUntil) ? raw.shelfHiddenUntil : 0;

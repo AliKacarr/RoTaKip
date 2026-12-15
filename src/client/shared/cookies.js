@@ -165,13 +165,17 @@ window.initializeCookieConsent = function initializeCookieConsent() {
         return store ? store.current() : null;
     }
 
-    // Giriş yapılmamış ve giriş kapısı gerekiyorsa (paylaşılan tek içerik değilse) kişi giriş yapana kadar sorulmaz.
+    // Giriş yapılmamış ve giriş kapısı gerekiyorsa (paylaşılan tek içerik ya da misafirin gezdiği hesapsız
+    // bölüm değilse) kişi giriş yapana ya da misafir olarak devam edene kadar sorulmaz.
     function mustWaitForSignIn() {
         const state = accountState();
         if (!state || state.status !== 'signed-out') return false;
         const gate = window.RoTaKipAuthGate;
         if (!gate) return false;
-        return gate.isOpen() || !gate.isSharedContentUrl(new URL(window.location.href));
+        if (gate.isOpen()) return true;
+        const url = new URL(window.location.href);
+        if (gate.isSharedContentUrl(url)) return false;
+        return !(gate.isGuest?.() && !gate.isAccountUrl?.(url));
     }
 
     // Girişliyse hesabın kayıtları (karar dahil) cihaza inene kadar beklenir.
@@ -218,6 +222,11 @@ window.initializeCookieConsent = function initializeCookieConsent() {
         }
     });
     window.addEventListener('rotakip:account-synced', () => tryDecide());
+    // Kapı kapandı (giriş ya da "Misafir olarak devam et"): bekleyen karar ya da kapı yüzünden gösterilemeyen kutu.
+    window.addEventListener('rotakip:auth-gate-closed', () => {
+        if (!decided) tryDecide();
+        else if (cookieConsentBanner.dataset.consentPending === 'true' && cookieConsentBanner.style.display !== 'block') showCookieBanner();
+    });
     window.addEventListener('rotakip:account-changed', event => {
         // Başka hesaba geçiş / çıkış: yeni hesabın kararı için baştan.
         if (event.detail?.switched) reconsider();
