@@ -272,7 +272,7 @@
                                 <span class="tesbihat-widget-name">Alışkanlıklarım</span>
                                 <span class="tesbihat-widget-cells">4×2</span>
                             </span>
-                            <span class="tesbihat-widget-quote-text">Bugünkü alışkanlıklarını uygulamaya girmeden işaretle.</span>
+                            <span class="tesbihat-widget-quote-text">Bugünkü alışkanlıklarını ana ekrandan tek dokunuşla işaretle.</span>
                             <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
                         </button>
                     </div>

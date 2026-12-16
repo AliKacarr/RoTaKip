@@ -110,8 +110,8 @@ public class HabitWidgetInputActivity extends Activity {
         if (Double.isNaN(number) || number <= 0 || number > max || Math.abs(ratio - Math.round(ratio)) > 1e-9) {
             String limit = HabitWidgetData.formatNumber(max);
             Toast.makeText(this, step < 1
-                ? "0'dan büyük, en çok " + limit + " olan bir değer girin (" + HabitWidgetData.formatNumber(step) + " adımla)"
-                : "1 ile " + limit + " arasında bir sayı girin", Toast.LENGTH_SHORT).show();
+                ? "0'dan büyük, en çok " + limit + " olan bir değer gir (" + HabitWidgetData.formatNumber(step) + " adımla)"
+                : "1 ile " + limit + " arasında bir sayı gir", Toast.LENGTH_SHORT).show();
             return false;
         }
         save(number == Math.rint(number) ? (Object) (long) number : (Object) number);

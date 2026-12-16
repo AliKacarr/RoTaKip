@@ -695,7 +695,7 @@
     content.innerHTML = `
       ${widget ? `<button type="button" class="ok-option" data-more="widget">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-mobile-screen-button"></i></span>
-        <span class="ok-option-text"><strong>Ana ekrana ekle</strong><small>Bugünkü alışkanlıklarını uygulamaya girmeden ana ekrandaki araçtan işaretle.</small></span>
+        <span class="ok-option-text"><strong>Alışkanlık aracını ekle</strong><small>Bugünkü alışkanlıklarını ana ekrandan tek dokunuşla işaretle.</small></span>
       </button>` : ''}
       <button type="button" class="ok-option" data-more="report">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-regular fa-flag"></i></span>
@@ -714,7 +714,7 @@
       sheet.close();
       const requested = await window.RoTaKipHabitWidget.pin(window.groupid, window.currentGroupData?.groupName);
       if (!requested) {
-        window.showNotification?.('Telefonunuz aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip › Alışkanlıklarım\'ı seçin.', 'error');
+        window.showNotification?.('Telefonun aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip › Alışkanlıklarım\'ı seç.', 'error');
       }
     });
     content.querySelector('[data-more="leave"]')?.addEventListener('click', () => {

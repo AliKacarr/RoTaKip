@@ -133,9 +133,10 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private void renderLocation() {
         if (habit) {
-            ((TextView) findViewById(R.id.config_title)).setText("Alışkanlık aracı");
+            ((TextView) findViewById(R.id.config_title)).setText("Alışkanlıklarım");
             ((TextView) findViewById(R.id.config_location)).setText(
-                "Seçtiğin grubun bugünkü alışkanlıklarını uygulamaya girmeden işaretlersin. Gece yarısı araç yeni güne geçer.");
+                "Seçtiğin grubun bugünkü alışkanlıklarını buradan tek dokunuşla işaretle. "
+                + "Hepsini görmek için aracı yeniden boyutlandır.");
             findViewById(R.id.config_group_row).setVisibility(View.VISIBLE);
             return;
         }
@@ -218,7 +219,7 @@ public class PrayerWidgetConfigActivity extends Activity {
             hint.setVisibility(View.VISIBLE);
             if (offline) {
                 hint.setText(habitGroupId == null
-                    ? "Bağlantı yok; gruplar yüklenemedi. İnternete bağlanıp yeniden deneyin."
+                    ? "Bağlantı yok; gruplar yüklenemedi. İnternete bağlanıp yeniden dene."
                     : "Bağlantı yok; grup listesi yüklenemedi. Seçili grup: " + habitGroupName);
             } else {
                 hint.setText(groups == null
@@ -348,7 +349,7 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private void confirm() {
         if (habit && habitGroupId == null) {
-            Toast.makeText(this, "Bir grup seçin", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Bir grup seç", Toast.LENGTH_SHORT).show();
             return;
         }
         PrayerWidgetTheme.save(this, appWidgetId, themeKey, PrayerWidgetTheme.hasOpacity(themeKey) ? opacity : 0);
