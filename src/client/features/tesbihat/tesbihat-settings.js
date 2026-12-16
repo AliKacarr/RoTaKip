@@ -267,12 +267,25 @@
                 <h5 id="tesbihatSettingsHabitWidgetTitle">Okuma grubu aracı</h5>
                 <div class="tesbihat-settings-card tesbihat-widget-card">
                     <div class="tesbihat-widget-board is-quotes">
-                        <button type="button" class="tesbihat-widget-tile is-quote" data-action="pin" data-size="aliskanlik" aria-label="Alışkanlıklarım aracı (4×2) ekle">
+                        <button type="button" class="tesbihat-widget-tile is-quote is-habit" data-action="pin" data-size="aliskanlik" aria-label="Alışkanlıklarım aracı (4×2) ekle">
                             <span class="tesbihat-widget-quote-head">
                                 <span class="tesbihat-widget-name">Alışkanlıklarım</span>
                                 <span class="tesbihat-widget-cells">4×2</span>
                             </span>
-                            <span class="tesbihat-widget-quote-text">Bugünkü alışkanlıklarını ana ekrandan tek dokunuşla işaretle.</span>
+                            <span class="tesbihat-widget-habit-rows" aria-hidden="true">
+                                <span class="tesbihat-widget-habit-row">
+                                    <span class="tesbihat-widget-habit-name">Alışkanlık 1</span>
+                                    <span class="tesbihat-widget-habit-chip">1</span>
+                                    <span class="tesbihat-widget-habit-chip is-on">2</span>
+                                    <span class="tesbihat-widget-habit-chip">3</span>
+                                </span>
+                                <span class="tesbihat-widget-habit-row">
+                                    <span class="tesbihat-widget-habit-name">Alışkanlık 2</span>
+                                    <span class="tesbihat-widget-habit-chip is-on">1</span>
+                                    <span class="tesbihat-widget-habit-chip">2</span>
+                                    <span class="tesbihat-widget-habit-chip">3</span>
+                                </span>
+                            </span>
                             <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
                         </button>
                     </div>

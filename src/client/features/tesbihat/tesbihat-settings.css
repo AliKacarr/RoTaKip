@@ -362,6 +362,76 @@
     font-size: 9px;
 }
 
+/* Alışkanlıklarım önizlemesi: iki sütunun tamamını kaplar (metin sığsın diye), içinde örnek iki alışkanlık satırı
+   (ad + 1·2·3 seçenek çipleri); seçili çip vurgulu. */
+.tesbihat-page .tesbihat-widget-tile.is-habit {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-habit .tesbihat-widget-name {
+    font-size: 16px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-habit .tesbihat-widget-cells {
+    padding: 1px 8px;
+    font-size: 11px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-habit .tesbihat-widget-plus {
+    top: 10px;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+}
+
+.tesbihat-page .tesbihat-widget-habit-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tesbihat-page .tesbihat-widget-habit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.tesbihat-page .tesbihat-widget-habit-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tesbihat-page .tesbihat-widget-habit-chip {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesbihat-page .tesbihat-widget-habit-chip.is-on {
+    color: #1b1408;
+    background: #ffc078;
+}
+
 /* Kısayol: uygulama simgesi + ad + "Ekle". */
 .tesbihat-page .tesbihat-shortcut-row {
     display: flex;
