@@ -519,8 +519,8 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.deepEqual(
     Array.from(articles.matchAll(/data-category="([^"]+)"/g), match => match[1]),
     [
-      'Think It',
-      'Use It',
+      'Düşün',
+      'Anla',
       'Kader',
       "Allah'ın Varlığının Delilleri",
       'Sen Kimsin',
@@ -539,7 +539,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/articles/articles.js'), /rotakip:articles:saved/);
   assert.doesNotMatch(readClient('features/articles/articles.js'), /setupCategories/);
   // Kategori listesi statik kartlardır; "Daha fazla yükle" düğmesi yoktur, kalan makaleler kaydırdıkça yüklenir.
-  assert.match(articles, /class="articles-category-card"[^>]*data-slug="think-it"/);
+  assert.match(articles, /class="articles-category-card"[^>]*data-slug="dusun"/);
   // Makaleler sekmesinin teması yeşildir: kartlar beyaz, sol şerit ve ok sekmenin yeşil vurgusunu kullanır.
   const articlesCss = readClient('features/articles/articles.css');
   assert.doesNotMatch(articlesCss, /--cat-color|\.articles-category-card\[data-slug/);
@@ -1718,7 +1718,7 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   // Hesap katmanı ve kapı shell paketindedir (native-app'ten hemen sonra).
   const build = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
   assert.match(build, /js: \['shared\/native-app\.js', 'shared\/account-store\.js', 'shared\/account-sync\.js', 'shared\/auth-gate\.js'/);
-  assert.match(build, /'shared\/auth-gate\.css',\s*'shell\/shell\.css'/);
+  assert.match(build, /'shared\/auth-gate\.css',\s*'shared\/app-update\.css',\s*'shell\/shell\.css'/);
   assert.match(build, /sayfam: \{[\s\S]*?'features\/sayfam\/sayfam\.js'\]/);
 
   // Her gezinme (ilk açılış hariç) kapıya sorulur; ilk açılışta kapı sayfa arkada hazırlanırken açılır.

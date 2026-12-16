@@ -39,7 +39,7 @@ const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz']);
 const ARTICLE_VIEWS = new Set(['category']);
 /** public/fragments/library.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */
 const ARTICLE_CATEGORY_SLUGS = new Set([
-  'think-it', 'use-it', 'kader', 'allahin-varliginin-delilleri', 'sen-kimsin', 'islamda-adalet', 'hadisler',
+  'dusun', 'anla', 'kader', 'allahin-varliginin-delilleri', 'sen-kimsin', 'islamda-adalet', 'hadisler',
   'ahiretin-varliginin-delilleri', 'kainat-rehberi', 'gayeli-ve-planli-yaratilis', 'temel-sorgulama', 'evrim',
   'ozgurluk-dini', 'kaydedilenler'
 ]);

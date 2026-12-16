@@ -31,6 +31,23 @@
     const READER_FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
     const READER_FONT_DEFAULT_INDEX = 1;
 
+    // Kaynak sitenin İngilizce kategori adları sunucuda Türkçe gösterilir (article.service.js
+    // CATEGORY_DISPLAY_NAMES). Eski önbellek/kayıtlı özetlerde ve eski adreslerde kalan adlar buradan çevrilir.
+    const CATEGORY_RENAMES = Object.freeze({ 'Think It': 'Düşün', 'Use It': 'Anla' });
+    const LEGACY_CATEGORY_SLUGS = Object.freeze({ 'think-it': 'dusun', 'use-it': 'anla' });
+
+    function canonicalCategory(name) {
+        const category = String(name || '');
+        return Object.hasOwn(CATEGORY_RENAMES, category) ? CATEGORY_RENAMES[category] : category;
+    }
+
+    function canonicalArticle(article) {
+        if (article && typeof article === 'object' && Object.hasOwn(CATEGORY_RENAMES, article.category)) {
+            article.category = CATEGORY_RENAMES[article.category];
+        }
+        return article;
+    }
+
     function isArticleKey(value) {
         return typeof value === 'string' && value.length <= ARTICLE_KEY_MAX && ARTICLE_KEY_PATTERN.test(value);
     }
@@ -76,7 +93,9 @@
     function readSavedArticles() {
         try {
             const list = JSON.parse(window.localStorage.getItem(SAVED_STORAGE_KEY) || '[]');
-            return Array.isArray(list) ? list.filter(item => item && typeof item.id === 'string' && item.id) : [];
+            return Array.isArray(list)
+                ? list.filter(item => item && typeof item.id === 'string' && item.id).map(canonicalArticle)
+                : [];
         } catch (_error) {
             return [];
         }
@@ -100,7 +119,7 @@
             slug: String(article.slug || ''),
             title: String(article.title || ''),
             text: String(article.text || ''),
-            category: String(article.category || ''),
+            category: canonicalCategory(article.category),
             category_url: String(article.category_url || ''),
             image_url: String(article.image_url || ''),
             destination_url: String(article.destination_url || ''),
@@ -283,7 +302,8 @@
             const params = new URLSearchParams(window.location.search);
             const key = String(params.get('makale') || '').trim().toLowerCase();
             if (isArticleKey(key)) return { view: 'article', key };
-            const slug = params.get('kategori');
+            const rawSlug = params.get('kategori');
+            const slug = rawSlug && Object.hasOwn(LEGACY_CATEGORY_SLUGS, rawSlug) ? LEGACY_CATEGORY_SLUGS[rawSlug] : rawSlug;
             const category = slug ? this.categoryBySlug.get(slug) : null;
             return category ? { view: 'category', category } : { view: 'home' };
         }
@@ -591,7 +611,7 @@
                 const data = await response.json();
                 const result = {
                     total: Number(data.total) || 0,
-                    articles: Array.isArray(data.articles) ? data.articles : []
+                    articles: Array.isArray(data.articles) ? data.articles.map(canonicalArticle) : []
                 };
                 search.cache.set(key, result);
                 if (search.cache.size > SEARCH_CACHE_SIZE) search.cache.delete(search.cache.keys().next().value);
@@ -691,10 +711,11 @@
                     })
                     .then(data => {
                         (data.categories || []).forEach(item => {
-                            if (this.entries.has(item.category)) return;
-                            const articles = Array.isArray(item.articles) ? item.articles : [];
+                            const category = canonicalCategory(item.category);
+                            if (this.entries.has(category)) return;
+                            const articles = Array.isArray(item.articles) ? item.articles.map(canonicalArticle) : [];
                             const total = Number(item.total) || 0;
-                            this.entries.set(item.category, { articles, total, hasMore: articles.length < total });
+                            this.entries.set(category, { articles, total, hasMore: articles.length < total });
                         });
                         return data;
                     })
@@ -714,7 +735,7 @@
             if (!response.ok) throw new Error('Makaleler yüklenemedi');
             const data = await response.json();
             return {
-                articles: Array.isArray(data.articles) ? data.articles : [],
+                articles: Array.isArray(data.articles) ? data.articles.map(canonicalArticle) : [],
                 total: Number(data.total) || 0,
                 hasMore: Boolean(data.hasMore)
             };
@@ -1164,6 +1185,7 @@
                 error.notFound = true;
                 throw error;
             }
+            canonicalArticle(article);
             this.rememberArticle(article);
             return article;
         }

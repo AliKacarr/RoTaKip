@@ -8,6 +8,7 @@ const {
   PREVIEW_MAX_PER_CATEGORY,
   SEARCH_MAX_LIMIT,
   createArticleService,
+  displayCategoryName,
   foldText,
   foldWithMap,
   normalizeCategory,
@@ -127,6 +128,42 @@ test('liste yanıtında makale metni kısaltılır ve yalnız kart alanları dö
   assert.equal(article.slug, '');
   assert.equal(article.id, 'x1');
   assert.equal(article.text.length, 221);
+});
+
+test('veritabanındaki İngilizce kategori adları Türkçe gösterilir ve her iki adla da sorgulanır', async () => {
+  assert.equal(displayCategoryName('Think It'), 'Düşün');
+  assert.equal(displayCategoryName('Use It'), 'Anla');
+  assert.equal(displayCategoryName('Kader'), 'Kader');
+  assert.equal(toPublicArticle({ _id: 'x', title: 'T', category: 'Use It' }).category, 'Anla');
+
+  const documents = [
+    { _id: 'a', title: 'A', text: 'a', category: 'Think It' },
+    { _id: 'b', title: 'B', text: 'b', category: 'Kader' }
+  ];
+  const filters = [];
+  const collection = {
+    async distinct() { return ['Think It', 'Kader']; },
+    async countDocuments() { return 1; },
+    find(filter) {
+      filters.push(filter);
+      return {
+        sort() { return this; },
+        skip() { return this; },
+        limit() { return this; },
+        async toArray() { return documents.filter(document => filter.category.$in?.includes(document.category) ?? document.category === filter.category); }
+      };
+    }
+  };
+  const service = createArticleService({ getCollection: async () => collection });
+
+  const page = await service.listCategoryPage('Düşün');
+  assert.deepEqual(filters.at(-1), { category: { $in: ['Düşün', 'Think It'] } });
+  assert.deepEqual(page.articles.map(article => article.category), ['Düşün']);
+  await service.listCategoryPage('Think It');
+  assert.deepEqual(filters.at(-1), { category: { $in: ['Think It', 'Düşün'] } });
+
+  const preview = await service.listPreview();
+  assert.deepEqual(preview.categories.map(item => item.category), ['Düşün', 'Kader']);
 });
 
 test('kategori sayfası sıralı, offset/limit ile sayfalanır ve hasMore doğru hesaplanır', async () => {

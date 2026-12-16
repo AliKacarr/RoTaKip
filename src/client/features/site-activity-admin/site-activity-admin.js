@@ -252,8 +252,10 @@ function createRefreshButton(button) {
       /** Makale kategori kaydı → okunur cümle, örn. "Makaleler: Kader kategorisi açıldı" */
       function formatMakaleKategoriEylem(log) {
         const categoryLabels = {
-          'think-it': 'Think It',
-          'use-it': 'Use It',
+          dusun: 'Düşün',
+          anla: 'Anla',
+          'think-it': 'Düşün',
+          'use-it': 'Anla',
           kader: 'Kader',
           'allahin-varliginin-delilleri': 'Allah\'ın Varlığının Delilleri',
           'sen-kimsin': 'Sen Kimsin',

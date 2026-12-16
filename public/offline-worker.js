@@ -412,6 +412,13 @@ function clampInteger(value, fallback, min, max) {
 }
 
 // Kategori sayfası: önce ağ; internet yoksa saklanan sayfa, o da yoksa paketten aynı biçimde bir sayfa.
+// Makale kategorileri sunucuda Türkçe gösterilir; eski internetsiz paketteki İngilizce adlar da eşleşsin.
+const ARTICLE_CATEGORY_RENAMES = { 'Think It': 'Düşün', 'Use It': 'Anla' };
+
+function canonicalArticleCategory(name) {
+  return Object.hasOwn(ARTICLE_CATEGORY_RENAMES, name) ? ARTICLE_CATEGORY_RENAMES[name] : name;
+}
+
 async function handleArticleList(request, url) {
   try {
     const response = await fetch(request);
@@ -420,8 +427,10 @@ async function handleArticleList(request, url) {
   } catch (error) {
     const cached = await matchCache(request);
     if (cached) return cached;
-    const category = url.searchParams.get('category');
-    const all = (await readOfflineArticles()).filter(article => article?.category === category);
+    const category = canonicalArticleCategory(url.searchParams.get('category'));
+    const all = (await readOfflineArticles())
+      .filter(article => canonicalArticleCategory(article?.category) === category)
+      .map(article => ({ ...article, category }));
     if (!category || !all.length) throw error;
     const offset = clampInteger(url.searchParams.get('offset'), 0, 0, 100000);
     const limit = clampInteger(url.searchParams.get('limit'), 6, 1, ARTICLE_LIST_MAX_LIMIT);

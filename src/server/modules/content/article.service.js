@@ -17,6 +17,13 @@ const SEARCH_MAX_LIMIT = 40;
 const SEARCH_MAX_LENGTH = 100;
 const SEARCH_CORPUS_MAX = 5000;
 
+// Veritabanında kaynak sitenin İngilizce kategori adları durur; kullanıcıya Türkçe adlar gösterilir.
+// Eski ad hâlâ kabul edilir (eski istemci/önbellek) ve veritabanı sonradan güncellenirse de çalışır.
+const CATEGORY_DISPLAY_NAMES = Object.freeze({
+  'Think It': 'Düşün',
+  'Use It': 'Anla'
+});
+
 const SEARCH_FIELD_WEIGHTS = { title: 4, category: 2, text: 1 };
 
 const ARTICLE_PROJECTION = {
@@ -54,6 +61,25 @@ function normalizeCategory(value) {
   return category;
 }
 
+function displayCategoryName(category) {
+  return Object.hasOwn(CATEGORY_DISPLAY_NAMES, category) ? CATEGORY_DISPLAY_NAMES[category] : category;
+}
+
+// Gösterilen ad (ya da eski ad) için veritabanında geçebilecek tüm yazımlar.
+function storedCategoryNames(category) {
+  const display = displayCategoryName(category);
+  const names = new Set([category, display]);
+  for (const [stored, shown] of Object.entries(CATEGORY_DISPLAY_NAMES)) {
+    if (shown === display) names.add(stored);
+  }
+  return [...names];
+}
+
+function categoryFilter(category) {
+  const names = storedCategoryNames(category);
+  return names.length > 1 ? { category: { $in: names } } : { category };
+}
+
 function truncateText(value, maxLength = MAX_TEXT_LENGTH) {
   const text = String(value || '').trim();
   return text.length <= maxLength ? text : `${text.slice(0, maxLength).trimEnd()}…`;
@@ -72,7 +98,7 @@ function toPublicArticle(document) {
     slug: isArticleSlug(document.slug) ? document.slug : '',
     title: String(document.title || ''),
     text: truncateText(document.text),
-    category: document.category || '',
+    category: displayCategoryName(document.category || ''),
     category_url: document.category_url || '',
     image_url: document.image_url || '',
     destination_url: document.destination_url || '',
@@ -115,7 +141,7 @@ function toSearchEntry(document) {
     article,
     folded: {
       title: foldText(document.title),
-      category: foldText(document.category),
+      category: foldText(displayCategoryName(document.category)),
       text: foldText(document.text)
     }
   };
@@ -187,7 +213,7 @@ function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFA
     const limit = clampInteger(options.limit, PAGE_DEFAULT_LIMIT, 1, PAGE_MAX_LIMIT);
 
     const collection = await getCollection();
-    const filter = { category: normalized };
+    const filter = categoryFilter(normalized);
     const [documents, total] = await Promise.all([
       collection.find(filter, { projection: ARTICLE_PROJECTION })
         .sort({ _id: 1 })
@@ -206,13 +232,14 @@ function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFA
 
   async function buildPreview(perCategory) {
     const collection = await getCollection();
-    const names = (await collection.distinct('category'))
+    const names = [...new Set((await collection.distinct('category'))
       .map(normalizeCategory)
       .filter(Boolean)
+      .map(displayCategoryName))]
       .sort((left, right) => left.localeCompare(right, 'tr'));
 
     const categories = await Promise.all(names.map(async category => {
-      const filter = { category };
+      const filter = categoryFilter(category);
       const [documents, total] = await Promise.all([
         collection.find(filter, { projection: ARTICLE_PROJECTION })
           .sort({ _id: 1 })
@@ -303,8 +330,10 @@ module.exports = {
   PREVIEW_DEFAULT_PER_CATEGORY,
   PREVIEW_MAX_PER_CATEGORY,
   SEARCH_MAX_LIMIT,
+  CATEGORY_DISPLAY_NAMES,
   clampInteger,
   createArticleService,
+  displayCategoryName,
   foldText,
   foldWithMap,
   normalizeArticleKey,
