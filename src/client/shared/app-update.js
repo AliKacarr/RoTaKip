@@ -9,7 +9,7 @@
 
     // Play'de yayında olan son sürüm. Yeni sürüm Play'de herkese açıldıktan SONRA artırın (build.gradle'daki
     // versionCode/versionName ile aynı); daha önce artırılırsa Play Store sayfası henüz "Güncelle" göstermez.
-    const LATEST_APP_VERSION = Object.freeze({ code: 11, name: '1.4.6' });
+    const LATEST_APP_VERSION = Object.freeze({ code: 12, name: '1.4.7' });
 
     const native = window.isNativeApp?.();
     const App = native ? window.Capacitor?.Plugins?.App : null;
@@ -118,26 +118,16 @@
         dialog.setAttribute('role', 'dialog');
         dialog.setAttribute('aria-modal', 'true');
         dialog.setAttribute('aria-labelledby', 'appUpdateTitle');
-        dialog.setAttribute('aria-describedby', 'appUpdateText');
         dialog.innerHTML = `
             <div class="app-update-card">
                 <div class="app-update-icon" aria-hidden="true"><i class="fa-solid fa-circle-arrow-up"></i></div>
                 <h2 id="appUpdateTitle" class="app-update-title">Uygulamanın yeni sürümü bulundu</h2>
-                <p id="appUpdateText" class="app-update-text"></p>
-                <p class="app-update-version" data-app-update-version></p>
                 <div class="app-update-actions">
                     <button type="button" class="app-update-button is-secondary" data-app-update-later>Sonra hatırlat</button>
                     <button type="button" class="app-update-button is-primary" data-app-update-now>Şimdi güncelle</button>
                 </div>
             </div>
         `;
-        const versionLabel = latest.name ? `RoTaKip ${latest.name}` : 'RoTaKip\'in yeni sürümü';
-        dialog.querySelector('#appUpdateText').textContent =
-            `${versionLabel} Google Play'de. Yeni özellikler ve düzeltmeler için uygulamayı güncelleyin.`;
-        const versionLine = dialog.querySelector('[data-app-update-version]');
-        if (latest.currentName) versionLine.textContent = `Yüklü sürüm: ${latest.currentName}`;
-        else versionLine.hidden = true;
-
         const previousFocus = document.activeElement;
         const updateButton = dialog.querySelector('[data-app-update-now]');
 
