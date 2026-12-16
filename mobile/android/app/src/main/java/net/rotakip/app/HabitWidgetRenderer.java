@@ -54,6 +54,7 @@ final class HabitWidgetRenderer {
     private static final float CHIP_TEXT_SP = 13f;
     private static final float CHIP_PADDING_DP = 22f;
     private static final float CHIP_GAP_DP = 6f;
+    private static final float CHIP_SLACK_DP = 4f;
     private static final long RETRY_AFTER_MS = 15 * 60 * 1000L;
 
     private HabitWidgetRenderer() {}
@@ -389,7 +390,9 @@ final class HabitWidgetRenderer {
         float x = 0;
         for (Chip chip : view.chips) {
             chip.width = Math.min(contentWidth, paint.measureText(chip.label) + CHIP_PADDING_DP);
-            if (!line.isEmpty() && x + chip.width > contentWidth) {
+            // Satırın son hapının sağ boşluğu (marginEnd) da yer kaplar; sığmayan hap LinearLayout'ta ezilip
+            // yazısı kaybolacağı için piksel yuvarlamasına da pay bırakılır.
+            if (!line.isEmpty() && x + chip.width + CHIP_GAP_DP + CHIP_SLACK_DP > contentWidth) {
                 view.lines.add(line);
                 line = new ArrayList<>();
                 x = 0;
