@@ -417,13 +417,16 @@
     const content = document.createElement('div');
     content.className = 'ok-member-sheet';
     content.innerHTML = `
-      <div class="ok-member-league">
-        ${row.league ? `<img src="/images/${esc(row.league.img)}" alt="" width="52" height="52">` : ''}
-        <div>
-          <strong>${row.league ? esc(row.league.name) : ''}</strong>
-          <span>${progress && progress.next ? `${esc(progress.next.name)} ligine ${progress.remaining} gün kaldı` : 'En üst lig'}</span>
-        </div>
-      </div>
+      ${progress ? `
+        <div class="ok-league-row ok-member-league">
+          <img src="/images/${esc(progress.current.img)}" alt="" width="44" height="44">
+          <span class="ok-league-row-text">
+            <span class="ok-league-row-name">${esc(progress.current.name)} ligi</span>
+            <span class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${progress.percent.toFixed(1)}%; background: ${esc(progress.current.bg)};"></span></span>
+            <small>${progress.next ? `${esc(progress.next.name)} ligine <strong>${progress.remaining}</strong> gün kaldı` : 'En üst lig'}</small>
+            ${progress.next ? `<span class="ok-league-row-count" aria-label="${row.total} / ${progress.next.min} gün">${row.total}/${progress.next.min}</span>` : ''}
+          </span>
+        </div>` : ''}
       <dl class="ok-member-facts">
         <div><dt>Okunan gün</dt><dd>${row.total}<small> / ${row.total + row.missed}</small></dd></div>
         <div><dt>Okuma oranı</dt><dd>%${row.rate}</dd></div>

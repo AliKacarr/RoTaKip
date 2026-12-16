@@ -851,6 +851,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
   width: 100%;
   margin-top: 16px;
   padding: 12px;
@@ -892,11 +893,49 @@
 }
 
 .ok-league-row-text {
-  display: flex;
+  display: grid;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
   min-width: 0;
+}
+
+.ok-league-row-text > .ok-league-row-name {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ok-league-row-text > .ok-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.ok-league-row-text > small {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+/* İlerleme sayacı (örn. 300/365): webde "… ligine N gün kaldı" satırının sağında, mobilde lig adı hizasında. */
+.ok-league-row-count {
+  grid-column: 2;
+  grid-row: 3;
+  color: var(--ok-muted);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .ok-league-row-count {
+    grid-row: 1;
+  }
+
+  /* Sayaç üst satıra çıktığı için alt yazı tüm genişliği kullanır (tek satır kalır). */
+  .ok-league-row-text > small {
+    grid-column: 1 / -1;
+  }
 }
 
 .ok-league-row-name {

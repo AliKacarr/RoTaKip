@@ -243,35 +243,19 @@
 }
 
 /* ---- Üye paneli ------------------------------------------------------------ */
-.ok-member-league {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--ok-bg);
+/* Lig satırı Ben sayfasındakiyle aynı (.ok-league-row); burada yalnızca bilgi amaçlı. */
+.ok-league-row.ok-member-league {
+  margin: 0 0 14px;
+  cursor: default;
 }
 
-.ok-member-league img {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
+.ok-league-row.ok-member-league:hover {
+  border-color: var(--ok-border);
+  box-shadow: none;
 }
 
-.ok-member-league div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ok-member-league strong {
-  font-size: 17px;
-}
-
-.ok-member-league span {
-  color: var(--ok-muted);
-  font-size: 16px;
+.ok-league-row.ok-member-league:active {
+  transform: none;
 }
 
 .ok-member-facts {

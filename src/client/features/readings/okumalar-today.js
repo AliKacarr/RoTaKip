@@ -1238,6 +1238,7 @@
             <span class="ok-league-row-name">${esc(progress.current.name)} ligi</span>
             <span class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${progress.percent.toFixed(1)}%; background: ${esc(progress.current.bg)};"></span></span>
             <small>${caption}</small>
+            ${progress.next ? `<span class="ok-league-row-count" aria-label="${total} / ${progress.next.min} gün">${total}/${progress.next.min}</span>` : ''}
           </span>
           <i class="fa-solid fa-chevron-right ok-league-row-chevron" aria-hidden="true"></i>
         </button>` : ''}
