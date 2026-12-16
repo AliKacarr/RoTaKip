@@ -29,7 +29,7 @@
         <LinearLayout
             android:id="@+id/habit_header"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
+            android:layout_height="22dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -38,14 +38,14 @@
                 style="@style/PrayerWidgetText"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/habit_day"
                 style="@style/PrayerWidgetText"
                 android:layout_marginStart="8dp"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -58,7 +58,7 @@
         <LinearLayout
             android:id="@+id/habit_footer"
             android:layout_width="match_parent"
-            android:layout_height="22dp"
+            android:layout_height="30dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
@@ -68,24 +68,27 @@
                 style="@style/PrayerWidgetText"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:textSize="11sp" />
+                android:textSize="13sp" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/habit_prev"
                 style="@style/HabitWidgetPager"
                 android:contentDescription="Önceki sayfa"
-                android:text="‹" />
+                android:src="@drawable/widget_habit_chevron_left" />
 
             <TextView
                 android:id="@+id/habit_page"
                 style="@style/PrayerWidgetText.Time"
-                android:textSize="11sp" />
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textSize="14sp" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/habit_next"
                 style="@style/HabitWidgetPager"
                 android:contentDescription="Sonraki sayfa"
-                android:text="›" />
+                android:src="@drawable/widget_habit_chevron_right" />
         </LinearLayout>
     </LinearLayout>
 

@@ -47,13 +47,13 @@ final class HabitWidgetRenderer {
     // Ölçüler yerleşimlerle aynıdır (widget_habit*.xml, values/habit_widget.xml).
     private static final float PADDING_X_DP = 26f;
     private static final float PADDING_Y_DP = 21f;
-    private static final float HEADER_DP = 20f;
-    private static final float FOOTER_DP = 22f;
-    private static final float FIELD_HEAD_DP = 22f;
-    private static final float LINE_DP = 34f;
-    private static final float CHIP_TEXT_SP = 13f;
-    private static final float CHIP_PADDING_DP = 22f;
-    private static final float CHIP_GAP_DP = 6f;
+    private static final float HEADER_DP = 22f;
+    private static final float FOOTER_DP = 30f;
+    private static final float FIELD_HEAD_DP = 25f;
+    private static final float LINE_DP = 40f;
+    private static final float CHIP_TEXT_SP = 15f;
+    private static final float CHIP_PADDING_DP = 26f;
+    private static final float CHIP_GAP_DP = 8f;
     private static final float CHIP_SLACK_DP = 4f;
     private static final long RETRY_AFTER_MS = 15 * 60 * 1000L;
 
@@ -297,7 +297,7 @@ final class HabitWidgetRenderer {
     private static void pager(Context context, RemoteViews views, int id, int appWidgetId, int delta, boolean enabled,
                               PrayerWidgetTheme theme) {
         views.setViewVisibility(id, enabled ? View.VISIBLE : View.INVISIBLE);
-        views.setTextColor(id, theme.text);
+        views.setInt(id, "setColorFilter", theme.text);
         if (!enabled) return;
         Intent intent = new Intent(context, HabitWidgetReceiver.class)
             .setAction(ACTION_PAGE)

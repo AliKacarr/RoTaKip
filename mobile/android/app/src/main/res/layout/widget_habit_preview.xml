@@ -24,19 +24,19 @@
         <TextView
             style="@style/PrayerWidgetText"
             android:text="Okuma grubum"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
             style="@style/PrayerWidgetText"
             android:layout_marginTop="6dp"
             android:text="Kitap okuma"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="34dp"
+            android:layout_height="40dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -50,12 +50,12 @@
             style="@style/PrayerWidgetText"
             android:layout_marginTop="4dp"
             android:text="Kur'an"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="34dp"
+            android:layout_height="40dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 

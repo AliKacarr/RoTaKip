@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alışkanlık aracının "önceki sayfa" oku. Yazı karakteri yerine ikon: sayfa yazısıyla dikeyde tam ortalanır;
+     rengi HabitWidgetRenderer.pager'da temaya göre setColorFilter ile verilir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M15,5L8,12L15,19"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+</vector>

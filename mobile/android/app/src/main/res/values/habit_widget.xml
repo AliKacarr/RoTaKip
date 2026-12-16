@@ -6,24 +6,24 @@
     <!-- Hap ölçüleri HabitWidgetRenderer'daki genişlik hesabıyla (CHIP_PADDING_DP, CHIP_GAP_DP, CHIP_TEXT_SP) aynıdır. -->
     <style name="HabitWidgetChip">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">28dp</item>
-        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
         <item name="android:background">@drawable/widget_habit_chip_dark</item>
         <item name="android:ellipsize">end</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
-        <item name="android:paddingStart">11dp</item>
-        <item name="android:paddingEnd">11dp</item>
+        <item name="android:paddingStart">13dp</item>
+        <item name="android:paddingEnd">13dp</item>
         <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
-    <style name="HabitWidgetPager" parent="PrayerWidgetText">
+    <!-- Sayfa okları ikondur (widget_habit_chevron_*): yazı karakteri gibi taban çizgisine oturmaz, sayfa yazısıyla
+         dikeyde ortalanır. Dokunma alanı okun kendisinden geniştir. -->
+    <style name="HabitWidgetPager">
+        <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="android:gravity">center</item>
-        <item name="android:minWidth">30dp</item>
-        <item name="android:textSize">20sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:scaleType">center</item>
     </style>
 </resources>
