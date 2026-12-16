@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alışkanlık aracında bir seçenek hapı. Zemin, yazı rengi ve tıklama HabitWidgetRenderer'da verilir. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/habit_chip"
+    style="@style/HabitWidgetChip" />

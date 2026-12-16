@@ -213,6 +213,7 @@
                 </div>
             </section>
             ${'tefekkur' in pin ? tefekkurWidgetsHtml() : ''}
+            ${'habit' in pin ? habitWidgetHtml() : ''}
             ${'shortcut' in pin ? shortcutHtml() : ''}
         `;
     }
@@ -252,6 +253,29 @@
                 <h5 id="tesbihatSettingsTefekkurWidgetTitle">Tefekkür araçları</h5>
                 <div class="tesbihat-settings-card tesbihat-widget-card">
                     <div class="tesbihat-widget-board is-quotes">${tiles}</div>
+                </div>
+            </section>
+        `;
+    }
+
+    // "Alışkanlıklarım" aracı (HabitWidgetRenderer.java): okuma grubunun bugünkü alışkanlıkları ana ekrandan
+    // işaretlenir. Buradan eklenince grup aracın ayar ekranında seçilir (grup sayfasındaki Seçenekler › Ana ekrana
+    // ekle grubu baştan seçer).
+    function habitWidgetHtml() {
+        return `
+            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsHabitWidgetTitle">
+                <h5 id="tesbihatSettingsHabitWidgetTitle">Okuma grubu aracı</h5>
+                <div class="tesbihat-settings-card tesbihat-widget-card">
+                    <div class="tesbihat-widget-board is-quotes">
+                        <button type="button" class="tesbihat-widget-tile is-quote" data-action="pin" data-size="aliskanlik" aria-label="Alışkanlıklarım aracı (4×2) ekle">
+                            <span class="tesbihat-widget-quote-head">
+                                <span class="tesbihat-widget-name">Alışkanlıklarım</span>
+                                <span class="tesbihat-widget-cells">4×2</span>
+                            </span>
+                            <span class="tesbihat-widget-quote-text">Bugünkü alışkanlıklarını uygulamaya girmeden işaretle.</span>
+                            <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+                        </button>
+                    </div>
                 </div>
             </section>
         `;

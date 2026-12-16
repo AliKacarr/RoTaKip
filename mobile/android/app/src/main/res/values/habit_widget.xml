@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_widget_label">Alışkanlıklarım</string>
+    <string name="habit_widget_description">Okuma grubundaki günlük alışkanlıklarını uygulamaya girmeden işaretle</string>
+
+    <!-- Hap ölçüleri HabitWidgetRenderer'daki genişlik hesabıyla (CHIP_PADDING_DP, CHIP_GAP_DP, CHIP_TEXT_SP) aynıdır. -->
+    <style name="HabitWidgetChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:background">@drawable/widget_habit_chip_dark</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingEnd">11dp</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HabitWidgetPager" parent="PrayerWidgetText">
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">30dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

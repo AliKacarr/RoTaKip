@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 
 const { Account, AccountData } = require('../modules/accounts/account.models');
 const { UserGroup } = require('../modules/groups/group.models');
+const { HabitWidgetToken } = require('../modules/habit-widget/habit-widget.models');
 const { GroupInvitation, GroupLink } = require('../modules/invitations/invitation.models');
 const { JoinRequest } = require('../modules/join-requests/join-request.models');
 
@@ -13,6 +14,15 @@ async function ensureInvitationIndexes() {
     await Promise.all([GroupInvitation.createIndexes(), GroupLink.createIndexes()]);
   } catch (error) {
     console.error('davet index hatası:', error.message);
+  }
+}
+
+// Android alışkanlık aracının anahtarları (tekil özet + boşta kalma TTL'i, habit-widget.models.js).
+async function ensureHabitWidgetIndexes() {
+  try {
+    await HabitWidgetToken.createIndexes();
+  } catch (error) {
+    console.error('alışkanlık aracı index hatası:', error.message);
   }
 }
 
@@ -126,6 +136,7 @@ async function initializeDatabaseIndexes() {
     ensureVideoCommentIndexes(),
     ensureApplicationIndexes(),
     ensureInvitationIndexes(),
+    ensureHabitWidgetIndexes(),
     ensureJoinRequestTtlIndex()
   ]);
 }

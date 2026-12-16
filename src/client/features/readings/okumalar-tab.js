@@ -689,8 +689,14 @@
     const content = document.createElement('div');
     content.className = 'ok-invite-sheet';
     const guest = isGuest();
+    // "Alışkanlıklarım" ana ekran aracı yalnız uygulamada (native-app.js RoTaKipHabitWidget) ve üyeye.
+    const widget = !guest && Boolean(window.RoTaKipHabitWidget);
     // Hesaptan çıkış ve hesabı silme Sayfam › Ayarlar'dadır; burada yalnız bu gruptan ayrılma var.
     content.innerHTML = `
+      ${widget ? `<button type="button" class="ok-option" data-more="widget">
+        <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-mobile-screen-button"></i></span>
+        <span class="ok-option-text"><strong>Ana ekrana ekle</strong><small>Bugünkü alışkanlıklarını uygulamaya girmeden ana ekrandaki araçtan işaretle.</small></span>
+      </button>` : ''}
       <button type="button" class="ok-option" data-more="report">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-regular fa-flag"></i></span>
         <span class="ok-option-text"><strong>Bildir</strong><small>Bu grupla ilgili bir sorun var.</small></span>
@@ -703,6 +709,13 @@
     content.querySelector('[data-more="report"]').addEventListener('click', () => {
       sheet.close();
       openReportDialog();
+    });
+    content.querySelector('[data-more="widget"]')?.addEventListener('click', async () => {
+      sheet.close();
+      const requested = await window.RoTaKipHabitWidget.pin(window.groupid, window.currentGroupData?.groupName);
+      if (!requested) {
+        window.showNotification?.('Telefonunuz aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip › Alışkanlıklarım\'ı seçin.', 'error');
+      }
     });
     content.querySelector('[data-more="leave"]')?.addEventListener('click', () => {
       sheet.close();

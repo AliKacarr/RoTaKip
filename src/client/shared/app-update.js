@@ -9,7 +9,7 @@
 
     // Play'de yayında olan son sürüm. Yeni sürüm Play'de herkese açıldıktan SONRA artırın (build.gradle'daki
     // versionCode/versionName ile aynı); daha önce artırılırsa Play Store sayfası henüz "Güncelle" göstermez.
-    const LATEST_APP_VERSION = Object.freeze({ code: 8, name: '1.4.3' });
+    const LATEST_APP_VERSION = Object.freeze({ code: 9, name: '1.4.4' });
 
     const native = window.isNativeApp?.();
     const App = native ? window.Capacitor?.Plugins?.App : null;

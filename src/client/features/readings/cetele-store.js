@@ -352,6 +352,8 @@
         state.readSnapshots.delete(key);
       }
       if (!state.pending.has(key) && !state.pendingReads.has(key)) state.saveStates.set(key, 'saved');
+      // Uygulamada bu grubu gösteren "Alışkanlıklarım" ana ekran aracı da yeni değerleri göstersin.
+      window.RoTaKipHabitWidget?.refresh(state.groupId);
     } catch (error) {
       console.warn('Kayıt yapılamadı:', error);
       if (error.code === 'READING_EDIT_DATE_RESTRICTED' || error.code === 'REQUIRED_FIELDS_MISSING') {

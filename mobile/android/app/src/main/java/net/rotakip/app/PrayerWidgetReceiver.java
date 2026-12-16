@@ -27,8 +27,12 @@ public class PrayerWidgetReceiver extends BroadcastReceiver {
             && !AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(action)) {
             return;
         }
-        // Sistem olaylarında Tefekkür araçları da yeniden çizilir ve saat başı alarmı yeniden kurulur (ağsız, hızlı).
-        if (!PrayerWidgetRenderer.ACTION_TICK.equals(action)) TefekkurWidgetRenderer.updateAll(context.getApplicationContext());
+        // Sistem olaylarında Tefekkür ve alışkanlık araçları da yeniden çizilir ve saat başı alarmı yeniden kurulur (ağsız, hızlı).
+        if (!PrayerWidgetRenderer.ACTION_TICK.equals(action)) {
+            TefekkurWidgetRenderer.updateAll(context.getApplicationContext());
+            // Alışkanlık aracı: gün değişmiş olabilir (saat ayarı) ve gece yarısı alarmı açılışta silinir.
+            HabitWidgetRenderer.updateAll(context.getApplicationContext());
+        }
         PrayerWidgetRenderer.refreshInBackground(context, goAsync());
     }
 }

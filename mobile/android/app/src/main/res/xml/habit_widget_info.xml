@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Alışkanlıklarım" aracı (HabitWidgetProvider). İlk yerleşim 4x2'dir; iki yönde de büyütülüp küçültülebilir,
+     büyüdükçe bir sayfaya daha çok alışkanlık sığar. Ayar ekranında grup ve tema seçilir (PrayerWidgetConfigActivity).
+     Gün değişimi alarmla çizilir; updatePeriodMillis (1 saat) sitede yapılan değişiklikleri araca taşır. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="net.rotakip.app.PrayerWidgetConfigActivity"
+    android:description="@string/habit_widget_description"
+    android:initialLayout="@layout/widget_habit"
+    android:previewLayout="@layout/widget_habit_preview"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="3600000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="100dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2" />

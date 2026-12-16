@@ -37,7 +37,10 @@ import java.io.OutputStream;
 // - alerts / setAlert / previewSound: vakit uyarıları (PrayerAlerts); açarken de bildirim izni istenir.
 // - pickSound / removeSound: cihazdan uyarı sesi ekleme (dosya seçici) ve eklenen sesi silme.
 // - exactAlarm / openExactAlarmSettings: uyarıların tam vaktinde gelmesi için kesin alarm izni (Android 12+).
-// Bunlar Tesbihat › Bildirim ayarları sayfasından (tesbihat-settings.js) çağrılır.
+// - habitAccount / habitRefresh: "Alışkanlıklarım" aracı (HabitWidget*). Hesap değişince (çıkış dahil) aracın
+//   anahtarları silinir; uygulamada çetele kaydedilince araç tazelenir. pin({ size: 'aliskanlik', groupId?, groupName? })
+//   aracı sabitler (grup verilmezse ayar ekranında seçilir).
+// Bunlar Tesbihat › Bildirim ayarları sayfasından (tesbihat-settings.js) ve grup sayfasından çağrılır.
 @CapacitorPlugin(
     name = "PrayerWidget",
     permissions = { @Permission(strings = { "android.permission.POST_NOTIFICATIONS" }, alias = PrayerWidgetPlugin.NOTIFICATIONS) }
@@ -74,6 +77,8 @@ public class PrayerWidgetPlugin extends Plugin {
         result.put("shortcut", TesbihatShortcut.pinnedCount(getContext()));
         // Alanın varlığı sitede Tefekkür araçları düğmelerini açar (Bir Ayet / Hadis / Vecize / Karışık).
         result.put("tefekkur", TefekkurWidgetRenderer.count(getContext()));
+        // Alanın varlığı sitede "Alışkanlıklarım" aracı düğmelerini açar.
+        result.put("habit", HabitWidgetRenderer.widgetIds(getContext()).length);
         call.resolve(result);
     }
 
@@ -87,6 +92,15 @@ public class PrayerWidgetPlugin extends Plugin {
         if ("tesbihat".equals(call.getString("size"))) {
             // Araç değil gerçek kısayol (TesbihatShortcut): uygulama ikonu gibi durur, klasöre konabilir.
             requested = TesbihatShortcut.requestPin(getContext());
+        } else if ("aliskanlik".equals(call.getString("size")) && canPin(manager)) {
+            // Sabitlenince HabitWidgetProvider grubu yazar ve grup + tema ekranını açar.
+            Intent pinned = new Intent(getContext(), HabitWidgetProvider.class)
+                .setAction(HabitWidgetProvider.ACTION_PINNED)
+                .putExtra(HabitWidgetRenderer.EXTRA_GROUP, call.getString("groupId", ""))
+                .putExtra(HabitWidgetProvider.EXTRA_GROUP_NAME, call.getString("groupName", ""));
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent callback = PendingIntent.getBroadcast(getContext(), 2, pinned, flags);
+            requested = manager.requestPinAppWidget(new ComponentName(getContext(), HabitWidgetProvider.class), null, callback);
         } else if (canPin(manager)) {
             String size = call.getString("size");
             Class<?> tefekkur = TefekkurWidgetRenderer.providerFor(size);
@@ -104,6 +118,25 @@ public class PrayerWidgetPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("requested", requested);
         call.resolve(result);
+    }
+
+    // { accountId | null }: uygulamadaki hesap. Değiştiyse önceki hesabın araç anahtarları silinir.
+    @PluginMethod
+    public void habitAccount(PluginCall call) {
+        if (HabitWidgetData.setAccount(getContext(), call.getString("accountId"))) {
+            HabitWidgetRenderer.refreshInBackground(getContext(), null, null);
+        }
+        call.resolve();
+    }
+
+    // { groupId? }: uygulamada çetele kaydedildi; o grubu gösteren araç sunucudan tazelenir.
+    @PluginMethod
+    public void habitRefresh(PluginCall call) {
+        if (HabitWidgetRenderer.widgetIds(getContext()).length > 0) {
+            String groupId = call.getString("groupId");
+            HabitWidgetRenderer.refreshInBackground(getContext(), null, groupId == null || groupId.isEmpty() ? null : groupId);
+        }
+        call.resolve();
     }
 
     @PluginMethod

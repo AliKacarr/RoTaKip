@@ -70,12 +70,14 @@
                     return null;
                 }
             },
-            // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' (sayac/tesbihat yalnız
-            // status() mini/shortcut, son dördü yalnız tefekkur döndürüyorsa). Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
-            async pin(size) {
+            // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' | 'aliskanlik'
+            // (sayac/tesbihat yalnız status() mini/shortcut, Tefekkür araçları yalnız tefekkur, aliskanlik yalnız habit
+            // döndürüyorsa; aliskanlik'te options { groupId, groupName } aracın grubunu baştan seçer).
+            // Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
+            async pin(size, options = {}) {
                 if (typeof PrayerWidget.pin !== 'function') return false;
                 try {
-                    return (await PrayerWidget.pin({ size })).requested === true;
+                    return (await PrayerWidget.pin({ ...options, size })).requested === true;
                 } catch (_error) {
                     return false;
                 }
@@ -147,6 +149,32 @@
                 PrayerWidget.openExactAlarmSettings?.().catch(() => {});
             }
         };
+    }
+
+    // "Alışkanlıklarım" ana ekran aracı (HabitWidget*.java): bir okuma grubunun bugünkü alışkanlıkları araçtan
+    // işaretlenir. Araç kendi anahtarıyla sunucuya yazar (src/server/modules/habit-widget); site yalnız şunları bildirir:
+    // - hesap değişti / çıkış yapıldı → önceki hesabın araç anahtarları silinir (setAccount),
+    // - uygulamada çetele kaydedildi → o grubu gösteren araç tazelenir (refresh, cetele-store.js).
+    // Bu yöntemleri bilmeyen eski derlemelerde tanımlanmaz.
+    if (PrayerWidget && typeof PrayerWidget.habitRefresh === 'function') {
+        window.RoTaKipHabitWidget = {
+            // Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
+            pin(groupId, groupName) {
+                return window.RoTaKipPrayerWidget.pin('aliskanlik', { groupId: groupId || '', groupName: groupName || '' });
+            },
+            refresh(groupId) {
+                PrayerWidget.habitRefresh({ groupId: groupId || '' }).catch(() => {});
+            }
+        };
+        // İnternet yokken (offline) ya da hesap henüz bilinmezken bir şey bildirilmez.
+        window.addEventListener('rotakip:account-changed', () => {
+            const current = window.RoTaKipAccount?.current?.();
+            if (current?.status === 'signed-in' && current.account?._id) {
+                PrayerWidget.habitAccount({ accountId: String(current.account._id) }).catch(() => {});
+            } else if (current?.status === 'signed-out') {
+                PrayerWidget.habitAccount({ accountId: null }).catch(() => {});
+            }
+        });
     }
 
     // Uygulamanın açılış ekranı (kitap ikonu) sayfa gelene kadar ekranda tutulur. Bu dosya çalıştığında

@@ -30,6 +30,8 @@ const { registerAuthRoutes } = require('./modules/auth/auth.routes');
 const { registerGoogleAuthRoutes } = require('./modules/auth/google-auth.routes');
 const { registerCeteleRoutes } = require('./modules/cetele/cetele.routes');
 const { createCeteleService } = require('./modules/cetele/cetele.service');
+const { registerHabitWidgetRoutes } = require('./modules/habit-widget/habit-widget.routes');
+const { createHabitWidgetService } = require('./modules/habit-widget/habit-widget.service');
 const { handleLoginStreak } = require('./modules/auth/login-streak.service');
 const { registerContentRoutes } = require('./modules/content/content.routes');
 const { getContentCollection } = require('./modules/content/content-db');
@@ -111,6 +113,7 @@ const ceteleService = createCeteleService({
   activeUserQuery: userVisibility.activeUserQuery,
   getGroupCollections: groupModels.getGroupCollections
 });
+const habitWidgetService = createHabitWidgetService({ ...accountModule, ...ceteleService, ...dateTime, ...readingEditPolicy, ...groupModels, isSafeGroupId });
 const announcementService = createAnnouncementService({
   getGroupCollections: groupModels.getGroupCollections,
   istanbulDateKey: dateTime.istanbulDateKey
@@ -148,6 +151,7 @@ const routeDependencies = {
   ...groupService,
   ...groupMonthStatsService,
   ...groupSettings,
+  ...habitWidgetService,
   ...ilahiService,
   ...inactiveMemberPolicy,
   ...invitationService,
@@ -191,6 +195,7 @@ registerGoogleAuthRoutes(app, routeDependencies);
 registerUserRoutes(app, routeDependencies);
 registerReadingRoutes(app, routeDependencies);
 registerCeteleRoutes(app, routeDependencies);
+registerHabitWidgetRoutes(app, routeDependencies);
 registerAnnouncementRoutes(app, routeDependencies);
 registerInvitationRoutes(app, routeDependencies);
 registerAdminAuthRoutes(app, routeDependencies);

@@ -143,6 +143,30 @@
         <receiver
             android:name=".TefekkurWidgetReceiver"
             android:exported="false" />
+        <!-- "Alışkanlıklarım" aracı (ilk yerleşim 4x2, boyutlandırılabilir): okuma grubunun bugünkü alışkanlıkları
+             araçtan işaretlenir (HabitWidgetRenderer). Grup ve tema ayar ekranında seçilir. -->
+        <receiver
+            android:name=".HabitWidgetProvider"
+            android:exported="false"
+            android:label="@string/habit_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/habit_widget_info" />
+        </receiver>
+        <!-- Alışkanlık aracının hap dokunuşları, sayfa okları, gece yarısı ve yeniden deneme alarmları. -->
+        <receiver
+            android:name=".HabitWidgetReceiver"
+            android:exported="false" />
+        <!-- Araçta "+" ya da not alışkanlığına dokununca açılan küçük giriş penceresi (uygulama açılmaz). -->
+        <activity
+            android:name=".HabitWidgetInputActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity="net.rotakip.app.habitinput"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="stateAlwaysVisible" />
         <!-- Vakit geçişi alarmı ve aracı yeniden kurması gereken sistem olayları (sistem yayınları için exported). -->
         <receiver
             android:name=".PrayerWidgetReceiver"

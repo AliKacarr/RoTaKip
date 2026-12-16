@@ -1,5 +1,6 @@
 'use strict';
 
+const { HabitWidgetToken } = require('../habit-widget/habit-widget.models');
 const { AccountData } = require('./account.models');
 const { AccountError } = require('./account.service');
 
@@ -94,6 +95,7 @@ function createAccountDeletion(dependencies) {
     const results = await Promise.allSettled([
       JoinRequest.deleteMany({ accountId }),
       AccountData.deleteMany({ accountId }),
+      HabitWidgetToken.deleteMany({ accountId }),
       GroupInvitation.deleteMany({ accountId }),
       accountService.invalidateAccountSessions(accountId),
       isDropboxHostedUrl(account.profileImage) ? deleteFromDropboxByUrl(account.profileImage) : Promise.resolve()

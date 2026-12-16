@@ -11,6 +11,7 @@ import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.RemoteViews;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -18,10 +19,12 @@ import android.widget.Toast;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import java.util.List;
 
 // Araç eklenirken (ve Android 12+'da araca uzun basıp "Ayarlar" ile) açılan tema ekranı: duvar kâğıdının
 // üstünde canlı önizleme, hazır temalar (Koyu, Açık, Yeşil, Şeffaf) ve arka plan opaklığı.
 // Konum burada seçilmez: araç, uygulamada Tesbihat sayfasında seçili konumu gösterir.
+// Alışkanlık aracında (HabitWidgetProvider) ayrıca grup seçilir: liste uygulamanın oturumuyla sunucudan gelir.
 public class PrayerWidgetConfigActivity extends Activity {
 
     // Bildirimler panelinden sabitlenip ana ekrana zaten eklenmiş araç (PrayerWidgetReceiver.ACTION_PINNED).
@@ -38,6 +41,10 @@ public class PrayerWidgetConfigActivity extends Activity {
     private int kind;
     // Tefekkür aracıysa türü ("ayet" … "karisik"); konum ve kesin alarm satırları gizlenir, önizleme ona göre çizilir.
     private String tefekkurType;
+    // Alışkanlık aracıysa seçili grup (yoksa null: Ekle düğmesi pasif).
+    private boolean habit;
+    private String habitGroupId;
+    private String habitGroupName = "";
     private String themeKey = "koyu";
     private int opacity = PrayerWidgetTheme.defaultOpacity("koyu");
 
@@ -63,6 +70,11 @@ public class PrayerWidgetConfigActivity extends Activity {
         }
         kind = PrayerWidgetRenderer.kind(this, appWidgetId);
         tefekkurType = TefekkurWidgetRenderer.typeOf(this, appWidgetId);
+        habit = HabitWidgetRenderer.isHabitWidget(this, appWidgetId);
+        if (habit) {
+            habitGroupId = HabitWidgetData.groupOf(this, appWidgetId);
+            if (habitGroupId != null) habitGroupName = HabitWidgetData.groupName(this, habitGroupId);
+        }
         PrayerWidgetTheme saved = PrayerWidgetTheme.load(this, appWidgetId);
         themeKey = saved.key;
         opacity = PrayerWidgetTheme.hasOpacity(themeKey) ? saved.opacity : PrayerWidgetTheme.defaultOpacity("koyu");
@@ -114,10 +126,19 @@ public class PrayerWidgetConfigActivity extends Activity {
         findViewById(R.id.config_exact_button).setBackground(rounded(0x142B67C4, 0, 18));
 
         selectTheme(themeKey);
-        fetchIfEmpty();
+        updateSaveButton();
+        if (habit) loadGroups();
+        else fetchIfEmpty();
     }
 
     private void renderLocation() {
+        if (habit) {
+            ((TextView) findViewById(R.id.config_title)).setText("Alışkanlık aracı");
+            ((TextView) findViewById(R.id.config_location)).setText(
+                "Seçtiğin grubun bugünkü alışkanlıklarını uygulamaya girmeden işaretlersin. Gece yarısı araç yeni güne geçer.");
+            findViewById(R.id.config_group_row).setVisibility(View.VISIBLE);
+            return;
+        }
         if (tefekkurType != null) {
             ((TextView) findViewById(R.id.config_title)).setText("Tefekkür aracı");
             String description;
@@ -168,12 +189,114 @@ public class PrayerWidgetConfigActivity extends Activity {
         }, "PrayerWidgetConfigFetch").start();
     }
 
+    // Hesabın grupları uygulamanın oturumuyla çekilir (HabitWidgetData.listGroups).
+    private void loadGroups() {
+        TextView hint = findViewById(R.id.config_group_hint);
+        hint.setText("Gruplar yükleniyor…");
+        new Thread(() -> {
+            List<String[]> groups;
+            boolean offline = false;
+            try {
+                groups = HabitWidgetData.listGroups();
+            } catch (Exception error) {
+                groups = null;
+                offline = true;
+            }
+            List<String[]> result = groups;
+            boolean failed = offline;
+            runOnUiThread(() -> {
+                if (!isFinishing()) renderGroups(result, failed);
+            });
+        }, "HabitWidgetConfigGroups").start();
+    }
+
+    private void renderGroups(List<String[]> groups, boolean offline) {
+        TextView hint = findViewById(R.id.config_group_hint);
+        LinearLayout list = findViewById(R.id.config_groups);
+        list.removeAllViews();
+        if (offline || groups == null || groups.isEmpty()) {
+            hint.setVisibility(View.VISIBLE);
+            if (offline) {
+                hint.setText(habitGroupId == null
+                    ? "Bağlantı yok; gruplar yüklenemedi. İnternete bağlanıp yeniden deneyin."
+                    : "Bağlantı yok; grup listesi yüklenemedi. Seçili grup: " + habitGroupName);
+            } else {
+                hint.setText(groups == null
+                    ? "Aracı kullanmak için önce uygulamada hesabınla giriş yap."
+                    : "Henüz bir okuma grubuna üye değilsin.");
+                habitGroupId = null;
+            }
+            updateSaveButton();
+            renderPreview();
+            return;
+        }
+        hint.setVisibility(View.GONE);
+        boolean found = false;
+        for (String[] group : groups) {
+            if (group[0].equals(habitGroupId)) {
+                found = true;
+                habitGroupName = group[1];
+            }
+        }
+        // Artık üye olunmayan grup seçili kalmaz; tek grup varsa kendiliğinden seçilir.
+        if (!found) {
+            habitGroupId = groups.size() == 1 ? groups.get(0)[0] : null;
+            habitGroupName = groups.size() == 1 ? groups.get(0)[1] : "";
+        }
+        for (String[] group : groups) {
+            TextView row = new TextView(this);
+            row.setText(group[1]);
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            row.setSingleLine(true);
+            row.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            row.setPadding(dp(14), dp(11), dp(14), dp(11));
+            row.setTag(group[0]);
+            row.setOnClickListener(view -> {
+                habitGroupId = group[0];
+                habitGroupName = group[1];
+                styleGroupRows();
+                updateSaveButton();
+                renderPreview();
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.bottomMargin = dp(6);
+            list.addView(row, params);
+        }
+        if (groups.size() > 4) {
+            View scroll = findViewById(R.id.config_groups_scroll);
+            scroll.getLayoutParams().height = dp(4 * 50);
+            scroll.requestLayout();
+        }
+        styleGroupRows();
+        updateSaveButton();
+        renderPreview();
+    }
+
+    private void styleGroupRows() {
+        LinearLayout list = findViewById(R.id.config_groups);
+        for (int i = 0; i < list.getChildCount(); i++) {
+            TextView row = (TextView) list.getChildAt(i);
+            boolean selected = row.getTag().equals(habitGroupId);
+            row.setBackground(rounded(selected ? 0x142B67C4 : 0xFFFFFFFF, selected ? CHIP_SELECTED : CHIP_BORDER, 14));
+            row.setTextColor(selected ? CHIP_SELECTED : TEXT_DARK);
+            row.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
+    }
+
+    private void updateSaveButton() {
+        TextView save = findViewById(R.id.config_save);
+        boolean enabled = !habit || habitGroupId != null;
+        save.setEnabled(enabled);
+        save.setAlpha(enabled ? 1f : 0.45f);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         // İzin ekranından dönünce uyarı kalkar.
         // Tefekkür araçları saat başında birkaç dakika sapabilir, kesin alarm istemez.
-        exactRow.setVisibility(tefekkurType != null || PrayerWidgetRenderer.canScheduleExact(this) ? View.GONE : View.VISIBLE);
+        exactRow.setVisibility(tefekkurType != null || habit || PrayerWidgetRenderer.canScheduleExact(this) ? View.GONE : View.VISIBLE);
     }
 
     private void selectTheme(String key) {
@@ -195,6 +318,15 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private void renderPreview() {
         if (preview == null) return;
+        if (habit) {
+            float width = 320;
+            float height = 170;
+            RemoteViews views = HabitWidgetRenderer.buildPreview(this, appWidgetId, habitGroupId, habitGroupName, width, height,
+                PrayerWidgetTheme.of(themeKey, opacity), System.currentTimeMillis());
+            preview.removeAllViews();
+            preview.addView(views.apply(this, preview), new FrameLayout.LayoutParams(dp(width), dp(height), android.view.Gravity.CENTER));
+            return;
+        }
         if (tefekkurType != null) {
             float width = 320;
             float height = 160;
@@ -215,6 +347,10 @@ public class PrayerWidgetConfigActivity extends Activity {
     }
 
     private void confirm() {
+        if (habit && habitGroupId == null) {
+            Toast.makeText(this, "Bir grup seçin", Toast.LENGTH_SHORT).show();
+            return;
+        }
         PrayerWidgetTheme.save(this, appWidgetId, themeKey, PrayerWidgetTheme.hasOpacity(themeKey) ? opacity : 0);
         AppWidgetManager manager = AppWidgetManager.getInstance(this);
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
@@ -224,6 +360,14 @@ public class PrayerWidgetConfigActivity extends Activity {
         Toast.makeText(getApplicationContext(), added ? "Araç ana ekrana eklendi" : "Araç ayarları kaydedildi", Toast.LENGTH_SHORT).show();
         options.putBoolean("rotakip_configured", true);
         manager.updateAppWidgetOptions(appWidgetId, options);
+        if (habit) {
+            HabitWidgetData.setGroup(this, appWidgetId, habitGroupId, habitGroupName);
+            // Anahtar yoksa uygulamanın oturumuyla alınır, sonra bugünün alışkanlıkları çekilir.
+            HabitWidgetRenderer.refreshInBackground(this, null, habitGroupId);
+            setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId));
+            finish();
+            return;
+        }
         if (tefekkurType != null) {
             TefekkurWidgetRenderer.updateAll(this);
             // Metin yoksa (ya da liste bitmek üzereyse) arka planda indirilir.
