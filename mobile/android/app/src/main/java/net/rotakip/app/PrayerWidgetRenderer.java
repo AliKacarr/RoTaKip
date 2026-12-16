@@ -218,6 +218,8 @@ final class PrayerWidgetRenderer {
     // Sayaç (1x1, yana 2x1'e kadar genişletilebilir): sıradaki vaktin adı ("Akşama") ve altında kalan süre
     // ("01:03"). 1x1 hücre uygulama adı için uzundur: zemin hücre genişliğinde, üste yaslı bir kare olur (uygulama
     // ikonlarıyla aynı hizada) ve yazılar o kareye ortalanır. Yana genişletilince bütün alan kullanılır.
+    private static final float MINI_TEXT_SCALE = 0.88f;
+
     private static RemoteViews buildMini(Context context, float widthDp, float heightDp,
                                          PrayerWidgetData.Snapshot snapshot, PrayerWidgetTheme theme, boolean loading) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_mini);
@@ -238,10 +240,11 @@ final class PrayerWidgetRenderer {
 
         // Süre adın 1.3 katı; ikisi alt alta kareye sığar. Genişlikte "01:03" (~2.7 birim) ve vaktin adı
         // (harf başına ~0.56 birim) sığmalı; ad kısa olan vakitlerde ("İmsaka") yazı biraz daha büyük olur.
+        // Sığan en büyük boyut kareyi kenarına kadar doldurduğu için %12 küçültülür (MINI_TEXT_SCALE).
         String label = snapshot.hasData && snapshot.nextIndex >= 0 ? PrayerWidgetData.TO_LABELS[snapshot.nextIndex] : "İkindiye";
         float inner = widthDp - 12;
         float size = Math.min(inner / (label.length() * 0.56f), inner / (2.7f * 1.3f));
-        size = clamp(Math.min(size, (boxHeight - 12) / (2.3f * 1.25f)), 8f, 24f);
+        size = clamp(Math.min(size, (boxHeight - 12) / (2.3f * 1.25f)) * MINI_TEXT_SCALE, 8f, 24f);
         if (!snapshot.hasData || snapshot.nextIndex < 0) {
             views.setViewVisibility(R.id.widget_content, View.GONE);
             views.setViewVisibility(R.id.widget_message, View.VISIBLE);

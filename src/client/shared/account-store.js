@@ -62,9 +62,9 @@
         let response;
         try {
             response = await fetch(url, options);
-        } catch (_error) {
+        } catch (error) {
             // status'suz hata = sunucuya ulaşılamadı (refresh bunu 'offline' sayar).
-            throw new Error('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.');
+            throw new Error('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.', { cause: error });
         }
         let data = {};
         try {

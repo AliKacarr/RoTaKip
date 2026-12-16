@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zikirmatik aracı, şerit düzeni (alçak ve geniş, ör. 3x1 / 4x1): solda halka + sayı, ortada zikir adı ve
+     "Tur · Toplam", sağda Sıfırla. Halka aracın yüksekliğinde kare durur (adjustViewBounds). Değerler
+     ZikirmatikWidgetRenderer.build'de verilir; görünümlerin kimlikleri dikey düzenle aynıdır. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_prayer_background" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="8dp">
+
+        <FrameLayout
+            android:id="@+id/zikir_tap"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent">
+
+            <ImageView
+                android:id="@+id/zikir_ring_track"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/widget_zikirmatik_ring_track" />
+
+            <ImageView
+                android:id="@+id/zikir_ring_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/widget_zikirmatik_ring_sample" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/zikir_count"
+                    style="@style/PrayerWidgetText.Time"
+                    android:includeFontPadding="false"
+                    android:text="17"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/zikir_target"
+                    style="@style/PrayerWidgetText.Time"
+                    android:text="/ 33"
+                    android:textColor="#B3FFFFFF"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/zikir_info"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/zikir_name"
+                style="@style/PrayerWidgetText"
+                android:text="Sübhânallah"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/zikir_stats"
+                style="@style/PrayerWidgetText.Time"
+                android:layout_marginTop="2dp"
+                android:text="Tur 2 · Toplam 83"
+                android:textColor="#B3FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/zikir_reset"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:minWidth="38dp">
+
+            <ImageView
+                android:id="@+id/zikir_reset_icon"
+                android:layout_width="38dp"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/widget_zikirmatik_reset" />
+
+            <TextView
+                android:id="@+id/zikir_reset_confirm"
+                style="@style/ZikirmatikWidgetConfirm" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

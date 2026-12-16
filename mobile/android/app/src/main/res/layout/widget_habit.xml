@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Alışkanlıklarım" ana ekran aracı (HabitWidgetRenderer): üstte grup adı ve gün, ortada alışkanlıklar ve
-     aralarındaki boşluklar (widget_habit_gap*)
-     (alan satırları ve hapları çizimde addView ile eklenir), altta durum yazısı ve sayfa okları. Araç
-     büyüdükçe bir sayfaya daha çok alışkanlık sığar; sığmayanlar sonraki sayfalardadır. -->
+<!-- "Alışkanlıklarım" ana ekran aracı (HabitWidgetRenderer): üstte grup adı ve gün (bir sorun varken günün
+     yerinde uyarı), ortada alışkanlıklar ve aralarındaki boşluklar (widget_habit_gap*; alan satırları ve hapları
+     çizimde addView ile eklenir), birden çok sayfa varsa altta sayfa okları. Araç büyüdükçe bir sayfaya daha çok
+     alışkanlık sığar; sığmayanlar sonraki sayfalardadır. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -60,16 +60,9 @@
             android:id="@+id/habit_footer"
             android:layout_width="match_parent"
             android:layout_height="26dp"
-            android:gravity="center_vertical"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
-
-            <TextView
-                android:id="@+id/habit_status"
-                style="@style/PrayerWidgetText"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:textSize="13sp" />
 
             <ImageView
                 android:id="@+id/habit_prev"

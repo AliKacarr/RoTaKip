@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zikirmatik aracının halka izi (tam halka). Ölçüsü widget_zikirmatik_ring_progress ile aynıdır (iç yarıçap 40,
+     kalınlık 8 / 100); ImageView fitCenter ile kare kalarak büyür. Rengi temaya göre setColorFilter ile verilir,
+     buradaki saydamlık korunur. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:innerRadiusRatio="2.5"
+    android:shape="ring"
+    android:thicknessRatio="12.5"
+    android:useLevel="false">
+    <solid android:color="#33FFFFFF" />
+    <size
+        android:width="100dp"
+        android:height="100dp" />
+</shape>

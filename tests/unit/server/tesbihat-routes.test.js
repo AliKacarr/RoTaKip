@@ -7,7 +7,8 @@ const { registerTesbihatRoutes } = require('../../../src/server/modules/tesbihat
 const {
   createTesbihatService,
   parseDayCount,
-  parseLocationId
+  parseLocationId,
+  parseMonthRange
 } = require('../../../src/server/modules/tesbihat/tesbihat.service');
 const { shiftDateKey } = require('../../../src/server/shared/date-time');
 
@@ -149,6 +150,31 @@ test('namaz vakitleri bugünden başlayarak istenen gün aralığını döndür�
   assert.equal(response.body.today, '2026-11-22');
   assert.deepEqual(response.body.location, { locationId: 9432, il: 'Elazığ', ilce: 'Elazığ', plaka: '23' });
   assert.deepEqual(response.body.times.map(row => row.tarih), ['2026-11-22', '2026-11-23']);
+});
+
+test('imsakiye için ay parametresi ayın ilk ve son gününe çevrilir', () => {
+  assert.deepEqual(parseMonthRange('2026-02'), { start: '2026-02-01', end: '2026-02-28' });
+  assert.deepEqual(parseMonthRange('2028-02'), { start: '2028-02-01', end: '2028-02-29' });
+  assert.deepEqual(parseMonthRange('2026-12'), { start: '2026-12-01', end: '2026-12-31' });
+  assert.equal(parseMonthRange('2026-13'), null);
+  assert.equal(parseMonthRange('2026-1'), null);
+  assert.equal(parseMonthRange('1999-05'), null);
+  assert.equal(parseMonthRange({ $gt: '' }), null);
+});
+
+test('namaz vakitleri `month` verilince o ayın tamamını döndürür, geçersiz ayı reddeder', async () => {
+  const app = registerWith(createTesbihatService({ getDb: () => fakeDb }));
+  const handler = app.routes.get('/api/prayer-times');
+
+  const response = createResponse();
+  await handler({ query: { locationId: '9432', month: '2026-11' } }, response);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.today, '2026-11-22');
+  assert.deepEqual(response.body.times.map(row => row.tarih), ['2026-11-21', '2026-11-22', '2026-11-23', '2026-11-30']);
+
+  const invalid = createResponse();
+  await handler({ query: { locationId: '9432', month: '2026-11-01' } }, invalid);
+  assert.equal(invalid.statusCode, 400);
 });
 
 test('namaz vakitleri geçersiz veya bilinmeyen konumu reddeder', async () => {

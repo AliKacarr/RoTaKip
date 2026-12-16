@@ -30,8 +30,20 @@
         customText: '',
         editing: false,
         // Her zikrin hedef, sayaç, tur ve toplamı ayrı tutulur: { [presetKey]: { target, count, laps, total } }
-        counters: {}
+        counters: {},
+        // Ana ekran aracıyla ortak kayıt (uygulamada): her kayıtta artar; okuma sürerken ekranda değişiklik yapıldıysa
+        // okunan kayıt uygulanmaz. Okuma sürerken gelen dokunuşlar bekletilir, okunan kaydın üstüne sayılır.
+        revision: 0,
+        syncing: false,
+        queuedTaps: 0
     };
+
+    // Uygulamada sayaç ana ekrandaki Zikirmatik aracıyla ortaktır (native-app.js RoTaKipZikirmatikWidget). Asıl kayıt
+    // uygulamadadır: burada her değişiklik oraya da yazılır; görünüm açılınca ve uygulamaya dönülünce (araçta
+    // sayılmış olabilir) oradan okunur. Tarayıcıda ve bu köprüyü bilmeyen eski uygulamalarda yalnız localStorage.
+    function widgetBridge() {
+        return window.RoTaKipZikirmatikWidget || null;
+    }
 
     function queryElements() {
         const view = document.querySelector('.tefekkur-view[data-view="zikirmatik"]');
@@ -52,7 +64,8 @@
             targets: Array.from(view.querySelectorAll('.tefekkur-zikir-targets [data-target]')),
             reset: document.getElementById('tefekkurZikirReset'),
             clear: document.getElementById('tefekkurZikirClear'),
-            vibration: document.getElementById('tefekkurZikirVibration')
+            vibration: document.getElementById('tefekkurZikirVibration'),
+            widget: document.getElementById('tefekkurZikirWidget')
         };
     }
 
@@ -91,31 +104,125 @@
         state.counters[state.preset] = { target: state.target, count: state.count, laps: state.laps, total: state.total };
     }
 
+    // Kayıt (localStorage ya da uygulamanın ortak kaydı) ekrana yüklenir. Kurallar ana ekran aracında da aynıdır
+    // (ZikirmatikWidgetData.java); zikirler ya da hedefler değişirse orası da güncellenmelidir.
+    function applyStored(stored) {
+        if (!stored || typeof stored !== 'object') return false;
+        state.preset = findPreset(stored.preset).key;
+        state.customText = normalizeCustomText(stored.customText);
+        state.counters = {};
+        if (stored.counters && typeof stored.counters === 'object') {
+            PRESETS.forEach(preset => {
+                const counter = normalizeCounter(stored.counters[preset.key], preset);
+                if (counter) state.counters[preset.key] = counter;
+            });
+        } else {
+            // Eski kayıt biçimi: tek sayaç vardı, seçili zikre aktarılır.
+            const counter = normalizeCounter(stored, findPreset(state.preset));
+            if (counter) state.counters[state.preset] = counter;
+        }
+        applyCounter(state.preset);
+        return true;
+    }
+
     function loadState() {
         try {
-            const stored = JSON.parse(ns.readStorage(STATE_STORAGE_KEY) || 'null');
-            if (!stored || typeof stored !== 'object') return;
-            state.preset = findPreset(stored.preset).key;
-            state.customText = normalizeCustomText(stored.customText);
-            if (stored.counters && typeof stored.counters === 'object') {
-                PRESETS.forEach(preset => {
-                    const counter = normalizeCounter(stored.counters[preset.key], preset);
-                    if (counter) state.counters[preset.key] = counter;
-                });
-            } else {
-                // Eski kayıt biçimi: tek sayaç vardı, seçili zikre aktarılır.
-                const counter = normalizeCounter(stored, findPreset(state.preset));
-                if (counter) state.counters[state.preset] = counter;
-            }
-            applyCounter(state.preset);
+            applyStored(JSON.parse(ns.readStorage(STATE_STORAGE_KEY) || 'null'));
         } catch (_error) {
             // Bozuk kayıt yok sayılır; sayaç sıfırdan başlar.
         }
     }
 
-    function saveState() {
+    function serializeState() {
         captureCounter();
-        ns.writeStorage(STATE_STORAGE_KEY, JSON.stringify({ preset: state.preset, counters: state.counters, customText: state.customText }));
+        return JSON.stringify({ preset: state.preset, counters: state.counters, customText: state.customText });
+    }
+
+    function saveState() {
+        const serialized = serializeState();
+        state.revision += 1;
+        ns.writeStorage(STATE_STORAGE_KEY, serialized);
+        widgetBridge()?.save(serialized, state.vibrationEnabled);
+    }
+
+    // Araç, bu sürümde uygulamadaki Zikirmatik hiç açılmadan kullanıldıysa iki kayıt toplanır: ne bu cihazdaki eski
+    // sayım ne araçta sayılanlar kaybolur. Zikir seçimi araçtaki kalır, serbest zikir yazısı buradaki.
+    function mergeStored(remote) {
+        if (!remote || typeof remote !== 'object' || !remote.counters || typeof remote.counters !== 'object') return false;
+        captureCounter();
+        PRESETS.forEach(preset => {
+            const theirs = normalizeCounter(remote.counters[preset.key], preset);
+            if (!theirs) return;
+            const ours = state.counters[preset.key];
+            if (!ours) {
+                state.counters[preset.key] = theirs;
+                return;
+            }
+            const merged = {
+                target: ours.target,
+                count: ours.count + theirs.count,
+                laps: ours.laps + theirs.laps,
+                total: ours.total + theirs.total
+            };
+            if (merged.target > 0 && merged.count >= merged.target) {
+                merged.laps += Math.floor(merged.count / merged.target);
+                merged.count %= merged.target;
+            }
+            state.counters[preset.key] = merged;
+        });
+        state.preset = findPreset(remote.preset).key;
+        applyCounter(state.preset);
+        return true;
+    }
+
+    // Uygulamanın ortak kaydını okur (araçta sayılmış olabilir). Uygulamada henüz kayıt yoksa (aracı bilen sürüme ilk
+    // geçiş) bu cihazdaki sayaç oraya taşınır; kayıt yalnız araçta oluşmuşsa ikisi toplanır.
+    async function syncWithWidget() {
+        const bridge = widgetBridge();
+        if (!bridge || state.syncing) return;
+        state.syncing = true;
+        const revision = state.revision;
+        let data = null;
+        try {
+            data = await bridge.read();
+        } finally {
+            state.syncing = false;
+        }
+        if (data && revision === state.revision && !state.editing) {
+            if (typeof data.state === 'string') {
+                try {
+                    const remote = JSON.parse(data.state);
+                    if (data.fromApp === false) {
+                        if (mergeStored(remote)) saveState();
+                    } else if (applyStored(remote)) {
+                        ns.writeStorage(STATE_STORAGE_KEY, data.state);
+                    }
+                } catch (_error) {
+                    // Bozuk kayıt uygulanmaz; bir sonraki sayımda bu cihazdaki kayıt yazılır.
+                }
+            } else {
+                bridge.save(serializeState(), state.vibrationEnabled);
+            }
+        }
+        const queued = state.queuedTaps;
+        state.queuedTaps = 0;
+        if (state.elements) render();
+        for (let tap = 0; tap < queued; tap += 1) increment();
+    }
+
+    // "Ana ekrana ekle" düğmesi yalnız uygulamada, başlatıcı destekliyorsa ve henüz bir Zikirmatik aracı yoksa görünür.
+    async function refreshWidgetOffer() {
+        const bridge = widgetBridge();
+        const button = state.elements?.widget;
+        if (!button) return;
+        button.hidden = !(bridge && await bridge.canOffer());
+    }
+
+    async function pinWidget() {
+        const requested = await widgetBridge()?.pin();
+        if (!requested) {
+            ns.toast('Telefonunuz aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip\'i seçin.', 'error');
+        }
     }
 
     function vibrate(pattern) {
@@ -214,6 +321,10 @@
     }
 
     function increment() {
+        if (state.syncing) {
+            state.queuedTaps += 1;
+            return;
+        }
         state.count += 1;
         state.total += 1;
         if (state.target > 0 && state.count >= state.target) {
@@ -316,6 +427,10 @@
             else startEdit();
         });
         input.addEventListener('click', event => event.stopPropagation());
+        state.elements.widget?.addEventListener('click', event => {
+            event.stopPropagation();
+            pinWidget();
+        });
         input.addEventListener('blur', () => finishEdit(true));
         input.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
@@ -338,9 +453,19 @@
         vibration.addEventListener('click', () => {
             state.vibrationEnabled = !state.vibrationEnabled;
             ns.writeStorage(VIBRATION_STORAGE_KEY, state.vibrationEnabled ? 'on' : 'off');
+            // Ana ekran aracı da bu ayara uyar.
+            widgetBridge()?.setVibration(state.vibrationEnabled);
             render();
             vibrate(20);
         });
+        // Ana ekrandan uygulamaya dönülünce araçta sayılanlar ekrana gelir; araç eklendiyse düğme gizlenir.
+        if (widgetBridge()) {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState !== 'visible') return;
+                syncWithWidget();
+                refreshWidgetOffer();
+            });
+        }
     }
 
     ns.zikirmatik = {
@@ -352,12 +477,16 @@
             bindEvents();
             render();
             window.addEventListener('resize', fitCard);
+            syncWithWidget();
+            refreshWidgetOffer();
         },
         show() {
             render();
             // Görünüm açılırken yerleşim oturduktan sonra ölçülür.
             fitCard();
             window.requestAnimationFrame(fitCard);
+            syncWithWidget();
+            refreshWidgetOffer();
         }
     };
 })();

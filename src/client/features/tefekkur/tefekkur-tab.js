@@ -53,6 +53,8 @@
         if (section.kind === 'radio') return { view: 'radio', bolum: key };
         if (section.kind === 'zikirmatik') return { view: 'zikirmatik', bolum: key };
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
+        if (section.kind === 'kible') return { view: 'kible', bolum: key };
+        if (section.kind === 'imsakiye') return { view: 'imsakiye', bolum: key };
         // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
             const kind = ns.kuranProgress.isKind(requestedMode) ? requestedMode : ns.kuran.preferredList();
@@ -164,6 +166,9 @@
         // İlahi sayfasından ayrılınca çalan ilahi köşede mini oynatıcıya dönüşür.
         if (route.view !== 'ilahi') ns.ilahi.hide();
         if (route.view !== 'kuran') ns.kuran.hide();
+        // Kıble görünümü kapanınca yön algılayıcısı dinlenmez (pil); imsakiyenin dakika sayacı durur.
+        if (route.view !== 'kible') ns.kible.hide();
+        if (route.view !== 'imsakiye') ns.imsakiye.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
         if (route.view !== 'home') logTefekkurView(route);
 
@@ -179,6 +184,10 @@
             await ns.ilahi.show();
         } else if (route.view === 'kuran') {
             await ns.kuran.show(route.mod);
+        } else if (route.view === 'kible') {
+            ns.kible.show();
+        } else if (route.view === 'imsakiye') {
+            await ns.imsakiye.show();
         }
         return sequence === renderSequence;
     }
@@ -305,6 +314,8 @@
         ns.radio.init();
         ns.ilahi.init();
         ns.kuran.init();
+        ns.kible.init();
+        ns.imsakiye.init();
         ns.favorites.init();
         bindEvents();
         await render(readRoute());
@@ -330,6 +341,8 @@
         destroy() {
             ns.ilahi.leaveTab();
             ns.kuran.leaveTab();
+            ns.kible.hide();
+            ns.imsakiye.hide();
         }
     };
 })();

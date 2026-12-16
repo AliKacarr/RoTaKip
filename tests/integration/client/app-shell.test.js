@@ -489,14 +489,25 @@ test('global fragmentler grup içeriği taşımaz', () => {
   const tefekkur = readPublic('fragments/tefekkur.html');
   assert.deepEqual(
     Array.from(tefekkur.matchAll(/class="tefekkur-section-row" data-section="([^"]+)"/g), match => match[1]),
-    ['esma', 'ayet', 'hadis', 'dua', 'risale', 'kuran', 'kuran-radyo', 'risalet-radyo', 'ilahi', 'zikirmatik', 'kaydedilenler']
+    ['esma', 'ayet', 'hadis', 'dua', 'risale', 'kuran', 'kuran-radyo', 'risalet-radyo', 'ilahi', 'zikirmatik', 'kible', 'imsakiye', 'kaydedilenler']
   );
   assert.equal((tefekkur.match(/class="tefekkur-section-list"/g) || []).length, 1);
   assert.doesNotMatch(tefekkur, /tefekkur-home-hero|tefekkur-list-heading|data-section="vecize"/);
   assert.deepEqual(
     Array.from(tefekkur.matchAll(/class="tefekkur-view" data-view="([^"]+)"/g), match => match[1]),
-    ['home', 'slider', 'zikirmatik', 'radio', 'ilahi', 'kuran']
+    ['home', 'slider', 'zikirmatik', 'radio', 'ilahi', 'kuran', 'kible', 'imsakiye']
   );
+  // Kıble: tanıtım → durum → canlı pusula (kadran + dik tutuş şeridi + özet kartı); İmsakiye: ay çubuğu + yapışkan başlıklı tablo.
+  assert.match(tefekkur, /id="tefekkurKibleIntro"[\s\S]*?id="tefekkurKibleStart"[\s\S]*?id="tefekkurKibleStatus"[\s\S]*?id="tefekkurKibleRetry"[\s\S]*?id="tefekkurKibleLive"[\s\S]*?id="tefekkurKibleDial"[\s\S]*?id="tefekkurKibleTapeStrip"[\s\S]*?id="tefekkurKibleSummary"/);
+  // Başlıkta Bugüne dön ve il adı, konum düğmesinin solunda durur.
+  assert.match(tefekkur, /id="tefekkurImsakiyeToday"[\s\S]*?id="tefekkurImsakiyePlace"[\s\S]*?id="tefekkurImsakiyeLocation"[\s\S]*?id="tefekkurImsakiyePrev"[\s\S]*?id="tefekkurImsakiyeMonth"[\s\S]*?id="tefekkurImsakiyeNext"[\s\S]*?class="tefekkur-imsakiye-table"[\s\S]*?id="tefekkurImsakiyeBody"/);
+  assert.match(readClient('features/tefekkur/tefekkur-imsakiye.css'), /\.tefekkur-imsakiye-card\s*\{[^}]*overflow:\s*clip;/);
+  assert.match(readClient('features/tefekkur/tefekkur-imsakiye.css'), /thead th\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/);
+  assert.match(readClient('features/tefekkur/tefekkur-imsakiye.js'), /\/api\/prayer-times\?locationId=\$\{encodeURIComponent\(locationId\)\}&month=\$\{monthKey\}/);
+  assert.match(readPublic('offline-worker.js'), /prayerMonthUrl = \(locationId, month\) => `\/api\/prayer-times\?locationId=\$\{encodeURIComponent\(locationId\)\}&month=\$\{month\}`/);
+  // Kıble görünümünden çıkınca yön algılayıcısı bırakılır.
+  assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /if \(route\.view !== 'kible'\) ns\.kible\.hide\(\);/);
+  assert.match(readClient('features/tefekkur/tefekkur-kible.js'), /removeEventListener\(state\.sensor\.type, state\.sensor\.handler\)/);
   // Kur'an-ı Kerim: aynı sahne düzeni; Sureler/Cüzler sekmeleri, ilerleme, devam kartı ve arama listeden önce gelir.
   assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
   // İlahi çaları: YouTube sahnesi kalıcı bir yer tutucuya oturur; kontroller sade ve sıralı kalır.

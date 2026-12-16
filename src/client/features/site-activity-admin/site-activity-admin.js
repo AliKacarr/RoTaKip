@@ -241,7 +241,11 @@ function createRefreshButton(button) {
           zikirmatik: 'Zikirmatik',
           ilahi: 'İlahiler',
           'kuran-radyo': 'Diyanet Kur\'an Radyo',
-          'risalet-radyo': 'Diyanet Risalet Radyo'
+          'risalet-radyo': 'Diyanet Risalet Radyo',
+          kuran: 'Kur\'an-ı Kerim',
+          kaydedilenler: 'Kaydedilenler',
+          kible: 'Kıble',
+          imsakiye: 'İmsakiye'
         };
         const modeLabels = { metin: 'metin', resim: 'resim' };
         const label = sectionLabels[log.section] || 'Bir bölüm';

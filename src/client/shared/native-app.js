@@ -70,9 +70,10 @@
                     return null;
                 }
             },
-            // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' | 'aliskanlik'
-            // (sayac/tesbihat yalnız status() mini/shortcut, Tefekkür araçları yalnız tefekkur, aliskanlik yalnız habit
-            // döndürüyorsa; aliskanlik'te options { groupId, groupName } aracın grubunu baştan seçer).
+            // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' | 'aliskanlik' |
+            // 'zikirmatik' (sayac/tesbihat yalnız status() mini/shortcut, Tefekkür araçları yalnız tefekkur, aliskanlik
+            // yalnız habit, zikirmatik yalnız zikirmatik döndürüyorsa; aliskanlik'te options { groupId, groupName }
+            // aracın grubunu baştan seçer).
             // Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
             async pin(size, options = {}) {
                 if (typeof PrayerWidget.pin !== 'function') return false;
@@ -195,6 +196,39 @@
                 PrayerWidget.habitAccount({ accountId: null }).catch(() => {});
             }
         });
+    }
+
+    // Zikirmatik ana ekran aracı (ZikirmatikWidget*.java): sayaç uygulamadaki Zikirmatik ile ortaktır. Asıl kayıt
+    // uygulamadadır (ZikirmatikWidgetData); tefekkur-zikirmatik.js her değişiklikte kaydın tamamını yazar (save),
+    // ekran açılınca ve uygulamaya dönülünce okur (read). Bu yöntemleri bilmeyen eski derlemelerde tanımlanmaz.
+    if (PrayerWidget && typeof PrayerWidget.zikirmatik === 'function') {
+        window.RoTaKipZikirmatikWidget = {
+            // { state: JSON metni | null (hiç yazılmamış), vibration }; okunamazsa null.
+            async read() {
+                try {
+                    return await PrayerWidget.zikirmatik();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // state: localStorage'daki kaydın JSON metni. Çağrılar sırayla işlenir; araçlar hemen yeniden çizilir.
+            save(state, vibration) {
+                PrayerWidget.saveZikirmatik({ state, vibration: vibration !== false }).catch(() => {});
+            },
+            // Yalnız titreşim ayarı (sayaç kaydına dokunmaz).
+            setVibration(enabled) {
+                PrayerWidget.saveZikirmatik({ vibration: enabled === true }).catch(() => {});
+            },
+            // Ana ekrana eklenebiliyorsa ve henüz eklenmiş bir Zikirmatik aracı yoksa true.
+            async canOffer() {
+                const status = await window.RoTaKipPrayerWidget.status();
+                return Boolean(status?.canPin) && status.zikirmatik === 0;
+            },
+            // Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
+            pin() {
+                return window.RoTaKipPrayerWidget.pin('zikirmatik');
+            }
+        };
     }
 
     // Uygulamanın açılış ekranı (kitap ikonu) sayfa gelene kadar ekranda tutulur. Bu dosya çalıştığında

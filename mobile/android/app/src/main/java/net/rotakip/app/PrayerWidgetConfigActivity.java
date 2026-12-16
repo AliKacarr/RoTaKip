@@ -25,6 +25,7 @@ import java.util.List;
 // üstünde canlı önizleme, hazır temalar (Koyu, Açık, Yeşil, Şeffaf) ve arka plan opaklığı.
 // Konum burada seçilmez: araç, uygulamada Tesbihat sayfasında seçili konumu gösterir.
 // Alışkanlık aracında (HabitWidgetProvider) ayrıca grup seçilir: liste uygulamanın oturumuyla sunucudan gelir.
+// Zikirmatik aracında (ZikirmatikWidgetProvider) yalnız tema seçilir; sayaç uygulamadaki Zikirmatik ile ortaktır.
 public class PrayerWidgetConfigActivity extends Activity {
 
     // Bildirimler panelinden sabitlenip ana ekrana zaten eklenmiş araç (PrayerWidgetReceiver.ACTION_PINNED).
@@ -43,6 +44,8 @@ public class PrayerWidgetConfigActivity extends Activity {
     private String tefekkurType;
     // Alışkanlık aracıysa seçili grup (yoksa null: Ekle düğmesi pasif).
     private boolean habit;
+    // Zikirmatik aracıysa konum, kesin alarm ve indirme yoktur; önizleme ortak sayaçla çizilir.
+    private boolean zikirmatik;
     private String habitGroupId;
     private String habitGroupName = "";
     private String themeKey = "koyu";
@@ -71,6 +74,7 @@ public class PrayerWidgetConfigActivity extends Activity {
         kind = PrayerWidgetRenderer.kind(this, appWidgetId);
         tefekkurType = TefekkurWidgetRenderer.typeOf(this, appWidgetId);
         habit = HabitWidgetRenderer.isHabitWidget(this, appWidgetId);
+        zikirmatik = ZikirmatikWidgetRenderer.isZikirmatikWidget(this, appWidgetId);
         if (habit) {
             habitGroupId = HabitWidgetData.groupOf(this, appWidgetId);
             if (habitGroupId != null) habitGroupName = HabitWidgetData.groupName(this, habitGroupId);
@@ -128,7 +132,7 @@ public class PrayerWidgetConfigActivity extends Activity {
         selectTheme(themeKey);
         updateSaveButton();
         if (habit) loadGroups();
-        else fetchIfEmpty();
+        else if (!zikirmatik) fetchIfEmpty();
     }
 
     private void renderLocation() {
@@ -138,6 +142,13 @@ public class PrayerWidgetConfigActivity extends Activity {
                 "Seçtiğin grubun bugünkü alışkanlıklarını buradan tek dokunuşla işaretle. "
                 + "Hepsini görmek için aracı yeniden boyutlandır.");
             findViewById(R.id.config_group_row).setVisibility(View.VISIBLE);
+            return;
+        }
+        if (zikirmatik) {
+            ((TextView) findViewById(R.id.config_title)).setText("Zikirmatik");
+            ((TextView) findViewById(R.id.config_location)).setText(
+                "Ortasına her dokunuş bir sayar; oklarla zikri değiştir. Sayaç uygulamadaki Zikirmatik ile ortaktır, "
+                + "titreşimi oradan açıp kapatabilirsin.");
             return;
         }
         if (tefekkurType != null) {
@@ -297,7 +308,8 @@ public class PrayerWidgetConfigActivity extends Activity {
         super.onResume();
         // İzin ekranından dönünce uyarı kalkar.
         // Tefekkür araçları saat başında birkaç dakika sapabilir, kesin alarm istemez.
-        exactRow.setVisibility(tefekkurType != null || habit || PrayerWidgetRenderer.canScheduleExact(this) ? View.GONE : View.VISIBLE);
+        exactRow.setVisibility(tefekkurType != null || habit || zikirmatik || PrayerWidgetRenderer.canScheduleExact(this)
+            ? View.GONE : View.VISIBLE);
     }
 
     private void selectTheme(String key) {
@@ -326,6 +338,13 @@ public class PrayerWidgetConfigActivity extends Activity {
                 PrayerWidgetTheme.of(themeKey, opacity), System.currentTimeMillis());
             preview.removeAllViews();
             preview.addView(views.apply(this, preview), new FrameLayout.LayoutParams(dp(width), dp(height), android.view.Gravity.CENTER));
+            return;
+        }
+        if (zikirmatik) {
+            float size = 170;
+            RemoteViews views = ZikirmatikWidgetRenderer.build(this, appWidgetId, size, size, PrayerWidgetTheme.of(themeKey, opacity));
+            preview.removeAllViews();
+            preview.addView(views.apply(this, preview), new FrameLayout.LayoutParams(dp(size), dp(size), android.view.Gravity.CENTER));
             return;
         }
         if (tefekkurType != null) {
@@ -365,6 +384,12 @@ public class PrayerWidgetConfigActivity extends Activity {
             HabitWidgetData.setGroup(this, appWidgetId, habitGroupId, habitGroupName);
             // Anahtar yoksa uygulamanın oturumuyla alınır, sonra bugünün alışkanlıkları çekilir.
             HabitWidgetRenderer.refreshInBackground(this, null, habitGroupId);
+            setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId));
+            finish();
+            return;
+        }
+        if (zikirmatik) {
+            ZikirmatikWidgetRenderer.updateAll(this);
             setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId));
             finish();
             return;

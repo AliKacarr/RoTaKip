@@ -25,10 +25,11 @@ import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-// "Alışkanlıklarım" ana ekran aracını çizer (HabitWidgetProvider). Üstte grup adı + gün, ortada grubun açık
-// alışkanlıkları ve seçenek hapları (sitedeki Ben formunun ok-extras alanı gibi), altta durum ("Eksik: Kur'an",
-// "Kaydediliyor…") ve sayfa okları. Haplar aracın genişliğine göre satırlara, alışkanlıklar yüksekliğine göre
-// sayfalara bölünür: araç büyütülünce bir bakışta daha çok alışkanlık görünür.
+// "Alışkanlıklarım" ana ekran aracını çizer (HabitWidgetProvider). Üstte grup adı + gün (sorun varken günün
+// yerinde "Eksik: Kur'an" / "Bağlantı bekleniyor" gibi uyarı), ortada grubun açık alışkanlıkları ve seçenek hapları
+// (sitedeki Ben formunun ok-extras alanı gibi; gönderilmekte olan değer soluk ve "…" ile), birden çok sayfa varsa
+// altta sayfa okları. Haplar aracın genişliğine göre satırlara, alışkanlıklar yüksekliğine göre sayfalara bölünür:
+// araç büyütülünce bir bakışta daha çok alışkanlık görünür. Durum değişince yerleşim kaymaz.
 //
 // Hapa dokunmak seçer, seçili hapa dokunmak temizler (HabitWidgetReceiver). "+" (serbest sayı) ve not
 // alışkanlıkları küçük bir giriş penceresi açar (HabitWidgetInputActivity). Gün değişince (İstanbul gece yarısı)
@@ -246,12 +247,18 @@ final class HabitWidgetRenderer {
         views.setViewVisibility(R.id.widget_message, View.GONE);
         views.setTextViewText(R.id.habit_title, title);
         views.setTextColor(R.id.habit_title, theme.text);
-        views.setTextViewText(R.id.habit_day, HabitWidgetData.dayLabel(today));
-        views.setTextColor(R.id.habit_day, theme.muted);
+        // Sağ üstte tarih; bir sorun varken ("Eksik: …", bağlantı yok, sunucunun reddi) onun yerine uyarı. Başlık
+        // satırının yüksekliği sabit olduğundan uyarı görünüp kaybolunca alışkanlıklar kaymaz. Uyarı en fazla
+        // satırın %60'ını alır; grup adı kalan yerde kısalır.
+        float contentWidth = Math.max(120f, widthDp - PADDING_X_DP);
+        boolean warning = !status.isEmpty();
+        views.setTextViewText(R.id.habit_day, warning ? status : HabitWidgetData.dayLabel(today));
+        views.setTextColor(R.id.habit_day, warning ? missedColor(theme, light) : theme.muted);
+        views.setInt(R.id.habit_day, "setMaxWidth",
+            Math.round(contentWidth * 0.6f * context.getResources().getDisplayMetrics().density));
         if (!groupId.isEmpty()) views.setOnClickPendingIntent(R.id.habit_header, openIntent(context, appWidgetId, groupId));
 
         // Alışkanlıklar, hapları ve satırları.
-        float contentWidth = Math.max(120f, widthDp - PADDING_X_DP);
         Paint paint = chipPaint(context);
         List<FieldView> fieldViews = new ArrayList<>();
         for (int i = 0; i < fields.length(); i++) {
@@ -267,7 +274,7 @@ final class HabitWidgetRenderer {
 
         float bodyHeight = heightDp - PADDING_Y_DP - HEADER_DP;
         List<List<FieldView>> pages = paginate(fieldViews, bodyHeight);
-        boolean footer = pages.size() > 1 || !status.isEmpty();
+        boolean footer = pages.size() > 1;
         if (footer) pages = paginate(fieldViews, bodyHeight - FOOTER_DP);
         int page = Math.max(0, Math.min(HabitWidgetData.page(context, appWidgetId), pages.size() - 1));
 
@@ -294,20 +301,20 @@ final class HabitWidgetRenderer {
         addGap(context, views, flex, GAP_TOP_DP + (flex ? 0 : gap));
         for (int i = 0; i < shown.size(); i++) {
             if (i > 0) addGap(context, views, flex, flex ? 0 : gap);
-            views.addView(R.id.habit_body, fieldRow(context, appWidgetId, groupId, shown.get(i), theme, light, contentWidth));
+            FieldView fieldView = shown.get(i);
+            boolean pending = drafts.has(fieldView.field.optString("key"));
+            views.addView(R.id.habit_body, fieldRow(context, appWidgetId, groupId, fieldView, pending, theme, light,
+                contentWidth));
         }
         addGap(context, views, true, flex ? bottomBase : 0);
 
+        // Alt satır yalnız sayfa okları içindir; durum yazısı burada gösterilmez (açılıp kapanınca yerleşim kayardı).
         views.setViewVisibility(R.id.habit_footer, footer ? View.VISIBLE : View.GONE);
         if (footer) {
-            views.setTextViewText(R.id.habit_status, status);
-            views.setTextColor(R.id.habit_status, status.startsWith("Eksik") ? theme.accent : theme.muted);
-            boolean paged = pages.size() > 1;
-            views.setViewVisibility(R.id.habit_page, paged ? View.VISIBLE : View.GONE);
             views.setTextViewText(R.id.habit_page, (page + 1) + "/" + pages.size());
             views.setTextColor(R.id.habit_page, theme.muted);
-            pager(context, views, R.id.habit_prev, appWidgetId, -1, paged && page > 0, theme);
-            pager(context, views, R.id.habit_next, appWidgetId, 1, paged && page < pages.size() - 1, theme);
+            pager(context, views, R.id.habit_prev, appWidgetId, -1, page > 0, theme);
+            pager(context, views, R.id.habit_next, appWidgetId, 1, page < pages.size() - 1, theme);
         }
         return views;
     }
@@ -335,16 +342,23 @@ final class HabitWidgetRenderer {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     }
 
+    // Başlıkta tarihin yerine geçen uyarı; sorun yoksa boş. Süren kayıt burada değil, alışkanlığın sağındaki soluk
+    // "… " değerle görünür (fieldRow).
     private static String statusText(Context context, String groupId, JSONObject state, JSONObject drafts, JSONObject values) {
         if (drafts.length() > 0) {
             List<String> missing = HabitWidgetData.missingRequired(state, values);
             if (!missing.isEmpty()) return "Eksik: " + String.join(", ", missing);
             if (HabitWidgetData.ERROR_NETWORK.equals(HabitWidgetData.error(context, groupId))) {
-                return "Bağlantı yok · sonra gönderilecek";
+                return "Bağlantı bekleniyor";
             }
-            return "Kaydediliyor…";
+            return "";
         }
         return HabitWidgetData.message(context, groupId);
+    }
+
+    // Yapılmadı / uyarı rengi (değer yazısı ve başlıktaki uyarı).
+    private static int missedColor(PrayerWidgetTheme theme, boolean light) {
+        return light ? 0xFFDC2626 : 0xFFFCA5A5;
     }
 
     // Sitedeki Ben formunun hapları (okumalar-today.js numberFieldMarkup): seçenekler, karşılığı olmayan seçili
@@ -465,7 +479,9 @@ final class HabitWidgetRenderer {
         views.addView(R.id.habit_body, gap);
     }
 
-    private static RemoteViews fieldRow(Context context, int appWidgetId, String groupId, FieldView view,
+    // pending: alışkanlığın seçimi henüz sunucuya ulaşmadı (taslakta). Sağdaki değer o sürece soluk renkte ve
+    // sonunda "…" ile durur ("10 bab …"); kayıt bitince normal rengine (yeşil/kırmızı) döner.
+    private static RemoteViews fieldRow(Context context, int appWidgetId, String groupId, FieldView view, boolean pending,
                                         PrayerWidgetTheme theme, boolean light, float contentWidth) {
         JSONObject field = view.field;
         String key = field.optString("key");
@@ -478,15 +494,18 @@ final class HabitWidgetRenderer {
         boolean text = "metin".equals(field.optString("type"));
         boolean done = hasValue && HabitWidgetData.isDone(view.value);
         int doneColor = light ? 0xFF15803D : "yesil".equals(theme.key) ? 0xFFFFFFFF : 0xFF4ADE80;
-        int missedColor = light ? 0xFFDC2626 : 0xFFFCA5A5;
+        int missedColor = missedColor(theme, light);
+        String shownValue;
         if (hasValue && !text) {
-            row.setTextViewText(R.id.habit_field_value, valueText(field, view.value));
-            row.setTextColor(R.id.habit_field_value, done ? doneColor : missedColor);
+            shownValue = valueText(field, view.value);
+            row.setTextColor(R.id.habit_field_value, pending ? theme.muted : done ? doneColor : missedColor);
         } else {
             // Henüz seçim yokken birim ("sayfa", "dakika") soluk renkle durur: hapların neyi saydığı belli olur.
-            row.setTextViewText(R.id.habit_field_value, text ? "" : field.optString("unit"));
+            shownValue = text ? "" : field.optString("unit");
             row.setTextColor(R.id.habit_field_value, theme.muted);
         }
+        if (pending) shownValue = shownValue.isEmpty() ? "…" : shownValue + " …";
+        row.setTextViewText(R.id.habit_field_value, shownValue);
 
         int chipIndex = 0;
         for (List<Chip> line : view.lines) {

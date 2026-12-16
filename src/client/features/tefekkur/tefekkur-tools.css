@@ -210,8 +210,8 @@
     font-weight: 600;
 }
 
-/* Düzenle düğmesine ve yazı kutusuna basmak sayaç animasyonunu tetiklemesin. */
-.tefekkur-page .tefekkur-zikir-card:active:not(:has(.tefekkur-zikir-edit:active, .tefekkur-zikir-input:active)) .tefekkur-zikir-ring-inner {
+/* Düzenle düğmesine, yazı kutusuna ve "Ana ekrana ekle"ye basmak sayaç animasyonunu tetiklemesin. */
+.tefekkur-page .tefekkur-zikir-card:active:not(:has(.tefekkur-zikir-edit:active, .tefekkur-zikir-input:active, .tefekkur-zikir-widget:active)) .tefekkur-zikir-ring-inner {
     transform: scale(0.95);
 }
 
@@ -273,6 +273,29 @@
     font-size: 26px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+/* Uygulamada, ana ekranda Zikirmatik aracı yokken: aracı ekler (sayaç araçla ortaktır). Kartın içinde olduğu için
+   tıklaması sayaca eklenmez (tefekkur-zikirmatik.js). */
+.tefekkur-page .tefekkur-zikir-widget {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    margin-top: 2px;
+    padding: 0 16px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 999px;
+    color: var(--section-dark);
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-zikir-widget[hidden] {
+    display: none;
 }
 
 .tefekkur-page .tefekkur-zikir-targets {

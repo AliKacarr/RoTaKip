@@ -36,6 +36,16 @@ function parseDayCount(value) {
   return Math.min(Math.max(parsed, 1), MAX_PRAYER_DAY_COUNT);
 }
 
+// Tefekkür › İmsakiye bir ayın tamamını ister: "YYYY-MM" → { start, end } (ayın ilk ve son günü), geçersizse null.
+function parseMonthRange(value) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(value ?? '').trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  if (year < 2000 || year > 2100) return null;
+  const lastDay = new Date(Date.UTC(year, Number(match[2]), 0)).getUTCDate();
+  return { start: `${match[1]}-${match[2]}-01`, end: `${match[1]}-${match[2]}-${String(lastDay).padStart(2, '0')}` };
+}
+
 // Koordinatlar ilçe tespiti için yeterli hassasiyete (~1 km) yuvarlanır; konum servisine daha
 // ayrıntılı bir iz gönderilmez.
 function parseCoordinate(value, limit) {
@@ -180,5 +190,6 @@ module.exports = {
   normalizePlaceName,
   parseCoordinate,
   parseDayCount,
-  parseLocationId
+  parseLocationId,
+  parseMonthRange
 };

@@ -4,7 +4,8 @@ const {
   isTesbihatSelection,
   parseCoordinate,
   parseDayCount,
-  parseLocationId
+  parseLocationId,
+  parseMonthRange
 } = require('./tesbihat.service');
 
 function sendServiceError(res, error, fallbackMessage) {
@@ -62,10 +63,15 @@ function registerTesbihatRoutes(app, {
     }
   });
 
+  // `?days=` bugünden başlayan gün sayısıdır; `?month=YYYY-MM` (Tefekkür › İmsakiye) verilirse o ayın tamamı döner.
   app.get('/api/prayer-times', async (req, res) => {
     const locationId = parseLocationId(req.query.locationId);
     if (locationId === null) {
       return res.status(400).json({ success: false, message: 'Geçerli bir konum seçin' });
+    }
+    const month = req.query.month === undefined ? null : parseMonthRange(req.query.month);
+    if (req.query.month !== undefined && !month) {
+      return res.status(400).json({ success: false, message: 'Geçerli bir ay seçin' });
     }
 
     try {
@@ -75,8 +81,9 @@ function registerTesbihatRoutes(app, {
       }
 
       const today = istanbulDateKey();
-      const endDate = shiftDateKey(today, parseDayCount(req.query.days) - 1);
-      const times = await listPrayerTimes(locationId, today, endDate);
+      const startDate = month ? month.start : today;
+      const endDate = month ? month.end : shiftDateKey(today, parseDayCount(req.query.days) - 1);
+      const times = await listPrayerTimes(locationId, startDate, endDate);
       res.setHeader('Cache-Control', 'private, max-age=600');
       return res.json({ success: true, today, location, times });
     } catch (error) {

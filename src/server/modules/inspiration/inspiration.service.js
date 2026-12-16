@@ -115,9 +115,12 @@ async function getDailyNotificationBatch(requestedCount, requestedTypes) {
     const docs = await source.model.aggregate([
       { $match: filter },
       { $sample: { size: picks[index] } },
-      { $project: { _id: 0, sentence: 1 } }
+      { $project: { _id: 1, sentence: 1 } }
     ]);
+    // `id`, Tefekkür okuyucusundaki kartın kimliğidir: bildirime dokununca uygulama o kartı açar
+    // (native-notifications.js cardUrl → /tefekkur?bolum=…&kart=<id>, tefekkur-tab.js readRoute).
     return docs.map(doc => ({
+      id: String(doc._id),
       source: source.type,
       heading: source.heading,
       message: doc.sentence.trim()

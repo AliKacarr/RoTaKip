@@ -23,7 +23,8 @@ import org.json.JSONObject;
 // telefon ayarlarını okur ve her birinin ayar ekranını açar. Yalnız okur; hiçbir ayarı kendisi değiştirmez.
 // - Pil: "Kısıtlanmış" arka plan (Android 9+) ve kısıtlı bekleme grubu (Android 11+) alarmları durdurur;
 //   pil iyileştirmesi açıksa bazı markalar (Xiaomi, Oppo, Huawei…) uygulamayı kapatıp alarmlarını siler.
-//   Play kuralları nedeniyle REQUEST_IGNORE_BATTERY_OPTIMIZATIONS istenmez: uygulama bilgisi ekranı açılır.
+//   Play kuralları nedeniyle REQUEST_IGNORE_BATTERY_OPTIMIZATIONS istenmez: uygulamanın pil ekranı, pil
+//   iyileştirmesi listesi ya da uygulama bilgisi açılır (openBattery).
 // - Otomatik başlatma: bazı markaların ayrı ekranı vardır; durumu okunamaz, yalnız ekran açılır.
 // - Ses: zil modu, bildirim ses seviyesi ve Rahatsız Etmeyin.
 // - Kanallar: kullanıcı Android ayarlarından tek bir uyarı sesinin, günlük hatırlatmaların ya da bildirim
@@ -198,9 +199,25 @@ final class NotificationHealth {
                     || start(activity, new Intent(Settings.ACTION_SOUND_SETTINGS));
             case "battery":
             default:
-                // Uygulama bilgisi › Pil: "Kısıtlama yok / Kısıtlanmamış" buradan seçilir (her markada var).
-                return start(activity, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri));
+                return openBattery(activity, packageUri);
         }
+    }
+
+    // Pil ayarı, kullanıcıya en az adım bırakan ekrandan başlayarak:
+    // 1) Android 12+: uygulamanın kendi pil ekranı ("Kısıtlanmamış / Optimize edilmiş / Kısıtlanmış" tek dokunuş;
+    //    arka plan kısıtı da burada kalkar). Eylem belgelenmemiştir; olmayan telefonda sıradakine geçilir.
+    // 2) Arka plan kısıtı yoksa pil iyileştirmesi listesi (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS izin
+    //    gerektirmez; Play'in kısıtladığı REQUEST_IGNORE_BATTERY_OPTIMIZATIONS kullanılmaz).
+    // 3) Uygulama bilgisi › Pil (her markada var).
+    // Xiaomi/Redmi/Poco'da asıl ayar uygulama bilgisindeki "Pil tasarrufu"dur: doğrudan o açılır.
+    private static boolean openBattery(Activity activity, Uri packageUri) {
+        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri);
+        if (brandMatches("xiaomi|redmi|poco")) return start(activity, details);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            && start(activity, new Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", packageUri))) return true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !isBackgroundRestricted(activity)
+            && start(activity, new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) return true;
+        return start(activity, details);
     }
 
     private static boolean start(Activity activity, Intent intent) {

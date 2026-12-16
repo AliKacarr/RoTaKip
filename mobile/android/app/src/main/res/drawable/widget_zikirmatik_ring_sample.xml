@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yalnız araç seçicideki önizleme için sabit yay (17 / 33 ≈ %52, saat 12'den saat yönünde); gerçek çizimde
+     ZikirmatikWidgetRenderer bunun yerine widget_zikirmatik_ring_progress koyar. Ölçüler halka iziyle aynı. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M50,6 A44,44 0 1,1 45.78,93.8"
+        android:strokeColor="#FFA63D"
+        android:strokeWidth="8" />
+</vector>

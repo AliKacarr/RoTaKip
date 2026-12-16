@@ -41,7 +41,9 @@ import java.io.OutputStream;
 // - habitAccount / habitRefresh: "Alışkanlıklarım" aracı (HabitWidget*). Hesap değişince (çıkış dahil) aracın
 //   anahtarları silinir; uygulamada çetele kaydedilince araç tazelenir. pin({ size: 'aliskanlik', groupId?, groupName? })
 //   aracı sabitler (grup verilmezse ayar ekranında seçilir).
-// Bunlar Tesbihat › Bildirim ayarları sayfasından (tesbihat-settings.js) ve grup sayfasından çağrılır.
+// - zikirmatik / saveZikirmatik: Zikirmatik aracıyla uygulamadaki Zikirmatik'in ortak sayacı (ZikirmatikWidgetData).
+//   Site her değişiklikte kaydın tamamını yazar, ekran açılınca okur (tefekkur-zikirmatik.js).
+// Bunlar Tesbihat › Bildirim ayarları sayfasından (tesbihat-settings.js), Zikirmatik'ten ve grup sayfasından çağrılır.
 @CapacitorPlugin(
     name = "PrayerWidget",
     permissions = { @Permission(strings = { "android.permission.POST_NOTIFICATIONS" }, alias = PrayerWidgetPlugin.NOTIFICATIONS) }
@@ -80,11 +82,14 @@ public class PrayerWidgetPlugin extends Plugin {
         result.put("tefekkur", TefekkurWidgetRenderer.count(getContext()));
         // Alanın varlığı sitede "Alışkanlıklarım" aracı düğmelerini açar.
         result.put("habit", HabitWidgetRenderer.widgetIds(getContext()).length);
+        // Alanın varlığı sitede Zikirmatik aracı düğmelerini açar.
+        result.put("zikirmatik", ZikirmatikWidgetRenderer.widgetIds(getContext()).length);
         call.resolve(result);
     }
 
     // size: "kare" (2x2) | "serit" (4x1) | "sayac" (1x1 vakit sayacı) | "tesbihat" (Tesbihat kısayolu; araç değil) |
-    // "ayet" | "hadis" | "vecize" | "karisik" (4x2 Tefekkür araçları; sabitlenince tema ekranı açılır).
+    // "ayet" | "hadis" | "vecize" | "karisik" (4x2 Tefekkür araçları; sabitlenince tema ekranı açılır) |
+    // "zikirmatik" (2x2 Zikirmatik aracı) | "aliskanlik" (Alışkanlıklarım).
     // requested=false ise başlatıcı sabitlemeyi desteklemiyordur.
     @PluginMethod
     public void pin(PluginCall call) {
@@ -106,6 +111,7 @@ public class PrayerWidgetPlugin extends Plugin {
             String size = call.getString("size");
             Class<?> tefekkur = TefekkurWidgetRenderer.providerFor(size);
             Class<?> provider = tefekkur != null ? tefekkur
+                : "zikirmatik".equals(size) ? ZikirmatikWidgetProvider.class
                 : "serit".equals(size) ? PrayerWidgetWideProvider.class
                 : "sayac".equals(size) ? PrayerWidgetMiniProvider.class : PrayerWidgetProvider.class;
             // Sabitleme onaylanınca sistem bu yayını aracın kimliğiyle (EXTRA_APPWIDGET_ID) gönderir; alıcı tema
@@ -137,6 +143,37 @@ public class PrayerWidgetPlugin extends Plugin {
             String groupId = call.getString("groupId");
             HabitWidgetRenderer.refreshInBackground(getContext(), null, groupId == null || groupId.isEmpty() ? null : groupId);
         }
+        call.resolve();
+    }
+
+    // → { state: JSON metni | null (hiç yazılmamış), fromApp, vibration }. state null ise site kendi kaydını yazar;
+    // fromApp false ise kayıt yalnız araçta sayılarak oluşmuştur, site kendi sayacıyla toplar.
+    @PluginMethod
+    public void zikirmatik(PluginCall call) {
+        JSObject result = new JSObject();
+        String state = ZikirmatikWidgetData.rawState(getContext());
+        result.put("state", state == null ? JSObject.NULL : state);
+        result.put("fromApp", ZikirmatikWidgetData.fromApp(getContext()));
+        result.put("vibration", ZikirmatikWidgetData.vibration(getContext()));
+        call.resolve(result);
+    }
+
+    // { state: JSON metni (sitedeki localStorage kaydı), vibration? }: ortak sayaç yazılır, araçlar yeniden çizilir.
+    // state verilmezse yalnız titreşim ayarı değişir (sayaç okunurken titreşim düğmesine basılırsa eski sayaç yazılmasın).
+    @PluginMethod
+    public void saveZikirmatik(PluginCall call) {
+        String state = call.getString("state");
+        Boolean vibration = call.getBoolean("vibration");
+        if (state == null && vibration != null) {
+            ZikirmatikWidgetData.setVibration(getContext(), vibration);
+            call.resolve();
+            return;
+        }
+        if (!ZikirmatikWidgetData.saveRaw(getContext(), state, vibration)) {
+            call.reject("Geçersiz zikirmatik verisi");
+            return;
+        }
+        ZikirmatikWidgetRenderer.updateAll(getContext());
         call.resolve();
     }
 

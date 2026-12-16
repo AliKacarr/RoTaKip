@@ -16,7 +16,7 @@
  */
 
 const MAX_ACTIVE_FIELDS = 12;
-const MAX_OPTIONS = 8;
+const MAX_OPTIONS = 12;
 const MAX_LABEL_LENGTH = 30;
 const MAX_TEXT_LENGTH = 280;
 const MAX_RANGE_DAYS = 400;

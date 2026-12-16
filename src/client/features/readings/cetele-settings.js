@@ -28,7 +28,7 @@
     { key: 'hizmet', label: 'Hizmet', icon: 'fa-hand-holding-heart', type: 'sayi', unit: 'saat', positiveOptions: [0.5, 1, 2, 3], negativeOptions: [], step: 0.5, max: 24, allowCustom: true },
     { key: 'not', label: 'Günlük not', icon: 'fa-note-sticky', type: 'metin', unit: '', positiveOptions: [], negativeOptions: [], step: 1, max: 280, allowCustom: true }
   ];
-  const MAX_CHOICES = 8;
+  const MAX_CHOICES = 12;
   const MAX_CHOICE_LENGTH = 20;
   const STEPS = [1, 0.5, 0.25];
   let draft = null;

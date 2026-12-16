@@ -39,6 +39,16 @@
 .tefekkur-page [data-section="kuran-radyo"] { --section-color: #4c9a2a; }
 .tefekkur-page [data-section="risalet-radyo"] { --section-color: #1b95c9; }
 .tefekkur-page [data-section="kaydedilenler"] { --section-color: #ff6b33; --section-row-tint: 25%; }
+.tefekkur-page [data-section="kible"],
+.tefekkur-sheet.is-kible { --section-color: #4c51bf; }
+.tefekkur-page [data-section="imsakiye"],
+.tefekkur-sheet.is-imsakiye-place { --section-color: #0f7c74; }
+
+/* Gövdeye açılan pencereler `.tefekkur-page` dışındadır; bölüm tonları orada da türetilir. */
+.tefekkur-sheet:is(.is-kible, .is-imsakiye-place) {
+    --section-dark: color-mix(in srgb, var(--section-color) 72%, #000);
+    --section-tint: color-mix(in srgb, var(--section-color) 12%, #fff);
+}
 
 .tefekkur-page .tefekkur-view[hidden] {
     display: none !important;

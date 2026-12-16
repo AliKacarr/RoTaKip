@@ -103,6 +103,7 @@
 
 .tesbihat-page .tesbihat-alert-row .tesbihat-settings-name {
     grid-area: name;
+    line-height: 24px;
 }
 
 .tesbihat-page .tesbihat-alert-row .tesbihat-alert-links {
@@ -140,7 +141,10 @@
 }
 
 .tesbihat-page .tesbihat-alert-link {
-    min-height: 36px;
+    /* Satır yüksekliğini büyütmesin diye 24px (vakit adıyla aynı); dokunma alanı ::after ile genişler. */
+    position: relative;
+    min-height: 24px;
+    line-height: 24px;
     padding: 0;
     border: 0;
     color: var(--tb-text);
@@ -153,6 +157,12 @@
     text-underline-offset: 4px;
     white-space: nowrap;
     cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-alert-link::after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
 }
 
 .tesbihat-page .tesbihat-alert-link:active {
@@ -362,6 +372,36 @@
     font-size: 9px;
 }
 
+/* Zikirmatik önizlemesi: 2×2 kare; ortada vurgu renginde yarım dolu halka ve sayı (araçtaki gibi). */
+.tesbihat-page .tesbihat-widget-tile.is-zikir {
+    gap: 7px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-zikir .tesbihat-widget-name {
+    font-size: 16px;
+}
+
+.tesbihat-page .tesbihat-widget-zikir-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46%;
+    aspect-ratio: 1;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesbihat-page .tesbihat-widget-zikir-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#ffa63d 0 52%, rgba(255, 255, 255, 0.18) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+}
+
 /* Alışkanlıklarım önizlemesi: iki sütunun tamamını kaplar (metin sığsın diye), içinde örnek iki alışkanlık satırı
    (ad + 1·2·3 seçenek çipleri); seçili çip vurgulu. */
 .tesbihat-page .tesbihat-widget-tile.is-habit {
@@ -522,6 +562,80 @@
 
 .tesbihat-page .tesbihat-health-link.has-issues .tesbihat-settings-sub {
     font-weight: 700;
+}
+
+/* İzinler kartı (tesbihat-settings.js permissionsHtml): simge | ad + açıklama | "İzin verildi" ya da "İzin ver". */
+.tesbihat-page .tesbihat-permission-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas: "icon text status";
+    align-items: center;
+    column-gap: 14px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.tesbihat-page .tesbihat-permission-icon {
+    display: grid;
+    grid-area: icon;
+    align-self: start;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: #64748b;
+    background: #f1f5f9;
+    font-size: 18px;
+}
+
+.tesbihat-page .tesbihat-permission-row.is-granted .tesbihat-permission-icon {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.tesbihat-page .tesbihat-permission-row.is-missing .tesbihat-permission-icon {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.tesbihat-page .tesbihat-permission-row .tesbihat-settings-text {
+    grid-area: text;
+}
+
+.tesbihat-page .tesbihat-permission-ok {
+    display: inline-flex;
+    grid-area: status;
+    align-items: center;
+    gap: 6px;
+    color: #15803d;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tesbihat-page .tesbihat-permission-grant {
+    grid-area: status;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--tb-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-permission-grant.is-optional {
+    color: var(--tb-text);
+    background: #eef2f7;
+}
+
+.tesbihat-page .tesbihat-permission-grant:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
 }
 
 /* Sorun giderme sayfası (tesbihat-health.js): özet kartı, maddeler, yeniden kur düğmesi. */
@@ -1008,6 +1122,7 @@
 .tesbihat-sound-add {
     position: sticky;
     bottom: 0;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1052,5 +1167,19 @@
 
     .tesbihat-page .tesbihat-alert-links {
         column-gap: 12px;
+    }
+
+    /* Dar ekranda açıklama tüm genişliği alır; durum/düğme altında sağa yaslanır. */
+    .tesbihat-page .tesbihat-permission-row {
+        grid-template-columns: 40px minmax(0, 1fr);
+        grid-template-areas:
+            "icon text"
+            "icon status";
+        row-gap: 10px;
+    }
+
+    .tesbihat-page .tesbihat-permission-ok,
+    .tesbihat-page .tesbihat-permission-grant {
+        justify-self: end;
     }
 }

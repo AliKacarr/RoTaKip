@@ -133,7 +133,7 @@ test('alan listesi doğrulanır; ilk alan okuma alanıdır, kaldırılan eski al
   assert.match(validateCeteleFields([{ ...previous[0], archived: true }, KURAN]).error, /İlk alışkanlık lig/);
   assert.match(validateCeteleFields([HIZMET]).error, /İlk alışkanlık lig/);
   assert.match(validateCeteleFields([previous[0], { ...KURAN }, { ...KURAN }]).error, /Aynı anahtar/);
-  assert.match(validateCeteleFields([previous[0], { ...NAMAZ, positiveOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9], max: 10 }]).error, /en çok 8 olumlu/);
+  assert.match(validateCeteleFields([previous[0], { ...NAMAZ, positiveOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], max: 14 }]).error, /en çok 12 olumlu/);
   assert.match(validateCeteleFields([{ ...previous[0], label: '' }]).error, /Alışkanlık adı/);
   assert.match(validateCeteleFields([previous[0], { ...KURAN, key: 'Kuran!' }]).error, /anahtarı/);
   assert.match(validateCeteleFields([previous[0], { ...KURAN, type: 'metin' }], previous).error, /türü sonradan/);

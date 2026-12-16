@@ -73,6 +73,15 @@ const ARTICLE_READER_FONTS = ['latin-400', 'latin-ext-400', 'latin-700', 'latin-
   .map(variant => `/fonts/share/lora-${variant}.woff2`);
 // prayer-schedule.js ile aynı adres biçimi; ay boyu vakitler internetsiz de kullanılabilsin diye 31 gün istenir.
 const prayerTimesUrl = locationId => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`;
+// Tefekkür › İmsakiye ile aynı adres biçimi (tefekkur-imsakiye.js `loadMonth`): bu ayın tablosu internetsiz de açılsın.
+const prayerMonthUrl = (locationId, month) => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&month=${month}`;
+
+function istanbulMonthKey() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit' })
+    .formatToParts(new Date())
+    .map(part => [part.type, part.value]));
+  return `${parts.year}-${parts.month}`;
+}
 
 // Ağdan her açılışta tazelenen, internet yoksa saklanan sürümü verilen adresler.
 const NETWORK_FIRST_PATTERNS = [
@@ -448,6 +457,7 @@ async function warmOfflineContent({ prayerLocationId } = {}) {
     cacheIfMissing(ARTICLE_FALLBACK_IMAGE),
     ...ARTICLE_READER_FONTS.map(url => cacheIfMissing(url)),
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerTimesUrl(locationId)) : null,
+    Number.isInteger(locationId) && locationId > 0 ? refresh(prayerMonthUrl(locationId, istanbulMonthKey())) : null,
     cacheFonts()
   ].filter(Boolean));
   // Yeni makale paketi bir sonraki internetsiz istekte okunur.

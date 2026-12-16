@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zikirmatik_widget_label">Zikirmatik</string>
+    <string name="zikirmatik_widget_description">Ana ekrandan zikir say; sayaç uygulamadaki Zikirmatik ile ortak</string>
+
+    <!-- Halkanın içindeki sayı (dikey düzen): kutusunun yüksekliğine göre büyür ya da küçülür (Android 8+;
+         daha eskide boyutu ZikirmatikWidgetRenderer tahmin eder). -->
+    <style name="ZikirmatikWidgetCount" parent="PrayerWidgetText.Time">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">72sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+
+    <style name="ZikirmatikWidgetCount.Target">
+        <item name="android:gravity">top|center_horizontal</item>
+        <item name="android:textColor">#B3FFFFFF</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:autoSizeMinTextSize">6sp</item>
+    </style>
+
+    <!-- Sıfırla'ya ilk dokunuşta görünen "Sıfırla?" sorusu (ZikirmatikWidgetRenderer zemini ve rengi temaya göre verir). -->
+    <style name="ZikirmatikWidgetConfirm">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center_vertical|end</item>
+        <item name="android:background">@drawable/widget_tefekkur_pill_dark</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:text">Sıfırla?</item>
+        <item name="android:textColor">#FFA63D</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

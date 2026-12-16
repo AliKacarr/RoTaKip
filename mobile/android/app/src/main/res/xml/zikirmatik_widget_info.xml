@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zikirmatik aracı (ZikirmatikWidgetProvider). İlk yerleşim 2x2; 1x1'e kadar küçülür (yalnız halka), alçak ve
+     geniş olunca şerit düzenine geçer. Dokunuşlar anında çizilir; zamanlı tazeleme gerekmez. Tema ekranı diğer
+     araçlarla ortaktır. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="net.rotakip.app.PrayerWidgetConfigActivity"
+    android:description="@string/zikirmatik_widget_description"
+    android:initialLayout="@layout/widget_zikirmatik_loading"
+    android:previewLayout="@layout/widget_zikirmatik"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2" />

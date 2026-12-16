@@ -13,7 +13,9 @@
         info: { icon: 'fa-circle-info', label: 'Bilgi' },
         ok: { icon: 'fa-circle-check', label: 'Tamam' }
     });
-    const BATTERY_HINT = 'Açılan ekranda Pil bölümüne girip "Kısıtlama yok" (ya da "Kısıtlanmamış") seçeneğini seçin.';
+    // Açılan ekran telefona göre değişir (NotificationHealth.openBattery): uygulamanın pil ekranı, pil iyileştirmesi
+    // listesi ya da uygulama bilgisi.
+    const BATTERY_HINT = 'Açılan ekranda RoTaKip için "Kısıtlanmamış" (ya da "Kısıtlama yok" / "Optimize etme") seçeneğini seçin; gerekirse önce Pil bölümüne girin.';
 
     let root = null;
     let bound = false;
@@ -253,7 +255,7 @@
         const [health, daily] = await Promise.all([bridge().health(), dailyState()]);
         if (!health) return null;
         const items = buildItems(health, daily);
-        return { items, issues: items.filter(item => item.level === 'error' || item.level === 'warn').length };
+        return { health, items, issues: items.filter(item => item.level === 'error' || item.level === 'warn').length };
     }
 
     function summaryText(issues) {
@@ -349,11 +351,12 @@
     ns.health = {
         isAvailable,
         render,
-        // Bildirim ayarlarındaki "Sorun giderme" satırı için: { issues, text } ya da okunamazsa null.
+        // Bildirim ayarlarındaki "Sorun giderme" satırı ve İzinler kartı için: { issues, text, health } (health:
+        // NotificationHealth.check'in ham sonucu) ya da okunamazsa null.
         async summary() {
             if (!isAvailable()) return null;
             const result = await collect();
-            return result ? { issues: result.issues, text: summaryText(result.issues) } : null;
+            return result ? { issues: result.issues, text: summaryText(result.issues), health: result.health } : null;
         },
         // Bildirim kurulunca sorulan pencere için (tesbihat-settings.js askSetup): sorun ve uyarı maddeleri
         // [{ level, title }] ya da okunamazsa null.

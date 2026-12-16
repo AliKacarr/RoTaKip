@@ -206,7 +206,8 @@
                     // Kesin saat izni yoksa false gönderilir; yoksa eklenti her zamanlamada izin ekranını açar.
                     isExactNotification: exact,
                     schedule: { at, allowWhileIdle: true },
-                    extra: { kind: 'daily', source: item.source || '' }
+                    // Dokununca açılacak kart (cardUrl); `id`si olmayan eski/yedek metinlerde bölüm açılır.
+                    extra: { kind: 'daily', source: itemSource(item), id: typeof item.id === 'string' ? item.id : '' }
                 });
             });
         }
@@ -281,7 +282,10 @@
             ids: notifications.map(notification => notification.id),
             itemsByKey: Object.fromEntries(itemsByKey),
             signature: fetched ? slotsSignature(slots) : previous?.signature || null,
-            exact
+            exact,
+            // Bildirimler dokununca açılacak kartın kimliğini taşır; bu işaret yoksa (önceki sürümde kurulmuş
+            // liste) ilk açılışta yeniden kurulur (syncOnLaunch).
+            cards: fetched || previous?.cards === true
         });
     }
 
@@ -365,6 +369,7 @@
             const state = readJson(STATE_KEY);
             const stale = Date.now() - (Number(state?.refilledAt) || 0) >= REFILL_INTERVAL_MS
                 || state?.signature !== slotsSignature(selectedSlots())
+                || state?.cards !== true
                 // Kesin alarm izni sonradan verildiyse bildirimler tam saatinde gelsin diye yeniden kurulur.
                 || (state?.exact === false && await canScheduleExact());
             let pendingCount = 0;
@@ -391,6 +396,24 @@
         return refresh().then(() => true);
     }
 
+    // Bildirim ayarları › İzinler: Android'in izin penceresi açılır; izin verildiyse true. Hatırlatmalar açıkken izin
+    // sonradan kaldırılmışsa yeniden kurulur. İzin kalıcı reddedildiyse (ya da Android 12 ve öncesinde bildirimler
+    // kapalıysa) pencere hiç görünmeden false döner.
+    async function requestPermission() {
+        if (await hasDisplayPermission()) return true;
+        let granted = false;
+        try {
+            granted = (await LocalNotifications.requestPermissions()).display === 'granted';
+        } catch (_error) {
+            granted = false;
+        }
+        if (granted && isPreferred()) {
+            publishState(true);
+            refresh();
+        }
+        return granted;
+    }
+
     // Sorun giderme sayfası: telefonda kurulu bekleyen hatırlatma sayısı ve sıradakinin zamanı (okunamazsa null).
     async function pending() {
         try {
@@ -411,6 +434,7 @@
         enable,
         disable,
         refresh,
+        requestPermission,
         pending,
         slots: selectedSlots,
         setSlots,
@@ -422,6 +446,41 @@
 
     // Zil simgesi ilk çizimde doğru görünsün: kesin durum (izin) aşağıda eşzamansız doğrulanır.
     window.rotakipPushEnabled = isPreferred();
+
+    // Bildirime dokununca metnin Tefekkür'deki kartı açılır (/tefekkur?bolum=ayet&kart=<id>; tefekkur-tab.js
+    // readRoute karta odaklanır). Kimliği olmayan bildirimde (uygulama güncellenmeden önce kurulanlar, çevrimdışı
+    // yedek metinler) o bölüm açılır. Uygulama kapalıyken dokunulduysa eklenti olayı dinleyici kurulana kadar tutar;
+    // geçiş açılış sayfası hazır olunca yapılır.
+    const SECTION_OF_SOURCE = Object.freeze({ ayet: 'ayet', hadis: 'hadis', dua: 'dua', vecize: 'risale' });
+    const CARD_ID_PATTERN = /^[a-f0-9]{24}$/i;
+
+    function cardUrl(extra) {
+        const section = SECTION_OF_SOURCE[extra?.source];
+        if (!section) return null;
+        const params = new URLSearchParams({ bolum: section });
+        // Risale-i Nur bölümünün metin kartları vecizelerdir; Resim kipinde açılmasın.
+        if (section === 'risale') params.set('mod', 'metin');
+        if (typeof extra.id === 'string' && CARD_ID_PATTERN.test(extra.id)) params.set('kart', extra.id);
+        return `/tefekkur?${params.toString()}`;
+    }
+
+    function whenPageReady() {
+        if (window.rotakipPrimaryContentReady) return Promise.resolve();
+        return new Promise(resolve => {
+            window.addEventListener('rotakip:primary-content-ready', resolve, { once: true });
+        });
+    }
+
+    Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', event => {
+        const extra = event?.notification?.extra;
+        if (extra?.kind !== 'daily') return;
+        const url = cardUrl(extra);
+        if (!url) return;
+        whenPageReady().then(() => {
+            if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url);
+            else window.location.assign(url);
+        });
+    })).catch(error => console.warn('Bildirim dokunuşu dinlenemedi:', error));
 
     const startWhenIdle = () => {
         if ('requestIdleCallback' in window) window.requestIdleCallback(syncOnLaunch, { timeout: 5000 });
