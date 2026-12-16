@@ -2,6 +2,7 @@
 
 const mongoose = require('mongoose');
 
+const { AccessLog, LoginLog, SiteActivityLog } = require('../modules/activity/activity.models');
 const { Account, AccountData } = require('../modules/accounts/account.models');
 const { UserGroup } = require('../modules/groups/group.models');
 const { HabitWidgetToken } = require('../modules/habit-widget/habit-widget.models');
@@ -128,8 +129,38 @@ async function ensureAccountIndexes() {
   }
 }
 
+// Giriş/erişim/site eylem kayıtları 30 gün sonra Mongo tarafından silinir (koleksiyonlar şişmesin).
+// `timestamp` üzerinde TTL dışı bir index zaten varsa (çakışma) TTL'siz olanı silip yeniden kurar.
+const ACTIVITY_LOG_TTL_SECONDS = 30 * 24 * 60 * 60;
+
+async function ensureActivityLogTtlIndexes() {
+  const models = [AccessLog, LoginLog, SiteActivityLog];
+  await Promise.all(models.map(async (model) => {
+    const collection = model.collection;
+    const name = `${collection.collectionName}_timestamp_ttl`;
+    try {
+      await collection.createIndex({ timestamp: 1 }, { name, expireAfterSeconds: ACTIVITY_LOG_TTL_SECONDS });
+    } catch (error) {
+      if (error.code !== 85 && error.code !== 86) {
+        console.error(`${collection.collectionName} TTL index hatası:`, error.message);
+        return;
+      }
+      try {
+        const existing = (await collection.indexes()).find(
+          (index) => index.key && Object.keys(index.key).length === 1 && index.key.timestamp === 1
+        );
+        if (existing) await collection.dropIndex(existing.name);
+        await collection.createIndex({ timestamp: 1 }, { name, expireAfterSeconds: ACTIVITY_LOG_TTL_SECONDS });
+      } catch (retryError) {
+        console.error(`${collection.collectionName} TTL index hatası:`, retryError.message);
+      }
+    }
+  }));
+}
+
 async function initializeDatabaseIndexes() {
   await Promise.all([
+    ensureActivityLogTtlIndexes(),
     ensureAccountIndexes(),
     ensureArticleIndexes(),
     ensureIlahiIndexes(),
