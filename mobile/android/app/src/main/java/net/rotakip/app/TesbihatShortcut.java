@@ -28,7 +28,7 @@ final class TesbihatShortcut {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(URL), context, MainActivity.class);
         return new ShortcutInfoCompat.Builder(context, ID)
             .setShortLabel(context.getString(R.string.tesbihat_shortcut_label))
-            .setLongLabel("Vaktin tesbihatı")
+            .setLongLabel(context.getString(R.string.tesbihat_shortcut_label))
             .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_shortcut_tesbihat))
             .setIntent(intent)
             .build();

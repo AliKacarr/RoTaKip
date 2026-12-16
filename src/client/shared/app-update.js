@@ -147,7 +147,7 @@
             window.setTimeout(() => {
                 dialog.remove();
                 dialogOpen = false;
-            }, 250);
+            }, 400);
             if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
         }
 
