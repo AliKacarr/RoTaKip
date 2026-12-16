@@ -506,44 +506,240 @@
     font-weight: 700;
 }
 
-/* Kesin alarm izni yoksa en üstte duran uyarı. */
-.tesbihat-page .tesbihat-settings-notice {
+/* Bildirim ayarlarındaki "Bildirim sağlığı" satırı (Sorun giderme sayfasına gider). */
+.tesbihat-page .tesbihat-health-link > .tesbihat-health-link-icon {
+    flex: 0 0 auto;
+    width: 24px;
+    color: var(--tb-primary);
+    font-size: 20px;
+    text-align: center;
+}
+
+.tesbihat-page .tesbihat-health-link.has-issues > .tesbihat-health-link-icon,
+.tesbihat-page .tesbihat-health-link.has-issues .tesbihat-settings-sub {
+    color: #b45309;
+}
+
+.tesbihat-page .tesbihat-health-link.has-issues .tesbihat-settings-sub {
+    font-weight: 700;
+}
+
+/* Sorun giderme sayfası (tesbihat-health.js): özet kartı, maddeler, yeniden kur düğmesi. */
+.tesbihat-page .tesbihat-health {
+    gap: 16px;
+}
+
+.tesbihat-page .tesbihat-health-summary {
     display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--tb-card-shadow);
+}
+
+.tesbihat-page .tesbihat-health-summary-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    color: var(--tb-primary);
+    background: var(--tb-tint-soft);
+    font-size: 24px;
+}
+
+.tesbihat-page .tesbihat-health-summary.has-issues .tesbihat-health-summary-icon {
+    color: #b45309;
+    background: #fef3e2;
+}
+
+.tesbihat-page .tesbihat-health-summary-text {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tesbihat-page .tesbihat-health-summary-text span {
+    color: var(--tb-muted);
+    font-size: 14px;
+}
+
+.tesbihat-page .tesbihat-health-summary-text strong {
+    color: var(--tb-primary);
+    font-size: 21px;
+    line-height: 1.2;
+}
+
+.tesbihat-page .tesbihat-health-summary.has-issues .tesbihat-health-summary-text strong {
+    color: #b45309;
+}
+
+.tesbihat-page .tesbihat-health-checked {
+    flex: 0 0 auto;
+    color: var(--tb-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesbihat-page .tesbihat-health-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-page .tesbihat-health-item {
+    display: flex;
+    align-items: flex-start;
     gap: 12px;
     padding: 14px 16px;
-    border: 1px solid #f3d9a4;
-    border-radius: 14px;
-    color: #7a5311;
-    background: #fff8e8;
 }
 
-.tesbihat-page .tesbihat-settings-notice > i {
-    margin-top: 3px;
-    font-size: 18px;
+.tesbihat-page .tesbihat-health-item + .tesbihat-health-item {
+    border-top: 1px solid #eef2f7;
 }
 
-.tesbihat-page .tesbihat-settings-notice strong {
+.tesbihat-page .tesbihat-health-item > i {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 20px;
+}
+
+.tesbihat-page .tesbihat-health-item.is-ok > i {
+    color: var(--tb-primary);
+}
+
+.tesbihat-page .tesbihat-health-item.is-warn > i {
+    color: #d97706;
+}
+
+.tesbihat-page .tesbihat-health-item.is-error > i {
+    color: #dc2626;
+}
+
+.tesbihat-page .tesbihat-health-item.is-info > i {
+    color: #64748b;
+}
+
+.tesbihat-page .tesbihat-health-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tesbihat-page .tesbihat-health-body strong {
     display: block;
+    color: var(--tb-text);
     font-size: 16px;
+    line-height: 1.35;
 }
 
-.tesbihat-page .tesbihat-settings-notice p {
-    margin: 4px 0 10px;
+.tesbihat-page .tesbihat-health-body p {
+    margin: 4px 0 0;
+    color: var(--tb-muted);
     font-size: 14px;
     line-height: 1.45;
 }
 
-.tesbihat-page .tesbihat-settings-notice button {
+.tesbihat-page .tesbihat-health-fix {
+    flex: 0 0 auto;
+    align-self: center;
     min-height: 38px;
     padding: 0 16px;
     border: 0;
     border-radius: 999px;
     color: #fff;
-    background: #b7791f;
+    background: var(--tb-primary);
     font: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-health-item.is-error .tesbihat-health-fix {
+    background: #dc2626;
+}
+
+/* #d97706 beyaz yazıyla 3.2:1 kalıyor; düğme yazısı okunsun diye koyu turuncu. */
+.tesbihat-page .tesbihat-health-item.is-warn .tesbihat-health-fix {
+    background: #b45309;
+}
+
+.tesbihat-page .tesbihat-health-item.is-info .tesbihat-health-fix {
+    color: var(--tb-text);
+    background: #eef2f7;
+}
+
+.tesbihat-page .tesbihat-health-recheck {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    color: var(--tb-text);
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-page .tesbihat-health-recheck:active {
+    background: var(--tb-tint-soft);
+}
+
+.tesbihat-page .tesbihat-health[aria-busy="true"] {
+    cursor: progress;
+}
+
+/* Bildirim kurulunca eksik ayarları sayan pencere (tesbihat-settings.js askSetup). */
+.tesbihat-setup-check p {
+    margin: 0 0 14px;
+}
+
+.tesbihat-setup-check ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-setup-check li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.tesbihat-setup-check li > i {
+    flex: 0 0 auto;
+    font-size: 19px;
+}
+
+.tesbihat-setup-check li.is-error > i {
+    color: #dc2626;
+}
+
+.tesbihat-setup-check li.is-warn > i {
+    color: #d97706;
+}
+
+/* Eski uygulama sürümlerinde yalnız kesin alarm izni sorulan pencerenin metni (tesbihat-settings.js askExact). */
+.tesbihat-exact-text {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .tesbihat-page .tesbihat-settings :is(button):focus-visible {

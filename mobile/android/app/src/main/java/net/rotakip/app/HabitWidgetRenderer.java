@@ -46,15 +46,20 @@ final class HabitWidgetRenderer {
 
     // Ölçüler yerleşimlerle aynıdır (widget_habit*.xml, values/habit_widget.xml).
     private static final float PADDING_X_DP = 26f;
-    private static final float PADDING_Y_DP = 21f;
+    private static final float PADDING_Y_DP = 17f;
     private static final float HEADER_DP = 22f;
-    private static final float FOOTER_DP = 30f;
+    private static final float FOOTER_DP = 26f;
     private static final float FIELD_HEAD_DP = 25f;
-    private static final float LINE_DP = 40f;
+    private static final float LINE_DP = 38f;
     private static final float CHIP_TEXT_SP = 15f;
     private static final float CHIP_PADDING_DP = 26f;
     private static final float CHIP_GAP_DP = 8f;
     private static final float CHIP_SLACK_DP = 4f;
+    // Görünür aralıkları eşitleyen sabit paylar: alışkanlık satırının üstünde 5dp, hap satırının altında 3dp boşluk
+    // zaten vardır. Başlık altına 3dp eklenince başlık altı = alışkanlık arası = 8dp + esneyen pay; ok satırı
+    // varken en alta 5dp eklenir (yoksa aracın 6dp alt dolgusu bunu karşılar).
+    private static final float GAP_TOP_DP = 3f;
+    private static final float GAP_BOTTOM_FOOTER_DP = 5f;
     private static final long RETRY_AFTER_MS = 15 * 60 * 1000L;
 
     private HabitWidgetRenderer() {}
@@ -264,12 +269,34 @@ final class HabitWidgetRenderer {
         List<List<FieldView>> pages = paginate(fieldViews, bodyHeight);
         boolean footer = pages.size() > 1 || !status.isEmpty();
         if (footer) pages = paginate(fieldViews, bodyHeight - FOOTER_DP);
-        int page = Math.min(HabitWidgetData.page(context, appWidgetId), pages.size() - 1);
+        int page = Math.max(0, Math.min(HabitWidgetData.page(context, appWidgetId), pages.size() - 1));
+
+        // Arta kalan yer başlık altına, alışkanlık aralarına ve en alta eşit bölünür. Aralığı en dolu sayfa
+        // belirler: o sayfa esneyen boşluklarla aracın gerçek boyuna göre dağılır (bildirilen boy birkaç dp yanlış
+        // olsa da haplar kesilmez); diğer sayfalar aynı aralığı sabit kullanır, kalan yer en altta durur. Böylece
+        // sayfa değişince alışkanlıklar aynı hizadan başlar.
+        float available = bodyHeight - (footer ? FOOTER_DP : 0);
+        float bottomBase = footer ? GAP_BOTTOM_FOOTER_DP : 0;
+        int tightest = 0;
+        float gap = Float.MAX_VALUE;
+        for (int i = 0; i < pages.size(); i++) {
+            float pageGap = pageGap(pages.get(i), available, bottomBase);
+            if (pageGap < gap) {
+                gap = pageGap;
+                tightest = i;
+            }
+        }
+        gap = Math.max(0, gap);
+        boolean flex = page == tightest;
 
         views.removeAllViews(R.id.habit_body);
-        for (FieldView fieldView : pages.get(Math.max(0, page))) {
-            views.addView(R.id.habit_body, fieldRow(context, appWidgetId, groupId, fieldView, theme, light, contentWidth));
+        List<FieldView> shown = pages.get(page);
+        addGap(context, views, flex, GAP_TOP_DP + (flex ? 0 : gap));
+        for (int i = 0; i < shown.size(); i++) {
+            if (i > 0) addGap(context, views, flex, flex ? 0 : gap);
+            views.addView(R.id.habit_body, fieldRow(context, appWidgetId, groupId, shown.get(i), theme, light, contentWidth));
         }
+        addGap(context, views, true, flex ? bottomBase : 0);
 
         views.setViewVisibility(R.id.habit_footer, footer ? View.VISIBLE : View.GONE);
         if (footer) {
@@ -422,6 +449,22 @@ final class HabitWidgetRenderer {
         return pages;
     }
 
+    // Sayfanın eşit aralığı: arta kalan yerin (sabit paylar düşülerek) boşluk sayısına bölümü; sığmıyorsa eksidir.
+    private static float pageGap(List<FieldView> page, float available, float bottomBase) {
+        float used = GAP_TOP_DP + bottomBase;
+        for (FieldView field : page) used += field.height();
+        return (available - used) / (page.size() + 1);
+    }
+
+    // Gövdeye bir boşluk ekler: esneyen (layout_weight, arta kalan yerden pay alır) ya da yalnız verilen yükseklikte.
+    private static void addGap(Context context, RemoteViews views, boolean flex, float heightDp) {
+        RemoteViews gap = new RemoteViews(context.getPackageName(),
+            flex ? R.layout.widget_habit_gap_flex : R.layout.widget_habit_gap);
+        int px = Math.round(heightDp * context.getResources().getDisplayMetrics().density);
+        if (px > 0) gap.setViewPadding(R.id.habit_gap, 0, px, 0, 0);
+        views.addView(R.id.habit_body, gap);
+    }
+
     private static RemoteViews fieldRow(Context context, int appWidgetId, String groupId, FieldView view,
                                         PrayerWidgetTheme theme, boolean light, float contentWidth) {
         JSONObject field = view.field;
@@ -433,12 +476,17 @@ final class HabitWidgetRenderer {
 
         boolean hasValue = view.value != null && view.value != JSONObject.NULL;
         boolean text = "metin".equals(field.optString("type"));
-        String valueText = hasValue && !text ? valueText(field, view.value) : "";
-        row.setTextViewText(R.id.habit_field_value, valueText);
         boolean done = hasValue && HabitWidgetData.isDone(view.value);
         int doneColor = light ? 0xFF15803D : "yesil".equals(theme.key) ? 0xFFFFFFFF : 0xFF4ADE80;
         int missedColor = light ? 0xFFDC2626 : 0xFFFCA5A5;
-        row.setTextColor(R.id.habit_field_value, done ? doneColor : missedColor);
+        if (hasValue && !text) {
+            row.setTextViewText(R.id.habit_field_value, valueText(field, view.value));
+            row.setTextColor(R.id.habit_field_value, done ? doneColor : missedColor);
+        } else {
+            // Henüz seçim yokken birim ("sayfa", "dakika") soluk renkle durur: hapların neyi saydığı belli olur.
+            row.setTextViewText(R.id.habit_field_value, text ? "" : field.optString("unit"));
+            row.setTextColor(R.id.habit_field_value, theme.muted);
+        }
 
         int chipIndex = 0;
         for (List<Chip> line : view.lines) {

@@ -145,6 +145,8 @@ final class PrayerAlerts {
     private static final int NOTIFICATION_BASE_ID = 7400;
     // Alarm geç gelirse (cihaz kapalıydı, saat değişti) bundan eski uyarı gösterilmez.
     private static final long STALE_AFTER_MS = 15 * 60 * 1000L;
+    // Vakitler bittiğinde (sıradaki uyarı bulunamadı) yeniden deneme aralığı.
+    private static final long RETRY_WHEN_EMPTY_MS = 3 * 60 * 60 * 1000L;
 
     private static MediaPlayer previewPlayer;
 
@@ -315,9 +317,16 @@ final class PrayerAlerts {
     static void schedule(Context context) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
-        Next next = anyEnabled(context) ? findNext(context, System.currentTimeMillis()) : null;
+        boolean enabled = anyEnabled(context);
+        Next next = enabled ? findNext(context, System.currentTimeMillis()) : null;
         if (next == null) {
-            alarms.cancel(alarmIntent(context, null));
+            if (enabled) {
+                // Açık uyarı var ama kayıtlı vakitler bitti (ör. sunucuya yeni yıl henüz eklenmedi): uyandırmayan
+                // bir alarm birkaç saatte bir fire() ile vakitleri yeniden ister; gelince uyarılar kendiliğinden kurulur.
+                alarms.set(AlarmManager.RTC, System.currentTimeMillis() + RETRY_WHEN_EMPTY_MS, alarmIntent(context, null));
+            } else {
+                alarms.cancel(alarmIntent(context, null));
+            }
             return;
         }
         PendingIntent intent = alarmIntent(context, next);
@@ -383,7 +392,11 @@ final class PrayerAlerts {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    // PrayerAlertReceiver: uyarıyı gösterir (hâlâ açıksa ve geç kalmadıysa), sonra sıradakini kurar.
+    // PrayerAlertReceiver (arka plan iş parçacığı): uyarıyı gösterir (hâlâ açıksa ve geç kalmadıysa), sonra
+    // sıradakini kurar. Kayıtlı vakitler azaldıysa önce sunucudan tazelenir (PrayerWidgetData.needsFetch: 10 günden
+    // az kaldıysa, saatte en fazla bir kez): ana ekran aracı ya da bildirim çubuğu olmayan, yalnız uyarı kullanan
+    // telefonlar da uygulama açılmadan yeni vakitleri (ör. yeni yıl) alır. Uzantısız alarm (vakitler bittiğinde
+    // RETRY_WHEN_EMPTY_MS sonra kurulan yeniden deneme) uyarı göstermez, yalnız tazeler.
     static void fire(Context context, Intent intent) {
         String kind = intent.getStringExtra("kind");
         int index = intent.getIntExtra("index", -1);
@@ -393,6 +406,11 @@ final class PrayerAlerts {
         if (isKind(kind) && index >= 0 && index < PrayerWidgetData.KEYS.length
             && isEnabled(context, kind, index) && Math.abs(now - at) <= STALE_AFTER_MS) {
             show(context, kind, index, vakitAt);
+        }
+        if (anyEnabled(context) && PrayerWidgetData.needsFetch(context, now) && PrayerWidgetData.fetch(context)) {
+            // Araçlar ve bildirim çubuğu da yeni vakitlerle çizilir; uyarı orada yeniden kurulur.
+            PrayerWidgetRenderer.updateAll(context, false);
+            return;
         }
         schedule(context);
     }
@@ -420,7 +438,9 @@ final class PrayerAlerts {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(PrayerWidgetRenderer.openAppIntent(context));
+            .setContentIntent(KIND_AT.equals(kind)
+                ? tesbihatIntent(context, index)
+                : PrayerWidgetRenderer.openAppIntent(context));
         // Android 8 öncesinde kanal yoktur: ses ve titreşim bildirimin kendisine verilir.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             if (VIBRATE.equals(sound.key)) builder.setVibrate(new long[] { 0, 400, 200, 400 });
@@ -431,6 +451,20 @@ final class PrayerAlerts {
         } catch (SecurityException error) {
             // Bildirim izni yok.
         }
+    }
+
+    // "Akşam vakti girdi" bildirimine dokunulunca o vaktin tesbihatı açılır (MainActivity bu ACTION_VIEW
+    // adresini hem soğuk açılışta hem açık uygulamada işler). İmsak ve Güneş'te sabah tesbihatı açılır
+    // (Güneş'in kendi tesbihatı yoktur; site de aynısını yapar). Adres her vakitte farklı olduğu için
+    // PendingIntent'ler birbirinin üzerine yazılmaz.
+    private static PendingIntent tesbihatIntent(Context context, int index) {
+        String key = PrayerWidgetData.KEYS[index];
+        String vakit = "imsak".equals(key) || "gunes".equals(key) ? "sabah" : key;
+        Intent intent = new Intent(Intent.ACTION_VIEW,
+            Uri.parse("https://rotakip.net/tesbihat?vakit=" + vakit), context, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(context, 100 + index, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static String formatTime(long millis) {
@@ -459,7 +493,47 @@ final class PrayerAlerts {
         return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/" + sound.raw);
     }
 
-    private static String channelId(Sound sound) {
+    static boolean makesSound(Sound sound) {
+        return sound != null && !SILENT.equals(sound.key) && !VIBRATE.equals(sound.key);
+    }
+
+    // Sorun giderme (NotificationHealth): açık uyarıların kullandığı sesler (her ses bir kez).
+    static List<Sound> enabledSounds(Context context) {
+        List<Sound> list = new ArrayList<>();
+        List<String> keys = new ArrayList<>();
+        for (String kind : KINDS) {
+            for (int i = 0; i < PrayerWidgetData.KEYS.length; i++) {
+                if (!isEnabled(context, kind, i)) continue;
+                Sound sound = findSound(context, sound(context, kind, i));
+                if (sound == null || keys.contains(sound.key)) continue;
+                keys.add(sound.key);
+                list.add(sound);
+            }
+        }
+        return list;
+    }
+
+    // Sorun giderme: sıradaki uyarı { kind, vakit, title, at } ya da (açık uyarı/vakit yoksa) null.
+    static JSONObject nextAlert(Context context) {
+        if (!anyEnabled(context)) return null;
+        Next next = findNext(context, System.currentTimeMillis());
+        if (next == null) return null;
+        try {
+            String title = KIND_BEFORE.equals(next.kind)
+                ? BEFORE_TITLES[next.index] + " " + minutes(context, next.index) + " dakika kaldı"
+                : AT_TITLES[next.index];
+            return new JSONObject().put("kind", next.kind).put("vakit", PrayerWidgetData.KEYS[next.index])
+                .put("title", title).put("at", next.at);
+        } catch (Exception error) {
+            return null;
+        }
+    }
+
+    static String channelGroupId() {
+        return CHANNEL_GROUP;
+    }
+
+    static String channelId(Sound sound) {
         return "vakit_uyari_" + sound.key;
     }
 

@@ -211,6 +211,13 @@ final class PrayerWidgetData {
         return snapshot;
     }
 
+    // Sorun giderme: bugün dahil cihazda kayıtlı kaç günün vakti var (bugün yoksa 0).
+    static int daysLeft(Context context, long now) {
+        JSONArray times = storedTimes(context);
+        int todayIndex = indexOfDate(times, dateKey(calendarAt(now)));
+        return todayIndex < 0 ? 0 : times.length() - todayIndex;
+    }
+
     // Eldeki vakitler bitmek üzereyse (ya da hiç yoksa) ve yakın zamanda denenmediyse true.
     static boolean needsFetch(Context context, long now) {
         JSONArray times = storedTimes(context);

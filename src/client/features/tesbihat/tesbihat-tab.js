@@ -8,6 +8,8 @@
     // o anki vaktin tesbihatı. Güneş vaktinde (kendi tesbihatı yok) sabah tesbihatı; vakitler yüklenemediyse
     // ana görünüm. Adres hemen gerçek vakitle değiştirilir (geri/yenile o tesbihatta kalır).
     const CURRENT_VAKIT = 'simdi';
+    // Bildirim ayarları › Sorun giderme: /tesbihat?bildirimler=sorun-giderme (tesbihat-health.js).
+    const HEALTH_PARAM = 'sorun-giderme';
 
     function currentVakitKey() {
         const schedule = ns.schedule.snapshot().schedule;
@@ -19,7 +21,9 @@
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
         const params = new URLSearchParams(window.location.search);
         if (params.has('konum')) return { view: 'location' };
-        if (params.has('bildirimler')) return { view: 'settings' };
+        if (params.has('bildirimler')) {
+            return params.get('bildirimler') === HEALTH_PARAM && ns.health?.isAvailable() ? { view: 'health' } : { view: 'settings' };
+        }
         const requested = params.get('vakit');
         const resolved = requested === CURRENT_VAKIT;
         const vakit = resolved ? currentVakitKey() : requested;
@@ -31,14 +35,15 @@
     function routeUrl(route) {
         if (route.view === 'location') return `${TAB_PATH}?konum`;
         if (route.view === 'settings') return `${TAB_PATH}?bildirimler`;
+        if (route.view === 'health') return `${TAB_PATH}?bildirimler=${HEALTH_PARAM}`;
         if (route.view === 'reader') {
             return `${TAB_PATH}?vakit=${encodeURIComponent(route.vakit)}&tur=${encodeURIComponent(route.tur)}`;
         }
         return TAB_PATH;
     }
 
-    function parentRoute() {
-        return { view: 'home' };
+    function parentRoute(route) {
+        return route?.view === 'health' ? { view: 'settings' } : { view: 'home' };
     }
 
     let renderSequence = 0;
@@ -84,6 +89,10 @@
         // Ayarlar yerel taraftan okunur (birkaç ms); sayfa dolu hâliyle açılsın diye görünüm sonra değişir.
         if (route.view === 'settings') {
             await ns.settings.render();
+            if (sequence !== renderSequence) return;
+        }
+        if (route.view === 'health') {
+            await ns.health.render();
             if (sequence !== renderSequence) return;
         }
         currentRoute = route;

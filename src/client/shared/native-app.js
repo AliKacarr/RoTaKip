@@ -147,6 +147,26 @@
             },
             openExactAlarmSettings() {
                 PrayerWidget.openExactAlarmSettings?.().catch(() => {});
+            },
+            // Bildirim ayarları › Sorun giderme (NotificationHealth.java). Yöntemi olmayan eski derlemelerde
+            // hasHealth false olur ve sayfa gösterilmez. health(): { notifications, exact, batteryOptimized,
+            // backgroundRestricted, autostart, ringerMode, volume, volumeMax, dnd, alertsEnabled, alertSound,
+            // statusBar, channels: [{ id, name, kind, blocked, silent }], nextAlert?, timesDays, location }.
+            hasHealth: typeof PrayerWidget.health === 'function',
+            async health() {
+                try {
+                    return await PrayerWidget.health();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // target: notifications | channel | exact | battery | autostart | sound | dnd; açıldıysa true.
+            async openHealthSetting(target, channel) {
+                try {
+                    return (await PrayerWidget.openHealthSetting({ target, channel: channel || '' })).opened === true;
+                } catch (_error) {
+                    return false;
+                }
             }
         };
     }

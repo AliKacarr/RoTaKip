@@ -25,15 +25,23 @@
     // Kalan bildirim bu sayının altına düşerse (ör. uygulama uzun süre açılmadıysa) süre beklenmeden yenilenir.
     const MIN_PENDING = 20;
     const FETCH_TIMEOUT_MS = 10000;
-    // İlk açılışta internet yoksa ve daha önce hiç liste indirilmediyse kullanılır.
+    // İlk açılışta internet yoksa ve daha önce hiç liste indirilmediyse kullanılır (yalnız hatırlatmanın türlerine uyanlar).
     const FALLBACK_ITEMS = Object.freeze([
-        { heading: 'Bir Ayet', message: "Andolsun ki, Resûlullah, sizin için, Allah'a ve Ahiret gününe kavuşmayı umanlar ve Allah'ı çok zikredenler için güzel bir örnektir. (Ahzâb sûresi, 33/21)" },
-        { heading: 'Bir Hadis', message: "İlmin tâlibi (talebesi), Rahman'ın tâlibidir. İlmin talipçisi, İslâm'ın rüknüdür. Onun ser-ü mükâfatı, Peygamberlerle beraber verilir. (Hadis-i Şerif)" },
-        { heading: 'Bir Dua', message: "Allah'ım! Senden Seni sevmeyi Seni sevenleri sevmeyi ve Senin sevgine ulaştıran ameli yapmayı isterim. Allah'ım! Senin sevgini, bana canımdan, ailemden ve soğuk sudan daha sevgili kıl. (Tirmizî, Deavât,73)" }
+        { source: 'ayet', heading: 'Bir Ayet', message: "Andolsun ki, Resûlullah, sizin için, Allah'a ve Ahiret gününe kavuşmayı umanlar ve Allah'ı çok zikredenler için güzel bir örnektir. (Ahzâb sûresi, 33/21)" },
+        { source: 'hadis', heading: 'Bir Hadis', message: "İlmin tâlibi (talebesi), Rahman'ın tâlibidir. İlmin talipçisi, İslâm'ın rüknüdür. Onun ser-ü mükâfatı, Peygamberlerle beraber verilir. (Hadis-i Şerif)" },
+        { source: 'dua', heading: 'Bir Dua', message: "Allah'ım! Senden Seni sevmeyi Seni sevenleri sevmeyi ve Senin sevgine ulaştıran ameli yapmayı isterim. Allah'ım! Senin sevgini, bana canımdan, ailemden ve soğuk sudan daha sevgili kıl. (Tirmizî, Deavât,73)" }
     ]);
+    // Tür → sunucunun döndürdüğü `source` (inspiration.service.js DAILY_NOTIFICATION_SOURCES); `source`u olmayan
+    // eski kayıtlar başlıktan tanınır.
+    const SOURCE_OF_TYPE = Object.freeze({ ayet: 'ayet', hadis: 'hadis', dua: 'dua', soz: 'vecize' });
+    const SOURCE_OF_HEADING = Object.freeze({ 'Bir Ayet': 'ayet', 'Bir Hadis': 'hadis', 'Bir Dua': 'dua', 'Bir Söz': 'vecize' });
+    // Saati bu kadar yakın olan bildirim de bugüne kurulur (ör. 17.25'te 17.26'ya kurulan hatırlatma).
+    const MIN_LEAD_MS = 5 * 1000;
 
     const LocalNotifications = window.isNativeApp?.() ? window.Capacitor?.Plugins?.LocalNotifications : null;
-    let busy = null;
+    // Zamanlama işleri sırayla çalışır: süren bir yenilemenin sonucunu paylaşmak yerine sonraki iş onun
+    // ardından güncel hatırlatmalarla yeniden çalışır.
+    let queue = Promise.resolve();
 
     function readJson(key) {
         try {
@@ -174,15 +182,19 @@
         // eklenir: aynı sıra tekrar etmez.
         const queues = new Map();
         const nextItem = key => {
-            if (!queues.get(key)?.length) queues.set(key, shuffled(itemsByKey.get(key) || FALLBACK_ITEMS));
+            const pool = itemsByKey.get(key) || [];
+            if (!pool.length) return null;
+            if (!queues.get(key)?.length) queues.set(key, shuffled(pool));
             return queues.get(key).shift();
         };
         const limit = days * slots.length;
         for (let day = 0; day < days + 1 && notifications.length < limit; day += 1) {
             slots.forEach((slot, slotIndex) => {
                 const at = new Date(today.getFullYear(), today.getMonth(), today.getDate() + day, slot.hour, slot.minute, 0, 0);
-                if (notifications.length >= limit || at.getTime() <= now + 60 * 1000) return;
+                if (notifications.length >= limit || at.getTime() <= now + MIN_LEAD_MS) return;
+                // Seçilen türlerde hiç metin yoksa (ör. çevrimdışı ilk kurulum) başka türden metin gönderilmez.
                 const item = nextItem(typesKey(slot.types));
+                if (!item) return;
                 const message = item.message.trim();
                 notifications.push({
                     id: notificationId(at, slotIndex),
@@ -252,9 +264,9 @@
                 console.warn('Bildirim metinleri indirilemedi:', error);
                 fetched = false;
                 const saved = Array.isArray(previousItems[key]) && previousItems[key].length ? previousItems[key] : null;
-                // Önceki sürümün tek listesi (`items`) de yedek olarak kullanılabilir.
-                const legacy = Array.isArray(previous?.items) && previous.items.length ? previous.items : null;
-                itemsByKey.set(key, saved || legacy || FALLBACK_ITEMS.slice());
+                // Bu tür kümesi için kayıtlı liste yoksa diğer listelerden, önceki sürümün tek listesinden
+                // (`items`) ve yedek metinlerden yalnız seçilen türlere uyanlar alınır.
+                itemsByKey.set(key, saved || fallbackItems(key.split(','), previousItems, previous?.items));
             }
         }));
 
@@ -273,12 +285,29 @@
         });
     }
 
-    function runExclusive(task) {
-        if (busy) return busy;
-        busy = Promise.resolve().then(task).finally(() => {
-            busy = null;
+    function itemSource(item) {
+        return item?.source || SOURCE_OF_HEADING[item?.heading] || '';
+    }
+
+    function fallbackItems(types, previousItems, legacyItems) {
+        const sources = new Set(types.map(type => SOURCE_OF_TYPE[type]));
+        const candidates = [
+            ...Object.values(previousItems).filter(Array.isArray).flat(),
+            ...(Array.isArray(legacyItems) ? legacyItems : []),
+            ...FALLBACK_ITEMS
+        ];
+        const byMessage = new Map();
+        candidates.forEach(item => {
+            const message = typeof item?.message === 'string' ? item.message.trim() : '';
+            if (message && sources.has(itemSource(item)) && !byMessage.has(message)) byMessage.set(message, item);
         });
-        return busy;
+        return Array.from(byMessage.values());
+    }
+
+    function runExclusive(task) {
+        const run = queue.then(task);
+        queue = run.catch(() => {});
+        return run;
     }
 
     // Kullanıcı "Bildirimleri Aç"a bastığında: izin istenir, bildirimler zamanlanır. Sonuç: { enabled, reason? }.
@@ -362,12 +391,27 @@
         return refresh().then(() => true);
     }
 
+    // Sorun giderme sayfası: telefonda kurulu bekleyen hatırlatma sayısı ve sıradakinin zamanı (okunamazsa null).
+    async function pending() {
+        try {
+            const { notifications } = await LocalNotifications.getPending();
+            const times = (notifications || [])
+                .map(notification => new Date(notification.schedule?.at || 0).getTime())
+                .filter(time => time > Date.now())
+                .sort((a, b) => a - b);
+            return { count: (notifications || []).length, nextAt: times[0] || null };
+        } catch (_error) {
+            return null;
+        }
+    }
+
     window.RoTaKipLocalNotifications = {
         isSupported: () => Boolean(LocalNotifications),
         isEnabled: () => window.rotakipPushEnabled === true,
         enable,
         disable,
         refresh,
+        pending,
         slots: selectedSlots,
         setSlots,
         TYPES,

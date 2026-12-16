@@ -60,8 +60,35 @@
 
     async function load() {
         const widget = bridge();
-        const [alerts, statusBar, pin] = await Promise.all([widget.alerts(), widget.statusBar(), widget.status()]);
-        state = { alerts, statusBar, pin };
+        const [alerts, statusBar, pin, health] = await Promise.all([
+            widget.alerts(),
+            widget.statusBar(),
+            widget.status(),
+            ns.health?.summary().catch(() => null) ?? null
+        ]);
+        state = { alerts, statusBar, pin, health };
+    }
+
+    // Sorun giderme sayfasına giden satır (tesbihat-health.js); yalnız onu bilen uygulama sürümlerinde.
+    function healthHtml() {
+        if (!ns.health?.isAvailable()) return '';
+        const issues = state.health?.issues || 0;
+        const sub = state.health ? state.health.text : 'Bildirimlerin gelmesini engelleyen ayarları kontrol edin';
+        return `
+            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsHealthTitle">
+                <h5 id="tesbihatSettingsHealthTitle">Sorun giderme</h5>
+                <div class="tesbihat-settings-card">
+                    <button type="button" class="tesbihat-settings-row tesbihat-settings-slot tesbihat-health-link${issues ? ' has-issues' : ''}" data-action="health">
+                        <i class="fa-solid ${issues ? 'fa-triangle-exclamation' : 'fa-shield-heart'} tesbihat-health-link-icon" aria-hidden="true"></i>
+                        <span class="tesbihat-settings-text">
+                            <span class="tesbihat-settings-name">Bildirim sağlığı</span>
+                            <span class="tesbihat-settings-sub">${escapeHtml(sub)}</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
+        `;
     }
 
     function soundLabel(key) {
@@ -74,20 +101,6 @@
 
     function switchHtml({ checked, action, label, attrs = '' }) {
         return `<button type="button" class="tesbihat-switch" role="switch" aria-checked="${checked}" aria-label="${escapeHtml(label)}" data-action="${action}" ${attrs}><span aria-hidden="true"></span></button>`;
-    }
-
-    function exactHtml() {
-        if (state.alerts?.exact !== false) return '';
-        return `
-            <div class="tesbihat-settings-notice">
-                <i class="fa-solid fa-clock" aria-hidden="true"></i>
-                <div>
-                    <strong>Bildirimler birkaç dakika geç gelebilir</strong>
-                    <p>Uyarıların ve hatırlatmaların tam vaktinde gelmesi için telefonunuzda "Alarmlar ve hatırlatıcılar" iznini açın.</p>
-                    <button type="button" data-action="exact">İzin ver</button>
-                </div>
-            </div>
-        `;
     }
 
     function pad(value) {
@@ -321,7 +334,6 @@
             ? ['action', 'kind', 'vakit', 'slot', 'theme', 'size'].map(key => focused.dataset[key] || '').join('|')
             : null;
         root.innerHTML = `
-            ${exactHtml()}
             ${dailyHtml()}
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsBeforeTitle">
                 <h5 id="tesbihatSettingsBeforeTitle">Vakitten önce uyar</h5>
@@ -331,6 +343,7 @@
                 <h5 id="tesbihatSettingsAtTitle">Vakit girince uyar</h5>
                 <div class="tesbihat-settings-card">${alertRowsHtml('vakit')}</div>
             </section>
+            ${healthHtml()}
             ${statusBarHtml()}
             ${widgetHtml()}
         `;
@@ -343,7 +356,7 @@
 
     // Küçük seçim pencereleri (dakika, ses): Esc ve Android geri tuşuyla (native-app.js) kapanır.
     // onConfirm false dönerse pencere açık kalır (ör. eksik seçim). onDelete verilirse solda "Sil" düğmesi olur.
-    function openDialog({ title, content, onConfirm, onDelete = null, onClose = null }) {
+    function openDialog({ title, content, onConfirm, onDelete = null, onClose = null, confirmLabel = 'Tamam', cancelLabel = 'Vazgeç' }) {
         const backdrop = document.createElement('div');
         backdrop.className = 'tesbihat-dialog-backdrop';
         backdrop.innerHTML = `
@@ -352,8 +365,8 @@
                 <div class="tesbihat-settings-dialog-body"></div>
                 <div class="tesbihat-dialog-actions">
                     ${onDelete ? '<button type="button" class="is-confirm tesbihat-dialog-delete" data-dialog="delete">Sil</button>' : ''}
-                    <button type="button" data-dialog="cancel">Vazgeç</button>
-                    <button type="button" data-dialog="ok">Tamam</button>
+                    <button type="button" data-dialog="cancel">${escapeHtml(cancelLabel)}</button>
+                    <button type="button" data-dialog="ok">${escapeHtml(confirmLabel)}</button>
                 </div>
             </div>
         `;
@@ -559,6 +572,64 @@
         });
     }
 
+    // Kullanıcı bir bildirim kurduğunda (günlük hatırlatmaları açma, hatırlatma ekleme/düzenleme, vakit uyarısını
+    // açma) bildirimlerin gelmesini engelleyebilecek ayarlar varsa tek pencerede sayılır (Sorun giderme'nin sorun ve
+    // uyarı maddeleri: pil kısıtlaması, kesin alarm, kapalı kanal, sessiz mod…); "Düzelt" Sorun giderme sayfasını
+    // açar, adımlar orada tamamlanır. Sayfa her açılışında en fazla bir kez. Sorun giderme'yi bilmeyen eski
+    // uygulama sürümlerinde yalnız kesin alarm izni sorulur (izin ekranından dönünce onVisible hatırlatmaları
+    // yeniden kurar).
+    let setupAsked = false;
+
+    async function askSetup() {
+        if (setupAsked) return;
+        if (ns.health?.isAvailable()) {
+            const problems = await ns.health.problems().catch(() => null);
+            if (!problems?.length || setupAsked) return;
+            setupAsked = true;
+            const content = document.createElement('div');
+            content.className = 'tesbihat-setup-check';
+            content.innerHTML = `
+                <p>Telefonunuzda ${problems.length === 1 ? 'bir ayar' : `${problems.length} ayar`} bildirimlerin gelmesini engelleyebilir:</p>
+                <ul>
+                    ${problems.map(problem => `
+                        <li class="is-${problem.level}">
+                            <i class="fa-solid ${problem.level === 'error' ? 'fa-circle-xmark' : 'fa-circle-exclamation'}" role="img" aria-label="${problem.level === 'error' ? 'Sorun' : 'Uyarı'}"></i>
+                            <span>${escapeHtml(problem.title)}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+            openDialog({
+                title: 'Bildirimler gelmeyebilir',
+                content,
+                confirmLabel: 'Düzelt',
+                cancelLabel: 'Şimdi değil',
+                onConfirm: () => {
+                    ns.navigate({ view: 'health' });
+                }
+            });
+            return;
+        }
+        askExact();
+    }
+
+    function askExact() {
+        if (state?.alerts?.exact !== false) return;
+        setupAsked = true;
+        const content = document.createElement('p');
+        content.className = 'tesbihat-exact-text';
+        content.textContent = 'Bildirimlerin tam vaktinde gelmesi için telefonunuzda "Alarmlar ve hatırlatıcılar" iznini açın. İzin verilmezse bildirimler birkaç dakika geç gelebilir.';
+        openDialog({
+            title: 'Tam vaktinde gelsin',
+            content,
+            confirmLabel: 'İzin ver',
+            cancelLabel: 'Şimdi değil',
+            onConfirm: () => {
+                bridge().openExactAlarmSettings();
+            }
+        });
+    }
+
     async function guarded(task) {
         if (busy) return;
         busy = true;
@@ -569,6 +640,16 @@
             busy = false;
             root?.removeAttribute('aria-busy');
         }
+        refreshHealth();
+    }
+
+    // Bir ayar değişince (ör. uyarı açılınca kesin alarm izni önem kazanır) "Sorun giderme" özeti yenilenir.
+    async function refreshHealth() {
+        if (!state || !ns.health?.isAvailable()) return;
+        const health = await ns.health.summary().catch(() => null);
+        if (!state || health?.text === state.health?.text) return;
+        state.health = health;
+        if (!busy && root && !root.closest('[hidden]')) draw();
     }
 
     function saveAlert(options) {
@@ -581,6 +662,7 @@
             state.alerts = result;
             draw();
             if (result.reason === 'permission') ns.toast(PERMISSION_MESSAGE, 'error');
+            else if (options.enabled === true) askSetup();
         });
     }
 
@@ -606,6 +688,7 @@
             draw();
             if (result.reason === 'permission') ns.toast(PERMISSION_MESSAGE, 'error');
             else if (result.reason === 'error') ns.toast('Bildirimler açılamadı. Lütfen tekrar deneyin.', 'error');
+            else if (result.enabled) askSetup();
         });
     }
 
@@ -637,11 +720,13 @@
             types = types.includes(key) ? types.filter(item => item !== key) : [...types, key];
             button.setAttribute('aria-pressed', String(types.includes(key)));
         });
-        const save = next => guarded(async () => {
+        const save = (next, { ask = true } = {}) => guarded(async () => {
             const saving = notifications.setSlots(next);
             draw();
-            if (!await saving) ns.toast('Hatırlatma kaydedilemedi. Lütfen tekrar deneyin.', 'error');
+            const saved = await saving;
+            if (!saved) ns.toast('Hatırlatma kaydedilemedi. Lütfen tekrar deneyin.', 'error');
             draw();
+            if (saved && ask) askSetup();
         });
         openDialog({
             title: editing ? 'Hatırlatmayı düzenle' : 'Hatırlatma ekle',
@@ -668,7 +753,7 @@
                 return true;
             },
             // Son hatırlatma silinmez; hepsini kapatmak için üstteki anahtar kullanılır.
-            onDelete: editing && slots.length > 1 ? () => save(slots.filter((_slot, i) => i !== index)) : null
+            onDelete: editing && slots.length > 1 ? () => save(slots.filter((_slot, i) => i !== index), { ask: false }) : null
         });
     }
 
@@ -684,8 +769,8 @@
         if (!control || !root.contains(control) || busy) return;
         const { action, kind, theme, size } = control.dataset;
         const vakit = VAKITS.find(item => item.key === control.dataset.vakit);
-        if (action === 'exact') bridge().openExactAlarmSettings();
-        else if (action === 'daily') toggleDaily();
+        if (action === 'daily') toggleDaily();
+        else if (action === 'health') ns.navigate({ view: 'health' });
         else if (action === 'slot-edit') openSlot(Number(control.dataset.slot));
         else if (action === 'slot-add') openSlot(null);
         else if (action === 'alert' && vakit) {
@@ -725,6 +810,7 @@
                 root.innerHTML = '<p class="tesbihat-settings-empty">Bildirim ayarları RoTaKip Android uygulamasında kullanılabilir.</p>';
                 return;
             }
+            setupAsked = false;
             await load();
             draw();
         }

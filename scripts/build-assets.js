@@ -138,6 +138,7 @@ const bundles = {
       'location-picker.js',
       'tesbihat-reader.js',
       'tesbihat-settings.js',
+      'tesbihat-health.js',
       'tesbihat-tab.js'
     ]
   },

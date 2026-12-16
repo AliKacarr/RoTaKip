@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alışkanlık aracında sabit boşluk: yüksekliği HabitWidgetRenderer.addGap'te üst dolguyla verilir. En dolu
+     sayfanın aralığı diğer sayfalarda bununla tekrarlanır. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/habit_gap"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />

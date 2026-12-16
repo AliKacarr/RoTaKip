@@ -37,6 +37,7 @@ import java.io.OutputStream;
 // - alerts / setAlert / previewSound: vakit uyarıları (PrayerAlerts); açarken de bildirim izni istenir.
 // - pickSound / removeSound: cihazdan uyarı sesi ekleme (dosya seçici) ve eklenen sesi silme.
 // - exactAlarm / openExactAlarmSettings: uyarıların tam vaktinde gelmesi için kesin alarm izni (Android 12+).
+// - health / openHealthSetting: Bildirim ayarları › Sorun giderme (NotificationHealth): pil, ses, kanallar…
 // - habitAccount / habitRefresh: "Alışkanlıklarım" aracı (HabitWidget*). Hesap değişince (çıkış dahil) aracın
 //   anahtarları silinir; uygulamada çetele kaydedilince araç tazelenir. pin({ size: 'aliskanlik', groupId?, groupName? })
 //   aracı sabitler (grup verilmezse ayar ekranında seçilir).
@@ -386,6 +387,31 @@ public class PrayerWidgetPlugin extends Plugin {
             }
         }
         call.resolve();
+    }
+
+    // Sorun giderme sayfası (tesbihat-health.js): NotificationHealth.check. Okurken sıradaki vakit uyarısı da
+    // yeniden kurulur (alarm bir sebeple silinmişse sayfayı açmak onu geri getirir).
+    @PluginMethod
+    public void health(PluginCall call) {
+        PrayerAlerts.schedule(getContext());
+        try {
+            call.resolve(JSObject.fromJSONObject(NotificationHealth.check(getContext())));
+        } catch (Exception error) {
+            call.resolve(new JSObject());
+        }
+    }
+
+    // { target: notifications | channel | exact | battery | autostart | sound | dnd, channel? } → { opened }.
+    @PluginMethod
+    public void openHealthSetting(PluginCall call) {
+        Activity activity = getActivity();
+        String target = call.getString("target");
+        String channel = call.getString("channel");
+        activity.runOnUiThread(() -> {
+            JSObject result = new JSObject();
+            result.put("opened", NotificationHealth.open(activity, target, channel));
+            call.resolve(result);
+        });
     }
 
     private static int vakitIndex(String vakit) {

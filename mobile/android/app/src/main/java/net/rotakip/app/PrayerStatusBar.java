@@ -26,7 +26,7 @@ final class PrayerStatusBar {
     private static final String PREFS = "rotakip_prayer_status_bar";
     // Kilit ekranında görünmesi için önem düzeyi DEFAULT (sessiz). Kanalın önemi sonradan yükseltilemediği için
     // eski IMPORTANCE_LOW kanal ("prayer_times_bar") silinip yenisi açılır.
-    private static final String CHANNEL_ID = "prayer_times_bar_v2";
+    static final String CHANNEL_ID = "prayer_times_bar_v2";
     private static final String OLD_CHANNEL_ID = "prayer_times_bar";
     private static final int NOTIFICATION_ID = 7300;
     private static final String[] HIJRI_MONTHS = {
