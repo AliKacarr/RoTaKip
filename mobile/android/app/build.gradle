@@ -35,6 +35,11 @@ android {
         }
     }
     buildTypes {
+        // Debug (APK) derlemesi Play'deki uygulamadan ayrı bir uygulamadır: paket adı net.rotakip.app.test,
+        // ad "RoTaKip Test" (src/debug/res/values/strings.xml). İkisi aynı telefonda yan yana kurulur, birbirini ezmez.
+        debug {
+            applicationIdSuffix ".test"
+        }
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
