@@ -295,13 +295,13 @@ body:has(.tab-view-library .articles-view[data-view="article"]:not([hidden])) #f
   color: var(--articles-accent);
   font-size: 17px;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease;
 }
 
+/* Geri düğmesi üzerine gelince/basılınca yerinden oynamaz (sola kayma yok); yalnız çerçeve ve gölge değişir. */
 .articles-back:hover {
   border-color: color-mix(in srgb, var(--articles-accent) 55%, #d3dae4);
   box-shadow: 0 6px 18px rgba(36, 50, 70, 0.18);
-  transform: translateX(-2px);
 }
 
 .articles-category-heading {

@@ -1,0 +1,184 @@
+'use strict';
+
+// Kitaplık kitaplarını okur (salt okunur). Veriyi `scripts/import-books.js` yazar:
+//   books          kitap başına bir belge (künye, içindekiler, kaynak/lisans, contentVersion)
+//   book_sections  okuma birimi başına bir belge ({ book, index }): Kur'an'da sure, Risale'de RNK sayfası
+// Başka kitabın bölümlerini kullanan kitap (Mealli Kur'an, `contentOf`) o kitabın içindekileri ve
+// bölümleriyle döner; yalnız açılış görünümü (`defaultView`) farklıdır.
+
+const BOOKS_COLLECTION = 'books';
+const SECTIONS_COLLECTION = 'book_sections';
+const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
+const MAX_SECTIONS_PER_REQUEST = 20;
+const BOOKS_CACHE_MS = 5 * 60 * 1000;
+// İndirme paketleri (her biri 0,2–1,7 MB) sürümüyle bellekte tutulur; en son kullanılan bu kadarı kalır.
+const PACKAGE_CACHE_SIZE = 4;
+// Liste sırası: önce Kur'an, sonra Risale-i Nur (külliyat sırasıyla), sonra diğerleri.
+const KIND_ORDER = { kuran: 0, risale: 1 };
+const LIST_FIELDS = [
+  'slug', 'title', 'author', 'kind', 'collection', 'order', 'unit', 'defaultView', 'contentOf',
+  'sectionCount', 'ayahCount', 'pageCount', 'firstPage', 'lastPage', 'contentVersion'
+];
+
+function normalizeSlug(value) {
+  return typeof value === 'string' && SLUG_PATTERN.test(value) ? value : null;
+}
+
+// Sorgu değerini pozitif tam sayıya çevirir; geçersizse `fallback`.
+function normalizePositiveInt(value, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 && number < 1e6 ? number : null;
+}
+
+// Gösterilmesi gereken kaynak bilgisi; Tanzil'in uzun telif notu listede taşınmaz.
+function publicSources(sources) {
+  return (Array.isArray(sources) ? sources : []).map(({ notice: _notice, ...source }) => source);
+}
+
+function toListItem(book) {
+  const item = {};
+  for (const field of LIST_FIELDS) {
+    if (book[field] !== undefined && book[field] !== null) item[field] = book[field];
+  }
+  item.attribution = publicSources(book.sources).map(source => source.attribution).filter(Boolean);
+  return item;
+}
+
+function compareBooks(a, b) {
+  const kind = (KIND_ORDER[a.kind] ?? 9) - (KIND_ORDER[b.kind] ?? 9);
+  if (kind) return kind;
+  if (Boolean(a.contentOf) !== Boolean(b.contentOf)) return a.contentOf ? 1 : -1;
+  return (a.order ?? 999) - (b.order ?? 999) || String(a.title).localeCompare(String(b.title), 'tr');
+}
+
+// Bir kitabın okunabilir bölüm aralığı: Kur'an'da 1..sure sayısı, Risale'de basılı sayfa aralığı.
+function sectionRange(book) {
+  if (book.unit === 'sayfa') return { first: book.firstPage, last: book.lastPage };
+  return { first: 1, last: book.sectionCount };
+}
+
+function createBookService({ getCollection, now = () => Date.now() }) {
+  let cache = null;
+  const packageCache = new Map();
+
+  async function loadBooks() {
+    if (cache && now() - cache.loadedAt < BOOKS_CACHE_MS) return cache.bySlug;
+    const collection = await getCollection(BOOKS_COLLECTION);
+    const documents = await collection
+      .find({}, { projection: { _id: 0, createdAt: 0 } })
+      .toArray();
+    cache = { loadedAt: now(), bySlug: new Map(documents.map(book => [book.slug, book])) };
+    return cache.bySlug;
+  }
+
+  async function listBooks() {
+    const books = await loadBooks();
+    return [...books.values()].sort(compareBooks).map(toListItem);
+  }
+
+  // Kitabın tam künyesi (içindekiler dahil). `contentOf` taşıyan kitap, içeriğini aldığı kitabın
+  // içindekileri ve cüz listesiyle döner. Bulunamazsa null.
+  async function getBook(slugValue) {
+    const slug = normalizeSlug(slugValue);
+    if (!slug) return null;
+    const books = await loadBooks();
+    const book = books.get(slug);
+    if (!book) return null;
+    const base = book.contentOf ? books.get(book.contentOf) : book;
+    if (!base) return null;
+    const { updatedAt, ...rest } = book;
+    return {
+      ...rest,
+      toc: base.toc || [],
+      ...(base.juzs ? { juzs: base.juzs } : {}),
+      sources: publicSources(book.sources),
+      contentVersion: base.contentVersion || book.contentVersion || null,
+      updatedAt: updatedAt instanceof Date ? updatedAt.toISOString() : updatedAt || null
+    };
+  }
+
+  /**
+   * Ardışık bölümler: `from` (varsayılan ilk bölüm) ile başlayan en fazla `count` (1–20) bölüm.
+   * Kitap yoksa ya da `from` aralık dışındaysa null; sorgu değerleri bozuksa { error: 'invalid' }.
+   */
+  async function getSections(slugValue, { from, count } = {}) {
+    const book = await getBook(slugValue);
+    if (!book) return null;
+    const range = sectionRange(book);
+    const start = normalizePositiveInt(from, range.first);
+    const size = normalizePositiveInt(count, 1);
+    if (start === null || size === null) return { error: 'invalid' };
+    if (start < range.first || start > range.last) return null;
+    const end = Math.min(start + Math.min(size, MAX_SECTIONS_PER_REQUEST) - 1, range.last);
+
+    const collection = await getCollection(SECTIONS_COLLECTION);
+    const sections = await collection
+      .find(
+        { book: book.contentOf || book.slug, index: { $gte: start, $lte: end } },
+        { projection: { _id: 0, book: 0, updatedAt: 0 } }
+      )
+      .sort({ index: 1 })
+      .toArray();
+
+    return {
+      book: book.slug,
+      contentVersion: book.contentVersion,
+      from: start,
+      to: end,
+      previous: start > range.first ? start - 1 : null,
+      next: end < range.last ? end + 1 : null,
+      sections
+    };
+  }
+
+  /**
+   * Uygulamanın internetsiz okuma için indirdiği paket: kitabın tüm bölümleri ve aynı bölümleri paylaşan
+   * kitapların künyeleri (Kur'an indirilince Mealli Kur'an da açılır; ikisi tek pakettir). Bulunamazsa null.
+   */
+  async function getPackage(slugValue) {
+    const book = await getBook(slugValue);
+    if (!book) return null;
+    const base = book.contentOf || book.slug;
+    const cached = packageCache.get(base);
+    if (cached && cached.contentVersion === book.contentVersion) {
+      packageCache.delete(base);
+      packageCache.set(base, cached);
+      return cached.value;
+    }
+    const books = await loadBooks();
+    const related = await Promise.all([...books.values()]
+      .filter(item => (item.contentOf || item.slug) === base)
+      .sort(compareBooks)
+      .map(item => getBook(item.slug)));
+
+    const collection = await getCollection(SECTIONS_COLLECTION);
+    const sections = await collection
+      .find({ book: base }, { projection: { _id: 0, book: 0, updatedAt: 0 } })
+      .sort({ index: 1 })
+      .toArray();
+
+    const value = { base, contentVersion: book.contentVersion, books: related.filter(Boolean), sections };
+    packageCache.delete(base);
+    packageCache.set(base, { contentVersion: book.contentVersion, value });
+    while (packageCache.size > PACKAGE_CACHE_SIZE) packageCache.delete(packageCache.keys().next().value);
+    return value;
+  }
+
+  function clearCache() {
+    cache = null;
+    packageCache.clear();
+  }
+
+  return { clearCache, getBook, getPackage, getSections, listBooks };
+}
+
+module.exports = {
+  BOOKS_COLLECTION,
+  MAX_SECTIONS_PER_REQUEST,
+  SECTIONS_COLLECTION,
+  createBookService,
+  normalizePositiveInt,
+  normalizeSlug
+};

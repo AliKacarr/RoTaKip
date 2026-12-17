@@ -42,8 +42,8 @@ const SHELL_PAGE_META = Object.freeze({
     description: 'RoTaKip Sayfam: hesabın, grupların ve kaydettiklerin tek yerde.'
   },
   '/kitaplik': {
-    title: 'RoTaKip · Makaleler',
-    description: 'RoTaKip Makaleler: kategorilere göre makaleleri okuyun ve arayın.'
+    title: 'RoTaKip · Kitaplık',
+    description: "RoTaKip Kitaplık: Kur'an-ı Kerim, Risale-i Nur ve makaleleri okuyun; uygulamada indirip internetsiz okuyun."
   }
 });
 

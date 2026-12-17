@@ -42,12 +42,12 @@ export const ROUTES = Object.freeze({
     title: 'Tefekkür',
     requiresGroup: false
   },
-  // Kitaplık: şimdilik makaleler; ileride kitaplar da bu sekmeye eklenecek.
+  // Kitaplık: kitaplar (Kur'an-ı Kerim, Risale-i Nur) ve makaleler.
   library: {
     name: 'library',
     path: '/kitaplik',
     fragment: '/fragments/library.html',
-    title: 'Makaleler',
+    title: 'Kitaplık',
     requiresGroup: false
   }
 });

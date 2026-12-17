@@ -1,0 +1,1691 @@
+// ==================== Kitaplık › Kitaplar ====================
+// Kitaplık ana sayfası koleksiyon kartlarından oluşur (Kur'an-ı Kerim, Risale-i Nur, Makaleler). Karta dokununca
+// alttan bir panel açılır: kitapların kapakları ya da (Makaleler'de) makale araması ve kategoriler.
+// Kitaba dokununca doğrudan okuma ekranı açılır: kaldığı yerden, yoksa ilk sayfadan/sureden.
+//   `?kitap=<slug>&sayfa=<n>`            Risale: sayfalar dikey akar; aşağı ve yukarı kaydırdıkça yüklenir.
+//   `?kitap=<slug>&sure=<n>[&ayet=<n>]`  Kur'an: sure sure.
+//   `?kitap=<slug>`                      kaldığı yere (yoksa başa) yönlenir.
+// Kaldığı yer `rotakip:books:positions` ({ <slug>: { page | sure, ayet, at } }) anahtarında tutulur ve girişli
+// hesapta shared/account-sync.js ile hesaba eşitlenir. İçindekiler, indirme (yalnız uygulamada) ve kaynak
+// bilgisi okuma ekranındaki kitap panelindedir.
+// Veri: GET /api/books, /api/books/<slug>, /api/books/<slug>/sections (src/server/modules/books/).
+// Görünüm geçişleri ve geri tuşu articles.js'teki ArticlesManager üzerinden yürür: `?kitap=` adresi orada
+// `{ view: 'books' }` olur ve buradaki `show()` çağrılır. Kitap metni her zaman textContent ile çizilir.
+(function () {
+    'use strict';
+
+    const TAB_PATH = '/kitaplik';
+    const HISTORY_MARKER = 'rotakipArticles';
+    const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
+    const SETTINGS_KEY = 'rotakip:books:reader';
+    const KURAN_VIEW_KEY = 'rotakip:books:kuran-view';
+    const POSITIONS_KEY = 'rotakip:books:positions';
+    // Son alınan kitap listesi: ana sayfa (sayılar, kapaklar, son okunanlar) ilk karede hazır çizilsin diye.
+    const LIST_CACHE_KEY = 'rotakip:books:list';
+    // Son açılan makaleler (features/articles/articles.js yazar): [{ key, title, category, progress, at }].
+    const ARTICLE_RECENT_KEY = 'rotakip:articles:recent';
+    const POSITIONS_MAX = 60;
+    const FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
+    const FONT_DEFAULT_INDEX = 1;
+    const THEMES = Object.freeze({ acik: 'Açık', sepya: 'Sepya', gece: 'Gece' });
+    const KURAN_VIEWS = Object.freeze({ arapca: 'Arapça', ikisi: 'Arapça + Meal', meal: 'Meal' });
+    // Risale okuyucusu sayfaları bu kadar yükler (sunucu en çok 20 verir).
+    const PAGE_BATCH = 3;
+    const POSITION_SAVE_MS = 400;
+    const RECENT_MAX = 10;
+    const SAVED_ARTICLES = 'Kaydedilenler';
+    // Paragraf içindeki Arapça ifadeler: Arapça harfle başlayıp biten, arada boşluk/işaret olabilen koşu.
+    const ARABIC_RUN = /[\p{Script_Extensions=Arabic}](?:[\p{Script_Extensions=Arabic}\p{M}\s]*[\p{Script_Extensions=Arabic}\p{M}])?/gu;
+    // Ana sayfadaki koleksiyon kartları. `watermark`: kartın arkasındaki soluk, harekeli Arapça hat; tek satır,
+    // "N kitap" düğmesinin sağından başlayıp kapakların arkasına uzanır.
+    const COLLECTIONS = Object.freeze([
+        {
+            key: 'kuran',
+            title: "Kur'an-ı Kerim",
+            quote: '“Kur\'an\'ı hiç düşünmüyorlar mı?”',
+            source: 'Nisâ, 82',
+            watermark: 'الْقُرْآنُ الْكَرِيمُ',
+            // Liste hiç alınmamışken (ilk ziyaret) gösterilen sayı ve kapaklar.
+            fallback: [{ title: "Kur'an-ı Kerim", kind: 'kuran' }, { title: "Mealli Kur'an-ı Kerim", kind: 'kuran', contentOf: 'kuran-i-kerim' }],
+            match: book => book.kind === 'kuran'
+        },
+        {
+            key: 'risale',
+            title: 'Risale-i Nur',
+            quote: '“Göklerin ve yerin yaratılışını düşünürler.”',
+            source: "Âl-i İmran, 191",
+            watermark: 'رَسَائِلُ النُّورِ',
+            fallbackCount: 15,
+            fallback: ['Sözler', 'Mektubat', "Lem'alar"].map(title => ({ title, kind: 'risale', author: 'Bediüzzaman Said Nursi' })),
+            match: book => book.kind === 'risale'
+        },
+        {
+            key: 'makaleler',
+            title: 'Makaleler',
+            quote: '“Hiç bilenlerle bilmeyenler bir olur mu?”',
+            source: 'Zümer, 9',
+            watermark: 'مَقَالَاتٌ',
+            articles: true
+        }
+    ]);
+
+    function readJson(key, fallback) {
+        try {
+            const value = JSON.parse(window.localStorage.getItem(key) || 'null');
+            return value && typeof value === 'object' ? value : fallback;
+        } catch (_error) {
+            return fallback;
+        }
+    }
+
+    function writeJson(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (_error) {
+            // Depolama kapalıysa ayar yalnız bu oturumda geçerlidir.
+        }
+    }
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+    }
+
+    function icon(name) {
+        const node = el('i', name);
+        node.setAttribute('aria-hidden', 'true');
+        return node;
+    }
+
+    function positiveInt(value) {
+        const number = Number(value);
+        return Number.isInteger(number) && number > 0 ? number : null;
+    }
+
+    function arabicDigits(number) {
+        return String(number).replace(/\d/g, digit => String.fromCharCode(0x0660 + Number(digit)));
+    }
+
+    function formatBytes(bytes) {
+        const mb = Number(bytes) / (1024 * 1024);
+        return mb >= 1 ? `${mb.toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(mb * 1024))} KB`;
+    }
+
+    async function fetchJson(url) {
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`${url} → ${response.status}`);
+        const data = await response.json();
+        if (!data?.success) throw new Error(data?.message || 'Beklenmeyen yanıt');
+        return data;
+    }
+
+    // Paragraf metnini, içindeki Arapça ifadeleri sağdan sola yazılan ayrı parçalar olarak ekler.
+    function appendMixedText(parent, text) {
+        const value = String(text || '');
+        let cursor = 0;
+        for (const match of value.matchAll(ARABIC_RUN)) {
+            if (match.index > cursor) parent.appendChild(document.createTextNode(value.slice(cursor, match.index)));
+            const span = el('span', 'library-inline-ar', match[0]);
+            span.dir = 'rtl';
+            span.lang = 'ar';
+            parent.appendChild(span);
+            cursor = match.index + match[0].length;
+        }
+        if (cursor < value.length) parent.appendChild(document.createTextNode(value.slice(cursor)));
+    }
+
+    function readRoute() {
+        if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return null;
+        const params = new URLSearchParams(window.location.search);
+        const slug = String(params.get('kitap') || '').trim().toLowerCase();
+        if (!SLUG_PATTERN.test(slug)) return null;
+        const page = positiveInt(params.get('sayfa'));
+        const sure = positiveInt(params.get('sure'));
+        if (sure) return { slug, sure, ayet: positiveInt(params.get('ayet')) };
+        if (page) return { slug, page };
+        return { slug };
+    }
+
+    function routeUrl(route) {
+        const params = new URLSearchParams({ kitap: route.slug });
+        if (route.sure) {
+            params.set('sure', String(route.sure));
+            if (route.ayet) params.set('ayet', String(route.ayet));
+        } else if (route.page) {
+            params.set('sayfa', String(route.page));
+        }
+        return `${TAB_PATH}?${params.toString()}`;
+    }
+
+    // Kitabın içindekilerinden verilen sayfadaki (ya da öncesindeki) en yakın ana bölüm.
+    function sectionTitleAt(book, page) {
+        let title = '';
+        for (const item of book?.toc || []) {
+            if (item.level !== 1 || item.page > page) continue;
+            title = item.title;
+        }
+        return title;
+    }
+
+    function bookMetaLine(book) {
+        if (book.kind === 'kuran') return `${book.sectionCount || 114} sure · ${(book.ayahCount || 6236).toLocaleString('tr-TR')} ayet`;
+        if (book.pageCount) return `${book.pageCount} sayfa`;
+        return '';
+    }
+
+    // ---------- Kaldığı yer ----------
+
+    function readPositions() {
+        return readJson(POSITIONS_KEY, {});
+    }
+
+    function savePosition(slug, position) {
+        const positions = readPositions();
+        positions[slug] = { ...position, at: Date.now() };
+        const kept = Object.entries(positions)
+            .sort(([, a], [, b]) => (Number(b?.at) || 0) - (Number(a?.at) || 0))
+            .slice(0, POSITIONS_MAX);
+        writeJson(POSITIONS_KEY, Object.fromEntries(kept));
+    }
+
+    // Kitabın açılacağı yer: kaldığı yer, yoksa Risale'de ilk sayfa, Kur'an'da Fâtiha.
+    function startRoute(book) {
+        const saved = readPositions()[book.slug];
+        if (book.kind === 'kuran') {
+            const sure = positiveInt(saved?.sure);
+            return sure && sure <= (book.sectionCount || 114)
+                ? { slug: book.slug, sure, ayet: positiveInt(saved.ayet) }
+                : { slug: book.slug, sure: 1 };
+        }
+        const page = positiveInt(saved?.page);
+        return { slug: book.slug, page: page && page >= book.firstPage && page <= book.lastPage ? page : book.firstPage };
+    }
+
+    // Kapak başlığı: tamlama ekindeki kısa çizgiden (Risale-i, Kur'an-ı, Asâ-yı) satır kırılmaz (araya
+    // kelime birleştirici konur); "İşaratü'l-İ'caz" gibi uzun parçalar çizgiden sonra alt satıra geçebilir.
+    const WORD_JOINER = String.fromCharCode(0x2060);
+    function coverTitle(title) {
+        const text = String(title || '').replace(/-(?=\p{L}{1,2}(?:\s|$))/gu, `-${WORD_JOINER}`);
+        const parts = text.split(/\s+/).flatMap(word => word.split(new RegExp(`(?<=-)(?!${WORD_JOINER})`, 'u')))
+            .map(part => part.replaceAll(WORD_JOINER, ''));
+        const longest = Math.max(1, ...parts.map(part => part.length));
+        return { text, longest, widest: Math.max(1, ...parts.map(capsWidth)) };
+    }
+
+    // Kapak yazı tipinde (Playfair, küçük büyük harf) bir parçanın yaklaşık eni, em cinsinden.
+    function capsWidth(part) {
+        let width = 0;
+        for (const char of part) {
+            const upper = char.toLocaleUpperCase('tr');
+            let glyph = 0.64;
+            if (/[MWĞ]/u.test(upper)) glyph = 0.95;
+            else if (/[IİJ'’.,-]/u.test(upper)) glyph = 0.36;
+            width += glyph * (/\p{Ll}/u.test(char) ? 0.8 : 1) + 0.02;
+        }
+        return width;
+    }
+
+    // Küçük büyük harf (small caps) elle kurulur: yazı tipinin kendi küçük büyük harfleri Türkçe i'yi
+    // noktasız I yapar. Küçük harf koşuları Türkçe büyütülüp biraz küçük puntoyla yazılır.
+    function smallCaps(target, text) {
+        String(text).split(/(\p{Ll}+)/u).forEach((part, index) => {
+            if (!part) return;
+            if (index % 2) target.appendChild(el('span', 'library-cover-sc', part.toLocaleUpperCase('tr')));
+            else target.appendChild(document.createTextNode(part));
+        });
+        return target;
+    }
+
+    // Son okunanlar kartındaki zaman: "Az önce", "8 dk önce", "3 saat önce", "Dün", "4 gün önce", "12 Mart".
+    function timeAgo(at) {
+        const time = Number(at);
+        if (!Number.isFinite(time) || time <= 0) return '';
+        const minutes = Math.max(0, Math.floor((Date.now() - time) / 60000));
+        if (minutes < 1) return 'Az önce';
+        if (minutes < 60) return `${minutes} dk önce`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours} saat önce`;
+        const days = Math.floor(hours / 24);
+        if (days === 1) return 'Dün';
+        if (days < 7) return `${days} gün önce`;
+        return new Date(time).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+    }
+
+    function positionLabel(book) {
+        const saved = readPositions()[book.slug];
+        if (!saved) return '';
+        if (book.kind === 'kuran' && positiveInt(saved.sure)) {
+            return saved.ayet ? `Kaldığın yer: ${saved.sure}. sure, ${saved.ayet}. ayet` : `Kaldığın yer: ${saved.sure}. sure`;
+        }
+        return positiveInt(saved.page) ? `Kaldığın yer: s. ${saved.page}` : '';
+    }
+
+    class LibraryBooks {
+        constructor() {
+            this.manager = null;
+            this.page = null;
+            this.listPromise = null;
+            this.books = this.readCachedList();
+            this.bookCache = new Map();
+            this.downloads = {};
+            this.reader = this.emptyReader();
+            this.settings = this.loadSettings();
+            this.kuranViews = readJson(KURAN_VIEW_KEY, {});
+            this.sequence = 0;
+            this.openSheet = null;
+            this.onKeydown = event => this.handleKeydown(event);
+            // Paneller tarayıcı geçmişine bir kayıt ekler: geri tuşu sayfadan çıkmaz, yalnız açık paneli kapatır.
+            this.sheetEntry = false;
+            this.swallowPop = false;
+            this.popWaiter = null;
+        }
+
+        emptyReader() {
+            return {
+                slug: null,
+                book: null,
+                kind: null,
+                sure: null,
+                pages: new Set(),
+                first: null,
+                last: null,
+                nextFrom: null,
+                loadingNext: false,
+                loadingPrevious: false,
+                observer: null,
+                itemObserver: null,
+                currentPage: null,
+                currentAyah: null,
+                saveTimer: 0,
+                onScroll: null,
+                frame: 0
+            };
+        }
+
+        loadSettings() {
+            const stored = readJson(SETTINGS_KEY, {});
+            const fontIndex = Number.isInteger(stored.fontIndex) && FONT_SCALES[stored.fontIndex] ? stored.fontIndex : FONT_DEFAULT_INDEX;
+            const theme = Object.hasOwn(THEMES, stored.theme) ? stored.theme : 'acik';
+            return { fontIndex, theme };
+        }
+
+        // ArticlesManager hazır olunca bir kez çağrılır: kartlar çizilir, olaylar bağlanır.
+        attach(manager) {
+            if (this.manager) return;
+            this.manager = manager;
+            this.page = manager.page;
+            this.collections = this.page.querySelector('#libraryCollections');
+            this.recentList = this.page.querySelector('#libraryRecentList');
+            this.recentArrows = this.page.querySelector('.library-recent-arrows');
+            this.recentPrev = this.page.querySelector('.library-recent-arrow.is-prev');
+            this.recentNext = this.page.querySelector('.library-recent-arrow.is-next');
+            this.articlesPanel = this.page.querySelector('[data-library-articles]');
+            this.readerSection = this.page.querySelector('.articles-view[data-view="book-reader"]');
+            this.readerBody = this.page.querySelector('#libraryReaderBody');
+            this.readerTitle = this.page.querySelector('#libraryReaderTitle');
+            this.readerSubtitle = this.page.querySelector('#libraryReaderSubtitle');
+            this.readerProgress = this.page.querySelector('#libraryReaderProgress');
+            this.readerStatus = this.page.querySelector('#libraryReaderStatus');
+            this.settingsMenu = this.page.querySelector('#libraryReaderSettings');
+            this.collectionSheet = this.page.querySelector('#libraryCollectionSheet');
+            this.collectionTitle = this.page.querySelector('#libraryCollectionTitle');
+            this.collectionQuote = this.page.querySelector('#libraryCollectionQuote');
+            this.collectionBody = this.page.querySelector('#libraryCollectionBody');
+            this.bookSheet = this.page.querySelector('#libraryBookSheet');
+            this.bookSheetTitle = this.page.querySelector('#libraryBookSheetTitle');
+            this.bookSheetMeta = this.page.querySelector('#libraryBookSheetMeta');
+            this.bookSheetBody = this.page.querySelector('#libraryBookSheetBody');
+            this.applySettings();
+
+            const onClick = event => this.handleClick(event);
+            const onSubmit = event => this.handleSubmit(event);
+            this.page.addEventListener('click', onClick);
+            this.page.addEventListener('submit', onSubmit);
+            // Paneller açılınca body'ye taşınır (sekme görünümünün katmanı alt menünün altında kalır);
+            // olayları kendileri dinler. Makaleler panelindeki arama/kategori tıklamaları ArticlesManager'a gider.
+            [this.collectionSheet, this.bookSheet].forEach(sheet => {
+                sheet?.addEventListener('click', onClick);
+                sheet?.addEventListener('submit', onSubmit);
+            });
+            this.articlesPanel?.addEventListener('click', event => manager.handlePageClick(event));
+
+            // Yakalama aşamasında dinlenir: kabuk yönlendiricisinin popstate dinleyicisinden önce çalışıp onu atlatır.
+            window.addEventListener('popstate', event => this.handlePopState(event), true);
+            window.addEventListener('rotakip:book-downloads-changed', event => {
+                this.downloads = event.detail?.books || {};
+                this.syncDownloadMarks();
+            });
+            // Kaldığı yer başka cihazdan/sekmeden gelirse son okunanlar tazelenir.
+            window.addEventListener('storage', event => {
+                if (event.key !== POSITIONS_KEY && event.key !== ARTICLE_RECENT_KEY) return;
+                this.renderRecent();
+            });
+            this.recentList?.addEventListener('scroll', () => this.updateRecentArrows(), { passive: true });
+            if (window.ResizeObserver && this.recentList) new ResizeObserver(() => this.updateRecentArrows()).observe(this.recentList);
+            this.renderCollections();
+            // Kartların eni değişince (ekran döner, sekme görünür olur) ve hat yazı tipi gelince hat yeniden sığdırılır.
+            if (window.ResizeObserver && this.collections) new ResizeObserver(() => this.fitWatermarks()).observe(this.collections);
+            document.fonts?.load('40px "RoTaKip Hat"', 'رسائل').then(() => this.fitWatermarks()).catch(() => {});
+            this.loadList()
+                .then(() => this.renderCollections())
+                .catch(error => {
+                    console.warn('Kitaplar yüklenemedi:', error);
+                    this.renderCollections();
+                });
+            this.refreshDownloads();
+        }
+
+        // ---------- Veri ----------
+
+        readCachedList() {
+            const books = readJson(LIST_CACHE_KEY, {}).books;
+            return Array.isArray(books) ? books.filter(book => book && typeof book.slug === 'string' && book.title) : [];
+        }
+
+        loadList() {
+            if (!this.listPromise) {
+                this.listPromise = fetchJson('/api/books')
+                    .then(data => {
+                        this.books = Array.isArray(data.books) ? data.books : [];
+                        writeJson(LIST_CACHE_KEY, { books: this.books });
+                        return this.books;
+                    })
+                    .catch(error => {
+                        this.listPromise = null;
+                        throw error;
+                    });
+            }
+            return this.listPromise;
+        }
+
+        async loadBook(slug) {
+            if (this.bookCache.has(slug)) return this.bookCache.get(slug);
+            const data = await fetchJson(`/api/books/${encodeURIComponent(slug)}`);
+            this.bookCache.set(slug, data.book);
+            return data.book;
+        }
+
+        async loadSections(slug, from, count) {
+            const params = new URLSearchParams({ from: String(from), count: String(count) });
+            return fetchJson(`/api/books/${encodeURIComponent(slug)}/sections?${params.toString()}`);
+        }
+
+        async refreshDownloads() {
+            const api = window.RoTaKipBookDownloads;
+            if (!api?.isSupported()) return;
+            try {
+                this.downloads = await api.list();
+                this.syncDownloadMarks();
+            } catch (error) {
+                console.warn('İndirilen kitaplar okunamadı:', error);
+            }
+        }
+
+        // ---------- Ana sayfa: koleksiyon kartları ----------
+
+        articleCategories() {
+            return [...(this.manager?.cards?.keys() || [])].filter(category => category !== SAVED_ARTICLES);
+        }
+
+        // Kapak: görsel yok; serif, küçük büyük harfli (small-caps) yazılı cilt kapağı. Yüz 200×320'lik sabit
+        // bir alanda çizilip CSS'te --cover-scale ile küçültülür: Android WebView'in en küçük yazı sınırı
+        // (8px) küçük kapaktaki yazıları büyütüp taşırmasın, her boyutta aynı görünsün.
+        createCover(book, size = 'tile') {
+            const cover = el('span', `library-cover is-${size}`);
+            cover.setAttribute('aria-hidden', 'true');
+            cover.lang = 'tr';
+            cover.dataset.kind = book.kind || 'kitap';
+            const face = el('span', 'library-cover-face');
+            const top = el('span', 'library-cover-group');
+            const kicker = { risale: "Risale-i Nur Külliyatı'ndan", makale: 'Ateizm Fikrine Cevaplar' }[book.kind]
+                || (book.kind === 'kuran' ? (book.contentOf ? 'Elmalılı Hamdi Yazır Meali' : 'Mushaf-ı Şerif') : '');
+            if (kicker) top.appendChild(smallCaps(el('span', 'library-cover-kicker'), kicker));
+            top.appendChild(el('span', 'library-cover-ornament'));
+            const bottom = el('span', 'library-cover-group');
+            bottom.appendChild(el('span', 'library-cover-ornament'));
+            if (book.author) bottom.appendChild(smallCaps(el('span', 'library-cover-author'), book.author));
+            const { text, widest } = coverTitle(book.title);
+            face.append(top, smallCaps(el('span', 'library-cover-title'), text), bottom);
+            // Başlık, en uzun parçası kapağın enine sığacak kadar büyük yazılır (kelime ortadan bölünmez).
+            // Çok kelimeli başlıklar alt alta dizildiğinden yükseklik de sınırlar (üst/alt yazılar sığmayı daraltır).
+            const words = String(book.title).split(/\s+/).filter(Boolean).length;
+            cover.style.setProperty('--cover-title-size', `${Math.min(56, Math.floor(172 / widest), Math.floor(126 / (Math.max(1, words) * 1.06)))}px`);
+            cover.appendChild(face);
+            return cover;
+        }
+
+        // Son okunan kitaplar: kaldığı yer kayıtlı kitaplar, en son okunan başta; yatay kaydırılır.
+        // Son okunanlar: kitapların kaldığı yeri ile son açılan makaleler tek listede, en son okunan başta; yatay kaydırılır.
+        renderRecent() {
+            if (!this.recentList) return;
+            const positions = readPositions();
+            const articles = readJson(ARTICLE_RECENT_KEY, []);
+            const recent = [
+                ...this.books
+                    .filter(book => positions[book.slug])
+                    .map(book => ({ book, at: Number(positions[book.slug].at) || 0 })),
+                ...(Array.isArray(articles) ? articles : [])
+                    .filter(entry => entry && typeof entry.key === 'string' && typeof entry.title === 'string' && entry.title)
+                    .map(entry => ({ article: entry, at: Number(entry.at) || 0 }))
+            ].sort((a, b) => b.at - a.at).slice(0, RECENT_MAX);
+            if (!recent.length) {
+                // Bölüm hep durur; boş kart kitap kartlarıyla aynı yüksekliktedir, bir şey okununca yer değişmez.
+                const item = el('li', 'library-recent-empty-item');
+                const empty = el('div', 'library-recent-card library-recent-empty');
+                const mark = el('span', 'library-recent-empty-mark');
+                mark.setAttribute('aria-hidden', 'true');
+                mark.appendChild(icon('fa-solid fa-book-open'));
+                const text = el('span', 'library-recent-text');
+                text.append(
+                    el('span', 'library-recent-title', 'Henüz okunan yok'),
+                    el('span', 'library-recent-time', 'Bir kitap ya da makale açtığında kaldığın yer burada durur.')
+                );
+                empty.append(mark, text);
+                item.appendChild(empty);
+                this.recentList.replaceChildren(item);
+                window.requestAnimationFrame(() => this.updateRecentArrows());
+                return;
+            }
+            this.recentList.replaceChildren(...recent.map(({ book, article, at }) => {
+                const item = el('li');
+                const card = el('button', 'library-recent-card');
+                card.type = 'button';
+                const text = el('span', 'library-recent-text');
+                const when = timeAgo(at);
+                if (book) {
+                    card.dataset.bookOpen = book.slug;
+                    card.style.setProperty('--title-word', String(coverTitle(book.title).longest));
+                    text.append(el('span', 'library-recent-title', book.title), el('span', 'library-recent-time', when));
+                    card.append(this.createCover(book, 'recent'), text);
+                    card.setAttribute('aria-label', [book.title, positionLabel(book), when].filter(Boolean).join('. '));
+                } else {
+                    // Makale: kapakta kategori, yanında makalenin adı; yarım kaldıysa altında ilerleme çizgisi.
+                    card.dataset.articleRecent = article.key;
+                    const percent = Math.round((Number(article.progress) || 0) * 100);
+                    const title = el('span', 'library-recent-title is-article', article.title);
+                    title.lang = 'tr';
+                    text.append(title, el('span', 'library-recent-time', when));
+                    if (percent > 0 && percent < 97) {
+                        const bar = el('span', 'library-recent-bar');
+                        bar.appendChild(el('span', 'library-recent-bar-fill'));
+                        bar.firstChild.style.width = `${percent}%`;
+                        text.appendChild(bar);
+                    }
+                    card.append(this.createCover({ title: article.category || 'Makale', kind: 'makale' }, 'recent'), text);
+                    card.setAttribute('aria-label', [article.title, percent > 0 && percent < 97 ? `%${percent} okundu` : '', when].filter(Boolean).join('. '));
+                }
+                item.appendChild(card);
+                return item;
+            }));
+            window.requestAnimationFrame(() => this.updateRecentArrows());
+        }
+
+        // Ok düğmeleri başlık satırındadır (kartların üstüne binmez): liste taşıyorsa görünür, uçtaki ok pasif olur.
+        updateRecentArrows() {
+            const list = this.recentList;
+            if (!list || !this.recentArrows || !this.recentPrev || !this.recentNext) return;
+            const max = list.scrollWidth - list.clientWidth;
+            this.recentArrows.hidden = max <= 2;
+            this.recentPrev.disabled = list.scrollLeft <= 2;
+            this.recentNext.disabled = list.scrollLeft >= max - 2;
+        }
+
+        scrollRecent(direction) {
+            const list = this.recentList;
+            if (!list) return;
+            const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            list.scrollBy({ left: direction * Math.max(220, list.clientWidth * 0.8), behavior: calm ? 'auto' : 'smooth' });
+        }
+
+        renderCollections() {
+            this.renderRecent();
+            if (!this.collections) return;
+            this.collections.replaceChildren();
+            for (const collection of COLLECTIONS) {
+                const loaded = collection.articles
+                    ? this.articleCategories().map(category => ({ title: category, kind: 'makale' }))
+                    : this.books.filter(collection.match);
+                // Liste henüz gelmediyse (ya da alınamadıysa) bilinen sayı ve kapaklar gösterilir; "…" çıkmaz.
+                const items = loaded.length ? loaded : (collection.fallback || []);
+                const card = el('button', `library-collection library-collection-${collection.key}`);
+                card.type = 'button';
+                card.dataset.libraryCollection = collection.key;
+                const unit = collection.articles ? 'kategori' : 'kitap';
+                const count = loaded.length || collection.fallbackCount || items.length;
+                card.setAttribute('aria-label', `${collection.title}${count ? `, ${count} ${unit}` : ''}`);
+
+                const watermark = el('span', 'library-collection-watermark', collection.watermark);
+                watermark.dir = 'rtl';
+                watermark.lang = 'ar';
+                const text = el('span', 'library-collection-text');
+                const quote = el('span', 'library-collection-quote', collection.quote);
+                quote.appendChild(el('span', 'library-collection-source', ` (${collection.source})`));
+                const pill = el('span', 'library-collection-count');
+                pill.append(icon('fa-solid fa-book-open'), el('span', '', `${count} ${unit}`));
+                text.append(el('span', 'library-collection-title', collection.title), quote, pill);
+
+                const stack = el('span', 'library-collection-stack');
+                stack.setAttribute('aria-hidden', 'true');
+                items.slice(0, 3).reverse().forEach(item => stack.appendChild(this.createCover(item, 'mini')));
+                stack.style.setProperty('--stack-count', String(Math.min(3, items.length)));
+
+                card.append(watermark, text, stack);
+                this.collections.appendChild(card);
+            }
+            this.fitWatermarks();
+        }
+
+        // Hat, "N kitap" düğmesinin sağından başlayıp öndeki kapağın arkasında biter: aradaki boşluk ölçülür,
+        // yazı o ene sığacak puntoya getirilir (kartın üst/alt kenarına değmez; kısa kalırsa düğmenin yanında sola yaslı durur).
+        fitWatermarks() {
+            this.collections?.querySelectorAll('.library-collection').forEach(card => {
+                const box = card.getBoundingClientRect();
+                const mark = card.querySelector('.library-collection-watermark');
+                const pill = card.querySelector('.library-collection-count');
+                if (!box.width || !mark || !pill) return;
+                const cover = card.querySelector('.library-collection-stack > .library-cover:last-child')?.getBoundingClientRect();
+                const start = pill.getBoundingClientRect().right - box.left + 10;
+                const end = cover ? cover.left - box.left + cover.width * 0.6 : box.width * 0.85;
+                mark.style.fontSize = '100px';
+                const natural = mark.getBoundingClientRect().width;
+                if (!natural || end <= start) return;
+                // Aralığın %75'i; harekeler satırın üstüne taştığından punto kart yüksekliğinin %36'sını aşmaz.
+                const size = Math.min(75 * (end - start) / natural, box.height * 0.36);
+                const width = natural * size / 100;
+                mark.style.fontSize = `${size.toFixed(1)}px`;
+                // Geniş ekranda düğme ile kapak arasındaki boşluğun ortasında, telefonda düğmenin yanında durur.
+                const wide = box.width > 520;
+                mark.style.left = `${Math.round(wide ? start + (end - start - width) / 2 : start)}px`;
+            });
+        }
+
+        // ---------- Alttan açılan paneller ----------
+
+        showSheet(sheet) {
+            if (!sheet) return;
+            if (this.openSheet && this.openSheet !== sheet) this.hideSheet(this.openSheet, { keepEntry: true });
+            if (sheet.parentElement !== document.body) document.body.appendChild(sheet);
+            sheet.hidden = false;
+            this.openSheet = sheet;
+            if (!this.sheetEntry) {
+                window.history.pushState({ librarySheet: true }, '', window.location.href);
+                this.sheetEntry = true;
+            }
+            document.body.classList.add('library-sheet-open');
+            document.addEventListener('keydown', this.onKeydown);
+            sheet.querySelector('.library-sheet-body')?.scrollTo?.(0, 0);
+        }
+
+        // Paneli kapatır. Varsayılan (Kapat düğmesi, arka plan, Escape): panelin geçmiş kaydı geri alınır ve
+        // kayıt silinene kadar beklenen bir söz döner; ardından adresi değiştirecek işlemler buna bağlanır.
+        // `passive`: gezinme zaten oldu (görünüm değişti, sekme terk edildi), kayıt kendiliğinden atlanır.
+        // `keepEntry`: yerine başka bir panel açılıyor, kayıt kalır.
+        hideSheet(sheet = this.openSheet, { passive = false, keepEntry = false } = {}) {
+            if (!sheet || sheet.hidden) return Promise.resolve();
+            sheet.hidden = true;
+            if (this.openSheet === sheet) this.openSheet = null;
+            if (this.openSheet || keepEntry) return Promise.resolve();
+            document.body.classList.remove('library-sheet-open');
+            if (this.currentView() !== 'book-reader') document.removeEventListener('keydown', this.onKeydown);
+            if (passive) {
+                this.sheetEntry = false;
+                return Promise.resolve();
+            }
+            return this.popSheetEntry();
+        }
+
+        popSheetEntry() {
+            if (!this.sheetEntry) return Promise.resolve();
+            this.sheetEntry = false;
+            return new Promise(resolve => {
+                // Android WebView'da history.back() bazen popstate üretmez: kısa bir süre sonra devam edilir.
+                const timer = window.setTimeout(() => this.finishPop(), 300);
+                this.swallowPop = true;
+                this.popWaiter = () => {
+                    window.clearTimeout(timer);
+                    resolve();
+                };
+                window.history.back();
+            });
+        }
+
+        finishPop() {
+            this.swallowPop = false;
+            const waiter = this.popWaiter;
+            this.popWaiter = null;
+            waiter?.();
+        }
+
+        // Geri tuşu: açık panel kapanır, sayfada kalınır. Panelin kaydı arkada kalmışsa (panelden bir sayfaya
+        // gidilip geri dönüldüğünde) tekrar geri gidilerek atlanır.
+        handlePopState(event) {
+            if (this.swallowPop) {
+                event.stopImmediatePropagation();
+                this.finishPop();
+                return;
+            }
+            if (this.sheetEntry) {
+                this.sheetEntry = false;
+                event.stopImmediatePropagation();
+                this.hideSheet(this.openSheet, { passive: true });
+                return;
+            }
+            if (window.history.state?.librarySheet) {
+                event.stopImmediatePropagation();
+                window.history.back();
+            }
+        }
+
+        openCollection(key) {
+            const collection = COLLECTIONS.find(item => item.key === key);
+            if (!collection) return;
+            this.collectionTitle.textContent = collection.title;
+            this.collectionQuote.textContent = `${collection.quote} (${collection.source})`;
+            this.collectionSheet.dataset.collection = key;
+            this.collectionBody.replaceChildren();
+            if (collection.articles) {
+                // Makale araması ve kategoriler ArticlesManager'ındır; panel yalnız yerini değiştirir.
+                this.decorateCategoryCards();
+                this.articlesPanel.hidden = false;
+                this.collectionBody.appendChild(this.articlesPanel);
+            } else {
+                const books = this.books.filter(collection.match);
+                if (!books.length) {
+                    this.collectionBody.appendChild(this.retryBox('Kitaplar yüklenemedi.', 'data-library-retry'));
+                } else {
+                    const grid = el('ul', 'library-tile-grid');
+                    books.forEach(book => grid.appendChild(this.createTile(book)));
+                    this.collectionBody.appendChild(grid);
+                }
+            }
+            this.showSheet(this.collectionSheet);
+        }
+
+        // Makaleler panelindeki kategori düğmeleri kitap kutucukları gibi görünür: başa bir kapak eklenir
+        // (düğmenin kendisi ve tıklaması ArticlesManager'ındır).
+        decorateCategoryCards() {
+            this.articlesPanel?.querySelectorAll('.articles-category-card:not([data-library-tile])').forEach(card => {
+                const title = card.dataset.category || 'Kaydedilenler';
+                card.dataset.libraryTile = '';
+                card.style.setProperty('--title-word', String(coverTitle(title).longest));
+                card.prepend(this.createCover({ title, kind: 'makale' }, 'tile'));
+            });
+        }
+
+        createTile(book) {
+            const item = el('li');
+            const tile = el('button', 'library-tile');
+            tile.type = 'button';
+            tile.dataset.bookOpen = book.slug;
+            tile.dataset.bookSlug = book.slug;
+            const text = el('span', 'library-tile-text');
+            // Ad, en uzun kelimesi satıra sığacak puntoyla yazılır (books.css); kelime ortadan bölünmez.
+            const { text: titleText, longest } = coverTitle(book.title);
+            const title = el('span', 'library-tile-title', titleText);
+            title.lang = 'tr';
+            tile.style.setProperty('--title-word', String(longest));
+            text.append(title);
+            const label = positionLabel(book);
+            const badge = icon('fa-solid fa-circle-check library-tile-badge');
+            badge.title = 'İndirildi';
+            const cover = this.createCover(book, 'tile');
+            tile.append(cover, text, badge);
+            tile.classList.toggle('is-downloaded', Boolean(this.downloads[book.slug]));
+            tile.setAttribute('aria-label', `${book.title}. ${label || bookMetaLine(book)}${this.downloads[book.slug] ? '. İndirildi' : ''}`);
+            item.appendChild(tile);
+            return item;
+        }
+
+        retryBox(message, retryAttribute) {
+            const box = el('div', 'articles-status');
+            box.setAttribute('role', 'status');
+            box.append(el('p', '', message));
+            const retry = el('button', 'articles-retry', 'Tekrar dene');
+            retry.type = 'button';
+            retry.setAttribute(retryAttribute, '');
+            box.appendChild(retry);
+            return box;
+        }
+
+        syncDownloadMarks() {
+            document.querySelectorAll('.library-tile[data-book-slug]').forEach(tile => {
+                tile.classList.toggle('is-downloaded', Boolean(this.downloads[tile.dataset.bookSlug]));
+            });
+            if (this.openSheet === this.bookSheet) this.renderDownloadControl();
+        }
+
+        // ---------- Yönlendirme ----------
+
+        currentView() {
+            return this.manager?.currentView;
+        }
+
+        // Kitap panelinden kitabı aç: kaldığı yerden (yoksa baştan).
+        async openBook(slug) {
+            const listed = this.books.find(book => book.slug === slug);
+            let book = listed;
+            try {
+                book = listed || await this.loadBook(slug);
+            } catch (error) {
+                console.warn('Kitap açılamadı:', error);
+                this.showToast('Kitap açılamadı. İnternet bağlantınızı kontrol edin.');
+                return;
+            }
+            // Panelin geçmiş kaydı silindikten sonra gezinilir: geçmişte fazladan kayıt kalmaz.
+            await this.hideSheet();
+            this.navigate(startRoute(book));
+        }
+
+        navigate(route) {
+            if (this.currentView() === 'home') this.manager.scrollMemory.set('home', window.scrollY);
+            window.history.pushState({ [HISTORY_MARKER]: true }, '', routeUrl(route));
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            this.show(this.manager, { animate: true });
+        }
+
+        // Okuma ekranında geri: Kitaplık ana sayfasına. Sekme içinde açıldıysa tarayıcı geçmişi kullanılır,
+        // doğrudan açılan bağlantıda geçmişten çıkılmaz.
+        back() {
+            if (window.history.state?.[HISTORY_MARKER]) {
+                window.history.back();
+                return;
+            }
+            window.history.replaceState({}, '', TAB_PATH);
+            this.manager.render({ view: 'home' }, { animate: true });
+        }
+
+        // ArticlesManager, adres `?kitap=` taşıyınca çağırır.
+        async show(manager, options = {}) {
+            if (!this.manager) this.attach(manager);
+            const route = readRoute();
+            if (!route) {
+                window.history.replaceState({}, '', TAB_PATH);
+                return this.manager.render({ view: 'home' }, options);
+            }
+            const sequence = ++this.sequence;
+            return this.showReader(route, sequence, options);
+        }
+
+        viewChanged(name) {
+            if (name === 'home') this.renderRecent();
+            if (name !== 'book-reader') this.detachReader();
+            if (name !== 'home') this.hideSheet(this.collectionSheet, { passive: true });
+            this.hideSheet(this.bookSheet, { passive: true });
+            this.closeSettings();
+        }
+
+        suspend() {
+            this.detachReader();
+            this.hideSheet(this.collectionSheet, { passive: true });
+            this.hideSheet(this.bookSheet, { passive: true });
+            this.closeSettings();
+        }
+
+        // ---------- Okuma ekranı ----------
+
+        async showReader(route, sequence, options) {
+            const reader = this.reader;
+            const sameRisale = route.page && reader.slug === route.slug && reader.pages.has(route.page);
+            const sameSure = route.sure && reader.slug === route.slug && reader.sure === route.sure && !route.ayet;
+            this.manager.setView('book-reader', options);
+            if ((sameRisale || sameSure) && this.readerBody.childElementCount) {
+                this.attachReader();
+                return true;
+            }
+            this.detachReader();
+            this.reader = this.emptyReader();
+            this.readerBody.replaceChildren(this.manager.createLoader());
+            this.hideReaderStatus();
+            this.readerTitle.textContent = '';
+            this.readerSubtitle.textContent = '';
+            try {
+                const book = await this.loadBook(route.slug);
+                if (sequence !== this.sequence) return false;
+                // Yalnız kitap adı verilmişse kaldığı yere (yoksa başa) yönlenilir.
+                const target = route.page || route.sure ? route : startRoute(book);
+                if (target !== route) window.history.replaceState(window.history.state, '', routeUrl(target));
+                Object.assign(this.reader, { slug: route.slug, book, kind: book.kind });
+                this.readerTitle.textContent = book.title;
+                this.readerSection.dataset.kind = book.kind;
+                this.syncSettingsMenu();
+                if (book.kind === 'kuran') await this.openSure(target.sure || 1, target.ayet, sequence);
+                else await this.openPage(target.page || book.firstPage, null, sequence);
+                return true;
+            } catch (error) {
+                if (sequence !== this.sequence) return false;
+                console.warn('Kitap okunamadı:', error);
+                this.readerBody.replaceChildren();
+                this.showReaderStatus('Sayfa yüklenemedi. İnternet bağlantınızı kontrol edin.');
+                return false;
+            }
+        }
+
+        showReaderStatus(message) {
+            this.readerStatus.replaceChildren(el('p', '', message));
+            const retry = el('button', 'articles-retry', 'Tekrar dene');
+            retry.type = 'button';
+            retry.dataset.bookReaderRetry = '';
+            this.readerStatus.appendChild(retry);
+            this.readerStatus.hidden = false;
+        }
+
+        hideReaderStatus() {
+            this.readerStatus.hidden = true;
+            this.readerStatus.replaceChildren();
+        }
+
+        // --- Risale: sayfa sayfa dikey akış ---
+
+        async openPage(page, block, sequence = this.sequence) {
+            const book = this.reader.book;
+            const target = Math.min(Math.max(page, book.firstPage), book.lastPage);
+            const data = await this.loadSections(book.slug, target, PAGE_BATCH);
+            if (sequence !== this.sequence) return;
+            this.detachReader();
+            Object.assign(this.reader, { pages: new Set(), first: data.from, last: data.to, sure: null, nextFrom: data.next });
+            // Üst ve alt uçlar görünür olunca önceki/sonraki sayfalar yüklenir (düğme yok).
+            const top = el('div', 'library-reader-edge');
+            top.id = 'libraryReaderTop';
+            const pages = el('div', 'library-pages');
+            pages.id = 'libraryPages';
+            const end = el('div', 'library-reader-end');
+            end.id = 'libraryReaderEnd';
+            this.readerBody.replaceChildren(top, pages, end);
+            data.sections.forEach(section => pages.appendChild(this.renderPage(section)));
+            this.updateTopEdge();
+            this.updateEnd();
+            this.reader.currentPage = target;
+            const anchor = block !== null && block !== undefined
+                ? pages.querySelector(`[data-page="${target}"] [data-block="${block}"]`)
+                : null;
+            const pageElement = pages.querySelector(`[data-page="${target}"]`);
+            if (anchor || (pageElement && target !== data.from)) this.scrollToElement(anchor || pageElement);
+            else window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            this.updateReaderPosition(target);
+            // Gözlemciler kaydırma yerleştikten sonra bağlanır; açılış sayfası yukarı itilmesin.
+            window.requestAnimationFrame(() => {
+                if (sequence === this.sequence && this.reader.book === book) this.attachReader();
+            });
+        }
+
+        renderPage(section) {
+            const page = el('section', 'library-page');
+            page.dataset.page = String(section.index);
+            this.reader.pages.add(section.index);
+            const marker = el('div', 'library-page-marker');
+            marker.appendChild(el('span', '', section.index));
+            marker.setAttribute('aria-label', `Sayfa ${section.index}`);
+            page.appendChild(marker);
+            (section.blocks || []).forEach((block, index) => {
+                let node;
+                if (block.t === 'h') {
+                    // Kabuktaki genel h3 kuralı (base.css, font-size !important) okuma boyutunu ezmesin diye
+                    // başlık, başlık rolü taşıyan paragraf olarak çizilir.
+                    node = el('p', 'library-h', block.text);
+                    node.setAttribute('role', 'heading');
+                    node.setAttribute('aria-level', '3');
+                } else if (block.t === 'ar') {
+                    node = el('p', 'library-ar', block.text);
+                    node.dir = 'rtl';
+                    node.lang = 'ar';
+                } else if (block.t === 'resim') {
+                    node = el('figure', 'library-photo');
+                    node.appendChild(icon('fa-regular fa-image'));
+                    node.appendChild(el('figcaption', '', block.text || 'Fotoğraf'));
+                } else {
+                    node = el('p', 'library-p');
+                    appendMixedText(node, block.text);
+                }
+                node.dataset.block = String(index);
+                page.appendChild(node);
+            });
+            if (!section.blocks?.length) page.appendChild(el('p', 'library-page-empty', 'Bu sayfa baskıda boştur.'));
+            return page;
+        }
+
+        // Üst uç sabit yükseklikte durur ve yalnız sınıf değiştirir: yükleme göstergesi eklenip çıkarılınca
+        // okunan sayfa kaymasın (önceki sayfalar eklenince kayma loadPreviousPages'te ayrıca giderilir).
+        updateTopEdge() {
+            const top = this.page.querySelector('#libraryReaderTop');
+            if (!top) return;
+            const hasPrevious = this.reader.first > this.reader.book.firstPage;
+            top.classList.toggle('has-more', hasPrevious);
+            top.classList.toggle('is-loading', hasPrevious && this.reader.loadingPrevious);
+        }
+
+        updateEnd() {
+            const end = this.page.querySelector('#libraryReaderEnd');
+            if (!end) return;
+            end.replaceChildren();
+            if (this.reader.nextFrom !== null && this.reader.nextFrom !== undefined) {
+                end.appendChild(this.manager.createLoader());
+                end.classList.remove('is-done');
+                return;
+            }
+            end.classList.add('is-done');
+            end.append(el('p', 'library-reader-end-text', `${this.reader.book.title} burada bitiyor.`));
+            const back = el('button', 'library-button', 'Kitaplığa dön');
+            back.type = 'button';
+            back.dataset.bookBack = '';
+            end.appendChild(back);
+        }
+
+        async loadNextPages() {
+            const reader = this.reader;
+            if (reader.loadingNext || reader.nextFrom === null || reader.nextFrom === undefined) return;
+            reader.loadingNext = true;
+            const sequence = this.sequence;
+            try {
+                const data = await this.loadSections(reader.slug, reader.nextFrom, PAGE_BATCH);
+                if (sequence !== this.sequence) return;
+                const pages = this.page.querySelector('#libraryPages');
+                data.sections.forEach(section => {
+                    if (!reader.pages.has(section.index)) pages.appendChild(this.renderPage(section));
+                });
+                reader.last = data.to;
+                reader.nextFrom = data.next;
+                this.updateEnd();
+                this.observeItems();
+            } catch (error) {
+                console.warn('Sonraki sayfalar yüklenemedi:', error);
+            } finally {
+                reader.loadingNext = false;
+            }
+        }
+
+        // Yukarı kaydırınca önceki sayfalar eklenir; okunan yer kaymasın diye eklenen yükseklik kadar kaydırılır.
+        async loadPreviousPages() {
+            const reader = this.reader;
+            if (reader.loadingPrevious || !reader.book || reader.first <= reader.book.firstPage) return;
+            reader.loadingPrevious = true;
+            this.updateTopEdge();
+            const sequence = this.sequence;
+            const from = Math.max(reader.book.firstPage, reader.first - PAGE_BATCH);
+            try {
+                const data = await this.loadSections(reader.slug, from, reader.first - from);
+                if (sequence !== this.sequence) return;
+                const pages = this.page.querySelector('#libraryPages');
+                const anchor = pages.firstElementChild;
+                const before = anchor ? anchor.getBoundingClientRect().top : 0;
+                const fragment = document.createDocumentFragment();
+                data.sections.forEach(section => {
+                    if (!reader.pages.has(section.index)) fragment.appendChild(this.renderPage(section));
+                });
+                pages.prepend(fragment);
+                reader.first = data.from;
+                if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+                this.observeItems();
+            } catch (error) {
+                console.warn('Önceki sayfalar yüklenemedi:', error);
+            } finally {
+                reader.loadingPrevious = false;
+                if (sequence === this.sequence) this.updateTopEdge();
+            }
+        }
+
+        // --- Kur'an: sure sure ---
+
+        kuranView() {
+            const book = this.reader.book;
+            const stored = this.kuranViews[book.slug];
+            if (Object.hasOwn(KURAN_VIEWS, stored)) return stored;
+            return book.defaultView === 'meal' ? 'ikisi' : 'arapca';
+        }
+
+        async openSure(number, ayet, sequence = this.sequence) {
+            const book = this.reader.book;
+            const sure = Math.min(Math.max(number, 1), book.sectionCount || 114);
+            const data = await this.loadSections(book.slug, sure, 1);
+            if (sequence !== this.sequence) return;
+            const section = data.sections[0];
+            if (!section) throw new Error('Sure bulunamadı');
+            this.detachReader();
+            Object.assign(this.reader, { sure, pages: new Set(), currentAyah: ayet || 1 });
+            this.readerSection.dataset.kuranView = this.kuranView();
+            this.readerBody.replaceChildren(this.renderSure(section, data));
+            const target = ayet ? this.readerBody.querySelector(`[data-ayah="${ayet}"]`) : null;
+            if (target) this.scrollToElement(target);
+            else window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            this.readerSubtitle.textContent = `${section.index}. ${section.title} Suresi`;
+            this.saveCurrentPosition();
+            window.requestAnimationFrame(() => {
+                if (sequence === this.sequence && this.reader.book === book) this.attachReader();
+            });
+        }
+
+        renderSure(section, data) {
+            const wrapper = el('article', 'library-sure');
+            const head = el('header', 'library-sure-head');
+            const arabicTitle = el('p', 'library-sure-head-ar', section.arabicTitle);
+            arabicTitle.dir = 'rtl';
+            arabicTitle.lang = 'ar';
+            head.append(
+                arabicTitle,
+                el('h2', 'library-sure-head-title', `${section.title} Suresi`),
+                el('p', 'library-sure-head-meta', `${section.index}. sure · ${section.revelation} · ${section.ayahCount} ayet · sayfa ${section.firstPage}`)
+            );
+            wrapper.appendChild(head);
+
+            const ayat = Array.isArray(section.ayat) ? section.ayat : [];
+            // Besmele Tanzil metninde 1. ayetin başındadır (Fâtiha'da 1. ayettir): yalnızca gösterimde ayrı satıra alınır.
+            let firstAyahText = null;
+            if (section.besmele === 'ayet-basi' && ayat[0]) {
+                const words = ayat[0].ar.split(' ');
+                const besmele = el('p', 'library-besmele', words.slice(0, 4).join(' '));
+                besmele.dir = 'rtl';
+                besmele.lang = 'ar';
+                wrapper.appendChild(besmele);
+                firstAyahText = words.slice(4).join(' ');
+            }
+
+            let lastPage = null;
+            ayat.forEach((ayah, index) => {
+                if (ayah.page !== lastPage && lastPage !== null) {
+                    const marker = el('div', 'library-page-marker');
+                    marker.appendChild(el('span', '', `Sayfa ${ayah.page}`));
+                    wrapper.appendChild(marker);
+                }
+                lastPage = ayah.page;
+                const item = el('div', 'library-ayah');
+                item.dataset.ayah = String(ayah.n);
+                if (ayah.mealFrom) item.classList.add('is-meal-linked');
+                const arabic = el('p', 'library-ayah-ar');
+                arabic.dir = 'rtl';
+                arabic.lang = 'ar';
+                arabic.appendChild(document.createTextNode(index === 0 && firstAyahText !== null ? firstAyahText : ayah.ar));
+                arabic.appendChild(document.createTextNode(' '));
+                arabic.appendChild(el('span', 'library-ayah-no', `﴿${arabicDigits(ayah.n)}﴾`));
+                item.appendChild(arabic);
+                if (ayah.meal) {
+                    const meal = el('p', 'library-ayah-meal');
+                    const number = ayah.mealTo ? `${ayah.n}–${ayah.mealTo}.` : `${ayah.n}.`;
+                    meal.append(el('span', 'library-ayah-meal-no', number), document.createTextNode(` ${ayah.meal}`));
+                    item.appendChild(meal);
+                }
+                if (ayah.secde) {
+                    const sajda = el('span', 'library-sajda', 'Secde ayeti');
+                    sajda.prepend(icon('fa-solid fa-person-praying'));
+                    item.appendChild(sajda);
+                }
+                wrapper.appendChild(item);
+            });
+
+            const nav = el('nav', 'library-sure-nav');
+            nav.setAttribute('aria-label', 'Sureler arasında geçiş');
+            if (data.previous) {
+                const previous = el('button', 'library-button');
+                previous.type = 'button';
+                previous.dataset.bookSure = String(data.previous);
+                previous.append(icon('fa-solid fa-chevron-left'), el('span', '', 'Önceki sure'));
+                nav.appendChild(previous);
+            }
+            if (data.next) {
+                const next = el('button', 'library-button library-button-primary');
+                next.type = 'button';
+                next.dataset.bookSure = String(data.next);
+                next.append(el('span', '', 'Sonraki sure'), icon('fa-solid fa-chevron-right'));
+                nav.appendChild(next);
+            }
+            wrapper.appendChild(nav);
+            return wrapper;
+        }
+
+        // --- Ortak okuyucu davranışları ---
+
+        attachReader() {
+            const reader = this.reader;
+            if (reader.onScroll || !reader.book) return;
+            reader.onScroll = () => {
+                if (reader.frame) return;
+                reader.frame = window.requestAnimationFrame(() => {
+                    reader.frame = 0;
+                    this.updateProgress();
+                });
+            };
+            window.addEventListener('scroll', reader.onScroll, { passive: true });
+            window.addEventListener('resize', reader.onScroll, { passive: true });
+            document.addEventListener('keydown', this.onKeydown);
+            if (reader.kind === 'risale') {
+                const top = this.page.querySelector('#libraryReaderTop');
+                const end = this.page.querySelector('#libraryReaderEnd');
+                reader.observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        if (entry.target === end) this.loadNextPages();
+                        else if (entry.target === top) this.loadPreviousPages();
+                    });
+                }, { rootMargin: '1000px 0px 1000px 0px' });
+                if (top) reader.observer.observe(top);
+                if (end) reader.observer.observe(end);
+            }
+            this.observeItems();
+            this.updateProgress();
+        }
+
+        // Görünen sayfa (Risale) ya da ayet (Kur'an): üst çubuk, adres ve kaldığı yer bunu izler.
+        observeItems() {
+            const reader = this.reader;
+            if (!reader.onScroll) return;
+            reader.itemObserver?.disconnect();
+            reader.itemObserver = new IntersectionObserver(entries => {
+                const visible = entries.filter(entry => entry.isIntersecting);
+                if (!visible.length) return;
+                const topmost = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+                if (reader.kind === 'kuran') {
+                    reader.currentAyah = Number(topmost.target.dataset.ayah) || reader.currentAyah;
+                    this.saveCurrentPosition();
+                } else {
+                    this.updateReaderPosition(Number(topmost.target.dataset.page));
+                }
+            }, { rootMargin: '-35% 0px -60% 0px' });
+            const selector = reader.kind === 'kuran' ? '#libraryReaderBody .library-ayah' : '#libraryPages .library-page';
+            this.page.querySelectorAll(selector).forEach(item => reader.itemObserver.observe(item));
+        }
+
+        detachReader() {
+            const reader = this.reader;
+            if (reader.onScroll) {
+                window.removeEventListener('scroll', reader.onScroll);
+                window.removeEventListener('resize', reader.onScroll);
+                reader.onScroll = null;
+            }
+            if (reader.frame) {
+                window.cancelAnimationFrame(reader.frame);
+                reader.frame = 0;
+            }
+            reader.observer?.disconnect();
+            reader.itemObserver?.disconnect();
+            reader.observer = null;
+            reader.itemObserver = null;
+            if (reader.saveTimer) {
+                // Bekleyen kaldığı yer kaydı kaybolmasın.
+                window.clearTimeout(reader.saveTimer);
+                reader.saveTimer = 0;
+                this.writePosition(reader);
+            }
+            if (!this.openSheet) document.removeEventListener('keydown', this.onKeydown);
+        }
+
+        // Görünen Risale sayfası: üst çubuktaki bölüm adı ve sayfa.
+        updateReaderPosition(page) {
+            const reader = this.reader;
+            if (!reader.book || !Number.isInteger(page)) return;
+            reader.currentPage = page;
+            const section = sectionTitleAt(reader.book, page);
+            this.readerSubtitle.textContent = section ? `${section} · s. ${page}` : `Sayfa ${page} / ${reader.book.lastPage}`;
+            this.saveCurrentPosition();
+            this.updateProgress();
+        }
+
+        // Adres ve kaldığı yer kısa bir gecikmeyle yazılır (kaydırırken her karede değil).
+        saveCurrentPosition() {
+            const reader = this.reader;
+            if (!reader.book) return;
+            window.clearTimeout(reader.saveTimer);
+            reader.saveTimer = window.setTimeout(() => {
+                reader.saveTimer = 0;
+                if (this.reader !== reader || this.currentView() !== 'book-reader') return;
+                this.writePosition(reader);
+            }, POSITION_SAVE_MS);
+        }
+
+        writePosition(reader) {
+            const route = reader.kind === 'kuran'
+                ? { slug: reader.slug, sure: reader.sure, ayet: reader.currentAyah > 1 ? reader.currentAyah : null }
+                : { slug: reader.slug, page: reader.currentPage };
+            if (!route.sure && !route.page) return;
+            savePosition(reader.slug, reader.kind === 'kuran' ? { sure: route.sure, ayet: route.ayet } : { page: route.page });
+            const url = routeUrl(route);
+            if (this.currentView() === 'book-reader' && `${window.location.pathname}${window.location.search}` !== url) {
+                window.history.replaceState(window.history.state, '', url);
+            }
+        }
+
+        // İlerleme çubuğu: Risale'de kitap içindeki sayfa, Kur'an'da sure içindeki kaydırma.
+        updateProgress() {
+            const reader = this.reader;
+            if (!this.readerProgress || !reader.book) return;
+            let progress = 0;
+            if (reader.kind === 'risale' && reader.currentPage) {
+                const span = Math.max(1, reader.book.lastPage - reader.book.firstPage);
+                progress = (reader.currentPage - reader.book.firstPage) / span;
+            } else {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                progress = max > 0 ? window.scrollY / max : 1;
+            }
+            this.readerProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+        }
+
+        scrollToElement(element) {
+            const bar = this.readerSection.querySelector('.articles-reader-bar');
+            const offset = (bar?.getBoundingClientRect().height || 0) + 12;
+            const top = element.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
+        }
+
+        // İçindekilerden bir sayfaya git: yüklüyse oraya kaydırılır, değilse okuyucu o sayfadan yeniden açılır.
+        goToPage(page, block) {
+            const reader = this.reader;
+            if (reader.kind !== 'risale') return;
+            if (reader.pages.has(page)) {
+                const target = (block !== null && block !== undefined
+                    ? this.page.querySelector(`#libraryPages [data-page="${page}"] [data-block="${block}"]`)
+                    : null) || this.page.querySelector(`#libraryPages [data-page="${page}"]`);
+                if (target) {
+                    this.scrollToElement(target);
+                    this.updateReaderPosition(page);
+                    return;
+                }
+            }
+            this.openPage(page, block).catch(error => {
+                console.warn('Sayfa açılamadı:', error);
+                this.showToast('Sayfa yüklenemedi.');
+            });
+        }
+
+        goToSure(sure, ayet) {
+            if (this.reader.kind !== 'kuran') return;
+            this.openSure(sure, ayet).catch(error => {
+                console.warn('Sure açılamadı:', error);
+                this.showToast('Sure yüklenemedi.');
+            });
+        }
+
+        // ---------- Kitap paneli (okuma ekranındaki içindekiler düğmesi) ----------
+
+        openBookSheet() {
+            const book = this.reader.book;
+            if (!book || !this.bookSheet) return;
+            this.closeSettings();
+            this.bookSheetTitle.textContent = book.title;
+            this.bookSheetMeta.textContent = [book.author, bookMetaLine(book)].filter(Boolean).join(' · ');
+            const body = this.bookSheetBody;
+            body.replaceChildren();
+
+            const download = el('div', 'library-download');
+            download.id = 'libraryDownload';
+            body.appendChild(download);
+            this.renderDownloadControl();
+
+            if (book.kind === 'kuran') {
+                const tabs = el('div', 'library-tabs');
+                tabs.setAttribute('role', 'tablist');
+                ['Sureler', 'Cüzler'].forEach((label, index) => {
+                    const tab = el('button', 'library-tab', label);
+                    tab.type = 'button';
+                    tab.setAttribute('role', 'tab');
+                    tab.dataset.bookTab = index ? 'cuz' : 'sure';
+                    tab.setAttribute('aria-selected', String(!index));
+                    tabs.appendChild(tab);
+                });
+                body.append(tabs, this.sureListElement(book), this.juzListElement(book));
+            } else {
+                body.appendChild(this.pageJumpForm(book));
+                body.appendChild(book.toc?.length
+                    ? this.tocListElement(book)
+                    : el('p', 'library-toc-empty', 'Bu kitap bölümlere ayrılmadan, mektup mektup sayfa sırasıyla okunur.'));
+            }
+            body.appendChild(this.sourcesBlock(book));
+            this.showSheet(this.bookSheet);
+
+            const current = book.kind === 'kuran'
+                ? body.querySelector(`[data-book-sure="${this.reader.sure}"]`)
+                : [...body.querySelectorAll('[data-book-goto]')].filter(button => Number(button.dataset.bookGoto) <= this.reader.currentPage).pop();
+            current?.classList.add('is-current');
+            current?.scrollIntoView({ block: 'center' });
+        }
+
+        pageJumpForm(book) {
+            const jump = el('form', 'library-page-jump');
+            jump.dataset.bookJump = book.slug;
+            const label = el('label', 'library-page-jump-label');
+            label.append(el('span', '', 'Sayfaya git'));
+            const input = el('input', 'library-page-jump-input');
+            Object.assign(input, { type: 'number', name: 'sayfa', min: String(book.firstPage), max: String(book.lastPage), inputMode: 'numeric' });
+            input.placeholder = `${book.firstPage}–${book.lastPage}`;
+            label.appendChild(input);
+            const go = el('button', 'library-button', 'Git');
+            go.type = 'submit';
+            jump.append(label, go);
+            return jump;
+        }
+
+        renderDownloadControl() {
+            const holder = document.getElementById('libraryDownload');
+            const book = this.reader.book;
+            const api = window.RoTaKipBookDownloads;
+            if (!holder || !book) return;
+            holder.replaceChildren();
+            holder.hidden = !api?.isSupported();
+            if (holder.hidden) return;
+            const entry = this.downloads[book.slug];
+            if (entry) {
+                const done = el('span', 'library-download-done');
+                done.append(icon('fa-solid fa-circle-check'), el('span', '', `İndirildi, internetsiz okunur · ${formatBytes(entry.bytes)}`));
+                const remove = el('button', 'library-icon-button');
+                remove.type = 'button';
+                remove.dataset.bookRemove = book.slug;
+                remove.setAttribute('aria-label', 'Cihazdan kaldır');
+                remove.title = 'Cihazdan kaldır';
+                remove.appendChild(icon('fa-regular fa-trash-can'));
+                holder.append(done, remove);
+                return;
+            }
+            const button = el('button', 'library-button');
+            button.type = 'button';
+            button.dataset.bookDownload = book.slug;
+            button.append(icon('fa-solid fa-download'), el('span', '', 'İnternetsiz okumak için indir'));
+            holder.appendChild(button);
+        }
+
+        async startDownload(slug, button) {
+            const api = window.RoTaKipBookDownloads;
+            if (!api?.isSupported() || button.disabled) return;
+            button.disabled = true;
+            const label = button.querySelector('span');
+            label.textContent = 'İndiriliyor…';
+            try {
+                await api.download(slug, {
+                    onProgress: (loaded, total) => {
+                        if (total > 0) label.textContent = `İndiriliyor %${Math.min(99, Math.floor((loaded / total) * 100))}`;
+                    }
+                });
+                this.showToast('Kitap indirildi; internetsiz de okunabilir.');
+            } catch (error) {
+                console.warn('Kitap indirilemedi:', error);
+                button.disabled = false;
+                label.textContent = 'İnternetsiz okumak için indir';
+                this.showToast('Kitap indirilemedi. İnternet bağlantınızı kontrol edin.');
+            }
+        }
+
+        async removeDownload(slug) {
+            try {
+                await window.RoTaKipBookDownloads?.remove(slug);
+                this.showToast('Kitap cihazdan kaldırıldı.');
+            } catch (error) {
+                console.warn('Kitap kaldırılamadı:', error);
+            }
+        }
+
+        // Kabuktaki paylaşım bildirimiyle aynı görünüm (shell/base.css `.share-toast`).
+        showToast(message) {
+            document.querySelector('.share-toast')?.remove();
+            const toast = el('div', 'share-toast share-success', message);
+            toast.setAttribute('role', 'status');
+            document.body.appendChild(toast);
+            window.setTimeout(() => {
+                toast.classList.add('share-hide');
+                window.setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        tocListElement(book) {
+            const list = el('ol', 'library-toc-list');
+            for (const item of book.toc) {
+                const row = el('li', `library-toc-item level-${item.level === 2 ? 2 : 1}`);
+                const button = el('button', 'library-toc-link');
+                button.type = 'button';
+                button.dataset.bookGoto = String(item.page);
+                if (Number.isInteger(item.block)) button.dataset.bookBlock = String(item.block);
+                button.append(el('span', 'library-toc-name', item.title), el('span', 'library-toc-page', item.page));
+                row.appendChild(button);
+                list.appendChild(row);
+            }
+            return list;
+        }
+
+        sureListElement(book) {
+            const list = el('ol', 'library-sure-list');
+            list.dataset.bookPanel = 'sure';
+            for (const sure of book.toc || []) {
+                const row = el('li');
+                const button = el('button', 'library-sure-link');
+                button.type = 'button';
+                button.dataset.bookSure = String(sure.index);
+                const text = el('span', 'library-sure-text');
+                text.append(el('span', 'library-sure-name', sure.title), el('span', 'library-sure-meta', `${sure.revelation} · ${sure.ayahCount} ayet`));
+                const arabic = el('span', 'library-sure-ar', sure.arabicTitle);
+                arabic.dir = 'rtl';
+                arabic.lang = 'ar';
+                button.append(el('span', 'library-sure-no', sure.index), text, arabic);
+                row.appendChild(button);
+                list.appendChild(row);
+            }
+            return list;
+        }
+
+        juzListElement(book) {
+            const names = new Map((book.toc || []).map(sure => [sure.index, sure.title]));
+            const list = el('ol', 'library-sure-list');
+            list.dataset.bookPanel = 'cuz';
+            list.hidden = true;
+            for (const juz of book.juzs || []) {
+                const row = el('li');
+                const button = el('button', 'library-sure-link');
+                button.type = 'button';
+                button.dataset.bookSure = String(juz.sure);
+                button.dataset.bookAyet = String(juz.ayet);
+                const text = el('span', 'library-sure-text');
+                text.append(el('span', 'library-sure-name', `${juz.index}. Cüz`), el('span', 'library-sure-meta', `${names.get(juz.sure) || ''} ${juz.ayet}. ayet · sayfa ${juz.page}`));
+                button.append(el('span', 'library-sure-no', juz.index), text);
+                row.appendChild(button);
+                list.appendChild(row);
+            }
+            return list;
+        }
+
+        sourcesBlock(book) {
+            const section = el('section', 'library-sources');
+            section.appendChild(el('h3', 'library-sources-title', 'Kaynak'));
+            const list = el('ul', 'library-sources-list');
+            for (const source of book.sources || []) {
+                const item = el('li');
+                const url = window.safeExternalUrl?.(source.url);
+                if (url) {
+                    const link = el('a', 'library-source-name', source.name || url);
+                    link.href = url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    item.appendChild(link);
+                } else {
+                    item.appendChild(el('span', 'library-source-name', source.name || 'Kaynak'));
+                }
+                if (source.attribution) item.appendChild(el('span', 'library-source-text', source.attribution));
+                if (source.license) item.appendChild(el('span', 'library-source-license', source.license));
+                list.appendChild(item);
+            }
+            section.appendChild(list);
+            return section;
+        }
+
+        // ---------- Okuma ayarları (Aa) ----------
+
+        applySettings() {
+            const section = this.readerSection;
+            if (!section) return;
+            section.style.setProperty('--reader-font-scale', String(FONT_SCALES[this.settings.fontIndex]));
+            section.dataset.theme = this.settings.theme;
+            this.syncSettingsMenu();
+        }
+
+        syncSettingsMenu() {
+            const menu = this.settingsMenu;
+            if (!menu) return;
+            menu.querySelectorAll('.articles-reader-font-level i').forEach((level, index) => {
+                level.classList.toggle('is-on', index <= this.settings.fontIndex);
+            });
+            menu.querySelectorAll('[data-book-theme]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.bookTheme === this.settings.theme));
+            });
+            const kuranRow = menu.querySelector('[data-book-kuran-views]');
+            if (kuranRow) kuranRow.hidden = this.reader.kind !== 'kuran';
+            if (this.reader.kind === 'kuran') {
+                const view = this.kuranView();
+                menu.querySelectorAll('[data-book-kuran-view]').forEach(button => {
+                    button.setAttribute('aria-pressed', String(button.dataset.bookKuranView === view));
+                });
+            }
+        }
+
+        toggleSettings(open) {
+            const menu = this.settingsMenu;
+            const button = this.page.querySelector('[data-book-settings]');
+            if (!menu) return;
+            const next = open ?? menu.hidden;
+            menu.hidden = !next;
+            button?.setAttribute('aria-expanded', String(next));
+            if (next) this.syncSettingsMenu();
+        }
+
+        closeSettings() {
+            if (this.settingsMenu && !this.settingsMenu.hidden) this.toggleSettings(false);
+        }
+
+        handleKeydown(event) {
+            // Arama kutusundaki Escape önce metni temizler (articles.js); panel o zaman kapanmaz.
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            if (this.openSheet) {
+                this.hideSheet();
+                event.preventDefault();
+            } else if (this.settingsMenu && !this.settingsMenu.hidden) {
+                this.toggleSettings(false);
+                event.preventDefault();
+            }
+        }
+
+        // ---------- Olaylar ----------
+
+        handleSubmit(event) {
+            const form = event.target.closest('[data-book-jump]');
+            if (!form) return;
+            event.preventDefault();
+            const book = this.bookCache.get(form.dataset.bookJump);
+            const page = positiveInt(form.elements.sayfa?.value);
+            if (!book || !page) return;
+            if (page < book.firstPage || page > book.lastPage) {
+                this.showToast(`Sayfa ${book.firstPage} ile ${book.lastPage} arasında olmalı.`);
+                return;
+            }
+            form.elements.sayfa.blur();
+            this.hideSheet(this.bookSheet).then(() => this.goToPage(page, null));
+        }
+
+        handleClick(event) {
+            const target = event.target;
+            const collection = target.closest('[data-library-collection]');
+            if (collection) {
+                this.openCollection(collection.dataset.libraryCollection);
+                return;
+            }
+            const open = target.closest('[data-book-open]');
+            if (open) {
+                this.openBook(open.dataset.bookOpen);
+                return;
+            }
+            const scroller = target.closest('[data-recent-scroll]');
+            if (scroller) {
+                this.scrollRecent(Number(scroller.dataset.recentScroll) || 1);
+                return;
+            }
+            const recentArticle = target.closest('[data-article-recent]');
+            if (recentArticle) {
+                this.manager.openRecentArticle(recentArticle.dataset.articleRecent);
+                return;
+            }
+            if (target.closest('[data-library-sheet-close]') || target.classList.contains('library-sheet')) {
+                this.hideSheet();
+                return;
+            }
+            if (target.closest('[data-library-retry]')) {
+                this.loadList()
+                    .then(() => {
+                        this.renderCollections();
+                        if (this.collectionSheet.dataset.collection) this.openCollection(this.collectionSheet.dataset.collection);
+                    })
+                    .catch(() => this.showToast('Kitaplar yüklenemedi.'));
+                return;
+            }
+            if (!target.closest('[data-view="book-reader"], #libraryBookSheet')) return;
+
+            if (target.closest('[data-book-back]')) {
+                this.back();
+                return;
+            }
+            if (target.closest('[data-book-reader-retry]')) {
+                this.show(this.manager, { animate: false });
+                return;
+            }
+            const download = target.closest('[data-book-download]');
+            if (download) {
+                this.startDownload(download.dataset.bookDownload, download);
+                return;
+            }
+            const remove = target.closest('[data-book-remove]');
+            if (remove) {
+                this.removeDownload(remove.dataset.bookRemove);
+                return;
+            }
+            const tab = target.closest('[data-book-tab]');
+            if (tab) {
+                const panel = tab.dataset.bookTab;
+                const scope = tab.closest('.library-sheet-body');
+                scope.querySelectorAll('[data-book-tab]').forEach(item => item.setAttribute('aria-selected', String(item === tab)));
+                scope.querySelectorAll('[data-book-panel]').forEach(list => { list.hidden = list.dataset.bookPanel !== panel; });
+                return;
+            }
+            const gotoPage = target.closest('[data-book-goto]');
+            if (gotoPage) {
+                const block = gotoPage.dataset.bookBlock;
+                this.hideSheet(this.bookSheet)
+                    .then(() => this.goToPage(Number(gotoPage.dataset.bookGoto), block === undefined ? null : Number(block)));
+                return;
+            }
+            const sure = target.closest('[data-book-sure]');
+            if (sure) {
+                this.hideSheet(this.bookSheet)
+                    .then(() => this.goToSure(Number(sure.dataset.bookSure), positiveInt(sure.dataset.bookAyet)));
+                return;
+            }
+            if (target.closest('[data-book-toc]')) {
+                this.openBookSheet();
+                return;
+            }
+            if (target.closest('[data-book-settings]')) {
+                this.toggleSettings();
+                return;
+            }
+            const fontStep = target.closest('[data-book-font-step]');
+            if (fontStep) {
+                const next = this.settings.fontIndex + Number(fontStep.dataset.bookFontStep);
+                if (!FONT_SCALES[next]) return;
+                this.settings.fontIndex = next;
+                writeJson(SETTINGS_KEY, this.settings);
+                this.applySettings();
+                return;
+            }
+            const theme = target.closest('[data-book-theme]');
+            if (theme && Object.hasOwn(THEMES, theme.dataset.bookTheme)) {
+                this.settings.theme = theme.dataset.bookTheme;
+                writeJson(SETTINGS_KEY, this.settings);
+                this.applySettings();
+                return;
+            }
+            const view = target.closest('[data-book-kuran-view]');
+            if (view && Object.hasOwn(KURAN_VIEWS, view.dataset.bookKuranView) && this.reader.book) {
+                this.kuranViews[this.reader.book.slug] = view.dataset.bookKuranView;
+                writeJson(KURAN_VIEW_KEY, this.kuranViews);
+                this.readerSection.dataset.kuranView = view.dataset.bookKuranView;
+                this.syncSettingsMenu();
+                return;
+            }
+            if (this.settingsMenu && !this.settingsMenu.hidden && !target.closest('#libraryReaderSettings')) {
+                this.toggleSettings(false);
+            }
+        }
+    }
+
+    window.RoTaKipLibraryBooks = new LibraryBooks();
+})();

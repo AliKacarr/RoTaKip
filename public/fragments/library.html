@@ -1,10 +1,10 @@
 <div class="articles">
-  <section class="articles-view" data-view="home" aria-label="Makale kategorileri">
+  <section class="articles-view" data-view="home" aria-label="Kitaplık">
     <header class="app-page-header">
       <button type="button" class="app-page-header-menu" data-app-menu-open aria-label="Menüyü aç" aria-controls="appMenu" aria-expanded="false">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
-      <h2 class="app-page-header-title">Makaleler</h2>
+      <h2 class="app-page-header-title">Kitaplık</h2>
       <div class="app-page-header-actions">
         <button type="button" id="articlesRandomButton" class="app-page-header-action" data-random-article data-header-hint="articles-random" aria-label="Günün makalesi: bana bir makale öner" title="Günün makalesi">
           <i class="fa-solid fa-feather" aria-hidden="true"></i>
@@ -13,33 +13,75 @@
       </div>
     </header>
 
-    <form class="articles-search" role="search" data-search-form>
-      <label class="articles-search-field">
-        <i class="fa-solid fa-magnifying-glass articles-search-icon" aria-hidden="true"></i>
-        <input id="articlesSearchInput" class="articles-search-input" type="search" name="ara" placeholder="Aklındaki soruyu makalelerde ara…" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100" aria-label="Makalelerde ara" aria-controls="articlesSearchResults">
-        <button type="button" class="articles-search-clear" data-search-clear aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-      </label>
-    </form>
-    <div id="articlesSearchResults" class="articles-search-results" hidden>
-      <p id="articlesSearchSummary" class="articles-search-summary" role="status" aria-live="polite"></p>
-      <div id="articlesSearchList" class="articles-container articles-search-list"></div>
+    <!-- Son okunanlar: kaldığı yer kayıtlı kitaplar ve son açılan makaleler tek listede, en yenisi başta; hiç yoksa aynı yükseklikte boş durum kartı (books.js). -->
+    <section id="libraryRecent" class="library-section" aria-labelledby="libraryRecentTitle">
+      <header class="library-section-head">
+        <h2 id="libraryRecentTitle" class="library-section-title">Son Okunanlar</h2>
+        <p class="library-section-lead">Kitap ve makalelerde kaldığınız yerler</p>
+        <!-- Geniş ekranda kaydırma çubuğu yoktur: yazısız ok düğmeleri başlık satırının sağında durur, kartların üstüne binmez
+             (books.js; yalnız taşma varsa görünür, telefonda gizli: parmakla kaydırılır). -->
+        <div class="library-recent-arrows" hidden>
+          <button type="button" class="library-recent-arrow is-prev" data-recent-scroll="-1" aria-label="Öncekiler"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="library-recent-arrow is-next" data-recent-scroll="1" aria-label="Sonrakiler"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </header>
+      <ul id="libraryRecentList" class="library-recent-list"></ul>
+    </section>
+
+    <section class="library-section" aria-labelledby="libraryCollectionsTitle">
+      <header class="library-section-head">
+        <h2 id="libraryCollectionsTitle" class="library-section-title">Kütüphane</h2>
+        <p class="library-section-lead">Tüm bölümler ve kitaplar</p>
+      </header>
+      <!-- Koleksiyon kartları (Kur'an-ı Kerim, Risale-i Nur, Makaleler): books.js çizer; dokununca alttan panel açılır. -->
+      <div id="libraryCollections" class="library-collections"></div>
+    </section>
+
+    <!-- Makale araması ve kategoriler: Makaleler kartının paneline taşınır (books.js), olayları articles.js'tedir. -->
+    <div class="library-articles-panel" data-library-articles hidden>
+      <form class="articles-search" role="search" data-search-form>
+        <label class="articles-search-field">
+          <i class="fa-solid fa-magnifying-glass articles-search-icon" aria-hidden="true"></i>
+          <input id="articlesSearchInput" class="articles-search-input" type="search" name="ara" placeholder="Aklındaki soruyu makalelerde ara…" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100" aria-label="Makalelerde ara" aria-controls="articlesSearchResults">
+          <button type="button" class="articles-search-clear" data-search-clear aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </label>
+      </form>
+      <div id="articlesSearchResults" class="articles-search-results" hidden>
+        <p id="articlesSearchSummary" class="articles-search-summary" role="status" aria-live="polite"></p>
+        <div id="articlesSearchList" class="articles-container articles-search-list"></div>
+      </div>
+      <ul class="articles-category-grid">
+        <li><button type="button" class="articles-category-card" data-category="Düşün" data-slug="dusun"><span class="articles-category-name">Düşün</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Anla" data-slug="anla"><span class="articles-category-name">Anla</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Kader" data-slug="kader"><span class="articles-category-name">Kader</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Allah'ın Varlığının Delilleri" data-slug="allahin-varliginin-delilleri"><span class="articles-category-name">Allah'ın Varlığının Delilleri</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Sen Kimsin" data-slug="sen-kimsin"><span class="articles-category-name">Sen Kimsin</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="İslam'da Adalet" data-slug="islamda-adalet"><span class="articles-category-name">İslam'da Adalet</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Hadisler" data-slug="hadisler"><span class="articles-category-name">Hadisler</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Ahiretin Varlığının Delilleri" data-slug="ahiretin-varliginin-delilleri"><span class="articles-category-name">Ahiretin Varlığının Delilleri</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Kâinat Rehberi" data-slug="kainat-rehberi"><span class="articles-category-name">Kâinat Rehberi</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Gayeli ve Planlı Yaratılış" data-slug="gayeli-ve-planli-yaratilis"><span class="articles-category-name">Gayeli ve Planlı Yaratılış</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Temel Sorgulama" data-slug="temel-sorgulama"><span class="articles-category-name">Temel Sorgulama</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Evrim" data-slug="evrim"><span class="articles-category-name">Evrim</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card" data-category="Özgürlük Dini" data-slug="ozgurluk-dini"><span class="articles-category-name">Özgürlük Dini</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="articles-category-card articles-saved-card" data-saved-articles data-slug="kaydedilenler"><span class="articles-category-name">Kaydedilenler<span id="articlesSavedCount" class="articles-saved-count">0 makale</span></span><i class="fa-solid fa-bookmark articles-category-chevron" aria-hidden="true"></i></button></li>
+      </ul>
     </div>
-    <ul class="articles-category-grid">
-      <li><button type="button" class="articles-category-card" data-category="Düşün" data-slug="dusun"><span class="articles-category-name">Düşün</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Anla" data-slug="anla"><span class="articles-category-name">Anla</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Kader" data-slug="kader"><span class="articles-category-name">Kader</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Allah'ın Varlığının Delilleri" data-slug="allahin-varliginin-delilleri"><span class="articles-category-name">Allah'ın Varlığının Delilleri</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Sen Kimsin" data-slug="sen-kimsin"><span class="articles-category-name">Sen Kimsin</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="İslam'da Adalet" data-slug="islamda-adalet"><span class="articles-category-name">İslam'da Adalet</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Hadisler" data-slug="hadisler"><span class="articles-category-name">Hadisler</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Ahiretin Varlığının Delilleri" data-slug="ahiretin-varliginin-delilleri"><span class="articles-category-name">Ahiretin Varlığının Delilleri</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Kâinat Rehberi" data-slug="kainat-rehberi"><span class="articles-category-name">Kâinat Rehberi</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Gayeli ve Planlı Yaratılış" data-slug="gayeli-ve-planli-yaratilis"><span class="articles-category-name">Gayeli ve Planlı Yaratılış</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Temel Sorgulama" data-slug="temel-sorgulama"><span class="articles-category-name">Temel Sorgulama</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Evrim" data-slug="evrim"><span class="articles-category-name">Evrim</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card" data-category="Özgürlük Dini" data-slug="ozgurluk-dini"><span class="articles-category-name">Özgürlük Dini</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
-      <li><button type="button" class="articles-category-card articles-saved-card" data-saved-articles data-slug="kaydedilenler"><span class="articles-category-name">Kaydedilenler<span id="articlesSavedCount" class="articles-saved-count">0 makale</span></span><i class="fa-solid fa-bookmark articles-category-chevron" aria-hidden="true"></i></button></li>
-    </ul>
+
+    <!-- Koleksiyon paneli: açılınca body'ye taşınır (alt menünün üstünde kalsın); Escape / Kapat / arka plan kapatır. -->
+    <div id="libraryCollectionSheet" class="library-sheet" hidden>
+      <div class="library-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="libraryCollectionTitle">
+        <span class="library-sheet-handle" aria-hidden="true"></span>
+        <header class="library-sheet-head">
+          <div class="library-sheet-heading">
+            <h2 id="libraryCollectionTitle" class="library-sheet-title"></h2>
+            <p id="libraryCollectionQuote" class="library-sheet-quote"></p>
+          </div>
+          <button type="button" class="library-icon-button" data-library-sheet-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div id="libraryCollectionBody" class="library-sheet-body"></div>
+      </div>
+    </div>
   </section>
 
   <section class="articles-view" data-view="category" aria-labelledby="articlesCategoryTitle" hidden>
@@ -94,5 +136,56 @@
       <h2 id="articlesReaderMoreTitle" class="articles-reader-more-title">Bu kategoriden</h2>
       <div id="articlesReaderMoreList" class="articles-container"></div>
     </section>
+  </section>
+
+
+  <!-- Okuma ekranı (`?kitap=<slug>&sayfa=<n>` / `&sure=<n>`): Risale sayfaları dikey akar (aşağı/yukarı kaydırdıkça yüklenir), Kur'an sure sure okunur. -->
+  <section class="articles-view articles-reader library-reader" data-view="book-reader" aria-labelledby="libraryReaderTitle" hidden>
+    <header class="articles-reader-bar library-reader-bar">
+      <button type="button" class="articles-back" data-book-back aria-label="Kitaplığa dön"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <div class="library-reader-heading">
+        <p id="libraryReaderTitle" class="library-reader-title"></p>
+        <p id="libraryReaderSubtitle" class="library-reader-subtitle" aria-live="polite"></p>
+      </div>
+      <div class="articles-reader-actions">
+        <button type="button" class="articles-reader-action" data-book-toc aria-haspopup="dialog" aria-controls="libraryBookSheet" aria-label="İçindekiler ve kitap bilgisi" title="İçindekiler"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
+        <button type="button" class="articles-reader-action articles-reader-font" data-book-settings aria-haspopup="true" aria-expanded="false" aria-controls="libraryReaderSettings" aria-label="Okuma ayarları" title="Okuma ayarları">Aa</button>
+      </div>
+      <div id="libraryReaderSettings" class="articles-reader-font-menu library-reader-settings" role="group" aria-label="Okuma ayarları" hidden>
+        <div class="library-settings-row">
+          <button type="button" data-book-font-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
+          <span class="articles-reader-font-level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <button type="button" data-book-font-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
+        </div>
+        <div class="library-settings-row library-settings-choices" role="group" aria-label="Tema">
+          <button type="button" data-book-theme="acik" aria-pressed="true">Açık</button>
+          <button type="button" data-book-theme="sepya" aria-pressed="false">Sepya</button>
+          <button type="button" data-book-theme="gece" aria-pressed="false">Gece</button>
+        </div>
+        <div class="library-settings-row library-settings-choices" data-book-kuran-views role="group" aria-label="Kur'an görünümü" hidden>
+          <button type="button" data-book-kuran-view="arapca" aria-pressed="true">Arapça</button>
+          <button type="button" data-book-kuran-view="ikisi" aria-pressed="false">Arapça + Meal</button>
+          <button type="button" data-book-kuran-view="meal" aria-pressed="false">Meal</button>
+        </div>
+      </div>
+      <span class="articles-reader-progress" aria-hidden="true"><span id="libraryReaderProgress"></span></span>
+    </header>
+    <div id="libraryReaderBody" class="library-reader-body"></div>
+    <div id="libraryReaderStatus" class="articles-status" role="status" aria-live="polite" hidden></div>
+
+    <!-- Kitap paneli: içindekiler, sayfaya git, indirme (uygulamada) ve kaynak. Açılınca body'ye taşınır. -->
+    <div id="libraryBookSheet" class="library-sheet" hidden>
+      <div class="library-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="libraryBookSheetTitle">
+        <span class="library-sheet-handle" aria-hidden="true"></span>
+        <header class="library-sheet-head">
+          <div class="library-sheet-heading">
+            <h2 id="libraryBookSheetTitle" class="library-sheet-title"></h2>
+            <p id="libraryBookSheetMeta" class="library-sheet-quote"></p>
+          </div>
+          <button type="button" class="library-icon-button" data-library-sheet-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div id="libraryBookSheetBody" class="library-sheet-body"></div>
+      </div>
+    </div>
   </section>
 </div>

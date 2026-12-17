@@ -1,0 +1,216 @@
+'use strict';
+
+// public/offline-worker.js'in kitap indirme/internetsiz okuma davranışı: işçi sahte `caches` ve `fetch`
+// ile bir vm bağlamında çalıştırılır.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const WORKER_SOURCE = fs.readFileSync(path.join(__dirname, '../../../public/offline-worker.js'), 'utf8');
+const ORIGIN = 'https://rotakip.net';
+
+function createCacheStorage() {
+  const stores = new Map();
+  const keyOf = key => new URL(typeof key === 'string' ? key : key.url, ORIGIN).href;
+  const open = name => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const store = stores.get(name);
+    return {
+      async match(key) {
+        const response = store.get(keyOf(key));
+        return response ? response.clone() : undefined;
+      },
+      async put(key, response) {
+        store.set(keyOf(key), response.clone());
+      },
+      async delete(key) {
+        return store.delete(keyOf(key));
+      },
+      async keys() {
+        return [...store.keys()].map(url => ({ url }));
+      }
+    };
+  };
+  return {
+    stores,
+    async open(name) {
+      return open(name);
+    },
+    async match(key) {
+      for (const name of stores.keys()) {
+        const found = await open(name).match(key);
+        if (found) return found;
+      }
+      return undefined;
+    },
+    async keys() {
+      return [...stores.keys()];
+    },
+    async delete(name) {
+      return stores.delete(name);
+    }
+  };
+}
+
+function makePackage(version) {
+  return {
+    success: true,
+    base: 'kuran-i-kerim',
+    contentVersion: version,
+    books: [
+      { slug: 'kuran-i-kerim', title: "Kur'an-ı Kerim", unit: 'sure', sectionCount: 3, contentVersion: version },
+      { slug: 'mealli-kuran-i-kerim', title: "Mealli Kur'an-ı Kerim", unit: 'sure', sectionCount: 3, contentOf: 'kuran-i-kerim', contentVersion: version }
+    ],
+    sections: [1, 2, 3].map(index => ({ index, title: `Sure ${index}`, ayat: [{ n: 1, ar: 'x', meal: `${version}-${index}` }] }))
+  };
+}
+
+function loadWorker() {
+  const listeners = {};
+  const fetchLog = [];
+  const state = { online: true, packageVersion: 'v1', listVersion: 'v1' };
+  const cacheStorage = createCacheStorage();
+
+  async function fakeFetch(input) {
+    const url = new URL(typeof input === 'string' ? input : input.url, ORIGIN);
+    fetchLog.push(url.pathname + url.search);
+    if (!state.online) throw new TypeError('Failed to fetch');
+    if (url.pathname === '/api/books/kuran-i-kerim/package' || url.pathname === '/api/books/mealli-kuran-i-kerim/package') {
+      const body = JSON.stringify(makePackage(state.packageVersion));
+      return new Response(body, { headers: { 'X-Package-Size': String(Buffer.byteLength(body)) } });
+    }
+    if (url.pathname === '/api/books') {
+      return Response.json({ success: true, books: [{ slug: 'kuran-i-kerim', contentVersion: state.listVersion }] });
+    }
+    return Response.json({ success: true, from: 'network', path: url.pathname });
+  }
+
+  const context = {
+    self: {
+      location: { origin: ORIGIN },
+      addEventListener(type, handler) {
+        listeners[type] = handler;
+      },
+      skipWaiting() {},
+      clients: { claim: async () => {} }
+    },
+    caches: cacheStorage,
+    fetch: fakeFetch,
+    Response,
+    Request,
+    URL,
+    TextDecoder,
+    TextEncoder,
+    Intl,
+    console: { log() {}, warn() {}, error() {} },
+    setTimeout,
+    clearTimeout,
+    Promise,
+    Date,
+    JSON,
+    Map,
+    Set,
+    Number,
+    String,
+    Object,
+    Array,
+    Uint8Array,
+    Error,
+    TypeError
+  };
+  vm.createContext(context);
+  vm.runInContext(WORKER_SOURCE, context);
+
+  async function message(data) {
+    const replies = [];
+    let waiting = null;
+    listeners.message({
+      data,
+      ports: [{ postMessage: reply => replies.push(reply) }],
+      waitUntil(promise) {
+        waiting = promise;
+      }
+    });
+    await waiting;
+    return replies;
+  }
+
+  async function request(pathWithQuery) {
+    let responsePromise = null;
+    listeners.fetch({
+      request: new Request(`${ORIGIN}${pathWithQuery}`),
+      respondWith(promise) {
+        responsePromise = promise;
+      }
+    });
+    assert.ok(responsePromise, `${pathWithQuery} işçi tarafından yakalanmalı`);
+    return (await responsePromise).json();
+  }
+
+  return { context, fetchLog, message, request, state, cacheStorage };
+}
+
+test('işçi: indirilen kitap internetsiz paketten okunur; Kur\'an ile Mealli Kur\'an birlikte iner', async () => {
+  const worker = loadWorker();
+  const replies = await worker.message({ type: 'book-download', slug: 'mealli-kuran-i-kerim' });
+  const result = replies.at(-1);
+  assert.equal(result.type, 'result');
+  assert.equal(result.ok, true);
+  assert.deepEqual(Object.keys(result.books).sort(), ['kuran-i-kerim', 'mealli-kuran-i-kerim']);
+  assert.ok(replies.some(reply => reply.type === 'progress' && reply.total > 0));
+  assert.ok(worker.cacheStorage.stores.has('rotakip-books-v1'));
+
+  worker.state.online = false;
+  const sections = await worker.request('/api/books/kuran-i-kerim/sections?from=2&count=5');
+  assert.deepEqual(
+    { from: sections.from, to: sections.to, previous: sections.previous, next: sections.next },
+    { from: 2, to: 3, previous: 1, next: null }
+  );
+  assert.deepEqual(sections.sections.map(section => section.index), [2, 3]);
+  const book = await worker.request('/api/books/mealli-kuran-i-kerim');
+  assert.equal(book.book.contentOf, 'kuran-i-kerim');
+  assert.ok(!worker.fetchLog.some(entry => entry.startsWith('/api/books/kuran-i-kerim/sections')));
+});
+
+test('işçi: kaldırılan kitap paketten değil ağdan istenir; liste boşalır', async () => {
+  const worker = loadWorker();
+  await worker.message({ type: 'book-download', slug: 'kuran-i-kerim' });
+  const removed = (await worker.message({ type: 'book-remove', slug: 'mealli-kuran-i-kerim' })).at(-1);
+  assert.deepEqual(removed.books, {});
+  const listed = (await worker.message({ type: 'book-list' })).at(-1);
+  assert.deepEqual(listed.books, {});
+  const sections = await worker.request('/api/books/kuran-i-kerim/sections?from=1');
+  assert.equal(sections.from, 'network');
+});
+
+test('işçi: sunucudaki sürüm değişince indirilen kitap yeniden iner, aynıysa inmez', async () => {
+  const worker = loadWorker();
+  await worker.message({ type: 'book-download', slug: 'kuran-i-kerim' });
+  const downloads = () => worker.fetchLog.filter(entry => entry.endsWith('/package')).length;
+
+  await worker.context.refreshDownloadedBooks();
+  assert.equal(downloads(), 1);
+
+  worker.state.packageVersion = 'v2';
+  worker.state.listVersion = 'v2';
+  await worker.context.refreshDownloadedBooks();
+  assert.equal(downloads(), 2);
+  worker.state.online = false;
+  const sections = await worker.request('/api/books/kuran-i-kerim/sections?from=1');
+  assert.equal(sections.contentVersion, 'v2');
+  assert.equal(sections.sections[0].ayat[0].meal, 'v2-1');
+});
+
+test('işçi: bozuk sayfa sorgusu paketten yanıtlanmaz, bilinmeyen kitap isteği hata döner', async () => {
+  const worker = loadWorker();
+  await worker.message({ type: 'book-download', slug: 'kuran-i-kerim' });
+  const invalid = await worker.request('/api/books/kuran-i-kerim/sections?from=99');
+  assert.equal(invalid.from, 'network');
+  const unknown = (await worker.message({ type: 'book-unknown' })).at(-1);
+  assert.equal(unknown.ok, false);
+  const badSlug = (await worker.message({ type: 'book-download', slug: '../x' })).at(-1);
+  assert.equal(badSlug.ok, false);
+});

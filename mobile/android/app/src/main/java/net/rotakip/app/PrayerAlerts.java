@@ -131,12 +131,12 @@ final class PrayerAlerts {
         return new Sound(key, label, raw, null, group);
     }
 
-    // Bildirim başlıkları: "Öğle vaktine 30 dakika kaldı", "Öğle vakti girdi".
+    // Bildirim başlıkları: "Öğle vaktine 30 dakika kaldı.", "Öğle vakti girdi.".
     private static final String[] BEFORE_TITLES = {
         "İmsak vaktine", "Güneşin doğmasına", "Öğle vaktine", "İkindi vaktine", "Akşam vaktine", "Yatsı vaktine"
     };
     private static final String[] AT_TITLES = {
-        "İmsak vakti girdi", "Güneş doğdu", "Öğle vakti girdi", "İkindi vakti girdi", "Akşam vakti girdi", "Yatsı vakti girdi"
+        "İmsak vakti girdi.", "Güneş doğdu.", "Öğle vakti girdi.", "İkindi vakti girdi.", "Akşam vakti girdi.", "Yatsı vakti girdi."
     };
 
     static final String ACTION_ALERT = "net.rotakip.app.PRAYER_ALERT";
@@ -422,7 +422,7 @@ final class PrayerAlerts {
         String channelId = ensureChannel(context, sound);
         String time = formatTime(vakitAt);
         String title = KIND_BEFORE.equals(kind)
-            ? BEFORE_TITLES[index] + " " + minutes(context, index) + " dakika kaldı"
+            ? BEFORE_TITLES[index] + " " + minutes(context, index) + " dakika kaldı."
             : AT_TITLES[index];
         String place = PrayerWidgetData.locationName(context);
         String text = (place.isEmpty() ? "" : place + " · ") + PrayerWidgetData.LABELS[index] + " " + time;
@@ -453,7 +453,7 @@ final class PrayerAlerts {
         }
     }
 
-    // "Akşam vakti girdi" bildirimine dokunulunca o vaktin tesbihatı açılır (MainActivity bu ACTION_VIEW
+    // "Akşam vakti girdi." bildirimine dokunulunca o vaktin tesbihatı açılır (MainActivity bu ACTION_VIEW
     // adresini hem soğuk açılışta hem açık uygulamada işler). İmsak ve Güneş'te sabah tesbihatı açılır
     // (Güneş'in kendi tesbihatı yoktur; site de aynısını yapar). Adres her vakitte farklı olduğu için
     // PendingIntent'ler birbirinin üzerine yazılmaz.
@@ -520,7 +520,7 @@ final class PrayerAlerts {
         if (next == null) return null;
         try {
             String title = KIND_BEFORE.equals(next.kind)
-                ? BEFORE_TITLES[next.index] + " " + minutes(context, next.index) + " dakika kaldı"
+                ? BEFORE_TITLES[next.index] + " " + minutes(context, next.index) + " dakika kaldı."
                 : AT_TITLES[next.index];
             return new JSONObject().put("kind", next.kind).put("vakit", PrayerWidgetData.KEYS[next.index])
                 .put("title", title).put("at", next.at);

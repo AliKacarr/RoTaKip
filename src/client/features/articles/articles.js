@@ -1,5 +1,5 @@
 // ==================== Articles Section JavaScript ====================
-// Kitaplık sekmesi (şimdilik makaleler) üç görünümden oluşur: kategori listesi (home), seçilen kategorinin makale
+// Kitaplık sekmesinin makale bölümü üç görünümden oluşur: kategori listesi (home), seçilen kategorinin makale
 // listesi (category) ve makalenin uygulama içinde okunduğu sayfa (article, `?makale=<slug>`).
 // Her kategorinin ilk birkaç makalesi (ve görselleri) sekme açılırken önceden hazırlanır; kalan
 // makaleler kategori sayfasında kaydırıldıkça yüklenir. Makale metni `GET /api/articles/<slug>`
@@ -28,6 +28,11 @@
     const READER_MORE_COUNT = 3;
     // Tesbihat okuyucusundaki yazı boyutu paneliyle aynı basamaklar (tesbihat-reader.js).
     const READER_FONT_KEY = 'rotakip:articles:reader-font-scale';
+    // Son açılan makaleler: [{ key, title, category, progress (0-1), at }], en yenisi başta. Kitaplık ana sayfasındaki
+    // "Son Okunanlar" (books.js) bunu kitapların kaldığı yerle birlikte gösterir; girişli hesapta hesaba eşitlenir.
+    const RECENT_STORAGE_KEY = 'rotakip:articles:recent';
+    const RECENT_MAX = 10;
+    const RECENT_SAVE_MS = 500;
     const READER_FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
     const READER_FONT_DEFAULT_INDEX = 1;
 
@@ -87,6 +92,27 @@
             window.localStorage.setItem(key, value);
         } catch (_error) {
             // Depolama kapalı: tercih yalnız bu oturumda geçerli kalır.
+        }
+    }
+
+    function readRecentArticles() {
+        try {
+            const list = JSON.parse(window.localStorage.getItem(RECENT_STORAGE_KEY) || '[]');
+            return Array.isArray(list)
+                ? list.filter(item => item && isArticleKey(item.key) && typeof item.title === 'string' && item.title)
+                : [];
+        } catch (_error) {
+            return [];
+        }
+    }
+
+    function writeRecentArticle(entry) {
+        try {
+            const list = readRecentArticles().filter(item => item.key !== entry.key);
+            list.unshift(entry);
+            window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+        } catch (_error) {
+            // Depolama kapalıysa son okunanlar bu oturumda tutulmaz.
         }
     }
 
@@ -213,6 +239,7 @@
             // Okuma sayfasından geri dönülünce liste kaldığı yerden görünsün diye görünüm başına kaydırma.
             this.scrollMemory = new Map();
             this.articleCache = new Map();
+            this.pendingResume = null;
             this.categoryFilled = false;
             this.reader = {
                 section: null,
@@ -288,6 +315,8 @@
             // Kategori listesi statik olduğundan beklenmez; makale verisi hemen arka planda istenir.
             this.loadPreview().catch(error => console.warn('Makale önizlemeleri hazırlanamadı:', error));
             // Kategori sayfası doğrudan açılsa bile başlık hemen görünür; makaleler hazır olunca dolar.
+            // Kitap rafları ve kitap görünümleri books.js'tedir (`?kitap=` adresleri oraya devredilir).
+            window.RoTaKipLibraryBooks?.attach(this);
             this.render(this.readRoute(), { animate: false });
             this.schedulePreparation();
             return this;
@@ -296,10 +325,12 @@
         // ---------- Yönlendirme ----------
 
         // URL biçimi: /kitaplik, /kitaplik?kategori=kader, /kitaplik?kategori=kaydedilenler,
-        // /kitaplik?makale=inkar-mumkun-mu (eski /makaleler adresleri sunucuda 301 ile buraya gelir)
+        // /kitaplik?makale=inkar-mumkun-mu (eski /makaleler adresleri sunucuda 301 ile buraya gelir),
+        // /kitaplik?kitap=sozler[&sayfa=53] ve ?kitap=kuran-i-kerim[&sure=36] (kitaplar: books.js).
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
             const params = new URLSearchParams(window.location.search);
+            if (params.has('kitap') && window.RoTaKipLibraryBooks) return { view: 'books' };
             const key = String(params.get('makale') || '').trim().toLowerCase();
             if (isArticleKey(key)) return { view: 'article', key };
             const rawSlug = params.get('kategori');
@@ -327,11 +358,58 @@
             const key = articleKeyOf(article);
             if (!key) return;
             this.scrollMemory.set(this.currentView, window.scrollY);
+            if (this.pendingResume?.key !== key) this.pendingResume = { key, progress: 0 };
             const route = { view: 'article', key, summary: article };
             window.history.pushState({ [HISTORY_MARKER]: true }, '', this.routeUrl(route));
             window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
             logArticleAction('Makale okuma');
             this.render(route, { animate: true });
+        }
+
+        // "Son Okunanlar" kartından: makale kaldığı yerden açılır (kayıtlı ilerleme, metin yüklenince uygulanır).
+        openRecentArticle(key) {
+            const entry = readRecentArticles().find(item => item.key === key);
+            if (!entry) return;
+            this.pendingResume = { key, progress: Number(entry.progress) || 0 };
+            this.openArticle({ slug: key, title: entry.title, category: entry.category || '' });
+        }
+
+        // Okunan makale "Son Okunanlar"a yazılır: açılışta (başlık bilinince) ve kaydırdıkça ilerlemesiyle.
+        noteReading(progress) {
+            const reader = this.reader;
+            const article = reader.article || reader.summary;
+            if (!reader.key || !article?.title) return false;
+            writeRecentArticle({
+                key: reader.key,
+                title: String(article.title).slice(0, 160),
+                category: String(article.category || '').slice(0, 80),
+                progress: Math.round(Math.min(1, Math.max(0, progress)) * 100) / 100,
+                at: Date.now()
+            });
+            return true;
+        }
+
+        scheduleReadingSave(progress) {
+            const reader = this.reader;
+            if (!reader.noted) return;
+            reader.lastProgress = progress;
+            if (reader.saveTimer) return;
+            reader.saveTimer = window.setTimeout(() => {
+                reader.saveTimer = null;
+                this.noteReading(progress >= 0.97 ? 1 : reader.lastProgress);
+            }, RECENT_SAVE_MS);
+        }
+
+        // Kayıtlı ilerlemeye kaydırır: updateReaderProgress'in tersi (içerik üstü + ilerleme × toplam yol).
+        applyResume() {
+            const reader = this.reader;
+            const progress = reader.resumeProgress;
+            if (!progress || progress <= 0.02 || progress >= 0.97 || !reader.content.childElementCount) return;
+            const rect = reader.content.getBoundingClientRect();
+            const total = rect.height - window.innerHeight * 0.6;
+            if (total <= 0) return;
+            const top = rect.top + window.scrollY - window.innerHeight * 0.4 + progress * total;
+            window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
         }
 
         back() {
@@ -354,6 +432,10 @@
 
         async resume() {
             const route = this.readRoute();
+            if (route.view === 'books') {
+                await window.RoTaKipLibraryBooks.show(this, { animate: true });
+                return;
+            }
             if (route.view === 'article') {
                 if (this.currentView === 'article' && route.key === this.reader.key) {
                     this.attachReader();
@@ -362,8 +444,8 @@
                 this.render(route, { animate: true });
                 return;
             }
-            // Okuma sayfasından geri dönüş: liste yeniden çizilmez, kaldığı konuma kaydırılır.
-            if (this.currentView === 'article' && this.canReturnTo(route)) {
+            // Okuma sayfasından (makale ya da kitap) geri dönüş: liste yeniden çizilmez, kaldığı konuma kaydırılır.
+            if (['article', 'book-reader'].includes(this.currentView) && this.canReturnTo(route)) {
                 this.returnFromReader(route);
                 return;
             }
@@ -394,39 +476,45 @@
         suspend() {
             this.observer?.disconnect();
             this.detachReader();
+            window.RoTaKipLibraryBooks?.suspend();
+        }
+
+        // Sayfadaki tıklamalar. Makale araması ve kategoriler Kitaplık'ın Makaleler panelinde (body'ye taşınan
+        // alt panel, books.js) durduğundan aynı işleyici oradan da çağrılır.
+        handlePageClick(event) {
+            if (event.target.closest('[data-back]')) {
+                this.back();
+                return;
+            }
+            if (event.target.closest('[data-retry]')) {
+                this.retry();
+                return;
+            }
+            if (event.target.closest('[data-random-article]')) {
+                this.openRandomArticle();
+                return;
+            }
+            if (event.target.closest('[data-search-clear]')) {
+                this.clearSearch({ focus: true });
+                return;
+            }
+            if (event.target.closest('[data-search-retry]')) {
+                this.search.query = '';
+                this.runSearch(this.search.input.value);
+                return;
+            }
+            if (this.handleReaderClick(event)) return;
+            const card = event.target.closest('.articles-category-card');
+            if (card) {
+                const category = this.categoryOfCard(card);
+                logArticleAction(category === SAVED_CATEGORY ? 'Kaydedilen makaleleri açma' : 'Makale kategori değiştirme');
+                this.openCategory(category);
+            }
         }
 
         bindEvents() {
-            this.page.addEventListener('click', event => {
-                if (event.target.closest('[data-back]')) {
-                    this.back();
-                    return;
-                }
-                if (event.target.closest('[data-retry]')) {
-                    this.retry();
-                    return;
-                }
-                if (event.target.closest('[data-random-article]')) {
-                    this.openRandomArticle();
-                    return;
-                }
-                if (event.target.closest('[data-search-clear]')) {
-                    this.clearSearch({ focus: true });
-                    return;
-                }
-                if (event.target.closest('[data-search-retry]')) {
-                    this.search.query = '';
-                    this.runSearch(this.search.input.value);
-                    return;
-                }
-                if (this.handleReaderClick(event)) return;
-                const card = event.target.closest('.articles-category-card');
-                if (card) {
-                    const category = this.categoryOfCard(card);
-                    logArticleAction(category === SAVED_CATEGORY ? 'Kaydedilen makaleleri açma' : 'Makale kategori değiştirme');
-                    this.openCategory(category);
-                }
-            });
+            this.handlePageClick = this.handlePageClick.bind(this);
+            this.page.addEventListener('click', this.handlePageClick);
             this.bindSearchEvents();
             // Başka bir sekmede kaydedilen/çıkarılan makaleler bu sekmeye de yansır.
             window.addEventListener('storage', event => {
@@ -817,6 +905,7 @@
         // Dönen söz içerik dolunca çözülür; çağıranlar beklemek zorunda değildir.
         render(route, options = {}) {
             const sequence = ++this.renderSequence;
+            if (route.view === 'books') return window.RoTaKipLibraryBooks.show(this, options);
             if (route.view === 'article') return this.showReader(route, sequence, options);
             if (route.view !== 'category') {
                 this.showHome(options);
@@ -847,6 +936,7 @@
             const previous = this.currentView;
             this.currentView = name;
             if (previous === 'article' && name !== 'article') this.detachReader();
+            if (previous !== name) window.RoTaKipLibraryBooks?.viewChanged(name);
             let shown = null;
             this.page.querySelectorAll(':scope > .articles-view').forEach(view => {
                 const visible = view.dataset.view === name;
@@ -1058,9 +1148,11 @@
             // gizlenir: metin yine okunur.
             reader.coverImage?.addEventListener('error', () => {
                 reader.cover.hidden = true;
+                if (Date.now() < (reader.resumeUntil || 0)) this.applyResume();
             });
             reader.coverImage?.addEventListener('load', () => {
                 reader.cover.classList.add('is-loaded');
+                if (Date.now() < (reader.resumeUntil || 0)) this.applyResume();
             });
             reader.onScroll = () => {
                 if (reader.frame !== null) return;
@@ -1199,6 +1291,19 @@
             const cached = this.articleCache.get(route.key) || null;
             reader.article = cached;
             reader.summary = cached || route.summary || this.findKnownArticle(route.key);
+            // Makale kartından/listeden açılış ya da başka makaleye geçiş yeni bir okumadır: ilerleme sıfırdan
+            // ("Son Okunanlar"dan gelindiyse kayıtlı yerden) başlar. Aynı makalenin yeniden çizilmesi (sekmeye dönüş) değildir.
+            const pending = this.pendingResume?.key === route.key ? this.pendingResume : null;
+            if (changed || pending) {
+                const resume = pending?.progress || 0;
+                reader.resumeProgress = resume;
+                reader.lastProgress = resume;
+                reader.noted = false;
+                window.clearTimeout(reader.saveTimer);
+                reader.saveTimer = null;
+            }
+            this.pendingResume = null;
+            if (!reader.noted && this.noteReading(reader.resumeProgress || 0)) reader.noted = true;
 
             this.fillReaderHead(reader.summary);
             reader.status.hidden = true;
@@ -1234,6 +1339,7 @@
             }
             this.reader.article = article;
             this.reader.summary = article;
+            if (!this.reader.noted && this.noteReading(this.reader.resumeProgress || 0)) this.reader.noted = true;
             this.fillReaderHead(article);
             this.fillReaderBody(article);
             return true;
@@ -1318,6 +1424,10 @@
             reader.body.removeAttribute('aria-busy');
             reader.status.hidden = true;
             this.upgradeSavedSnapshot(article);
+            // Kaldığı yerden açılıyorsa önce oraya kaydırılır; kapak görseli yüklenince yükseklik değişeceğinden
+            // kısa bir süre içinde yeniden uygulanır.
+            reader.resumeUntil = Date.now() + 3000;
+            this.applyResume();
             this.updateReaderProgress();
             this.renderReaderMore(article).catch(error => console.warn('Benzer makaleler gösterilemedi:', error));
         }
@@ -1431,6 +1541,7 @@
                 progress = total <= 0 ? 1 : Math.min(1, Math.max(0, -(rect.top - window.innerHeight * 0.4) / total));
             }
             reader.progress.style.transform = `scaleX(${progress.toFixed(4)})`;
+            if (!reader.body.hasAttribute('aria-busy') && reader.content.childElementCount) this.scheduleReadingSave(progress);
         }
 
         // ---------- Kart ----------

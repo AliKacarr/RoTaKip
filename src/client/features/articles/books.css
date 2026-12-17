@@ -1,0 +1,1615 @@
+/* ==================== Kitaplık › Kitaplar (books.js) ==================== */
+
+/* Arapça metin (Kur'an, Risale'deki Arapça ibareler): Tefekkür'deki yazı tipiyle aynı dosya. */
+@font-face {
+  font-family: "KFGQPC Uthman Taha Naskh";
+  src: url("/fonts/uthman-taha-naskh-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Koleksiyon kartlarının arkasındaki hat: sitede barındırılan Amiri (OFL, paylaşım görseliyle aynı dosya). */
+@font-face {
+  font-family: 'RoTaKip Hat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/share/amiri-arabic-400.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* Kapak yazıları: paylaşım görseli penceresinin de kullandığı, sitede barındırılan Playfair Display (OFL). */
+@font-face {
+  font-family: 'RoTaKip Cover';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/share/playfair-display-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'RoTaKip Cover';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/share/playfair-display-latin-ext-400.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Paneller açılınca body'ye taşındığından renk değişkenlerini kendileri de taşır (articles.css .articles ile aynı). */
+.library-sheet {
+  --articles-accent: #1a9948;
+  --articles-text: #1f2430;
+  --articles-loader-color: var(--articles-accent);
+}
+
+.articles,
+.library-sheet {
+  --library-arabic-font: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+  --library-serif-font: 'RoTaKip Reader', Georgia, 'Times New Roman', serif;
+  --library-cover-font: 'RoTaKip Cover', 'Playfair Display', Georgia, serif;
+  --library-hat-font: 'RoTaKip Hat', var(--library-arabic-font);
+  --library-line: #e6eaf0;
+  --library-muted: #6b7280;
+}
+
+/* Okuma ekranında alt bilgi (footer) gösterilmez. */
+body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])) #footerRoot {
+  display: none;
+}
+
+.library-sheet[hidden],
+.library-articles-panel[hidden],
+.library-sure-list[hidden],
+.library-download[hidden],
+.library-settings-row[hidden] {
+  display: none;
+}
+
+/* ---------- Ana sayfa: bölüm başlıkları ---------- */
+
+.library-section {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.library-section[hidden] {
+  display: none;
+}
+
+.library-section-head {
+  position: relative;
+  margin: 18px 0 14px;
+  padding-left: 16px;
+}
+
+.library-section-head::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--articles-accent), color-mix(in srgb, var(--articles-accent) 22%, transparent));
+}
+
+.library-section-title {
+  margin: 0;
+  color: var(--articles-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.library-section-lead {
+  margin: 4px 0 0;
+  color: var(--library-muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* ---------- Son okunan kitaplar: yatay kaydırılan kartlar ---------- */
+
+
+.library-section-head {
+  position: relative;
+}
+
+/* Yazısız yuvarlak ok düğmeleri başlık satırının sağındadır, kartların üstüne binmez; yalnız geniş ekranda
+   (telefonda kaydırılır). Uçtaki ok pasif görünür. */
+.library-recent-arrows {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.library-recent-arrows[hidden] {
+  display: none;
+}
+
+.library-recent-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #d3dae4;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(36, 50, 70, 0.14);
+  color: #374151;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.library-recent-arrow:hover:not(:disabled) {
+  background: #f3f6fa;
+  box-shadow: 0 5px 14px rgba(36, 50, 70, 0.22);
+}
+
+.library-recent-arrow:disabled {
+  opacity: 0.38;
+  box-shadow: none;
+  cursor: default;
+}
+
+.library-recent-arrow:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.library-recent-list {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 2px 2px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.library-recent-list::-webkit-scrollbar {
+  display: none;
+}
+
+.library-recent-list > li {
+  flex: 0 0 auto;
+}
+
+.library-recent-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 236px;
+  /* Sabit yükseklik: kitap varken de yokken de bölüm aynı yer kaplar. */
+  height: 116px;
+  padding: 13px 14px 13px 13px;
+  box-sizing: border-box;
+  border: 1.5px solid #c3d6d1;
+  border-radius: 24px;
+  background: #dce8e5;
+  color: var(--articles-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.library-recent-card:hover {
+  background: #d2e1dd;
+}
+
+.library-recent-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.library-recent-card .library-cover {
+  --cover-scale: 0.28;
+}
+
+.library-recent-list > .library-recent-empty-item {
+  flex: 0 0 100%;
+}
+
+/* Boş durum: kesik çizgili, satırı dolduran kart; kapak yerinde kitap simgesi. */
+.library-recent-list .library-recent-empty {
+  width: 100%;
+  border-style: dashed;
+  background: #f1f6f4;
+  cursor: default;
+}
+
+.library-recent-empty:hover {
+  background: #f1f6f4;
+}
+
+.library-recent-empty-mark {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: calc(200px * 0.28);
+  height: calc(320px * 0.28);
+  border-radius: 7px;
+  background: #dce8e5;
+  color: var(--articles-accent);
+  font-size: 20px;
+}
+
+.library-recent-empty .library-recent-title {
+  font-size: 16px;
+}
+
+.library-recent-text {
+  container-type: inline-size;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.library-recent-title {
+  color: #202124;
+  font-size: clamp(12px, calc(100cqi / (var(--title-word, 8) * 0.62)), 17px);
+  font-weight: 700;
+  line-height: 1.22;
+  overflow-wrap: normal;
+}
+
+.library-recent-title.is-article {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15.5px;
+  line-height: 1.25;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  hyphens: auto;
+}
+
+/* Yarım kalan makalenin okuma ilerlemesi. */
+.library-recent-bar {
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.14);
+}
+
+.library-recent-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--articles-accent);
+}
+
+.library-recent-time {
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+/* ---------- Ana sayfa: koleksiyon kartları ---------- */
+
+.library-collections {
+  display: grid;
+  gap: 18px;
+  max-width: 780px;
+  margin: 0 auto 24px;
+}
+
+/* Koyu degrade kart: solda başlık, ayet ve sayı; sağda yelpaze gibi açılmış kapaklar; arkada soluk Arapça yazı. */
+.library-collection {
+  --collection-bg: radial-gradient(120% 150% at 52% 45%, #2c4f78 0%, #1c3555 52%, #111f33 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 140px;
+  padding: 20px 24px 20px 26px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 30px;
+  background: var(--collection-bg);
+  box-shadow: 0 14px 30px rgba(20, 24, 32, 0.24);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.library-collection-kuran {
+  --collection-bg: radial-gradient(120% 150% at 52% 45%, #22704c 0%, #164c33 52%, #0c2e1f 100%);
+}
+
+.library-collection-risale {
+  --collection-bg: radial-gradient(120% 150% at 52% 45%, #d03d5e 0%, #a62547 52%, #5e1128 100%);
+}
+
+.library-collection-makaleler {
+  --collection-bg: radial-gradient(120% 150% at 52% 45%, #2f6fd0 0%, #1f4f9c 52%, #10294f 100%);
+}
+
+.library-collection:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(20, 24, 32, 0.3);
+}
+
+.library-collection:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 60%, transparent);
+  outline-offset: 3px;
+}
+
+.library-collection-watermark {
+  position: absolute;
+  top: 50%;
+  left: 34%;
+  color: rgba(255, 232, 200, 0.1);
+  font-family: var(--library-hat-font);
+  /* Konum ve punto books.js fitWatermarks'tadır: "N kitap" düğmesinin sağından başlar, kapağın arkasında biter. */
+  font-size: 56px;
+  line-height: 1.3;
+  white-space: nowrap;
+  /* Harekeler yukarı taştığından yazı ortanın biraz altına oturur. */
+  transform: translateY(-44%);
+  pointer-events: none;
+}
+
+.library-collection-text {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.library-collection-title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.library-collection-quote {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.library-collection-source {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+.library-collection-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 7px 16px;
+  border: 1.5px solid rgba(226, 194, 122, 0.55);
+  border-radius: 999px;
+  background: rgba(226, 194, 122, 0.2);
+  color: #f2d590;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Kapak yığını: en öndeki düz, arkadakiler alt kenarlarından sola doğru yelpaze gibi açılır. */
+.library-collection-stack {
+  position: relative;
+  flex: 0 0 auto;
+  width: 150px;
+  height: 120px;
+}
+
+.library-collection-stack .library-cover {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  margin-top: calc(-160px * var(--cover-scale));
+  box-shadow: -6px 8px 18px rgba(0, 0, 0, 0.38);
+  transform-origin: 50% 100%;
+}
+
+.library-collection-stack .library-cover:nth-last-child(2) {
+  right: 28px;
+  transform: rotate(-6deg);
+}
+
+.library-collection-stack .library-cover:nth-last-child(3) {
+  right: 54px;
+  transform: rotate(-12deg);
+}
+
+/* ---------- Kapak ---------- */
+
+/* Dış kutu gerçek boyuttur; içindeki yüz 200×320 çizilip --cover-scale ile küçültülür (books.js createCover). */
+.library-cover {
+  --cover-scale: 0.27;
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: calc(200px * var(--cover-scale));
+  height: calc(320px * var(--cover-scale));
+  overflow: hidden;
+  border-radius: calc(24px * var(--cover-scale));
+  background: linear-gradient(180deg, #11907c 0%, #0c7364 52%, #085c50 100%);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Kapak, kendi kartının renk ailesinin açık tonudur ama karttan ayrışır: Kur'an yeşil kartta turkuaz,
+   Risale pembe-kırmızı kartta açık pembe-kırmızı, Makaleler mavi kartta açık mavi. */
+.library-cover[data-kind="risale"] {
+  background: linear-gradient(180deg, #f0788f 0%, #dc5572 52%, #b83d5a 100%);
+}
+
+.library-cover[data-kind="makale"] {
+  background: linear-gradient(180deg, #7db4f5 0%, #5a95e0 52%, #3f73bf 100%);
+}
+
+.library-cover.is-mini {
+  --cover-scale: 0.33;
+}
+
+.library-cover-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 200px;
+  height: 320px;
+  padding: 26px 12px 24px;
+  box-sizing: border-box;
+  font-family: var(--library-cover-font);
+  transform: scale(var(--cover-scale));
+  transform-origin: 0 0;
+}
+
+/* Sağ üstten inen çapraz ışık ve sol kenarda cilt gölgesi. */
+.library-cover-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(112deg, transparent 0 56%, rgba(255, 255, 255, 0.1) 56% 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0, rgba(0, 0, 0, 0) 12px);
+  pointer-events: none;
+}
+
+.library-cover-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.library-cover-kicker,
+.library-cover-author {
+  max-width: 176px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 19px;
+  line-height: 1.22;
+  letter-spacing: 0.03em;
+}
+
+.library-cover-ornament {
+  position: relative;
+  width: 64px;
+  height: 10px;
+  background: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.78) 38%, transparent 38% 62%, rgba(255, 255, 255, 0.78) 62%, transparent 100%) center / 100% 2px no-repeat;
+}
+
+.library-cover-ornament::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.library-cover-title {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: auto 0;
+  padding: 6px 0;
+  font-size: var(--cover-title-size, 44px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  overflow-wrap: normal;
+  hyphens: manual;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Küçük büyük harf: küçük harflerden büyütülen kısım (books.js smallCaps). */
+.library-cover-sc {
+  font-size: 0.8em;
+}
+
+/* ---------- Alttan açılan paneller (koleksiyon, kitap) ---------- */
+
+body.library-sheet-open {
+  overflow: hidden;
+}
+
+/* Geniş ekranda (web) normal bir pencere: ortada, her yanı yuvarlak; telefonda (≤768px) alttan açılan panel. */
+.library-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.library-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: min(86vh, 900px);
+  padding-bottom: var(--keyboard-inset, 0px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #f4f5f8;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  color: var(--articles-text);
+  animation: library-dialog-in 0.2s ease-out;
+}
+
+.library-sheet-handle {
+  display: none;
+  width: 44px;
+  height: 5px;
+  margin: 10px auto 0;
+  border-radius: 3px;
+  background: #c9ced8;
+}
+
+.library-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 18px 12px 28px;
+}
+
+.library-sheet-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.library-sheet-title {
+  margin: 6px 0 4px;
+  color: var(--articles-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.library-sheet-quote {
+  margin: 0;
+  color: #4b5563;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.library-sheet-body {
+  padding: 4px 18px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Makaleler panelinde arama ve kategori kartları biraz daha sıkışık durur. */
+.library-sheet .articles-search {
+  margin: 4px 0 16px;
+}
+
+/* Kategori düğmeleri kitap kutucuklarıyla aynıdır: solda kapak (books.js decorateCategoryCards), sağda ad. */
+.library-articles-panel .articles-category-grid {
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.library-articles-panel .articles-category-card {
+  --category-cover: 0.31;
+  --category-gap: 16px;
+  container-type: inline-size;
+  justify-content: flex-start;
+  gap: var(--category-gap);
+  min-height: 132px;
+  padding: 16px 16px 16px 20px;
+  border: 0;
+  border-radius: 26px;
+  background: #e2e4e9;
+  box-shadow: none;
+  color: #202124;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: background-color 0.2s ease;
+}
+
+.library-articles-panel .articles-category-card:hover {
+  border: 0;
+  background: #d9dce2;
+  box-shadow: none;
+  transform: none;
+}
+
+.library-articles-panel .articles-saved-card {
+  background: color-mix(in srgb, var(--articles-accent) 12%, #e2e4e9);
+}
+
+.library-articles-panel .articles-category-card .library-cover {
+  --cover-scale: var(--category-cover);
+}
+
+/* Ad, en uzun kelimesi kalan ene sığacak puntoda (kutu = kapsayıcı; kapak ve boşluk düşülür). */
+.library-articles-panel .articles-category-name {
+  flex: 1 1 auto;
+  font-size: clamp(12px, calc((100cqi - 200px * var(--category-cover) - var(--category-gap)) / (var(--title-word, 8) * 0.62)), 20px);
+  line-height: 1.22;
+  overflow-wrap: normal;
+}
+
+.library-articles-panel .articles-category-chevron {
+  display: none;
+}
+
+@keyframes library-dialog-in {
+  from { transform: translateY(12px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes library-sheet-in {
+  from { transform: translateY(32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Kitap kutucukları: iki sütun; solda kapak, sağda ad (ve varsa kaldığı yer). */
+.library-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 132px;
+  padding: 16px 16px 16px 20px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 26px;
+  background: #e2e4e9;
+  color: var(--articles-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.library-tile .library-cover {
+  --cover-scale: 0.31;
+}
+
+.library-tile:hover {
+  background: #d9dce2;
+}
+
+.library-tile:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.library-tile-text {
+  container-type: inline-size;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.library-tile-title {
+  color: #202124;
+  font-size: clamp(12px, calc(100cqi / (var(--title-word, 8) * 0.62)), 20px);
+  font-weight: 700;
+  line-height: 1.22;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.library-tile-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: none;
+  color: var(--articles-accent);
+  font-size: 15px;
+}
+
+.library-tile.is-downloaded .library-tile-badge {
+  display: block;
+}
+
+/* ---------- Ortak düğmeler ve listeler (kitap paneli) ---------- */
+
+.library-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1.5px solid #d3dae4;
+  border-radius: 21px;
+  background: #ffffff;
+  color: var(--articles-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.library-button:hover {
+  border-color: color-mix(in srgb, var(--articles-accent) 45%, #d3dae4);
+}
+
+.library-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.library-button-primary {
+  border-color: var(--articles-accent);
+  background: var(--articles-accent);
+  color: #ffffff;
+}
+
+.library-button-primary:hover {
+  background: color-mix(in srgb, var(--articles-accent) 88%, #000000);
+}
+
+.library-button:focus-visible,
+.library-icon-button:focus-visible,
+.library-toc-link:focus-visible,
+.library-sure-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.library-icon-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4a5361;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.library-icon-button:hover {
+  background: rgba(31, 36, 48, 0.07);
+}
+
+.library-download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.library-download-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--articles-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.library-page-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.library-page-jump-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #4a5361;
+  font-size: 15px;
+}
+
+.library-page-jump-input {
+  width: 110px;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1.5px solid #d3dae4;
+  border-radius: 12px;
+  color: var(--articles-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.library-toc-list,
+.library-sure-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-toc-item,
+.library-sure-list > li {
+  border-bottom: 1px solid var(--library-line);
+}
+
+.library-toc-link,
+.library-sure-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--articles-text);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-toc-link:hover,
+.library-sure-link:hover,
+.library-toc-link.is-current,
+.library-sure-link.is-current {
+  background: color-mix(in srgb, var(--articles-accent) 9%, transparent);
+}
+
+.library-toc-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.library-toc-item.level-2 .library-toc-link {
+  padding: 9px 6px 9px 26px;
+  color: #4a5361;
+  font-size: 15px;
+}
+
+.library-toc-item.level-2 .library-toc-name {
+  font-weight: 400;
+}
+
+.library-toc-page {
+  flex: 0 0 auto;
+  color: #8a93a3;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-toc-empty {
+  color: var(--library-muted);
+  font-size: 15px;
+}
+
+.library-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #e6e8ee;
+}
+
+.library-tab {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #4a5361;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.library-tab[aria-selected="true"] {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(36, 50, 70, 0.15);
+  color: var(--articles-accent);
+}
+
+.library-sure-no {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid color-mix(in srgb, var(--articles-accent) 45%, #ffffff);
+  border-radius: 50%;
+  color: var(--articles-accent);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-sure-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.library-sure-name {
+  font-weight: 600;
+}
+
+.library-sure-meta {
+  color: var(--library-muted);
+  font-size: 13px;
+}
+
+.library-sure-ar {
+  flex: 0 0 auto;
+  color: #0f3d24;
+  font-family: var(--library-arabic-font);
+  font-size: 22px;
+}
+
+.library-sources {
+  margin-top: 22px;
+}
+
+.library-sources-title {
+  display: block;
+  width: auto;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  color: var(--articles-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.library-sources-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-sources-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--library-line);
+  font-size: 14px;
+}
+
+.library-source-name {
+  color: var(--articles-accent);
+  font-weight: 600;
+}
+
+.library-source-text {
+  color: #374151;
+}
+
+.library-source-license {
+  color: #8a93a3;
+  font-size: 13px;
+}
+
+/* ---------- Okuma ekranı ---------- */
+
+.library-reader {
+  --reader-measure: 720px;
+  --library-reader-bg: #fcfdfe;
+  --library-reader-text: #1f2430;
+  --library-reader-arabic: #0f3d24;
+}
+
+.library-reader[data-theme="sepya"] {
+  --library-reader-bg: #f6efdf;
+  --library-reader-text: #3b2f22;
+  --library-reader-arabic: #4a3416;
+  --library-line: #e5d9bf;
+}
+
+.library-reader[data-theme="gece"] {
+  --library-reader-bg: #12161d;
+  --library-reader-text: #d9dde5;
+  --library-reader-arabic: #b8d8c2;
+  --library-line: #2a313c;
+  --library-muted: #98a1b0;
+}
+
+/* Tema tüm sayfaya uygulanır: gövde ve kabuğun beyaz içerik kutusu (.app-shell-container); alt menü olduğu gibi kalır. */
+body:has(.tab-view-library .library-reader[data-theme="sepya"]:not([hidden])),
+body:has(.tab-view-library .library-reader[data-theme="sepya"]:not([hidden])) .app-shell-container {
+  background: #f6efdf;
+}
+
+body:has(.tab-view-library .library-reader[data-theme="gece"]:not([hidden])),
+body:has(.tab-view-library .library-reader[data-theme="gece"]:not([hidden])) .app-shell-container {
+  background: #12161d;
+}
+
+.library-reader .articles-reader-bar {
+  background: var(--library-reader-bg);
+}
+
+.library-reader[data-theme="gece"] .articles-reader-bar {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.library-reader[data-theme="gece"] .articles-back,
+.library-reader[data-theme="gece"] .articles-reader-action,
+.library-reader[data-theme="gece"] .library-reader-title {
+  color: #e5e7eb;
+}
+
+.library-reader-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.library-reader-title,
+.library-reader-subtitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-reader-title {
+  color: var(--articles-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.library-reader-subtitle {
+  color: var(--library-muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* Ayarlar menüsü makale okuyucusunun yazı boyutu menüsünün alt alta üç satırlı hâlidir. */
+.library-reader-settings {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 260px;
+}
+
+.library-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.library-settings-choices button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px;
+  border-color: #d3dae4;
+  background: #ffffff;
+  color: #4a5361;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.library-settings-choices button[aria-pressed="true"] {
+  border-color: var(--articles-accent);
+  background: var(--articles-accent);
+  color: #ffffff;
+}
+
+.library-reader-body {
+  /* Önceki sayfalar eklenince kaydırma books.js'te düzeltilir; tarayıcının kendi sabitlemesi karışmasın. */
+  overflow-anchor: none;
+  max-width: var(--reader-measure);
+  margin: 0 auto;
+  color: var(--library-reader-text);
+  font-family: var(--library-serif-font);
+  font-size: calc(18px * var(--reader-font-scale));
+  line-height: 1.75;
+}
+
+.library-page-marker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 18px;
+  color: #9aa3b2;
+  font-family: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-page:first-child .library-page-marker {
+  margin-top: 6px;
+}
+
+.library-page-marker::before,
+.library-page-marker::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--library-line);
+}
+
+.library-p {
+  margin: 0 0 1em;
+  overflow-wrap: break-word;
+}
+
+.library-h {
+  margin: 1.4em 0 0.8em;
+  color: var(--library-reader-text);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.library-ar,
+.library-inline-ar {
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+}
+
+.library-ar {
+  margin: 0.6em 0 1em;
+  font-size: 1.45em;
+  line-height: 2;
+  text-align: center;
+}
+
+.library-inline-ar {
+  font-size: 1.2em;
+  unicode-bidi: isolate;
+}
+
+.library-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 1em 0;
+  padding: 18px 16px;
+  border: 1px dashed var(--library-line);
+  border-radius: 12px;
+  color: var(--library-muted);
+  font-size: 0.82em;
+  text-align: center;
+}
+
+.library-photo i {
+  font-size: 1.6em;
+}
+
+.library-page-empty {
+  color: var(--library-muted);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.library-reader-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 24px 0 40px;
+}
+
+.library-reader-end-text {
+  margin: 0;
+  color: var(--library-muted);
+  font-size: 0.9em;
+}
+
+/* Risale'de üst uç: görünür olunca önceki sayfalar yüklenir (düğme yok). Yüksekliği sabittir; yüklenirken
+   ortasında küçük bir dönen halka görünür. */
+.library-reader-edge {
+  position: relative;
+  height: 1px;
+}
+
+.library-reader-edge.has-more {
+  height: 36px;
+}
+
+.library-reader-edge.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -11px;
+  border: 2px solid color-mix(in srgb, var(--articles-accent) 25%, transparent);
+  border-top-color: var(--articles-accent);
+  border-radius: 50%;
+  animation: library-spin 0.8s linear infinite;
+}
+
+@keyframes library-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Kur'an */
+
+.library-sure-head {
+  margin: 8px 0 18px;
+  text-align: center;
+}
+
+.library-sure-head-ar {
+  margin: 0;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: 2em;
+  line-height: 1.6;
+}
+
+.library-sure-head-title {
+  margin: 2px 0 4px;
+  font-size: 1.15em;
+}
+
+.library-sure-head-meta {
+  margin: 0;
+  color: var(--library-muted);
+  font-size: 0.75em;
+}
+
+.library-besmele {
+  margin: 6px 0 14px;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: 1.75em;
+  text-align: center;
+}
+
+.library-ayah {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--library-line);
+}
+
+.library-ayah-ar {
+  margin: 0;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: 1.65em;
+  line-height: 2.15;
+  text-align: right;
+}
+
+.library-ayah-no {
+  color: var(--articles-accent);
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.library-ayah-meal {
+  margin: 8px 0 0;
+  font-size: 0.95em;
+}
+
+.library-ayah-meal-no {
+  color: var(--articles-accent);
+  font-family: system-ui, sans-serif;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.library-sajda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--articles-accent) 12%, transparent);
+  color: var(--articles-accent);
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.library-reader[data-kuran-view="arapca"] .library-ayah-meal,
+.library-reader[data-kuran-view="meal"] .library-ayah-ar,
+.library-reader[data-kuran-view="meal"] .library-besmele,
+.library-reader[data-kuran-view="meal"] .library-ayah.is-meal-linked {
+  display: none;
+}
+
+.library-reader[data-kuran-view="meal"] .library-ayah-meal {
+  margin-top: 0;
+}
+
+.library-sure-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 0 46px;
+  font-family: system-ui, sans-serif;
+}
+
+.library-sure-nav .library-button-primary:only-child {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-sheet-panel {
+    animation: none;
+  }
+
+  .library-collection {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .library-recent-arrows {
+    display: none;
+  }
+
+  /* Telefonda kartlar ekranın kenarına kadar kayar; ilk kart sayfanın hizasında başlar. */
+  .library-recent-list {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+
+  .library-collections {
+    gap: 16px;
+  }
+
+  .library-collection {
+    min-height: 132px;
+    padding: 18px 16px 18px 20px;
+    border-radius: 28px;
+  }
+
+  .library-collection-title {
+    font-size: 22px;
+  }
+
+  .library-collection-quote {
+    font-size: 15px;
+  }
+
+  .library-sheet {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .library-sheet-panel {
+    width: min(760px, 100%);
+    max-height: 90vh;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+    animation: library-sheet-in 0.24s ease-out;
+  }
+
+  .library-sheet-handle {
+    display: block;
+  }
+
+  .library-sheet-head {
+    padding: 10px 14px 12px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .library-section-head {
+    margin: 14px 0 12px;
+    padding-left: 14px;
+  }
+
+  .library-section-title {
+    font-size: 20px;
+  }
+
+  .library-section-lead {
+    font-size: 14px;
+  }
+
+  .library-recent-list {
+    gap: 12px;
+  }
+
+  .library-recent-card {
+    gap: 11px;
+    width: 188px;
+    height: 96px;
+    padding: 11px 12px 11px 11px;
+    border-radius: 22px;
+  }
+
+  .library-recent-card .library-cover {
+    --cover-scale: 0.23;
+  }
+
+  .library-recent-empty-mark {
+    width: calc(200px * 0.23);
+    height: calc(320px * 0.23);
+    font-size: 17px;
+  }
+
+  .library-recent-empty .library-recent-title {
+    font-size: 15px;
+  }
+
+  .library-recent-title {
+    font-size: clamp(12px, calc(100cqi / (var(--title-word, 8) * 0.62)), 15px);
+  }
+
+  .library-recent-title.is-article {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+  }
+
+  .library-recent-time {
+    font-size: 13px;
+  }
+
+  .library-collection {
+    min-height: 122px;
+    padding: 16px 10px 16px 18px;
+    border-radius: 24px;
+  }
+
+  .library-collection-text {
+    gap: 6px;
+  }
+
+  .library-collection-title {
+    font-size: 20px;
+  }
+
+  .library-collection-quote {
+    font-size: 14px;
+    line-height: 1.38;
+  }
+
+
+  .library-collection-count {
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+
+  .library-collection-stack {
+    width: 104px;
+    height: 100px;
+  }
+
+  .library-collection-stack .library-cover.is-mini {
+    --cover-scale: 0.26;
+  }
+
+  .library-collection-stack .library-cover:nth-last-child(2) {
+    right: 20px;
+  }
+
+  .library-collection-stack .library-cover:nth-last-child(3) {
+    right: 38px;
+  }
+
+  .library-sheet-title {
+    font-size: 20px;
+  }
+
+  .library-tile-grid {
+    gap: 10px;
+  }
+
+  .library-tile {
+    gap: 10px;
+    min-height: 104px;
+    padding: 12px 8px 12px 12px;
+    border-radius: 22px;
+  }
+
+  .library-tile .library-cover {
+    --cover-scale: 0.24;
+  }
+
+  .library-articles-panel .articles-category-grid {
+    gap: 10px;
+  }
+
+  .library-articles-panel .articles-category-card {
+    --category-cover: 0.24;
+    --category-gap: 10px;
+    min-height: 104px;
+    padding: 12px 8px 12px 12px;
+    border-radius: 22px;
+  }
+
+  .library-articles-panel .articles-category-name {
+    font-size: clamp(12px, calc((100cqi - 200px * var(--category-cover) - var(--category-gap)) / (var(--title-word, 8) * 0.62)), 16px);
+  }
+
+  .library-tile-title {
+    font-size: clamp(12px, calc(100cqi / (var(--title-word, 8) * 0.62)), 16px);
+  }
+
+  /* Menü çubuğun sağına yaslı kalır (articles.css'teki right değeri) ve ekrana sığar. */
+  .library-reader-settings {
+    width: min(300px, calc(100vw - 24px));
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+/* Telefon bloğundaki panel animasyonu bu kuraldan sonra gelir: hareket azaltma her ekranda geçerli kalır. */
+@media (prefers-reduced-motion: reduce) {
+  .library-sheet-panel {
+    animation: none;
+  }
+}

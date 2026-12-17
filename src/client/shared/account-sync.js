@@ -21,6 +21,10 @@
         'rotakip:articles:saved': { remote: 'articles-saved', delayMs: 2000 },
         'rotakip:tefekkur-kuran': { remote: 'tefekkur-kuran', delayMs: 30000 },
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
+        // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.
+        'rotakip:books:positions': { remote: 'books-positions', delayMs: 15000 },
+        // Son açılan makaleler ([{ key, title, category, progress, at }]); features/articles/articles.js yazar.
+        'rotakip:articles:recent': { remote: 'articles-recent', delayMs: 15000 },
         // Çerez onayı kararı ({ consent, date }); shared/cookies.js yazar ve dinler.
         'rotakip:cookie-consent': { remote: 'cookie-consent', delayMs: 500 }
     });
