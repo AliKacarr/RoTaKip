@@ -1,7 +1,7 @@
 {
  "source": "https://huggingface.co/datasets/risaleinur/risale-nur-audio",
  "datasetSha": "6f5104b83e32ff7953804c6142609f02e5d9a7b6",
- "attribution": "Risale-i Nur sesleri — RNK Neşriyat, izinle",
+ "attribution": "Risale-i Nur sesleri — RNK Neşriyat",
  "fetchedAt": "2026-12-17T13:03:43.665Z",
  "clips": [
   {

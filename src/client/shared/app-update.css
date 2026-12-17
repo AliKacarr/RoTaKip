@@ -58,6 +58,21 @@
   color: #1f2430;
 }
 
+.app-update.has-text .app-update-title {
+  margin-bottom: 8px;
+}
+
+.app-update-text {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #5b6372;
+}
+
+.app-update-text[hidden] {
+  display: none;
+}
+
 .app-update-actions {
   display: flex;
   gap: 10px;

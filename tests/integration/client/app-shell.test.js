@@ -384,13 +384,13 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /\.tesbihat-hero-dates\s*\{[^}]*border-top/s);
   const tesbihatViews = Array.from(tesbihat.matchAll(/class="tesbihat-view" data-view="([a-z]+)"/g), match => match[1]);
   assert.deepEqual(tesbihatViews, ['home', 'location', 'settings', 'health', 'reader']);
-  assert.match(tesbihat, /data-view="home"[\s\S]*?class="app-page-header"[\s\S]*?<h2 class="app-page-header-title">Tesbihat<\/h2>[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-bell[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?id="tesbihatPrayerList"/);
+  assert.match(tesbihat, /data-view="home"[\s\S]*?class="app-page-header"[\s\S]*?<h2 class="app-page-header-title">Tesbihat<\/h2>[\s\S]*?id="tesbihatNotificationButton"[\s\S]*?fa-gear[\s\S]*?class="tesbihat-change-location" data-open-location[\s\S]*?fa-location-dot[\s\S]*?id="tesbihatCurrentLocation"[\s\S]*?Değiştir[\s\S]*?id="tesbihatHero"[\s\S]*?id="tesbihatCountdownMain"[\s\S]*?id="tesbihatPrayerList"/);
   assert.doesNotMatch(tesbihat, /tesbihat-list-heading/);
   const tesbihatHome = readClient('features/tesbihat/tesbihat-home.js');
   assert.match(tesbihatHome, /id = 'tesbihatNotificationPanel'[\s\S]*?onesignal-customlink-container[\s\S]*?document\.body\.appendChild\(notificationPanel\)/);
   assert.match(tesbihatHome, /window\.scheduleOneSignalLoad/);
-  // Bildirim düğmesinin simgesi OneSignal durumunu yansıtır: açıkken fa-bell, kapalıyken fa-bell-slash.
-  assert.match(tesbihatHome, /enabled \? 'fa-solid fa-bell' : 'fa-solid fa-bell-slash'/);
+  // Ayarlar düğmesi dişli kalır; bildirim durumu yalnız erişilebilir adına yansır.
+  assert.match(tesbihatHome, /enabled \? 'Ayarlar \(bildirimler açık\)' : 'Ayarlar \(bildirimler kapalı\)'/);
   assert.match(tesbihatHome, /window\.addEventListener\('rotakip:push-state'/);
   assert.match(readPublic('push/onesignal-init.js'), /new CustomEvent\('rotakip:push-state', \{ detail: \{ enabled \} \}\)/);
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /tesbihat-list-heading::after|tesbihat-list-heading > i/);
@@ -450,7 +450,7 @@ test('Tesbihat, Tefekkür ve Kitaplık ana sayfaları ortak sayfa başlığıyla
   });
   // Sağdaki düğmeler: Tesbihat zil, Tefekkür rastgele tefekkür (yıldız), Makaleler rastgele makale (gazete).
   // Her birinin görünüp ikona toplanan yazısı vardır; düğmeye bir kez basılınca bir daha gösterilmez (shared/page-header.js).
-  assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatNotificationButton"[^>]*data-header-hint="tesbihat-notifications"[\s\S]*?fa-bell[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Bildirimler</);
+  assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatNotificationButton"[^>]*data-header-hint="tesbihat-notifications"[\s\S]*?fa-gear[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Ayarlar</);
   assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurRandomButton" class="app-page-header-action" data-random-tefekkur data-header-hint="tefekkur-random"[\s\S]*?fa-solid fa-gem[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</);
   assert.match(readPublic('fragments/library.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article data-header-hint="articles-random"[\s\S]*?fa-solid fa-feather[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün makalesi</);
   assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-random-tefekkur\]'\)[\s\S]*?openRandomTefekkur\(randomButton\)/);
@@ -1839,7 +1839,7 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   // Sayfam: ortak başlık + ayarlar, hesabın grupları ve kaydettiklerim kısayolları.
   const sayfam = readPublic('fragments/sayfam.html');
   assert.equal((sayfam.match(/class="app-page-header"/g) || []).length, 1);
-  assert.match(sayfam, /id="sayfamSettingsButton"[^>]*aria-label="Ayarlar"/);
+  assert.match(sayfam, /id="sayfamSettingsButton"[^>]*aria-label="Hesabım"/);
   assert.match(sayfam, /id="sayfamGroupList"/);
   assert.match(sayfam, /href="\/gruplar" data-sayfam-route/);
   assert.match(sayfam, /href="\/tefekkur\?bolum=kaydedilenler" data-sayfam-route[\s\S]*?href="\/videolar\?bolum=hesabim" data-sayfam-route[\s\S]*?href="\/kitaplik\?kategori=kaydedilenler" data-sayfam-route/);

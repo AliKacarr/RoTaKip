@@ -116,8 +116,8 @@ function buildRisale() {
       name: 'RNK Neşriyat',
       url: 'https://rnk.com.tr',
       dataset: pagesSource.source,
-      license: 'RNK Neşriyat yazılı izniyle; atıf şartıyla, yalnızca ticari olmayan kullanım',
-      attribution: pagesSource.attribution || 'Risale-i Nur — RNK Neşriyat, izinle'
+      license: 'Yalnızca ticari olmayan kullanım',
+      attribution: pagesSource.attribution || 'Risale-i Nur — RNK Neşriyat'
     }
   });
   writeRisaleReport(built.report);

@@ -7,9 +7,9 @@
 // Kaynaklar:
 //   risale → Risale-i Nur Külliyatı'nın 14 büyük kitabı (Emirdağ iki cilt), RNK Neşriyat baskısının sayfa
 //           numaralarıyla sayfa sayfa metin. Hugging Face "risaleinur/risale-nur-audio" veri kümesinin
-//           `page-index` görünümü; RNK Neşriyat'ın yazılı izniyle, ATIF ŞARTIYLA ve yalnızca TİCARİ OLMAYAN
+//           `page-index` görünümü; yalnızca TİCARİ OLMAYAN
 //           kullanım için açıktır (reklam, abonelik, ücretli ürün ticari sayılır). Atıf metni:
-//           "Risale-i Nur — RNK Neşriyat, izinle". Metin seslendirme için düzlenmiştir: paragraf ayrımı
+//           "Risale-i Nur — RNK Neşriyat". Metin seslendirme için düzlenmiştir: paragraf ayrımı
 //           yoktur, başlık ve dipnotlar akışın içindedir.
 //   kuran → Tanzil Projesi, Osmanî (Uthmani) hat metni + sure/cüz/sayfa verisi.
 //           Lisans: CC BY 3.0, metin DEĞİŞTİRİLMEDEN kullanılır, kaynak (Tanzil Project) ve
@@ -218,7 +218,7 @@ async function fetchRisaleClips(datasetSha) {
   writeOut('risale-rnk-clips.json', JSON.stringify({
     source: `https://huggingface.co/datasets/${RISALE_DATASET}`,
     datasetSha,
-    attribution: 'Risale-i Nur sesleri — RNK Neşriyat, izinle',
+    attribution: 'Risale-i Nur sesleri — RNK Neşriyat',
     fetchedAt: new Date().toISOString(),
     clips
   }, null, 1));
@@ -265,8 +265,8 @@ async function fetchRisale() {
     source: `https://huggingface.co/datasets/${RISALE_DATASET}`,
     datasetSha: info.sha,
     publisher: 'RNK Neşriyat',
-    license: 'RNK Neşriyat yazılı izniyle; atıf şartıyla, yalnızca ticari olmayan kullanım',
-    attribution: 'Risale-i Nur — RNK Neşriyat, izinle',
+    license: 'Yalnızca ticari olmayan kullanım',
+    attribution: 'Risale-i Nur — RNK Neşriyat',
     fetchedAt: new Date().toISOString(),
     books
   }, null, 1));

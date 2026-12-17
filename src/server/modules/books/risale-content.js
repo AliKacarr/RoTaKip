@@ -5,7 +5,7 @@
 // MongoDB'ye yazar.
 //
 // Kaynak: RNK Neşriyat baskısının sayfa sayfa metni (Hugging Face "risaleinur/risale-nur-audio",
-// RNK'nın yazılı izniyle; ATIF şartıyla, yalnızca TİCARİ OLMAYAN kullanım) ve aynı veri kümesindeki ses
+// Yalnızca TİCARİ OLMAYAN kullanım) ve aynı veri kümesindeki ses
 // kliplerinin künyesi (RNK'nın bölüm/alt bölüm adları ve sayfa aralıkları → içindekiler).
 //
 // Sayfa metni seslendirme için düzlenmiştir: satır/paragraf sonları yoktur. Geri kazanılabilenler:

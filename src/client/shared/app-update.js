@@ -9,7 +9,15 @@
 
     // Play'de yayında olan son sürüm. Yeni sürüm Play'de herkese açıldıktan SONRA artırın (build.gradle'daki
     // versionCode/versionName ile aynı); daha önce artırılırsa Play Store sayfası henüz "Güncelle" göstermez.
-    const LATEST_APP_VERSION = Object.freeze({ code: 15, name: '1.5.0' });
+    // `title` / `text` (isteğe bağlı): pencerede genel "Uygulamanın yeni sürümü bulundu" yerine bu sürümün
+    // yeniliğini anlatan metin gösterilir. Boş bırakılırsa genel başlık kullanılır.
+    const DEFAULT_UPDATE_TITLE = 'Uygulamanın yeni sürümü bulundu';
+    const LATEST_APP_VERSION = Object.freeze({
+        code: 16,
+        name: '1.5.1',
+        title: 'Kitaplık yenilendi',
+        text: 'Kur\'an-ı Kerim ve Risale-i Nur artık Kitaplık\'ta. İndirip internetsiz de okuyabilirsiniz.'
+    });
 
     const native = window.isNativeApp?.();
     const App = native ? window.Capacitor?.Plugins?.App : null;
@@ -62,6 +70,8 @@
         return {
             code: LATEST_APP_VERSION.code,
             name: LATEST_APP_VERSION.name,
+            title: LATEST_APP_VERSION.title || DEFAULT_UPDATE_TITLE,
+            text: LATEST_APP_VERSION.text || '',
             currentName: String(info?.version || '')
         };
     }
@@ -121,13 +131,21 @@
         dialog.innerHTML = `
             <div class="app-update-card">
                 <div class="app-update-icon" aria-hidden="true"><i class="fa-solid fa-circle-arrow-up"></i></div>
-                <h2 id="appUpdateTitle" class="app-update-title">Uygulamanın yeni sürümü bulundu</h2>
+                <h2 id="appUpdateTitle" class="app-update-title"></h2>
+                <p class="app-update-text" hidden></p>
                 <div class="app-update-actions">
                     <button type="button" class="app-update-button is-secondary" data-app-update-later>Sonra hatırlat</button>
                     <button type="button" class="app-update-button is-primary" data-app-update-now>Şimdi güncelle</button>
                 </div>
             </div>
         `;
+        dialog.querySelector('.app-update-title').textContent = latest.title;
+        if (latest.text) {
+            const text = dialog.querySelector('.app-update-text');
+            text.textContent = latest.text;
+            text.hidden = false;
+            dialog.classList.add('has-text');
+        }
         const previousFocus = document.activeElement;
         const updateButton = dialog.querySelector('[data-app-update-now]');
 

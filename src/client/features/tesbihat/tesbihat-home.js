@@ -41,13 +41,11 @@
         return null;
     }
 
-    // Açıkken dolu zil, kapalıyken üstü çizili zil; durum bilinmiyorsa varsayılan zil kalır.
+    // Düğme dişli kalır; bildirimlerin açık/kapalı durumu yalnız erişilebilir ad ve ipucunda yer alır.
     function renderNotificationIcon(enabled) {
         const button = elements?.notificationButton;
         if (!button || typeof enabled !== 'boolean') return;
-        const icon = button.querySelector('i');
-        if (icon) icon.className = enabled ? 'fa-solid fa-bell' : 'fa-solid fa-bell-slash';
-        const label = enabled ? 'Bildirimler (açık)' : 'Bildirimler (kapalı)';
+        const label = enabled ? 'Ayarlar (bildirimler açık)' : 'Ayarlar (bildirimler kapalı)';
         button.setAttribute('aria-label', label);
         button.title = label;
     }
@@ -234,7 +232,7 @@
         notificationPanel.innerHTML = `
             <div class="tesbihat-dialog tesbihat-notification-dialog" role="dialog" aria-modal="true" aria-labelledby="tesbihatNotificationTitle">
                 <div class="tesbihat-notification-dialog-header">
-                    <h2 id="tesbihatNotificationTitle">Bildirimler</h2>
+                    <h2 id="tesbihatNotificationTitle">Ayarlar</h2>
                     <button type="button" class="tesbihat-notification-close" data-notification-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <div class="tesbihat-notification-body">

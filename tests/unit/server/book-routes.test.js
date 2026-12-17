@@ -15,7 +15,7 @@ const BOOKS = [
   {
     slug: 'sozler', title: 'Sözler', kind: 'risale', order: 1, unit: 'sayfa', firstPage: 4, lastPage: 30,
     pageCount: 27, contentVersion: 'v-soz', toc: [{ level: 1, title: 'Birinci Söz', page: 6 }],
-    sources: [{ key: 'rnk', attribution: 'Risale-i Nur — RNK Neşriyat, izinle' }]
+    sources: [{ key: 'rnk', attribution: 'Risale-i Nur — RNK Neşriyat' }]
   },
   {
     slug: 'mealli-kuran-i-kerim', title: "Mealli Kur'an-ı Kerim", kind: 'kuran', unit: 'sure',
