@@ -194,6 +194,8 @@
         const todayRow = body.querySelector(`tr[data-date="${now.dateKey}"]`);
         if (!todayRow) return;
         todayRow.classList.add('is-today');
+        // Vakitler gelene kadar yalnız gün sütunu vardır; şimdiki vakit işaretlenmez.
+        if (state.elements.card.classList.contains('is-skeleton')) return;
         const cells = Array.from(todayRow.querySelectorAll('td'));
         let target = null;
         cells.forEach(cell => {
@@ -207,13 +209,32 @@
         }
     }
 
+    function rowHtml(dateKey, cells) {
+        const [year, month, day] = dateKey.split('-').map(Number);
+        const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+        return `<tr data-date="${window.escapeHtml(dateKey)}"${weekday === 5 ? ' class="is-friday"' : ''}><th scope="row"><strong>${String(day).padStart(2, '0')}</strong><small>${WEEKDAYS[weekday]}</small></th>${cells}</tr>`;
+    }
+
     function renderRows(times) {
-        const rows = times.map(row => {
-            const [year, month, day] = row.tarih.split('-').map(Number);
-            const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-            const cells = PERIODS.map(period => `<td>${window.escapeHtml(row[period] || '–')}</td>`).join('');
-            return `<tr data-date="${window.escapeHtml(row.tarih)}"${weekday === 5 ? ' class="is-friday"' : ''}><th scope="row"><strong>${String(day).padStart(2, '0')}</strong><small>${WEEKDAYS[weekday]}</small></th>${cells}</tr>`;
-        });
+        state.elements.card.classList.remove('is-skeleton');
+        state.elements.body.innerHTML = times.map(row => rowHtml(
+            row.tarih,
+            PERIODS.map(period => `<td>${window.escapeHtml(row[period] || '–')}</td>`).join('')
+        )).join('');
+        markCurrent();
+    }
+
+    // Ay değişince başlık ve gün sütunu (1 Pzt, 2 Sal, …) hemen çizilir; vakit hücreleri gelene kadar sönük
+    // çubuklar durur, böylece sayfa yüksekliği neredeyse hiç değişmez.
+    function renderSkeleton(monthKey) {
+        const { year, month } = parseMonth(monthKey);
+        const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const cells = PERIODS.map(() => '<td><span class="tefekkur-imsakiye-skel"></span></td>').join('');
+        const rows = [];
+        for (let day = 1; day <= days; day += 1) {
+            rows.push(rowHtml(`${monthKey}-${String(day).padStart(2, '0')}`, cells));
+        }
+        state.elements.card.classList.add('is-skeleton');
         state.elements.body.innerHTML = rows.join('');
         markCurrent();
     }
@@ -235,8 +256,8 @@
         renderMonthBar();
         state.elements.card.classList.add('is-loading');
         if (state.rendered?.locationId !== locationId || state.rendered?.month !== state.month) {
-            state.elements.body.innerHTML = '';
-            setStatus('Vakitler yükleniyor…', { tone: 'loading' });
+            setStatus('');
+            renderSkeleton(state.month);
         }
         try {
             let payload;
@@ -262,6 +283,7 @@
             if (sequence !== state.sequence) return undefined;
             console.warn('İmsakiye yüklenemedi:', error);
             state.rendered = null;
+            state.elements.card.classList.remove('is-skeleton');
             state.elements.body.innerHTML = '';
             setStatus(error.message || 'Vakitler yüklenemedi.', { retry: true, tone: 'error' });
         } finally {

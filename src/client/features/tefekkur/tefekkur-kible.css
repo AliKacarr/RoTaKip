@@ -160,18 +160,10 @@
     stroke-linecap: round;
 }
 
-.tefekkur-kible-eight-phone {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 13px;
-    height: 21px;
-    border: 2.5px solid var(--section-color);
-    border-radius: 4px;
-    background: var(--section-tint);
-    offset-path: path("M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z");
-    offset-rotate: auto 90deg;
-    animation: tefekkur-kible-eight 3.2s linear infinite;
+.tefekkur-kible-eight .tefekkur-kible-eight-phone {
+    fill: var(--section-tint);
+    stroke: var(--section-color);
+    stroke-width: 2.5;
 }
 
 .tefekkur-kible-eight.is-small {
@@ -179,11 +171,6 @@
     margin: -10px 0 -10px -54px;
     transform: scale(0.55);
     transform-origin: right center;
-}
-
-@keyframes tefekkur-kible-eight {
-    from { offset-distance: 0%; }
-    to { offset-distance: 100%; }
 }
 
 /* Durum (konum bekleniyor / hata) */
@@ -1000,9 +987,12 @@
 
 @media (prefers-reduced-motion: reduce) {
     .tefekkur-page .tefekkur-kible-intro-ring,
-    .tefekkur-kible-eight-phone,
     .tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::before,
     .tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::after {
         animation: none;
+    }
+
+    .tefekkur-kible-eight .tefekkur-kible-eight-phone {
+        display: none;
     }
 }

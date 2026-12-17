@@ -27,7 +27,10 @@
     const DIAL_CENTER = DIAL_SIZE / 2;
     const ARC_RADIUS = 147;
     // Kâbe işareti kadranın dış halkasında, dönülecek açıyı gösteren yayın ucunda durur.
-    const KAABA_RADIUS_RATIO = ARC_RADIUS / DIAL_SIZE;
+    // Üçgenin ucu (y=22) ile Kâbe kutusunun (42px ≈ 46 birim) üstü arasında boşluk kalacak kadar içeri çekilir.
+    const KAABA_DOCK_OFFSET = 34;
+    const KAABA_DOCK_FULL_DEGREE = 5;
+    const KAABA_DOCK_FADE_DEGREE = 16;
     const TAPE_LETTERS = Object.freeze({ 0: 'K', 45: 'KD', 90: 'D', 135: 'GD', 180: 'G', 225: 'GB', 270: 'B', 315: 'KB' });
 
     const timeFormatter = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -499,6 +502,12 @@
         if (element.textContent !== text) element.textContent = text;
     }
 
+    // Kâbe işareti üstteki üçgene yaklaşınca halkadan kadranın içine, üçgenin altına doğru kayar:
+    // hizalıyken üçgen işaretin altında kalıp kaybolmaz.
+    function kaabaDockOffset(delta) {
+        const t = Math.min(1, Math.max(0, (KAABA_DOCK_FADE_DEGREE - Math.abs(delta)) / (KAABA_DOCK_FADE_DEGREE - KAABA_DOCK_FULL_DEGREE)));
+        return KAABA_DOCK_OFFSET * t * t * (3 - 2 * t);
+    }
     function renderDial(heading, delta) {
         const { rose, arc, kaaba, dial, needle } = state.elements;
         rose.setAttribute('transform', `rotate(${(-heading).toFixed(2)} ${DIAL_CENTER} ${DIAL_CENTER})`);
@@ -510,7 +519,7 @@
         });
         arc.setAttribute('d', state.aligned ? '' : arcPath(delta));
         const radians = (state.qibla - heading) * Math.PI / 180;
-        const radius = dial.clientWidth * KAABA_RADIUS_RATIO;
+        const radius = dial.clientWidth * (ARC_RADIUS - kaabaDockOffset(delta)) / DIAL_SIZE;
         kaaba.style.transform = `translate(-50%, -50%) translate(${(radius * Math.sin(radians)).toFixed(1)}px, ${(-radius * Math.cos(radians)).toFixed(1)}px)`;
     }
 
@@ -539,7 +548,7 @@
         if (key === state.hintKey) return;
         state.hintKey = key;
         live.dataset.hint = key;
-        const eight = '<span class="tefekkur-kible-eight is-small" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>';
+        const eight = '<span class="tefekkur-kible-eight is-small" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/><rect class="tefekkur-kible-eight-phone" x="-11.75" y="-7.75" width="23.5" height="15.5" rx="4"><animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></rect></svg></span>';
         const content = {
             calibrate: ['fa-solid fa-arrows-rotate', 'Yön sapıyorsa telefonu havada “8” çizer gibi birkaç kez çevirin.', eight],
             'calibrate-now': ['fa-solid fa-triangle-exclamation', 'Pusula kalibrasyonu zayıf. Telefonu havada “8” çizer gibi çevirin.', eight],
@@ -669,7 +678,7 @@
     }
 
     function openInfo() {
-        const eight = '<span class="tefekkur-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>';
+        const eight = '<span class="tefekkur-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/><rect class="tefekkur-kible-eight-phone" x="-11.75" y="-7.75" width="23.5" height="15.5" rx="4"><animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></rect></svg></span>';
         const sections = [
             ['fa-solid fa-earth-europe', 'Kıble nasıl hesaplanır', `
                 <p>Kâbe'nin konumu 21,4225° K, 39,8262° D olarak alınır. Kıble açısı, bulunduğunuz yerden Kâbe'ye uzanan en kısa yolun (yer küre üzerindeki büyük dairenin) başlangıç yönüdür; bu yüzden düz bir haritada çizilen çizgiden biraz farklı görünebilir.</p>
