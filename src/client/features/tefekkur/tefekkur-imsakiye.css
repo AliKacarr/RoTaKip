@@ -219,37 +219,6 @@
     box-shadow: 0 4px 10px color-mix(in srgb, var(--section-color) 35%, transparent);
 }
 
-.tefekkur-page .tefekkur-imsakiye-card.is-loading:not(.is-skeleton) tbody {
-    opacity: 0.45;
-    transition: opacity 0.2s ease;
-}
-
-/* Vakitler gelene kadar yalnız gün sütunu gerçektir; saat hücrelerinde sönük çubuklar nefes alır. */
-.tefekkur-page .tefekkur-imsakiye-skel {
-    display: inline-block;
-    width: 38px;
-    max-width: 70%;
-    height: 10px;
-    border-radius: 5px;
-    background: color-mix(in srgb, var(--section-color) 14%, #eceef1);
-    animation: tefekkur-imsakiye-pulse 1.1s ease-in-out infinite alternate;
-    vertical-align: middle;
-}
-
-.tefekkur-page .tefekkur-imsakiye-card:not(.is-skeleton) tbody td {
-    animation: tefekkur-imsakiye-reveal 0.25s ease both;
-}
-
-@keyframes tefekkur-imsakiye-pulse {
-    from { opacity: 0.45; }
-    to { opacity: 1; }
-}
-
-@keyframes tefekkur-imsakiye-reveal {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
 .tefekkur-page .tefekkur-imsakiye-status {
     display: flex;
     flex-direction: column;
@@ -547,12 +516,5 @@
     .tefekkur-page .tefekkur-imsakiye-table tbody td.is-current::before {
         inset: 7px max(1px, calc(50% - 30px));
         border-radius: 8px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tefekkur-page .tefekkur-imsakiye-skel,
-    .tefekkur-page .tefekkur-imsakiye-card:not(.is-skeleton) tbody td {
-        animation: none;
     }
 }

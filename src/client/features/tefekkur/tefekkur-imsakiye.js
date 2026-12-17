@@ -194,8 +194,6 @@
         const todayRow = body.querySelector(`tr[data-date="${now.dateKey}"]`);
         if (!todayRow) return;
         todayRow.classList.add('is-today');
-        // Vakitler gelene kadar yalnız gün sütunu vardır; şimdiki vakit işaretlenmez.
-        if (state.elements.card.classList.contains('is-skeleton')) return;
         const cells = Array.from(todayRow.querySelectorAll('td'));
         let target = null;
         cells.forEach(cell => {
@@ -216,26 +214,10 @@
     }
 
     function renderRows(times) {
-        state.elements.card.classList.remove('is-skeleton');
         state.elements.body.innerHTML = times.map(row => rowHtml(
             row.tarih,
             PERIODS.map(period => `<td>${window.escapeHtml(row[period] || '–')}</td>`).join('')
         )).join('');
-        markCurrent();
-    }
-
-    // Ay değişince başlık ve gün sütunu (1 Pzt, 2 Sal, …) hemen çizilir; vakit hücreleri gelene kadar sönük
-    // çubuklar durur, böylece sayfa yüksekliği neredeyse hiç değişmez.
-    function renderSkeleton(monthKey) {
-        const { year, month } = parseMonth(monthKey);
-        const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-        const cells = PERIODS.map(() => '<td><span class="tefekkur-imsakiye-skel"></span></td>').join('');
-        const rows = [];
-        for (let day = 1; day <= days; day += 1) {
-            rows.push(rowHtml(`${monthKey}-${String(day).padStart(2, '0')}`, cells));
-        }
-        state.elements.card.classList.add('is-skeleton');
-        state.elements.body.innerHTML = rows.join('');
         markCurrent();
     }
 
@@ -254,11 +236,6 @@
         const sequence = ++state.sequence;
         const locationId = activeLocationId();
         renderMonthBar();
-        state.elements.card.classList.add('is-loading');
-        if (state.rendered?.locationId !== locationId || state.rendered?.month !== state.month) {
-            setStatus('');
-            renderSkeleton(state.month);
-        }
         try {
             let payload;
             try {
@@ -283,11 +260,8 @@
             if (sequence !== state.sequence) return undefined;
             console.warn('İmsakiye yüklenemedi:', error);
             state.rendered = null;
-            state.elements.card.classList.remove('is-skeleton');
             state.elements.body.innerHTML = '';
             setStatus(error.message || 'Vakitler yüklenemedi.', { retry: true, tone: 'error' });
-        } finally {
-            if (sequence === state.sequence) state.elements.card.classList.remove('is-loading');
         }
         return undefined;
     }
@@ -520,7 +494,8 @@
             state.clock = window.setInterval(() => {
                 if (state.visible && state.rendered) markCurrent();
             }, 30000);
-            return render({ scroll: state.month === current });
+            // İlk açılışta bugüne kaydırılmaz; kaydırma yalnız "Bugüne dön" ve konum seçiminde yapılır.
+            return render();
         },
         hide() {
             state.visible = false;
