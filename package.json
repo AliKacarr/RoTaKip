@@ -38,7 +38,7 @@
     "multer": "^2.5.0",
     "node-schedule": "^2.1.2",
     "pino": "^10.4.0",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "terser": "^5.51.4"
   },
   "devDependencies": {
