@@ -1062,50 +1062,6 @@ body.library-sheet-open {
   font-size: 22px;
 }
 
-.library-sources {
-  margin-top: 22px;
-}
-
-.library-sources-title {
-  display: block;
-  width: auto;
-  margin: 0 0 6px;
-  padding: 0;
-  border: 0;
-  color: var(--articles-text);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.library-sources-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.library-sources-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--library-line);
-  font-size: 14px;
-}
-
-.library-source-name {
-  color: var(--articles-accent);
-  font-weight: 600;
-}
-
-.library-source-text {
-  color: #374151;
-}
-
-.library-source-license {
-  color: #8a93a3;
-  font-size: 13px;
-}
-
 /* ---------- Okuma ekranı ---------- */
 
 .library-reader {

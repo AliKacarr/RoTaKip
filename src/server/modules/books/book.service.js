@@ -1,8 +1,8 @@
 'use strict';
 
-// Kitaplık kitaplarını okur (salt okunur). Veriyi `scripts/import-books.js` yazar:
-//   books          kitap başına bir belge (künye, içindekiler, kaynak/lisans, contentVersion)
-//   book_sections  okuma birimi başına bir belge ({ book, index }): Kur'an'da sure, Risale'de RNK sayfası
+// Kitaplık kitaplarını MongoDB'deki içerik koleksiyonlarından okur:
+//   books          kitap başına bir belge (künye, içindekiler, contentVersion)
+//   book_sections  okuma birimi başına bir belge ({ book, index }): sure, sayfa veya bâb
 // Başka kitabın bölümlerini kullanan kitap (Mealli Kur'an, `contentOf`) o kitabın içindekileri ve
 // bölümleriyle döner; yalnız açılış görünümü (`defaultView`) farklıdır.
 
@@ -32,7 +32,6 @@ function normalizePositiveInt(value, fallback) {
   return Number.isInteger(number) && number > 0 && number < 1e6 ? number : null;
 }
 
-// Gösterilmesi gereken kaynak bilgisi; Tanzil'in uzun telif notu listede taşınmaz.
 function publicSources(sources) {
   return (Array.isArray(sources) ? sources : []).map(({ notice: _notice, ...source }) => source);
 }

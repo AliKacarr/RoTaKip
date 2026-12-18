@@ -6,7 +6,7 @@
 //   `?kitap=<slug>&sure=<n>[&ayet=<n>]`  Kur'an: sure sure.
 //   `?kitap=<slug>`                      kaldığı yere (yoksa başa) yönlenir.
 // Kaldığı yer `rotakip:books:positions` ({ <slug>: { page | sure, ayet, at } }) anahtarında tutulur ve girişli
-// hesapta shared/account-sync.js ile hesaba eşitlenir. İçindekiler ve kaynak bilgisi okuma ekranındaki
+// hesapta shared/account-sync.js ile hesaba eşitlenir. İçindekiler okuma ekranındaki
 // kitap panelindedir. Uygulamadaki çevrimdışı indirmeler ana sayfadaki İndirmeler panelindedir.
 // Veri: GET /api/books, /api/books/<slug>, /api/books/<slug>/sections (src/server/modules/books/).
 // Görünüm geçişleri ve geri tuşu articles.js'teki ArticlesManager üzerinden yürür: `?kitap=` adresi orada
@@ -445,7 +445,7 @@
             const face = el('span', 'library-cover-face');
             const top = el('span', 'library-cover-group');
             const kicker = { risale: "Risale-i Nur Külliyatı'ndan", makale: 'Ateizm Fikrine Cevaplar' }[book.kind]
-                || (book.kind === 'kuran' ? (book.contentOf ? 'Elmalılı Hamdi Yazır Meali' : 'Mushaf-ı Şerif') : '');
+                || (book.kind === 'kuran' ? (book.contentOf ? 'Türkçe Meal' : 'Mushaf-ı Şerif') : '');
             if (kicker) top.appendChild(smallCaps(el('span', 'library-cover-kicker'), kicker));
             top.appendChild(el('span', 'library-cover-ornament'));
             const bottom = el('span', 'library-cover-group');
@@ -1240,7 +1240,7 @@
             wrapper.appendChild(head);
 
             const ayat = Array.isArray(section.ayat) ? section.ayat : [];
-            // Besmele Tanzil metninde 1. ayetin başındadır (Fâtiha'da 1. ayettir): yalnızca gösterimde ayrı satıra alınır.
+            // Besmele ilk ayetin başındaysa yalnızca gösterimde ayrı satıra alınır.
             let firstAyahText = null;
             if (section.besmele === 'ayet-basi' && ayat[0]) {
                 const words = ayat[0].ar.split(' ');
@@ -1495,7 +1495,6 @@
                     ? this.tocListElement(book)
                     : el('p', 'library-toc-empty', 'Bu kitap bölümlere ayrılmadan, mektup mektup sayfa sırasıyla okunur.'));
             }
-            body.appendChild(this.sourcesBlock(book));
             this.showSheet(this.bookSheet);
 
             const current = book.kind === 'kuran'
@@ -1585,30 +1584,6 @@
                 list.appendChild(row);
             }
             return list;
-        }
-
-        sourcesBlock(book) {
-            const section = el('section', 'library-sources');
-            section.appendChild(el('h3', 'library-sources-title', 'Kaynak'));
-            const list = el('ul', 'library-sources-list');
-            for (const source of book.sources || []) {
-                const item = el('li');
-                const url = window.safeExternalUrl?.(source.url);
-                if (url) {
-                    const link = el('a', 'library-source-name', source.name || url);
-                    link.href = url;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    item.appendChild(link);
-                } else {
-                    item.appendChild(el('span', 'library-source-name', source.name || 'Kaynak'));
-                }
-                if (source.attribution) item.appendChild(el('span', 'library-source-text', source.attribution));
-                if (source.license) item.appendChild(el('span', 'library-source-license', source.license));
-                list.appendChild(item);
-            }
-            section.appendChild(list);
-            return section;
         }
 
         // ---------- Okuma ayarları (Aa) ----------

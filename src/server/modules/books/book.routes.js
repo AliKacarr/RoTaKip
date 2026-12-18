@@ -3,8 +3,8 @@
 const { getContentCollection, isDatabaseNotReadyError } = require('../content/content-db');
 const { createBookService } = require('./book.service');
 
-// Kitap içeriği seyrek değişir (yalnız `scripts/import-books.js` ile); yeniden aktarılan kitap en geç
-// bu süre sonra görünür. İstemci `contentVersion` değişince indirilmiş paketini yeniler.
+// Güncellenen kitap içeriği önbellek süresi dolunca görünür.
+// İstemci `contentVersion` değişince indirilmiş paketini yeniler.
 const LIST_CACHE_CONTROL = 'public, max-age=300';
 const SECTIONS_CACHE_CONTROL = 'public, max-age=600';
 
@@ -25,7 +25,7 @@ function registerBookRoutes(app, {
     return res.status(404).json({ success: false, message: 'Kitap ya da bölüm bulunamadı' });
   }
 
-  // Kitaplık listesi: künye özeti (içindekiler olmadan) ve gösterilmesi gereken atıflar.
+  // Kitaplık listesi için künye özeti.
   app.get('/api/books', async (_req, res) => {
     try {
       const books = await bookService.listBooks();
@@ -36,7 +36,7 @@ function registerBookRoutes(app, {
     }
   });
 
-  // Bir kitabın künyesi, içindekileri ve kaynak/lisans bilgisi.
+  // Kitabın künyesi ve içindekileri.
   app.get('/api/books/:slug', async (req, res) => {
     try {
       const book = await bookService.getBook(req.params.slug);

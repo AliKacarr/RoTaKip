@@ -15,18 +15,18 @@ const BOOKS = [
   {
     slug: 'sozler', title: 'Sözler', kind: 'risale', order: 1, unit: 'sayfa', firstPage: 4, lastPage: 30,
     pageCount: 27, contentVersion: 'v-soz', toc: [{ level: 1, title: 'Birinci Söz', page: 6 }],
-    sources: [{ key: 'rnk', attribution: 'Risale-i Nur — RNK Neşriyat' }]
+    sources: [{ key: 'edition', attribution: 'Örnek baskı' }]
   },
   {
     slug: 'mealli-kuran-i-kerim', title: "Mealli Kur'an-ı Kerim", kind: 'kuran', unit: 'sure',
     contentOf: 'kuran-i-kerim', defaultView: 'meal', sectionCount: 114, contentVersion: 'v-kuran',
-    sources: [{ key: 'tanzil', attribution: 'Tanzil', notice: 'uzun telif notu' }]
+    sources: [{ key: 'text', attribution: 'Örnek metin', notice: 'uzun telif notu' }]
   },
   {
     slug: 'kuran-i-kerim', title: "Kur'an-ı Kerim", kind: 'kuran', unit: 'sure', defaultView: 'arapca',
     sectionCount: 114, contentVersion: 'v-kuran', toc: [{ index: 1, title: 'Fâtiha' }],
     juzs: [{ index: 1, sure: 1, ayet: 1, page: 1 }],
-    sources: [{ key: 'tanzil', attribution: 'Tanzil', notice: 'uzun telif notu' }]
+    sources: [{ key: 'text', attribution: 'Örnek metin', notice: 'uzun telif notu' }]
   }
 ];
 
@@ -109,7 +109,7 @@ test('liste: Kur\'an önce, bağlı kitap kaynağından sonra; içindekiler ve t
   const books = await service.listBooks();
   assert.deepEqual(books.map(book => book.slug), ['kuran-i-kerim', 'mealli-kuran-i-kerim', 'sozler']);
   assert.equal(books[0].toc, undefined);
-  assert.deepEqual(books[0].attribution, ['Tanzil']);
+  assert.deepEqual(books[0].attribution, ['Örnek metin']);
 });
 
 test('kitap: Mealli Kur\'an, Kur\'an\'ın içindekileri ve cüzleriyle döner; liste önbelleklenir', async () => {

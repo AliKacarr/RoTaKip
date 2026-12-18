@@ -31,6 +31,3 @@ scripts/data/ilahi-linkleri.txt
 Thumbs.db
 .vscode/
 .idea/
-
-# Kitaplık ham kaynakları: Risale sayfaları büyük ve betikle yeniden üretilir (node scripts/fetch-book-sources.js risale)
-scripts/data/books/risale-rnk-pages.json
