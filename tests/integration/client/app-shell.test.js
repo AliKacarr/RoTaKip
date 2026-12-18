@@ -669,6 +669,11 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="book-reader"\]:not\(\[hidden\]\)\) #footerRoot/);
   assert.match(styles, /\.library-sheet-panel\s*\{[^}]*padding-bottom:\s*var\(--keyboard-inset, 0px\);/);
   assert.match(styles, /\.library-reader\[data-kuran-view="arapca"\] \.library-ayah-meal/);
+  assert.match(styles, /body:has\(#tabContent > \.tab-view-library \.library-reader:not\(\[hidden\]\)\) \.app-navigation\s*\{[^}]*background: var\(--library-reader-bg\)/);
+  const nativeApp = readClient('shared/native-app.js');
+  assert.match(nativeApp, /tabContent\.querySelector\(':scope > \.tab-view-library \.library-reader'\)/);
+  assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme'\]/);
+  assert.match(nativeApp, /dark: reader\.dataset\.theme === 'gece',[^]*?getPropertyValue\('--library-reader-bg'\)/);
 });
 
 test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, internetsiz paket', () => {

@@ -1107,35 +1107,80 @@ body.library-sheet-open {
 
 .library-reader {
   --reader-measure: 720px;
+}
+
+.library-reader,
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) {
   --library-reader-bg: #fcfdfe;
   --library-reader-text: #1f2430;
   --library-reader-arabic: #0f3d24;
+  --library-navigation-text: #48505f;
+  --library-navigation-accent: #1a9948;
+  --library-navigation-feedback: rgba(17, 17, 17, 0.07);
 }
 
-.library-reader[data-theme="sepya"] {
+.library-reader[data-theme="sepya"],
+body:has(#tabContent > .tab-view-library .library-reader[data-theme="sepya"]:not([hidden])) {
   --library-reader-bg: #f6efdf;
   --library-reader-text: #3b2f22;
   --library-reader-arabic: #4a3416;
   --library-line: #e5d9bf;
+  --library-navigation-text: #6a5843;
+  --library-navigation-accent: #754c29;
+  --library-navigation-feedback: rgba(74, 52, 22, 0.10);
 }
 
-.library-reader[data-theme="gece"] {
+.library-reader[data-theme="gece"],
+body:has(#tabContent > .tab-view-library .library-reader[data-theme="gece"]:not([hidden])) {
   --library-reader-bg: #12161d;
   --library-reader-text: #d9dde5;
   --library-reader-arabic: #b8d8c2;
   --library-line: #2a313c;
   --library-muted: #98a1b0;
+  --library-navigation-text: #aab4c2;
+  --library-navigation-accent: #b8d8c2;
+  --library-navigation-feedback: rgba(217, 221, 229, 0.15);
 }
 
-/* Tema tüm sayfaya uygulanır: gövde ve kabuğun beyaz içerik kutusu (.app-shell-container); alt menü olduğu gibi kalır. */
-body:has(.tab-view-library .library-reader[data-theme="sepya"]:not([hidden])),
-body:has(.tab-view-library .library-reader[data-theme="sepya"]:not([hidden])) .app-shell-container {
-  background: #f6efdf;
+/* Yalnız aktif kitap okuyucusu kabuk ve gezinti renklerini belirler. */
+body:has(#tabContent > .tab-view-library .library-reader:is([data-theme="sepya"], [data-theme="gece"]):not([hidden])),
+body:has(#tabContent > .tab-view-library .library-reader:is([data-theme="sepya"], [data-theme="gece"]):not([hidden])) .app-shell-container {
+  background: var(--library-reader-bg);
 }
 
-body:has(.tab-view-library .library-reader[data-theme="gece"]:not([hidden])),
-body:has(.tab-view-library .library-reader[data-theme="gece"]:not([hidden])) .app-shell-container {
-  background: #12161d;
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation {
+  background: var(--library-reader-bg);
+  border-color: var(--library-line, #e6eaf0);
+  box-shadow: none;
+}
+
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation-item {
+  color: var(--library-navigation-text);
+}
+
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation-item.is-active {
+  color: var(--library-reader-text);
+}
+
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation-item[data-route="library"].is-active .app-navigation-icon i {
+  color: var(--library-navigation-accent);
+}
+
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation-item:focus-visible,
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation-item::before {
+  background: var(--library-navigation-feedback);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation-item:hover {
+    background: var(--library-navigation-feedback);
+  }
+}
+
+@media (max-width: 1023px) {
+  body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-navigation {
+    box-shadow: 0 -1px 0 var(--library-line, #e6eaf0);
+  }
 }
 
 .library-reader .articles-reader-bar {

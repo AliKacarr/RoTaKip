@@ -19,6 +19,46 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
+    // Android durum ve gezinme çubukları, kabukta açık olan okuyucuya veya Shorts'a uyar.
+    function setupSystemBarsTheme() {
+        const plugin = getPlugin('SystemBarsTheme');
+        const tabContent = document.getElementById('tabContent');
+        if (!plugin?.setTheme || !tabContent) return;
+
+        let reader = null;
+        let applied = null;
+        const readerChanges = new MutationObserver(syncTheme);
+
+        function syncTheme() {
+            const nextReader = tabContent.querySelector(':scope > .tab-view-library .library-reader');
+            if (reader !== nextReader) {
+                readerChanges.disconnect();
+                reader = nextReader;
+                if (reader) readerChanges.observe(reader, { attributes: true, attributeFilter: ['hidden', 'data-theme'] });
+            }
+
+            const inShorts = document.body.classList.contains('videos-shorts-view');
+            const theme = reader && !reader.hidden
+                ? {
+                    dark: reader.dataset.theme === 'gece',
+                    color: window.getComputedStyle(reader).getPropertyValue('--library-reader-bg').trim() || '#fcfdfe'
+                }
+                : { dark: inShorts, color: inShorts ? '#3f3f3f' : '#f4f4f9' };
+            if (theme.dark === applied?.dark && theme.color === applied?.color) return;
+            applied = theme;
+            plugin.setTheme(theme).catch(() => {
+                if (applied === theme) applied = null;
+            });
+        }
+
+        const shellChanges = new MutationObserver(syncTheme);
+        shellChanges.observe(tabContent, { childList: true });
+        shellChanges.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        syncTheme();
+    }
+
+    setupSystemBarsTheme();
+
     // Google ile giriş (giriş kapısı, Sayfam › Google'ı bağla): @capgo/capacitor-social-login hesap seçiciyi
     // açar ve Google'ın imzaladığı ID token'ı döndürür; sunucu bunu POST /api/account/google ile doğrular.
     // webClientId, sitenin GOOGLE_CLIENT_ID'sidir (token'ın `aud` değeri sunucudakiyle aynı olsun diye).

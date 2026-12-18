@@ -1177,23 +1177,11 @@
         syncShortsTheme();
     }
 
-    // Android uygulamasında durum çubuğu ve alt sistem çubuğu (geri/ana ekran/geçmiş) Shorts'ta koyu olur.
-    // Eski uygulama sürümlerinde eklenti yoktur; çağrı sessizce atlanır.
-    let systemBarsDark = false;
-    function syncSystemBars(dark) {
-        if (dark === systemBarsDark) return;
-        const plugin = window.isNativeApp?.() ? window.Capacitor?.Plugins?.SystemBarsTheme : null;
-        if (!plugin?.setTheme) return;
-        systemBarsDark = dark;
-        plugin.setTheme({ dark, color: dark ? '#3f3f3f' : '#f4f4f9' }).catch(() => {});
-    }
-
     // Shorts siyah ve tam ekran olduğundan alt menü (mobil/tablet) yalnız bu görünümde koyu temaya geçer.
     function syncShortsTheme() {
         const enabled = document.body.classList.contains('videos-chrome-active');
         const inShorts = enabled && currentRoute?.view === 'shorts';
         document.body.classList.toggle('videos-shorts-view', inShorts);
-        syncSystemBars(inShorts);
         if (!inShorts) exitFullscreen();
         syncFullscreenMenu();
     }
