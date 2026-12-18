@@ -1,21 +1,8 @@
-// Kitaplık › kitapları internetsiz okumak için indirme (yalnız Android uygulamasında).
-// İndirme, saklama ve internetsiz yanıtlama public/offline-worker.js'tedir ("Kitaplık (kitaplar)");
-// bu dosya sayfadan işçiye mesaj kanalıyla `book-download` / `book-remove` / `book-list` gönderir.
-// Web sitesinde işçi kayıtlı olmadığından `isSupported()` false döner; kitaplar ağdan okunur.
-//
-//   window.RoTaKipBookDownloads.isSupported()                   → boolean
-//   await window.RoTaKipBookDownloads.list()                    → { <slug>: { base, title, contentVersion, downloadedAt, bytes } }
-//   await window.RoTaKipBookDownloads.isDownloaded(slug)        → kayıt ya da null
-//   await window.RoTaKipBookDownloads.download(slug, { onProgress(loaded, total) })
-//   await window.RoTaKipBookDownloads.remove(slug)
-// İndirme/kaldırma sonrası `rotakip:book-downloads-changed` olayı ({ detail: { books } }) yayınlanır.
-// Kur'an ile Mealli Kur'an aynı paketi paylaşır: biri indirilince/kaldırılınca ikisi birlikte değişir.
+// Kitaplık koleksiyonlarının çevrimdışı indirmeleri. Paketleri Android uygulamasının servis çalışanı saklar.
 (function () {
     'use strict';
 
-    const CHANGED_EVENT = 'rotakip:book-downloads-changed';
     const SHORT_REQUEST_TIMEOUT_MS = 15000;
-    let lastList = null;
 
     function isSupported() {
         return typeof window.isNativeApp === 'function'
@@ -57,42 +44,30 @@
                 }
                 if (data.type !== 'result') return;
                 finish();
-                if (data.ok) resolve(data.books || {});
-                else reject(new Error(data.message || 'Kitap isteği tamamlanamadı'));
+                if (data.ok) resolve({ books: data.books || {}, articles: data.articles || null });
+                else reject(new Error(data.message || 'İndirme isteği tamamlanamadı'));
             };
             worker.postMessage(message, [channel.port2]);
         });
     }
 
-    function remember(books, { notify = false } = {}) {
-        lastList = books;
-        if (notify) window.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: { books } }));
-        return books;
+    function list() {
+        return send({ type: 'book-list' }, { timeoutMs: SHORT_REQUEST_TIMEOUT_MS });
     }
 
-    async function list() {
-        if (!isSupported()) return {};
-        return remember(await send({ type: 'book-list' }, { timeoutMs: SHORT_REQUEST_TIMEOUT_MS }));
-    }
-
-    async function isDownloaded(slug) {
-        const books = lastList || await list();
-        return books[slug] || null;
-    }
-
-    async function download(slug, { onProgress } = {}) {
+    async function download(collection, { onProgress } = {}) {
         // Tarayıcı depolama sıkışınca indirilen kitapları kendiliğinden silmesin diye kalıcı depolama istenir.
         try {
             await navigator.storage?.persist?.();
         } catch (_error) {
             // İzin verilmezse indirme yine yapılır.
         }
-        return remember(await send({ type: 'book-download', slug }, { onProgress }), { notify: true });
+        return send({ type: 'book-download-collection', collection }, { onProgress });
     }
 
-    async function remove(slug) {
-        return remember(await send({ type: 'book-remove', slug }, { timeoutMs: SHORT_REQUEST_TIMEOUT_MS }), { notify: true });
+    function remove(collection) {
+        return send({ type: 'book-remove-collection', collection });
     }
 
-    window.RoTaKipBookDownloads = { isSupported, list, isDownloaded, download, remove };
+    window.RoTaKipBookDownloads = { isSupported, list, download, remove };
 })();

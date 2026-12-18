@@ -372,13 +372,17 @@
     font-size: 9px;
 }
 
-/* Zikirmatik önizlemesi: 2×2 kare; ortada vurgu renginde yarım dolu halka ve sayı (araçtaki gibi). */
+/* Zikirmatik önizlemeleri: 2×2 kart ve 1×1 halka. */
 .tesbihat-page .tesbihat-widget-tile.is-zikir {
     gap: 7px;
 }
 
 .tesbihat-page .tesbihat-widget-tile.is-zikir .tesbihat-widget-name {
     font-size: 16px;
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-mini.is-zikir {
+    padding: 0;
 }
 
 .tesbihat-page .tesbihat-widget-zikir-ring {
@@ -397,9 +401,25 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: conic-gradient(#ffa63d 0 52%, rgba(255, 255, 255, 0.18) 0);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    background: conic-gradient(#ffa63d 0 var(--zikir-progress, 66.67%), rgba(255, 255, 255, 0.18) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--zikir-ring-width, 6px)), #000 calc(100% - var(--zikir-ring-width, 6px) + 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--zikir-ring-width, 6px)), #000 calc(100% - var(--zikir-ring-width, 6px) + 1px));
+}
+
+.tesbihat-page .tesbihat-widget-tile.is-mini.is-zikir .tesbihat-widget-zikir-ring {
+    --zikir-progress: 33.33%;
+    --zikir-ring-width: 8%;
+    width: 78%;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.tesbihat-page .tesbihat-widget-zikir-ring small {
+    display: block;
+    margin-top: 3px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10px;
+    font-weight: 500;
 }
 
 /* Alışkanlıklarım önizlemesi: iki sütunun tamamını kaplar (metin sığsın diye), içinde örnek iki alışkanlık satırı

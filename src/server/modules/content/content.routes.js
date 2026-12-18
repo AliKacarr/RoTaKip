@@ -70,7 +70,7 @@ function registerArticleRoutes(app, { articleService = createArticleService({ ge
     }
   });
 
-  // Uygulamanın internetsiz okuma paketi (public/offline-worker.js 12 saatte bir indirir).
+  // Kitaplık'tan istenen internetsiz makale paketi.
   app.get('/api/articles/offline', async (_req, res) => {
     try {
       const bundle = await articleService.listOfflineArticles();

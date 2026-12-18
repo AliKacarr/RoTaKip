@@ -79,7 +79,7 @@
     };
 
     function onKeyDown(event) {
-      if (openSheets[openSheets.length - 1] !== api) return;
+      if (event.defaultPrevented || openSheets[openSheets.length - 1] !== api) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         close();
@@ -104,7 +104,7 @@
       closed = true;
       const index = openSheets.indexOf(api);
       if (index >= 0) openSheets.splice(index, 1);
-      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keydown', onKeyDown);
       if (resizeObserver) resizeObserver.disconnect();
       if (contentObserver) contentObserver.disconnect();
       backdrop.classList.remove('is-open');
@@ -219,7 +219,7 @@
     backdrop.addEventListener('click', event => {
       if (event.target === backdrop) close();
     });
-    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('keydown', onKeyDown);
 
     // Aşağı sürükleyerek kapatma (telefon). Tutamaç, başlık ya da içerik sürüklenebilir; içerik
     // kaydırılmışsa (en üstte değilse) önce normal kaydırma çalışır, panel ancak en üstteyken iner.

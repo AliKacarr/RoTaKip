@@ -38,15 +38,17 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Paneller açılınca body'ye taşındığından renk değişkenlerini kendileri de taşır (articles.css .articles ile aynı). */
-.library-sheet {
+/* Paneller body altında açıldığından .articles renk değişkenlerini kendileri taşır. */
+.library-sheet,
+.library-collection-sheet {
   --articles-accent: #1a9948;
   --articles-text: #1f2430;
   --articles-loader-color: var(--articles-accent);
 }
 
 .articles,
-.library-sheet {
+.library-sheet,
+.library-collection-sheet {
   --library-arabic-font: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
   --library-serif-font: 'RoTaKip Reader', Georgia, 'Times New Roman', serif;
   --library-cover-font: 'RoTaKip Cover', 'Playfair Display', Georgia, serif;
@@ -63,16 +65,16 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
 .library-sheet[hidden],
 .library-articles-panel[hidden],
 .library-sure-list[hidden],
-.library-download[hidden],
 .library-settings-row[hidden] {
   display: none;
 }
 
 /* ---------- Ana sayfa: bölüm başlıkları ---------- */
 
-.library-section {
-  max-width: 780px;
-  margin: 0 auto;
+/* Sayfam'ın 860 px kapsayıcısı, her iki yandaki 20 px iç boşlukla 820 px içerik alanı bırakır. */
+.articles-view[data-view="home"] {
+  max-width: 820px;
+  margin-inline: auto;
 }
 
 .library-section[hidden] {
@@ -304,8 +306,11 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
 .library-collections {
   display: grid;
   gap: 18px;
-  max-width: 780px;
-  margin: 0 auto 24px;
+  margin-bottom: 24px;
+}
+
+.library-collection-item {
+  min-width: 0;
 }
 
 /* Koyu degrade kart: solda başlık, ayet ve sayı; sağda yelpaze gibi açılmış kapaklar; arkada soluk Arapça yazı. */
@@ -323,12 +328,13 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
   border: 0;
   border-radius: 30px;
   background: var(--collection-bg);
+  background-blend-mode: multiply;
   box-shadow: 0 14px 30px rgba(20, 24, 32, 0.24);
   color: #ffffff;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color 0.3s ease;
 }
 
 .library-collection-kuran {
@@ -344,8 +350,7 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
 }
 
 .library-collection:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 34px rgba(20, 24, 32, 0.3);
+  background-color: rgba(0, 0, 0, 0.08);
 }
 
 .library-collection:focus-visible {
@@ -554,7 +559,11 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
   font-size: 0.8em;
 }
 
-/* ---------- Alttan açılan paneller (koleksiyon, kitap) ---------- */
+/* ---------- Alttan açılan paneller ---------- */
+
+.library-collection-sheet {
+  --panel-width: 720px;
+}
 
 body.library-sheet-open {
   overflow: hidden;
@@ -631,7 +640,7 @@ body.library-sheet-open {
 }
 
 /* Makaleler panelinde arama ve kategori kartları biraz daha sıkışık durur. */
-.library-sheet .articles-search {
+.library-articles-panel .articles-search {
   margin: 4px 0 16px;
 }
 
@@ -842,19 +851,27 @@ body.library-sheet-open {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: #ffffff;
+  min-height: 42px;
+  margin-top: 8px;
 }
 
-.library-download-done {
+.library-download-done,
+.library-download-progress {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--articles-accent);
+  padding-inline: 12px;
   font-size: 14px;
   font-weight: 600;
+}
+
+.library-download-done {
+  color: var(--articles-accent);
+}
+
+.library-download .library-icon-button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .library-page-jump {

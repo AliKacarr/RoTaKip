@@ -597,7 +597,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(fragment, /class="app-page-header"[\s\S]*?id="libraryCollections"[\s\S]*?class="library-articles-panel" data-library-articles hidden>[\s\S]*?class="articles-search"[\s\S]*?class="articles-category-grid"/);
   assert.match(books, /key: 'kuran'[\s\S]*?key: 'risale'[\s\S]*?key: 'makaleler'[\s\S]*?articles: true/);
   // Son okunan kitaplar (kaldığı yer kayıtlı olanlar, en yenisi başta; hep görünür) ve "Kütüphane" başlığı koleksiyonların üstündedir.
-  assert.match(fragment, /id="libraryRecent" class="library-section" aria-labelledby="libraryRecentTitle">[\s\S]*?Son Okunanlar[\s\S]*?id="libraryRecentList"[\s\S]*?Kütüphane[\s\S]*?id="libraryCollections"/);
+  assert.match(fragment, /id="libraryRecent" class="library-section" aria-labelledby="libraryRecentTitle">[\s\S]*?Son Okunan Kitaplar[\s\S]*?id="libraryRecentList"[\s\S]*?Kütüphane[\s\S]*?id="libraryCollections"/);
   assert.match(books, /renderRecent\(\) \{[\s\S]*?positions\[book\.slug\]\.at[\s\S]*?sort\(\(a, b\) => b\.at - a\.at\)[\s\S]*?if \(!recent\.length\) \{[\s\S]*?library-recent-empty[\s\S]*?dataset\.bookOpen = book\.slug/);
   // Paneller geçmişe bir kayıt ekler: tarayıcı/Android geri tuşu sayfadan çıkmaz, yalnız açık paneli kapatır.
   assert.match(books, /pushState\(\{ librarySheet: true \}/);
@@ -640,10 +640,9 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.doesNotMatch(fragment + books, /data-book-previous|'Önceki sayfalar'\)/);
   assert.match(books, /else if \(entry\.target === top\) this\.loadPreviousPages\(\);/);
 
-  // Paneller: Android geri tuşu ve Escape kapatır (role="dialog" + Kapat düğmesi); açılınca body'ye taşınır.
-  ['libraryCollectionSheet', 'libraryBookSheet'].forEach(id => {
-    assert.match(fragment, new RegExp(`id="${id}" class="library-sheet" hidden>\\s*<div class="library-sheet-panel" role="dialog" aria-modal="true"[\\s\\S]*?data-library-sheet-close aria-label="Kapat"`));
-  });
+  // Koleksiyonlar Sayfam ile aynı paneli kullanır, kitabın içindekiler paneli kendi görünümündedir.
+  assert.match(fragment, /id="libraryBookSheet" class="library-sheet" hidden>\s*<div class="library-sheet-panel" role="dialog" aria-modal="true"[\s\S]*?data-library-sheet-close aria-label="Kapat"/);
+  assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{[\s\S]*?className: 'library-collection-sheet'[\s\S]*?onClose: \(\) => this\.hideSheet\(sheet\)/);
   assert.match(books, /if \(sheet\.parentElement !== document\.body\) document\.body\.appendChild\(sheet\);/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);
   assert.match(articles, /handlePageClick\(event\) \{/);
@@ -653,8 +652,9 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(articles, /if \(params\.has\('kitap'\) && window\.RoTaKipLibraryBooks\) return \{ view: 'books' \};/);
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
   assert.doesNotMatch(books, /innerHTML/);
-  assert.match(books, /holder\.hidden = !api\?\.isSupported\(\);/);
-  assert.match(buildScript, /css: \['articles\.css', 'books\.css'\],\s*js: \['book-downloads\.js', 'books\.js', 'articles\.js'\]/);
+  assert.match(books, /item\.appendChild\(card\);\s*if \(window\.RoTaKipBookDownloads\?\.isSupported\(\)\) \{[\s\S]*?download\.dataset\.libraryDownload = collection\.key;/);
+  assert.doesNotMatch(books, /libraryDownload'|data-book-download|data-book-remove|Kitaplar yükleniyor/);
+  assert.match(buildScript, /css: \['shared\/bottom-sheet\.css', 'features\/articles\/articles\.css', 'features\/articles\/books\.css'\],\s*js: \['shared\/bottom-sheet\.js', 'features\/articles\/book-downloads\.js', 'features\/articles\/books\.js', 'features\/articles\/articles\.js'\]/);
 
   assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="book-reader"\]:not\(\[hidden\]\)\) #footerRoot/);
   assert.match(styles, /\.library-sheet-panel\s*\{[^}]*padding-bottom:\s*var\(--keyboard-inset, 0px\);/);
@@ -685,9 +685,10 @@ test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, inte
   assert.match(styles, /\.articles-reader-content p\s*\{[^}]*white-space:\s*pre-line;/);
   assert.match(styles, /\.articles-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*-1px;/);
 
-  // Uygulamada tam metinler internetsiz paketle iner; okuma sayfası internet yokken paketten açılır.
+  // Uygulama açılışında yalnız ön hazırlık yapılır. Tam metin paketi Kitaplık'tan istenir.
   assert.match(worker, /const ARTICLES_OFFLINE_URL = '\/api\/articles\/offline';/);
-  assert.match(worker, /OFFLINE_DATA_URLS = \[[\s\S]*?ARTICLES_OFFLINE_URL,/);
+  assert.doesNotMatch(worker, /OFFLINE_DATA_URLS = \[[^\]]*ARTICLES_OFFLINE_URL/);
+  assert.match(worker, /collection === 'makaleler' \? downloadArticles\(progress\)/);
   assert.match(worker, /handleArticleDetail\(request, articleDetail\[1\]\.toLowerCase\(\)\)/);
 });
 

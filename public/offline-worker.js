@@ -1,10 +1,7 @@
 // RoTaKip Android uygulamasının internetsiz çalışma işçisi (Service Worker).
 // Yalnızca uygulamada kaydedilir (src/client/shared/native-app.js); web sitesinde kayıtlı değildir.
 // Amaç: Tesbihat ve Tefekkür sekmeleri internet yokken de açılsın, Kitaplık'ta makale kart listesi görünsün ve
-// makaleler okunabilsin (tam metinler /api/articles/offline paketiyle, görselleri public/images/articles/
-// klasöründen ilk açılıştan sonra arka planda iner; bir görsel inmediyse kartta /images/default-article.png
-// çıkar, okuma sayfasında kapak gizlenir) ve kullanıcının "İndir" dediği kitaplar (Kur'an, Risale-i Nur…)
-// internetsiz okunsun (ayrı BOOKS_CACHE_NAME önbelleği; bkz. "Kitaplık (kitaplar)").
+// kullanıcı Kitaplık'tan indirdiği kitap ve makale koleksiyonlarını internet olmadan okuyabilsin.
 // Uygulama kabuğu (app-shell.html, public/app/*.js, paketler, parçalar, yazı tipleri) ve bu sekmelerin
 // herkese açık verileri saklanır.
 // Oturum gerektiren grup/okuma API'leri, POST istekleri ve diğer siteler hiç saklanmaz (doğrudan ağa gider).
@@ -53,21 +50,19 @@ const FONT_HOSTS = new Set(['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.g
 // Tefekkür bölümlerinin verisi (src/server/modules/inspiration/tefekkur.service.js kategorileri).
 const TEFEKKUR_TEXT_CATEGORIES = ['ayet', 'hadis', 'dua', 'risale'];
 const TEFEKKUR_IMAGE_CATEGORIES = ['risale'];
-// articles.js loadPreview adresiyle aynı tutulur (PREVIEW_PER_CATEGORY = 4).
-const ARTICLES_PREVIEW_URL = '/api/articles/preview?perCategory=4';
 // Tam metni hazır tüm makaleler (~1 MB metin). Okuma sayfası (`/api/articles/<slug>`) ve kategori
 // sayfaları (`/api/articles?category=`) internetsizken bu paketten yanıtlanır.
 const ARTICLES_OFFLINE_URL = '/api/articles/offline';
+const ARTICLES_CACHE_NAME = 'rotakip-articles-v1';
+const ARTICLE_DOWNLOAD_SIZE_HEADER = 'X-RotaKip-Download-Size';
 const ARTICLE_DETAIL_PATTERN = /^\/api\/articles\/(?!(?:preview|search|offline)$)([a-z0-9-]{1,120})$/i;
 const ARTICLE_LIST_MAX_LIMIT = 12;
 const OFFLINE_DATA_URLS = [
   '/esmaulhusna.json',
-  ARTICLES_PREVIEW_URL,
-  ARTICLES_OFFLINE_URL,
   '/api/prayer-locations',
   ...TEFEKKUR_TEXT_CATEGORIES.map(category => `/api/tefekkur/texts/${category}`)
 ];
-// Makale görselleri başka sitelerdedir ve saklanmaz; internetsizken kartlarda bu görsel çıkar (articles.js).
+// Kapağı bulunamayan makale kartlarında kullanılır (articles.js).
 const ARTICLE_FALLBACK_IMAGE = '/images/default-article.png';
 // Okuma sayfasının serif yazı tipi (articles.css `RoTaKip Reader`); internetsiz okurken de aynı görünsün.
 const ARTICLE_READER_FONTS = ['latin-400', 'latin-ext-400', 'latin-700', 'latin-ext-700']
@@ -93,8 +88,6 @@ const NETWORK_FIRST_PATTERNS = [
   /^\/api\/prayer-locations$/,
   /^\/api\/prayer-times$/,
   /^\/api\/tefekkur\/(?:texts|images)\/[\w-]+$/,
-  // Makale önizlemesi. Kategori sayfaları ve makale metinleri ayrıca ele alınır; arama internet ister.
-  /^\/api\/articles\/preview$/,
   // Kitap listesi. Kitap künyesi ve bölümleri ayrıca ele alınır (BOOK_API_PATTERN).
   /^\/api\/books$/
 ];
@@ -145,7 +138,7 @@ self.addEventListener('message', event => {
     }));
     return;
   }
-  // Kitap indirme/kaldırma/listeleme (src/client/features/articles/book-downloads.js); yanıt mesaj kanalından döner.
+  // Kitaplık indirmeleri (src/client/features/articles/book-downloads.js); yanıt mesaj kanalından döner.
   if (typeof type === 'string' && type.startsWith('book-')) {
     event.waitUntil(handleBookMessage(event.data, event.ports?.[0]));
   }
@@ -167,6 +160,10 @@ self.addEventListener('fetch', event => {
     }
     if (url.searchParams.has('v') && /\.min\.(?:js|css)$/.test(url.pathname)) {
       event.respondWith(handleVersionedAsset(request));
+      return;
+    }
+    if (url.pathname === '/api/articles/preview') {
+      event.respondWith(handleArticlePreview(request, url));
       return;
     }
     const articleDetail = url.pathname.match(ARTICLE_DETAIL_PATTERN);
@@ -387,13 +384,67 @@ async function cacheTefekkurImages() {
 
 // ---------- Kitaplık (makaleler) ----------
 
-// Makale paketindeki her makalenin kendi sunucumuzdaki görseli (public/images/articles/<slug>.webp) saklanır.
-async function cacheArticleImages() {
-  const articles = await readOfflineArticles();
-  const urls = [...new Set(articles
+function articleImageUrls(articles) {
+  return [...new Set(articles
     .map(article => article?.image_url)
     .filter(url => typeof url === 'string' && /^\/images\/articles\/[\w-]+\.webp$/.test(url)))];
-  await runLimited(urls, 3, url => cacheIfMissing(url));
+}
+
+async function readArticleDownload() {
+  const cached = await matchArticlePackage();
+  return cached ? { bytes: Number(cached.headers.get(ARTICLE_DOWNLOAD_SIZE_HEADER)) || 0 } : null;
+}
+
+async function matchArticlePackage() {
+  const cache = await caches.open(ARTICLES_CACHE_NAME);
+  return (await cache.match(ARTICLES_OFFLINE_URL)) || matchCache(ARTICLES_OFFLINE_URL);
+}
+
+async function downloadArticles(onProgress) {
+  const response = await fetch(ARTICLES_OFFLINE_URL, { cache: 'no-cache' });
+  if (!response.ok) throw new Error('Makale paketi alınamadı');
+  const text = await response.text();
+  const data = JSON.parse(text);
+  if (!data?.success || !Array.isArray(data.articles)) throw new Error('Makale paketi okunamadı');
+
+  const cache = await caches.open(ARTICLES_CACHE_NAME);
+  const urls = articleImageUrls(data.articles);
+  let bytes = new TextEncoder().encode(text).length;
+  let completed = 1;
+  const total = urls.length + 1;
+  onProgress(completed, total);
+  await runLimited(urls, 3, async url => {
+    const cached = await cache.match(url);
+    const image = cached || await matchCache(url) || await fetch(url);
+    if (image.ok) {
+      const size = (await image.clone().blob()).size;
+      if (!cached) await cache.put(url, image);
+      bytes += size;
+    } else if (image.status !== 404 && image.status !== 410) {
+      throw new Error('Makale görseli alınamadı');
+    }
+    onProgress(++completed, total);
+  });
+  if (completed < total) throw new Error('Makale görselleri indirilemedi');
+
+  await cache.put(ARTICLES_OFFLINE_URL, new Response(text, {
+    headers: { 'Content-Type': 'application/json; charset=utf-8', [ARTICLE_DOWNLOAD_SIZE_HEADER]: String(bytes) }
+  }));
+  offlineArticlesPromise = null;
+}
+
+async function removeArticles() {
+  // Önceki sürümlerin otomatik indirdiği paket genel önbellekte bulunabilir.
+  const cache = await caches.open(CACHE_NAME);
+  const legacy = await cache.match(ARTICLES_OFFLINE_URL);
+  if (legacy) {
+    const data = await legacy.json().catch(() => null);
+    const urls = articleImageUrls(Array.isArray(data?.articles) ? data.articles : []);
+    await Promise.all(urls.map(url => cache.delete(url)));
+    await cache.delete(ARTICLES_OFFLINE_URL);
+  }
+  await caches.delete(ARTICLES_CACHE_NAME);
+  offlineArticlesPromise = null;
 }
 
 function jsonResponse(body) {
@@ -407,8 +458,8 @@ let offlineArticlesPromise = null;
 
 function readOfflineArticles() {
   if (!offlineArticlesPromise) {
-    offlineArticlesPromise = (async () => {
-      const cached = await matchCache(ARTICLES_OFFLINE_URL);
+    const pending = (async () => {
+      const cached = await matchArticlePackage();
       if (!cached) return [];
       const data = await cached.json();
       return Array.isArray(data?.articles) ? data.articles : [];
@@ -417,25 +468,26 @@ function readOfflineArticles() {
       return [];
     });
     // Paket henüz inmediyse sonraki istek yeniden bakar.
-    offlineArticlesPromise.then(articles => {
-      if (!articles.length) offlineArticlesPromise = null;
+    offlineArticlesPromise = pending;
+    pending.then(articles => {
+      if (!articles.length && offlineArticlesPromise === pending) offlineArticlesPromise = null;
     });
   }
   return offlineArticlesPromise;
 }
 
-// Okuma sayfası: önce ağ (açılan makale ayrıca saklanır); internet yoksa saklanan yanıt ya da paket.
+// Okuma sayfası: önce ağ (açılan makale ayrıca saklanır), sonra indirilen paket ve saklanan tekil yanıt.
 async function handleArticleDetail(request, key) {
   try {
     const response = await fetch(request);
     if (response.ok) await putInCache(request, response.clone());
     return response;
   } catch (error) {
-    const cached = await matchCache(request);
-    if (cached) return cached;
     const articles = await readOfflineArticles();
     const article = articles.find(item => item?.slug === key || String(item?.id || '').toLowerCase() === key);
     if (article) return jsonResponse({ success: true, article });
+    const cached = await matchCache(request);
+    if (cached) return cached;
     throw error;
   }
 }
@@ -446,7 +498,6 @@ function clampInteger(value, fallback, min, max) {
   return Math.min(Math.max(parsed, min), max);
 }
 
-// Kategori sayfası: önce ağ; internet yoksa saklanan sayfa, o da yoksa paketten aynı biçimde bir sayfa.
 // Makale kategorileri sunucuda Türkçe gösterilir; eski internetsiz paketteki İngilizce adlar da eşleşsin.
 const ARTICLE_CATEGORY_RENAMES = { 'Think It': 'Düşün', 'Use It': 'Anla' };
 
@@ -454,29 +505,61 @@ function canonicalArticleCategory(name) {
   return Object.hasOwn(ARTICLE_CATEGORY_RENAMES, name) ? ARTICLE_CATEGORY_RENAMES[name] : name;
 }
 
+function articleSummary({ content: _content, ...article }) {
+  return article;
+}
+
+async function handleArticlePreview(request, url) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) await putInCache(request, response.clone());
+    return response;
+  } catch (error) {
+    const articles = await readOfflineArticles();
+    if (!articles.length) {
+      const cached = await matchCache(request);
+      if (cached) return cached;
+      throw error;
+    }
+    const limit = clampInteger(url.searchParams.get('perCategory'), 4, 1, 8);
+    const categories = new Map();
+    for (const article of articles) {
+      const category = canonicalArticleCategory(article.category);
+      if (!categories.has(category)) categories.set(category, { category, articles: [], total: 0 });
+      const entry = categories.get(category);
+      entry.total += 1;
+      if (entry.articles.length < limit) entry.articles.push({ ...articleSummary(article), category });
+    }
+    return jsonResponse({ success: true, categories: [...categories.values()] });
+  }
+}
+
+// Kategori sayfası: önce ağ, sonra indirilen paketten üretilen sayfa ve saklanan tekil yanıt.
 async function handleArticleList(request, url) {
   try {
     const response = await fetch(request);
     if (response.ok) await putInCache(request, response.clone());
     return response;
   } catch (error) {
-    const cached = await matchCache(request);
-    if (cached) return cached;
     const category = canonicalArticleCategory(url.searchParams.get('category'));
     const all = (await readOfflineArticles())
       .filter(article => canonicalArticleCategory(article?.category) === category)
       .map(article => ({ ...article, category }));
-    if (!category || !all.length) throw error;
+    if (!category || !all.length) {
+      const cached = await matchCache(request);
+      if (cached) return cached;
+      throw error;
+    }
     const offset = clampInteger(url.searchParams.get('offset'), 0, 0, 100000);
     const limit = clampInteger(url.searchParams.get('limit'), 6, 1, ARTICLE_LIST_MAX_LIMIT);
     // Kart listesinde tam metin taşınmaz (sunucunun liste yanıtıyla aynı alanlar).
-    const articles = all.slice(offset, offset + limit).map(({ content: _content, ...article }) => article);
+    const articles = all.slice(offset, offset + limit).map(articleSummary);
     return jsonResponse({ success: true, articles, total: all.length, hasMore: offset + articles.length < all.length });
   }
 }
 
 // ---------- Kitaplık (kitaplar) ----------
-// Kullanıcı bir kitabı "İndir" deyince (book-downloads.js → `book-download` mesajı) kitabın tam paketi
+// Kullanıcı bir koleksiyonu indirince (book-downloads.js) her kitabın tam paketi
 // (`/api/books/<slug>/package`: tüm sure/sayfalar + aynı bölümleri paylaşan kitapların künyeleri)
 // BOOKS_CACHE_NAME'e yazılır. İndirilmiş kitabın künye ve bölüm istekleri bundan sonra internet olsa da
 // paketten yanıtlanır (anında, internetsiz). İndirilmemiş kitaplar ağdan gelir; açılan sayfalar
@@ -634,6 +717,7 @@ function downloadBook(slug, onProgress = () => {}) {
       index.books[book.slug] = {
         base: data.base,
         title: book.title,
+        kind: book.kind,
         contentVersion: data.contentVersion,
         downloadedAt,
         bytes: total || new TextEncoder().encode(text).length
@@ -678,6 +762,51 @@ async function refreshDownloadedBooks() {
   await runLimited(stale, 1, base => downloadBook(base));
 }
 
+async function downloadBookCollection(kind, onProgress) {
+  const response = await networkFirst('/api/books');
+  if (!response.ok) throw new Error('Kitap listesi alınamadı');
+  const data = await response.json();
+  const books = (Array.isArray(data.books) ? data.books : []).filter(book => book.kind === kind);
+  if (!books.length) throw new Error('Koleksiyonda indirilecek kitap bulunamadı');
+
+  let index = await readBooksIndex();
+  const cache = await openBooksCache();
+  const bases = [...new Set(books.map(book => book.contentOf || book.slug))];
+  onProgress(0, bases.length);
+  for (const [position, base] of bases.entries()) {
+    const group = books.filter(book => (book.contentOf || book.slug) === base);
+    const current = group.every(book => {
+      const entry = index.books[book.slug];
+      return entry && entry.contentVersion === book.contentVersion;
+    });
+    if (!current || !await cache.match(bookPackageKey(base))) index = await downloadBook(base);
+    onProgress(position + 1, bases.length);
+  }
+}
+
+async function removeBookCollection(kind) {
+  const index = await readBooksIndex();
+  const bases = new Set();
+  for (const [slug, entry] of Object.entries(index.books)) {
+    // Eski indirme kayıtlarında tür yalnızca paketin künyesinde bulunur.
+    const bookKind = entry.kind || (await readBookPackage(entry.base))?.books.get(slug)?.kind;
+    if (bookKind === kind) bases.add(entry.base);
+  }
+  for (const base of bases) {
+    const slug = Object.keys(index.books).find(key => index.books[key].base === base);
+    await removeBook(slug);
+  }
+}
+
+// Aynı cihazdaki istekler ve arka plan güncellemesi kitap dizinini sırayla değiştirir.
+let downloadQueue = Promise.resolve();
+
+function queueDownload(operation) {
+  const task = downloadQueue.then(operation);
+  downloadQueue = task.catch(() => {});
+  return task;
+}
+
 async function handleBookMessage(data, port) {
   const reply = message => {
     try {
@@ -687,17 +816,25 @@ async function handleBookMessage(data, port) {
     }
   };
   try {
-    let index;
+    const progress = (loaded, total) => reply({ type: 'progress', loaded, total });
+    const { collection } = data;
     if (data.type === 'book-download') {
-      index = await downloadBook(data.slug, (loaded, total) => reply({ type: 'progress', loaded, total }));
+      await queueDownload(() => downloadBook(data.slug, progress));
     } else if (data.type === 'book-remove') {
-      index = await removeBook(data.slug);
-    } else if (data.type === 'book-list') {
-      index = await readBooksIndex();
-    } else {
+      await queueDownload(() => removeBook(data.slug));
+    } else if (data.type === 'book-download-collection' || data.type === 'book-remove-collection') {
+      if (!['kuran', 'risale', 'makaleler'].includes(collection)) throw new Error('Geçersiz koleksiyon');
+      await queueDownload(() => {
+        if (data.type === 'book-download-collection') {
+          return collection === 'makaleler' ? downloadArticles(progress) : downloadBookCollection(collection, progress);
+        }
+        return collection === 'makaleler' ? removeArticles() : removeBookCollection(collection);
+      });
+    } else if (data.type !== 'book-list') {
       throw new Error('Bilinmeyen kitap isteği');
     }
-    reply({ type: 'result', ok: true, books: index.books });
+    const [{ books }, articles] = await Promise.all([readBooksIndex(), readArticleDownload()]);
+    reply({ type: 'result', ok: true, books, articles });
   } catch (error) {
     console.warn('Kitap isteği tamamlanamadı:', error);
     reply({ type: 'result', ok: false, message: error?.message || 'Kitap isteği tamamlanamadı' });
@@ -715,12 +852,6 @@ async function warmOfflineContent({ prayerLocationId } = {}) {
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerMonthUrl(locationId, istanbulMonthKey())) : null,
     cacheFonts()
   ].filter(Boolean));
-  // Yeni makale paketi bir sonraki internetsiz istekte okunur.
-  offlineArticlesPromise = null;
-  // Kullanıcının indirdiği kitaplar görsellerden önce güncellenir (yalnız sürümü değişenler iner).
-  await refreshDownloadedBooks().catch(error => console.warn('İndirilen kitaplar güncellenemedi:', error));
-  // Görseller en sona bırakılır: en büyük indirmeler bunlardır (Tefekkür ~6 MB, makaleler ~34 MB) ve
-  // yalnızca bir kez iner; inenler atlanır, yarıda kalan indirme bir sonraki tazelemede kaldığı yerden sürer.
+  await queueDownload(refreshDownloadedBooks).catch(error => console.warn('İndirilen kitaplar güncellenemedi:', error));
   await cacheTefekkurImages();
-  await cacheArticleImages();
 }

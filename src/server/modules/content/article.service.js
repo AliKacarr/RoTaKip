@@ -187,7 +187,7 @@ function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFA
   }
 
   // Uygulamanın internetsiz okuma paketi: tam metni hazır tüm makaleler (kategori, `_id` sırasıyla).
-  // Toplam ~1 MB metindir; kısa süre bellekte tutulur, uygulama 12 saatte bir indirir.
+  // Toplam ~1 MB metindir; Kitaplık'tan indirildiğinde gönderilir ve kısa süre bellekte tutulur.
   async function listOfflineArticles() {
     if (offlineCache && now() - offlineCache.createdAt < cacheTtlMs) return offlineCache.promise;
     const promise = (async () => {

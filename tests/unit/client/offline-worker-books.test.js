@@ -61,29 +61,45 @@ function makePackage(version) {
     base: 'kuran-i-kerim',
     contentVersion: version,
     books: [
-      { slug: 'kuran-i-kerim', title: "Kur'an-ı Kerim", unit: 'sure', sectionCount: 3, contentVersion: version },
-      { slug: 'mealli-kuran-i-kerim', title: "Mealli Kur'an-ı Kerim", unit: 'sure', sectionCount: 3, contentOf: 'kuran-i-kerim', contentVersion: version }
+      { slug: 'kuran-i-kerim', title: "Kur'an-ı Kerim", kind: 'kuran', unit: 'sure', sectionCount: 3, contentVersion: version },
+      { slug: 'mealli-kuran-i-kerim', title: "Mealli Kur'an-ı Kerim", kind: 'kuran', unit: 'sure', sectionCount: 3, contentOf: 'kuran-i-kerim', contentVersion: version }
     ],
     sections: [1, 2, 3].map(index => ({ index, title: `Sure ${index}`, ayat: [{ n: 1, ar: 'x', meal: `${version}-${index}` }] }))
   };
 }
 
+const RISALE_BOOKS = [
+  { slug: 'sozler', title: 'Sözler', kind: 'risale', unit: 'sayfa', firstPage: 1, lastPage: 1, contentVersion: 'v1' },
+  { slug: 'mektubat', title: 'Mektubat', kind: 'risale', unit: 'sayfa', firstPage: 1, lastPage: 1, contentVersion: 'v1' }
+];
+
 function loadWorker() {
   const listeners = {};
   const fetchLog = [];
-  const state = { online: true, packageVersion: 'v1', listVersion: 'v1' };
+  const state = { online: true, packageVersion: 'v1', listVersion: 'v1', failPath: null };
   const cacheStorage = createCacheStorage();
 
   async function fakeFetch(input) {
     const url = new URL(typeof input === 'string' ? input : input.url, ORIGIN);
     fetchLog.push(url.pathname + url.search);
     if (!state.online) throw new TypeError('Failed to fetch');
+    if (url.pathname === state.failPath) return new Response(null, { status: 503 });
     if (url.pathname === '/api/books/kuran-i-kerim/package' || url.pathname === '/api/books/mealli-kuran-i-kerim/package') {
       const body = JSON.stringify(makePackage(state.packageVersion));
       return new Response(body, { headers: { 'X-Package-Size': String(Buffer.byteLength(body)) } });
     }
+    const risale = RISALE_BOOKS.find(book => `/api/books/${book.slug}/package` === url.pathname);
+    if (risale) {
+      return Response.json({ success: true, base: risale.slug, contentVersion: risale.contentVersion, books: [risale], sections: [{ index: 1, text: risale.title }] });
+    }
     if (url.pathname === '/api/books') {
-      return Response.json({ success: true, books: [{ slug: 'kuran-i-kerim', contentVersion: state.listVersion }] });
+      return Response.json({ success: true, books: [...makePackage(state.listVersion).books, ...RISALE_BOOKS] });
+    }
+    if (url.pathname === '/api/articles/offline') {
+      return Response.json({ success: true, articles: [
+        { slug: 'makale-a', title: 'Makale A', category: 'Think It', content: ['Tam metin'], image_url: '/images/articles/makale-a.webp' },
+        { slug: 'makale-b', title: 'Makale B', category: 'Think It', content: ['İkinci metin'], image_url: '/images/articles/makale-b.webp' }
+      ] });
     }
     return Response.json({ success: true, from: 'network', path: url.pathname });
   }
@@ -213,4 +229,57 @@ test('işçi: bozuk sayfa sorgusu paketten yanıtlanmaz, bilinmeyen kitap isteğ
   assert.equal(unknown.ok, false);
   const badSlug = (await worker.message({ type: 'book-download', slug: '../x' })).at(-1);
   assert.equal(badSlug.ok, false);
+});
+
+test('işçi: Kur’an koleksiyonu ortak paketi bir kez indirir, Risale külliyatı kesilen yerden tamamlanır', async () => {
+  const worker = loadWorker();
+  const download = collection => worker.message({ type: 'book-download-collection', collection });
+  const list = async () => (await worker.message({ type: 'book-list' })).at(-1).books;
+  assert.equal((await download('kuran')).at(-1).ok, true);
+  assert.equal(worker.fetchLog.filter(url => url.endsWith('/package')).length, 1);
+
+  worker.state.failPath = '/api/books/mektubat/package';
+  assert.equal((await download('risale')).at(-1).ok, false);
+  assert.ok((await list()).sozler);
+  assert.ok(!(await list()).mektubat);
+  worker.state.failPath = null;
+  assert.equal((await download('risale')).at(-1).ok, true);
+  assert.equal(worker.fetchLog.filter(url => url === '/api/books/sozler/package').length, 1);
+
+  worker.state.online = false;
+  const book = await worker.request('/api/books/mektubat/sections?from=1');
+  assert.equal(book.sections[0].text, 'Mektubat');
+  const removed = (await worker.message({ type: 'book-remove-collection', collection: 'risale' })).at(-1);
+  assert.deepEqual(Object.keys(removed.books).sort(), ['kuran-i-kerim', 'mealli-kuran-i-kerim']);
+});
+
+test('işçi: açılışta makale paketi inmez, elle indirilen paket çevrimdışı önizleme, metin ve görsel sağlar', async () => {
+  const worker = loadWorker();
+  await worker.message({ type: 'warm-offline-content' });
+  assert.ok(!worker.fetchLog.some(url => url.startsWith('/api/articles/') || url.startsWith('/images/articles/')));
+
+  const download = () => worker.message({ type: 'book-download-collection', collection: 'makaleler' });
+  worker.state.failPath = '/images/articles/makale-b.webp';
+  assert.equal((await download()).at(-1).ok, false);
+  assert.equal((await worker.message({ type: 'book-list' })).at(-1).articles, null);
+  worker.state.failPath = null;
+  assert.ok((await download()).at(-1).articles.bytes > 0);
+  assert.equal(worker.fetchLog.filter(url => url === '/images/articles/makale-a.webp').length, 1);
+
+  await worker.request('/api/articles/preview?perCategory=1');
+  await worker.request('/api/articles?category=D%C3%BC%C5%9F%C3%BCn&offset=1&limit=1');
+  worker.state.online = false;
+  const preview = await worker.request('/api/articles/preview?perCategory=1');
+  assert.equal(preview.categories[0].category, 'Düşün');
+  assert.equal(preview.categories[0].total, 2);
+  assert.equal(preview.categories[0].articles.length, 1);
+  assert.ok(!Object.hasOwn(preview.categories[0].articles[0], 'content'));
+  assert.equal((await worker.request('/api/articles?category=D%C3%BC%C5%9F%C3%BCn&offset=1&limit=1')).articles[0].slug, 'makale-b');
+  assert.deepEqual((await worker.request('/api/articles/makale-a')).article.content, ['Tam metin']);
+  assert.ok(await worker.cacheStorage.match('/images/articles/makale-a.webp'));
+
+  const removed = (await worker.message({ type: 'book-remove-collection', collection: 'makaleler' })).at(-1);
+  assert.equal(removed.articles, null);
+  assert.ok(!await worker.cacheStorage.match('/images/articles/makale-a.webp'));
+  await assert.rejects(worker.request('/api/articles/makale-a'), /Failed to fetch/);
 });

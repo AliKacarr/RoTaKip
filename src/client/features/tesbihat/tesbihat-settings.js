@@ -35,7 +35,7 @@
     const SETTING_FAILED_MESSAGE = 'Bu ayar ekranı açılamadı. Telefonun Ayarlar › Uygulamalar › RoTaKip bölümüne bakın.';
     // Android'in izin penceresi gösterilmeden gelen ret (izin kalıcı reddedilmiş) bundan kısa sürer.
     const PROMPT_SHOWN_MS = 600;
-    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'slot', 'theme', 'size', 'target'];
+    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'slot', 'theme', 'size', 'target', 'preview'];
 
     let root = null;
     let state = null;
@@ -350,8 +350,7 @@
         `;
     }
 
-    // Zikirmatik aracı (ZikirmatikWidgetRenderer.java): sayaç uygulamadaki Zikirmatik ile ortaktır. Düğme aracın 2×2
-    // önizlemesidir (ad, halka + sayı); sağındaki boş hücreler ana ekran ızgarasını andırır.
+    // Her iki önizleme, ilk yerleşimi 2×2 olan aynı Zikirmatik aracını ekler.
     function zikirmatikWidgetHtml() {
         const slot = '<span class="tesbihat-widget-slot" aria-hidden="true"></span>';
         return `
@@ -361,11 +360,16 @@
                     <div class="tesbihat-widget-board">
                         <button type="button" class="tesbihat-widget-tile is-kare is-zikir" data-action="pin" data-size="zikirmatik" aria-label="Zikirmatik aracı (2×2) ekle">
                             <span class="tesbihat-widget-name">Zikirmatik</span>
-                            <span class="tesbihat-widget-zikir-ring" aria-hidden="true">17</span>
+                            <span class="tesbihat-widget-zikir-ring" aria-hidden="true">22</span>
                             <span class="tesbihat-widget-cells">2×2</span>
                             <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
                         </button>
-                        ${slot}${slot}${slot}${slot}
+                        <button type="button" class="tesbihat-widget-tile is-mini is-zikir" data-action="pin" data-size="zikirmatik" data-preview="compact" aria-label="Zikirmatik aracı (2×2) ekle, 1×1 önizleme">
+                            <span class="tesbihat-widget-zikir-ring" aria-hidden="true">
+                                <span>11 <small>/ 33</small></span>
+                            </span>
+                        </button>
+                        ${slot}${slot}${slot}
                     </div>
                 </div>
             </section>

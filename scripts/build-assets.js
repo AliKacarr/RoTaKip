@@ -187,9 +187,9 @@ const bundles = {
     ]
   },
   articles: {
-    sourceRoot: path.join(clientSourcePath, 'features', 'articles'),
-    css: ['articles.css', 'books.css'],
-    js: ['book-downloads.js', 'books.js', 'articles.js']
+    sourceRoot: clientSourcePath,
+    css: ['shared/bottom-sheet.css', 'features/articles/articles.css', 'features/articles/books.css'],
+    js: ['shared/bottom-sheet.js', 'features/articles/book-downloads.js', 'features/articles/books.js', 'features/articles/articles.js']
   }
 };
 
