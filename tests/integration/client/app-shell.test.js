@@ -646,9 +646,8 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
 
   // Koleksiyonlar Sayfam ile aynı paneli kullanır, kitabın içindekiler paneli kendi görünümündedir.
   assert.match(fragment, /id="libraryBookSheet" class="library-sheet" hidden>\s*<div class="library-sheet-panel" role="dialog" aria-modal="true"[\s\S]*?data-library-sheet-close aria-label="Kapat"/);
-  assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet',\s*onOpening: sheet => this\.fillCollectionSheet\(collection, sheet\)/);
+  assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet',\s*onOpened: sheet => this\.fillCollectionSheet\(collection, sheet\)/);
   assert.match(styles, /\.library-collection-sheet\s*\{[^}]*height: min\(78dvh, 640px\);/);
-  assert.match(styles, /\.rk-sheet\.library-collection-sheet:not\(\.is-ready\) \.rk-sheet-body\s*\{\s*opacity: 1;/);
   assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet\)/);
   assert.match(books, /if \(sheet\.parentElement !== document\.body\) document\.body\.appendChild\(sheet\);/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);

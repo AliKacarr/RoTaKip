@@ -707,7 +707,7 @@
                 title: collection.title,
                 subtitle: `${collection.quote} (${collection.source})`,
                 className: 'library-collection-sheet',
-                onOpening: sheet => this.fillCollectionSheet(collection, sheet)
+                onOpened: sheet => this.fillCollectionSheet(collection, sheet)
             });
         }
 

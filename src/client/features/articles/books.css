@@ -574,10 +574,6 @@ html[data-keyboard-open] .library-collection-sheet {
   min-height: 0;
 }
 
-.rk-sheet.library-collection-sheet:not(.is-ready) .rk-sheet-body {
-  opacity: 1;
-}
-
 .library-collection-sheet .rk-sheet-body[aria-busy="true"] {
   display: grid;
   align-content: center;

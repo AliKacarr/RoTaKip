@@ -2,7 +2,7 @@
  * Alttan açılan panel (bottom sheet). Telefonda ekranın altına yapışır, geniş ekranda
  * ortalanmış pencere olur. Esc, arka plana dokunma, kapatma düğmesi ve aşağı sürükleme kapatır.
  *
- *   const sheet = window.RoTaKipBottomSheet.open({ title, subtitle, content, className, backdropClassName, onOpening, onClose });
+ *   const sheet = window.RoTaKipBottomSheet.open({ title, subtitle, content, className, backdropClassName, onOpened, onClose });
  *   sheet.body   // içerik kapsayıcısı
  *   sheet.close()
  */
@@ -72,6 +72,7 @@
     document.body.classList.add('rk-sheet-open');
 
     let closed = false;
+    let openingTimer = 0;
     const api = {
       element: sheet,
       body,
@@ -105,6 +106,8 @@
       const index = openSheets.indexOf(api);
       if (index >= 0) openSheets.splice(index, 1);
       document.removeEventListener('keydown', onKeyDown);
+      sheet.removeEventListener('transitionend', onOpenTransitionEnd);
+      window.clearTimeout(openingTimer);
       if (resizeObserver) resizeObserver.disconnect();
       if (contentObserver) contentObserver.disconnect();
       backdrop.classList.remove('is-open');
@@ -303,21 +306,15 @@
     sheet.addEventListener('touchend', endDrag);
     sheet.addEventListener('touchcancel', endDrag);
 
-    function revealBody() {
-      if (sheet.classList.contains('is-ready')) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        sheet.classList.add('is-ready');
-        return;
-      }
-      let timer = 0;
-      const ready = () => {
-        sheet.removeEventListener('transitionend', onEnd);
-        window.clearTimeout(timer);
-        sheet.classList.add('is-ready');
-      };
-      const onEnd = event => { if (event.target === sheet && event.propertyName === 'transform') ready(); };
-      sheet.addEventListener('transitionend', onEnd);
-      timer = window.setTimeout(ready, 420);
+    function finishOpening() {
+      sheet.removeEventListener('transitionend', onOpenTransitionEnd);
+      window.clearTimeout(openingTimer);
+      sheet.classList.add('is-ready');
+      if (typeof options.onOpened === 'function') options.onOpened(api);
+    }
+
+    function onOpenTransitionEnd(event) {
+      if (event.target === sheet && event.propertyName === 'transform') finishOpening();
     }
 
     openSheets.push(api);
@@ -329,15 +326,15 @@
       window.requestAnimationFrame(() => {
         if (closed) return;
         backdrop.classList.add('is-open');
-        // Panel tam boyuyla yükselir; içerik (gövde) açılış bitince yumuşakça belirir.
-        revealBody();
         const autofocus = sheet.querySelector('[data-autofocus]') || closeButton;
         autofocus.focus({ preventScroll: true });
-        if (typeof options.onOpening === 'function') {
-          // Panelin ilk açılış karesini, ertelenen içerik hazırlığından önce çiz.
-          window.requestAnimationFrame(() => {
-            if (!closed) options.onOpening(api);
-          });
+        if (closed) return;
+        // Panel tam boyuyla yükselir; içerik açılış bitince hazırlanır ve belirir.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          finishOpening();
+        } else {
+          sheet.addEventListener('transitionend', onOpenTransitionEnd);
+          openingTimer = window.setTimeout(finishOpening, 420);
         }
       });
     });
