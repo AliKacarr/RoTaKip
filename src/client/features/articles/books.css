@@ -717,7 +717,6 @@ body.library-sheet-open {
 }
 
 .library-tile {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -765,19 +764,6 @@ body.library-sheet-open {
   line-height: 1.22;
   overflow-wrap: normal;
   hyphens: manual;
-}
-
-.library-tile-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: none;
-  color: var(--articles-accent);
-  font-size: 15px;
-}
-
-.library-tile.is-downloaded .library-tile-badge {
-  display: block;
 }
 
 /* ---------- Ortak düğmeler ve listeler (kitap paneli) ---------- */

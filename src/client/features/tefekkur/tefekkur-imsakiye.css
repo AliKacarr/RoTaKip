@@ -173,23 +173,9 @@
     border-top: 1px solid #eef0f3;
 }
 
-.tefekkur-page .tefekkur-imsakiye-table tbody tr.is-past > * {
-    color: #a3a9b3;
-}
-
-.tefekkur-page .tefekkur-imsakiye-table tbody tr.is-past th strong {
-    color: #8d949e;
-}
-
-/* Cuma günleri gün adı bölüm rengiyle yazılır. */
-.tefekkur-page .tefekkur-imsakiye-table tbody tr.is-friday th small {
-    color: var(--section-color);
-    font-weight: 800;
-}
-
 .tefekkur-page .tefekkur-imsakiye-table tbody tr.is-today > * {
     color: var(--tf-text);
-    background: var(--section-tint);
+    background: color-mix(in srgb, var(--section-color) 18%, #fff);
     font-weight: 700;
 }
 
@@ -197,8 +183,7 @@
     box-shadow: inset 4px 0 0 var(--section-color);
 }
 
-.tefekkur-page .tefekkur-imsakiye-table tbody tr.is-today th strong,
-.tefekkur-page .tefekkur-imsakiye-table tbody tr.is-today th small {
+.tefekkur-page .tefekkur-imsakiye-table tbody tr.is-today th strong {
     color: var(--section-dark);
 }
 

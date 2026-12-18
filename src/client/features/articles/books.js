@@ -112,11 +112,6 @@
         return String(number).replace(/\d/g, digit => String.fromCharCode(0x0660 + Number(digit)));
     }
 
-    function formatBytes(bytes) {
-        const mb = Number(bytes) / (1024 * 1024);
-        return mb >= 1 ? `${mb.toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(mb * 1024))} KB`;
-    }
-
     async function fetchJson(url) {
         const response = await fetch(url, { headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error(`${url} → ${response.status}`);
@@ -421,7 +416,7 @@
                 const downloads = await api.list();
                 if (this.downloads === previous) {
                     this.downloads = downloads;
-                    this.syncDownloadMarks();
+                    this.syncDownloadStatus();
                 }
             } catch (error) {
                 console.warn('İndirilen kitaplar okunamadı:', error);
@@ -776,11 +771,8 @@
             tile.style.setProperty('--title-word', String(longest));
             text.append(title);
             const label = positionLabel(book);
-            const badge = icon('fa-solid fa-circle-check library-tile-badge');
-            badge.title = 'İndirildi';
             const cover = this.createCover(book, 'tile');
-            tile.append(cover, text, badge);
-            tile.classList.toggle('is-downloaded', Boolean(this.downloads.books[book.slug]));
+            tile.append(cover, text);
             tile.setAttribute('aria-label', `${book.title}. ${label || bookMetaLine(book)}${this.downloads.books[book.slug] ? '. İndirildi' : ''}`);
             item.appendChild(tile);
             return item;
@@ -797,10 +789,9 @@
             return box;
         }
 
-        syncDownloadMarks() {
+        syncDownloadStatus() {
             document.querySelectorAll('.library-tile[data-book-slug]').forEach(tile => {
                 const downloaded = Boolean(this.downloads.books[tile.dataset.bookSlug]);
-                tile.classList.toggle('is-downloaded', downloaded);
                 const label = tile.getAttribute('aria-label').replace(/\. İndirildi$/, '');
                 tile.setAttribute('aria-label', downloaded ? `${label}. İndirildi` : label);
             });
@@ -809,19 +800,14 @@
 
         collectionDownloadStatus(collection) {
             if (collection.articles) {
-                const entry = this.downloads.articles;
-                return { complete: Boolean(entry), removable: Boolean(entry), bytes: entry?.bytes || 0 };
+                const downloaded = Boolean(this.downloads.articles);
+                return { complete: downloaded, removable: downloaded };
             }
             const books = this.books.filter(collection.match);
             const slugs = new Set(books.map(book => book.slug));
-            const packages = new Map();
-            for (const [slug, entry] of Object.entries(this.downloads.books)) {
-                if (slugs.has(slug) || collection.match(entry)) packages.set(entry.base, entry.bytes);
-            }
             return {
                 complete: books.length > 0 && books.every(book => this.downloads.books[book.slug]),
-                removable: packages.size > 0,
-                bytes: [...packages.values()].reduce((sum, bytes) => sum + (Number(bytes) || 0), 0)
+                removable: Object.entries(this.downloads.books).some(([slug, entry]) => slugs.has(slug) || collection.match(entry))
             };
         }
 
@@ -851,11 +837,10 @@
                     holder.appendChild(status);
                     return;
                 }
-                const { complete, removable, bytes } = this.collectionDownloadStatus(collection);
+                const { complete, removable } = this.collectionDownloadStatus(collection);
                 if (complete) {
                     const done = el('span', 'library-download-done');
-                    const size = bytes ? ` · ${formatBytes(bytes)}` : '';
-                    done.append(icon('fa-solid fa-circle-check'), el('span', '', `İndirildi, internetsiz okunur${size}`));
+                    done.append(icon('fa-solid fa-circle-check'), el('span', '', 'Çevrimdışı okumaya hazır'));
                     holder.appendChild(done);
                 } else {
                     const download = el('button', 'library-button');
@@ -897,14 +882,14 @@
                         if (status) status.textContent = label;
                     }
                 });
-                this.showToast(removing ? 'Koleksiyon cihazdan kaldırıldı.' : 'Koleksiyon indirildi, internetsiz okunabilir.');
+                this.showToast(removing ? 'Koleksiyon cihazdan kaldırıldı.' : 'Koleksiyon çevrimdışı okumaya hazır.');
             } catch (error) {
                 console.warn('Koleksiyon işlemi tamamlanamadı:', error);
                 this.showToast(removing ? 'Koleksiyon kaldırılamadı.' : 'Koleksiyon indirilemedi. Tekrar deneyin.');
                 await this.refreshDownloads();
             } finally {
                 this.collectionTransfer = null;
-                this.syncDownloadMarks();
+                this.syncDownloadStatus();
             }
         }
 

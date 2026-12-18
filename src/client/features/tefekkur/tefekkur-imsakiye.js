@@ -188,9 +188,6 @@
         });
         const now = istanbulNow();
         body.querySelectorAll('tr.is-today').forEach(row => row.classList.remove('is-today'));
-        body.querySelectorAll('tr').forEach(row => {
-            row.classList.toggle('is-past', row.dataset.date < now.dateKey);
-        });
         const todayRow = body.querySelector(`tr[data-date="${now.dateKey}"]`);
         if (!todayRow) return;
         todayRow.classList.add('is-today');
@@ -210,7 +207,7 @@
     function rowHtml(dateKey, cells) {
         const [year, month, day] = dateKey.split('-').map(Number);
         const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-        return `<tr data-date="${window.escapeHtml(dateKey)}"${weekday === 5 ? ' class="is-friday"' : ''}><th scope="row"><strong>${String(day).padStart(2, '0')}</strong><small>${WEEKDAYS[weekday]}</small></th>${cells}</tr>`;
+        return `<tr data-date="${window.escapeHtml(dateKey)}"><th scope="row"><strong>${String(day).padStart(2, '0')}</strong><small>${WEEKDAYS[weekday]}</small></th>${cells}</tr>`;
     }
 
     function renderRows(times) {
