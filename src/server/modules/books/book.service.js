@@ -2,7 +2,7 @@
 
 // Kitaplık kitaplarını MongoDB'deki içerik koleksiyonlarından okur:
 //   books          kitap başına bir belge (künye, içindekiler, contentVersion)
-//   book_sections  okuma birimi başına bir belge ({ book, index }): sure, sayfa veya bâb
+//   book_sections  okuma birimi başına bir belge ({ book, index }): sure, sayfa, bâb veya vakit
 // Başka kitabın bölümlerini kullanan kitap (Mealli Kur'an, `contentOf`) o kitabın içindekileri ve
 // bölümleriyle döner; yalnız açılış görünümü (`defaultView`) farklıdır.
 
@@ -11,10 +11,10 @@ const SECTIONS_COLLECTION = 'book_sections';
 const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
 const MAX_SECTIONS_PER_REQUEST = 20;
 const BOOKS_CACHE_MS = 5 * 60 * 1000;
-// İndirme paketleri (her biri 0,2–1,7 MB) sürümüyle bellekte tutulur; en son kullanılan bu kadarı kalır.
+// İndirme paketleri sürümüyle bellekte tutulur; en son kullanılan bu kadarı kalır.
 const PACKAGE_CACHE_SIZE = 4;
 // Liste sırası: önce Kur'an, sonra Risale-i Nur (külliyat sırasıyla), sonra diğerleri.
-const KIND_ORDER = { kuran: 0, risale: 1 };
+const KIND_ORDER = { kuran: 0, cevsen: 1, tesbihat: 2, risale: 3 };
 const LIST_FIELDS = [
   'slug', 'title', 'author', 'kind', 'collection', 'order', 'unit', 'defaultView', 'contentOf',
   'sectionCount', 'ayahCount', 'pageCount', 'firstPage', 'lastPage', 'contentVersion'
@@ -116,7 +116,7 @@ function createBookService({ getCollection, now = () => Date.now() }) {
     const sections = await collection
       .find(
         { book: book.contentOf || book.slug, index: { $gte: start, $lte: end } },
-        { projection: { _id: 0, book: 0, updatedAt: 0 } }
+        { projection: { _id: 0, book: 0, updatedAt: 0, tafsir: 0 } }
       )
       .sort({ index: 1 })
       .toArray();
@@ -130,6 +130,20 @@ function createBookService({ getCollection, now = () => Date.now() }) {
       next: end < range.last ? end + 1 : null,
       sections
     };
+  }
+
+  async function getTafsir(slug, chapter, verse) {
+    const index = normalizePositiveInt(chapter);
+    const ayah = normalizePositiveInt(verse);
+    if (!index || !ayah) return { error: 'invalid' };
+    const book = await getBook(slug);
+    if (book?.kind !== 'kuran' || index > book.sectionCount) return null;
+    const collection = await getCollection(SECTIONS_COLLECTION);
+    const section = await collection.findOne(
+      { book: book.contentOf || book.slug, index },
+      { projection: { _id: 0, tafsir: { $elemMatch: { from: { $lte: ayah }, to: { $gte: ayah } } } } }
+    );
+    return section?.tafsir?.[0] || null;
   }
 
   /**
@@ -170,7 +184,7 @@ function createBookService({ getCollection, now = () => Date.now() }) {
     packageCache.clear();
   }
 
-  return { clearCache, getBook, getPackage, getSections, listBooks };
+  return { clearCache, getBook, getPackage, getSections, getTafsir, listBooks };
 }
 
 module.exports = {

@@ -19,7 +19,7 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
-    // Android durum ve gezinme çubukları, kabukta açık olan okuyucuya veya Shorts'a uyar.
+    // Android çubukları için iki nötr renk kullanılır. Gece okuması ve Shorts aynı koyu griyi paylaşır.
     function setupSystemBarsTheme() {
         const plugin = getPlugin('SystemBarsTheme');
         const tabContent = document.getElementById('tabContent');
@@ -37,14 +37,11 @@
                 if (reader) readerChanges.observe(reader, { attributes: true, attributeFilter: ['hidden', 'data-theme'] });
             }
 
-            const inShorts = document.body.classList.contains('videos-shorts-view');
-            const theme = reader && !reader.hidden
-                ? {
-                    dark: reader.dataset.theme === 'gece',
-                    color: window.getComputedStyle(reader).getPropertyValue('--library-reader-bg').trim() || '#fcfdfe'
-                }
-                : { dark: inShorts, color: inShorts ? '#3f3f3f' : '#f4f4f9' };
-            if (theme.dark === applied?.dark && theme.color === applied?.color) return;
+            const dark = reader && !reader.hidden
+                ? reader.dataset.theme === 'gece'
+                : document.body.classList.contains('videos-shorts-view');
+            if (dark === applied?.dark) return;
+            const theme = { dark, color: dark ? '#3f3f3f' : '#f4f4f9' };
             applied = theme;
             plugin.setTheme(theme).catch(() => {
                 if (applied === theme) applied = null;

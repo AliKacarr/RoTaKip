@@ -148,9 +148,15 @@ Tefekkür sekmesi (`/tefekkur`) tek route olarak çalışır; bölüm ve okuma b
 
 Kitaplık sekmesinin (`/kitaplik`, rota adı `library`) ana sayfasında Kur’an-ı Kerim, Risale-i Nur ve Makaleler koleksiyonları bulunur. Makaleler paneli arama ve iki sütunlu kategori kartlarını içerir. Kategori adresi `?kategori=<slug>`, makale adresi `?makale=<slug>` ile saklanır. Eski `/makaleler` adresi sorgusuyla birlikte 301 ile buraya yönlenir. `public/fragments/library.html` içindeki kategori kartlarının `data-category` değerleri veritabanındaki `articles.category` ile eşleşmelidir.
 
-Kur’an okuyucusundaki Mushaf görünümü, ayetleri kayıtlı 604 sayfanın içinde sağdan sola akıtır. Aynı sayfaya denk gelen sureler birlikte gösterilir. Arapça + Meal ve Meal görünümleri ayet düzenini kullanır. Görünüm seçicisi, okuyucu üst çubuğunda İçindekiler ve kitap bilgisi düğmesinin solunda yer alır.
+Kur’an okuyucusundaki Mushaf görünümü, ayetleri kayıtlı 604 sayfanın içinde sağdan sola akıtır. Aynı sayfaya denk gelen sureler birlikte gösterilir. Arapça + Meal ve Meal görünümleri ayet düzenini kullanır. Varsayılan meal Diyanet Vakfı’dır. Aa menüsünden Hayrat Neşriyat veya Ömer Nasuhi Bilmen de seçilebilir. İki Kur’an kitabı bu tercihi paylaşır.
+
+Her üç görünümde de ayete dokununca Elmalılı tefsiri aynı sayfadaki panelde açılır. Ortak meallerde panelden ayet seçilebilir. Birlikte açıklanan ayetlerin aralığı ve kaynakta yalnızca meal bulunan yerler belirtilir. `GET /api/books/:slug/tafsir/:sure/:ayah` ilgili açıklamayı `book_sections.tafsir` dizisinden okur. Normal sure yanıtlarında bu alan bulunmaz. İki Kur’an kitabının ortak çevrimdışı paketi diziyi içerir.
 
 Kur’an-ı Kerim koleksiyonu Cevşen-i Kebîr’i de içerir. `books` ve `book_sections` kayıtlarındaki 100 bâb ve kapanış duası, Arapça metin, okunuş ve Türkçe anlamıyla gösterilir. Cevşen paketi de koleksiyonun çevrimdışı indirmesine dahildir.
+
+Tesbihat kitabında her vakit bir bölüm oluşturur. `?kitap=tesbihat&sayfa=3&adim=32` adresi İkindi tesbihatının 32. metin parçasını açar. Vakit ve adım `rotakip:books:positions` içinde saklanır. Kur’an koleksiyonu indirildiğinde Tesbihat ve Elmalılı Tefsiri de çevrimdışı okunabilir.
+
+`node scripts/import-library-books.js --dry-run` mevcut Mushaf verisini `json-main/sure` altındaki meallerle eşleştirir, `json-main/tafseer/elmalili` altındaki tefsirleri ayet aralıklarına bağlar ve `tesbihatlar` koleksiyonundaki `arapca-uzun` ile `uzun` metinlerini birleştirir. `json-main` yerel kaynak klasörüdür. `scripts/elmalili-verse-index.json` sure başına metin özetini ve paragraf aralıklarını tutar. Kaynak değişirse aktarım durur ve ilgili surenin dizini yeniden kontrol edilmelidir. `--apply` değişen kitapları ve bölümlerini tek MongoDB işlemiyle kaydeder. İlk geçişte önceki ayrı Elmalılı kaydını ve dijital sayfalarını sürüm ve adet kontrolüyle kaldırır.
 
 - **Önceden hazırlık**: sekme açılırken (başka sekme açıkken arka planda ısıtılırken de) `GET /api/articles/preview?perCategory=4` her kategorinin ilk makalelerini tek istekte getirir; görseller boşta kalınca sırayla indirilir (`saveData`/2G bağlantıda görseller indirilmez).
 - **Efekt**: kategori seçilince görünüm, makaleler ve görselleri hazır olunca (en fazla 1,5 sn beklenir) `is-entering` efektiyle açılır; kartlar `--card-index` ile sırayla gelir. `prefers-reduced-motion` altında efekt kapalıdır.

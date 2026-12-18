@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 
 const projectRoot = path.resolve(__dirname, '../../..');
@@ -654,7 +655,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(articles, /handlePageClick\(event\) \{/);
 
   // Okuma ekranı ayarları ve `?kitap=` yönlendirmesi.
-  assert.match(fragment, /class="articles-view articles-reader library-reader" data-view="book-reader"[\s\S]*?class="articles-reader-actions"\s*>\s*<label class="library-kuran-view-control" hidden>\s*<select[^>]*data-book-kuran-view[^>]*>[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>\s*<\/select>\s*<\/label>\s*<button[^>]*data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-book-theme="gece"[\s\S]*?id="libraryReaderBody"/);
+  assert.match(fragment, /class="articles-view articles-reader library-reader" data-view="book-reader"[\s\S]*?class="articles-reader-actions"\s*>\s*<label class="library-kuran-view-control" hidden>\s*<select[^>]*data-book-kuran-view[^>]*>[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>\s*<\/select>\s*<\/label>\s*<button[^>]*data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-book-theme="gece"[\s\S]*?data-book-translation[\s\S]*?id="libraryReaderBody"/);
   assert.equal((fragment.match(/data-book-kuran-view\b/g) || []).length, 1);
   assert.match(articles, /if \(params\.has\('kitap'\) && window\.RoTaKipLibraryBooks\) return \{ view: 'books' \};/);
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
@@ -673,7 +674,47 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   const nativeApp = readClient('shared/native-app.js');
   assert.match(nativeApp, /tabContent\.querySelector\(':scope > \.tab-view-library \.library-reader'\)/);
   assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme'\]/);
-  assert.match(nativeApp, /dark: reader\.dataset\.theme === 'gece',[^]*?getPropertyValue\('--library-reader-bg'\)/);
+});
+
+test('Android sistem çubukları gece okumasında Shorts ile aynı koyu griyi kullanır', () => {
+  const calls = [];
+  const reader = { hidden: false, dataset: { theme: 'acik' } };
+  let currentReader = reader;
+  const tabs = { querySelector: () => currentReader };
+  const classes = new Set();
+  const body = { classList: { contains: name => classes.has(name) } };
+  const observers = new Map();
+  class MutationObserver {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { observers.set(target, this); }
+    disconnect() {
+      for (const [target, observer] of observers) if (observer === this) observers.delete(target);
+    }
+  }
+  const SystemBarsTheme = { async setTheme({ dark, color }) { calls.push({ dark, color }); } };
+  vm.runInNewContext(readClient('shared/native-app.js'), {
+    window: { Capacitor: { isNativePlatform: () => true, Plugins: { SystemBarsTheme } }, addEventListener() {} },
+    document: { documentElement: { dataset: {} }, body, getElementById: () => tabs, addEventListener() {} },
+    navigator: {}, MutationObserver
+  });
+
+  const light = { dark: false, color: '#f4f4f9' };
+  const dark = { dark: true, color: '#3f3f3f' };
+  for (const theme of ['sepya', 'gece', 'sepya', 'acik', 'gece']) {
+    reader.dataset.theme = theme;
+    observers.get(reader).callback();
+  }
+  assert.deepEqual(calls, [light, dark, light, dark]);
+  reader.hidden = true;
+  observers.get(reader).callback();
+  currentReader = null;
+  observers.get(tabs).callback();
+  assert.equal(observers.has(reader), false);
+  classes.add('videos-shorts-view');
+  observers.get(body).callback();
+  classes.delete('videos-shorts-view');
+  observers.get(body).callback();
+  assert.deepEqual(calls.slice(4), [light, dark, light]);
 });
 
 test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, internetsiz paket', () => {

@@ -54,6 +54,13 @@ function createFakeDb() {
       }
     },
     book_sections: {
+      async findOne({ book, index }, { projection }) {
+        assert.equal(book, 'kuran-i-kerim');
+        const { from, to } = projection.tafsir.$elemMatch;
+        assert.equal(from.$lte, to.$gte);
+        const tafsir = [{ from: 2, to: 4, paragraphs: ['Ortak açıklama'] }];
+        return index === 1 ? { tafsir: tafsir.filter(item => item.from <= from.$lte && item.to >= to.$gte) } : null;
+      },
       find(filter, options) {
         calls.sections.push({ filter, projection: options.projection });
         const result = SECTIONS.filter(section => matches(section, filter)).map(({ book: _book, ...rest }) => rest);
@@ -144,6 +151,28 @@ test('bölümler: Mealli Kur\'an Kur\'an surelerini okur, tek istekte en fazla 2
   assert.equal(result.sections.length, MAX_SECTIONS_PER_REQUEST);
   assert.equal(db.calls.sections[0].filter.book, 'kuran-i-kerim');
   assert.equal(db.calls.sections[0].projection._id, 0);
+  assert.equal(db.calls.sections[0].projection.tafsir, 0);
+});
+
+test('ayet tefsiri her iki Kur’an kitabında da yalnızca seçilen aralığı döndürür', async () => {
+  const app = createFakeApp();
+  registerBookRoutes(app, { bookService: createBookService(createFakeDb()) });
+  const route = app.routes.get('/api/books/:slug/tafsir/:sure/:ayah');
+  for (const slug of ['kuran-i-kerim', 'mealli-kuran-i-kerim']) {
+    for (const ayah of ['2', '3', '4']) {
+      const res = createResponse();
+      await route({ params: { slug, sure: '1', ayah } }, res);
+      assert.deepEqual(res.body.tafsir, { from: 2, to: 4, paragraphs: ['Ortak açıklama'] });
+    }
+  }
+  for (const [slug, sure, ayah, code] of [
+    ['sozler', '1', '2', 404], ['kuran-i-kerim', '1', '5', 404],
+    ['kuran-i-kerim', '0', '2', 400], ['kuran-i-kerim', '1', 'x', 400]
+  ]) {
+    const res = createResponse();
+    await route({ params: { slug, sure, ayah } }, res);
+    assert.equal(res.statusCode, code);
+  }
 });
 
 test('rotalar: liste, kitap ve bölüm yanıtları; bulunamayan 404, bozuk istek 400', async () => {

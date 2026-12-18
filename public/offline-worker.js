@@ -98,8 +98,8 @@ const NETWORK_FIRST_PATTERNS = [
 const BOOKS_CACHE_NAME = 'rotakip-books-v1';
 const BOOKS_INDEX_KEY = '/__rotakip-books/index';
 const bookPackageKey = base => `/__rotakip-books/package/${base}`;
-// Kitap künyesi (`/api/books/<slug>`) ve bölümleri (`/api/books/<slug>/sections`). Paket adresi yakalanmaz.
-const BOOK_API_PATTERN = /^\/api\/books\/([a-z0-9-]{1,80})(\/sections)?$/;
+// Kitap künyesi, bölümleri ve ayet tefsiri indirilmiş paketten okunabilir. Paket adresi yakalanmaz.
+const BOOK_API_PATTERN = /^\/api\/books\/([a-z0-9-]{1,80})(?:\/(sections|tafsir\/(\d+)\/(\d+)))?$/;
 // src/server/modules/books/book.service.js MAX_SECTIONS_PER_REQUEST ile aynı.
 const BOOK_MAX_SECTIONS = 20;
 // İçeriği değişmeyen görseller önce saklanan sürümden verilir.
@@ -177,7 +177,7 @@ self.addEventListener('fetch', event => {
     }
     const bookApi = url.pathname.match(BOOK_API_PATTERN);
     if (bookApi) {
-      event.respondWith(handleBookApi(request, url, bookApi[1], Boolean(bookApi[2])));
+      event.respondWith(handleBookApi(request, url, bookApi));
       return;
     }
     if (NETWORK_FIRST_PATTERNS.some(pattern => pattern.test(url.pathname))) {
@@ -634,7 +634,12 @@ function packageSectionsBody(bookPackage, slug, searchParams) {
   const end = Math.min(start + Math.min(size, BOOK_MAX_SECTIONS) - 1, last);
   const sections = [];
   for (let index = start; index <= end; index++) {
-    if (bookPackage.sections.has(index)) sections.push(bookPackage.sections.get(index));
+    const section = bookPackage.sections.get(index);
+    if (section) {
+      const content = { ...section };
+      delete content.tafsir;
+      sections.push(content);
+    }
   }
   return {
     success: true,
@@ -648,16 +653,22 @@ function packageSectionsBody(bookPackage, slug, searchParams) {
   };
 }
 
-async function handleBookApi(request, url, slug, wantsSections) {
+async function handleBookApi(request, url, [, slug, resource, sure, ayah]) {
   const entry = (await readBooksIndex()).books[slug];
   if (entry) {
     const bookPackage = await readBookPackage(entry.base);
-    if (bookPackage) {
-      if (!wantsSections && bookPackage.books.has(slug)) {
+    if (bookPackage?.books.has(slug)) {
+      if (!resource) {
         return jsonResponse({ success: true, book: bookPackage.books.get(slug) });
       }
-      const body = wantsSections ? packageSectionsBody(bookPackage, slug, url.searchParams) : null;
-      if (body) return jsonResponse(body);
+      if (resource === 'sections') {
+        const body = packageSectionsBody(bookPackage, slug, url.searchParams);
+        if (body) return jsonResponse(body);
+      } else {
+        const tafsir = bookPackage.sections.get(Number(sure))?.tafsir
+          ?.find(item => item.from <= Number(ayah) && item.to >= Number(ayah));
+        if (tafsir) return jsonResponse({ success: true, tafsir });
+      }
     }
   }
   return networkFirst(request);
@@ -763,7 +774,7 @@ async function refreshDownloadedBooks() {
 }
 
 function belongsToBookCollection(bookKind, collection) {
-  return bookKind === collection || (collection === 'kuran' && bookKind === 'cevsen');
+  return bookKind === collection || (collection === 'kuran' && ['cevsen', 'tesbihat'].includes(bookKind));
 }
 
 async function downloadBookCollection(collection, onProgress) {
@@ -794,7 +805,10 @@ async function removeBookCollection(collection) {
   for (const [slug, entry] of Object.entries(index.books)) {
     // Eski indirme kayıtlarında tür yalnızca paketin künyesinde bulunur.
     const bookKind = entry.kind || (await readBookPackage(entry.base))?.books.get(slug)?.kind;
-    if (belongsToBookCollection(bookKind, collection)) bases.add(entry.base);
+    // Önceki sürümün ayrı Elmalılı paketi de koleksiyonla birlikte silinsin.
+    if (belongsToBookCollection(bookKind, collection) || (collection === 'kuran' && slug === 'elmalili-tefsiri')) {
+      bases.add(entry.base);
+    }
   }
   for (const base of bases) {
     const slug = Object.keys(index.books).find(key => index.books[key].base === base);

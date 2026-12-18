@@ -65,6 +65,22 @@ function registerBookRoutes(app, {
     }
   });
 
+  app.get('/api/books/:slug/tafsir/:sure/:ayah', async (req, res) => {
+    try {
+      const { slug, sure, ayah } = req.params;
+      const tafsir = await bookService.getTafsir(slug, sure, ayah);
+      if (tafsir?.error === 'invalid') {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(400).json({ success: false, message: 'Geçersiz sure veya ayet numarası' });
+      }
+      if (!tafsir) return notFound(res);
+      res.setHeader('Cache-Control', SECTIONS_CACHE_CONTROL);
+      return res.json({ success: true, tafsir });
+    } catch (error) {
+      return respondWithFailure(res, error, 'Ayet tefsiri yüklenirken hata:');
+    }
+  });
+
   // Ardışık bölümler (Kur'an'da sure, Risale'de sayfa): ?from=<ilk>&count=<1–20>.
   app.get('/api/books/:slug/sections', async (req, res) => {
     try {

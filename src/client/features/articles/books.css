@@ -41,6 +41,7 @@
 /* Paneller body altında açıldığından .articles renk değişkenlerini kendileri taşır. */
 .library-sheet,
 .library-collection-sheet,
+.library-tafsir-sheet,
 .library-downloads-sheet {
   --articles-accent: #1a9948;
   --articles-text: #1f2430;
@@ -49,6 +50,7 @@
 
 .articles,
 .library-sheet,
+.library-tafsir-sheet,
 .library-collection-sheet {
   --library-arabic-font: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
   --library-serif-font: 'RoTaKip Reader', Georgia, 'Times New Roman', serif;
@@ -558,6 +560,7 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
 
 /* ---------- Alttan açılan paneller ---------- */
 
+.library-tafsir-sheet,
 .library-collection-sheet {
   --panel-width: 720px;
   height: min(78vh, 640px);
@@ -569,7 +572,8 @@ html[data-keyboard-open] .library-collection-sheet {
   height: calc(100dvh - 16px);
 }
 
-.library-collection-sheet .rk-sheet-body {
+.library-collection-sheet .rk-sheet-body,
+.library-tafsir-sheet .rk-sheet-body {
   flex: 1;
   min-height: 0;
 }
@@ -581,6 +585,53 @@ html[data-keyboard-open] .library-collection-sheet {
 
 .library-downloads-sheet {
   --panel-width: 480px;
+}
+
+.library-tafsir-sheet.rk-sheet {
+  background: var(--library-reader-bg, #fcfdfe);
+  color: var(--library-reader-text, #1f2430);
+}
+
+.library-tafsir-sheet .rk-sheet-title {
+  color: inherit;
+}
+
+.library-tafsir-sheet .rk-sheet-subtitle {
+  color: var(--library-navigation-text, #48505f);
+}
+
+.library-tafsir-sheet .rk-sheet-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--library-line);
+}
+
+.library-tafsir-text {
+  font: calc(18px * var(--reader-font-scale)) / 1.75 var(--library-serif-font);
+  overflow-wrap: anywhere;
+}
+
+.library-tafsir-text p {
+  margin: 0.85em 0;
+}
+
+.library-tafsir-text .library-tafsir-note,
+.library-reader .library-tafsir-hint {
+  color: var(--library-navigation-accent, #1a9948);
+  text-align: center;
+}
+
+.library-tafsir-text .library-tafsir-note {
+  font: 600 0.85em / 1.5 system-ui, sans-serif;
+}
+
+.library-tafsir-select {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--library-line);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--library-reader-bg, #fcfdfe);
 }
 
 body.library-sheet-open {
@@ -1250,6 +1301,22 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
   gap: 10px;
 }
 
+.library-translation {
+  color: #4a5361;
+  font: 600 14px system-ui, sans-serif;
+}
+
+.library-translation select {
+  min-width: 0;
+  min-height: 40px;
+  padding-inline: 8px;
+  border: 1px solid #d3dae4;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: 400 16px system-ui, sans-serif;
+}
+
 .library-settings-choices button {
   flex: 1 1 0;
   min-width: 0;
@@ -1351,9 +1418,22 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
   overflow-wrap: break-word;
 }
 
-.library-cevsen-pronunciation {
+.library-cevsen-pronunciation,
+.library-pronunciation {
   font-size: 0.9em;
   font-style: italic;
+}
+
+.library-reader[data-kind="tesbihat"] .library-ar {
+  margin-bottom: 0.35em;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.library-pronunciation {
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--library-line);
+  white-space: pre-line;
 }
 
 .library-photo {
@@ -1435,6 +1515,7 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
 
 .library-mushaf-meta {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 8px;
@@ -1518,6 +1599,22 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
 .library-ayah {
   padding: 14px 0;
   border-bottom: 1px solid var(--library-line);
+}
+
+.library-reader [data-ayah][role="button"] {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.library-reader [data-ayah][role="button"]:focus-visible {
+  outline: 2px solid var(--library-navigation-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .library-reader [data-ayah][role="button"]:hover {
+    background: var(--library-navigation-feedback);
+  }
 }
 
 .library-ayah-ar {
