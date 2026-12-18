@@ -560,6 +560,27 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
 
 .library-collection-sheet {
   --panel-width: 720px;
+  height: min(78vh, 640px);
+  height: min(78dvh, 640px);
+}
+
+html[data-keyboard-open] .library-collection-sheet {
+  height: calc(100vh - 16px);
+  height: calc(100dvh - 16px);
+}
+
+.library-collection-sheet .rk-sheet-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.rk-sheet.library-collection-sheet:not(.is-ready) .rk-sheet-body {
+  opacity: 1;
+}
+
+.library-collection-sheet .rk-sheet-body[aria-busy="true"] {
+  display: grid;
+  align-content: center;
 }
 
 .library-downloads-sheet {
@@ -592,7 +613,7 @@ body.library-sheet-open {
   box-sizing: border-box;
   overflow: hidden;
   border-radius: 24px;
-  background: #f4f5f8;
+  background: #fff;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
   color: var(--articles-text);
   animation: library-dialog-in 0.2s ease-out;
@@ -808,6 +829,7 @@ body.library-sheet-open {
 .library-button:focus-visible,
 .library-icon-button:focus-visible,
 .library-toc-link:focus-visible,
+.library-toc-toggle:focus-visible,
 .library-sure-link:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
   outline-offset: 2px;
@@ -926,9 +948,17 @@ body.library-sheet-open {
   list-style: none;
 }
 
-.library-toc-item,
+.library-toc-list:not(.library-toc-children) {
+  margin-inline: -18px;
+}
+
+.library-toc-row,
 .library-sure-list > li {
   border-bottom: 1px solid var(--library-line);
+}
+
+.library-toc-row {
+  display: flex;
 }
 
 .library-toc-link,
@@ -960,21 +990,46 @@ body.library-sheet-open {
   font-weight: 600;
 }
 
+.library-toc-link {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 14px 12px 14px 24px;
+  font-size: 17px;
+}
+
+.library-toc-link:focus-visible,
+.library-toc-toggle:focus-visible {
+  outline-offset: -3px;
+}
+
 .library-toc-item.level-2 .library-toc-link {
-  padding: 9px 6px 9px 26px;
-  color: #4a5361;
-  font-size: 15px;
+  padding-left: 44px;
+  font-size: 16px;
 }
 
 .library-toc-item.level-2 .library-toc-name {
   font-weight: 400;
 }
 
-.library-toc-page {
-  flex: 0 0 auto;
-  color: #8a93a3;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+.library-toc-toggle {
+  display: grid;
+  flex: 0 0 54px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--library-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.library-toc-toggle:hover {
+  background: color-mix(in srgb, var(--articles-accent) 9%, transparent);
+}
+
+.library-toc-toggle[aria-expanded="false"] i {
+  transform: rotate(-90deg);
 }
 
 .library-toc-empty {

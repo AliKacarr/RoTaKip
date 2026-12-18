@@ -635,6 +635,9 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.doesNotMatch(fragment, /data-view="book"/);
   assert.match(books, /this\.navigate\(startRoute\(book\)\);/);
   assert.match(books, /goToPage\(page, block\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
+  assert.match(books, /tocItem\?\.querySelector\(':scope > \.library-toc-row > \[data-book-goto\]'\)/);
+  assert.match(books, /children\.hidden = !expanded;\s*toggle\.setAttribute\('aria-expanded', String\(expanded\)\);/);
+  assert.doesNotMatch(books + styles, /library-toc-page/);
   assert.match(books, /const POSITIONS_KEY = 'rotakip:books:positions';/);
   assert.match(accountSync, /'rotakip:books:positions': \{ remote: 'books-positions'/);
   // Önceki sayfalar düğmesiz yüklenir: üst uç görünür olunca.
@@ -643,7 +646,9 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
 
   // Koleksiyonlar Sayfam ile aynı paneli kullanır, kitabın içindekiler paneli kendi görünümündedir.
   assert.match(fragment, /id="libraryBookSheet" class="library-sheet" hidden>\s*<div class="library-sheet-panel" role="dialog" aria-modal="true"[\s\S]*?data-library-sheet-close aria-label="Kapat"/);
-  assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet'/);
+  assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet',\s*onOpening: sheet => this\.fillCollectionSheet\(collection, sheet\)/);
+  assert.match(styles, /\.library-collection-sheet\s*\{[^}]*height: min\(78dvh, 640px\);/);
+  assert.match(styles, /\.rk-sheet\.library-collection-sheet:not\(\.is-ready\) \.rk-sheet-body\s*\{\s*opacity: 1;/);
   assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet\)/);
   assert.match(books, /if \(sheet\.parentElement !== document\.body\) document\.body\.appendChild\(sheet\);/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);

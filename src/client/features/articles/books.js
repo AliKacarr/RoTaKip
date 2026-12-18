@@ -690,23 +690,25 @@
         openCollection(key) {
             const collection = COLLECTIONS.find(item => item.key === key);
             if (!collection || this.openSheet || this.swallowPop) return;
-            const books = collection.articles ? [] : this.books.filter(collection.match);
-            let content;
-            if (collection.articles) {
-                this.decorateCategoryCards();
-                this.articlesPanel.hidden = false;
-                content = this.articlesPanel;
-            } else if (books.length) {
-                content = this.createTileGrid(books);
-            }
-
-            const sheet = this.openLibrarySheet({
+            this.openLibrarySheet({
                 title: collection.title,
                 subtitle: `${collection.quote} (${collection.source})`,
                 className: 'library-collection-sheet',
-                content
+                onOpening: sheet => this.fillCollectionSheet(collection, sheet)
             });
-            if (!collection.articles && !books.length) this.loadCollectionBooks(collection, sheet);
+        }
+
+        fillCollectionSheet(collection, sheet) {
+            if (collection.articles) {
+                this.decorateCategoryCards();
+                this.articlesPanel.hidden = false;
+                sheet.body.appendChild(this.articlesPanel);
+                return;
+            }
+
+            const books = this.books.filter(collection.match);
+            if (books.length) sheet.body.appendChild(this.createTileGrid(books));
+            else this.loadCollectionBooks(collection, sheet);
         }
 
         openLibrarySheet(options) {
@@ -716,7 +718,6 @@
             });
             this.trackSheet(sheet);
             sheet.body.addEventListener('click', event => this.handleClick(event));
-            return sheet;
         }
 
         async loadCollectionBooks(collection, sheet) {
@@ -1453,6 +1454,20 @@
 
         // ---------- Kitap paneli (okuma ekranındaki içindekiler düğmesi) ----------
 
+        afterBookSheetCloses(navigate) {
+            if (this.openSheet !== this.bookSheet) {
+                navigate();
+                return;
+            }
+            const reader = this.reader;
+            this.hideSheet(this.bookSheet).then(() => {
+                // Geri gezinmenin kaydırma konumunu geri yüklemesi bittikten sonra bölüme git.
+                window.requestAnimationFrame(() => {
+                    if (this.reader === reader && this.currentView() === 'book-reader') navigate();
+                });
+            });
+        }
+
         openBookSheet() {
             const book = this.reader.book;
             if (!book || !this.bookSheet) return;
@@ -1485,8 +1500,14 @@
             const current = book.kind === 'kuran'
                 ? body.querySelector(`[data-book-sure="${this.reader.sure}"]`)
                 : [...body.querySelectorAll('[data-book-goto]')].filter(button => Number(button.dataset.bookGoto) <= this.reader.currentPage).pop();
-            current?.classList.add('is-current');
-            current?.scrollIntoView({ block: 'center' });
+            if (current) {
+                const group = current.closest('.library-toc-children');
+                const toggle = group?.parentElement.querySelector('[data-book-toc-toggle]');
+                if (toggle) this.setTocGroupExpanded(toggle, true);
+                current.classList.add('is-current');
+                const offset = current.getBoundingClientRect().top - body.getBoundingClientRect().top;
+                body.scrollTop += offset - (body.clientHeight - current.offsetHeight) / 2;
+            }
         }
 
         pageJumpForm(book) {
@@ -1496,7 +1517,6 @@
             label.append(el('span', '', book.unit === 'bab' ? 'Bölüme git' : 'Sayfaya git'));
             const input = el('input', 'library-page-jump-input');
             Object.assign(input, { type: 'number', name: 'sayfa', min: String(book.firstPage), max: String(book.lastPage), inputMode: 'numeric' });
-            input.placeholder = `${book.firstPage}–${book.lastPage}`;
             label.appendChild(input);
             const go = el('button', 'library-button', 'Git');
             go.type = 'submit';
@@ -1518,17 +1538,49 @@
 
         tocListElement(book) {
             const list = el('ol', 'library-toc-list');
-            for (const item of book.toc) {
-                const row = el('li', `library-toc-item level-${item.level === 2 ? 2 : 1}`);
+            let parent = null;
+            let children = null;
+            for (const [index, item] of book.toc.entries()) {
+                const isChild = item.level === 2;
+                const entry = el('li', `library-toc-item level-${isChild ? 2 : 1}`);
+                const row = el('div', 'library-toc-row');
                 const button = el('button', 'library-toc-link');
                 button.type = 'button';
                 button.dataset.bookGoto = String(item.page);
                 if (Number.isInteger(item.block)) button.dataset.bookBlock = String(item.block);
-                button.append(el('span', 'library-toc-name', item.title), el('span', 'library-toc-page', item.page));
+                button.appendChild(el('span', 'library-toc-name', item.title));
                 row.appendChild(button);
-                list.appendChild(row);
+                entry.appendChild(row);
+                if (isChild && parent) {
+                    if (!children) {
+                        children = el('ol', 'library-toc-list library-toc-children');
+                        children.id = `libraryTocChildren-${index}`;
+                        children.hidden = true;
+                        const toggle = el('button', 'library-toc-toggle');
+                        toggle.type = 'button';
+                        toggle.dataset.bookTocToggle = '';
+                        toggle.setAttribute('aria-label', `${parent.firstElementChild.textContent} alt başlıkları`);
+                        toggle.setAttribute('aria-controls', children.id);
+                        toggle.setAttribute('aria-expanded', 'false');
+                        toggle.appendChild(icon('fa-solid fa-chevron-down'));
+                        parent.firstElementChild.appendChild(toggle);
+                        parent.appendChild(children);
+                    }
+                    children.appendChild(entry);
+                } else {
+                    list.appendChild(entry);
+                    parent = isChild ? null : entry;
+                    children = null;
+                }
             }
             return list;
+        }
+
+        setTocGroupExpanded(toggle, expanded) {
+            const children = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!children) return;
+            children.hidden = !expanded;
+            toggle.setAttribute('aria-expanded', String(expanded));
         }
 
         sureListElement(book) {
@@ -1563,7 +1615,7 @@
                 button.dataset.bookSure = String(juz.sure);
                 button.dataset.bookAyet = String(juz.ayet);
                 const text = el('span', 'library-sure-text');
-                text.append(el('span', 'library-sure-name', `${juz.index}. Cüz`), el('span', 'library-sure-meta', `${names.get(juz.sure) || ''} ${juz.ayet}. ayet · sayfa ${juz.page}`));
+                text.append(el('span', 'library-sure-name', `${juz.index}. Cüz`), el('span', 'library-sure-meta', `${names.get(juz.sure) || ''} ${juz.ayet}. ayet`));
                 button.append(el('span', 'library-sure-no', juz.index), text);
                 row.appendChild(button);
                 list.appendChild(row);
@@ -1641,7 +1693,7 @@
                 return;
             }
             form.elements.sayfa.blur();
-            this.hideSheet(this.bookSheet).then(() => this.goToPage(page, null));
+            this.afterBookSheetCloses(() => this.goToPage(page, null));
         }
 
         handleClick(event) {
@@ -1697,17 +1749,21 @@
                 scope.querySelectorAll('[data-book-panel]').forEach(list => { list.hidden = list.dataset.bookPanel !== panel; });
                 return;
             }
-            const gotoPage = target.closest('[data-book-goto]');
+            const tocToggle = target.closest('[data-book-toc-toggle]');
+            if (tocToggle) {
+                this.setTocGroupExpanded(tocToggle, tocToggle.getAttribute('aria-expanded') === 'false');
+                return;
+            }
+            const tocItem = target.closest('.library-toc-item');
+            const gotoPage = target.closest('[data-book-goto]') || tocItem?.querySelector(':scope > .library-toc-row > [data-book-goto]');
             if (gotoPage) {
                 const block = gotoPage.dataset.bookBlock;
-                this.hideSheet(this.bookSheet)
-                    .then(() => this.goToPage(Number(gotoPage.dataset.bookGoto), block === undefined ? null : Number(block)));
+                this.afterBookSheetCloses(() => this.goToPage(Number(gotoPage.dataset.bookGoto), block === undefined ? null : Number(block)));
                 return;
             }
             const sure = target.closest('[data-book-sure]');
             if (sure) {
-                this.hideSheet(this.bookSheet)
-                    .then(() => this.goToSure(Number(sure.dataset.bookSure), positiveInt(sure.dataset.bookAyet)));
+                this.afterBookSheetCloses(() => this.goToSure(Number(sure.dataset.bookSure), positiveInt(sure.dataset.bookAyet)));
                 return;
             }
             if (target.closest('[data-book-toc]')) {
