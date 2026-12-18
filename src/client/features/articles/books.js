@@ -7,7 +7,7 @@
 //   `?kitap=<slug>`                      kaldığı yere (yoksa başa) yönlenir.
 // Kaldığı yer `rotakip:books:positions` ({ <slug>: { page | sure, ayet, at } }) anahtarında tutulur ve girişli
 // hesapta shared/account-sync.js ile hesaba eşitlenir. İçindekiler ve kaynak bilgisi okuma ekranındaki
-// kitap panelindedir. Uygulamadaki çevrimdışı indirmeler koleksiyon kartlarının altındadır.
+// kitap panelindedir. Uygulamadaki çevrimdışı indirmeler ana sayfadaki İndirmeler panelindedir.
 // Veri: GET /api/books, /api/books/<slug>, /api/books/<slug>/sections (src/server/modules/books/).
 // Görünüm geçişleri ve geri tuşu articles.js'teki ArticlesManager üzerinden yürür: `?kitap=` adresi orada
 // `{ view: 'books' }` olur ve buradaki `show()` çağrılır. Kitap metni her zaman textContent ile çizilir.
@@ -348,6 +348,7 @@
             // Yakalama aşamasında dinlenir: kabuk yönlendiricisinin popstate dinleyicisinden önce çalışıp onu atlatır.
             window.addEventListener('popstate', event => this.handlePopState(event), true);
             if (window.RoTaKipBookDownloads?.isSupported()) {
+                this.page.querySelector('[data-open-library-downloads]')?.removeAttribute('hidden');
                 navigator.serviceWorker.addEventListener('controllerchange', () => this.refreshDownloads());
             }
             // Kaldığı yer başka cihazdan/sekmeden gelirse son okunanlar tazelenir.
@@ -565,14 +566,7 @@
                 stack.style.setProperty('--stack-count', String(Math.min(3, items.length)));
 
                 card.append(watermark, text, stack);
-                const item = el('div', 'library-collection-item');
-                item.appendChild(card);
-                if (window.RoTaKipBookDownloads?.isSupported()) {
-                    const download = el('div', 'library-download');
-                    download.dataset.libraryDownload = collection.key;
-                    item.appendChild(download);
-                }
-                this.collections.appendChild(item);
+                this.collections.appendChild(card);
             }
             this.renderCollectionDownloads();
             this.fitWatermarks();
@@ -700,16 +694,23 @@
                 content = this.createTileGrid(books);
             }
 
-            const sheet = window.RoTaKipBottomSheet.open({
+            const sheet = this.openLibrarySheet({
                 title: collection.title,
                 subtitle: `${collection.quote} (${collection.source})`,
                 className: 'library-collection-sheet',
-                content,
+                content
+            });
+            if (!collection.articles && !books.length) this.loadCollectionBooks(collection, sheet);
+        }
+
+        openLibrarySheet(options) {
+            const sheet = window.RoTaKipBottomSheet.open({
+                ...options,
                 onClose: () => this.hideSheet(sheet)
             });
             this.trackSheet(sheet);
             sheet.body.addEventListener('click', event => this.handleClick(event));
-            if (!collection.articles && !books.length) this.loadCollectionBooks(collection, sheet);
+            return sheet;
         }
 
         async loadCollectionBooks(collection, sheet) {
@@ -813,8 +814,23 @@
             };
         }
 
-        renderCollectionDownloads() {
-            this.collections?.querySelectorAll('[data-library-download]').forEach(holder => {
+        openDownloads() {
+            if (this.openSheet || this.swallowPop || !window.RoTaKipBookDownloads?.isSupported()) return;
+            const list = el('ul', 'library-downloads-list');
+            for (const collection of COLLECTIONS) {
+                const item = el('li', 'library-downloads-item');
+                const title = el('h3', 'library-downloads-title', collection.title);
+                const actions = el('div', 'library-download');
+                actions.dataset.libraryDownload = collection.key;
+                item.append(title, actions);
+                list.appendChild(item);
+            }
+            this.renderCollectionDownloads(list);
+            this.openLibrarySheet({ title: 'İndirmeler', className: 'library-downloads-sheet', content: list });
+        }
+
+        renderCollectionDownloads(container = this.openSheet?.body) {
+            container?.querySelectorAll('[data-library-download]').forEach(holder => {
                 const collection = COLLECTIONS.find(item => item.key === holder.dataset.libraryDownload);
                 const transfer = this.collectionTransfer;
                 holder.replaceChildren();
@@ -866,7 +882,7 @@
                         const label = `İndiriliyor %${Math.min(99, Math.floor((loaded / total) * 100))}`;
                         if (label === transfer.label) return;
                         transfer.label = label;
-                        const status = this.collections.querySelector(`[data-library-download="${key}"] .library-download-progress`);
+                        const status = this.openSheet?.body?.querySelector(`[data-library-download="${key}"] .library-download-progress`);
                         if (status) status.textContent = label;
                     }
                 });
@@ -1635,6 +1651,10 @@
 
         handleClick(event) {
             const target = event.target;
+            if (target.closest('[data-open-library-downloads]')) {
+                this.openDownloads();
+                return;
+            }
             const transfer = target.closest('[data-collection-transfer]');
             if (transfer) {
                 this.transferCollection(transfer.parentElement.dataset.libraryDownload, transfer.dataset.collectionTransfer);

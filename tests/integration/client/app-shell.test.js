@@ -642,7 +642,8 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
 
   // Koleksiyonlar Sayfam ile aynı paneli kullanır, kitabın içindekiler paneli kendi görünümündedir.
   assert.match(fragment, /id="libraryBookSheet" class="library-sheet" hidden>\s*<div class="library-sheet-panel" role="dialog" aria-modal="true"[\s\S]*?data-library-sheet-close aria-label="Kapat"/);
-  assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{[\s\S]*?className: 'library-collection-sheet'[\s\S]*?onClose: \(\) => this\.hideSheet\(sheet\)/);
+  assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet'/);
+  assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet\)/);
   assert.match(books, /if \(sheet\.parentElement !== document\.body\) document\.body\.appendChild\(sheet\);/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);
   assert.match(articles, /handlePageClick\(event\) \{/);
@@ -652,7 +653,10 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(articles, /if \(params\.has\('kitap'\) && window\.RoTaKipLibraryBooks\) return \{ view: 'books' \};/);
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
   assert.doesNotMatch(books, /innerHTML/);
-  assert.match(books, /item\.appendChild\(card\);\s*if \(window\.RoTaKipBookDownloads\?\.isSupported\(\)\) \{[\s\S]*?download\.dataset\.libraryDownload = collection\.key;/);
+  assert.equal((fragment.match(/data-open-library-downloads/g) || []).length, 1);
+  assert.match(fragment, /id="libraryCollections"[^>]*><\/div>\s*<button[^>]*data-open-library-downloads aria-haspopup="dialog" hidden/);
+  assert.match(books, /if \(window\.RoTaKipBookDownloads\?\.isSupported\(\)\) \{\s*this\.page\.querySelector\('\[data-open-library-downloads\]'\)\?\.removeAttribute\('hidden'\);/);
+  assert.match(books, /openDownloads\(\) \{[\s\S]*?for \(const collection of COLLECTIONS\)[\s\S]*?actions\.dataset\.libraryDownload = collection\.key;[\s\S]*?this\.openLibrarySheet\(\{ title: 'İndirmeler',[^}]*?content: list \}\);/);
   assert.doesNotMatch(books, /libraryDownload'|data-book-download|data-book-remove|Kitaplar yükleniyor/);
   assert.match(buildScript, /css: \['shared\/bottom-sheet\.css', 'features\/articles\/articles\.css', 'features\/articles\/books\.css'\],\s*js: \['shared\/bottom-sheet\.js', 'features\/articles\/book-downloads\.js', 'features\/articles\/books\.js', 'features\/articles\/articles\.js'\]/);
 

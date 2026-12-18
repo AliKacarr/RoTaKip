@@ -40,7 +40,8 @@
 
 /* Paneller body altında açıldığından .articles renk değişkenlerini kendileri taşır. */
 .library-sheet,
-.library-collection-sheet {
+.library-collection-sheet,
+.library-downloads-sheet {
   --articles-accent: #1a9948;
   --articles-text: #1f2430;
   --articles-loader-color: var(--articles-accent);
@@ -309,10 +310,6 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
   margin-bottom: 24px;
 }
 
-.library-collection-item {
-  min-width: 0;
-}
-
 /* Koyu degrade kart: solda başlık, ayet ve sayı; sağda yelpaze gibi açılmış kapaklar; arkada soluk Arapça yazı. */
 .library-collection {
   --collection-bg: radial-gradient(120% 150% at 52% 45%, #2c4f78 0%, #1c3555 52%, #111f33 100%);
@@ -563,6 +560,10 @@ body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])
 
 .library-collection-sheet {
   --panel-width: 720px;
+}
+
+.library-downloads-sheet {
+  --panel-width: 480px;
 }
 
 body.library-sheet-open {
@@ -846,13 +847,44 @@ body.library-sheet-open {
   background: rgba(31, 36, 48, 0.07);
 }
 
+.library-button.library-downloads-button {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 24px;
+}
+
+.library-button.library-downloads-button[hidden] {
+  display: none;
+}
+
+.library-downloads-list {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-downloads-item {
+  padding: 12px 14px;
+  border: 1px solid #e3e7ee;
+  border-radius: 16px;
+}
+
+.library-downloads-title {
+  margin: 0;
+  color: var(--articles-text);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
 .library-download {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 42px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .library-download-done,
@@ -860,7 +892,6 @@ body.library-sheet-open {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding-inline: 12px;
   font-size: 14px;
   font-weight: 600;
 }
