@@ -148,6 +148,8 @@ Tefekkür sekmesi (`/tefekkur`) tek route olarak çalışır; bölüm ve okuma b
 
 Kitaplık sekmesinin (`/kitaplik`, rota adı `library`) ana sayfasında Kur’an-ı Kerim, Risale-i Nur ve Makaleler koleksiyonları bulunur. Makaleler paneli arama ve iki sütunlu kategori kartlarını içerir. Kategori adresi `?kategori=<slug>`, makale adresi `?makale=<slug>` ile saklanır. Eski `/makaleler` adresi sorgusuyla birlikte 301 ile buraya yönlenir. `public/fragments/library.html` içindeki kategori kartlarının `data-category` değerleri veritabanındaki `articles.category` ile eşleşmelidir.
 
+Kur’an okuyucusundaki Mushaf görünümü, ayetleri kayıtlı 604 sayfanın içinde sağdan sola akıtır. Aynı sayfaya denk gelen sureler birlikte gösterilir. Arapça + Meal ve Meal görünümleri ayet düzenini kullanır. Görünüm seçicisi, okuyucu üst çubuğunda İçindekiler ve kitap bilgisi düğmesinin solunda yer alır.
+
 Kur’an-ı Kerim koleksiyonu Cevşen-i Kebîr’i de içerir. `books` ve `book_sections` kayıtlarındaki 100 bâb ve kapanış duası, Arapça metin, okunuş ve Türkçe anlamıyla gösterilir. Cevşen paketi de koleksiyonun çevrimdışı indirmesine dahildir.
 
 - **Önceden hazırlık**: sekme açılırken (başka sekme açıkken arka planda ısıtılırken de) `GET /api/articles/preview?perCategory=4` her kategorinin ilk makalelerini tek istekte getirir; görseller boşta kalınca sırayla indirilir (`saveData`/2G bağlantıda görseller indirilmez).

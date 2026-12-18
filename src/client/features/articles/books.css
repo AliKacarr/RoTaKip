@@ -1223,7 +1223,23 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
   line-height: 1.35;
 }
 
-/* Ayarlar menüsü makale okuyucusunun yazı boyutu menüsünün alt alta üç satırlı hâlidir. */
+.library-kuran-view-control select {
+  height: 36px;
+  field-sizing: content;
+  padding-inline: 5px 0;
+  border: 1px solid var(--library-line);
+  border-radius: 8px;
+  background: var(--library-reader-bg);
+  color: var(--library-reader-text);
+  font: 600 12px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.library-reader[data-theme="gece"] .library-kuran-view-control select {
+  color-scheme: dark;
+}
+
+/* Ayarlar menüsü makale okuyucusunun menüsüne tema satırını ekler. */
 .library-reader-settings {
   flex-direction: column;
   align-items: stretch;
@@ -1413,6 +1429,63 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
 }
 
 /* Kur'an */
+
+.library-mushaf-page {
+  --library-mushaf-rule: color-mix(in srgb, var(--library-reader-arabic) 32%, var(--library-reader-bg));
+  padding: clamp(12px, 3.2vw, 28px);
+  border: 3px double var(--library-mushaf-rule);
+  border-radius: 10px;
+}
+
+.library-mushaf-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--library-mushaf-rule);
+  color: var(--library-muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.75em;
+}
+
+.library-mushaf-title {
+  margin: 14px 0 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--library-mushaf-rule);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--library-reader-arabic) 6%, var(--library-reader-bg));
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: 1.55em;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.library-mushaf-page .library-besmele {
+  margin: 6px 0;
+  font-size: 1.45em;
+  line-height: 1.8;
+}
+
+.library-mushaf-text {
+  margin: 8px 0 0;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: 1.65em;
+  line-height: 2.15;
+  text-align: justify;
+  text-align-last: center;
+}
+
+.library-mushaf-text .library-ayah-no,
+.library-mushaf-sajda {
+  color: var(--library-reader-arabic);
+}
+
+.library-mushaf-sajda {
+  margin-inline-start: 0.2em;
+}
 
 .library-sure-head {
   margin: 8px 0 18px;

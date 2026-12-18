@@ -138,6 +138,13 @@
         <p id="libraryReaderSubtitle" class="library-reader-subtitle" aria-live="polite"></p>
       </div>
       <div class="articles-reader-actions">
+        <label class="library-kuran-view-control" hidden>
+          <select data-book-kuran-view aria-label="Kur’an görünümü">
+            <option value="arapca">Mushaf</option>
+            <option value="ikisi">Arapça + Meal</option>
+            <option value="meal">Meal</option>
+          </select>
+        </label>
         <button type="button" class="articles-reader-action" data-book-toc aria-haspopup="dialog" aria-controls="libraryBookSheet" aria-label="İçindekiler ve kitap bilgisi" title="İçindekiler"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
         <button type="button" class="articles-reader-action articles-reader-font" data-book-settings aria-haspopup="true" aria-expanded="false" aria-controls="libraryReaderSettings" aria-label="Okuma ayarları" title="Okuma ayarları">Aa</button>
       </div>
@@ -151,11 +158,6 @@
           <button type="button" data-book-theme="acik" aria-pressed="true">Açık</button>
           <button type="button" data-book-theme="sepya" aria-pressed="false">Sepya</button>
           <button type="button" data-book-theme="gece" aria-pressed="false">Gece</button>
-        </div>
-        <div class="library-settings-row library-settings-choices" data-book-kuran-views role="group" aria-label="Kur'an görünümü" hidden>
-          <button type="button" data-book-kuran-view="arapca" aria-pressed="true">Arapça</button>
-          <button type="button" data-book-kuran-view="ikisi" aria-pressed="false">Arapça + Meal</button>
-          <button type="button" data-book-kuran-view="meal" aria-pressed="false">Meal</button>
         </div>
       </div>
       <span class="articles-reader-progress" aria-hidden="true"><span id="libraryReaderProgress"></span></span>

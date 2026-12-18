@@ -655,7 +655,8 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(articles, /handlePageClick\(event\) \{/);
 
   // Okuma ekranı ayarları ve `?kitap=` yönlendirmesi.
-  assert.match(fragment, /class="articles-view articles-reader library-reader" data-view="book-reader"[\s\S]*?data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-book-theme="gece"[\s\S]*?data-book-kuran-view="ikisi"[\s\S]*?id="libraryReaderBody"/);
+  assert.match(fragment, /class="articles-view articles-reader library-reader" data-view="book-reader"[\s\S]*?class="articles-reader-actions"\s*>\s*<label class="library-kuran-view-control" hidden>\s*<select[^>]*data-book-kuran-view[^>]*>[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>\s*<\/select>\s*<\/label>\s*<button[^>]*data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-book-theme="gece"[\s\S]*?id="libraryReaderBody"/);
+  assert.equal((fragment.match(/data-book-kuran-view\b/g) || []).length, 1);
   assert.match(articles, /if \(params\.has\('kitap'\) && window\.RoTaKipLibraryBooks\) return \{ view: 'books' \};/);
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
   assert.doesNotMatch(books, /innerHTML/);
