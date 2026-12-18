@@ -1280,6 +1280,28 @@ body:has(.tab-view-library .library-reader[data-theme="gece"]:not([hidden])) .ap
   unicode-bidi: isolate;
 }
 
+.library-cevsen-line {
+  margin-bottom: 1.25em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--library-line);
+}
+
+.library-cevsen-line.is-refrain {
+  padding-inline: 1em;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--library-line) 40%, transparent);
+}
+
+.library-cevsen-line p {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.library-cevsen-pronunciation {
+  font-size: 0.9em;
+  font-style: italic;
+}
+
 .library-photo {
   display: flex;
   flex-direction: column;

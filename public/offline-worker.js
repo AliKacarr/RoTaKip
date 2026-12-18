@@ -762,11 +762,15 @@ async function refreshDownloadedBooks() {
   await runLimited(stale, 1, base => downloadBook(base));
 }
 
-async function downloadBookCollection(kind, onProgress) {
+function belongsToBookCollection(bookKind, collection) {
+  return bookKind === collection || (collection === 'kuran' && bookKind === 'cevsen');
+}
+
+async function downloadBookCollection(collection, onProgress) {
   const response = await networkFirst('/api/books');
   if (!response.ok) throw new Error('Kitap listesi alınamadı');
   const data = await response.json();
-  const books = (Array.isArray(data.books) ? data.books : []).filter(book => book.kind === kind);
+  const books = (Array.isArray(data.books) ? data.books : []).filter(book => belongsToBookCollection(book.kind, collection));
   if (!books.length) throw new Error('Koleksiyonda indirilecek kitap bulunamadı');
 
   let index = await readBooksIndex();
@@ -784,13 +788,13 @@ async function downloadBookCollection(kind, onProgress) {
   }
 }
 
-async function removeBookCollection(kind) {
+async function removeBookCollection(collection) {
   const index = await readBooksIndex();
   const bases = new Set();
   for (const [slug, entry] of Object.entries(index.books)) {
     // Eski indirme kayıtlarında tür yalnızca paketin künyesinde bulunur.
     const bookKind = entry.kind || (await readBookPackage(entry.base))?.books.get(slug)?.kind;
-    if (bookKind === kind) bases.add(entry.base);
+    if (belongsToBookCollection(bookKind, collection)) bases.add(entry.base);
   }
   for (const base of bases) {
     const slug = Object.keys(index.books).find(key => index.books[key].base === base);

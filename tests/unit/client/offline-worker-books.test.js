@@ -72,6 +72,10 @@ const RISALE_BOOKS = [
   { slug: 'sozler', title: 'Sözler', kind: 'risale', unit: 'sayfa', firstPage: 1, lastPage: 1, contentVersion: 'v1' },
   { slug: 'mektubat', title: 'Mektubat', kind: 'risale', unit: 'sayfa', firstPage: 1, lastPage: 1, contentVersion: 'v1' }
 ];
+const CEVSEN_BOOK = {
+  slug: 'cevsen-i-kebir', title: 'Cevşen-i Kebîr', kind: 'cevsen', unit: 'bab', firstPage: 1, lastPage: 101,
+  sectionCount: 101, contentVersion: 'v1'
+};
 
 function loadWorker() {
   const listeners = {};
@@ -92,8 +96,14 @@ function loadWorker() {
     if (risale) {
       return Response.json({ success: true, base: risale.slug, contentVersion: risale.contentVersion, books: [risale], sections: [{ index: 1, text: risale.title }] });
     }
+    if (url.pathname === '/api/books/cevsen-i-kebir/package') {
+      return Response.json({
+        success: true, base: CEVSEN_BOOK.slug, contentVersion: CEVSEN_BOOK.contentVersion, books: [CEVSEN_BOOK],
+        sections: [{ index: 101, blocks: [{ t: 'cevsen-line', arabic: 'نص', transliteration: 'Okunuş', translation: 'Kapanış Duası' }] }]
+      });
+    }
     if (url.pathname === '/api/books') {
-      return Response.json({ success: true, books: [...makePackage(state.listVersion).books, ...RISALE_BOOKS] });
+      return Response.json({ success: true, books: [...makePackage(state.listVersion).books, ...RISALE_BOOKS, CEVSEN_BOOK] });
     }
     if (url.pathname === '/api/articles/offline') {
       return Response.json({ success: true, articles: [
@@ -231,12 +241,14 @@ test('işçi: bozuk sayfa sorgusu paketten yanıtlanmaz, bilinmeyen kitap isteğ
   assert.equal(badSlug.ok, false);
 });
 
-test('işçi: Kur’an koleksiyonu ortak paketi bir kez indirir, Risale külliyatı kesilen yerden tamamlanır', async () => {
+test('işçi: Kur’an koleksiyonu Cevşen’i de indirir, Risale külliyatı kesilen yerden tamamlanır', async () => {
   const worker = loadWorker();
   const download = collection => worker.message({ type: 'book-download-collection', collection });
   const list = async () => (await worker.message({ type: 'book-list' })).at(-1).books;
   assert.equal((await download('kuran')).at(-1).ok, true);
-  assert.equal(worker.fetchLog.filter(url => url.endsWith('/package')).length, 1);
+  assert.deepEqual(worker.fetchLog.filter(url => url.endsWith('/package')), [
+    '/api/books/kuran-i-kerim/package', '/api/books/cevsen-i-kebir/package'
+  ]);
 
   worker.state.failPath = '/api/books/mektubat/package';
   assert.equal((await download('risale')).at(-1).ok, false);
@@ -249,8 +261,11 @@ test('işçi: Kur’an koleksiyonu ortak paketi bir kez indirir, Risale külliya
   worker.state.online = false;
   const book = await worker.request('/api/books/mektubat/sections?from=1');
   assert.equal(book.sections[0].text, 'Mektubat');
-  const removed = (await worker.message({ type: 'book-remove-collection', collection: 'risale' })).at(-1);
-  assert.deepEqual(Object.keys(removed.books).sort(), ['kuran-i-kerim', 'mealli-kuran-i-kerim']);
+  const cevsen = await worker.request('/api/books/cevsen-i-kebir/sections?from=101');
+  assert.equal(cevsen.sections[0].blocks[0].translation, 'Kapanış Duası');
+  const removed = (await worker.message({ type: 'book-remove-collection', collection: 'kuran' })).at(-1);
+  assert.deepEqual(Object.keys(removed.books).sort(), ['mektubat', 'sozler']);
+  await assert.rejects(worker.request('/api/books/cevsen-i-kebir/sections?from=101'), /Failed to fetch/);
 });
 
 test('işçi: açılışta makale paketi inmez, elle indirilen paket çevrimdışı önizleme, metin ve görsel sağlar', async () => {

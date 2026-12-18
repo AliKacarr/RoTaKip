@@ -2,7 +2,7 @@
 // Kitaplık ana sayfası koleksiyon kartlarından oluşur (Kur'an-ı Kerim, Risale-i Nur, Makaleler). Karta dokununca
 // alttan bir panel açılır: kitapların kapakları ya da (Makaleler'de) makale araması ve kategoriler.
 // Kitaba dokununca doğrudan okuma ekranı açılır: kaldığı yerden, yoksa ilk sayfadan/sureden.
-//   `?kitap=<slug>&sayfa=<n>`            Risale: sayfalar dikey akar; aşağı ve yukarı kaydırdıkça yüklenir.
+//   `?kitap=<slug>&sayfa=<n>`            Risale sayfaları ve Cevşen bâbları dikey akışta okunur.
 //   `?kitap=<slug>&sure=<n>[&ayet=<n>]`  Kur'an: sure sure.
 //   `?kitap=<slug>`                      kaldığı yere (yoksa başa) yönlenir.
 // Kaldığı yer `rotakip:books:positions` ({ <slug>: { page | sure, ayet, at } }) anahtarında tutulur ve girişli
@@ -46,8 +46,12 @@
             source: 'Nisâ, 82',
             watermark: 'الْقُرْآنُ الْكَرِيمُ',
             // Liste hiç alınmamışken (ilk ziyaret) gösterilen sayı ve kapaklar.
-            fallback: [{ title: "Kur'an-ı Kerim", kind: 'kuran' }, { title: "Mealli Kur'an-ı Kerim", kind: 'kuran', contentOf: 'kuran-i-kerim' }],
-            match: book => book.kind === 'kuran'
+            fallback: [
+                { title: "Kur'an-ı Kerim", kind: 'kuran' },
+                { title: "Mealli Kur'an-ı Kerim", kind: 'kuran', contentOf: 'kuran-i-kerim' },
+                { title: 'Cevşen-i Kebîr', kind: 'cevsen' }
+            ],
+            match: book => book.kind === 'kuran' || book.kind === 'cevsen'
         },
         {
             key: 'risale',
@@ -171,8 +175,13 @@
 
     function bookMetaLine(book) {
         if (book.kind === 'kuran') return `${book.sectionCount || 114} sure · ${(book.ayahCount || 6236).toLocaleString('tr-TR')} ayet`;
+        if (book.unit === 'bab' && book.sectionCount) return `${book.sectionCount} bölüm`;
         if (book.pageCount) return `${book.pageCount} sayfa`;
         return '';
+    }
+
+    function bookSectionLabel(book, page) {
+        return book.unit === 'bab' ? sectionTitleAt(book, page) || `Bölüm ${page}` : `Sayfa ${page}`;
     }
 
     // ---------- Kaldığı yer ----------
@@ -259,7 +268,9 @@
         if (book.kind === 'kuran' && positiveInt(saved.sure)) {
             return saved.ayet ? `Kaldığın yer: ${saved.sure}. sure, ${saved.ayet}. ayet` : `Kaldığın yer: ${saved.sure}. sure`;
         }
-        return positiveInt(saved.page) ? `Kaldığın yer: s. ${saved.page}` : '';
+        if (!positiveInt(saved.page)) return '';
+        const location = book.unit === 'bab' ? bookSectionLabel(book, saved.page) : `s. ${saved.page}`;
+        return `Kaldığın yer: ${location}`;
     }
 
     class LibraryBooks {
@@ -805,7 +816,7 @@
             const slugs = new Set(books.map(book => book.slug));
             const packages = new Map();
             for (const [slug, entry] of Object.entries(this.downloads.books)) {
-                if (slugs.has(slug) || entry.kind === collection.key) packages.set(entry.base, entry.bytes);
+                if (slugs.has(slug) || collection.match(entry)) packages.set(entry.base, entry.bytes);
             }
             return {
                 complete: books.length > 0 && books.every(book => this.downloads.books[book.slug]),
@@ -1015,7 +1026,7 @@
             this.readerStatus.replaceChildren();
         }
 
-        // --- Risale: sayfa sayfa dikey akış ---
+        // --- Risale sayfaları ve Cevşen bâbları ---
 
         async openPage(page, block, sequence = this.sequence) {
             const book = this.reader.book;
@@ -1050,12 +1061,14 @@
         }
 
         renderPage(section) {
+            const book = this.reader.book;
             const page = el('section', 'library-page');
             page.dataset.page = String(section.index);
             this.reader.pages.add(section.index);
             const marker = el('div', 'library-page-marker');
-            marker.appendChild(el('span', '', section.index));
-            marker.setAttribute('aria-label', `Sayfa ${section.index}`);
+            const label = bookSectionLabel(book, section.index);
+            marker.appendChild(el('span', '', book.unit === 'bab' ? label : section.index));
+            marker.setAttribute('aria-label', label);
             page.appendChild(marker);
             (section.blocks || []).forEach((block, index) => {
                 let node;
@@ -1069,6 +1082,8 @@
                     node = el('p', 'library-ar', block.text);
                     node.dir = 'rtl';
                     node.lang = 'ar';
+                } else if (block.t === 'cevsen-line' || block.t === 'cevsen-refrain') {
+                    node = this.renderCevsenBlock(block);
                 } else if (block.t === 'resim') {
                     node = el('figure', 'library-photo');
                     node.appendChild(icon('fa-regular fa-image'));
@@ -1080,8 +1095,25 @@
                 node.dataset.block = String(index);
                 page.appendChild(node);
             });
-            if (!section.blocks?.length) page.appendChild(el('p', 'library-page-empty', 'Bu sayfa baskıda boştur.'));
+            if (!section.blocks?.length) {
+                const message = book.unit === 'bab' ? 'Bu bölümde metin bulunamadı.' : 'Bu sayfa baskıda boştur.';
+                page.appendChild(el('p', 'library-page-empty', message));
+            }
             return page;
+        }
+
+        renderCevsenBlock(block) {
+            const line = el('div', 'library-cevsen-line');
+            line.classList.toggle('is-refrain', block.t === 'cevsen-refrain');
+            const arabic = el('p', 'library-ar', block.arabic);
+            arabic.dir = 'rtl';
+            arabic.lang = 'ar';
+            line.append(
+                arabic,
+                el('p', 'library-p library-cevsen-pronunciation', block.transliteration),
+                el('p', 'library-p', block.translation)
+            );
+            return line;
         }
 
         // Üst uç sabit yükseklikte durur ve yalnız sınıf değiştirir: yükleme göstergesi eklenip çıkarılınca
@@ -1286,7 +1318,7 @@
             window.addEventListener('scroll', reader.onScroll, { passive: true });
             window.addEventListener('resize', reader.onScroll, { passive: true });
             document.addEventListener('keydown', this.onKeydown);
-            if (reader.kind === 'risale') {
+            if (reader.kind !== 'kuran') {
                 const top = this.page.querySelector('#libraryReaderTop');
                 const end = this.page.querySelector('#libraryReaderEnd');
                 reader.observer = new IntersectionObserver(entries => {
@@ -1303,7 +1335,7 @@
             this.updateProgress();
         }
 
-        // Görünen sayfa (Risale) ya da ayet (Kur'an): üst çubuk, adres ve kaldığı yer bunu izler.
+        // Görünen sayfa, bâb veya ayet üst çubuğu, adresi ve kaldığı yeri günceller.
         observeItems() {
             const reader = this.reader;
             if (!reader.onScroll) return;
@@ -1347,13 +1379,15 @@
             if (!this.openSheet) document.removeEventListener('keydown', this.onKeydown);
         }
 
-        // Görünen Risale sayfası: üst çubuktaki bölüm adı ve sayfa.
+        // Görünen sayfa veya bâb, üst çubuktaki konumu belirler.
         updateReaderPosition(page) {
             const reader = this.reader;
             if (!reader.book || !Number.isInteger(page)) return;
             reader.currentPage = page;
             const section = sectionTitleAt(reader.book, page);
-            this.readerSubtitle.textContent = section ? `${section} · s. ${page}` : `Sayfa ${page} / ${reader.book.lastPage}`;
+            this.readerSubtitle.textContent = reader.book.unit === 'bab'
+                ? bookSectionLabel(reader.book, page)
+                : section ? `${section} · s. ${page}` : `Sayfa ${page} / ${reader.book.lastPage}`;
             this.saveCurrentPosition();
             this.updateProgress();
         }
@@ -1382,12 +1416,12 @@
             }
         }
 
-        // İlerleme çubuğu: Risale'de kitap içindeki sayfa, Kur'an'da sure içindeki kaydırma.
+        // İlerleme çubuğu: sayfa veya bâb sırası, Kur'an'da ise sure içindeki kaydırma.
         updateProgress() {
             const reader = this.reader;
             if (!this.readerProgress || !reader.book) return;
             let progress = 0;
-            if (reader.kind === 'risale' && reader.currentPage) {
+            if (reader.kind !== 'kuran' && reader.currentPage) {
                 const span = Math.max(1, reader.book.lastPage - reader.book.firstPage);
                 progress = (reader.currentPage - reader.book.firstPage) / span;
             } else {
@@ -1407,7 +1441,7 @@
         // İçindekilerden bir sayfaya git: yüklüyse oraya kaydırılır, değilse okuyucu o sayfadan yeniden açılır.
         goToPage(page, block) {
             const reader = this.reader;
-            if (reader.kind !== 'risale') return;
+            if (!reader.book || reader.kind === 'kuran') return;
             if (reader.pages.has(page)) {
                 const target = (block !== null && block !== undefined
                     ? this.page.querySelector(`#libraryPages [data-page="${page}"] [data-block="${block}"]`)
@@ -1475,7 +1509,7 @@
             const jump = el('form', 'library-page-jump');
             jump.dataset.bookJump = book.slug;
             const label = el('label', 'library-page-jump-label');
-            label.append(el('span', '', 'Sayfaya git'));
+            label.append(el('span', '', book.unit === 'bab' ? 'Bölüme git' : 'Sayfaya git'));
             const input = el('input', 'library-page-jump-input');
             Object.assign(input, { type: 'number', name: 'sayfa', min: String(book.firstPage), max: String(book.lastPage), inputMode: 'numeric' });
             input.placeholder = `${book.firstPage}–${book.lastPage}`;
@@ -1642,7 +1676,8 @@
             const page = positiveInt(form.elements.sayfa?.value);
             if (!book || !page) return;
             if (page < book.firstPage || page > book.lastPage) {
-                this.showToast(`Sayfa ${book.firstPage} ile ${book.lastPage} arasında olmalı.`);
+                const unit = book.unit === 'bab' ? 'Bölüm' : 'Sayfa';
+                this.showToast(`${unit} ${book.firstPage} ile ${book.lastPage} arasında olmalı.`);
                 return;
             }
             form.elements.sayfa.blur();

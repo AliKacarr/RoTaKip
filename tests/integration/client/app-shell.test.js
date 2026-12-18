@@ -634,6 +634,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Kitap sayfası yoktur: kitaba dokununca kaldığı yerden (yoksa baştan) okuma ekranı açılır.
   assert.doesNotMatch(fragment, /data-view="book"/);
   assert.match(books, /this\.navigate\(startRoute\(book\)\);/);
+  assert.match(books, /goToPage\(page, block\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
   assert.match(books, /const POSITIONS_KEY = 'rotakip:books:positions';/);
   assert.match(accountSync, /'rotakip:books:positions': \{ remote: 'books-positions'/);
   // Önceki sayfalar düğmesiz yüklenir: üst uç görünür olunca.
