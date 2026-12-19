@@ -1244,6 +1244,12 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
   color: #e5e7eb;
 }
 
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .articles-reader-action:is(:hover, :focus-visible, :active, [aria-expanded="true"]),
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .articles-reader-bar .articles-back:is(:hover, :focus-visible, :active) {
+  background: var(--library-navigation-feedback);
+  color: var(--library-navigation-accent);
+}
+
 .library-reader-heading {
   flex: 1 1 auto;
   min-width: 0;
@@ -1282,7 +1288,7 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
   cursor: pointer;
 }
 
-.library-reader[data-theme="gece"] .library-kuran-view-control select {
+.library-reader[data-theme="gece"] :is(.library-kuran-view-control select, .library-reader-settings) {
   color-scheme: dark;
 }
 
@@ -1333,6 +1339,31 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .app-nav
   border-color: var(--articles-accent);
   background: var(--articles-accent);
   color: #ffffff;
+}
+
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-reader-settings {
+  background: var(--library-reader-bg);
+  outline: 1px solid var(--library-line);
+}
+
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-reader-settings :is(button, select) {
+  border-color: var(--library-line);
+  background: var(--library-navigation-feedback);
+  color: var(--library-reader-text);
+}
+
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-translation {
+  color: var(--library-reader-text);
+}
+
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .articles-reader-font-level i {
+  background: var(--library-navigation-feedback);
+}
+
+.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-reader-settings :is(button[aria-pressed="true"], .articles-reader-font-level i.is-on) {
+  border-color: var(--library-navigation-accent);
+  background: var(--library-navigation-accent);
+  color: var(--library-reader-bg);
 }
 
 .library-reader-body {

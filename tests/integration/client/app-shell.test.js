@@ -676,7 +676,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme'\]/);
 });
 
-test('Android sistem çubukları gece okumasında Shorts ile aynı koyu griyi kullanır', () => {
+test('Android sistem çubukları sepya için bej, gece ve Shorts için koyu gri kullanır', () => {
   const calls = [];
   const reader = { hidden: false, dataset: { theme: 'acik' } };
   let currentReader = reader;
@@ -700,11 +700,14 @@ test('Android sistem çubukları gece okumasında Shorts ile aynı koyu griyi ku
 
   const light = { dark: false, color: '#f4f4f9' };
   const dark = { dark: true, color: '#3f3f3f' };
+  const sepia = { dark: false, color: '#e5d9bf' };
   for (const theme of ['sepya', 'gece', 'sepya', 'acik', 'gece']) {
     reader.dataset.theme = theme;
     observers.get(reader).callback();
   }
-  assert.deepEqual(calls, [light, dark, light, dark]);
+  assert.deepEqual(calls, [light, sepia, dark, sepia, light, dark]);
+  reader.dataset.theme = 'sepya';
+  observers.get(reader).callback();
   reader.hidden = true;
   observers.get(reader).callback();
   currentReader = null;
@@ -714,7 +717,7 @@ test('Android sistem çubukları gece okumasında Shorts ile aynı koyu griyi ku
   observers.get(body).callback();
   classes.delete('videos-shorts-view');
   observers.get(body).callback();
-  assert.deepEqual(calls.slice(4), [light, dark, light]);
+  assert.deepEqual(calls.slice(6), [sepia, light, dark, light]);
 });
 
 test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, internetsiz paket', () => {

@@ -19,7 +19,7 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
-    // Android çubukları için iki nötr renk kullanılır. Gece okuması ve Shorts aynı koyu griyi paylaşır.
+    // Sepya sistem çubukları için okuyucunun kenarlık rengi kullanılır.
     function setupSystemBarsTheme() {
         const plugin = getPlugin('SystemBarsTheme');
         const tabContent = document.getElementById('tabContent');
@@ -37,11 +37,14 @@
                 if (reader) readerChanges.observe(reader, { attributes: true, attributeFilter: ['hidden', 'data-theme'] });
             }
 
-            const dark = reader && !reader.hidden
-                ? reader.dataset.theme === 'gece'
+            const readerTheme = reader && !reader.hidden ? reader.dataset.theme : null;
+            const dark = readerTheme
+                ? readerTheme === 'gece'
                 : document.body.classList.contains('videos-shorts-view');
-            if (dark === applied?.dark) return;
-            const theme = { dark, color: dark ? '#3f3f3f' : '#f4f4f9' };
+            let color = dark ? '#3f3f3f' : '#f4f4f9';
+            if (readerTheme === 'sepya') color = '#e5d9bf';
+            if (color === applied?.color && dark === applied.dark) return;
+            const theme = { dark, color };
             applied = theme;
             plugin.setTheme(theme).catch(() => {
                 if (applied === theme) applied = null;
