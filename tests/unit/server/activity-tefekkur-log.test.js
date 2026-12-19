@@ -10,7 +10,7 @@ const ACTION = 'tefekkur_bölüm_görüntüleme';
 const request = { ip: '203.0.113.7', headers: { 'user-agent': 'test' }, socket: {} };
 
 // Veritabanına bağlanmadan: aynı dakika sorgusu ve kayıt işlemi geçici olarak taklit edilir.
-async function withFakeLog(existing, run) {
+async function withFakeLog(existing, run, dependencies = {}) {
   const saved = [];
   const queries = [];
   const originalFindOne = SiteActivityLog.findOne;
@@ -24,7 +24,7 @@ async function withFakeLog(existing, run) {
     return this;
   };
   try {
-    const { logSiteActivity } = createActivityService({ getSessionAccount: async () => null });
+    const { logSiteActivity } = createActivityService({ getSessionAccount: async () => null, ...dependencies });
     await run(logSiteActivity);
   } finally {
     SiteActivityLog.findOne = originalFindOne;
@@ -132,6 +132,37 @@ test('makale kategori slug listesi fragmentteki kategori kartlarıyla birebir ay
   const fragment = fs.readFileSync(path.join(__dirname, '../../../public/fragments/library.html'), 'utf8');
   const slugs = Array.from(fragment.matchAll(/data-slug="([^"]+)"/g), match => match[1]);
   assert.deepEqual([...slugs].sort(), [...ARTICLE_CATEGORY_SLUGS].sort());
+});
+
+const BOOK_ACTION = 'kitaplik_kitap_açma';
+
+test('kitap açma kaydı kitap kimliğini ve katalogdaki başlığı saklar', async () => {
+  const books = new Map([
+    ['sozler', { slug: 'sozler', title: 'Sözler' }],
+    ['mektubat', { slug: 'mektubat', title: 'Mektubat' }]
+  ]);
+  const { saved, queries } = await withFakeLog(false, async logSiteActivity => {
+    await logSiteActivity({ action: BOOK_ACTION, req: request, section: 'sozler', bookTitle: 'İstemci başlığı' });
+    await logSiteActivity({ action: BOOK_ACTION, req: request, section: 'mektubat' });
+    await logSiteActivity({ action: BOOK_ACTION, req: request, section: 'bulunmayan-kitap' });
+    await logSiteActivity({ action: BOOK_ACTION, req: request });
+  }, { getBook: async slug => books.get(slug) });
+
+  assert.deepEqual(saved.map(({ section, bookTitle }) => [section, bookTitle]), [
+    ['sozler', 'Sözler'], ['mektubat', 'Mektubat']
+  ]);
+  assert.deepEqual(queries.map(query => query.section), ['sozler', 'mektubat']);
+  assert.ok(queries.every(query => !Object.hasOwn(query, 'bookTitle')));
+});
+
+test('aynı dakikadaki aynı kitap açma kaydı tekrarlanmaz', async () => {
+  const { saved, queries } = await withFakeLog(true, async logSiteActivity => {
+    await logSiteActivity({ action: BOOK_ACTION, req: request, section: 'sozler' });
+  }, { getBook: async slug => ({ slug, title: 'Sözler' }) });
+
+  assert.equal(saved.length, 0);
+  assert.equal(queries[0].action, BOOK_ACTION);
+  assert.equal(queries[0].section, 'sozler');
 });
 
 const VIDEO_ACTION = 'videolar_bölüm_görüntüleme';

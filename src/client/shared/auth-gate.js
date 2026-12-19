@@ -25,7 +25,7 @@
     const GUEST_KEY = 'rotakip:guest';
     // Misafir hesaba bağlı bir sayfada kapıdan vazgeçerse buraya gider.
     const GUEST_HOME = '/tesbihat';
-    const DEFAULT_LEAD = 'Tesbihat, tefekkür, video ve makalelerle günlük alışkanlıklarınızı kolayca takip edin.';
+    const DEFAULT_LEAD = 'Günlük alışkanlıklarınızı takip edin. Tesbihat, Tefekkür, Videolar ve Kitaplık’a tek yerden erişin.';
     const ACCOUNT_LEAD = 'Sayfam, gruplar ve okuma takibi hesabınla çalışır. Giriş yap ya da ücretsiz hesap oluştur.';
 
     let gate = null;

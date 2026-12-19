@@ -29,6 +29,7 @@ const { registerAdminAuthRoutes } = require('./modules/auth/admin-auth.routes');
 const { registerAuthRoutes } = require('./modules/auth/auth.routes');
 const { registerGoogleAuthRoutes } = require('./modules/auth/google-auth.routes');
 const { registerBookRoutes } = require('./modules/books/book.routes');
+const { createBookService } = require('./modules/books/book.service');
 const { registerCeteleRoutes } = require('./modules/cetele/cetele.routes');
 const { createCeteleService } = require('./modules/cetele/cetele.service');
 const { registerHabitWidgetRoutes } = require('./modules/habit-widget/habit-widget.routes');
@@ -58,10 +59,7 @@ const { registerTefekkurRoutes } = require('./modules/inspiration/tefekkur.route
 const { createTefekkurService } = require('./modules/inspiration/tefekkur.service');
 const joinRequestModel = require('./modules/join-requests/join-request.models');
 const { registerJoinRequestRoutes } = require('./modules/join-requests/join-request.routes');
-const {
-  registerProtectedPageRoutes,
-  registerPublicPageRoutes
-} = require('./modules/pages/page.routes');
+const { registerProtectedPageRoutes, registerPublicPageRoutes } = require('./modules/pages/page.routes');
 const readingEditPolicy = require('./modules/readings/reading-edit-policy');
 const { registerReadingRoutes } = require('./modules/readings/reading.routes');
 const { createReadingSummaryService } = require('./modules/readings/reading-summary.service');
@@ -102,7 +100,8 @@ const authMiddleware = createAuthMiddleware({
   getAuthGroupId: validation.getAuthGroupId,
   isSafeGroupId
 });
-const activityService = createActivityService({ getSessionAccount: authMiddleware.getSessionAccount });
+const bookService = createBookService({ getCollection: getContentCollection });
+const activityService = createActivityService({ getSessionAccount: authMiddleware.getSessionAccount, getBook: bookService.getBook });
 const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeocoder() });
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
@@ -145,6 +144,7 @@ const routeDependencies = {
   ...activityService,
   ...announcementService,
   ...authMiddleware,
+  bookService,
   ...ceteleService,
   ...dateTime,
   ...dropboxService,
@@ -185,7 +185,7 @@ registerProtectedPageRoutes(app, routeDependencies);
 configureStaticFiles(app, publicPath);
 registerPublicPageRoutes(app, routeDependencies);
 registerContentRoutes(app);
-registerBookRoutes(app);
+registerBookRoutes(app, routeDependencies);
 registerVideoCommentRoutes(app, routeDependencies);
 registerVideoRoutes(app, routeDependencies);
 registerTesbihatRoutes(app, routeDependencies);

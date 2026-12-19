@@ -296,6 +296,7 @@
             this.settings = this.loadSettings();
             this.kuranViews = readJson(KURAN_VIEW_KEY, {});
             this.sequence = 0;
+            this.openedBookSlug = null;
             this.openSheet = null;
             this.onKeydown = event => this.handleKeydown(event);
             // Paneller tarayıcı geçmişine bir kayıt ekler: geri tuşu sayfadan çıkmaz, yalnız açık paneli kapatır.
@@ -968,12 +969,18 @@
                 return this.manager.render({ view: 'home' }, options);
             }
             const sequence = ++this.sequence;
-            return this.showReader(route, sequence, options);
+            const opened = await this.showReader(route, sequence, options);
+            if (opened && sequence === this.sequence && this.openedBookSlug !== route.slug) {
+                this.openedBookSlug = route.slug;
+                manager.logBookOpen(route.slug);
+            }
+            return opened;
         }
 
         viewChanged(name) {
             if (name !== 'book-reader') {
                 this.sequence++;
+                this.openedBookSlug = null;
                 this.detachReader();
             }
             if (name === 'home') this.renderRecent();
@@ -984,6 +991,8 @@
         }
 
         suspend() {
+            this.sequence++;
+            if (readRoute()?.slug !== this.openedBookSlug) this.openedBookSlug = null;
             this.detachReader();
             this.hideSheet(this.openSheet, { passive: true });
             this.closeSettings();

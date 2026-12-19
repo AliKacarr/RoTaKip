@@ -13,10 +13,10 @@
     // yeniliğini anlatan metin gösterilir. Boş bırakılırsa genel başlık kullanılır.
     const DEFAULT_UPDATE_TITLE = 'Uygulamanın yeni sürümü bulundu';
     const LATEST_APP_VERSION = Object.freeze({
-        code: 16,
-        name: '1.5.1',
-        title: 'Kitaplık yenilendi',
-        text: 'Kur\'an-ı Kerim ve Risale-i Nur artık Kitaplık\'ta. İndirip internetsiz de okuyabilirsiniz.'
+        code: 17,
+        name: '1.5.2',
+        title: 'Kitaplıkta yenilikler',
+        text: 'Kur’an okuyucusuna Mushaf görünümü, yeni mealler ve Elmalılı tefsiri eklendi. Cevşen-i Kebîr ve Tesbihat Kitaplık’ta.'
     });
 
     const native = window.isNativeApp?.();

@@ -19,7 +19,7 @@ const SHELL_PAGE_META = Object.freeze({
   // bu yüzden başlık yalnızca "RoTaKip"tir. Tarayıcıda adres app-shell.html'deki ilk betikle /tesbihat olur.
   '/': {
     title: 'RoTaKip',
-    description: 'RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur. Tesbihat, tefekkür, video ve makalelerle tek yerde.'
+    description: 'RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur. Tesbihat, Tefekkür, Videolar ve Kitaplık tek yerde.'
   },
   '/gruplar': {
     title: 'RoTaKip · Gruplar',

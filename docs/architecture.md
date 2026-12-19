@@ -144,7 +144,7 @@ Tefekkür sekmesi (`/tefekkur`) tek route olarak çalışır; bölüm ve okuma b
 - **Radyolar** yayın adreslerini ortam değişkenlerinden alır: `TEFEKKUR_KURAN_RADYO_URL` ve `TEFEKKUR_RISALET_RADYO_URL` (`.env.example`). Adres boş ya da `https/http` dışındaysa ilgili radyo "kullanılamıyor" durumunda kalır. Site HTTPS ile sunulduğundan `https://` adres tercih edilir.
 - **Etkinlik günlüğü**: bölüm görüntülemeleri `tefekkur_bölüm_görüntüleme` eylemiyle `activity` modülüne yazılır (bölüm anahtarı ve okuma biçimi `activity.service.js` içindeki izinli listeyle doğrulanır). Sekme içi geçişlerde `shell-router.js` "sekme açıldı" kaydını tekrarlamaz.
 
-## Makaleler (Kitaplık)
+## Kitaplık
 
 Kitaplık sekmesinin (`/kitaplik`, rota adı `library`) ana sayfasında Kur’an-ı Kerim, Risale-i Nur ve Makaleler koleksiyonları bulunur. Makaleler paneli arama ve iki sütunlu kategori kartlarını içerir. Kategori adresi `?kategori=<slug>`, makale adresi `?makale=<slug>` ile saklanır. Eski `/makaleler` adresi sorgusuyla birlikte 301 ile buraya yönlenir. `public/fragments/library.html` içindeki kategori kartlarının `data-category` değerleri veritabanındaki `articles.category` ile eşleşmelidir.
 
@@ -168,6 +168,7 @@ Tesbihat kitabında her vakit bir bölüm oluşturur. `?kitap=tesbihat&sayfa=3&a
 - **Kalan makaleler**: "Daha fazla yükle" düğmesi yoktur; kategori sayfasında `IntersectionObserver` ile `GET /api/articles?category=&offset=&limit=` sayfalı istenir.
 - **Footer**: kategori sayfasında (`data-view="category"`) ve okuma sayfasında (`data-view="article"`) alt bilgi gösterilmez; `articles.css` içindeki `body:has(...) #footerRoot` kuralı bunu yönetir.
 - **Etkinlik günlüğü**: kategori sayfası açılışı `makaleler_kategori_görüntüleme` eylemiyle (`view: 'category'`, `section: <slug>`) `activity` modülüne yazılır; "Yeniden dene" tekrar kaydetmez. İzinli slug listesi `activity.service.js` içindeki `ARTICLE_CATEGORY_SLUGS` ile fragmentteki `data-slug` değerleri birebir aynı kalmalıdır (bir test bunu doğrular); yönetici panelindeki okunur adlar `site-activity-admin.js` içindedir.
+- Kitap okuyucusu açılınca `kitaplik_kitap_açma` eylemi kitap kimliği ve katalogdaki adıyla kaydedilir. Yönetim panelinde kitap adına yer verilir ve kitap açma kayıtları filtrelenebilir.
 - **Sunucu** (`src/server/modules/content/`): `article.service.js` sıralamayı (`_id` artan), sayfalamayı, kategori doğrulamasını (yalnız düz metin) ve önizleme önbelleğini (60 sn) yönetir; liste yanıtlarında makale metni 220 karaktere kısaltılır ve tam metin taşınmaz (`slug`, `date`, `reading_minutes` taşınır). `getArticle` (`GET /api/articles/:key`; 400 geçersiz anahtar, 404 yok ya da metni hazır değil) tam metni döner; `listOfflineArticles` (`GET /api/articles/offline`, 60 sn bellekte) metni hazır tüm makaleleri kategori + `_id` sırasıyla tek yanıtta verir (~1,2 MB, gzip ile ~⅓). `/:key` rotası `preview`/`search`/`offline` yollarından sonra kaydedilir. `articles` koleksiyonu için `{ category: 1, _id: 1 }` ve kısmi tekil `{ slug: 1 }` indeksleri `config/database-indexes.js` içinde oluşturulur.
 
 ## Videolar

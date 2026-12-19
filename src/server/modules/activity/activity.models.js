@@ -31,8 +31,9 @@ const siteActivityLogSchema = new mongoose.Schema({
   vakit: String,
   tur: String,
   // tefekkur_bölüm_görüntüleme eyleminde: açılan bölüm (ayet, esma…) ve okuma biçimi (metin, resim);
-  // makaleler_kategori_görüntüleme eyleminde (Kitaplık): açılan kategorinin slug'ı (kader, evrim…)
+  // Kitaplık eylemlerinde açılan makale kategorisinin veya kitabın slug'ı.
   section: String,
+  bookTitle: String,
   mode: String
 });
 

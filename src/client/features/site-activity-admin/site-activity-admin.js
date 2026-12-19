@@ -253,7 +253,7 @@ function createRefreshButton(button) {
         return 'Tefekkür: ' + label + mode + ' açıldı';
       }
 
-      /** Makale kategori kaydı → okunur cümle, örn. "Makaleler: Kader kategorisi açıldı" */
+      /** Kitaplık'taki makale kategorisi açılışının okunur kaydı. */
       function formatMakaleKategoriEylem(log) {
         const categoryLabels = {
           dusun: 'Düşün',
@@ -272,8 +272,8 @@ function createRefreshButton(button) {
           evrim: 'Evrim',
           'ozgurluk-dini': 'Özgürlük Dini'
         };
-        if (log.section === 'kaydedilenler') return 'Makaleler: Kaydedilen makaleler açıldı';
-        return 'Makaleler: ' + (categoryLabels[log.section] || 'Bir') + ' kategorisi açıldı';
+        if (log.section === 'kaydedilenler') return 'Kitaplık: Kaydedilen makaleler açıldı';
+        return 'Kitaplık: ' + (categoryLabels[log.section] || 'Bir') + ' kategorisi açıldı';
       }
 
       /** Video bölüm kaydı → okunur cümle, örn. "Videolar: Shorts açıldı" */
@@ -313,9 +313,11 @@ function createRefreshButton(button) {
           case 'tefekkur_bölüm_görüntüleme':
             return escapeHtml(formatTefekkurBolumEylem(log));
           case 'makaleler_görüntüleme':
-            return 'Makaleler sekmesi açıldı';
+            return 'Kitaplık sekmesi açıldı';
           case 'makaleler_kategori_görüntüleme':
             return escapeHtml(formatMakaleKategoriEylem(log));
+          case 'kitaplik_kitap_açma':
+            return escapeHtml('Kitaplık: ' + (log.bookTitle || log.section || 'Kitap') + ' açıldı');
           default:
             return escapeHtml(action || 'bilinmeyen eylem') +
               (gid ? '<br><span style="color:#5f5f5f;font-size:0.92em;">Grup: ' + escapeHtml(gid) + '</span>' : '');

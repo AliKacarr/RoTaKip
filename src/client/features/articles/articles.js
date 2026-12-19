@@ -187,14 +187,13 @@
         if (typeof window.logUnauthorizedAccess === 'function') window.logUnauthorizedAccess(label);
     }
 
-    // Kategori sayfası açıldığında yalnızca yönetici panelindeki (admin.html) etkinlik kayıtlarına
-    // yazılır; sekmenin kendi açılışı kabuk tarafından ayrıca kaydedilir. Hata sessizce yutulur.
-    async function logCategoryView(slug) {
-        if (!slug) return;
+    // Kitaplık'taki içerik açılışları yönetim paneli için kaydedilir.
+    async function logLibraryActivity({ action, view, section }) {
+        if (!section) return;
         const payload = JSON.stringify({
-            action: 'makaleler_kategori_görüntüleme',
-            view: 'category',
-            section: slug,
+            action,
+            view,
+            section,
             deviceInfo: {
                 userAgent: navigator.userAgent,
                 screenWidth: window.screen.width,
@@ -214,6 +213,14 @@
                 // Reklam engelleyici / ağ hatası: bir sonraki uç noktayı dene.
             }
         }
+    }
+
+    function logCategoryView(slug) {
+        return logLibraryActivity({
+            action: 'makaleler_kategori_görüntüleme',
+            view: 'category',
+            section: slug
+        });
     }
 
     class ArticlesManager {
@@ -477,6 +484,10 @@
             this.observer?.disconnect();
             this.detachReader();
             window.RoTaKipLibraryBooks?.suspend();
+        }
+
+        logBookOpen(slug) {
+            return logLibraryActivity({ action: 'kitaplik_kitap_açma', section: slug });
         }
 
         // Sayfadaki tıklamalar. Makale araması ve kategoriler Kitaplık'ın Makaleler panelinde (body'ye taşınan

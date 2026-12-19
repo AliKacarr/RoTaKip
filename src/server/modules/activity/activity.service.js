@@ -9,6 +9,7 @@ const TESBIHAT_VIEW_ACTION = 'tesbihat_görüntüleme';
 const TEFEKKUR_SECTION_ACTION = 'tefekkur_bölüm_görüntüleme';
 /** Kitaplık sekmesinde bir makale kategorisi sayfası açıldığında (sekmenin kendi açılışı 'makaleler_görüntüleme') */
 const ARTICLE_CATEGORY_ACTION = 'makaleler_kategori_görüntüleme';
+const BOOK_OPEN_ACTION = 'kitaplik_kitap_açma';
 /** Videolar sekmesinde bir bölüm (akış, izleme, shorts, kitaplık) açıldığında (sekmenin kendi açılışı 'videolar_görüntüleme') */
 const VIDEO_SECTION_ACTION = 'videolar_bölüm_görüntüleme';
 /** Tesbihat sekmesindeki .tesbihat-view[data-view] değerleri */
@@ -23,6 +24,7 @@ const ALLOWED_SITE_ACTIONS = new Set([
   TEFEKKUR_SECTION_ACTION,
   'makaleler_görüntüleme',
   ARTICLE_CATEGORY_ACTION,
+  BOOK_OPEN_ACTION,
   VIDEO_SECTION_ACTION
 ]);
 const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader']);
@@ -48,7 +50,7 @@ const ARTICLE_CATEGORY_SLUGS = new Set([
 /** Videolar sekmesindeki bölüm değerleri (src/client/features/videos/videos-tab.js ile aynı kalmalıdır) */
 const VIDEO_SECTIONS = new Set(['videolar', 'izle', 'shorts', 'hesabim', 'arama']);
 
-function createActivityService({ getSessionAccount }) {
+function createActivityService({ getSessionAccount, getBook }) {
   function getTurkeyMinuteBounds(at = new Date()) {
     const m = moment(at).utcOffset(3);
     const start = m.clone().startOf('minute').toDate();
@@ -110,8 +112,9 @@ function createActivityService({ getSessionAccount }) {
 
       const storedGroupId = isSafeGroupId(groupId) ? String(groupId) : null;
       const storedActor = actor || await resolveLogActor(req, storedGroupId);
-      // Yalnızca tesbihat / tefekkür bölüm eyleminde ve bilinen değerlerle saklanır (serbest metin kabul edilmez).
+      // Ayrıntılar yalnızca ait oldukları eylemde, doğrulanmış değerlerle saklanır.
       const activityDetails = {};
+      let bookTitle;
       if (normalizedAction === TESBIHAT_VIEW_ACTION && TESBIHAT_VIEWS.has(view)) {
         activityDetails.view = view;
         if (TESBIHAT_VAKITS.has(vakit)) activityDetails.vakit = vakit;
@@ -125,6 +128,12 @@ function createActivityService({ getSessionAccount }) {
       if (normalizedAction === ARTICLE_CATEGORY_ACTION && ARTICLE_VIEWS.has(view) && ARTICLE_CATEGORY_SLUGS.has(section)) {
         activityDetails.view = view;
         activityDetails.section = section;
+      }
+      if (normalizedAction === BOOK_OPEN_ACTION) {
+        const book = await getBook(section);
+        if (!book) return;
+        activityDetails.section = book.slug;
+        bookTitle = book.title;
       }
       if (normalizedAction === VIDEO_SECTION_ACTION && VIDEO_SECTIONS.has(section)) {
         activityDetails.section = section;
@@ -150,6 +159,7 @@ function createActivityService({ getSessionAccount }) {
         deviceInfo: buildDeviceInfo(req, deviceInfo),
         ipAddress: storedActor,
         groupId: storedGroupId,
+        bookTitle,
         ...activityDetails
       });
 

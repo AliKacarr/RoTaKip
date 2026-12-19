@@ -449,7 +449,7 @@ test('Tesbihat, Tefekkür ve Kitaplık ana sayfaları ortak sayfa başlığıyla
     assert.equal((content.match(/class="app-page-header"/g) || []).length, 1, file);
     assert.match(content, new RegExp(`data-view="home"[^>]*>\\s*<header class="app-page-header">\\s*<button type="button" class="app-page-header-menu" data-app-menu-open[^>]*aria-controls="appMenu"[\\s\\S]*?fa-bars[\\s\\S]*?<h2 class="app-page-header-title">${title}</h2>\\s*<div class="app-page-header-actions">`), file);
   });
-  // Sağdaki düğmeler: Tesbihat zil, Tefekkür rastgele tefekkür (yıldız), Makaleler rastgele makale (gazete).
+  // Sağdaki düğmeler: Tesbihat ayarları, günün tefekkürü ve Kitaplık'ta günün makalesi.
   // Her birinin görünüp ikona toplanan yazısı vardır; düğmeye bir kez basılınca bir daha gösterilmez (shared/page-header.js).
   assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatNotificationButton"[^>]*data-header-hint="tesbihat-notifications"[\s\S]*?fa-gear[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Ayarlar</);
   assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurRandomButton" class="app-page-header-action" data-random-tefekkur data-header-hint="tefekkur-random"[\s\S]*?fa-solid fa-gem[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</);
@@ -552,7 +552,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.doesNotMatch(readClient('features/articles/articles.js'), /setupCategories/);
   // Kategori listesi statik kartlardır; "Daha fazla yükle" düğmesi yoktur, kalan makaleler kaydırdıkça yüklenir.
   assert.match(articles, /class="articles-category-card"[^>]*data-slug="dusun"/);
-  // Makaleler sekmesinin teması yeşildir: kartlar beyaz, sol şerit ve ok sekmenin yeşil vurgusunu kullanır.
+  // Makale kategori kartları beyazdır, sol şerit ve ok vurgu rengini kullanır.
   const articlesCss = readClient('features/articles/articles.css');
   assert.doesNotMatch(articlesCss, /--cat-color|\.articles-category-card\[data-slug/);
   assert.match(articlesCss, /\.articles-category-card\s*\{[^}]*border-left:\s*8px solid var\(--articles-accent\);[^}]*background:\s*#ffffff;/s);
@@ -569,7 +569,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/articles/articles.css'), /\.article-image img\s*\{[^}]*height:\s*100%;[^}]*object-fit:\s*cover;/s);
 });
 
-test('makaleler ana sayfasında kategori kartlarının üstünde arama kutusu bulunur', () => {
+test('Kitaplık makale panelinde kategori kartlarının üstünde arama kutusu bulunur', () => {
   const articles = readPublic('fragments/library.html');
   const script = readClient('features/articles/articles.js');
   const styles = readClient('features/articles/articles.css');
@@ -1727,8 +1727,15 @@ test('yönetim sayfaları bağımsız paketlenir ve shell tarafından ön yükle
     assert.doesNotMatch(html, /<script>(?:.|\n)*?<\/script>/);
   });
 
-  assert.match(readPublic('admin.html'), /<script src="\/env\.js"><\/script>[\s\S]*?site-activity-admin\.min\.js/);
-  assert.match(readClient('features/site-activity-admin/site-activity-admin.js'), /window\.SITE_ACTIVITY_ADMIN_GROUP_ID/);
+  const adminHtml = readPublic('admin.html');
+  const activityAdmin = readClient('features/site-activity-admin/site-activity-admin.js');
+  assert.match(adminHtml, /<script src="\/env\.js"><\/script>[\s\S]*?site-activity-admin\.min\.js/);
+  assert.match(adminHtml, /<option value="makaleler_görüntüleme">Kitaplık sekmesi görüntüleme<\/option>/);
+  assert.match(adminHtml, /<option value="kitaplik_kitap_açma">Kitaplıkta kitap açma<\/option>/);
+  assert.match(activityAdmin, /window\.SITE_ACTIVITY_ADMIN_GROUP_ID/);
+  assert.match(activityAdmin, /case 'makaleler_görüntüleme':\s*return 'Kitaplık sekmesi açıldı'/);
+  assert.match(activityAdmin, /case 'kitaplik_kitap_açma':\s*return escapeHtml\('Kitaplık: ' \+ \(log\.bookTitle/);
+  assert.match(activityAdmin, /if \(log\.section === 'kaydedilenler'\) return 'Kitaplık: Kaydedilen makaleler açıldı';\s*return 'Kitaplık: '/);
 
   assert.doesNotMatch(routes, /access-logs|login-logs|site-activity-admin|admin\.html/);
   assert.doesNotMatch(router, /access-logs|login-logs|site-activity-admin|admin\.html/);
