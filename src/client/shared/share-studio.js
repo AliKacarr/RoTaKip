@@ -294,6 +294,40 @@
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    async function originalFile(item, name) {
+        const response = await fetch(item.image);
+        if (!response.ok) throw new Error('Görsel indirilemedi.');
+        const blob = await response.blob();
+        const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        return new File([blob], item.name || `${name}.${extension}`, { type: blob.type || 'image/jpeg' });
+    }
+
+    async function shareFile(filePromise, toast) {
+        let file;
+        try {
+            file = await filePromise;
+        } catch (error) {
+            console.warn('Paylaşım görseli hazırlanamadı:', error);
+            toast('Görsel hazırlanamadı', 'error');
+            return;
+        }
+        if (canShareFile(file)) {
+            try {
+                await navigator.share({ files: [file] });
+                return;
+            } catch (error) {
+                if (error?.name === 'AbortError') return;
+                console.warn('Paylaşım menüsü açılamadı:', error);
+            }
+        }
+        saveFile(file);
+        toast('Paylaşım menüsü açılamadığı için görsel indirildi');
+    }
+
+    function shareOriginal(item, toast = fallbackToast) {
+        return shareFile(originalFile(item, 'tefekkur'), toast);
+    }
+
     function baseName(fileName) {
         return String(fileName || 'rotakip').replace(/\.[a-z0-9]+$/i, '') || 'rotakip';
     }
@@ -658,12 +692,7 @@
             if (!result) return Promise.reject(new Error('Görsel hazır değil'));
             const name = baseName(fileName);
             if (result.original) {
-                view.filePromise = fetch(item.image)
-                    .then(response => {
-                        if (!response.ok) throw new Error('Görsel indirilemedi.');
-                        return response.blob();
-                    })
-                    .then(blob => new File([blob], item.name || `${name}.${(blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`, { type: blob.type || 'image/jpeg' }))
+                view.filePromise = originalFile(item, name)
                     .catch(() => quote.toFile(result.canvas, `${name}.png`, 'image/png'));
             } else {
                 const type = result.imageBackground ? 'image/jpeg' : 'image/png';
@@ -1176,26 +1205,8 @@
             return prepareFile();
         }
 
-        async function shareImage() {
-            let file;
-            try {
-                file = await waitForFile();
-            } catch (error) {
-                console.warn('Paylaşım görseli hazırlanamadı:', error);
-                toast('Görsel oluşturulamadı', 'error');
-                return;
-            }
-            if (canShareFile(file)) {
-                try {
-                    await navigator.share({ files: [file] });
-                    return;
-                } catch (error) {
-                    if (error?.name === 'AbortError') return;
-                    console.warn('Paylaşım menüsü açılamadı:', error);
-                }
-            }
-            saveFile(file);
-            toast('Bu tarayıcı görsel paylaşımını desteklemiyor; görsel indirildi');
+        function shareImage() {
+            return shareFile(waitForFile(), toast);
         }
 
         async function saveImage() {
@@ -1412,5 +1423,5 @@
         return close;
     }
 
-    window.RoTaKipShareStudio = { open };
+    window.RoTaKipShareStudio = { open, shareOriginal };
 })();

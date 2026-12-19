@@ -24,13 +24,11 @@
             .replace(/^-+|-+$/g, '');
     }
 
-    // Paylaş düğmesi görsel penceresini açar (shared/share-studio.js): kullanıcı boyutu, yazıyı ve arka planı
-    // ayarlar, önizler; oradan kopyalar, galeriye kaydeder ya da paylaşır.
+    // Hazır resimleri doğrudan paylaş, metin kartlarını tasarım penceresinde aç.
     function shareItem(item, { label, section = '' }) {
         if (!item) return;
-        const fileName = item.image
-            ? (item.name || 'tefekkur.jpg')
-            : `${slugify(label) || 'tefekkur'}-${slugify(item.title || '').slice(0, 40) || 'rotakip'}.png`;
+        if (item.image) return window.RoTaKipShareStudio.shareOriginal(item, ns.toast);
+        const fileName = `${slugify(label) || 'tefekkur'}-${slugify(item.title || '').slice(0, 40) || 'rotakip'}.png`;
         window.RoTaKipShareStudio.open({ item, label, fileName, section, toast: ns.toast });
     }
 
