@@ -45,6 +45,7 @@
         {
             key: 'kuran',
             title: "Kur'an-ı Kerim",
+            icon: 'fa-solid fa-book-quran',
             quote: '“Kur\'an\'ı hiç düşünmüyorlar mı?”',
             source: 'Nisâ, 82',
             watermark: 'الْقُرْآنُ الْكَرِيمُ',
@@ -60,6 +61,7 @@
         {
             key: 'risale',
             title: 'Risale-i Nur',
+            icon: 'fa-solid fa-book-open',
             quote: '“Göklerin ve yerin yaratılışını düşünürler.”',
             source: "Âl-i İmran, 191",
             watermark: 'رَسَائِلُ النُّورِ',
@@ -70,6 +72,7 @@
         {
             key: 'makaleler',
             title: 'Makaleler',
+            icon: 'fa-solid fa-feather',
             quote: '“Hiç bilenlerle bilmeyenler bir olur mu?”',
             source: 'Zümer, 9',
             watermark: 'مَقَالَاتٌ',
@@ -588,7 +591,7 @@
                 const quote = el('span', 'library-collection-quote', collection.quote);
                 quote.appendChild(el('span', 'library-collection-source', ` (${collection.source})`));
                 const pill = el('span', 'library-collection-count');
-                pill.append(icon('fa-solid fa-book-open'), el('span', '', `${count} ${unit}`));
+                pill.append(icon(collection.icon), el('span', '', `${count} ${unit}`));
                 text.append(el('span', 'library-collection-title', collection.title), quote, pill);
 
                 const stack = el('span', 'library-collection-stack');
