@@ -6,6 +6,8 @@
 // Yerel taraf: mobile/…/NotificationHealth.java (köprü native-app.js health / openHealthSetting).
 (function () {
     const ns = window.RoTaKipTesbihat;
+    // Android izin penceresini göstermeden reddederse doğrudan telefon ayarlarını aç.
+    const PROMPT_SHOWN_MS = 600;
     const LEVEL_ORDER = Object.freeze({ error: 0, warn: 1, info: 2, ok: 3 });
     const LEVEL_ICONS = Object.freeze({
         error: { icon: 'fa-circle-xmark', label: 'Sorun' },
@@ -83,7 +85,7 @@
             items.push({
                 level: 'error',
                 title: 'Bildirim izni kapalı',
-                text: 'Telefon RoTaKip\'in bildirim göstermesine izin vermiyor; hiçbir uyarı ve hatırlatma gelmez.',
+                text: 'Vakit uyarılarını ve günlük hatırlatmaları almak için RoTaKip bildirimlerine izin verin.',
                 fix: { target: 'notifications', label: 'İzin ver' }
             });
         } else {
@@ -110,12 +112,12 @@
         if (!health.exact) {
             items.push({
                 level: anyScheduled ? 'warn' : 'info',
-                title: 'Bildirimler birkaç dakika geç gelebilir',
-                text: 'Tam vaktinde gelmeleri için telefonunuzda "Alarmlar ve hatırlatıcılar" iznini açın.',
+                title: 'Alarmlar ve hatırlatıcılar izni kapalı',
+                text: 'Bu izin kapalıyken bildirimler birkaç dakika gecikebilir.',
                 fix: { target: 'exact', label: 'İzin ver' }
             });
         } else {
-            items.push({ level: 'ok', title: 'Bildirimler tam vaktinde gelir', text: '"Alarmlar ve hatırlatıcılar" izni açık.' });
+            items.push({ level: 'ok', title: 'Alarmlar ve hatırlatıcılar izni açık', text: 'RoTaKip bildirimleri tam vaktine kurabilir.' });
         }
 
         if (health.backgroundRestricted) {
@@ -140,7 +142,7 @@
         if (health.autostart) {
             items.push({
                 level: 'info',
-                title: 'Otomatik başlatma',
+                title: 'Otomatik başlatma (önerilir)',
                 text: `${health.manufacturer || 'Bu'} telefonlarda bu izin kapalıysa uygulama kapatılınca bildirimler gelmeyebilir. Açılan listede RoTaKip'i açın.`,
                 fix: { target: 'autostart', label: 'Aç' }
             });
@@ -255,7 +257,7 @@
         const [health, daily] = await Promise.all([bridge().health(), dailyState()]);
         if (!health) return null;
         const items = buildItems(health, daily);
-        return { health, items, issues: items.filter(item => item.level === 'error' || item.level === 'warn').length };
+        return { items, issues: items.filter(item => item.level === 'error' || item.level === 'warn').length };
     }
 
     function summaryText(issues) {
@@ -319,6 +321,23 @@
         if (sequence === renderSequence) draw(result);
     }
 
+    async function fixIssue(target, channel) {
+        const notifications = local();
+        if (target === 'notifications' && notifications?.requestPermission) {
+            const started = Date.now();
+            if (await notifications.requestPermission()) {
+                await render();
+                return;
+            }
+            if (Date.now() - started >= PROMPT_SHOWN_MS) {
+                ns.toast('Bildirim izni verilmedi. Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.', 'error');
+                return;
+            }
+        }
+        const opened = await bridge().openHealthSetting(target, channel);
+        if (!opened) ns.toast('Bu ayar ekranı açılamadı. Telefonun Ayarlar › Uygulamalar › RoTaKip bölümüne bakın.', 'error');
+    }
+
     async function onClick(event) {
         if (busy) return;
         const fix = event.target.closest('[data-fix]');
@@ -328,8 +347,7 @@
         root.setAttribute('aria-busy', 'true');
         try {
             if (fix) {
-                const opened = await bridge().openHealthSetting(fix.dataset.fix, fix.dataset.channel);
-                if (!opened) ns.toast('Bu ayar ekranı açılamadı. Telefonun Ayarlar › Uygulamalar › RoTaKip bölümüne bakın.', 'error');
+                await fixIssue(fix.dataset.fix, fix.dataset.channel);
                 return;
             }
             // Vakit uyarısı health() içinde yeniden kurulur; günlük hatırlatmalar açıksa yeniden zamanlanır.
@@ -351,12 +369,11 @@
     ns.health = {
         isAvailable,
         render,
-        // Bildirim ayarlarındaki "Sorun giderme" satırı ve İzinler kartı için: { issues, text, health } (health:
-        // NotificationHealth.check'in ham sonucu) ya da okunamazsa null.
+        // Bildirim ayarlarındaki "Sorun giderme" satırı için özet.
         async summary() {
             if (!isAvailable()) return null;
             const result = await collect();
-            return result ? { issues: result.issues, text: summaryText(result.issues), health: result.health } : null;
+            return result ? { issues: result.issues, text: summaryText(result.issues) } : null;
         },
         // Bildirim kurulunca sorulan pencere için (tesbihat-settings.js askSetup): sorun ve uyarı maddeleri
         // [{ level, title }] ya da okunamazsa null.

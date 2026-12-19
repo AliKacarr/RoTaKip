@@ -171,7 +171,7 @@
                     return null;
                 }
             },
-            // Cihazdan eklenen sesi siler; onu kullanan uyarılar Ding dong'a döner. alerts() biçimi döner.
+            // Cihazdan eklenen sesi siler. Silme sonrası kullanılacak sesi yeni sürümler removedSoundFallback ile bildirir.
             async removeSound(sound) {
                 try {
                     return await PrayerWidget.removeSound({ sound });

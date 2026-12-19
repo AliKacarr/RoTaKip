@@ -232,23 +232,29 @@ final class PrayerWidgetData {
     // Ağ isteğidir: ana iş parçacığında çağrılmaz.
     static boolean fetch(Context context) {
         prefs(context).edit().putLong(KEY_LAST_ATTEMPT, System.currentTimeMillis()).apply();
+        JSONObject body = fetchJson("/api/prayer-times?locationId=" + locationId(context) + "&days=31", 10000);
+        return body != null && body.optBoolean("success")
+            && save(context, body.optJSONObject("location"), body.optJSONArray("times"));
+    }
+
+    // Vakitler ve uyarı metinleri aynı sunucudan arka planda alınır.
+    static JSONObject fetchJson(String path, int timeoutMs) {
         HttpURLConnection connection = null;
         try {
-            URL url = new URL(BASE_URL + "/api/prayer-times?locationId=" + locationId(context) + "&days=31");
+            URL url = new URL(BASE_URL + path);
             connection = (HttpURLConnection) url.openConnection();
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
+            connection.setConnectTimeout(timeoutMs);
+            connection.setReadTimeout(timeoutMs);
             connection.setRequestProperty("Accept", "application/json");
-            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return false;
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
             try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[8192];
                 int read;
                 while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-                JSONObject body = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
-                return body.optBoolean("success") && save(context, body.optJSONObject("location"), body.optJSONArray("times"));
+                return new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
             }
         } catch (Exception error) {
-            return false;
+            return null;
         } finally {
             if (connection != null) connection.disconnect();
         }

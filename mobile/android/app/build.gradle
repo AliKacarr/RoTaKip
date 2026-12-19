@@ -15,8 +15,8 @@ android {
         applicationId "net.rotakip.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 17
-        versionName "1.5.2"
+        versionCode 18
+        versionName "1.5.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -50,6 +50,23 @@ android {
     }
 }
 
+// Android'in mevcut bildirim kanalları ses adresinde sayısal kaynak kimliğini saklar.
+// Ortak numaraları AAPT'ye her derlemenin kendi paket adıyla ver.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def packageName = variant.applicationId.get()
+        def ids = tasks.register("prepare${variant.name.capitalize()}AlertSoundIds", Copy) {
+            inputs.property('packageName', packageName)
+            from 'alert-sound-ids.txt'
+            into layout.buildDirectory.dir("generated/alert-sound-ids/${variant.name}")
+            filter { line -> "${packageName}:raw/${line}" }
+        }
+        variant.androidResources.aaptAdditionalParameters.addAll(ids.map { task ->
+            ['--stable-ids', new File(task.destinationDir, 'alert-sound-ids.txt').absolutePath]
+        })
+    }
+}
+
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
@@ -63,6 +80,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.json:json:20250517"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

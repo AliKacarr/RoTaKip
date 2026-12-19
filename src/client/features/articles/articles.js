@@ -482,6 +482,7 @@
 
         suspend() {
             this.observer?.disconnect();
+            this.page?.querySelector(':scope > .articles-view.is-entering')?.classList.remove('is-entering');
             this.detachReader();
             window.RoTaKipLibraryBooks?.suspend();
         }
@@ -955,8 +956,9 @@
                 view.classList.remove('is-entering');
                 if (visible) shown = view;
             });
-            // Okuma sayfasından başka bir makaleye geçerken (`replay`) de efekt yeniden oynar.
-            if (shown && options.animate && (previous !== name || options.replay) && !prefersReducedMotion()) {
+            // Sekme açılışında kabuk zaten solma efektini oynatır. İç geçişler yalnız açık sekmede çalışır.
+            if (shown && options.animate && (previous !== name || options.replay)
+                && this.page.closest('.tab-view-library.visible') && !prefersReducedMotion()) {
                 void shown.offsetWidth;
                 shown.classList.add('is-entering');
             }

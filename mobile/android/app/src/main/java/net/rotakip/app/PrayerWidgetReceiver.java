@@ -27,6 +27,9 @@ public class PrayerWidgetReceiver extends BroadcastReceiver {
             && !AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(action)) {
             return;
         }
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            PrayerAlerts.removeObsoleteSoundChannels(context);
+        }
         // Sistem olaylarında Tefekkür ve alışkanlık araçları da yeniden çizilir ve saat başı alarmı yeniden kurulur (ağsız, hızlı).
         if (!PrayerWidgetRenderer.ACTION_TICK.equals(action)) {
             TefekkurWidgetRenderer.updateAll(context.getApplicationContext());

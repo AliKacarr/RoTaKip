@@ -4,6 +4,7 @@
     const HISTORY_MARKER = 'rotakipTesbihat';
     let initPromise = null;
     let currentRoute = { view: 'home' };
+    let settingsScroll = 0;
     // Ana ekrandaki 1x1 "Tesbihat" kısayolu (mobile/…/TesbihatShortcutProvider.java) /tesbihat?vakit=simdi açar:
     // o anki vaktin tesbihatı. Güneş vaktinde (kendi tesbihatı yok) sabah tesbihatı; vakitler yüklenemediyse
     // ana görünüm. Adres hemen gerçek vakitle değiştirilir (geri/yenile o tesbihatta kalır).
@@ -77,6 +78,11 @@
         }
     }
 
+    function isNotificationTransition(route) {
+        return (currentRoute.view === 'settings' && route.view === 'health')
+            || (currentRoute.view === 'health' && route.view === 'settings');
+    }
+
     async function render(route) {
         const sequence = ++renderSequence;
         if (route.resolved) window.history.replaceState(window.history.state, '', routeUrl(route));
@@ -95,10 +101,16 @@
             await ns.health.render();
             if (sequence !== renderSequence) return;
         }
+        const switchingNotifications = isNotificationTransition(route);
+        if (route.view === 'health') settingsScroll = switchingNotifications ? window.scrollY : 0;
         currentRoute = route;
         document.querySelectorAll('.tesbihat-page > .tesbihat-view').forEach(view => {
             view.hidden = view.dataset.view !== route.view;
+            view.classList.toggle('is-notification-transition', switchingNotifications && !view.hidden);
         });
+        if (switchingNotifications) {
+            window.scrollTo({ top: route.view === 'settings' ? settingsScroll : 0, left: 0, behavior: 'instant' });
+        }
         if (route.view !== 'reader') ns.reader.leave();
         if (route.view === 'home') {
             ns.home.render();
@@ -114,7 +126,7 @@
         } else {
             window.history.pushState({ [HISTORY_MARKER]: true }, '', routeUrl(route));
         }
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        if (!isNotificationTransition(route)) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         return render(route);
     };
 
@@ -126,9 +138,10 @@
             // bırakabiliyor (konum seçildikten sonra ana ekrana dönülmüyordu). Kısa süre içinde
             // görünüm hâlâ değişmediyse üst görünüme doğrudan geçilir.
             const leavingRoute = currentRoute;
+            const leavingSequence = renderSequence;
             window.history.back();
             window.setTimeout(() => {
-                if (currentRoute === leavingRoute && leavingRoute.view !== 'home') {
+                if (renderSequence === leavingSequence && currentRoute === leavingRoute && leavingRoute.view !== 'home') {
                     ns.navigate(parentRoute(leavingRoute), { replace: true });
                 }
             }, 400);
@@ -155,6 +168,12 @@
 
     window.RoTaKipTesbihatTab = {
         prepareBeforeReveal: true,
+        get keepVisibleInTab() {
+            return isNotificationTransition(readRoute());
+        },
+        get deferScrollReset() {
+            return this.keepVisibleInTab;
+        },
         init() {
             if (!initPromise) {
                 initPromise = initialize().catch(error => {

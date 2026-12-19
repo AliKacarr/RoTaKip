@@ -83,6 +83,7 @@ final class PrayerWidgetRenderer {
                     PrayerWidgetData.fetch(app);
                     updateAll(app, false);
                 }
+                PrayerAlertMessages.refreshIfNeeded(app);
             } finally {
                 if (pending != null) pending.finish();
             }

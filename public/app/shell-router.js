@@ -804,11 +804,12 @@ async function navigate(url, options = {}) {
     : null;
   if (useFullScreenLoader) showStatus();
   else await hideStatus();
+  const deferScrollReset = options.fromPopState && activeLifecycle?.deferScrollReset === true;
   if (activeLifecycle && typeof activeLifecycle.destroy === 'function') activeLifecycle.destroy();
   activeLifecycle = null;
   if (route.requiresGroup) setOkumalarStylesEnabled(true);
   configureNavigation(route, target => navigate(target));
-  resetRouteScroll();
+  if (!deferScrollReset) resetRouteScroll();
 
   try {
     if (!route.requiresGroup && !isInitialNavigation && !hasReadyCachedView(route)) {
@@ -989,6 +990,11 @@ async function start() {
   configureNavigation(route, target => navigate(target));
   window.addEventListener('popstate', () => {
     const url = new URL(window.location.href);
+    if (activeLifecycle?.deferScrollReset && history.scrollRestoration === 'auto') {
+      // Tarayıcı eski konumu hâlâ açık olan sayfaya uygulamasın.
+      history.scrollRestoration = 'manual';
+      window.setTimeout(() => { history.scrollRestoration = 'auto'; }, 0);
+    }
     if (isSameOkumalarView(url)) {
       window.RoTaKipOkumalarSections.syncFromUrl();
       return;

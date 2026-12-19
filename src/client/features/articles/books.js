@@ -396,6 +396,7 @@
             // Kartların eni değişince (ekran döner, sekme görünür olur) ve hat yazı tipi gelince hat yeniden sığdırılır.
             if (window.ResizeObserver && this.collections) new ResizeObserver(() => this.fitWatermarks()).observe(this.collections);
             document.fonts?.load('40px "RoTaKip Hat"', 'رسائل').then(() => this.fitWatermarks()).catch(() => {});
+            document.fonts?.load('44px "RoTaKip Cover"', 'Kitaplık Şerif').catch(() => {});
             this.loadList().catch(error => console.warn('Kitaplar yüklenemedi:', error));
             this.refreshDownloads();
         }
@@ -606,9 +607,10 @@
             this.fitWatermarks();
         }
 
-        // Hat, "N kitap" düğmesinin sağından başlayıp öndeki kapağın arkasında biter: aradaki boşluk ölçülür,
-        // yazı o ene sığacak puntoya getirilir (kartın üst/alt kenarına değmez; kısa kalırsa düğmenin yanında sola yaslı durur).
+        // Sekme açılırken önce tüm kartları ölç. offsetWidth ölçekten etkilenmez, bu yüzden
+        // her ölçümden önce yazıyı büyütüp sayfa düzenini yeniden hesaplatmaya gerek yok.
         fitWatermarks() {
+            const placements = [];
             this.collections?.querySelectorAll('.library-collection').forEach(card => {
                 const box = card.getBoundingClientRect();
                 const mark = card.querySelector('.library-collection-watermark');
@@ -617,17 +619,18 @@
                 const cover = card.querySelector('.library-collection-stack > .library-cover:last-child')?.getBoundingClientRect();
                 const start = pill.getBoundingClientRect().right - box.left + 10;
                 const end = cover ? cover.left - box.left + cover.width * 0.6 : box.width * 0.85;
-                mark.style.fontSize = '100px';
-                const natural = mark.getBoundingClientRect().width;
-                if (!natural || end <= start) return;
-                // Aralığın %75'i; harekeler satırın üstüne taştığından punto kart yüksekliğinin %36'sını aşmaz.
-                const size = Math.min(75 * (end - start) / natural, box.height * 0.36);
-                const width = natural * size / 100;
-                mark.style.fontSize = `${size.toFixed(1)}px`;
-                // Geniş ekranda düğme ile kapak arasındaki boşluğun ortasında, telefonda düğmenin yanında durur.
-                const wide = box.width > 520;
-                mark.style.left = `${Math.round(wide ? start + (end - start - width) / 2 : start)}px`;
+                const natural = mark.offsetWidth;
+                if (!natural) return;
+                const gap = Math.max(0, end - start);
+                // Hat aralığın %75'ini, 100px tabanlı yazı boyutu kart yüksekliğinin %36'sını aşmaz.
+                const scale = Math.min(0.75 * gap / natural, box.height * 0.36 / 100);
+                const left = box.width > 520 ? start + (gap - natural * scale) / 2 : start;
+                placements.push({ mark, scale, left });
             });
+            for (const { mark, scale, left } of placements) {
+                mark.style.setProperty('--watermark-scale', String(scale));
+                mark.style.left = `${Math.round(left)}px`;
+            }
         }
 
         // ---------- Alttan açılan paneller ----------

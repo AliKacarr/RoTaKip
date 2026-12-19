@@ -1,5 +1,5 @@
 // Tesbihat › Bildirim ayarları (/tesbihat?bildirimler): yalnız Android uygulamasında.
-// İzinler kartı (bildirim, kesin alarm, pil, otomatik başlatma; Sorun giderme'yi bilen sürümlerde), günlük hatırlatmalar (en fazla 6; her birinin saati ve içerik türleri; shared/native-notifications.js), vakitten önce ve vakit girince
+// Sorun giderme, günlük hatırlatmalar (en fazla 6; shared/native-notifications.js), vakitten önce ve vakit girince
 // uyarılar (dakika + ses), bildirim çubuğu ve ana ekran aracı. Yerel taraf mobile/…/PrayerAlerts.java,
 // PrayerStatusBar.java ve PrayerWidget*.java; köprü native-app.js window.RoTaKipPrayerWidget.
 // Uygulamada zil bu sayfayı açar (tesbihat-home.js); web sitesinde ve eski uygulama sürümlerinde zil paneli kalır.
@@ -32,10 +32,7 @@
     const HOLD_REPEAT_MS = 90;
     const HOLD_FAST_REPEAT_MS = 40;
     const PERMISSION_MESSAGE = 'Bildirim izni verilmedi. Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.';
-    const SETTING_FAILED_MESSAGE = 'Bu ayar ekranı açılamadı. Telefonun Ayarlar › Uygulamalar › RoTaKip bölümüne bakın.';
-    // Android'in izin penceresi gösterilmeden gelen ret (izin kalıcı reddedilmiş) bundan kısa sürer.
-    const PROMPT_SHOWN_MS = 600;
-    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'slot', 'theme', 'size', 'target', 'preview'];
+    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'slot', 'theme', 'size', 'preview'];
 
     let root = null;
     let state = null;
@@ -95,86 +92,12 @@
         `;
     }
 
-    // İzinler kartı: Sorun giderme'nin okuduğu durumdan (NotificationHealth.check) bildirim izni, kesin alarm, pil ve
-    // yalnız otomatik başlatma ekranı olan markalarda (Xiaomi, Huawei, Oppo, Vivo…) otomatik başlatma. Otomatik
-    // başlatmanın durumu Android'den okunamaz: "verildi" gösterilmez, yalnız ekranı açılır (granted null).
-    function permissionItems(summary) {
-        const health = summary?.health;
-        if (!health) return [];
-        const items = [
-            {
-                target: 'notifications',
-                icon: 'fa-bell',
-                name: 'Bildirim izni',
-                sub: 'Vakit uyarıları ve günlük hatırlatmaların gelmesi için gerekli.',
-                granted: health.notifications === true
-            },
-            {
-                target: 'exact',
-                icon: 'fa-clock',
-                name: 'Alarmlar ve hatırlatıcılar',
-                sub: 'Bildirimlerin birkaç dakika gecikmeden, tam vaktinde gelmesi için gerekli.',
-                granted: health.exact === true
-            },
-            {
-                target: 'battery',
-                icon: 'fa-bolt',
-                name: 'Pil kısıtlaması',
-                sub: health.backgroundRestricted
-                    ? 'Arka plan kullanımı kısıtlı: uygulama kapalıyken bildirimler gelmez. "Kısıtlanmamış" seçin.'
-                    : 'Telefon pil için RoTaKip\'i kapatıp bildirimlerini silmesin diye "Kısıtlanmamış" seçin.',
-                granted: !health.batteryOptimized && !health.backgroundRestricted
-            }
-        ];
-        if (health.autostart) {
-            items.push({
-                target: 'autostart',
-                icon: 'fa-power-off',
-                name: 'Otomatik başlatma (önerilir)',
-                sub: 'Bu telefonda kapalıysa uygulama kapatılınca bildirimler gelmeyebilir. Açılan listede RoTaKip\'i açın.',
-                granted: null
-            });
-        }
-        return items;
-    }
-
-    function permissionsMissing(summary) {
-        return permissionItems(summary).some(item => item.granted === false);
-    }
-
-    function permissionsHtml() {
-        const items = permissionItems(state.health);
-        if (!items.length) return '';
-        const rows = items.map(item => {
-            const status = item.granted === true
-                ? '<span class="tesbihat-permission-ok"><i class="fa-solid fa-check" aria-hidden="true"></i>İzin verildi</span>'
-                : `<button type="button" class="tesbihat-permission-grant${item.granted === null ? ' is-optional' : ''}" data-action="permission" data-target="${item.target}" aria-label="${escapeHtml(item.name)}: ${item.granted === null ? 'ayar ekranını aç' : 'izin ver'}">${item.granted === null ? 'Aç' : 'İzin ver'}</button>`;
-            const modifier = item.granted === true ? 'is-granted' : item.granted === null ? 'is-optional' : 'is-missing';
-            return `
-                <div class="tesbihat-settings-row tesbihat-permission-row ${modifier}">
-                    <span class="tesbihat-permission-icon" aria-hidden="true"><i class="fa-solid ${item.icon}"></i></span>
-                    <span class="tesbihat-settings-text">
-                        <span class="tesbihat-settings-name">${escapeHtml(item.name)}</span>
-                        <span class="tesbihat-settings-sub">${escapeHtml(item.sub)}</span>
-                    </span>
-                    ${status}
-                </div>
-            `;
-        }).join('');
-        return `
-            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsPermissionsTitle">
-                <h5 id="tesbihatSettingsPermissionsTitle">İzinler</h5>
-                <div class="tesbihat-settings-card">${rows}</div>
-            </section>
-        `;
-    }
-
     function soundLabel(key) {
-        return state.alerts?.sounds?.find(sound => sound.key === key)?.label || 'Ding dong';
+        return state.alerts?.sounds?.find(sound => sound.key === key)?.label || 'Telefonun bildirim sesi';
     }
 
     function alertOf(kind, vakit) {
-        return state.alerts?.[kind]?.find(item => item.vakit === vakit) || { enabled: false, sound: 'ding_dong', minutes: 30 };
+        return state.alerts?.[kind]?.find(item => item.vakit === vakit) || { enabled: false, sound: 'telefon', minutes: 30 };
     }
 
     function switchHtml({ checked, action, label, attrs = '' }) {
@@ -438,11 +361,8 @@
         const focusKey = focused && root.contains(focused)
             ? FOCUS_KEYS.map(key => focused.dataset[key] || '').join('|')
             : null;
-        // Eksik izin varsa İzinler kartı en üstte; hepsi verildiyse Sorun giderme'nin hemen üstünde durur.
-        const permissions = permissionsHtml();
-        const permissionsFirst = permissionsMissing(state.health);
         root.innerHTML = `
-            ${permissionsFirst ? permissions : ''}
+            ${healthHtml()}
             ${dailyHtml()}
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsBeforeTitle">
                 <h5 id="tesbihatSettingsBeforeTitle">Vakitten önce uyar</h5>
@@ -452,8 +372,6 @@
                 <h5 id="tesbihatSettingsAtTitle">Vakit girince uyar</h5>
                 <div class="tesbihat-settings-card">${alertRowsHtml('vakit')}</div>
             </section>
-            ${permissionsFirst ? '' : permissions}
-            ${healthHtml()}
             ${statusBarHtml()}
             ${widgetHtml()}
         `;
@@ -642,7 +560,9 @@
             if (remove) {
                 const key = remove.dataset.remove;
                 const label = state.alerts?.sounds?.find(sound => sound.key === key)?.label || 'Bu ses';
-                if (!window.confirm(`"${label}" sesi silinsin mi? Bu sesi kullanan uyarılar Ding dong sesine döner.`)) return;
+                // Bu alanı göndermeyen eski Android sürümleri, özel ses silindiğinde Ding dong'a dönüyor.
+                const fallback = soundLabel(state.alerts?.removedSoundFallback || 'ding_dong');
+                if (!window.confirm(`"${label}" sesi silinsin mi? Bu sesi kullanan uyarılarda "${fallback}" seçilir.`)) return;
                 const result = await widget.removeSound(key);
                 if (!result) {
                     ns.toast('Ses silinemedi. Lütfen tekrar deneyin.', 'error');
@@ -753,16 +673,11 @@
         refreshHealth();
     }
 
-    function healthKey(summary) {
-        return summary ? `${summary.text}|${permissionItems(summary).map(item => item.granted).join(',')}` : '';
-    }
-
-    // Bir ayar değişince (ör. uyarı açılınca kesin alarm izni önem kazanır) "Sorun giderme" özeti ve İzinler
-    // kartı yenilenir.
+    // Uyarı açılınca kesin alarm izni gibi kontrollerin önemi değişebilir.
     async function refreshHealth() {
         if (!state || !ns.health?.isAvailable()) return;
         const health = await ns.health.summary().catch(() => null);
-        if (!state || healthKey(health) === healthKey(state.health)) return;
+        if (!state || health?.text === state.health?.text) return;
         state.health = health;
         if (!busy && root && !root.closest('[hidden]')) draw();
     }
@@ -872,30 +787,6 @@
         });
     }
 
-    // İzinler kartındaki düğme. Bildirim izni önce Android'in izin penceresiyle istenir; ret pencere hiç görünmeden
-    // geldiyse (izin kalıcı reddedilmiş ya da Android 12 ve öncesinde bildirimler kapalı) telefonun bildirim
-    // ayarları açılır. Diğerleri ilgili ayar ekranını açar; dönünce onVisible durumu yeniden okur.
-    function grantPermission(target) {
-        return guarded(async () => {
-            const notifications = local();
-            if (target === 'notifications' && notifications?.requestPermission) {
-                const started = Date.now();
-                const granted = await notifications.requestPermission();
-                if (granted) {
-                    await load();
-                    draw();
-                    return;
-                }
-                if (Date.now() - started >= PROMPT_SHOWN_MS) {
-                    ns.toast(PERMISSION_MESSAGE, 'error');
-                    return;
-                }
-            }
-            const opened = await bridge().openHealthSetting(target);
-            if (!opened) ns.toast(SETTING_FAILED_MESSAGE, 'error');
-        });
-    }
-
     async function pin(size) {
         const requested = await bridge().pin(size);
         if (!requested) {
@@ -910,7 +801,6 @@
         const vakit = VAKITS.find(item => item.key === control.dataset.vakit);
         if (action === 'daily') toggleDaily();
         else if (action === 'health') ns.navigate({ view: 'health' });
-        else if (action === 'permission') grantPermission(control.dataset.target);
         else if (action === 'slot-edit') openSlot(Number(control.dataset.slot));
         else if (action === 'slot-add') openSlot(null);
         else if (action === 'alert' && vakit) {

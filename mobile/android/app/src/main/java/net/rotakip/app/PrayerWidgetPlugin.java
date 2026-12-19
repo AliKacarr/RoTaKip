@@ -397,7 +397,7 @@ public class PrayerWidgetPlugin extends Plugin {
         }
     }
 
-    // { sound }: cihazdan eklenen sesi siler; onu kullanan uyarılar Ding dong'a döner.
+    // { sound }: cihazdan eklenen sesi siler. Onu kullanan uyarılar telefonun bildirim sesine döner.
     @PluginMethod
     public void removeSound(PluginCall call) {
         boolean removed = PrayerAlerts.removeCustomSound(getContext(), call.getString("sound"));

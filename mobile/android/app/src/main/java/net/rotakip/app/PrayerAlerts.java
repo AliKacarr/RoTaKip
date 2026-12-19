@@ -44,7 +44,7 @@ final class PrayerAlerts {
 
     static final String SILENT = "sessiz";
     static final String VIBRATE = "titresim";
-    static final String DEFAULT_SOUND = "ding_dong";
+    static final String PHONE_SOUND = "telefon";
     static final String CUSTOM_PREFIX = "ozel_";
     static final int MAX_CUSTOM_SOUNDS = 10;
     static final String CUSTOM_DIR = "alert-sounds";
@@ -54,7 +54,7 @@ final class PrayerAlerts {
         final String label;
         final int raw;     // 0: telefonun sesi, sessiz, titreşim ya da cihazdan eklenen ses
         final String file; // cihazdan eklenen sesin files/alert-sounds içindeki adı, yoksa null
-        final String group; // ayar sayfasındaki ses listesinde başlık ("Ezan", "Doğa"…); temel seçeneklerde null
+        final String group; // ayar sayfasındaki ses listesinde başlık ("Zil ve çan", "Doğa"…); temel seçeneklerde null
 
         Sound(String key, String label, int raw) {
             this(key, label, raw, null, null);
@@ -78,7 +78,6 @@ final class PrayerAlerts {
     }
 
     static final String GROUP_CUSTOM = "Cihazdan eklenenler";
-    private static final String GROUP_EZAN = "Ezan";
     private static final String GROUP_BELL = "Zil ve çan";
     private static final String GROUP_INSTRUMENT = "Enstrüman";
     private static final String GROUP_NATURE = "Doğa";
@@ -89,14 +88,8 @@ final class PrayerAlerts {
     // Anahtarlar kalıcıdır (kanal kimliği ve kayıtlı tercih); sıra ve gruplar ayar sayfasındaki listeyi belirler.
     static final Sound[] SOUNDS = {
         new Sound(SILENT, "Sessiz", 0),
-        new Sound("telefon", "Telefonun bildirim sesi", 0),
+        new Sound(PHONE_SOUND, "Telefonun bildirim sesi", 0),
         new Sound(VIBRATE, "Yalnız titreşim", 0),
-        bundled(GROUP_EZAN, "ezan_mardin", "Mardin ezanı", R.raw.uyari_ezan_mardin),
-        bundled(GROUP_EZAN, "ezan_mardin_kisa", "Mardin ezanı (kısa)", R.raw.uyari_ezan_mardin_kisa),
-        bundled(GROUP_EZAN, "ezan_alanya", "Alanya ezanı", R.raw.uyari_ezan_alanya),
-        bundled(GROUP_EZAN, "ezan_uzun", "Ezan (uzun okuyuş)", R.raw.uyari_ezan_uzun),
-        bundled(GROUP_EZAN, "ezan_kisa", "Ezan (kısa okuyuş)", R.raw.uyari_ezan_kisa),
-        bundled(GROUP_EZAN, "ramazan_topu", "Ramazan topu", R.raw.uyari_ramazan_topu),
         bundled(GROUP_BELL, "ding_dong", "Ding dong", R.raw.uyari_ding_dong),
         bundled(GROUP_BELL, "zil", "Çan", R.raw.uyari_zil),
         bundled(GROUP_BELL, "tatli_zil", "Tatlı zil", R.raw.uyari_tatli_zil),
@@ -110,13 +103,11 @@ final class PrayerAlerts {
         bundled(GROUP_INSTRUMENT, "ney", "Ney", R.raw.uyari_ney),
         bundled(GROUP_INSTRUMENT, "ney_2", "Ney 2", R.raw.uyari_ney_2),
         bundled(GROUP_INSTRUMENT, "ud_ney", "Ud ve ney", R.raw.uyari_ud_ney),
-        bundled(GROUP_INSTRUMENT, "kanun", "Kanun", R.raw.uyari_kanun),
         bundled(GROUP_INSTRUMENT, "davul", "Davul", R.raw.uyari_davul),
         bundled(GROUP_INSTRUMENT, "asma_davul", "Asma davul", R.raw.uyari_asma_davul),
         bundled(GROUP_INSTRUMENT, "arp", "Arp", R.raw.uyari_arp),
         bundled(GROUP_INSTRUMENT, "muzik_kutusu", "Müzik kutusu", R.raw.uyari_muzik_kutusu),
         bundled(GROUP_INSTRUMENT, "tibet_kasesi", "Tibet kâsesi", R.raw.uyari_tibet_kasesi),
-        bundled(GROUP_INSTRUMENT, "ahenk_canlari", "Ahenk çanları", R.raw.uyari_ahenk_canlari),
         bundled(GROUP_NATURE, "kus_sesi", "Kuş sesi", R.raw.uyari_kus_sesi),
         bundled(GROUP_NATURE, "kus_sesi_2", "Kuş sesi 2", R.raw.uyari_kus_sesi_2),
         bundled(GROUP_NATURE, "bulbul", "Bülbül", R.raw.uyari_bulbul),
@@ -131,17 +122,18 @@ final class PrayerAlerts {
         return new Sound(key, label, raw, null, group);
     }
 
-    // Bildirim başlıkları: "Öğle vaktine 30 dakika kaldı.", "Öğle vakti girdi.".
+    // Sıra PrayerWidgetData.KEYS ile aynıdır. İmsak ve güneş için ezan saati belirtilmez.
     private static final String[] BEFORE_TITLES = {
         "İmsak vaktine", "Güneşin doğmasına", "Öğle vaktine", "İkindi vaktine", "Akşam vaktine", "Yatsı vaktine"
     };
     private static final String[] AT_TITLES = {
-        "İmsak vakti girdi.", "Güneş doğdu.", "Öğle vakti girdi.", "İkindi vakti girdi.", "Akşam vakti girdi.", "Yatsı vakti girdi."
+        "İmsak Vakti", "Güneşin Doğuşu", "Öğle Ezanı Vakti", "İkindi Ezanı Vakti", "Akşam Ezanı Vakti", "Yatsı Ezanı Vakti"
     };
 
     static final String ACTION_ALERT = "net.rotakip.app.PRAYER_ALERT";
     private static final String PREFS = "rotakip_prayer_alerts";
     private static final String CHANNEL_GROUP = "vakit_uyarilari";
+    private static final String CHANNEL_PREFIX = "vakit_uyari_";
     private static final int NOTIFICATION_BASE_ID = 7400;
     // Alarm geç gelirse (cihaz kapalıydı, saat değişti) bundan eski uyarı gösterilmez.
     private static final long STALE_AFTER_MS = 15 * 60 * 1000L;
@@ -165,9 +157,12 @@ final class PrayerAlerts {
     }
 
     static String sound(Context context, String kind, int index) {
-        // Varsayılan ses hem "önce" hem "vakit girince" uyarısında Ding dong.
-        String key = prefs(context).getString("sound_" + kind + "_" + index, DEFAULT_SOUND);
-        return findSound(context, key) != null ? key : DEFAULT_SOUND;
+        return resolveSoundKey(context, prefs(context).getString("sound_" + kind + "_" + index, null));
+    }
+
+    static String resolveSoundKey(Context context, String savedKey) {
+        // Seçim yapılmamışsa veya kayıtlı ses kaldırılmışsa telefonun bildirim sesi kullanılır.
+        return findSound(context, savedKey) != null ? savedKey : PHONE_SOUND;
     }
 
     static boolean anyEnabled(Context context) {
@@ -188,6 +183,7 @@ final class PrayerAlerts {
         for (Sound sound : SOUNDS) {
             if (sound.key.equals(key)) return sound;
         }
+        if (!key.startsWith(CUSTOM_PREFIX)) return null;
         for (Sound sound : customSounds(context)) {
             if (sound.key.equals(key)) return sound;
         }
@@ -238,7 +234,7 @@ final class PrayerAlerts {
         return key;
     }
 
-    // Cihazdan eklenen sesi siler; onu kullanan uyarılar varsayılan sese (Ding dong) döner.
+    // Cihazdan eklenen sesi siler. Onu kullanan uyarılar telefonun bildirim sesine döner.
     static boolean removeCustomSound(Context context, String key) {
         List<Sound> list = customSounds(context);
         Sound removed = null;
@@ -252,7 +248,7 @@ final class PrayerAlerts {
         for (String kind : KINDS) {
             for (int i = 0; i < PrayerWidgetData.KEYS.length; i++) {
                 if (key.equals(prefs(context).getString("sound_" + kind + "_" + i, null))) {
-                    editor.putString("sound_" + kind + "_" + i, DEFAULT_SOUND);
+                    editor.putString("sound_" + kind + "_" + i, PHONE_SOUND);
                 }
             }
         }
@@ -306,6 +302,7 @@ final class PrayerAlerts {
                     .put("group", sound.group));
             }
             result.put("sounds", sounds);
+            result.put("removedSoundFallback", PHONE_SOUND);
             result.put("maxCustomSounds", MAX_CUSTOM_SOUNDS);
         } catch (Exception error) {
             // JSONObject.put yalnız geçersiz sayıda hata verir.
@@ -410,9 +407,11 @@ final class PrayerAlerts {
         if (anyEnabled(context) && PrayerWidgetData.needsFetch(context, now) && PrayerWidgetData.fetch(context)) {
             // Araçlar ve bildirim çubuğu da yeni vakitlerle çizilir; uyarı orada yeniden kurulur.
             PrayerWidgetRenderer.updateAll(context, false);
-            return;
+        } else {
+            schedule(context);
         }
-        schedule(context);
+        // Yalnız uyarı kullanan cihazlarda da liste yenilenir. Ağ isteği bildirimi veya sonraki alarmı bekletmez.
+        PrayerAlertMessages.refreshIfNeeded(context);
     }
 
     private static void show(Context context, String kind, int index, long vakitAt) {
@@ -420,18 +419,15 @@ final class PrayerAlerts {
         if (!manager.areNotificationsEnabled()) return;
         Sound sound = findSound(context, sound(context, kind, index));
         String channelId = ensureChannel(context, sound);
-        String time = formatTime(vakitAt);
-        String title = KIND_BEFORE.equals(kind)
-            ? BEFORE_TITLES[index] + " " + minutes(context, index) + " dakika kaldı."
-            : AT_TITLES[index];
-        String place = PrayerWidgetData.locationName(context);
-        String text = (place.isEmpty() ? "" : place + " · ") + PrayerWidgetData.LABELS[index] + " " + time;
+        String title = notificationTitle(index, vakitAt, KIND_BEFORE.equals(kind) ? minutes(context, index) : 0);
+        String text = PrayerAlertMessages.next(context);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_rotakip)
             .setColor(0xFF16805A)
             .setContentTitle(title)
             .setContentText(text)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
             .setWhen(vakitAt)
             .setShowWhen(true)
@@ -453,7 +449,7 @@ final class PrayerAlerts {
         }
     }
 
-    // "Akşam vakti girdi." bildirimine dokunulunca o vaktin tesbihatı açılır (MainActivity bu ACTION_VIEW
+    // Vakit girince gelen bildirime dokunulunca o vaktin tesbihatı açılır (MainActivity bu ACTION_VIEW
     // adresini hem soğuk açılışta hem açık uygulamada işler). İmsak ve Güneş'te sabah tesbihatı açılır
     // (Güneş'in kendi tesbihatı yoktur; site de aynısını yapar). Adres her vakitte farklı olduğu için
     // PendingIntent'ler birbirinin üzerine yazılmaz.
@@ -467,11 +463,16 @@ final class PrayerAlerts {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static String formatTime(long millis) {
+    private static String beforeTitle(int index, int minutesBefore) {
+        return BEFORE_TITLES[index] + " " + minutesBefore + " dakika kaldı";
+    }
+
+    static String notificationTitle(int index, long vakitAt, int minutesBefore) {
+        if (minutesBefore > 0) return beforeTitle(index, minutesBefore) + ".";
         java.util.Calendar at = java.util.Calendar.getInstance(PrayerWidgetData.ZONE);
-        at.setTimeInMillis(millis);
-        return String.format(java.util.Locale.US, "%02d:%02d",
-            at.get(java.util.Calendar.HOUR_OF_DAY), at.get(java.util.Calendar.MINUTE));
+        at.setTimeInMillis(vakitAt);
+        return String.format(java.util.Locale.US, "%02d:%02d %s",
+            at.get(java.util.Calendar.HOUR_OF_DAY), at.get(java.util.Calendar.MINUTE), AT_TITLES[index]);
     }
 
     private static Uri soundUri(Context context, Sound sound) {
@@ -519,8 +520,9 @@ final class PrayerAlerts {
         Next next = findNext(context, System.currentTimeMillis());
         if (next == null) return null;
         try {
+            // Sorun giderme ekranı uyarının tarih ve saatini ayrıca gösterir.
             String title = KIND_BEFORE.equals(next.kind)
-                ? BEFORE_TITLES[next.index] + " " + minutes(context, next.index) + " dakika kaldı."
+                ? beforeTitle(next.index, minutes(context, next.index))
                 : AT_TITLES[next.index];
             return new JSONObject().put("kind", next.kind).put("vakit", PrayerWidgetData.KEYS[next.index])
                 .put("title", title).put("at", next.at);
@@ -534,7 +536,22 @@ final class PrayerAlerts {
     }
 
     static String channelId(Sound sound) {
-        return "vakit_uyari_" + sound.key;
+        return CHANNEL_PREFIX + sound.key;
+    }
+
+    // Güncellemeden sonra kaldırılan hazır sesler Android'in kanal listesinde de görünmesin.
+    static void removeObsoleteSoundChannels(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        for (NotificationChannel channel : manager.getNotificationChannels()) {
+            String id = channel.getId();
+            if (!CHANNEL_GROUP.equals(channel.getGroup()) || !id.startsWith(CHANNEL_PREFIX)) continue;
+            String key = id.substring(CHANNEL_PREFIX.length());
+            if (!key.startsWith(CUSTOM_PREFIX) && findSound(context, key) == null) {
+                manager.deleteNotificationChannel(id);
+            }
+        }
     }
 
     private static String ensureChannel(Context context, Sound sound) {

@@ -396,7 +396,7 @@
         return refresh().then(() => true);
     }
 
-    // Bildirim ayarları › İzinler: Android'in izin penceresi açılır; izin verildiyse true. Hatırlatmalar açıkken izin
+    // Bildirim sağlığı: Android'in izin penceresi açılır; izin verildiyse true. Hatırlatmalar açıkken izin
     // sonradan kaldırılmışsa yeniden kurulur. İzin kalıcı reddedildiyse (ya da Android 12 ve öncesinde bildirimler
     // kapalıysa) pencere hiç görünmeden false döner.
     async function requestPermission() {
