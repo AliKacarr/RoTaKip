@@ -8,6 +8,14 @@
     const TAP_DURATION = 450;
     const CONTROLS = '.library-reader-bar, .book-controls, .book-drawer, .book-glossary, .book-selection, [data-book-mark], button, a, input, textarea, select';
 
+    function edgeDirection(x) {
+        const width = document.documentElement.clientWidth;
+        const edge = Math.min(144, width * 0.22);
+        if (x <= edge) return -1;
+        if (x >= width - edge) return 1;
+        return 0;
+    }
+
     function bind(host, { enabled, turn, openDrawer }) {
         let press = null;
         let ignoreClick = false;
@@ -41,8 +49,17 @@
             ignoreClick = press.moved || Math.hypot(dx, dy) >= TAP_DISTANCE
                 || event.timeStamp - press.time > TAP_DURATION;
             press = null;
-            if (event.pointerType === 'mouse' || vertical || !enabled()
-                || Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+            if (event.pointerType === 'mouse' || !enabled()) return;
+            if (!ignoreClick) {
+                // WebView ve mobil tarayıcılar, kaydırmadan hemen sonra click üretmeyebilir.
+                const direction = edgeDirection(event.clientX);
+                if (direction) {
+                    ignoreClick = true;
+                    turn(direction);
+                }
+                return;
+            }
+            if (vertical || Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
             if (fromLeft && dx > 0) openDrawer();
             else turn(Math.sign(dx));
         }
@@ -57,9 +74,7 @@
                 return;
             }
             if (!enabled() || event.target.closest(CONTROLS)) return;
-            const width = document.documentElement.clientWidth;
-            const edge = Math.min(144, width * 0.22);
-            const direction = event.clientX <= edge ? -1 : event.clientX >= width - edge ? 1 : 0;
+            const direction = edgeDirection(event.clientX);
             if (!direction) return;
             event.stopImmediatePropagation();
             event.preventDefault();

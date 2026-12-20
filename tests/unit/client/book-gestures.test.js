@@ -69,6 +69,15 @@ test('kenar dokunuşları sayfa çevirir, orta ve düğme dokunuşları olaylar�
   assert.deepEqual(actions, [-1, 1]);
 });
 
+test('mobil kenar dokunuşu click olayı gelmese de çalışır, gelirse iki sayfa çevirmez', () => {
+  const { actions, fire } = setup();
+  fire('pointerdown', 350);
+  fire('pointerup', 350, { timeStamp: 90 });
+  assert.deepEqual(actions, [1]);
+  assert.equal(fire('click', 350), true);
+  assert.deepEqual(actions, [1]);
+});
+
 test('dikey başlayan hareket, uzun basma ve ikinci parmak sayfa çevirmez', () => {
   const { actions, fire } = setup();
   fire('pointerdown', 12);
