@@ -132,31 +132,32 @@
   <!-- Okuma ekranı (`?kitap=<slug>&sayfa=<n>` / `&sure=<n>`): Risale sayfaları dikey akar (aşağı/yukarı kaydırdıkça yüklenir), Kur'an sure sure okunur. -->
   <section class="articles-view articles-reader library-reader" data-view="book-reader" aria-labelledby="libraryReaderTitle" hidden>
     <header class="articles-reader-bar library-reader-bar">
-      <button type="button" class="articles-back" data-book-back aria-label="Geri dön"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-      <div class="library-reader-heading">
-        <p id="libraryReaderTitle" class="library-reader-title"></p>
-        <p id="libraryReaderSubtitle" class="library-reader-subtitle" aria-live="polite"></p>
-      </div>
+      <button type="button" class="articles-back" data-book-back aria-label="Kitabı kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <button type="button" class="library-reader-heading" data-book-toc aria-haspopup="dialog" title="Fihrist">
+        <span id="libraryReaderTitle" class="library-reader-title"></span>
+        <span id="libraryReaderSubtitle" class="library-reader-subtitle"></span>
+      </button>
       <div class="articles-reader-actions">
-        <label class="library-kuran-view-control" hidden>
+        <button type="button" class="articles-reader-action articles-reader-font" data-book-settings aria-haspopup="true" aria-expanded="false" aria-controls="libraryReaderSettings" aria-label="Okuma ayarları" title="Okuma ayarları">Aa</button>
+        <button type="button" class="articles-reader-action" data-reader-tool="tabs" aria-label="Açık kitaplar" aria-haspopup="dialog" title="Açık kitaplar"><span class="book-tab-count">1</span></button>
+      </div>
+      <div id="libraryReaderSettings" class="articles-reader-font-menu library-reader-settings" role="group" aria-label="Okuma ayarları" hidden>
+        <label class="library-settings-row library-kuran-view-control" hidden>
+          Görünüm
           <select data-book-kuran-view aria-label="Kur’an görünümü">
             <option value="arapca">Mushaf</option>
             <option value="ikisi">Arapça + Meal</option>
             <option value="meal">Meal</option>
           </select>
         </label>
-        <button type="button" class="articles-reader-action" data-book-toc aria-haspopup="dialog" aria-controls="libraryBookSheet" aria-label="İçindekiler ve kitap bilgisi" title="İçindekiler"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
-        <button type="button" class="articles-reader-action articles-reader-font" data-book-settings aria-haspopup="true" aria-expanded="false" aria-controls="libraryReaderSettings" aria-label="Okuma ayarları" title="Okuma ayarları">Aa</button>
-      </div>
-      <div id="libraryReaderSettings" class="articles-reader-font-menu library-reader-settings" role="group" aria-label="Okuma ayarları" hidden>
         <div class="library-settings-row">
           <button type="button" data-book-font-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
           <span class="articles-reader-font-level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           <button type="button" data-book-font-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
         </div>
         <div class="library-settings-row library-settings-choices" role="group" aria-label="Tema">
-          <button type="button" data-book-theme="acik" aria-pressed="true">Açık</button>
-          <button type="button" data-book-theme="sepya" aria-pressed="false">Sepya</button>
+          <button type="button" data-book-theme="acik" aria-pressed="false">Gündüz</button>
+          <button type="button" data-book-theme="sepya" aria-pressed="true">Sepya</button>
           <button type="button" data-book-theme="gece" aria-pressed="false">Gece</button>
         </div>
         <label class="library-settings-row library-translation" hidden>
@@ -169,18 +170,50 @@
     <div id="libraryReaderBody" class="library-reader-body"></div>
     <div id="libraryReaderStatus" class="articles-status" role="status" aria-live="polite" hidden></div>
 
-    <!-- Kitap paneli: içindekiler ve sayfaya ya da bölüme git. Açılınca body'ye taşınır. -->
-    <div id="libraryBookSheet" class="library-sheet" hidden>
-      <div class="library-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="libraryBookSheetTitle">
-        <span class="library-sheet-handle" aria-hidden="true"></span>
-        <header class="library-sheet-head">
-          <div class="library-sheet-heading">
-            <h2 id="libraryBookSheetTitle" class="library-sheet-title"></h2>
-            <p id="libraryBookSheetMeta" class="library-sheet-quote"></p>
+    <div class="book-controls" hidden>
+      <div class="book-shortcuts">
+        <button type="button" data-book-toc aria-haspopup="dialog"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>Fihrist</span></button>
+        <button type="button" data-reader-tool="tools" aria-haspopup="dialog" aria-label="Araçlar"><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span class="book-shortcut-label"><span>Araçlar</span></span></button>
+      </div>
+      <button type="button" class="book-stop" data-reader-tool="stop" hidden><i class="fa-solid fa-pause" aria-hidden="true"></i>Durdur</button>
+      <footer class="book-foot">
+        <button type="button" data-book-toc aria-haspopup="dialog"><b></b><span></span></button>
+        <button type="button" data-reader-tool="jump" aria-haspopup="dialog"></button>
+        <span data-reader-minutes title="Bugün tüm kitaplarda geçirilen süre"></span>
+      </footer>
+      <div class="book-overlay" hidden>
+        <section class="book-tools" role="dialog" aria-modal="true" aria-label="Okuma araçları" tabindex="-1">
+          <form class="book-jump">
+            <span></span>
+            <input name="page" type="number" inputmode="numeric" required autocomplete="off" aria-label="Gidilecek sayfa">
+            <button type="submit" aria-label="Git"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </form>
+          <div>
+            <button type="button" data-reader-tool="scroll"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Kaydır</button>
+            <button type="button" data-reader-tool="add"><i class="fa-solid fa-book" aria-hidden="true"></i>Kitap ekle</button>
           </div>
-          <button type="button" class="library-icon-button" data-library-sheet-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </header>
-        <div id="libraryBookSheetBody" class="library-sheet-body"></div>
+          <div>
+            <button type="button" data-reader-tool="glossary" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Hızlı lügat</button>
+            <button type="button" data-reader-tool="colors" aria-pressed="false"><u aria-hidden="true">A</u>Renkli cümle</button>
+          </div>
+          <div>
+            <button type="button" data-reader-tool="more" aria-label="Okuma ayarları" title="Okuma ayarları"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
+            <button type="button" data-reader-tool="search" aria-label="Kitapta ara" title="Kitapta ara"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            <button type="button" data-reader-tool="bookmark" aria-label="İşaretle" title="İşaretle"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></button>
+            <button type="button" data-reader-tool="close" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          </div>
+        </section>
+        <section class="book-picker" role="dialog" aria-modal="true" aria-labelledby="libraryPickerTitle" tabindex="-1" hidden>
+          <header>
+            <strong id="libraryPickerTitle"></strong>
+            <button type="button" data-reader-tool="close" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          </header>
+          <form class="book-search" hidden>
+            <input type="search" name="query" placeholder="Kitapta ara" aria-label="Kitapta ara" minlength="2" maxlength="80" required>
+            <button type="submit">Ara</button>
+          </form>
+          <div class="book-results"></div>
+        </section>
       </div>
     </div>
   </section>

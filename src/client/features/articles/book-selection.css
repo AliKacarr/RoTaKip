@@ -1,0 +1,242 @@
+/* Yerel seçimin tutamaçları açık kalır, çubuk seçimin üstüne veya altına yerleşir. */
+.library-reader-body {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: none;
+}
+
+.library-reader-body ::selection {
+  background: rgba(220, 173, 23, 0.36);
+}
+
+.library-reader-body :is(.library-page-marker, .library-sure-nav, .library-reader-end, .library-mushaf-meta) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.book-mark {
+  cursor: pointer;
+  border-radius: 0.1em;
+  --book-mark-text: color-mix(in srgb, var(--book-mark-color) 58%, #151515);
+}
+
+.library-reader[data-theme="gece"] .book-mark {
+  --book-mark-text: color-mix(in srgb, var(--book-mark-color) 72%, #fff);
+}
+
+.book-mark[data-mode="fill"] {
+  color: #151515;
+  background: color-mix(in srgb, var(--book-mark-color) 68%, white);
+}
+
+.book-mark[data-mode="ink"] {
+  color: var(--book-mark-text);
+}
+
+.book-mark[data-mode="underline"] {
+  text-decoration: underline var(--book-mark-color) 0.14em;
+  text-underline-offset: 0.1em;
+}
+
+.book-mark[data-mode="note"] {
+  border-bottom: 2px dotted currentColor;
+}
+
+.book-mark.is-bold {
+  font-weight: 700;
+}
+
+.book-mark.is-italic {
+  font-style: italic;
+}
+
+.book-selection {
+  position: fixed;
+  z-index: 1070;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(450px, calc(100vw - 14px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 9px;
+  border-radius: 18px;
+  color: #fff;
+  background: rgba(35, 44, 65, 0.97);
+  box-shadow: 0 9px 24px rgba(22, 22, 28, 0.25);
+  font: 400 14px/1.25 system-ui, sans-serif;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.book-selection:not([hidden]):is([data-panel="actions"], [data-panel="more"]) {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding-inline: 5px;
+}
+
+.book-selection:not([hidden])[data-panel="more"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.book-selection button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  padding: 0 7px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.book-selection :is(button:focus-visible, textarea:focus-visible) {
+  outline: 2px solid #ffeb3b;
+  outline-offset: -2px;
+}
+
+.book-selection:is([data-panel="actions"], [data-panel="more"]) button {
+  flex-direction: column;
+  padding: 4px 0;
+  min-height: 55px;
+  font-size: clamp(10.5px, 3.15vw, 14px);
+  color: #e6e7eb;
+}
+
+.book-selection button i {
+  font-size: 19px;
+  line-height: 1;
+  color: #fff;
+}
+
+.book-selection:is([data-panel="actions"], [data-panel="more"]) button i {
+  height: 25px;
+  line-height: 25px;
+}
+
+.book-selection-color {
+  display: block;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-sizing: border-box;
+}
+
+.book-selection button[aria-pressed="true"] .book-selection-color {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.book-selection-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.book-selection-row + .book-selection-row {
+  margin-top: 6px;
+}
+
+.book-selection-row button {
+  flex: 1 1 0;
+  max-width: 90px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.book-selection-row button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.book-selection-row button[aria-label="Sil"] {
+  margin-left: auto;
+  color: #ffaaa3;
+  background: rgba(239, 86, 75, 0.13);
+}
+
+.book-selection-row button[aria-label="Sil"] i {
+  color: inherit;
+  font-size: 16px;
+}
+
+.book-selection-row:last-child button:last-child {
+  color: #222a3f;
+  background: #f8f8fb;
+}
+
+.book-selection[data-panel="palette"] .book-selection-row:not(:last-child) .book-selection-label,
+.book-selection[data-panel="palette"] :is([aria-label="Kalın"], [aria-label="İtalik"]) .book-selection-label {
+  display: none;
+}
+
+.book-selection[data-panel="palette"] button b {
+  font-size: 18px;
+  line-height: 1.3;
+  padding-inline: 4px;
+  border-radius: 3px;
+  color: var(--book-selection-sample);
+}
+
+.book-selection button[data-mode="fill"] b {
+  background-color: var(--book-selection-sample);
+  color: #111;
+}
+
+.book-selection button[data-mode="underline"] b {
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+
+.book-selection[data-panel="palette"] .book-selection-row:nth-child(2) {
+  gap: 0;
+}
+
+.book-selection[data-panel="palette"] .book-selection-row:nth-child(2) button {
+  padding: 0;
+  background: transparent;
+}
+
+.book-selection[data-panel="palette"] .book-selection-color {
+  width: clamp(26px, 7.8vw, 34px);
+  height: clamp(26px, 7.8vw, 34px);
+}
+
+.book-selection textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  resize: vertical;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.book-selection textarea::placeholder {
+  color: #ced2da;
+}
+
+.book-selection button:active {
+  filter: brightness(1.35);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-selection button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+}

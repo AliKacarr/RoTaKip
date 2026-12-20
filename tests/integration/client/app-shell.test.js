@@ -615,9 +615,11 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /updateRecentArrows\(\) \{[\s\S]*?this\.recentArrows\.hidden = max <= 2;[\s\S]*?this\.recentPrev\.disabled = [\s\S]*?this\.recentNext\.disabled = /);
   assert.match(books, /scrollRecent\(direction\) \{[\s\S]*?list\.scrollBy\(/);
   assert.match(styles, /@media \(max-width: 768px\) \{\s*\.library-recent-arrows \{\s*display: none;/);
-  // Web'de paneller ortada normal pencere, telefonda (≤768px) alttan açılan panel.
-  assert.match(styles, /\.library-sheet \{[^}]*align-items: center;[^}]*\}/);
-  assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.library-sheet \{\s*align-items: flex-end;\s*padding: 0;/);
+  const drawer = readClient('features/articles/book-drawer.js');
+  const drawerStyles = readClient('features/articles/book-drawer.css');
+  const tools = readClient('features/articles/book-tools.js');
+  assert.match(drawerStyles, /\.book-drawer-panel\s*\{[^}]*width: min\(86\.5vw, 430px\)/);
+  assert.match(drawerStyles, /--keyboard-inset/);
   // Geri düğmesi üzerine gelince sola kaymaz.
   assert.doesNotMatch(readClient('features/articles/articles.css'), /\.articles-back:hover \{[^}]*translate/);
   // Son açılan makaleler de aynı listede: makale okuyucusu kaydeder (ilerlemesiyle), kart kaldığı yerden açar, hesaba eşitlenir.
@@ -636,26 +638,31 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.doesNotMatch(fragment, /data-view="book"/);
   assert.match(books, /this\.navigate\(startRoute\(book\)\);/);
   assert.match(books, /goToPage\(page, block\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
-  assert.match(books, /tocItem\?\.querySelector\(':scope > \.library-toc-row > \[data-book-goto\]'\)/);
-  assert.match(books, /children\.hidden = !expanded;\s*toggle\.setAttribute\('aria-expanded', String\(expanded\)\);/);
-  assert.doesNotMatch(books + styles, /library-toc-page/);
+  assert.match(drawer, /api\.go\(entry\.target\)/);
+  assert.match(drawer, /aria-expanded/);
+  assert.match(tools, /library\.goToPage\(here\.page, here\.step \? here\.step - 1 : null\)/);
+  assert.match(tools, /library\.goToMushafPage\(here\.page\)/);
+  assert.match(accountSync, /'rotakip:books:marks': \{ remote: 'books-marks'/);
+  assert.match(accountSync, /'rotakip:books:time': \{ remote: 'books-time'/);
   assert.match(books, /const POSITIONS_KEY = 'rotakip:books:positions';/);
   assert.match(accountSync, /'rotakip:books:positions': \{ remote: 'books-positions'/);
   // Önceki sayfalar düğmesiz yüklenir: üst uç görünür olunca.
   assert.doesNotMatch(fragment + books, /data-book-previous|'Önceki sayfalar'\)/);
   assert.match(books, /else if \(entry\.target === top\) this\.loadPreviousPages\(\);/);
 
-  // Koleksiyonlar Sayfam ile aynı paneli kullanır, kitabın içindekiler paneli kendi görünümündedir.
-  assert.match(fragment, /id="libraryBookSheet" class="library-sheet" hidden>\s*<div class="library-sheet-panel" role="dialog" aria-modal="true"[\s\S]*?data-library-sheet-close aria-label="Kapat"/);
+  // Koleksiyonlar ortak paneli kullanır, kitabın fihristi okuyucuya ait yan menüdedir.
+  assert.doesNotMatch(fragment, /id="libraryBookSheet"/);
+  assert.match(tools, /present\(drawer\);\s*drawer\.open\(\)/);
   assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet',\s*onOpened: sheet => this\.fillCollectionSheet\(collection, sheet\)/);
   assert.match(styles, /\.library-collection-sheet\s*\{[^}]*height: min\(78dvh, 640px\);/);
   assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet\)/);
-  assert.match(books, /if \(sheet\.parentElement !== document\.body\) document\.body\.appendChild\(sheet\);/);
+  assert.match(tools, /library\.trackSheet\(sheet\)/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);
   assert.match(articles, /handlePageClick\(event\) \{/);
 
   // Okuma ekranı ayarları ve `?kitap=` yönlendirmesi.
-  assert.match(fragment, /class="articles-view articles-reader library-reader" data-view="book-reader"[\s\S]*?class="articles-reader-actions"\s*>\s*<label class="library-kuran-view-control" hidden>\s*<select[^>]*data-book-kuran-view[^>]*>[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>\s*<\/select>\s*<\/label>\s*<button[^>]*data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-book-theme="gece"[\s\S]*?data-book-translation[\s\S]*?id="libraryReaderBody"/);
+  assert.match(fragment, /data-view="book-reader"[\s\S]*?data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-reader-tool="tabs"[\s\S]*?id="libraryReaderSettings"[\s\S]*?data-book-kuran-view[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>[\s\S]*?data-book-theme="gece"[\s\S]*?data-book-translation[\s\S]*?id="libraryReaderBody"/);
+  assert.match(fragment, /class="book-foot"[\s\S]*?data-reader-minutes[\s\S]*?class="book-jump"[\s\S]*?Hızlı lügat[\s\S]*?Renkli cümle/);
   assert.equal((fragment.match(/data-book-kuran-view\b/g) || []).length, 1);
   assert.match(articles, /if \(params\.has\('kitap'\) && window\.RoTaKipLibraryBooks\) return \{ view: 'books' \};/);
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
@@ -665,12 +672,13 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /if \(window\.RoTaKipBookDownloads\?\.isSupported\(\)\) \{\s*this\.page\.querySelector\('\[data-open-library-downloads\]'\)\?\.removeAttribute\('hidden'\);/);
   assert.match(books, /openDownloads\(\) \{[\s\S]*?for \(const collection of COLLECTIONS\)[\s\S]*?actions\.dataset\.libraryDownload = collection\.key;[\s\S]*?this\.openLibrarySheet\(\{ title: 'İndirmeler',[^}]*?content: list \}\);/);
   assert.doesNotMatch(books, /libraryDownload'|data-book-download|data-book-remove|Kitaplar yükleniyor/);
-  assert.match(buildScript, /css: \['shared\/bottom-sheet\.css', 'features\/articles\/articles\.css', 'features\/articles\/books\.css'\],\s*js: \['shared\/bottom-sheet\.js', 'features\/articles\/book-downloads\.js', 'features\/articles\/books\.js', 'features\/articles\/articles\.js'\]/);
+  assert.match(buildScript, /'shared\/bottom-sheet\.css'[\s\S]*?'features\/articles\/books\.css'[\s\S]*?'features\/articles\/book-tools\.css'/);
+  assert.match(buildScript, /'shared\/bottom-sheet\.js'[\s\S]*?'features\/articles\/book-downloads\.js'[\s\S]*?'features\/articles\/book-glossary-data\.js'[\s\S]*?'features\/articles\/book-glossary\.js'[\s\S]*?'features\/articles\/book-drawer\.js'[\s\S]*?'features\/articles\/book-selection\.js'[\s\S]*?'features\/articles\/book-reading\.js'[\s\S]*?'features\/articles\/book-tools\.js'[\s\S]*?'features\/articles\/books\.js', 'features\/articles\/articles\.js'/);
 
   assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="book-reader"\]:not\(\[hidden\]\)\) #footerRoot/);
-  assert.match(styles, /\.library-sheet-panel\s*\{[^}]*padding-bottom:\s*var\(--keyboard-inset, 0px\);/);
   assert.match(styles, /\.library-reader\[data-kuran-view="arapca"\] \.library-ayah-meal/);
-  assert.match(styles, /body:has\(#tabContent > \.tab-view-library \.library-reader:not\(\[hidden\]\)\) \.app-navigation\s*\{[^}]*background: var\(--library-reader-bg\)/);
+  assert.match(styles, /:is\(\.app-navigation, #scrollToTopBtn\) \{\s*display: none;/);
+  assert.match(readClient('features/articles/book-tools.css'), /\.book-foot\s*\{[^}]*position: fixed;/);
   const nativeApp = readClient('shared/native-app.js');
   assert.match(nativeApp, /tabContent\.querySelector\(':scope > \.tab-view-library \.library-reader'\)/);
   assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme'\]/);

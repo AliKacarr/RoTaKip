@@ -23,6 +23,8 @@
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
         // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.
         'rotakip:books:positions': { remote: 'books-positions', delayMs: 15000 },
+        'rotakip:books:marks': { remote: 'books-marks', delayMs: 2000 },
+        'rotakip:books:time': { remote: 'books-time', delayMs: 30000 },
         // Son açılan makaleler ([{ key, title, category, progress, at }]); features/articles/articles.js yazar.
         'rotakip:articles:recent': { remote: 'articles-recent', delayMs: 15000 },
         // Çerez onayı kararı ({ consent, date }); shared/cookies.js yazar ve dinler.
@@ -238,7 +240,12 @@
             const remoteAt = remote ? String(remote.updatedAt) : null;
             if (firstOnDevice && local !== null) {
                 // Bu cihazda girişten önce biriken kayıt hesaptakiyle birleşir.
-                const merged = remote ? mergeValues(remote.data, local) : local;
+                let merged = remote ? mergeValues(remote.data, local) : local;
+                // İlk girişte bugün misafir olarak okunan süre hesaptaki sürenin üzerine eklenir.
+                if (config.remote === 'books-time' && remote?.data?.day === local.day
+                    && Number.isFinite(remote?.data?.ms) && Number.isFinite(local.ms)) {
+                    merged = { ...merged, ms: remote.data.ms + local.ms };
+                }
                 writeLocal(localKey, merged);
                 state.syncedAt = remoteAt;
                 state.dirty = true;

@@ -188,8 +188,18 @@ const bundles = {
   },
   articles: {
     sourceRoot: clientSourcePath,
-    css: ['shared/bottom-sheet.css', 'features/articles/articles.css', 'features/articles/books.css'],
-    js: ['shared/bottom-sheet.js', 'features/articles/book-downloads.js', 'features/articles/books.js', 'features/articles/articles.js']
+    css: [
+      'shared/bottom-sheet.css', 'features/articles/articles.css', 'features/articles/books.css',
+      'features/articles/book-tools.css', 'features/articles/book-icons.css', 'features/articles/book-drawer.css',
+      'features/articles/book-selection.css', 'features/articles/book-glossary.css'
+    ],
+    js: [
+      'shared/bottom-sheet.js', 'features/articles/book-downloads.js',
+      'features/articles/book-glossary-data.js', 'features/articles/book-glossary.js',
+      'features/articles/book-drawer.js', 'features/articles/book-selection.js',
+      'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-tools.js',
+      'features/articles/books.js', 'features/articles/articles.js'
+    ]
   }
 };
 

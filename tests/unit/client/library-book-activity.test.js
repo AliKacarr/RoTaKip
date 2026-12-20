@@ -67,3 +67,60 @@ test('açılamayan kitap ve okuyucu kapandıktan sonra biten istek kaydedilmez',
 
   assert.deepEqual(requests, []);
 });
+
+test('ortak Mushaf sayfasına numarayla geçişte meal düzeni ve ilk ayet korunur', async () => {
+  const { books } = setup();
+  const toc = [{ index: 1, page: 1 }, { index: 2, page: 3 }, { index: 3, page: 3 }];
+  books.reader.book = { kind: 'kuran', slug: 'kuran', toc };
+  const ayat = {
+    1: [{ n: 4, page: 2 }, { n: 5, page: 3 }],
+    2: [{ n: 1, page: 3 }],
+    3: [{ n: 1, page: 3 }, { n: 2, page: 4 }]
+  };
+  books.loadKuranSection = async (_book, sure) => ({ section: { index: sure, ayat: ayat[sure] } });
+  books.openSure = async (...args) => args;
+  for (const view of ['meal', 'ikisi']) {
+    assert.deepEqual(await books.openMushafPage(3, null, books.sequence, view), [1, 5, books.sequence, view]);
+  }
+  books.renderMushafPage = (_page, parts) => parts.map(part => part.section.index);
+  books.showKuranContent = data => data;
+  const page = await books.openMushafPage(3, { sure: 2, ayet: 1 });
+  assert.deepEqual([...page.content], [1, 2, 3]);
+  assert.equal(page.sure, 2);
+  assert.equal(page.view, 'arapca');
+  assert.equal(await books.openMushafPage(3, null, books.sequence - 1, 'meal'), false);
+});
+
+test('okuma çizgisine göre sayfa ile aynı sayfadaki metin parçası birlikte değişir', () => {
+  const { books } = setup();
+  const block = (number, bottom) => ({
+    dataset: { block: String(number) },
+    getBoundingClientRect: () => ({ bottom })
+  });
+  const pages = [
+    { dataset: { page: '240' }, getBoundingClientRect: () => ({ bottom: 48 }) },
+    { dataset: { page: '241' }, children: [block(0, 54), block(1, 142)] }
+  ];
+  books.readerSection = { querySelector: () => ({ offsetHeight: 54 }) };
+  books.readerBody = { querySelector: () => ({ children: pages }) };
+  const updates = [];
+  books.updateReaderPosition = (page, step) => updates.push([page, step]);
+  books.updatePagePosition();
+  assert.deepEqual(updates, [[241, 2]]);
+});
+
+test('yatay gezinme kitap sınırlarını ve Kur’an’ın basılı sayfa numarasını kullanır', () => {
+  const { books } = setup();
+  const visited = [];
+  books.goToPage = (page, block) => visited.push([page, block]);
+  books.goToMushafPage = page => visited.push(page);
+  books.reader.book = { kind: 'risale', firstPage: 4, lastPage: 7 };
+  books.reader.currentPage = 4;
+  books.turnPage(-1);
+  books.turnPage(1);
+  books.reader.book = { kind: 'kuran', unit: 'sure' };
+  books.reader.currentPage = 604;
+  books.turnPage(1);
+  books.turnPage(-1);
+  assert.deepEqual(visited, [[5, null], 603]);
+});

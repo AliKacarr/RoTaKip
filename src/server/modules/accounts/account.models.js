@@ -62,6 +62,8 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'tefekkur-kuran': 64 * 1024,
   'tefekkur-ilahi': 256 * 1024,
   'books-positions': 32 * 1024,
+  'books-marks': 512 * 1024,
+  'books-time': 4096,
   'articles-recent': 16 * 1024,
   'cookie-consent': 1024
 });

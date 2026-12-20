@@ -1,0 +1,176 @@
+/* Hızlı lügat, seçim çubuğu ve okuma metni aynı anda görünür. */
+.book-glossary {
+  --glossary-paper: #f7f7f7;
+  --glossary-ink: #222;
+  --glossary-title: #c93434;
+  --glossary-script: #273984;
+  --glossary-chip: #e9ebf6;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0 auto;
+  z-index: 1080;
+  width: min(100%, var(--reader-measure));
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--glossary-paper);
+  color: var(--glossary-ink);
+  box-shadow: 0 5px 20px rgb(0 0 0 / 14%);
+  text-align: left;
+  overflow-wrap: anywhere;
+  font: 400 16px/1.35 system-ui, sans-serif;
+}
+
+.library-reader[data-theme="gece"] .book-glossary {
+  --glossary-paper: #262b34;
+  --glossary-ink: var(--library-reader-text);
+  --glossary-title: #ff9186;
+  --glossary-script: #d8e3ff;
+  --glossary-chip: #384264;
+  color-scheme: dark;
+}
+
+.book-glossary-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+}
+
+.book-glossary-title {
+  color: var(--glossary-title);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.book-glossary-script {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--glossary-chip);
+  color: var(--glossary-script);
+  font: 24px/1.3 var(--library-arabic-font);
+}
+
+.book-glossary button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.book-glossary .book-glossary-button {
+  border-radius: 8px;
+  min-height: 42px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.book-glossary-heading > .book-glossary-button {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-size: 20px;
+}
+
+.book-glossary-heading > button:first-of-type {
+  margin-left: auto;
+}
+
+.book-glossary .book-glossary-menu {
+  position: absolute;
+  right: 40px;
+  top: 100%;
+  min-width: 144px;
+  padding: 4px;
+  border-radius: 9px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 19%);
+  background: var(--glossary-paper);
+}
+
+.book-glossary-menu .book-glossary-button {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 14px;
+  font-weight: 600;
+}
+
+.book-glossary-menu i {
+  opacity: .7;
+}
+
+.book-glossary button:is(:active, :focus-visible, [aria-expanded="true"]) {
+  background: var(--glossary-chip);
+  color: var(--glossary-script);
+}
+
+.book-glossary-meaning {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.book-glossary-grip {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  touch-action: none;
+}
+
+.book-glossary-grip::after {
+  content: '';
+  border-radius: 2px;
+  background: currentColor;
+  width: 38px;
+  height: 4px;
+  opacity: .23;
+}
+
+.book-glossary:has(.book-glossary-search) {
+  max-height: min(60dvh, 410px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.book-glossary-search {
+  display: flex;
+  padding: 0 4px 0 12px;
+  margin: 12px 0 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
+  align-items: center;
+}
+
+.book-glossary .book-glossary-field {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0;
+  flex: 1;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.book-glossary-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.book-glossary .book-glossary-suggestion {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  color: var(--glossary-script);
+  background: var(--glossary-chip);
+}
+
+.book-glossary .book-glossary-external:not([hidden]) {
+  display: inline-block;
+  color: var(--glossary-script);
+  margin-top: 12px;
+  text-underline-offset: 3px;
+}

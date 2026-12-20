@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LocationSettingsPlugin.class);
         registerPlugin(FullscreenModePlugin.class);
         registerPlugin(SystemBarsThemePlugin.class);
+        registerPlugin(BookReaderGesturesPlugin.class);
         registerPlugin(PrayerWidgetPlugin.class);
         // Önce BridgeActivity açılış temasından uygulama temasına geçer; kenardan kenara çizim ondan
         // sonra açılmalıdır. Daha önce açılırsa pencere açılış temasıyla (başlık çubuğu + gerilmiş

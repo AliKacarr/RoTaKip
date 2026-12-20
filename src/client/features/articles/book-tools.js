@@ -1,0 +1,498 @@
+// Okuyucunun başlığı, alt bilgi satırı, fihrist ve araçlar aynı konumu kullanır.
+(function () {
+    'use strict';
+
+    const reading = window.RoTaKipBookReading;
+    const selectionTools = window.RoTaKipBookSelection;
+
+    function button(label, action) {
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.textContent = label;
+        node.addEventListener('click', action);
+        return node;
+    }
+
+    function create(library, mushafPageCount) {
+        const host = library.readerSection;
+        const body = library.readerBody;
+        const controls = host.querySelector('.book-controls');
+        const overlay = controls.querySelector('.book-overlay');
+        const tools = overlay.querySelector('.book-tools');
+        const picker = overlay.querySelector('.book-picker');
+        const results = picker.querySelector('.book-results');
+        const search = picker.querySelector('.book-search');
+        const jump = tools.querySelector('.book-jump');
+        const input = jump.elements.page;
+        const minutes = controls.querySelector('[data-reader-minutes]');
+        const foot = controls.querySelector('.book-foot');
+        const tool = name => controls.querySelector(`[data-reader-tool="${name}"]`);
+        const book = () => library.reader.book;
+        const toast = message => library.showToast(message);
+        const position = node => reading.position(library.reader, node);
+        const records = reading.marks(book, toast);
+        const clock = reading.clock(value => { minutes.textContent = `bugün ${value} dk.`; });
+        const tabs = new Map();
+        let scrollY = 0;
+        let scrolling = 0;
+        let opener;
+        let request = 0;
+        let active = false;
+        let quick = false;
+        let colors = false;
+
+        const api = {
+            host, body, book, position, toast, mushafPageCount, go,
+            copy: text => selectionTools.copy(text, toast),
+            share: text => selectionTools.share(text, toast),
+            items: records.items,
+            save: records.save,
+            remove(id) {
+                if (!records.remove(id)) return false;
+                if (drawer.isOpen()) selection.decorate(body);
+                return true;
+            },
+            closeDrawer: () => library.hideSheet(drawer),
+            lookup: (word, options) => glossary.lookup(word, options),
+            openTools: () => openPanel('tools')
+        };
+        const glossary = window.RoTaKipBookGlossary.create(api);
+        const selection = selectionTools.create(api);
+        const drawer = window.RoTaKipBookDrawer.create(api);
+        const cancelGesture = window.RoTaKipBookGestures.bind(host, {
+            enabled: gesturesEnabled,
+            turn: direction => library.turnPage(direction),
+            openDrawer: openFromEdge
+        });
+
+        function gesturesEnabled() {
+            return active && !scrolling && !library.openSheet && !library.swallowPop && library.settingsMenu.hidden
+                && !selection.isOpen() && !glossary.isOpen() && !window.RoTaKipAuthGate?.isOpen()
+                && window.getSelection()?.isCollapsed !== false && (window.visualViewport?.scale || 1) <= 1.05;
+        }
+
+        function openFromEdge() {
+            if (!gesturesEnabled()) return false;
+            openPanel('toc');
+            return true;
+        }
+
+        function syncAndroidGestures(enabled) {
+            if (!window.Capacitor?.isPluginAvailable?.('BookReaderGestures')) return;
+            window.Capacitor.Plugins.BookReaderGestures.setReading({ enabled }).catch(() => {});
+        }
+
+        const enableAndroidGestures = () => syncAndroidGestures(true);
+        const disableAndroidGestures = () => syncAndroidGestures(false);
+
+        function refresh() {
+            const here = position();
+            const page = reading.pageName(book(), here.page);
+            library.readerTitle.textContent = book().title + ' · ' + page;
+            library.readerSubtitle.textContent = here.label.replaceAll(' · ', ' › ');
+            foot.querySelector('b').textContent = book().title;
+            foot.querySelector('button span').textContent = ' · ' + here.label;
+            tool('jump').textContent = page;
+            tool('jump').title = 'Konuma git';
+            jump.querySelector('span').textContent = here.page;
+        }
+
+        function resetScroll() {
+            scrollY = window.scrollY;
+        }
+
+        function onScroll() {
+            const delta = window.scrollY - scrollY;
+            if (Math.abs(delta) < 40 && window.scrollY > 0) return;
+            resetScroll();
+            if (!library.settingsMenu.hidden || selection.isOpen()) return;
+            host.classList.toggle('is-quiet', scrollY > 50 && delta > 0);
+        }
+
+        function stop() {
+            window.cancelAnimationFrame(scrolling);
+            scrolling = 0;
+            tool('stop').hidden = true;
+        }
+
+        function autoScroll() {
+            let time = performance.now();
+            let offset = 0;
+            function frame(now) {
+                if (document.hidden || !active || selection.isOpen()) return stop();
+                offset += Math.min(100, now - time) * 0.025;
+                time = now;
+                if (offset >= 1) {
+                    const pixels = Math.floor(offset);
+                    const before = window.scrollY;
+                    window.scrollBy(0, pixels);
+                    offset -= pixels;
+                    if (window.scrollY === before && !library.reader.loadingNext) return stop();
+                }
+                scrolling = window.requestAnimationFrame(frame);
+            }
+            tool('stop').hidden = false;
+            host.classList.add('is-quiet');
+            scrolling = window.requestAnimationFrame(frame);
+        }
+
+        function dismissTextTools() {
+            selection.close();
+            glossary.close();
+            library.closeSettings();
+        }
+
+        // Aynı geçmiş kaydında araçlardan aramaya veya kitap seçimine geçilebilir.
+        const panel = {
+            close() {
+                request++;
+                overlay.hidden = true;
+                results.replaceChildren();
+                search.reset();
+                jump.reset();
+                opener?.focus({ preventScroll: true });
+                opener = null;
+            }
+        };
+
+        function present(sheet) {
+            if (library.openSheet === sheet) return;
+            stop();
+            dismissTextTools();
+            if (library.reader.saveTimer) {
+                window.clearTimeout(library.reader.saveTimer);
+                library.reader.saveTimer = 0;
+                library.writePosition(library.reader);
+            }
+            library.trackSheet(sheet);
+            clock.stop();
+        }
+
+        function sheetClosed(sheet) {
+            if (active && (sheet === drawer || sheet === panel)) clock.start();
+        }
+
+        async function afterClose(action) {
+            const reader = library.reader;
+            await library.hideSheet();
+            if (active && reader === library.reader) action();
+        }
+
+        function go(here) {
+            afterClose(() => {
+                host.classList.remove('is-quiet');
+                if (book().kind !== 'kuran') {
+                    library.goToPage(here.page, here.step ? here.step - 1 : null);
+                } else if (here.sure) {
+                    library.goToSure(here.sure, here.ayet);
+                } else {
+                    library.goToMushafPage(here.page);
+                }
+            });
+        }
+
+        function configureJump() {
+            const current = book();
+            const kuran = current.kind === 'kuran';
+            const unit = current.unit === 'bab' ? 'bölüm' : current.unit === 'vakit' ? 'vakit' : 'sayfa';
+            input.min = kuran ? 1 : current.firstPage;
+            input.max = kuran ? mushafPageCount : current.lastPage;
+            input.placeholder = `Gidilecek ${unit} (${input.min}–${input.max})`;
+            input.setAttribute('aria-label', input.placeholder);
+            const saved = hasBookmark();
+            tool('bookmark').setAttribute('aria-pressed', String(Boolean(saved)));
+            tool('bookmark').title = saved ? 'İşareti kaldır' : 'İşaretle';
+            tool('bookmark').setAttribute('aria-label', tool('bookmark').title);
+        }
+
+        function hasBookmark() {
+            const here = position();
+            return records.items().find(item => item.type === 'bookmark' && !item.parts
+                && item.position.page === here.page && item.position.sure === here.sure
+                && item.position.ayet === here.ayet && (book().unit !== 'vakit' || item.position.step === here.step));
+        }
+
+        function toggleBookmark() {
+            const saved = hasBookmark();
+            const here = position();
+            const ok = saved ? records.remove(saved.id)
+                : records.save({ type: 'bookmark', position: here, text: here.label });
+            if (ok) toast(saved ? 'İşaret kaldırıldı.' : 'Konum işaretlendi.');
+        }
+
+        function openPanel(mode) {
+            if (!active || library.swallowPop) return;
+            if (mode === 'toc') {
+                present(drawer);
+                drawer.open();
+                return;
+            }
+            if (overlay.hidden) opener = document.activeElement;
+            present(panel);
+            overlay.hidden = false;
+            tools.hidden = !['tools', 'jump'].includes(mode);
+            picker.hidden = !tools.hidden;
+            if (!tools.hidden) {
+                configureJump();
+                (mode === 'jump' ? input : tools).focus({ preventScroll: true });
+                return;
+            }
+            const titles = { search: 'Kitapta ara', add: 'Kitap ekle', tabs: 'Açık kitaplar' };
+            picker.querySelector('strong').textContent = titles[mode];
+            results.replaceChildren();
+            search.hidden = mode !== 'search';
+            if (mode === 'search') {
+                search.elements.query.focus();
+            } else {
+                picker.focus({ preventScroll: true });
+                listBooks(mode);
+            }
+        }
+
+        function updateCount() {
+            host.querySelector('.book-tab-count').textContent = tabs.size;
+        }
+
+        async function listBooks(mode) {
+            const sequence = ++request;
+            let books = [...tabs.values()];
+            if (mode === 'add') {
+                books = library.books;
+                if (!books.length) {
+                    results.textContent = 'Kitaplar aranıyor…';
+                    try {
+                        await library.loadList();
+                        books = library.books;
+                    } catch (_error) {
+                        if (sequence === request) results.textContent = 'Kitap listesi alınamadı.';
+                        return;
+                    }
+                    if (sequence !== request) return;
+                    results.replaceChildren();
+                }
+            }
+            for (const item of books) {
+                const row = document.createElement('div');
+                const current = item.slug === book().slug;
+                const link = button(item.title, () => afterClose(() => {
+                    if (!current) library.openBook(item.slug);
+                }));
+                if (current) link.setAttribute('aria-current', 'true');
+                row.appendChild(link);
+                if (!current && mode === 'tabs') {
+                    const remove = button('×', () => {
+                        tabs.delete(item.slug);
+                        row.remove();
+                        updateCount();
+                    });
+                    remove.setAttribute('aria-label', item.title + ' kitabını kapat');
+                    row.appendChild(remove);
+                }
+                results.appendChild(row);
+            }
+            if (mode === 'tabs') results.appendChild(button('+ Kitap ekle', () => openPanel('add')));
+        }
+
+        // Yalnız kullanıcı arama yaptığında, indirilen kitaplarla da çalışan bölüm API'sini tara.
+        // Sonuç sayfası dolduğunda veya panel kapandığında yeni istek gönderilmez.
+        async function findText(query) {
+            const sequence = ++request;
+            const current = book();
+            const view = host.dataset.kuranView;
+            const translation = library.translationSelect.value;
+            const kuran = current.kind === 'kuran';
+            let from = kuran ? 1 : current.firstPage;
+            const status = document.createElement('p');
+            status.setAttribute('role', 'status');
+            results.replaceChildren(status);
+            let total = 0;
+            async function more() {
+                const start = total;
+                status.textContent = 'Aranıyor…';
+                try {
+                    while (from && total - start < 30) {
+                        const data = await library.loadSections(current.slug, from, kuran ? 2 : 20);
+                        if (sequence !== request) return;
+                        for (const section of data.sections) {
+                            for (const hit of reading.matches(section, query, view, translation)) {
+                                const row = button(hit.text, () => go(hit.position));
+                                const label = document.createElement('small');
+                                label.textContent = hit.position.sure
+                                    ? `${section.title} · ${hit.position.ayet}. ayet`
+                                    : reading.pageName(current, hit.position.page);
+                                row.prepend(label);
+                                results.appendChild(row);
+                                total++;
+                            }
+                        }
+                        from = data.next;
+                    }
+                    status.textContent = total ? `${total} sonuç` : 'Eşleşme bulunamadı.';
+                } catch (_error) {
+                    if (sequence !== request) return;
+                    status.textContent = 'Arama tamamlanamadı.';
+                }
+                if (from) {
+                    const next = button('Aramaya devam et', () => { next.remove(); more(); });
+                    results.appendChild(next);
+                }
+            }
+            await more();
+        }
+
+        jump.addEventListener('submit', event => {
+            event.preventDefault();
+            if (input.checkValidity()) go({ page: input.valueAsNumber });
+        });
+        search.addEventListener('submit', event => {
+            event.preventDefault();
+            const query = search.elements.query.value.trim();
+            if (query.length >= 2) findText(query);
+            else toast('En az iki karakter yazın.');
+        });
+
+        overlay.addEventListener('keydown', event => {
+            if (event.key !== 'Tab') return;
+            const focusable = [...overlay.querySelectorAll('input, button')].filter(node => node.getClientRects().length);
+            const first = focusable[0];
+            const last = focusable.at(-1);
+            const next = event.shiftKey ? last : first;
+            if (event.target === (event.shiftKey ? first : last) || !focusable.includes(event.target)) {
+                event.preventDefault();
+                next?.focus();
+            }
+        });
+
+        function toggleMode(name) {
+            if (name === 'glossary') quick = !quick;
+            else colors = !colors;
+            const enabled = name === 'glossary' ? quick : colors;
+            tool(name).setAttribute('aria-pressed', String(enabled));
+            host.classList.toggle('has-colors', colors);
+            host.classList.toggle('has-glossary', quick);
+            if (name === 'glossary') {
+                toast(quick ? 'Anlamını görmek için bir kelimeye dokunun.' : 'Hızlı lügat kapatıldı.');
+            } else {
+                toast(colors ? 'Renkli cümle açıldı.' : 'Renkli cümle kapatıldı.');
+            }
+        }
+
+        function handleClick(event) {
+            const target = event.target;
+            if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark]')) return true;
+            if (target.closest('[data-book-back]')) {
+                if (active) tabs.delete(book().slug);
+                return false;
+            }
+            if (target === overlay) {
+                library.hideSheet();
+                return true;
+            }
+            const action = target.closest('[data-reader-tool]')?.dataset.readerTool;
+            if (action === 'stop') stop();
+            else if (action === 'close') library.hideSheet();
+            else if (action === 'scroll') afterClose(autoScroll);
+            else if (action === 'more') afterClose(() => {
+                host.classList.remove('is-quiet');
+                library.toggleSettings(true);
+            });
+            else if (action === 'bookmark') afterClose(toggleBookmark);
+            else if (action === 'colors' || action === 'glossary') afterClose(() => toggleMode(action));
+            else if (action) openPanel(action);
+            else if (target.closest('[data-book-toc]')) openPanel('toc');
+            else if (target.closest('[data-book-settings]')) {
+                stop();
+                selection.close();
+                glossary.close();
+                host.classList.remove('is-quiet');
+                return false;
+            } else if (body.contains(target)) {
+                if (window.getSelection()?.isCollapsed === false) return true;
+                if (!library.settingsMenu.hidden) {
+                    library.closeSettings();
+                    return true;
+                }
+                if (scrolling) {
+                    stop();
+                    return true;
+                }
+                if (target.closest('button, a')) return false;
+                if (quick && event.detail) {
+                    const word = glossary.wordAt(event);
+                    if (word) {
+                        glossary.lookup(word);
+                        return true;
+                    }
+                }
+                if (glossary.isOpen()) {
+                    glossary.close();
+                    return true;
+                }
+                if (target.closest('[data-ayah]')) return false;
+                host.classList.toggle('is-quiet');
+            } else return false;
+            return true;
+        }
+
+        function escape() {
+            if (selection.isOpen()) selection.close();
+            else if (glossary.isOpen()) glossary.close();
+            else if (scrolling) stop();
+            else if (host.classList.contains('is-quiet')) host.classList.remove('is-quiet');
+            else return false;
+            return true;
+        }
+
+        function storage(event) {
+            if (event.key !== reading.MARKS && event.key !== null) return;
+            if (drawer.isOpen()) library.hideSheet(drawer);
+            selection.close();
+            selection.decorate(body);
+        }
+
+        function attach() {
+            if (active) return;
+            active = true;
+            tabs.set(book().slug, book());
+            updateCount();
+            refresh();
+            resetScroll();
+            reading.prepareColors(body);
+            selection.attach();
+            controls.hidden = false;
+            clock.start();
+            enableAndroidGestures();
+            window.addEventListener('pageshow', enableAndroidGestures);
+            window.addEventListener('pagehide', disableAndroidGestures);
+            window.addEventListener('storage', storage);
+        }
+
+        function detach() {
+            if (!active) return;
+            active = false;
+            cancelGesture();
+            disableAndroidGestures();
+            window.removeEventListener('pageshow', enableAndroidGestures);
+            window.removeEventListener('pagehide', disableAndroidGestures);
+            clock.stop();
+            stop();
+            if (library.openSheet === panel || library.openSheet === drawer) {
+                library.hideSheet(library.openSheet, { passive: true });
+            }
+            window.removeEventListener('storage', storage);
+            selection.detach();
+            glossary.close();
+            host.classList.remove('is-quiet');
+            controls.hidden = true;
+        }
+
+        function decorate(page) {
+            reading.prepareColors(page);
+            selection.decorate(page);
+        }
+
+        return { attach, detach, refresh, decorate, escape, handleClick, onScroll, resetScroll, sheetClosed, openFromEdge };
+    }
+
+    window.RoTaKipBookTools = { create };
+})();

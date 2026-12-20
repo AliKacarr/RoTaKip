@@ -43,6 +43,7 @@ function createEnvironment({ remoteItems = {}, local = {}, meta = null, account 
     window,
     document: { visibilityState: 'visible', addEventListener: () => {} },
     Storage,
+    CustomEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
     StorageEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
     console,
     fetch: async (url, options = {}) => {
@@ -120,6 +121,18 @@ test('ilk girişte cihazdaki kayıt hesaptakiyle birleşir ve hesaba gönderilir
   assert.deepEqual(env.read('rotakip:articles:saved').map(item => item.id), ['hesap', 'yerel']);
   assert.deepEqual(env.puts.map(([key]) => key), ['articles-saved']);
   assert.deepEqual(env.remote['articles-saved'].data.map(item => item.id), ['hesap', 'yerel']);
+});
+
+test('ilk girişte bugünkü misafir okuma süresi hesaptaki süreyle toplanır', async () => {
+  const key = 'rotakip:books:time';
+  const env = createEnvironment({
+    account: { _id: 'u1' },
+    local: { [key]: { day: 1, ms: 120000, at: 8 } },
+    remoteItems: { 'books-time': { data: { day: 1, ms: 600000, at: 4 }, updatedAt: 't1' } }
+  });
+  await settle();
+  assert.equal(env.read(key).ms, 720000);
+  assert.equal(env.remote['books-time'].data.ms, 720000);
 });
 
 test('bağlı cihazda hesaptaki yeni kayıt yerelin yerine yazılır ve sekmelere storage olayıyla bildirilir', async () => {

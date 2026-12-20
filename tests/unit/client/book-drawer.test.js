@@ -1,0 +1,153 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const vm = require('node:vm');
+
+const source = readFileSync(resolve(__dirname, '../../../src/client/features/articles/book-drawer.js'), 'utf8');
+
+function setup(book, position, records = []) {
+  const navigations = [];
+  const copied = [];
+  class Element {
+    children = [];
+    attributes = {};
+    dataset = {};
+    style = {};
+    textContent = '';
+    setAttribute(key, value) { this.attributes[key] = value; }
+    append(...nodes) {
+      for (const node of nodes) {
+        node.parent = this;
+        this.children.push(node);
+      }
+    }
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+    get isConnected() { return Boolean(this.parent); }
+    remove() { this.parent.children = this.parent.children.filter(node => node !== this); this.parent = null; }
+    get childElementCount() { return this.children.length; }
+    get firstElementChild() { return this.children[0]; }
+    get all() { return this.children.flatMap(child => [child, ...child.all]); }
+    get text() { return this.textContent + this.children.map(child => child.text).join(''); }
+    querySelector(selector) {
+      if (selector === '[aria-current]') return this.all.find(node => node.attributes['aria-current']);
+      return this.all.find(node => node.className?.includes('book-drawer-link') && node.dataset.context === undefined);
+    }
+    click() { this.onclick(); }
+    focus() {}
+  }
+  const host = new Element();
+  const document = { createElement: () => new Element() };
+  const window = {};
+  vm.runInNewContext(source, { window, document });
+  const drawer = window.RoTaKipBookDrawer.create({
+    host, book: () => book, position: () => position, mushafPageCount: 604,
+    closeDrawer: () => drawer.close(),
+    go: target => navigations.push({ ...target }),
+    items: () => records,
+    copy: text => copied.push(text),
+    save: item => Object.assign(records.find(row => row.id === item.id), item),
+    remove: id => records.splice(records.findIndex(row => row.id === id), 1).length === 1
+  });
+  function find(name) { return host.all.find(el => el.className === 'book-drawer-' + name); }
+  function search(text, submit = false) {
+    const form = find('search');
+    const input = form.children[1];
+    input.value = text;
+    input.oninput();
+    if (submit) form.onsubmit({ preventDefault() {} });
+  }
+  drawer.open();
+  return { host, drawer, find, search, navigations, copied };
+}
+
+test('Fihrist aynı sayfadaki alt başlığı seçer, aramada bağlamı gösterir ve doğrudan sonuca gider', () => {
+  const book = {
+    title: 'Lemalar', unit: 'sayfa', firstPage: 4, lastPage: 498,
+    toc: [
+      { title: 'Yirmi Beşinci Lem’a', page: 238, level: 1 },
+      { title: 'Dördüncü Deva', page: 241, level: 2 },
+      { title: 'Beşinci Deva', page: 241, level: 2 }
+    ]
+  };
+  const { host, drawer, find, search, navigations } = setup(book, { label: 'Yirmi Beşinci Lem’a · Dördüncü Deva', page: 241 });
+  assert.equal(drawer.isOpen(), true);
+  assert.equal(host.querySelector('[aria-current]').text, 'Dördüncü Deva');
+  assert.equal(find('children').hidden, false);
+  find('toggle').click();
+  assert.equal(find('children').hidden, true);
+  search('BESINCI DEVA', true);
+  assert.equal(find('list').text, 'Yirmi Beşinci Lem’aBeşinci Deva');
+  assert.equal(find('children').hidden, false);
+  search("lem'a");
+  assert.match(find('list').text, /Dördüncü/);
+  search('3', true);
+  search('499', true);
+  search('350', true);
+  assert.deepEqual(navigations, [{ page: 241 }, { page: 350 }]);
+  find('close').click();
+  assert.equal(drawer.isOpen(), false);
+});
+
+test('Tesbihat adımlarını birden sayar, Cevşen bölüm numarasıyla açılır', () => {
+  const { host, navigations } = setup({
+    title: 'Tesbihat', unit: 'vakit', firstPage: 1, lastPage: 5,
+    toc: [
+      { level: 1, page: 3, title: 'İkindi' },
+      { level: 2, page: 3, block: 0, title: 'Başlangıç' },
+      { level: 2, page: 3, block: 6, title: 'Dua' }
+    ]
+  }, { page: 3, step: 6 });
+  host.querySelector('[aria-current]').click();
+  assert.deepEqual(navigations, [{ page: 3, step: 1 }]);
+  const cevsen = setup({ title: 'Cevşen', unit: 'bab', firstPage: 1, lastPage: 101 }, { page: 1 });
+  cevsen.search('101', true);
+  assert.deepEqual(cevsen.navigations, [{ page: 101 }]);
+});
+
+test('Aynı Mushaf sayfasındaki sureleri ayırır, cüz başlangıcını ve sayfa aralığını korur', () => {
+  const { host, find, search, navigations } = setup({
+    title: 'Kur’an', kind: 'kuran',
+    toc: [{ index: 113, title: 'Felak', page: 604 }, { index: 114, title: 'Nâs', page: 604 }],
+    juzs: [{ index: 30, sure: 78, ayet: 1 }]
+  }, { sure: 113, ayet: 2, page: 604 });
+  host.querySelector('[aria-current]').click();
+  search('nas', true);
+  search('605', true);
+  search('604', true);
+  search('');
+  find('modes').children[1].click();
+  host.querySelector('[aria-current]').click();
+  assert.deepEqual(navigations, [{ sure: 113, ayet: 1 }, { sure: 114, ayet: 1 }, { page: 604 }, { sure: 78, ayet: 1 }]);
+});
+
+test('Vurgular işaretler içinde görünür, kayıtlar aranır, not düzenlenir, alıntı kopyalanır ve onayla silinir', () => {
+  const position = { page: 3, label: 'Birinci Söz' };
+  const items = [
+    { id: 'a', type: 'bookmark', text: 'Başlangıç', position },
+    { id: 'b', type: 'highlight', color: '#ffeb3b', text: 'Hikmet', position },
+    { id: 'c', type: 'note', text: 'Niyet', note: 'Okunacak', position },
+    { id: 'd', type: 'collection', text: 'Besmele', position }
+  ];
+  const { host, find, search, copied } = setup({ title: 'Sözler', unit: 'sayfa' }, position, items);
+  const control = label => host.all.find(el => el.attributes['aria-label'] === label || el.textContent === label);
+  find('tabs').children[1].click();
+  assert.match(find('list').text, /Başlangıç.*Hikmet/);
+  search('hik');
+  assert.doesNotMatch(find('list').text, /Başlangıç/);
+  find('tabs').children[2].click();
+  control('Notu düzenle').click();
+  find('actions').firstElementChild.value = 'Okundu';
+  control('Kaydet').click();
+  assert.equal(items[2].note, 'Okundu');
+  find('tabs').children[3].click();
+  control('Kopyala').click();
+  assert.equal(copied[0], 'Besmele\n\nSözler · Birinci Söz · s. 3');
+  control('Sil').click();
+  assert.equal(items.length, 4);
+  control('Kaydı sil').click();
+  assert.equal(items.length, 3);
+  assert.ok(find('empty'));
+});
