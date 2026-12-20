@@ -20,7 +20,7 @@ body:has(.book-drawer) {
   text-align: left;
 }
 
-.library-reader[data-theme="gece"] .book-drawer {
+.library-reader.is-dark .book-drawer {
   --drawer-paper: var(--library-reader-bg);
   --drawer-text: var(--library-reader-text);
   --drawer-muted: #bfbfbf;
@@ -37,7 +37,7 @@ body:has(.book-drawer) {
   flex-direction: column;
   width: min(86.5vw, 430px);
   height: 100%;
-  padding: env(safe-area-inset-top, 0px) 0 max(env(safe-area-inset-bottom, 0px), var(--keyboard-inset, 0px)) env(safe-area-inset-left, 0px);
+  padding: max(var(--reader-cutout, 0px), env(safe-area-inset-top, 0px)) 0 max(env(safe-area-inset-bottom, 0px), var(--keyboard-inset, 0px)) env(safe-area-inset-left, 0px);
   background: var(--drawer-paper);
   box-shadow: 5px 0 25px rgb(0 0 0 / 22%);
   animation: book-drawer-in .18s ease-out;

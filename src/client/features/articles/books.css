@@ -875,49 +875,10 @@ html[data-keyboard-open] .library-collection-sheet {
 
 .library-reader {
   --reader-measure: 720px;
-  --book-inset: clamp(12px, 3vw, 24px);
-  --book-surface: #fff;
-  --book-accent: #bf431b;
-  --book-muted: #686668;
+  --library-reader-arabic: var(--library-reader-text);
+  --library-line: color-mix(in srgb, var(--library-reader-text) 20%, var(--library-reader-bg));
+  --library-muted: color-mix(in srgb, var(--library-reader-text) 80%, var(--library-reader-bg));
   color: var(--library-reader-text);
-}
-
-.library-reader,
-body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) {
-  --library-reader-bg: #fcfdfe;
-  --library-reader-text: #1f2430;
-  --library-reader-arabic: #0f3d24;
-  --library-navigation-text: #48505f;
-  --library-navigation-accent: #1a9948;
-  --library-navigation-feedback: rgba(17, 17, 17, 0.07);
-}
-
-.library-reader[data-theme="sepya"],
-body:has(#tabContent > .tab-view-library .library-reader[data-theme="sepya"]:not([hidden])) {
-  --library-reader-bg: #f3e7cf;
-  --library-reader-text: #241d17;
-  --library-reader-arabic: #4a3416;
-  --library-line: #dacdb5;
-  --library-muted: #665c4e;
-  --library-navigation-text: #6a5843;
-  --library-navigation-accent: #754c29;
-  --library-navigation-feedback: rgba(74, 52, 22, 0.10);
-}
-
-.library-reader[data-theme="gece"],
-body:has(#tabContent > .tab-view-library .library-reader[data-theme="gece"]:not([hidden])) {
-  --library-reader-bg: #12161d;
-  --book-surface: #222832;
-  --book-accent: #ffab82;
-  --book-muted: #b6bcc5;
-  color-scheme: dark;
-  --library-reader-text: #d9dde5;
-  --library-reader-arabic: #b8d8c2;
-  --library-line: #2a313c;
-  --library-muted: #98a1b0;
-  --library-navigation-text: #aab4c2;
-  --library-navigation-accent: #b8d8c2;
-  --library-navigation-feedback: rgba(217, 221, 229, 0.15);
 }
 
 /* Kitap açıkken ekranı yalnızca okuyucu kullanır. */
@@ -950,6 +911,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 
 .library-reader .library-reader-bar {
   top: 0;
+  align-items: flex-start;
   margin: 0 0 12px;
   padding: calc(7px + env(safe-area-inset-top, 0px)) max(8px, (100% - 840px) / 2) 7px;
   gap: 8px;
@@ -979,7 +941,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   line-height: 21px;
   border: 2px solid var(--book-muted);
   border-radius: 6px;
-  color: var(--library-reader-text);
+  color: var(--book-ink);
   font-size: 14px;
   font-weight: 700;
 }
@@ -992,16 +954,20 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   background: var(--book-accent);
 }
 
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .articles-reader-action:is(:hover, :focus-visible, :active, [aria-expanded="true"]),
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .articles-reader-bar .articles-back:is(:hover, :focus-visible, :active) {
+.library-reader .articles-reader-action:not(.articles-reader-font):is(:hover, :focus-visible, :active),
+.library-reader .articles-back:is(:hover, :focus-visible, :active) {
   background: var(--library-navigation-feedback);
-  color: var(--library-navigation-accent);
+  color: var(--book-accent);
+}
+
+.library-reader-bar .articles-reader-font[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--book-accent);
 }
 
 .library-reader-heading {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0;
+  padding: max(0px, var(--reader-cutout, 0px) - 5px) 0 0;
   border: 0;
   background: transparent;
   text-align: left;
@@ -1024,103 +990,25 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 }
 
 .library-reader-subtitle {
-  color: var(--library-reader-text);
+  color: var(--book-ink);
   font-weight: 650;
   font-size: 16px;
   line-height: 1.4;
 }
 
-/* Ayarlar menüsü makale okuyucusunun menüsüne tema satırını ekler. */
-.library-reader-settings {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  min-width: 260px;
-  right: max(12px, (100% - 820px) / 2);
-  padding: 14px;
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
-}
-
-.library-settings-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.library-kuran-view-control,
-.library-translation {
-  color: #4a5361;
-  font: 600 14px system-ui, sans-serif;
-}
-
-.library-kuran-view-control select,
-.library-translation select {
-  max-width: 70%;
-  min-width: 0;
-  min-height: 40px;
-  padding-inline: 8px;
-  border: 1px solid #d3dae4;
-  border-radius: 10px;
-  background: #fff;
-  color: inherit;
-  font: 400 16px system-ui, sans-serif;
-}
-
-.library-settings-choices button {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 36px;
-  padding: 0 6px;
-  border-color: #d3dae4;
-  background: #ffffff;
-  color: #4a5361;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.library-settings-choices button[aria-pressed="true"] {
-  border-color: var(--articles-accent);
-  background: var(--articles-accent);
-  color: #ffffff;
-}
-
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-reader-settings {
-  background: var(--library-reader-bg);
-  outline: 1px solid var(--library-line);
-}
-
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-reader-settings :is(button, select) {
-  border-color: var(--library-line);
-  background: var(--library-navigation-feedback);
-  color: var(--library-reader-text);
-}
-
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) :is(.library-translation, .library-kuran-view-control) {
-  color: var(--library-reader-text);
-}
-
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .articles-reader-font-level i {
-  background: var(--library-navigation-feedback);
-}
-
-.library-reader:is([data-theme="sepya"], [data-theme="gece"]) .library-reader-settings :is(button[aria-pressed="true"], .articles-reader-font-level i.is-on) {
-  border-color: var(--library-navigation-accent);
-  background: var(--library-navigation-accent);
-  color: var(--library-reader-bg);
-}
 
 .library-reader-body {
   /* Önceki sayfalar eklenince kaydırma books.js'te düzeltilir; tarayıcının kendi sabitlemesi karışmasın. */
   overflow-anchor: none;
   max-width: var(--reader-measure);
+  box-sizing: border-box;
+  background: var(--library-reader-bg);
   margin: 0 auto;
   color: var(--library-reader-text);
   font-family: var(--library-serif-font);
   padding: 0 var(--book-inset) calc(106px + env(safe-area-inset-bottom, 0px));
   font-size: calc(20px * var(--reader-font-scale));
-  line-height: 1.52;
+  line-height: calc(1.52 + var(--book-leading));
   user-select: text;
   -webkit-user-select: text;
 }
@@ -1155,8 +1043,12 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   overflow-wrap: break-word;
 }
 
+.library-reader-body :is(.library-p, .library-ayah-meal, .library-cevsen-line p:not(.library-ar)) {
+  text-align: var(--book-align);
+}
+
 .library-reader[data-kind="risale"] .library-p {
-  line-height: 1.35;
+  line-height: calc(1.32 + var(--book-leading));
   margin-bottom: .18em;
   text-indent: 1em;
 }
@@ -1182,13 +1074,13 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 
 .library-ar {
   margin: 0.6em 0 1em;
-  font-size: 1.45em;
-  line-height: 2;
+  font-size: calc(1.45 * var(--book-arabic-size));
+  line-height: calc(2 + var(--book-leading));
   text-align: center;
 }
 
 .library-inline-ar {
-  font-size: 1.2em;
+  font-size: calc(1.2 * var(--book-arabic-size));
   unicode-bidi: isolate;
 }
 
@@ -1324,7 +1216,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   background: color-mix(in srgb, var(--library-reader-arabic) 6%, var(--library-reader-bg));
   color: var(--library-reader-arabic);
   font-family: var(--library-arabic-font);
-  font-size: 1.55em;
+  font-size: calc(1.55 * var(--book-arabic-size));
   font-weight: 400;
   line-height: 1.55;
   text-align: center;
@@ -1332,7 +1224,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 
 .library-mushaf-page .library-besmele {
   margin: 6px 0;
-  font-size: 1.45em;
+  font-size: calc(1.45 * var(--book-arabic-size));
   line-height: 1.8;
 }
 
@@ -1340,9 +1232,9 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   margin: 8px 0 0;
   color: var(--library-reader-arabic);
   font-family: var(--library-arabic-font);
-  font-size: 1.65em;
-  line-height: 2.15;
-  text-align: justify;
+  font-size: calc(1.65 * var(--book-arabic-size));
+  line-height: calc(2.15 + var(--book-leading));
+  text-align: var(--book-align);
   text-align-last: center;
 }
 
@@ -1364,7 +1256,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   margin: 0;
   color: var(--library-reader-arabic);
   font-family: var(--library-arabic-font);
-  font-size: 2em;
+  font-size: calc(2 * var(--book-arabic-size));
   line-height: 1.6;
 }
 
@@ -1383,7 +1275,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   margin: 6px 0 14px;
   color: var(--library-reader-arabic);
   font-family: var(--library-arabic-font);
-  font-size: 1.75em;
+  font-size: calc(1.75 * var(--book-arabic-size));
   text-align: center;
 }
 
@@ -1412,9 +1304,9 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   margin: 0;
   color: var(--library-reader-arabic);
   font-family: var(--library-arabic-font);
-  font-size: 1.65em;
-  line-height: 2.15;
-  text-align: right;
+  font-size: calc(1.65 * var(--book-arabic-size));
+  line-height: calc(2.15 + var(--book-leading));
+  text-align: var(--book-align);
 }
 
 .library-ayah-no {
@@ -1639,10 +1531,4 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
     font-size: clamp(12px, calc(100cqi / (var(--title-word, 8) * 0.62)), 16px);
   }
 
-  /* Menü çubuğun sağına yaslı kalır (articles.css'teki right değeri) ve ekrana sığar. */
-  .library-reader-settings {
-    width: min(300px, calc(100vw - 24px));
-    min-width: 0;
-    box-sizing: border-box;
-  }
 }

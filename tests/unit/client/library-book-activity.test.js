@@ -22,7 +22,7 @@ function setup() {
       return { ok: true };
     }
   });
-  for (const file of ['books.js', 'articles.js']) {
+  for (const file of ['book-appearance.js', 'books.js', 'articles.js']) {
     const path = resolve(__dirname, '../../../src/client/features/articles', file);
     vm.runInContext(readFileSync(path, 'utf8'), context);
   }
@@ -31,6 +31,21 @@ function setup() {
   books.manager = manager;
   return { books, manager, requests, location: window.location };
 }
+
+test('Kitap görünümü eski boyutları taşır ve hatalı değerleri sınırlar', () => {
+  const { books } = setup();
+  const source = readFileSync(resolve(__dirname, '../../../src/client/features/articles/book-appearance.js'), 'utf8');
+  const window = {};
+  vm.runInNewContext(source, { window });
+  const { preferences } = window.RoTaKipBookAppearance;
+  assert.equal(books.settings.theme, 'sepya');
+  const migrated = preferences({ theme: 'acik', fontIndex: 2 });
+  assert.equal(migrated.latin, 23);
+  assert.equal(migrated.arabic, 115);
+  assert.equal(migrated.theme, 'acik');
+  const reset = preferences({ theme: 'abc', arabic: 0, latin: 100, brightness: -8, alignment: 3 });
+  assert.deepEqual({ ...reset, latinFonts: {} }, { ...books.settings, latinFonts: {} });
+});
 
 test('Kitaplık okuyucusu açılan kitabı kaydeder ve sayfa geçişinde kaydı tekrarlamaz', async () => {
   const { books, manager, requests, location } = setup();

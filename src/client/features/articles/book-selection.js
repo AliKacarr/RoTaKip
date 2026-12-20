@@ -156,13 +156,14 @@
         }
     }
 
-    function decorateBlocks(root, items) {
+    function decorateBlocks(root, items, prepareText) {
         const parents = new Set();
         for (const mark of root.querySelectorAll('[data-book-mark]')) {
             parents.add(mark.parentNode);
             mark.replaceWith(...mark.childNodes);
         }
         for (const parent of parents) parent.normalize();
+        prepareText?.(root);
         const index = new Map();
         for (const item of [...items].reverse()) {
             if (!['highlight', 'note'].includes(item.type) || !Array.isArray(item.parts)) continue;
@@ -191,7 +192,7 @@
         let nativeSelection = false;
 
         function decorate(root = body) {
-            decorateBlocks(root, api.items());
+            decorateBlocks(root, api.items(), api.prepareText);
         }
 
         function close() {

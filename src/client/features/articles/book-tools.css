@@ -384,7 +384,7 @@ body:has(.book-overlay:not([hidden])) {
   --book-green: #23604d;
 }
 
-.library-reader.has-colors[data-theme="gece"] {
+.library-reader.has-colors.is-dark {
   --book-blue: #9dc9ff;
   --book-red: #ffb5a4;
   --book-green: #9adcb5;

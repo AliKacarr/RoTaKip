@@ -1,6 +1,7 @@
 package net.rotakip.app;
 
 import android.content.Intent;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -8,6 +9,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
 
@@ -86,7 +88,42 @@ public class MainActivity extends BridgeActivity {
             null));
     }
 
-    // Site tarayıcıda hiçbir zaman durum çubuğunun altına çizilmediği için üst kısmında o boşluğu bırakmaz.
+    private boolean bookReader;
+    private int readerCutoutCss = -1;
+
+    void setBookReader(boolean enabled, WindowInsetsControllerCompat controller) {
+        if (bookReader == enabled) return;
+        bookReader = enabled;
+        readerCutoutCss = -1;
+        if (enabled) controller.hide(WindowInsetsCompat.Type.statusBars());
+        else controller.show(WindowInsetsCompat.Type.statusBars());
+        ViewCompat.requestApplyInsets(getWindow().getDecorView());
+    }
+
+    // Ortadaki çentiğin iki yanında menü düğmeleri kalır. Çentik bir düğmeye
+    // denk geliyorsa tüm menüyü güvenli alanda tut.
+    private int readerTop(View view, WindowInsetsCompat insets, int top) {
+        float density = getResources().getDisplayMetrics().density;
+        int cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top;
+        boolean fits = cutout > 0 && insets.getDisplayCutout() != null;
+        if (fits) {
+            for (Rect rect : insets.getDisplayCutout().getBoundingRects()) {
+                if (rect.top < cutout && (rect.left < 60 * density || rect.right > view.getWidth() - 110 * density)) {
+                    fits = false;
+                    break;
+                }
+            }
+        }
+        int css = fits ? (int) Math.ceil(cutout / density) : 0;
+        if (css != readerCutoutCss) {
+            readerCutoutCss = css;
+            getBridge().getWebView().evaluateJavascript(
+                "document.documentElement.style.setProperty('--reader-cutout', '" + css + "px')", null);
+        }
+        return fits ? 0 : top;
+    }
+
+    // Kitap dışında üstte durum çubuğuna yer bırakılır.
     // Sayfa, tarayıcıdaki gibi durum çubuğu ile alt sistem çubuğu arasına yerleştirilir; bantlar pencere
     // zemin rengiyle (styles.xml, #f4f4f9) boyanır. WebView'e kenar boşluğu verilmediği için sitede
     // env(safe-area-inset-*) 0 olur. Capacitor'ın kendi hesabı kapalıdır
@@ -104,7 +141,8 @@ public class MainActivity extends BridgeActivity {
         View decorView = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int top = bookReader ? readerTop(view, insets, bars.top) : bars.top;
+            view.setPadding(bars.left, top, bars.right, bars.bottom);
             int ime = insets.isVisible(WindowInsetsCompat.Type.ime())
                 ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 : 0;

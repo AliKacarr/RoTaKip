@@ -141,33 +141,92 @@
         <button type="button" class="articles-reader-action articles-reader-font" data-book-settings aria-haspopup="true" aria-expanded="false" aria-controls="libraryReaderSettings" aria-label="Okuma ayarları" title="Okuma ayarları">Aa</button>
         <button type="button" class="articles-reader-action" data-reader-tool="tabs" aria-label="Açık kitaplar" aria-haspopup="dialog" title="Açık kitaplar"><span class="book-tab-count">1</span></button>
       </div>
-      <div id="libraryReaderSettings" class="articles-reader-font-menu library-reader-settings" role="group" aria-label="Okuma ayarları" hidden>
+      <div id="libraryReaderSettings" class="library-reader-settings" role="group" aria-label="Okuma ayarları" hidden>
         <label class="library-settings-row library-kuran-view-control" hidden>
-          Görünüm
+          Kur’an
           <select data-book-kuran-view aria-label="Kur’an görünümü">
             <option value="arapca">Mushaf</option>
             <option value="ikisi">Arapça + Meal</option>
             <option value="meal">Meal</option>
           </select>
         </label>
-        <div class="library-settings-row">
-          <button type="button" data-book-font-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
-          <span class="articles-reader-font-level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <button type="button" data-book-font-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
+        <div class="book-setting-title">Açık</div>
+        <div class="book-swatches" role="group" aria-label="Açık temalar">
+          <button type="button" data-book-theme="sepya" title="Krem">Krem</button>
+          <button type="button" data-book-theme="kagit" title="Kâğıt">Kâğıt</button>
+          <button type="button" data-book-theme="fildisi" title="Fildişi">Fildişi</button>
+          <button type="button" data-book-theme="acik" title="Beyaz">Beyaz</button>
+          <button type="button" data-book-theme="gul" title="Gül">Gül</button>
+          <button type="button" data-book-theme="nane" title="Nane">Nane</button>
+          <button type="button" data-book-theme="gri" title="Gri">Gri</button>
         </div>
-        <div class="library-settings-row library-settings-choices" role="group" aria-label="Tema">
-          <button type="button" data-book-theme="acik" aria-pressed="false">Gündüz</button>
-          <button type="button" data-book-theme="sepya" aria-pressed="true">Sepya</button>
-          <button type="button" data-book-theme="gece" aria-pressed="false">Gece</button>
+        <div class="book-setting-title">Koyu</div>
+        <div class="book-swatches" role="group" aria-label="Koyu temalar">
+          <button type="button" data-book-theme="gece" title="Gece">Gece</button>
+          <button type="button" data-book-theme="koyu" title="Koyu">Koyu</button>
+          <button type="button" data-book-theme="komur" title="Kömür">Kömür</button>
+          <button type="button" data-book-theme="siyah" title="Siyah">Siyah</button>
         </div>
         <label class="library-settings-row library-translation" hidden>
           Meal
           <select data-book-translation aria-label="Meal seçimi"></select>
         </label>
+        <button type="button" class="book-setting-row" data-book-colors role="switch" aria-checked="false">
+          <u aria-hidden="true">A</u>Renkli cümle<span class="book-switch"></span>
+        </button>
+        <button type="button" class="book-setting-row" data-book-appearance aria-haspopup="dialog">
+          <span class="book-sun" aria-hidden="true">☼</span>Görünüm<span class="book-chevron"></span>
+        </button>
       </div>
       <span class="articles-reader-progress" aria-hidden="true"><span id="libraryReaderProgress"></span></span>
     </header>
     <div id="libraryReaderBody" class="library-reader-body"></div>
+    <template id="libraryAppearance">
+      <div class="book-appearance">
+        <div class="book-setting-title">Tema</div>
+        <div class="book-swatches" role="group" aria-label="Tema"></div>
+        <div class="book-setting-title">Yazı</div>
+        <div class="book-setting-card" data-script="latin">
+          <strong><span aria-hidden="true">Aa</span> Latin harfler</strong>
+          <div class="book-setting-row">Boyut
+            <button type="button" data-size="-1" aria-label="Latin yazısını küçült">A−</button>
+            <output></output>
+            <button type="button" data-size="1" aria-label="Latin yazısını büyüt">A+</button>
+          </div>
+          <label class="book-setting-row"><span>Latince Font<small>Bu kitabın yazısı</small></span>
+            <select aria-label="Latince font"></select><span class="book-chevron"></span>
+          </label>
+        </div>
+        <div class="book-setting-card" data-script="arabic">
+          <strong><span aria-hidden="true">اب</span> Arapça harfler</strong>
+          <div class="book-setting-row">Boyut
+            <button type="button" data-size="-1" aria-label="Arapça yazısını küçült">ع−</button>
+            <output></output>
+            <button type="button" data-size="1" aria-label="Arapça yazısını büyüt">ع+</button>
+          </div>
+          <label class="book-setting-row">Arapça Font
+            <select aria-label="Arapça font"></select><span class="book-chevron"></span>
+          </label>
+        </div>
+        <p>Kur’an, Cevşen, Tesbihat ve risalelerdeki Arapça satırlar.</p>
+        <div class="book-setting-title">Sayfa</div>
+        <div class="book-page-options">
+          <div><div data-layout="spacing" role="group" aria-label="Satır aralığı"></div>Satır aralığı</div>
+          <div><div data-layout="margin" role="group" aria-label="Kenar boşluğu"></div>Kenar boşluğu</div>
+          <div><div data-layout="alignment" role="group" aria-label="Hizalama"></div>Hizalama</div>
+        </div>
+        <div class="book-setting-card">
+          <button type="button" class="book-setting-row" data-book-colors role="switch" aria-checked="false">
+            <span>Renkli cümle<small>Cümleler sırayla renklenir</small></span><span class="book-switch"></span>
+          </button>
+          <div class="book-setting-row book-brightness">
+            <span class="book-sun" aria-hidden="true">☼</span>
+            <input type="range" min="5" max="100" step="1" aria-label="Okuma parlaklığı">
+            <button type="button" data-book-auto role="switch" aria-checked="true">Otomatik<span class="book-switch"></span></button>
+          </div>
+        </div>
+      </div>
+    </template>
     <div id="libraryReaderStatus" class="articles-status" role="status" aria-live="polite" hidden></div>
 
     <div class="book-controls" hidden>

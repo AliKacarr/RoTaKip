@@ -1,3 +1,15 @@
+.book-word {
+  color: #743194;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .16em;
+}
+
+.is-dark .book-word {
+  color: #e3b8ff;
+}
+
 /* Hızlı lügat, seçim çubuğu ve okuma metni aynı anda görünür. */
 .book-glossary {
   --glossary-paper: #f7f7f7;
@@ -11,7 +23,7 @@
   margin: 0 auto;
   z-index: 1080;
   width: min(100%, var(--reader-measure));
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0;
+  padding: calc(14px + max(var(--reader-cutout, 0px), env(safe-area-inset-top, 0px))) 16px 0;
   border-radius: 0 0 18px 18px;
   background: var(--glossary-paper);
   color: var(--glossary-ink);
@@ -21,7 +33,7 @@
   font: 400 16px/1.35 system-ui, sans-serif;
 }
 
-.library-reader[data-theme="gece"] .book-glossary {
+.library-reader.is-dark .book-glossary {
   --glossary-paper: #262b34;
   --glossary-ink: var(--library-reader-text);
   --glossary-title: #ff9186;

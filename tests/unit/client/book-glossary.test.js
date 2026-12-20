@@ -35,7 +35,7 @@ function setup() {
   const body = { contains: () => true };
   const copied = [];
   const shared = [];
-  vm.runInNewContext(scripts, { window, document });
+  vm.runInNewContext(scripts, { window, document, NodeFilter: { SHOW_TEXT: 4 } });
   const glossary = window.RoTaKipBookGlossary.create({
     host, body, copy: text => copied.push(text), share: text => shared.push(text)
   });
@@ -66,6 +66,29 @@ test('Hızlı lügat, kopyala ve paylaş için seçili sözcüğün madde başı
   find('Lügati kapat').click();
   assert.equal(glossary.isOpen(), false);
   assert.equal(host.childElementCount, 0);
+});
+
+test('Hızlı lügat yalnız anlamı bilinen kelimeleri işaretler ve metni aynen korur', () => {
+  const { glossary, document } = setup();
+  const data = 'Ey elemden, element! الْحَمْدُ ve münâcât.';
+  const block = { dataset: {} };
+  const root = { querySelectorAll: () => [block] };
+  let parts;
+  document.createDocumentFragment = () => {
+    parts = [];
+    return { append: (...items) => parts.push(...items) };
+  };
+  document.createTreeWalker = () => {
+    let done = false;
+    return { nextNode: () => !done && (done = true), currentNode: { data, replaceWith() {} } };
+  };
+  glossary.decorate(root, true);
+  assert.equal(parts.map(item => item.textContent ?? item).join(''), data);
+  assert.deepEqual(parts.filter(item => item.className === 'book-word').map(item => item.textContent),
+    ['elemden', 'الْحَمْدُ', 'münâcât']);
+  const first = parts;
+  glossary.decorate(root, true);
+  assert.equal(parts, first);
 });
 
 test('Lügat, ekleri ve harekeleri ayırır, yazımı belirsiz veya bulunmayan sözcüklerde sessiz kalabilir', () => {

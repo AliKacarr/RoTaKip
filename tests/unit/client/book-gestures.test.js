@@ -57,6 +57,20 @@ test('sol kenardan başlayan sağa kaydırma yalnızca fihristi açar', () => {
   assert.deepEqual(actions, ['Fihrist']);
 });
 
+test('kenardaki lügat kelimesi tek dokunuşu alır, yatay kaydırmayı engellemez', () => {
+  const { actions, fire } = setup();
+  const word = { target: { closest: selector => selector === '.book-word' ? {} : null } };
+  fire('pointerdown', 15, word);
+  fire('pointerup', 15, word);
+  assert.equal(fire('click', 15, word), false);
+  assert.deepEqual(actions, []);
+  fire('pointerdown', 15, word);
+  fire('pointermove', 180, word);
+  fire('pointerup', 220, word);
+  assert.equal(fire('click', 220, word), true);
+  assert.deepEqual(actions, ['Fihrist']);
+});
+
 test('kenar dokunuşları sayfa çevirir, orta ve düğme dokunuşları olaylarını korur', () => {
   const { fire, actions, disable } = setup();
   assert.equal(fire('click', 50), true);

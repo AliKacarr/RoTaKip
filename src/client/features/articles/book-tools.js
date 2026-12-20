@@ -38,8 +38,6 @@
         let opener;
         let request = 0;
         let active = false;
-        let quick = false;
-        let colors = false;
 
         const api = {
             host, body, book, position, toast, mushafPageCount, go,
@@ -54,6 +52,7 @@
             },
             closeDrawer: () => library.hideSheet(drawer),
             lookup: (word, options) => glossary.lookup(word, options),
+            prepareText: root => glossary.decorate(root, library.settings.quick),
             openTools: () => openPanel('tools')
         };
         const glossary = window.RoTaKipBookGlossary.create(api);
@@ -159,16 +158,12 @@
             if (library.openSheet === sheet) return;
             stop();
             dismissTextTools();
-            if (library.reader.saveTimer) {
-                window.clearTimeout(library.reader.saveTimer);
-                library.reader.saveTimer = 0;
-                library.writePosition(library.reader);
-            }
             library.trackSheet(sheet);
             clock.stop();
         }
 
         function sheetClosed(sheet) {
+            if (sheet.element?.classList.contains('book-appearance-sheet')) delete host.dataset.appearance;
             if (active && (sheet === drawer || sheet === panel)) clock.start();
         }
 
@@ -364,16 +359,14 @@
         });
 
         function toggleMode(name) {
-            if (name === 'glossary') quick = !quick;
-            else colors = !colors;
-            const enabled = name === 'glossary' ? quick : colors;
-            tool(name).setAttribute('aria-pressed', String(enabled));
-            host.classList.toggle('has-colors', colors);
-            host.classList.toggle('has-glossary', quick);
+            const key = name === 'glossary' ? 'quick' : 'colors';
+            const enabled = !library.settings[key];
+            library.appearance.update(key, enabled);
             if (name === 'glossary') {
-                toast(quick ? 'Anlamını görmek için bir kelimeye dokunun.' : 'Hızlı lügat kapatıldı.');
+                selection.decorate(body);
+                toast(enabled ? 'Anlamını görmek için renkli kelimeye dokunun.' : 'Hızlı lügat kapatıldı.');
             } else {
-                toast(colors ? 'Renkli cümle açıldı.' : 'Renkli cümle kapatıldı.');
+                toast(enabled ? 'Renkli cümle açıldı.' : 'Renkli cümle kapatıldı.');
             }
         }
 
@@ -417,12 +410,10 @@
                     return true;
                 }
                 if (target.closest('button, a')) return false;
-                if (quick && event.detail) {
-                    const word = glossary.wordAt(event);
-                    if (word) {
-                        glossary.lookup(word);
-                        return true;
-                    }
+                const word = target.closest('.book-word');
+                if (library.settings.quick && word) {
+                    glossary.lookup(word.textContent);
+                    return true;
                 }
                 if (glossary.isOpen()) {
                     glossary.close();

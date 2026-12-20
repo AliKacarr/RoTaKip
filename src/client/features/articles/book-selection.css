@@ -20,7 +20,7 @@
   --book-mark-text: color-mix(in srgb, var(--book-mark-color) 58%, #151515);
 }
 
-.library-reader[data-theme="gece"] .book-mark {
+.library-reader.is-dark .book-mark {
   --book-mark-text: color-mix(in srgb, var(--book-mark-color) 72%, #fff);
 }
 

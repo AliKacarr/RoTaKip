@@ -19,7 +19,7 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
-    // Sepya sistem çubukları için okuyucunun kenarlık rengi kullanılır.
+    // Okuyucu açıkken üst bant başlıkla, alt bant sayfa veya açık Görünüm paneliyle birleşir.
     function setupSystemBarsTheme() {
         const plugin = getPlugin('SystemBarsTheme');
         const tabContent = document.getElementById('tabContent');
@@ -34,19 +34,26 @@
             if (reader !== nextReader) {
                 readerChanges.disconnect();
                 reader = nextReader;
-                if (reader) readerChanges.observe(reader, { attributes: true, attributeFilter: ['hidden', 'data-theme'] });
+                if (reader) readerChanges.observe(reader, {
+                    attributes: true, attributeFilter: ['hidden', 'data-theme', 'class', 'data-appearance', 'data-brightness']
+                });
             }
 
-            const readerTheme = reader && !reader.hidden ? reader.dataset.theme : null;
-            const dark = readerTheme
-                ? readerTheme === 'gece'
-                : document.body.classList.contains('videos-shorts-view');
-            let color = dark ? '#3f3f3f' : '#f4f4f9';
-            if (readerTheme === 'sepya') color = '#e5d9bf';
-            if (color === applied?.color && dark === applied.dark) return;
-            const theme = { dark, color };
+            const reading = reader && !reader.hidden && reader.dataset.theme;
+            const dark = reading ? reader.classList.contains('is-dark') : document.body.classList.contains('videos-shorts-view');
+            const fallback = dark ? '#3f3f3f' : '#f4f4f9';
+            const style = reading && getComputedStyle(reader);
+            const paint = name => style && style.getPropertyValue(name).trim() || fallback;
+            const paper = paint('--library-reader-bg');
+            const color = reading && reader.dataset.appearance ? paint('--book-panel') : paper;
+            const statusColor = reading && !reader.classList.contains('is-quiet') ? paint('--book-surface') : paper;
+            const brightness = reading ? Number(reader.dataset.brightness) || 0 : 0;
+            const theme = { dark, color, statusColor, brightness, bookReader: Boolean(reading) };
+            if (applied && Object.keys(theme).every(key => theme[key] === applied[key])) return;
             applied = theme;
-            plugin.setTheme(theme).catch(() => {
+            plugin.setTheme(theme).then(result => {
+                if (result?.brightnessSupported) document.documentElement.dataset.nativeBrightness = '';
+            }).catch(() => {
                 if (applied === theme) applied = null;
             });
         }

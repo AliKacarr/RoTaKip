@@ -59,6 +59,50 @@
         return null;
     }
 
+    // Cümleler bölündükten sonra, kişisel vurgular tekrar uygulanmadan önce çalışır.
+    // Metin aynı kalır, notlar ve vurgular aynı karakter aralıklarını kullanır.
+    function decorate(root, enabled) {
+        if (!enabled) {
+            const parents = new Set();
+            for (const word of root.querySelectorAll('.book-word')) {
+                parents.add(word.parentNode);
+                word.replaceWith(...word.childNodes);
+            }
+            for (const parent of parents) parent.normalize();
+            for (const block of root.querySelectorAll('[data-glossed]')) delete block.dataset.glossed;
+            return;
+        }
+        const matches = new Map();
+        const blocks = '.library-page p, .library-ayah-ar, .library-ayah-meal, .library-mushaf-verse, .library-besmele';
+        for (const block of root.querySelectorAll(blocks)) {
+            if (block.dataset.glossed) continue;
+            block.dataset.glossed = '1';
+            const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            for (const node of nodes) {
+                const text = node.data;
+                let start = 0;
+                let fragment;
+                for (const match of text.matchAll(WORD)) {
+                    const word = match[0];
+                    if (!matches.has(word)) matches.set(word, Boolean(find(word)));
+                    if (!matches.get(word)) continue;
+                    fragment ||= document.createDocumentFragment();
+                    const link = element('span', 'book-word', word);
+                    link.setAttribute('role', 'button');
+                    link.tabIndex = 0;
+                    link.setAttribute('aria-label', word + ' anlamı');
+                    fragment.append(text.slice(start, match.index), link);
+                    start = match.index + word.length;
+                }
+                if (!fragment) continue;
+                fragment.append(text.slice(start));
+                node.replaceWith(fragment);
+            }
+        }
+    }
+
     function wordAt(body, { clientX: x, clientY: y }) {
         const caret = document.caretPositionFromPoint?.(x, y);
         const range = caret ? document.createRange() : document.caretRangeFromPoint?.(x, y);
@@ -221,7 +265,7 @@
             return Boolean(entry);
         }
 
-        return { lookup, close, isOpen: () => Boolean(panel), wordAt: event => wordAt(api.body, event) };
+        return { lookup, close, decorate, isOpen: () => Boolean(panel), wordAt: event => wordAt(api.body, event) };
     }
 
     window.RoTaKipBookGlossary = { create };

@@ -51,6 +51,7 @@
             press = null;
             if (event.pointerType === 'mouse' || !enabled()) return;
             if (!ignoreClick) {
+                if (event.target.closest('.book-word')) return;
                 // WebView ve mobil tarayıcılar, kaydırmadan hemen sonra click üretmeyebilir.
                 const direction = edgeDirection(event.clientX);
                 if (direction) {
@@ -73,7 +74,7 @@
                 event.preventDefault();
                 return;
             }
-            if (!enabled() || event.target.closest(CONTROLS)) return;
+            if (!enabled() || event.target.closest(CONTROLS) || event.target.closest('.book-word')) return;
             const direction = edgeDirection(event.clientX);
             if (!direction) return;
             event.stopImmediatePropagation();

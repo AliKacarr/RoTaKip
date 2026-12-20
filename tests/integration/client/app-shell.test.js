@@ -681,16 +681,18 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(readClient('features/articles/book-tools.css'), /\.book-foot\s*\{[^}]*position: fixed;/);
   const nativeApp = readClient('shared/native-app.js');
   assert.match(nativeApp, /tabContent\.querySelector\(':scope > \.tab-view-library \.library-reader'\)/);
-  assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme'\]/);
+  assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme', 'class', 'data-appearance', 'data-brightness'\]/);
+  assert.equal((fragment.match(/data-book-theme=/g) || []).length, 11);
+  assert.match(fragment, /id="libraryAppearance"[\s\S]*?data-script="latin"[\s\S]*?data-script="arabic"[\s\S]*?data-layout="spacing"[\s\S]*?data-layout="margin"[\s\S]*?data-layout="alignment"[\s\S]*?data-book-auto/);
 });
 
-test('Android sistem çubukları sepya için bej, gece ve Shorts için koyu gri kullanır', () => {
+test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkınca parlaklık sıfırlanır', () => {
   const calls = [];
-  const reader = { hidden: false, dataset: { theme: 'acik' } };
+  const classes = new Set();
+  const reader = { hidden: false, dataset: { theme: 'sepya' }, classList: { contains: key => classes.has(key) } };
   let currentReader = reader;
   const tabs = { querySelector: () => currentReader };
-  const classes = new Set();
-  const body = { classList: { contains: name => classes.has(name) } };
+  const body = { classList: reader.classList };
   const observers = new Map();
   class MutationObserver {
     constructor(callback) { this.callback = callback; }
@@ -699,23 +701,32 @@ test('Android sistem çubukları sepya için bej, gece ve Shorts için koyu gri 
       for (const [target, observer] of observers) if (observer === this) observers.delete(target);
     }
   }
-  const SystemBarsTheme = { async setTheme({ dark, color }) { calls.push({ dark, color }); } };
+  const SystemBarsTheme = { async setTheme(theme) { calls.push({ ...theme }); } };
+  const palette = { '--book-surface': '#ffffff', '--library-reader-bg': '#f3e7cf', '--book-panel': '#f4f4f5' };
   vm.runInNewContext(readClient('shared/native-app.js'), {
     window: { Capacitor: { isNativePlatform: () => true, Plugins: { SystemBarsTheme } }, addEventListener() {} },
     document: { documentElement: { dataset: {} }, body, getElementById: () => tabs, addEventListener() {} },
+    getComputedStyle: () => ({ getPropertyValue: key => palette[key] }),
     navigator: {}, MutationObserver
   });
-
-  const light = { dark: false, color: '#f4f4f9' };
-  const dark = { dark: true, color: '#3f3f3f' };
-  const sepia = { dark: false, color: '#e5d9bf' };
-  for (const theme of ['sepya', 'gece', 'sepya', 'acik', 'gece']) {
-    reader.dataset.theme = theme;
-    observers.get(reader).callback();
-  }
-  assert.deepEqual(calls, [light, sepia, dark, sepia, light, dark]);
-  reader.dataset.theme = 'sepya';
+  const light = { dark: false, color: '#f4f4f9', statusColor: '#f4f4f9', brightness: 0, bookReader: false };
+  const cream = { dark: false, color: '#f3e7cf', statusColor: '#ffffff', brightness: 0, bookReader: true };
+  assert.deepEqual(calls, [cream]);
+  classes.add('is-quiet');
   observers.get(reader).callback();
+  assert.deepEqual(calls.at(-1), { ...cream, statusColor: cream.color });
+  classes.delete('is-quiet');
+  reader.dataset.appearance = 'open';
+  reader.dataset.brightness = '64';
+  observers.get(reader).callback();
+  assert.deepEqual(calls.at(-1), { ...cream, color: '#f4f4f5', brightness: 64 });
+  delete reader.dataset.appearance;
+  palette['--book-surface'] = '#24262a';
+  palette['--library-reader-bg'] = '#101010';
+  classes.add('is-dark');
+  reader.dataset.theme = 'siyah';
+  observers.get(reader).callback();
+  assert.deepEqual(calls.at(-1), { dark: true, color: '#101010', statusColor: '#24262a', brightness: 64, bookReader: true });
   reader.hidden = true;
   observers.get(reader).callback();
   currentReader = null;
@@ -725,7 +736,7 @@ test('Android sistem çubukları sepya için bej, gece ve Shorts için koyu gri 
   observers.get(body).callback();
   classes.delete('videos-shorts-view');
   observers.get(body).callback();
-  assert.deepEqual(calls.slice(6), [sepia, light, dark, light]);
+  assert.deepEqual(calls.slice(4), [light, { ...light, dark: true, color: '#3f3f3f', statusColor: '#3f3f3f' }, light]);
 });
 
 test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, internetsiz paket', () => {

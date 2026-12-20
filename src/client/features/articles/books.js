@@ -26,9 +26,7 @@
     // Son açılan makaleler (features/articles/articles.js yazar): [{ key, title, category, progress, at }].
     const ARTICLE_RECENT_KEY = 'rotakip:articles:recent';
     const POSITIONS_MAX = 60;
-    const FONT_SCALES = Object.freeze([0.85, 1, 1.15, 1.3, 1.5]);
-    const FONT_DEFAULT_INDEX = 1;
-    const THEMES = Object.freeze({ acik: 'Gündüz', sepya: 'Sepya', gece: 'Gece' });
+    const appearance = window.RoTaKipBookAppearance;
     const KURAN_VIEWS = Object.freeze({ arapca: 'Mushaf', ikisi: 'Arapça + Meal', meal: 'Meal' });
     const MUSHAF_PAGE_COUNT = 604;
     const KURAN_SECTION_CACHE_LIMIT = 12;
@@ -335,10 +333,7 @@
 
         loadSettings() {
             const stored = readJson(SETTINGS_KEY, {});
-            const fontIndex = Number.isInteger(stored.fontIndex) && FONT_SCALES[stored.fontIndex] ? stored.fontIndex : FONT_DEFAULT_INDEX;
-            const theme = Object.hasOwn(THEMES, stored.theme) ? stored.theme : 'sepya';
-            const translation = typeof stored.translation === 'string' ? stored.translation : 'diyanet_vakfi';
-            return { fontIndex, theme, translation };
+            return appearance.preferences(stored);
         }
 
         // ArticlesManager hazır olunca bir kez çağrılır: kartlar çizilir, olaylar bağlanır.
@@ -362,7 +357,8 @@
             this.translationSelect = this.page.querySelector('[data-book-translation]');
             this.settingsMenu = this.page.querySelector('#libraryReaderSettings');
             this.tools = window.RoTaKipBookTools.create(this, MUSHAF_PAGE_COUNT);
-            this.applySettings();
+            this.appearance = appearance.create(this, () => writeJson(SETTINGS_KEY, this.settings));
+            this.appearance.apply();
 
             this.page.addEventListener('click', event => this.handleClick(event));
             this.kuranViewSelect.addEventListener('change', () => this.setKuranView(this.kuranViewSelect.value));
@@ -626,10 +622,22 @@
         // ---------- Alttan açılan paneller ----------
 
         trackSheet(sheet) {
+            // Bekleyen konum kaydı panelin geçici geçmiş kaydını değiştirmesin.
+            if (this.reader.saveTimer) {
+                window.clearTimeout(this.reader.saveTimer);
+                this.reader.saveTimer = 0;
+                this.writePosition(this.reader);
+            }
             if (this.openSheet && this.openSheet !== sheet) this.hideSheet(this.openSheet, { keepEntry: true });
             this.openSheet = sheet;
             if (!this.sheetEntry) {
+                // Yazı boyutu değişince girişteki piksel konumu geçersiz olur. Bu tercih
+                // panel açılmadan önce, dönülecek geçmiş kaydı üzerinde ayarlanmalı.
+                this.restoreScrollMode = this.currentView() === 'book-reader'
+                    && window.history.scrollRestoration === 'auto';
+                if (this.restoreScrollMode) window.history.scrollRestoration = 'manual';
                 window.history.pushState({ librarySheet: true }, '', window.location.href);
+                if (this.restoreScrollMode) window.history.scrollRestoration = 'auto';
                 this.sheetEntry = true;
             }
         }
@@ -676,6 +684,10 @@
         // Geri tuşu: açık panel kapanır, sayfada kalınır. Panelin kaydı arkada kalmışsa (panelden bir sayfaya
         // gidilip geri dönüldüğünde) tekrar geri gidilerek atlanır.
         handlePopState(event) {
+            if (this.restoreScrollMode && (this.swallowPop || this.sheetEntry)) {
+                this.restoreScrollMode = false;
+                window.setTimeout(() => { window.history.scrollRestoration = 'auto'; }, 0);
+            }
             if (this.swallowPop) {
                 event.stopImmediatePropagation();
                 this.finishPop();
@@ -965,7 +977,7 @@
                 this.detachReader();
             }
             if (name === 'home') this.renderRecent();
-            if (name !== 'home' || this.openSheet?.element?.classList.contains('library-tafsir-sheet')) {
+            if (name !== 'home' || this.openSheet?.element?.matches('.library-tafsir-sheet, .book-appearance-sheet')) {
                 this.hideSheet(this.openSheet, { passive: true });
             }
             this.closeSettings();
@@ -1012,6 +1024,7 @@
                 if (book.unit === 'vakit') this.reader.batchSize = 1;
                 this.readerTitle.textContent = book.title;
                 this.readerSection.dataset.kind = book.kind;
+                this.appearance.apply();
                 if (book.kind === 'kuran') {
                     this.setupQuranControls(book);
                     if (target.page) return await this.openMushafPage(Math.min(target.page, MUSHAF_PAGE_COUNT), null, sequence, this.kuranView());
@@ -1263,7 +1276,8 @@
             const chapter = book.toc.find(item => item.index === sure)?.title || sure;
             const range = last > first ? `${first}–${last}. ayetler` : `${first}. ayet`;
             const content = el('div', 'library-tafsir');
-            content.style.setProperty('--reader-font-scale', String(FONT_SCALES[this.settings.fontIndex]));
+            content.style.setProperty('--reader-font-scale', String(this.settings.latin / 20));
+            content.style.setProperty('--library-serif-font', this.readerSection.style.getPropertyValue('--library-serif-font'));
             const text = el('div', 'library-tafsir-text');
             // Ortak mealde görünmeyen ayetler de tek tek seçilebilir.
             if (last > first) {
@@ -1274,11 +1288,6 @@
                 content.appendChild(select);
             }
             content.appendChild(text);
-            if (this.reader.saveTimer) {
-                window.clearTimeout(this.reader.saveTimer);
-                this.reader.saveTimer = 0;
-                this.writePosition(this.reader);
-            }
             this.openLibrarySheet({
                 title: `${chapter} Suresi · ${range}`,
                 subtitle: book.tafsirName || 'Elmalılı Tefsiri',
@@ -1726,7 +1735,7 @@
         scrollToElement(element) {
             const bar = this.readerSection.querySelector('.articles-reader-bar');
             const offset = (bar?.getBoundingClientRect().height || 0) + 12;
-            const top = element.getBoundingClientRect().top + window.scrollY - offset;
+            const top = Math.ceil(element.getBoundingClientRect().top + window.scrollY - offset);
             window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
         }
 
@@ -1809,28 +1818,6 @@
 
         // ---------- Okuma ayarları (Aa) ----------
 
-        applySettings() {
-            const section = this.readerSection;
-            if (!section) return;
-            section.style.setProperty('--reader-font-scale', String(FONT_SCALES[this.settings.fontIndex]));
-            section.dataset.theme = this.settings.theme;
-            this.syncSettingsMenu();
-        }
-
-        syncSettingsMenu() {
-            const menu = this.settingsMenu;
-            if (!menu) return;
-            menu.querySelectorAll('.articles-reader-font-level i').forEach((level, index) => {
-                level.classList.toggle('is-on', index <= this.settings.fontIndex);
-            });
-            menu.querySelectorAll('[data-book-theme]').forEach(button => {
-                button.setAttribute('aria-pressed', String(button.dataset.bookTheme === this.settings.theme));
-            });
-            menu.querySelectorAll('[data-book-font-step]').forEach(button => {
-                button.disabled = !FONT_SCALES[this.settings.fontIndex + Number(button.dataset.bookFontStep)];
-            });
-        }
-
         async setKuranView(view) {
             const { book, sure, currentAyah } = this.reader;
             if (book?.kind !== 'kuran' || !Object.hasOwn(KURAN_VIEWS, view)) return;
@@ -1855,7 +1842,6 @@
             const next = open ?? menu.hidden;
             menu.hidden = !next;
             button?.setAttribute('aria-expanded', String(next));
-            if (next) this.syncSettingsMenu();
         }
 
         closeSettings() {
@@ -1863,6 +1849,11 @@
         }
 
         handleKeydown(event) {
+            if (!event.defaultPrevented && (event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.book-word')) {
+                event.preventDefault();
+                event.target.click();
+                return;
+            }
             if (!event.defaultPrevented && (event.key === 'Enter' || event.key === ' ') &&
                 event.target.matches?.('[data-sure][data-ayah][role="button"]')) {
                 event.preventDefault();
@@ -1915,6 +1906,7 @@
                 this.manager.openRecentArticle(recentArticle.dataset.articleRecent);
                 return;
             }
+            if (target.closest('.book-appearance, #libraryReaderSettings') && this.appearance.handleClick(target)) return;
             if (!target.closest('[data-view="book-reader"]')) return;
             if (this.tools.handleClick(event)) return;
 
@@ -1944,23 +1936,6 @@
             }
             if (target.closest('[data-book-settings]')) {
                 this.toggleSettings();
-                return;
-            }
-            const fontStep = target.closest('[data-book-font-step]');
-            if (fontStep) {
-                const next = this.settings.fontIndex + Number(fontStep.dataset.bookFontStep);
-                if (!FONT_SCALES[next]) return;
-                this.settings.fontIndex = next;
-                writeJson(SETTINGS_KEY, this.settings);
-                this.applySettings();
-                this.restoreReadingLine();
-                return;
-            }
-            const theme = target.closest('[data-book-theme]');
-            if (theme && Object.hasOwn(THEMES, theme.dataset.bookTheme)) {
-                this.settings.theme = theme.dataset.bookTheme;
-                writeJson(SETTINGS_KEY, this.settings);
-                this.applySettings();
                 return;
             }
             if (this.settingsMenu && !this.settingsMenu.hidden && !target.closest('#libraryReaderSettings')) {
