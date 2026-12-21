@@ -113,12 +113,17 @@ test('kitap kimliği ve sayı sorguları yalnız düz değer kabul eder', () => 
 });
 
 test('Risale aktarımı boş, bozuk veya yinelenen maddeleri reddeder, sürüm ve lisansı korur', () => {
-  for (const input of ['', 'kelime||', 'a|latin|anlam', 'şey||bir\nŞEY||iki', 'baş||bir|eski\neski||iki']) {
+  for (const input of ['', 'kelime|كلمه|', 'a|latin|anlam', 'a||anlam', 'a|  |anlam', 'a|١٢|anlam', 'a|َ|anlam',
+    'şey|شيء|bir\nŞEY|شيء|iki', 'baş|باش|bir|eski\neski|اسكي|iki',
+    'iki kelime|ايكي كلمه|örnek', 'ehl-i  iman|اهل ايمان|örnek', 'ehl-x iman|اهل ايمان|örnek',
+    'ehl-i iman|اهل ايمان|bir\nEhl-i İman|اهل ايمان|iki']) {
     assert.throws(() => parseEntries(input));
   }
   const data = buildGlossary();
   assert.equal(data.contentVersion, buildGlossary().contentVersion);
   assert.ok(data.entries.length > 4000);
+  assert.ok(data.entries.some(entry => entry.word === 'ehl-i iman'));
+  assert.match(data.source.frequencySource.url, /Risale-i-Nur-Kelime-Frekans/);
   assert.match(data.source.licenseText, /Apache License/);
 });
 

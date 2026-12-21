@@ -116,8 +116,12 @@
         });
     }
 
-    function singleWord(text) {
-        return text.match(/^[^\p{L}\p{N}]*([\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*)[^\p{L}\p{N}]*$/u)?.[1];
+    function singleTerm(text, risale) {
+        const term = text.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
+        const parts = risale ? term.split(/['’ʼ‘]?[-‑‐]y?[ıiİuü]\s+/iu) : [term];
+        if (parts.length <= 3 && parts.every(part => /^[\p{L}\p{M}]+(?:['’ʼ‘-][\p{L}\p{M}]+)*$/u.test(part))) {
+            return term;
+        }
     }
 
     // Düz metindeki konum; iç içe Arapça ifadeler, cümle renklendirmesi ve
@@ -277,8 +281,9 @@
             render('more',
                 button('Geri', actions, 'fa-solid fa-chevron-left'),
                 button('Hızlı lügat', () => {
-                    const word = singleWord(active.text);
-                    if (!word) return toast('Lügat için tek kelime seçin.');
+                    const risale = api.book?.()?.kind === 'risale';
+                    const word = singleTerm(active.text, risale);
+                    if (!word) return toast(risale ? 'Lügat için bir kelime veya tamlama seçin.' : 'Lügat için tek kelime seçin.');
                     api.lookup(word);
                     place();
                 }, 'fa-solid fa-book-atlas'),
@@ -367,7 +372,7 @@
                 top: rect.top + window.scrollY,
                 bottom: rect.bottom + window.scrollY
             };
-            const word = singleWord(quote.text);
+            const word = singleTerm(quote.text, api.book?.()?.kind === 'risale');
             if (word && native) api.lookup(word, { silent: true });
             actions();
         }

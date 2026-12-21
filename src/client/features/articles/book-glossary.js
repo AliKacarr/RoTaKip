@@ -5,6 +5,15 @@
     // İsim çekimlerine bakarken kelimenin başını keserek rasgele eşleşme üretme.
     const ENDING = /^'?(?:lar|ler)?(?:[ıiuü]?[mn]|[ıiuü]m[ıiuü]z|[ıiuü]n[ıiuü]z|s?[ıiuü]|l[ıiuü])?(?:[ny]?[aeıiuü]|n?[dt][ae](?:n|ki)?|n?[ıiuü]n|yl[ae]|l[ae]|[dt][ıiuü]r)?$/;
     const WORD = /\p{L}[\p{L}\p{M}]*(?:['’ʼ‘][\p{L}\p{M}]+)*/gu;
+    const NEXT_PART = /['’ʼ‘]?[-‑‐]y?[ıiİuü]\s+\p{L}[\p{L}\p{M}]*(?:['’ʼ‘][\p{L}\p{M}]+)*/iuy;
+    const DISTINCT_SPELLINGS = new Set([
+        'âdem', 'âdet', 'âlem', 'sûre', 'yakîn', 'hayâ', 'cihât', 'şehîr', 'sânî',
+        'âl', 'âlî', 'dâhî', 'dâr', 'hâlî', 'nâs', 'nâr', 'kâr', 'âb', 'sû', 'hû', 'cây',
+        'benî', 'zîr', 'âmm', 'atâ', 'âlemîn', 'muhakkikîn', 'müslimîn', 'yakînî', 'surî',
+        'âyâ', 'asâ', 'fehîm', 'îma'
+    ]);
+    // "yedi", "adlı", "inse" gibi sözcükler kısa köklerin çekimi sayılmasın.
+    const EXACT_FORMS = new Set(['yed', 'adl', 'ins', 'hat']);
     const GLOSSARY_URL = '/api/books/glossary/risale';
     let basic;
     let risale;
@@ -13,8 +22,9 @@
     function key(value) {
         return value.normalize('NFC').toLocaleLowerCase('tr-TR')
             .replace(/[’ʼ‘]/g, "'")
+            .replace(/[‑‐]/g, '-').replace(/'(?=-)/g, '').replace(/\s+/g, ' ')
             .replace(/[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
-            .replace(/ٱ/g, 'ا').replace(/ی/g, 'ي');
+            .replace(/ٱ/g, 'ا').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/ە/g, 'ه');
     }
 
     function simplify(id) {
@@ -32,12 +42,13 @@
             const forms = [word, ...aliases];
             if (script) forms.push(script);
             // Şapkasız yazılışı ayrı bir anlama gelen sözcükleri karıştırma.
-            if (!['âdem', 'âdet', 'âlem', 'sûre', 'yakîn', 'hayâ', 'cihât', 'şehîr', 'sânî'].includes(word)) {
+            if (!DISTINCT_SPELLINGS.has(word)) {
                 forms.push(entry.prefix);
             }
             for (const form of forms) {
                 const id = key(form);
-                if (data && basic.index.has(id)) continue;
+                // Latin yazımda kısa sözlüğü koru. Ortak Arap harfli yazımlarda bir anlamı rastgele seçme.
+                if (data && id !== entry.scriptKey && basic.index.has(id)) continue;
                 // Aynı yazılış birden fazla maddeye karşılık gelebilir (âlem, âlim).
                 if (!index.has(id)) index.set(id, entry);
                 else if (index.get(id) !== entry) index.set(id, null);
@@ -101,11 +112,31 @@
         if (index.has(simplified)) return index.get(simplified);
         for (let length = id.length - 1; length >= Math.max(3, id.length - 14); length--) {
             if (ENDING.test(id.slice(length))) {
-                const match = index.get(id.slice(0, length)) || index.get(simplified.slice(0, length));
+                const stem = id.slice(0, length);
+                if (EXACT_FORMS.has(stem) && id[length] !== "'") continue;
+                const match = index.get(stem) || index.get(simplified.slice(0, length));
                 if (match) return match;
             }
         }
         return null;
+    }
+
+    // En uzun kayıtlı terkibi tek bağlantı yap. Bilinmeyen terkipte tek tek kelimelere dön.
+    function markedTerm(text, match, dictionary, matches) {
+        let word = match[0];
+        let end = match.index + word.length;
+        if (dictionary === risale && /['’ʼ‘‑‐-]/.test(text[end])) {
+            for (let i = 0; i < 2; i++) {
+                NEXT_PART.lastIndex = end;
+                if (!NEXT_PART.test(text)) break;
+                end = NEXT_PART.lastIndex;
+                const term = text.slice(match.index, end);
+                if (!matches.has(term)) matches.set(term, Boolean(find(term, dictionary)));
+                if (matches.get(term)) word = term;
+            }
+        }
+        if (!matches.has(word)) matches.set(word, Boolean(find(word, dictionary)));
+        return matches.get(word) ? word : null;
     }
 
     // Cümleler bölündükten sonra, kişisel vurgular tekrar uygulanmadan önce çalışır.
@@ -135,9 +166,9 @@
                 let start = 0;
                 let fragment;
                 for (const match of text.matchAll(WORD)) {
-                    const word = match[0];
-                    if (!matches.has(word)) matches.set(word, Boolean(find(word, dictionary)));
-                    if (!matches.get(word)) continue;
+                    if (match.index < start) continue;
+                    const word = markedTerm(text, match, dictionary, matches);
+                    if (!word) continue;
                     fragment ||= document.createDocumentFragment();
                     const link = element('span', 'book-word', word);
                     link.setAttribute('role', 'button');

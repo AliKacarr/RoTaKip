@@ -125,6 +125,21 @@ test('vurgu yalnızca seçilen sayfadaki ikinci eşleşmeye uygulanır ve deği�
   tools.detach();
 });
 
+test('Risale seçiminde tamlama tek madde olarak aranır, normal cümleler ve diğer kitaplar etkilenmez', () => {
+  const { api, block, select, click, lookups } = setup();
+  block.textContent = '“Sâni’-i Hakîm’in”';
+  select(0, block.textContent.length);
+  assert.deepEqual(lookups, []);
+  api.book = () => ({ kind: 'risale' });
+  select(0, block.textContent.length);
+  click('Tümü');
+  click('Hızlı lügat');
+  assert.deepEqual(lookups, ['Sâni’-i Hakîm’in', 'Sâni’-i Hakîm’in']);
+  block.textContent = 'başka bir kelime';
+  select(0, block.textContent.length);
+  assert.equal(lookups.length, 2);
+});
+
 test('cümle renklendirmesi metni parçalasa da vurgu aynı alıntıyı kapsar', () => {
   const { block, select, click, marks } = setup();
   block.nodes = ['elem,  e', 'lem, ', 'dert'];

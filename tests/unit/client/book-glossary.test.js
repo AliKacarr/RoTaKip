@@ -69,9 +69,7 @@ test('Hızlı lügat, kopyala ve paylaş için seçili sözcüğün madde başı
   assert.equal(host.childElementCount, 0);
 });
 
-test('Hızlı lügat yalnız anlamı bilinen kelimeleri işaretler ve metni aynen korur', () => {
-  const { glossary, document } = setup();
-  const data = 'Ey elemden, element! الْحَمْدُ ve münâcât.';
+function decorateText({ glossary, document }, data) {
   const block = { dataset: {} };
   const root = { querySelectorAll: () => [block] };
   let parts;
@@ -85,11 +83,32 @@ test('Hızlı lügat yalnız anlamı bilinen kelimeleri işaretler ve metni ayne
   };
   glossary.decorate(root, true);
   assert.equal(parts.map(item => item.textContent ?? item).join(''), data);
-  assert.deepEqual(parts.filter(item => item.className === 'book-word').map(item => item.textContent),
-    ['elemden', 'الْحَمْدُ', 'münâcât']);
   const first = parts;
   glossary.decorate(root, true);
   assert.equal(parts, first);
+  return parts.filter(item => item.className === 'book-word').map(item => item.textContent);
+}
+
+test('Hızlı lügat yalnız anlamı bilinen kelimeleri işaretler ve metni aynen korur', () => {
+  assert.deepEqual(decorateText(setup(), 'Ey elemden, element! الْحَمْدُ ve münâcât.'),
+    ['elemden', 'الْحَمْدُ', 'münâcât']);
+});
+
+test('Risale lügati metni koruyarak en uzun terkibi tek bağlantı yapar ve bilinmeyende kelimeye döner', async () => {
+  const reader = setup({
+    book: () => ({ kind: 'risale' }),
+    fetch: async () => Response.json({ success: true, ...buildGlossary() })
+  });
+  assert.equal(await reader.glossary.prepare(), true);
+  const terms = ['Cenab-ı Hakk’ın', 'ehl-i imanın', 'Sâni’-i Hakîm', 'lisan‑ı\u00a0hal', 'nakl-i sahih-i kat’î'];
+  assert.deepEqual(decorateText(reader, terms.join(', ') + ' ve lisan-ı bilinmeyen.'), [...terms, 'lisan']);
+  const titles = ['Cenab-ı Hak', 'ehl-i iman', 'Sâni-i Hakîm', 'lisan-ı hâl', 'nakl-i sahih-i kat’î'];
+  for (const [i, term] of terms.entries()) {
+    assert.equal(reader.glossary.lookup(term), true, term);
+    assert.equal(reader.find('title').textContent, titles[i]);
+  }
+  reader.find('Kopyala').click();
+  assert.deepEqual(reader.copied, ['nakl-i sahih-i kat’î\nنقل صحيح قطعي\nDoğruluğu kesin kabul edilen güvenilir rivayet.']);
 });
 
 test('Lügat, ekleri ve harekeleri ayırır, yazımı belirsiz veya bulunmayan sözcüklerde sessiz kalabilir', () => {
@@ -140,7 +159,7 @@ test('Risale lügati bir kez alınır, bütün başlıklar ve diğer yazımlar k
   const data = buildGlossary();
   let calls = 0;
   let kind = 'kuran';
-  const { glossary, find, copied, window } = setup({
+  const { glossary, find, copied, shared, window } = setup({
     book: () => ({ kind }),
     fetch: async url => {
       assert.equal(url, '/api/books/glossary/risale');
@@ -158,10 +177,13 @@ test('Risale lügati bir kez alınır, bütün başlıklar ve diğer yazımlar k
   assert.equal(find('source'), undefined);
   assert.equal(glossary.prepare(), null);
   assert.equal(calls, 1);
-  for (const { word, definition, aliases = [] } of data.entries) {
+  for (const { word, script, definition, aliases = [] } of data.entries) {
+    assert.match(script, /\p{Script=Arabic}/u, word);
     for (const value of [word, ...aliases]) {
       assert.equal(glossary.lookup(value), true, value);
       assert.equal(find('title').textContent, word, value);
+      assert.equal(find('script').textContent, script, value);
+      assert.equal(find('script').dir, 'rtl');
       assert.equal(find('meaning').textContent, definition, value);
     }
   }
@@ -175,18 +197,25 @@ test('Risale lügati bir kez alınır, bütün başlıklar ve diğer yazımlar k
     ['tesanüd', 'tesânüd'], ['RUBÛBİYETİN', 'rubûbiyet'], ['şakirdlerimden', 'şâkird'],
     ['kalbimde', 'kalp'], ['kalbî', 'kalbî'], ['hâkim', 'hâkim'], ['hakîm', 'hakîm'],
     ['mu’cizat', 'mu’cizât'], ['التَّعَاوُنُ', 'teâvün'], ['mecmuasındaki', 'mecmua'],
-    ['cihât', 'cihât'], ['cihat', 'cihâd'], ['sânî', 'sânî'], ['sâni', 'sâni']
+    ['cihât', 'cihât'], ['cihat', 'cihâd'], ['sânî', 'sânî'], ['sâni', 'sâni'],
+    ['umumî', 'umûmî'], ['daimî', 'dâimî'], ['şuunatına', 'şuûn'], ['surenin', 'sûre'],
+    ['fehim', 'fehm'], ['fehîm', 'fehîm'], ['bidat', 'bid’a'], ['bîdâd', 'bîdâd'],
+    ['âlemîn', 'âlemîn'], ['âlemin', 'âlem'], ['dâhî', 'dâhî'], ['hasta', 'hasta'],
+    ['عَدَاوَت', 'adâvet'], ['لسان حال', 'lisan-ı hâl'], ['حکیم', 'hakîm'], ['حاكم', 'hâkim']
   ]) {
     assert.equal(glossary.lookup(word), true, word);
     assert.equal(find('title').textContent, expected, word);
   }
-  for (const word of ['benim', 'birinci', 'hakim', 'edip', 'yakın', 'süre', 'عالم']) {
+  for (const word of ['benim', 'beni', 'birinci', 'hakim', 'edip', 'yakın', 'süre', 'عالم', 'ملك',
+    'dahi', 'ali', 'su', 'yedi', 'yediye', 'adlı', 'zira', 'amma', 'atan', 'suriye']) {
     assert.equal(glossary.lookup(word, { silent: true }), false, word);
   }
   glossary.lookup('adâvet');
-  assert.equal(find('script'), undefined);
+  assert.equal(find('script').textContent, 'عداوت');
   find('Kopyala').click();
-  assert.deepEqual(copied, ['adâvet\nDüşmanlık.']);
+  find('Paylaş').click();
+  assert.deepEqual(copied, ['adâvet\nعداوت\nDüşmanlık.']);
+  assert.deepEqual(shared, copied);
   kind = 'cevsen';
   assert.equal(glossary.lookup('teavün', { silent: true }), false);
 });
@@ -215,4 +244,7 @@ test('Risale lügati gelmese de kısa sözlük çalışır, web önbelleği yeni
   assert.equal(await offline.glossary.prepare(), true);
   assert.equal(offline.glossary.lookup('tesanütten'), true);
   assert.equal(offline.find('title').textContent, 'tesânüd');
+  assert.equal(offline.glossary.lookup('saadet-i ebediyeye'), true);
+  assert.equal(offline.find('title').textContent, 'saadet-i ebediye');
+  assert.equal(offline.find('script').textContent, 'سعادت ابديه');
 });

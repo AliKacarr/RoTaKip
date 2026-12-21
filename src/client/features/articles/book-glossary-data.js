@@ -26,7 +26,7 @@ azamet|عظمت|Büyüklük, ululuk.
 azap|عذاب|Şiddetli acı, ceza.|azab
 azîm|عظيم|Çok büyük, yüce.
 bâb|باب|Kapı, kitapta bölüm.
-bâkî|باقی|Kalıcı, sonu olmayan.
+bâkî|باقی|Kalıcı, sonu olmayan.|bâkiye
 bâtıl|باطل|Gerçeğe aykırı, geçersiz.
 beden|بدن|Vücut, gövde.
 belâ|بلا|Sıkıntı, güç bir sınama.
@@ -56,9 +56,9 @@ delâlet|دلالت|Bir şeyi gösterme, ona işaret etme.
 delil|دليل|Kanıt, yol gösteren işaret.
 deva|دوا|Çare, hastalığı gideren ilaç.
 dua|دعا|Allah’a yönelerek dilekte bulunma, yakarış.
-dünyevî|دنيوی|Dünya hayatıyla ilgili.
+dünyevî|دنيوی|Dünya hayatıyla ilgili.|dünyeviye
 ebed|ابد|Sonu olmayan gelecek, sonsuzluk.|ebet
-ebedî|ابدی|Sonsuza dek süren.
+ebedî|ابدی|Sonsuza dek süren.|ebediye
 ebediyet|ابديت|Sonsuzluk, bitmezlik.
 ecel|اجل|Hayatın sona erdiği vakit.
 ecir|اجر|Bir iyiliğin karşılığı, sevap.|ecr
@@ -237,7 +237,7 @@ selâm|سلام|Esenlik, barış. Esenlik dileyen söz.
 sevap|ثواب|İyiliğin Allah katındaki karşılığı.|sevab
 sıhhat|صحت|Sağlık, sağlamlık, doğruluk.
 sır|سر|Gizli şey, bir işin gizli anlamı.|sırr
-sûre|سوره|Kur’an’ın 114 bölümünden her biri.
+sûre|سوره|Kur’an’ın 114 bölümünden her biri.|sure
 suret|صورت|Biçim, görünüş, tarz.
 şehadet|شهادت|Tanıklık, şahitlik.
 şer|شر|Kötülük, zarar.|şerr
@@ -265,7 +265,7 @@ tevekkül|توكل|Gerekeni yaptıktan sonra sonucu Allah’a bırakma.
 tevhid|توحيد|Allah’ın birliğini kabul etme.|tevhit
 teşekki|تشكی|Şikâyet etme, yakınma.
 ubudiyet|عبوديت|Kulluk, Allah’a bağlılık.
-uhrevî|اخروی|Âhiretle ilgili.
+uhrevî|اخروی|Âhiretle ilgili.|uhreviye
 ümmet|امت|Bir peygambere bağlı olan topluluk.
 vahdet|وحدت|Birlik, bir olma.
 vakit|وقت|Zaman, belirli bir an veya süre.|vakt

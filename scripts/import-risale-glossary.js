@@ -8,7 +8,9 @@ const { MongoClient } = require('mongodb');
 const { GLOSSARIES_COLLECTION } = require('../src/server/modules/books/book.service');
 
 const read = name => readFileSync(path.join(__dirname, 'data', name), 'utf8').replace(/\r\n/g, '\n');
-const WORD = /^\p{L}+(?:['’]\p{L}+)*$/u;
+// Tek kelime veya "lisan-ı hâl", "nakl-i sahih-i kat’î" biçiminde bir terkip.
+const WORD = /^\p{L}+(?:['’]\p{L}+)*(?:-y?[ıiuü] \p{L}+(?:['’]\p{L}+)*){0,2}$/u;
+const ARABIC_WORD = /^[\p{Script=Arabic}&&\p{L}][[\p{Script=Arabic}&&\p{L}]\u064b-\u065f\u0670]*$/v;
 
 function parseEntries(text) {
   const entries = [];
@@ -17,7 +19,7 @@ function parseEntries(text) {
     if (!line || line.startsWith('#')) continue;
     const [word, script, definition, variants, extra] = line.split('|');
     const aliases = variants ? variants.split(',') : [];
-    if (extra !== undefined || !definition?.trim() || (script && !/^[\p{Script=Arabic}\p{M} ]+$/u.test(script))) {
+    if (extra !== undefined || !definition?.trim() || !script || !script.split(' ').every(part => ARABIC_WORD.test(part))) {
       throw new Error('Geçersiz madde: ' + word);
     }
     for (const form of [word, ...aliases]) {
@@ -27,7 +29,7 @@ function parseEntries(text) {
       }
       seen.add(key);
     }
-    entries.push({ word, definition, ...(script && { script }), ...(aliases.length && { aliases }) });
+    entries.push({ word, definition, script, ...(aliases.length && { aliases }) });
   }
   if (!entries.length) throw new Error('Lügat boş.');
   return entries;
@@ -38,7 +40,16 @@ function buildGlossary() {
   const source = {
     name: 'TurkOpenDataOrg / Ottoman2Turkish_dictionary',
     url: 'https://huggingface.co/datasets/TurkOpenDataOrg/Ottoman2Turkish_dictionary/tree/f8f1d49517592ba9435a461984e06662cd42ab34',
-    notice: 'RoTaKip, külliyata göre maddeleri seçti, yazım ve anlamları düzenledi, yeni maddeler ve yazım biçimleri ekledi.',
+    notice: 'RoTaKip, külliyata göre maddeleri seçti, yazım ve anlamları düzenledi. Yeni kelime ve terkip açıklamalarını RoTaKip hazırladı.',
+    frequencySource: {
+      name: 'Ali Tekdemir / Risale-i Nur Kelime Frekansı',
+      url: 'https://github.com/alitekdemir/Risale-i-Nur-Kelime-Frekans/tree/7a6617a4953bd553504e00ff9ffdcde4e2a9764e',
+      notice: 'Kelime ve terkiplerin seçiminde kullanıldı. Kaynaktaki açıklamalar aktarılmadı.'
+    },
+    spellingReferences: [
+      'https://github.com/aselimgul/ottoman-turkish-mcp/blob/a86b0237a97b2b88043cc6735f2625240e9a3394/data/hayrat.jsonl',
+      'https://github.com/mesudi37/osmanlica_transliterasyon/blob/d43899685fff7eaf4cd7b00616e350dfea492543/app/manual_lookup-2.tsv'
+    ],
     license: 'Apache 2.0',
     licenseText: read('risale-glossary-license.txt')
   };
