@@ -151,20 +151,24 @@
     }
 
     // Türkçe noktalama ve kısaltmaların sınırlarını tarayıcının dil kurallarıyla bul.
-    // Metin ve ofsetler sabit kalır. Arapça ayetler kendi doğal sınırlarında renklendirilir.
+    // Yalnız doğrudan metin düğümlerini işle. Satır içi Arapça ve ayet numaraları kendi etiketlerinde kalır.
     const sentences = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('tr', { granularity: 'sentence' }) : null;
     function prepareColors(root) {
         let index = 0;
-        for (const p of root.querySelectorAll('.library-p, .library-ayah-meal')) {
+        for (const p of root.querySelectorAll('.library-h, .library-p, .library-ayah-meal')) {
             if (p.dataset.segmented) continue;
             p.dataset.segmented = '1';
+            const heading = p.matches('.library-h');
+            let headingIndex;
             for (const node of [...p.childNodes]) {
                 if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
-                const parts = sentences?.segment(node.data) || node.data.split(/(?<=[.!?])(?=\s)/u).map(segment => ({ segment }));
+                const parts = heading ? [{ segment: node.data }] :
+                    sentences?.segment(node.data) || node.data.split(/(?<=[.!?])(?=\s)/u).map(segment => ({ segment }));
                 const fragment = document.createDocumentFragment();
                 for (const { segment } of parts) {
                     const span = document.createElement('span');
-                    span.className = 'book-sentence-' + index++ % 3;
+                    const colorIndex = heading ? (headingIndex ??= index++) : index++;
+                    span.className = 'book-sentence-' + colorIndex % 5;
                     span.textContent = segment;
                     fragment.appendChild(span);
                 }

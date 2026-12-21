@@ -1,0 +1,4324 @@
+# Risale-i Nur lügati • TurkOpenDataOrg/Ottoman2Turkish_dictionary ve RoTaKip
+# https://huggingface.co/datasets/TurkOpenDataOrg/Ottoman2Turkish_dictionary/tree/f8f1d49517592ba9435a461984e06662cd42ab34
+# data_osmanlica_fine_tuning.jsonl • SHA-256 6cbba0bb5af892627128eb50a2da0fbb4907f8f908e91374157f6df4151c80f6
+# Apache License 2.0 • risale-glossary-license.txt
+# RoTaKip, külliyata göre maddeleri seçti, yazım ve anlamları düzenledi, yeni maddeler ve yazım biçimleri ekledi.
+# Madde | varsa Arap harfli yazımı | anlam | varsa diğer yazımlar ve çekim kökleri
+a’mâl|اعمال|Ameller, yapılan işler ve davranışlar.
+âbâd||Ebedler. Bayındır, mamûr.
+âbâdân||Bayındır.
+abdest|آبدست|Namaz gibi ibadetler için belirli uzuvları usulüne göre yıkayıp mesh ederek yapılan temizlik.
+âbide||Anıt.
+abûs||Somurtkan.
+aceb||Tuhaflık. Acaba.
+acemî||Deneyimsiz, acemi. İranlı.
+aceze||Düşkünler, âcizler.
+acîb||Tuhaf, acayip, ilginç.
+acîbe||Şaşılacak şey.
+âcilen||Derhal, acil olarak.
+âcizâne||Acizce. Alçakgönüllüce.
+âcizî||Acizlik.
+âcizleri||Bendeniz, ben.
+acûl||Aceleci.
+acûze||Kocakarı. Cadı.
+âdâb||Edepler, terbiyeler. Yol yordam.
+âdât||Âdetler, alışkanlıklar.
+adâvet||Düşmanlık.
+adedî||Sayısal.
+adese||Mercek.
+âdeta||Sanki, âdeta öyleymiş gibi.
+âdeten||Âdet olarak, geleneklere göre.
+adîde||Birçok.
+âdil||Adaletli. Eşit, denk.
+âdilâne||Adilce.
+âdiye||Alışılmış, sıradan.
+âfâkî|آفاقي|İnsanın dışındaki âlemle ilgili. Dayanağı olmayan, gelişigüzel.
+âfât||Afetler, belalar.
+âferîn||Bravo, çok yaşa, aferin. Yaratan.
+âfet||Afet, bela, felaket. Güzel sevgili.
+âfil||Batan. Görünmez olan.
+âfitâb||Güneş.
+âfiyet||Esenlik.
+âgâh||Haberdar.
+âğâz||Başlama. Başlangıç.
+ağleb||Çoğunlukla, genellikle, sık sık.
+ağniyâ||Zenginler.
+ağrâz||Maksatlar.
+ağyâr||Yabancılar.
+âhâd||Birler. Bir.
+ahâdîs|احاديث|Hadisler, Hz. Muhammed’den nakledilen söz ve haberler.|ehadis,ehâdîs
+ahali||Halk, ahali, insan topluluğu.
+ahbâb||Dostlar. Dost.
+ahbap||Dostlar, sevdikler.
+ahbâr||Haberler.
+ahcâr||Taşlar.
+âheng||Uyum, ahenk. Eğlence.
+âhenk||Ahenk, uyum.
+âher||Başka, diğer.
+âheste||Yavaş, usul, ağır.
+ahfâ||En gizli.
+ahfâd||Torunlar.
+ahid||Söz, yemin.
+âhir||Son, en son.
+âhire||Son.
+ahîren||Geçenlerde, son zamanlarda, son olarak.
+ahize||Alıcı gereç.
+ahkâm||Hükümler.
+ahlâken||Ahlakça.
+ahlâkiyat||Ahlak bilgisi.
+ahmak||Budala, aptal, ahmak.
+ahmakâne||Ahmakça.
+ahrâr||Özgürler.
+ahsen||En güzel, en iyi.
+ahşâb||Ahşap. Keresteler.|ahşap
+ahtâb||Odunlar.
+ahvel||Şaşı.
+ahyâ||Diriler.
+ahyâr||İyiler.
+ahzâb||Kütleler. Partiler. Ahzâb sûresi.
+ahzân||Hüzünler.
+âile||Eş, karı.
+ailevî||Aile ile ilgili.
+akab||Arka, art. Topuk, ökçe.
+akabinde||Ardından.
+akâid||İnançlar, akideler.
+akâmet||Verimsizlik, durgunlaştırma, aksatma. Kısırlık.
+akar||Kazanç sağlayan mülk.
+akdes||En kutsal.
+akıbet||Son.
+âkılâne||Akıllıca.
+akîde||İnanç, akide.
+akîk||Akik taşı.
+akîm||Kısır. Sonuçsuz.
+akis||Yansıma, aksetme, akis.
+aklen||Akılca.
+aklî||Akılca, akıl bakımından, rasyonel.
+akrabâ||Akraba, yakınlar.
+akran||Yaşıtlar.
+akreb||En yakın. Akrep. Saat ibresi.|akrep
+aksâ||Uzak, en son.
+aksâm||Kısımlar, bölümler.
+aksî||İnatçı. Ters, zıt. Huysuz.
+aktâb||Kutuplar. Azizler. Efendiler.
+aktâr||Taraflar, yöreler.
+akvâl||Sözler.
+akvâm||Kavimler.
+alâik||Alakalar, ilgiler.
+alâim||İşaretler, alametler.
+alak||Kan pıhtısı. Sülük.
+alâka||İlgi, alaka.
+alâkadar||İlgili, alakalı.
+alakadârân||İlgililer.
+âlâm||Elemler, acılar.
+alâmât||İşaretler, alametler.
+alâmet||İşaret, iz, alamet, belirti. Çok iri.
+âlât||Aletler.
+alelâde||Sıradan, bayağı.
+alemdâr||Sancaktar.
+alenen||Açıkça.
+alenî||Açık, aşikâr.
+âlet||Araç, alet. Aygıt.
+aleyh||Karşı, karşıt; üzerine.
+aleyhissalâtü|عليه الصلاة|Salât onun üzerine olsun. Genellikle “vesselâm” ile birlikte kullanılır.|aleyhissalât
+aleyhisselâm|عليه السلام|Selâm onun üzerine olsun. Peygamberler anılırken söylenir.
+âlîcenâb||Cömert. Haysiyetli.
+âlihe||İlahlar.
+âlîhimmet||Yüce himmetli.
+âlîkadr||Saygıdeğer.
+alîl||Hasta, hastalıklı, illetli. Sakat.
+âlîşan||Şanı yüce.
+âliye||Yüce, yüksek.
+allâme||Büyük bilgin.
+âlûd||Bulanmış, bulaşmış.
+âlûde||Bulanmış, bulaşmış.
+âlüfte||İffetsiz, fahişe. Alışık.
+âmâde||Hazır.
+âmâl||Emeller.
+amden||Kasıtlı olarak.
+âmed||Gelme, geliş.
+amele||İşçi.
+amelen||Bilfiil, işleyerek.
+amelî||Pratik, uygulamalı.
+ameliyât||İşlemler, uygulamalar.
+âmennâ||Diyecek bir şey yok, inandık.
+amîk||Derin.
+âmil||Yapan, işleyen. Faktör, etken. Vergi memuru. Vali.
+âmin|آمين|Allah’ım, kabul et. Duanın sonunda söylenir.
+âmir||Emreden.
+âmirâne||Emredercesine.
+âmiyâne||Bayağı, avamca.
+amme||Hala.
+amûd||Direk.
+anâsır||Unsurlar, elemanlar.
+andelîb||Bülbül.
+anhâ||Ondan. Onlar.
+ankebût||Örümcek.
+anûd||İnatçı.
+arab||Arap.|arap
+arabî||Arapça.
+ârâmgâh||Dinlenme yeri. Mezar.
+araz||İşaret, belirti. Tesadüf.
+arâzî||Yerler, arazi.
+arefe||Arife, bayramdan önceki gün.
+ârız||Yanak. Gelen. Engel.
+ârızî||Geçici.
+ârif||Bilen, arif, irfan sahibi.
+arş|عرش|Taht. İlâhî hükümranlığın sembolü.
+arz|ارض|Yeryüzü, dünya. Sunma, bildirme.
+ârzû||İstek, heves.
+asab||Sinir.
+asabî||Sinirli.
+asâkir||Askerler.
+asalet||Asillik.
+asamm||Sağır.
+âsân||Kolay.
+âsâr|آثار|Eserler, izler, belirtiler.
+âsâyiş||Huzur. Güvenlik.
+asel||Bal.
+asgar||En küçük.
+asgarî||En az.
+ashâb||Dostlar, arkadaşlar. Sahipler.
+âsım||Günahtan sakınan. İffetli.
+asır|عصر|Yüzyıl, çağ, devir.|asr
+asîl||Sağlam. Soylu.
+asîlzâde||Soylu çocuğu, asilzade.
+asker||Asker, er.
+asla||Hiçbir zaman.
+aslî||Asıl.
+asrî||Modern.
+âsûde||Rahat, huzurlu.
+aşer||On.
+aşere|عشره|On, on kişilik topluluk.
+âşıkân||Âşıklar.
+âşikâr||Açık, belli, aşikâr.
+âşikâre||Açık, belli.
+âşina||Tanıdık, bildik. Bilen.
+âşir||Onuncu. Onda bir.
+âşiren||Onuncusu.
+âşiyân||Yuva. Ev.
+atâlet||Durgunluk. Tembellik.
+atâyâ||Bağışlar, ihsanlar, bahşişler.
+âteşî||Ateşli. Öfkeli, kızgın. Acı, dokunaklı. Cehennemlik.
+âteşîn||Ateşli. Hararetli.
+âteşpâre||Kıvılcım.
+atfen||Atıfta bulunarak.
+âtıf||Şefkatli. Meyleden. Bağlayan.
+âtıl||Yararsız. Tembel.
+âtîdeki||İlerideki, aşağıdaki, gelecek olan.
+atîka||Eski, antik. Asil. Özgür.
+âtiye||Gelecek.
+âtiyen||Gelecekte. Aşağıda görüleceği gibi.
+atlas||Atlas kumaş. Büyük harita, dünya haritası.
+attar||Attar, baharatçı.
+avâlim||Âlemler, dünyalar.
+avâm||Halk tabakası.
+avân||Zaman.
+âvâre||Aylak.
+avârız||Belalar. Engeller. Geçici vergi.
+âvâz||Ses.
+avdet||Geri dönüş.
+avene||Yardakçılar, avene.
+ayân||Açık, belli, aşikâr.
+âyât|آيات|Âyetler, deliller ve işaretler.
+âyine|آينه|Ayna, bir şeyi gösteren veya yansıtan varlık.|ayna
+aynelyakîn||Gözle görerek edinilen kesin bilgi.
+aynen||Tıpkı, aynen, olduğu gibi.
+âzâd||Özgür.
+âzâde||Özgür.
+âzam|اعظم|En büyük, en yüce.|a’zam
+âzâr||İncitme. İnciten.
+azîmet||Gitme, yola çıkma.
+aziz||Değerli, saygın.
+azîze||Sevgili. Saygın.
+azze||Aziz ve yüce oldu. Allah’ı yüceltirken kullanılan bir söz.
+bâdî||Sebep olan, yol açan.
+bahâdar||Kıymetli.
+bahâdır||Yiğit.
+bahâne||Sebep.
+bahâr||İlkbahar, canlanma mevsimi.
+bahârî||İlkbahar ile ilgili.
+bahîl||Cimri.
+bâhis||Bahseden, söz eden. Konu. Tartışma.
+bahr||Deniz.
+bahs||Konu. Tartışma.
+bahş||Bağışlayan.
+bahşâyiş||Bağışlama. Bağış, ihsan.
+bahşiş||Bağış.
+baht||Talih.
+bâhusus||Özellikle, bilhassa.
+baîd||Uzak.
+bâis||Yol açan, sebep olan.
+bâkir||El sürülmemiş.
+bâlâ||Yukarı, üst. Boy.
+bâliğ||Erişkin. Tutan, varan.
+bârekâllah||Allah bereket versin anlamında bir dua.
+bârgâh||Yüksek huzur, padişah huzuru. Otağ.
+bârî||Hiç olmazsa, en azından.
+bârid||Soğuk.
+bârika||Şimşek.
+bâriz||Belirgin.
+basar||Görme. Görme yetisi.
+basîret||Görüş, ileriyi görme gücü.
+basît||Sade. Kolay.
+bast||Yayma.
+bâtın|باطن|İç, görünmeyen ve gizli yön.
+bâtınen||İşin iç yüzünde.
+batn||Karın. Kuşak, nesil.
+battal||Yiğit. Köhnemiş. Hantal.
+baytâr||Veteriner.
+bazen||Kimi zaman.
+bâzû||Kol. Güç.
+becâyiş||Yer değişimi.
+bedâheten||Düşünmeden.
+bedâvet||Göçebelik. Bedevîlik.
+bedbaht||Talihsiz, mutsuz, bahtsız.
+bedbîn||Kötümser, karamsar.
+bedduâ||İlenç.
+bedenen||Vücutça.
+bedevî|بدوي|Çölde yaşayan göçebe.
+bedî|بديع|Benzersiz, örneği olmayan. Bir örneğe ihtiyaç duymadan yaratan.
+bedîa||Yepyeni şey.
+bedîhî||Kuşkusuz.
+bedîüzzaman|بديع الزمان|Zamanının eşsiz kişisi. Said Nursî’nin lakabı.
+bedr||Dolunay.
+bedre||Para kesesi.
+behâ||Değer, kıymet.
+behemehâl||Her halükârda, mutlaka, ne olursa olsun.
+beher||Her, her biri.
+behîmî||Hayvanî.
+beht||Şaşkınlık.
+bekâya||Geriye kalanlar; kalıntılar.
+belâhet||Eblehlik.
+belâyâ||Belalar.
+belde||Kent. Diyar, memleket.
+beledî||Kentli.
+belî||Evet.
+belîğ||Fasih konuşan. Fasih, düzgün.
+beliyyât||Belalar.
+benât||Kızlar.
+bennâ||Yapı ustası.
+berâberî||Birliktelik. Eşitlik.
+beraet|براءت|Suçsuz bulunma, bir yükümlülükten kurtulma.|beraat
+berâhîn||Deliller, kanıtlar.
+berbâd||Mahvolmuş. Kötü, pis, berbat.|berbat
+berd||Soğuk.
+berdevâm||Sürekli, devam eden.
+bere||Kuzu.
+berekât||Bereketler.
+bereket||Bolluk. Uğur.
+berk||Şimşek.
+berkarâr||Yerinde duran, karar eden.
+berr||Toprak. Kara. Kıta.
+berrak||Duru.
+berrî||Kara ile ilgili.
+bertaraf||Bir yana. Giderilmiş.
+besâtîn||Bahçeler.
+besmele|بسم الله|“Rahmân ve Rahîm olan Allah’ın adıyla” anlamındaki söz.
+beste||Kapalı.
+beşâret||Müjde.
+beşerî||İnsanlıkla ilgili, insanî.
+beşîr||Müjdeci.
+beşûş||Güleç.
+betâet||Ağırlık, yavaşlık.
+beter||Daha kötü, beter, şiddetli.
+bevl||İdrar. İşeme.
+beyânât||Açıklamalar, demeç.
+beyânnâme||Bildirge.
+beyâz||Ak, beyaz.
+beyhûde||Boş, boşuna.
+beynelmilel||Uluslararası.
+beyzâ||Bembeyaz, çok beyaz.
+bezirgân||Tüccar.
+bezm||Eğlence meclisi. İçki meclisi.
+bîaman||Amansız.
+bîbahâ||Çok değerli, paha biçilmez.
+bîbehre||Nasipsiz.
+bîçare|بيچاره|Çaresiz, zavallı.
+bîçâregân||Çaresizler. Zavallılar.
+bîdâd||Zulüm.|bidat
+bîdâr||Uyanık.
+bidâyette||Başlangıçta.
+bîdin||Dinsiz.
+bîeman||Amansız.
+bîgâne||İlgisiz, kayıtsız, yabancı.
+bîgünah||Günahsız. Suçsuz.
+bîhaber||Habersiz.
+bîhadd||Sınırsız, sayısız.|bîhat
+bihakkın||Hakkıyla, hak ederek.
+bihâr||Denizler.
+bîhemtâ||Benzersiz.
+bîhesâb||Hesapsız, sonsuz.
+bîinsâf||İnsafsız.
+bîkarâr||Kararsız.
+bilâ|بلا|Olmaksızın, olmadan.
+bilâd||Beldeler. Memleketler.
+bilakis||Aksine, tersine.
+bilbedâhe|بالبداهه|Delile gerek kalmadan açıkça anlaşılacak şekilde.
+bilfiil||Gerçekten, yaparak, katılarak, bizzat.
+billûr||Kristal.
+bilmecbûriye||Zorunlu olarak, mecburen.
+bilmüşâhede|بالمشاهده|Gözle görerek, doğrudan gözlemleyerek.
+bilumum||Tüm, bütün.
+bîmisâl||Benzersiz.
+binâ||Yapı. Gören, iyi gören.
+binâen||Dayanarak, göre.
+bînazîr||Benzersiz.
+bînî||Burun.
+bînihaye||Sonsuz, sınırsız.
+bint||Kız.
+bîpâyân||Sonsuz.
+birâder||Erkek kardeş.
+biryân||Kebap.
+bîsûd||Yararsız.
+bitamâmihâ||Tümüyle, tamamen.
+bîtaraf||Taraf tutmayan, yansız.
+bîtarafâne||Tarafsızca, yan tutmadan.
+bîzâr||Bıkmış, usanmış.
+bizâtihi||Kendiliğinden.
+bizzarûre||Zorunlu olarak.
+bizzat|بالذات|Kendisi, doğrudan doğruya.
+bostân||Bahçe.
+buhâr||Buğu, buhar.
+buhl||Cimrilik.
+buhrân||Bunalım, kriz.
+burc||Burç. Yıldız kümesi.|burç
+burûc||Burçlar.
+butlân||Boşluk, anlamsızlık. Yalan.
+bülend||Yüksek. Yüce.
+bülûğ||Erginlik.
+bünyâd||Temel, kök. Yapı, bina.
+bünye||Yapı.
+bürhan|برهان|Kesin delil, kanıt.
+bürûdet||Soğukluk.
+büzürg||Büyük. Ulu.
+câbir||Zorlayıcı.
+câdde||Ana yol, cadde.
+câhil||Bilgisiz.
+câhilâne||Cahilce.
+câiz||Uygun.
+câlib||İlginç, çekici.
+câmia|جامعه|Bir araya getiren, toplayan, kapsamlı. Topluluk.
+câmid|جامد|Cansız, donuk, hareketsiz.|camit
+câmûs||Manda, camız.
+cânâ||Sevgilim, ey sevgili.
+cânân||Sevgili.
+cânib||Taraf.
+cânsiperâne||Canını feda edercesine.
+cârî||Geçerli, yürürlükte.
+câriye||Halayık.
+câvidân||Kalıcı, sonsuz, ebedi.
+câzib||İlginç. Çekici.|cazip
+câzibe||Çekicilik.
+cazibedar||Çekici, cazibeli.
+cebânet||Korkaklık.
+cebbâr||Zorba. Güçlü. Tanrı. Tuttuğunu koparan, becerikli.
+cebel||Dağ.
+cebr||Zorlama. Cebir.
+cebren||Zorla.
+cebrî||Zoraki, zorla.
+cedâvil||Cetveller, çizelgeler.
+cedd||Ata.
+cedîd||Yeni.
+cedîde||Yeni.
+cefâ||Üzme, eziyet etme.
+cefâkâr||Cefa eden, üzen. Cefa çeken, üzülen.
+cehâlet||Cahillik, bilgisizlik.
+cehd||Çalışma, çabalama.
+cehennem|جهنم|Âhirette azap yurdu.
+cehennemî||Cehennemlik. Cehennem gibi sıcak.
+cehl||Cahillik, bilgisizlik.
+celâdet||Yiğitlik.
+celâlî||Büyüklük ve heybetle, ilâhî celâl ile ilgili.
+celb||Kendine çekme.
+celîl||Ulu.
+cellâd||Cellat.
+celse||Oturum.
+cemâdât||Cansız varlıklar.
+cemâhîr||Cumhuriyetler.
+cemâlî||Güzellikle, ilâhî cemal ile ilgili.
+cemel||Deve.
+cemil||Güzel. Yüzü güzel.
+cemîle||İyilik.
+cemm||Kalabalık.
+cenâh||Kanat.
+ceng||Savaş.
+cengâver||Savaşçı.
+cennet|جنت|Âhirette müminler için hazırlanan ebedî saadet yurdu.
+cenûb||Güney.|cenup
+cerâhat||Yara.
+cerbeze||Beceriklilik.
+cereyân||Akış. Oluş. Akım.
+cerh||Yaralama. Çürütme.
+cerîde||Gazete. Tutanak.
+cerîha||Yara.
+cerrâh||Operatör.
+cerrâhî||Operatörlük.
+cesâmet||İrilik.
+cesâret||Cesurluk.
+cesîm||İri, büyük.
+cesûr||Cesaret sahibi.
+cevâb||Yanıt. Karşılık.|cevap
+cevâben||Yanıt olarak.
+cevâd||Cömert.
+cevâhir||Mücevherler. Mücevher.
+cevânib||Yanlar, yönler.
+cevâz||İzin, uygun bulma.
+cevdet||İyilik. Olgunluk. Tazelik.
+cevelân||Dolaşma, gezinti.
+cevher||Mücevher. Öz. Elmas.
+cevherî||Mücevherle ilgili. Mücevherli. Öz ile ilgili.
+cevşen||Zırhlı giysi.
+cevv||Hava. Boşluk.
+cevvâl||Çok hareketli, koşan.
+cevvî||Hava ile ilgili.
+ceyb||Cep.
+ceyş||Asker.
+cezâ||Karşılık.
+cezâlet||Akıcılık, düzgünlük.
+cezb||Kendine çekme.
+cezbe||Coşku. Kendinden geçiş.
+cezîre||Ada.
+cezm||Kesin karar.
+cibâl||Dağlar.
+cibilliyet||Karakter, yaratılış.
+cidâl||Mücadele.
+cidden||Ciddi olarak.
+ciddî||Ağırbaşlı. Önemli.
+cîfe||Leş.
+cihâd|جهاد|Allah yolunda bütün gücüyle gayret etme, mücadele etme.|cihat
+cihân||Dünya. Âlem.
+cihangîr||Büyük hükümdar, imparator.
+cihânî||Dünya ile ilgili. İnsan.
+cihâr||Dört.
+cihât||Yönler. Sebepler. Yerler.
+cihâz|جهاز|Bir işin görülmesine yarayan araç, donanım.
+cihazât|جهازات|Bir varlığın iş görmesini sağlayan araçlar, organlar ve yetenekler.
+cilâ||Parlaklık.
+cild||Deri, cilt. Kitap.|cilt
+cilve|جلوه|Belirme, görünme, bir özelliğin kendini göstermesi.
+cilveger||Görünen. Kırıtan.
+cinân||Cennetler. Bahçeler.
+cinayetkâr||Câni, cinayet işleyen.
+cinnet||Çıldırma.
+cins||Tür. Soy.
+cinsî||Cinsel.
+cirm||Cismin kapladığı yer, hacim.
+cism||Cisim, madde. Vücut, beden.
+cismen||Bedenen.
+civânmerd||Cömert. Soylu.|civanmert
+civâr||Yakın çevre.
+cizye||Gayrimüslim vergisi.
+cumhûr||Halk. Kalabalık.
+cumhûrî||Cumhuriyetle ilgili.
+cüdâ||Ayrı.
+cühhâl||Cahiller.
+cülûs||Oturma. Tahta geçme.
+cümel||Cümleler.
+cümle||Bütün, tüm. Tümce.
+cümûd||Donukluk.
+cünd||Asker. Ordu.
+cünha||Küçük suç.
+cünûd||Askerler. Ordular.
+cürm||Suç.
+cüz’iyat||Tek tek varlıklar, ayrıntılar.|cüziyat,cüz’iyyat
+cüzdan||Para çantası. Evrak çantası.
+çadır||Örtü, kadınların giydiği örtü.
+çâlâk||Çevik, kıvrak.
+çâre||Tedbir. İlaç, derman.
+çehre||Yüz.
+çendan||Her ne kadar, gerçi.
+çerâğ||Mum. Kandil.
+çeşm||Göz.
+çeşme||Pınar.
+çeyrek||Dörtte bir, çeyrek.
+çile||Kırk günlük ibadet. Sıkıntı, azap. İplik demeti.
+çimen||Çimenlik.
+çirkâb||Pis su.
+çirkîn||Güzel olmayan, hoş görülmeyen.
+dağdağa||Telaş, gürültü patırtı.
+dâhil||İç, içeri.
+dâhile||İç, iç yüz.
+dâhilen||İçten.
+dâhilî||İç ile ilgili, iç yüze ait.
+dâhiliye||İç ile ilgili, iç yüze ait.
+dâim||Sürekli, devamlı.
+dâimâ|دائما|Her zaman, sürekli.
+dâimî||Sürekli, devamlı.
+dâir||İlişkin, hakkında, ilgili.
+daire|دائره|Çemberle çevrili alan. Kapsam, sınır, bir işin görüldüğü yer.
+dâirevî||Dairemsi.
+dakîk||İnce, hassas. Dakika şaşmayan.
+dakîka||Bir saatin altmışta biri. İnce nokta, incelik.
+dâll||Delalet eden.
+dâlle||Sapık, yoldan çıkmış.
+dâmen||Etek.
+dânâ||Bilgili, iyi bilen.
+dâne||Tohum. Yem. Tane.
+darb||Vuruş. Para basımı. Dövme.
+darbe||Vuruş, darbe. Bela.
+dârülfünun||Üniversite.
+dâvâ|دعوى|Savunulan fikir, iddia. Mahkemeye götürülen uyuşmazlık.
+davet||Çağrı.
+dâye||Dadı.
+defaât||Kereler, defalar.
+defâin||Gömüler, defineler.
+define||Gömü.
+defterdâr||İldeki en üst düzey maliye yetkilisi. Maliye bakanı.
+dehâ||Dahilik.
+dehâlet||Karışma. Sığınma.
+dehân||Ağız.
+dehr||Dünya. Devir, zamane.
+dehrî||Materyalist.
+dehşet|دهشت|Büyük korku, ürküntü.
+delâil|دلائل|Deliller, kanıtlar.
+dellâl||Komisyoncu, tellal.
+delv||Kova. Kova burcu.
+demâdem||Her an.
+denâet||Alçaklık.
+denî||Alçak.
+derbend||Dar geçit. Sınır kalesi. Hudut.|derbent
+derc||İçine alma, biriktirme.
+derd||Dert. acı. Ağrı.|dert
+derecât||Dereceler.
+derece||Aşama. Kat. Miktar.
+derekât||Katlar. Basamaklar.
+dereke||Kat. Basamak.
+dergâh||Saray. Tekke. Tapı, huzur.
+derhâl||Hemen.
+derhâtır||Hatırlama. Hatırda tutma.
+derk||Anlama, idrak etme. Alma.
+derkenâr||Kenar yazısı.
+dermân||İlaç. Çare. Güç.
+dermeyân||Ortada.
+dersaadet||İstanbul.
+dershân||Öğrenci.
+derûnî||İçten gelen, içe ait.
+dervîş||Yoksul. Tarikat şeyhine bağlı mürit.
+deryâ||Deniz.
+desâis||Hileler, oyunlar.
+desîse||Hile, oyun.
+dessâs||Hileci, düzenbaz.
+dest||El.
+destân||Hikaye. Masal.
+deste||Grup. Demet. Kulp.
+destgâh||Tezgah. Atölye. Halı dokuma tezgahı.
+destgîr||Elden tutan, yardım eden.
+destî||Testi.
+destres||Ulaşma, elde etmek.
+devâir||Daireler.
+devâm||Süreklilik. Kalıcılık.
+deverân||Dönme, dolaşma, dolaşım.
+devir|دور|Çağ, dönem. Dönüş. Bir şeyi başkasına aktarma.|devr
+devlet||Talih. Mevki.
+devrân||Felek, zamane.
+devre||Dönem.
+dîdâr||Görüşme, buluşma. Yüz.
+dîde||Görmüş. Göz.
+dikkat||Zihni bir şey üzerine toplama, özen gösterme. İncelik.
+dilâver||Yürekli, yiğit.
+dilşâd||Gönlüşen.
+dimâğ||Beyin. Bilinç, şuur.
+din|دين|İnanç ve ibadet esaslarının bütünü.
+dînen||Dince, din bakımından.
+dînî||Dinsel.
+dirâyetli||Bilgili ve kavrama yeteneği olan.
+dirîğ||Esirgeme.
+dîvâne||Deli, çılgın.
+diyâr||Ülke, topraklar, memleket.
+dost||Sevilen ve güvenilen yakın arkadaş.
+dostâne||Dostça.
+duâgû||Duacı, dua eden.
+duhân||Tütün. Duman.
+duhûl||Giriş, içeri girme.
+dünya|دنيا|Yeryüzü, içinde yaşadığımız âlem. Âhiretten önceki hayat.
+dürer||İnciler.
+dürr||İnci.
+dürûs||Dersler.
+dürüst||Sağlıklı. Tam. Doğru.
+düstûr||Kural, prensip. Kanun kitabı.
+düvel||Devletler.
+eamm||Genelde, yaygın haliyle.
+eâzım||Büyükler, ileri gelenler.
+ebâbil||Kırlangıç.
+ebced||Sayısal değer verilmiş arap alfabesi.
+ebdâl||Derviş, abdal.
+ebeden||Asla, hiçbir zaman.
+ebeveyn||Anababa.
+ebkem||Dilsiz.
+ebleh||Bön.
+eblehâne||Bön bön.
+ebnâ||Oğullar.
+ebrâr||İyi insanlar, dürüst insanlar.
+ebvâb||Kapılar. Bölümler, bâblar.
+ebyaz||Bembeyaz.
+ecânib||Yabancılar.
+ecdâd||Atalar, cedler.
+ecell||Çok büyük, ulular ulusu.
+echel||Zırcahil.
+ecnâs||Türler, cinsler.
+ecnebî||Yabancı.
+ecrâm||Cansız varlıklar.
+ecsâd||Cesetler. Bedenler.
+ecsâm||Cisimler. Vücutlar.
+ecvibe||Cevaplar.
+eczâ||Parçalar. İlaç hammaddeleri.
+eczâhâne||Eczane.
+edeb||Terbiye. Utanma duygusu. Edebiyat.|edep
+edepli||Terbiyeli, edep sahibi.
+edevât||Avadanlık, araçlar, aletler.
+edîb||Edebiyatçı, güzel yazı yazan kimse.
+edille||Deliller. Rehberler.
+ednâ||En aşağı. Alçak mı alçak.
+edvâr||Devirler, çağlar.
+edviye||İlaçlar, devalar.
+edyân||Dinler.
+ef’âl|افعال|Fiiller.|efal
+efâzıl||Seçkin insanlar. Bilginler.
+efdal||En üstün, en iyi.
+efgân||Feryat etme, figan etme.
+efkâr||Fikirler, düşünceler.
+eflâk||Gökler, gök katları.
+efrâd||Fertler, bireyler.
+efzûn||Fazla.
+ehad|احد|Bir, tek, eşsiz. Allah’ın isimlerinden biri.
+ehadiyet|احديت|Allah’ın birliğinin her bir varlıkta ayrı ayrı görünmesi.|ehadiyyet
+ehass||Başlıca.
+ehemm||En önemlisi.
+ehemmiyet|اهميت|Önem, değer.
+ehibbâ||Dostlar.
+ehlullah||Allah dostları, velîler.
+ehrâm||Piramit.
+ehven||Çok ucuz. Çok kolay.
+eimme||İmamlar, önderler.
+ejder||Büyük yılan. Ejderha.
+ejderhâ||Büyük yılan.
+ekâbir||Büyükler, ileri gelenler.
+ekall||En az.
+ekalliyet||Azınlık.
+ekber||En büyük.
+ekdâr||Kederler, üzüntüler.
+ekrem||En cömert, en değerli.
+ekser||Çoğu, en çok.
+ekserî||Çoğu. Çoğu kez.
+ekvân||Dünyalar. Varlıklar.
+elbise||Giysiler.
+elcevap|الجواب|Sorulan soruya verilen cevabın başında kullanılan “cevap şudur” sözü.|elcevab
+elfâz||Sözler, lafızlar.
+elifba||Alfabe.
+elîme||Acı, acıklı.
+elsine||Diller, lisanlar.
+eltâf||İyilikler, lütuflar.
+elvâh||Levhalar, tablolar.
+elvân||Renkler.
+elyevm||Bugün.
+elzem||Çok gerekli.
+emân||Aman dileme.
+emâneten||Emanet olarak.
+emârât||İşaretler, belirtiler.
+emâre||Belirti, işaret, bir şeyin varlığını gösteren iz.
+emaret||Beylik, emirlik.
+emced||Çok onurlu, çok şerefli.
+emel||Arzu.
+emîn||Güvenilir. Emniyetli.
+emirnâme||Ferman, emir belgesi.
+emmâre||Emredici.
+emniyet|امنيت|Güven, güvenlik.
+emrâz||Hastalıklar.
+emred||Bıyıkları yeni terlemiş genç.
+emvâc||Dalgalar.
+emvâl||Mallar.
+emvât||Ölüler.
+enâm||Canlılar. İnsanlar.
+endâm||Boy bos.
+ender||Çok az bulunan.
+endîşe||Düşünce. Kaygı.
+endişeli||Kaygılı.
+enfâs||Nefesler, soluklar.
+enfüsî|انفسي|İnsanın kendi iç dünyasıyla ilgili.
+enhâr||Nehirler, ırmaklar.
+enîn||İnleme, inilti.
+enîs||Dost. Sevgili.
+enkâz||Yıkıntı.
+enmûzec||Örnek, numûne.
+ensâl||Nesiller, kuşaklar.
+ensâr||Yardımcılar.
+enver||Çok parlak.
+enzâr||Bakışlar, gözler.
+erbâb||Sahip. Başkan. Usta.
+eriş||Arşın.
+erkân|اركان|Temel unsurlar, dayanaklar. Bir topluluğun ileri gelenleri.
+erzâk||Yiyecek, erzak.
+erzel||En rezil, en aşağılık.
+esâret||Tutsaklık.
+esâs||Asıl, kök, temel.
+esâsât||Asıllar, esaslar.
+esâsen||Aslında.
+esâtîr||Mitoloji. Uydurma sözler.
+esbak||Önceki, daha önceki, eski.
+esed||Arslan.
+eser||İz. Eser, yapıt. Kitap.
+esfel||En aşağı. Aşağılıkların en aşalığı.
+eshel||En kolay.
+esîr||Tutsak, hürriyeti elinden alınmış kimse. Eski fizikte uzayı doldurduğu düşünülen madde.
+eslâf||Selefler, geçmişler.
+esliha||Silahlar.
+esmâr||Meyvalar.
+esmer||Karayağız, esmer, koyu tenli.
+esnâ||Sıra, an.
+esnâf||Sınıflar.
+esnâm||Putlar.
+esrârengîz||Gizemli.
+esvâb||Giysiler.
+esved||Siyah.
+eşcâr||Ağaçlar.
+eşhâs||Kişiler.
+eşkâl||Şekiller.
+eşrâf||Seçkinler, ileri gelenler, sosyete.
+eşref||En şerefli, en üstün.
+eşyâ|اشياء|Şeyler, varlıklar, nesneler.
+etemm||Tam, mükemmel, eksiksiz.
+etfâl||Çocuklar.
+etıbbâ||Doktorlar, tabipler.
+etrâf||Yöre, çevre.
+etvâr||Tavırlar.
+evâmir|اوامر|Emirler, buyruklar.
+evhâm||Vehimler, kuruntular.
+evkât||Vakitler.
+evlâ||En iyi, en uygun.
+evlâd||Çocuklar. Soy.|evlat
+evliyâullah||Allah’ın dostları, velî kulları.
+evrâd|اوراد|Belirli vakitlerde düzenli olarak okunan dualar ve zikirler.
+evrâk||Kağıtlar. Belgeler. Arşiv.
+evsâf||Vasıflar, özellikler.
+evsat||Orta, ortadaki.
+evtâd||Kazıklar.
+evvelâ||İlkin, ilk önce.
+evvelemirde||İşin başında, her şeyden önce.
+eytâm||Yetimler, öksüzler.
+eyyâm||Günler.
+eyzan||Ve yine, aynı şekilde.
+ezan|اذان|Namaz vaktini bildiren ve namaza çağıran sözler.
+ezdâd||Karşıtlar, zıtlar.
+ezelî||Ezele ilişkin.
+ezhân||Zihinler.
+ezhâr||Çiçekler.
+ezkâr|اذكار|Zikirler, Allah’ı anmak için söylenen sözler.
+ezkiyâ||Zekiler.
+ezvâc||Çiftler.
+ezvâk||Zevkler.
+faaliyet|فعاليت|İş görme, çalışma, etkinlik.
+fâcia||Acıklı olay. Felaket. Dram.
+fâcir||Günah işleyen. Karşı cinse düşkün olan.
+fâhir||Değerli. Şerefli, onurlu.
+fâhişe||Fuhuş yapan kadın.
+fahr||Övünç, kıvanç.
+fâide||Yarar, kazanç, fayda.
+fâidebahş||Yararlı, faydalı.
+fâik||Üstün.
+fâil||Yapan. Özne. Etkili.
+fakîh|فقيه|Fıkıh ilmini bilen âlim.
+fakîr||Yoksul. Bendeniz. Dilenci. Derviş.
+fâniyât||Geçici, yok olmaya mahkûm şeyler.
+farazâ||Diyelim ki.
+farazî||Varsayıma dayanan, var sayılan.
+fâriğ||Boş. Rahat, huzurlu. Vazgeçen.
+fârisî||Farsça. Fars, İranlı.
+farîza||Farz. Borç.
+fark||Ayrıcalık, ayrılık.
+fart||Aşırı, aşırılık.
+farz|فرض|Dinin kesin olarak emrettiği görev. Bir şeyi varsayma.
+fâsık||Kötülük düşünen.
+fâsıla||Ara. Aralayıcı. Uzaklık.
+fâsid||Bozulmuş, bozuk.
+fasîh||Güzel konuşan.
+fasl||Mevsim. Bölüm. Çözümleme.
+fâtır|فاطر|İlk defa yaratan, varlıklara yaratılışlarını veren.
+fâtih||Fetheden.
+fâtiha|فاتحه|Başlangıç, açılış. Kur’ân’ın ilk suresi.
+fayda||Yarar, fayda, kazanç.
+fâzıl||Erdemli.
+faziletkâr||Erdemli.
+fazl||Erdem. Üstünlük.
+fazla||Çok. Artık.
+fecir||Tan ağartısı.
+fecr||Tan ağartısı.
+fedâ||Yoluna can koyma. Kurban. Uğruna verme.
+fedâkâr||Özverili.
+fedâkârâne||Özveri ile, özverili.
+fehîm||Anlayışlı.
+fehm||Anlama.
+fehvâ||İçerik.
+felâket||Büyük bela, musibet.
+felâsife||Filozoflar, felsefeciler.
+felek||Gökyüzü. Talih. Kader.
+felsefe|فلسفه|Varlık, bilgi ve değer üzerine sistemli düşünme.
+felsefî||Felsefe ile ilgili.
+fenn|فن|Bilim, bilgi dalı, teknik.|fen
+fennen||Teknik açıdan.
+fennî||Teknik.
+ferâgat||Bırakma, terketme. Rahatlık. Zenginlik.
+ferâiz||Farzlar. Ödevler.
+ferâset||Sezgi.
+ferd||Tek. Birey.|fert
+ferdâ||Yarın.
+ferdî||Kişisel.
+ferec||Rahatlama.
+ferîd||Biricik, tek.
+fermân||Buyruk.
+ferş||Döşeme. Yaygı.
+feryâd||Bağırma, çığlık. İmdat isteme.|feryat
+fesâd||Fesat, bozukluk. Kötülük.
+fesahat||Fasihlik, dilde düzgünlük.
+fesat||Bozukluk, kötülük.
+feth||Fetih, tamamen ele geçirme. Açma. Açılma.
+fetret||Duraklama. İki olay arasındaki zaman.
+fettâh||Fetheden. Açan. Tanrı.
+fevâid||Yararlar, faydalar, kazançlar.
+fevc||Grup, cemaat, zümre. Bölük, takım.
+feverân||Fışkırma. Kaynama.
+fevk||Üst, üstü.
+fevkalâde||Olağanüstü, olağan dışı, alışılmışın ötesinde.
+fevt||Geçip gitme. Ölüm.
+feyezân||Taşkın.
+feylesof||Filozof, felsefeci.
+feyyâz||Bol bol feyiz ve bereket veren.
+fezâ||Uzay. Geniş düzlük.
+fezâil||Erdemler.
+fezleke||Soruşturma özeti. Özet.
+fıkarât||Fıkralar. Bölümler. Omurlar.
+fıkdân||Yoksunluk, bulunmama, yokluk.
+fıkıh|فقه|İslâm’ın ibadet ve yaşayışa ilişkin hükümlerini inceleyen ilim.|fıkh
+fıkra||Bölüm. Omur.
+fırak||Fırkalar, partiler. Bölükler. Zümreler.
+fırka||Parti. Bölük. Zümre.
+fırsat||Uygun an, fırsat.
+fısk||Kötülük, sefihlik. Dinsizlik. Tanrı’ya karşı isyan.
+fıtraten|فطرة|Yaratılıştan, doğuştan.
+fıtrî||Yaratılıştan gelen.
+figân||Feryat etme, ah çekme.
+fikren||Düşünce bakımından.
+fikrî||Düşünce ile ilgili.
+filhakîka||Gerçekte, aslında, doğrusu.
+filiz||Maden külçesi.
+filvâki||Aslında, gerçekte.
+firâk||Ayrılık. Ayrılık acısı.
+firâr||Kaçış, kaçma.
+firârî||Kaçak.
+firdevs||Cennet. Bahçe.
+firkat||Ayrılık.
+fîrûz||Talihli, kutlu. Muzaffer.
+fîsebîlillah||Tanrı rızası için, Tanrı yolunda.
+fitne||Bölücülük, kargaşa çıkartma. Sıkıntı.
+fuâd||Yürek.
+fuhş||Fuhuş.
+fukahâ||Fıkıhçılar, islam hukukçuları.
+fukarâ||Yoksullar.
+furkân||Kur’ân. İyi ile kötünün ayrıldığı yerleri gösteren.
+fusûl||Fasıllar, bölümler. Mevsimler.
+fuzûlî||Zevzek, boşboğaz. Gereksiz, boşuna, fazladan.
+füceten||Apansız, ansızın.|füc’eten
+fülûs||Mangırlar.
+fünûn||Teknikler. Bilimler.
+fütûhât||Fetihler.
+fütûr||Gevşeklik. Bıkkınlık.
+füyûz||Feyizler, bolluklar, bereketler.
+gabâvet||Bönlük, dangalaklık, kalınkafalılık.
+gabî||Bön, dangalak, kalınkafalı.
+gaddâr||Zalim, acımasız.
+gadr||Haksızlık, zulüm.
+gaffâr||Bağışlayıcı Tanrı.
+gafûr||Bağışlayıcı.
+gâib||Bulunmayan, ortada görünmeyen, kayıp.
+gâile||Uğraşı, telaş, meşakkat. Savaş.
+galat||Yanlış.
+galebe||Baskın çıkma, ağır basma. Kalabalık.
+galeyân||Kaynama.
+gâlib||Ağır basan. Galip.|galip
+gâliba||Sanırım, belki.
+galîz||Koyu, yoğun, kaba.
+gâmız||Çapraşık, güç anlaşılır.
+gamnâk||Kederli, üzgün.
+ganî||Zengin.
+garâbet||Gariplik.
+garâib||Gariplikler.
+garaz||Maksat.
+garazkâr||Garazlı, maksatlı.
+garb||Batı. Batı dünyası.|garp
+garbî||Garbî batı, batı ile ilgili.
+gâret||Yağma.
+garîb||Gurbette yaşayan. Yabancı. Kimsesiz. Tuhaf.
+garîk||Boğulmuş.
+garizî||İçgüdüsel.
+gark||Boğulma, suda boğulma. Batırma.
+garrâ||Parlak.
+gars||Ağaç dikme.
+gasb||El koyma, zorla elinden alma.
+gaşy||Bayılma, kendinden geçme.
+gavs|غوث|Yardım, imdat. Tasavvufta büyük velîlere verilen bir unvan.
+gavvâs||Dalgıç.
+gâyât||Gayeler.
+gaybûbet||Bulunmama, yokluk.
+gâyet||Son. Çok. Son derece.
+gayr||Başka. Yabancı. Olmayan, değil.
+gayret||Çaba. Kıskançlık.
+gayyâ||Cehennemdeki kuyulardan birinin adı.
+gayz||Öfke.
+gazâ||Savaş.
+gazab||Hiddet, kızgınlık.|gazap
+gazanfer||Arslan.
+gazî||Savaşmış, gaza yapmış.
+gazve||Savaş, din savaşı.
+gedâ||Dilenci. Yoksul.
+gerçi||Her ne kadar, ise de, gerçi.
+gerd||Toz.
+gerdân||Dönen.
+gerden||Boyun.
+gevher||Elmas. Mücevher. Öz.
+gıdâ||Besin, gıda.
+gılâf||Kın, kılıf.
+gılmân||Köle. Genç, yeni yetme.
+gınâ||Zenginlik. Bıkkınlık.
+gıyâben||Yokluğunda, yokken, ardından.
+gıybet||Çekiştirme. Bulunmama, yokluk.
+girân||Ağır. Pahalı. Kokuşmuş. Katı.
+girdâb||Anafor, girdap.|girdap
+girdbâd||Kasırga.
+girift||Karmaşık, çapraşık.
+giriftâr||Yakalanmış, tutulmuş, müptela.
+giryân||Ağlayan.
+gonca||Açmamış tomurcuk, gonca.
+gubâr||Toz.
+gufrân||Bağışlama.
+gulâm||Köle. Genç.
+gûnâgûn||Rengarenk.
+gurbet||Gariplik. Yabancı diyar.
+gurbetzede||Gurbet elde yaşayan.
+gurûb||Batış.
+gurûr||Mağrurluk. Aldanış.
+gusn||Dal.
+gussa||Üzüntü, keder.
+güldeste||Çiçek demeti.
+gülistan||Gül bahçesi.
+gülşen||Gül bahçesi.
+gülzâr||Güllük, gül bahçesi.
+gümrâh||Yoldan çıkmış.
+günah||Suç, kabahat. Dinî suç.
+günahkâr||Günah sahibi, suçlu.
+gürûh||Topluluk, zümre, bölük.
+güzîde||Seçkin.
+güzin||Seçen. Seçilmiş.
+habbe||Tane, tohum, çekirdek.
+haberdar||Haberli.
+habeşe||Habeşistan. Habeş.
+habîb||Sevgili. Dost.
+habîr||Haberli.
+habis||Kötü, pis.
+habl||İp.
+habt||Yanlış hareket.
+hac|حج|Belirli zamanda Kâbe ve çevresindeki kutsal yerlerde yapılan ibadet.
+hacâlet||Utanma.
+hacâletâver||Utanç verici.
+hacamat||Kan alma.
+hâcât|حاجات|İhtiyaçlar, gerekli şeyler.
+hâce||Hoca. Efendi. Ağa. Sahip.
+hâcegân||Hocalar. Efendiler.
+hacer||Taş.
+hâcet|حاجت|İhtiyaç, gerek.
+hadd|حد|Sınır, ölçü, derece.|had
+hademe||Hizmetçiler.
+hades||Sezi, tahmin.
+hâdim|خادم|Hizmet eden, bir işin gerçekleşmesine yardımcı olan.
+hâdime||Bayan hizmetçi.
+hâdisât|حادثات|Olaylar, meydana gelen şeyler.
+hads||Tahmin. Seziş.
+hafâ||Gizlilik.
+hafız||Koruyan, muhafaza eden. Kur’ân’ı baştan sona ezberlemiş kimse.
+hafıza||Bellek.
+hâfî||Yalınayak koşan. Gizli.
+hâhiş||Rica, istek.
+hâhişger||İstekli.
+hâhişkâr||İstekli.
+hâif||Korkak.
+hâil||Korkunç.
+hâin||Güvene ihanet eden, vefasız.
+hâinâne||Haince.
+hâiz||Sahip, bulunduran.
+hakâik|حقائق|Hakikatler, gerçekler.
+hakâret||Aşağılama, hakaret.
+hâkezâ||Aynı şekilde.
+hakîkaten||Gerçekten.
+hakikî||Gerçek.
+hakikiye||Gerçek.
+hakîm|حكيم|Hikmet sahibi, her işi yerli yerinde yapan.
+hâkim|حاكم|Hükmeden, yöneten. Yargıç.
+hâkimiyet||Egemenlik, hüküm ve idare gücü.
+hakîr||Değersiz. Küçük. Bendeniz, ben.
+hakkâ||Gerçekten.
+hakkalyakîn||Yaşayarak, doğrudan tecrübe ederek ulaşılan kesin bilgi.
+hakkaniyet||Doğruluk.
+hâlâ||Şimdi, hâlâ. Tuvalet. Boş.
+halâs||Kurtuluş, kurtulma.
+halaskâr||Kurtarıcı.
+hâlât||Haller.
+halâvet||Tatlılık.
+halecan||Çarpıntı.
+halel||Bozukluk.
+haleldâr||Bozulmuş, bozuk.
+halen||Şimdilik, henüz.
+hâlet|حالت|Durum, hâl.
+hâlid||Sonsuz, ebedî.
+halîfe|خليفه|Birinin ardından onun yerine geçen, temsilci. İslâm tarihinde Müslümanların başındaki yönetici.
+halihazır||Şimdiki durum.
+halîm||Yumuşak huylu.
+hâlis||Saf, katışıksız. Samimi, içten.
+hâlisâne||İçtenlikle.
+halîta||Karışım. Alaşım.
+halk|خلق|Yaratma. Yaratılmışlar, insanlar, topluluk.
+hall||Çözülme, erime. Çözme.
+hallâc||Halaç.|hallaç
+hallâk||Yaratıcı.
+halt||Karıştırma.
+halvet||Tenha. Başbaşa kalma.
+hamâkat||Ahmaklık.
+hamâset||Kahramanlık şiiri, hamase.
+hâme||Kalem.
+hâmî||Gözeten, himaye eden.
+hâmid||Hamd eden, şükreden.
+hamîde||Eğik, eğri.
+hâmil||Taşıyan. Hamile. Sahip.
+hâmile||Gebe, hamile.
+hâmisen||Beşincisi.
+hâmiş||Mektup ilavesi.
+hamiyet|حميت|Dinini, milletini veya değerlerini korumak için gösterilen gayret.
+haml||Taşıma. Gebelik. Yükleme.
+hamle||Saldırı. Atak.
+hammâl||Hamal.
+hamrâ||Kırmızı, kızıl.
+hams||Beş.
+hamse||Beş mesnevîlik eser.
+hâmûş||Suskun, sessiz.
+handan||Güleç, gülen.
+hâne||Ev.
+hanedan||Sülale, hanedan.
+hânende||Şarkıcı. Okuyucu.
+hannas||Şeytan.
+hapis|حبس|Alıkoyma, özgürlüğünü kısıtlama. Hapishane.|haps
+hapishane||Tutukevi, mahpushane.
+harâb||Yıkılmış, yıkık, perişan.|harap
+harâbe||Yıkıntı, harabe.
+hararet|حرارت|Sıcaklık, ateş, coşkunluk.
+harb||Harp, savaş.|harp
+harbiye||Harp okulu.
+harc||Vergi. Masraf.|harç
+harcırah||Yol parası.
+harekât||Hareketler.
+hareket||Kımıldama, yer değiştirme. Davranış.
+harem||Harem, herkesin giremeyeceği yer.
+harf|حرف|Yazıda bir sesi gösteren işaret. Bir sözün veya metnin en küçük yazı birimi.
+hâric||Dış, dışarı.|hariç
+hâricen||Dıştan, dışarıdan.
+hâricî||Dış ile ilgili.
+hariciye||Dışa bağlı, dışarıya ilişkin. Dışişleri bakanlığı.
+harîk||Yangın.
+hârika|خارقه|Olağanüstü, hayret uyandıran şey.
+hârikulâde||Olağanüstü.
+harîm||Kutsal. Harem. Avlu.
+harîrî||İpekli.
+hâris||Çiftçi. Bekçi. Hırslı.
+hâs||Özel, bir şeye veya birine ait olan.
+hasâil||Hasletler, tabiatlar.
+hasâis||Nitelikler, özellikler.
+hasarât||Zararlar.
+hasâret||Zarar, hasar.
+hasbihal||Halleşme, dertleşme.
+hased||Kıskançlık.
+hasen||Güzel.
+hasenât|حسنات|İyilikler, güzel davranışlar.
+hasene||Güzel, iyi.
+hâsıl|حاصل|Meydana gelen, ortaya çıkan. Sonuç.
+hâsılat||Kazanç, gelir.
+hâsılı||Kısacası, sözün özü.
+hasım||Düşman.
+hâsid||Kıskanç.
+hasîn||Sağlam, müstahkem.
+hasîr||Hasır. Zarar eden, hüsrana uğrayan.
+hasis||Pinti.
+haslet||Tabiat, yaratılıştan gelen huy.
+hasm||Düşman, hasım.
+hasmâne||Düşmanca.
+hasnâ||Güzel kız, güzel kadın.
+hasr||Tahsis etme, ayırma, vakfetme, adama.
+hasret||Özlem.
+hassa||Özellik.
+hassas||Duygulu, hassas.
+hâsse||Duyu.
+hasûd||Kıskanç.
+hasûdâne||Kıskanarak, kıskançlıkla.
+hâşâ||Asla, kesinlikle olmaz. Uygunsuz bir sözü reddetmek için söylenir.
+haşerat||Haşereler, börtü böcek.
+haşîn||Kaba, sert.
+haşiye|حاشيه|Bir metnin kenarına veya altına eklenen açıklama, dipnot.
+haşmet||Görkem, heybet, ululuk.
+haşyet|خشية|Derin saygıyla karışık korku.
+hatâ||Yanlış, hata. Kusur.
+hatab||Odun.
+hatakâr||Hatalı, hata yapan.
+hatar||Tehlike.
+hatarât||Tehlikeler.
+hatâyâ||Yanlışlar, hatalar.
+hâtem||Mühür. Yüzük.
+hâtıf||Gaipten gelen ses.
+hâtır||Hatır, gönül.
+hâtıra||Hatıra, hatıra gelen.
+hâtırat||Hatıralar. Anı kitabı.
+hatîb||Hatip.|hatip
+hâtime||Son.
+hatm||Hatim, hatim indirme. Mühürleme.
+hatt||Çizgi. Yol. Yeni terlemiş bıyık.
+hattâ||Üstelik, hatta.
+hattâb||Oduncu.
+hatve||Adım.
+havâdis||Yeni haberler. Olaylar.
+havaî||Havaya ait.
+havale||Bir işi başkasına bırakma, devretme, gönderme.
+havali||Yöre.
+havâss||Seçkin kişiler. Nitelikler.
+hâvî||İçeren, ihtiva eden.
+havl||Güç. Çevre.
+havsala||Kavrama gücü, havsala.
+havz||Havuz.
+hayâl||Hayal, düş.
+hayâlât||Hayaller, düşler.
+hayâlen||Hayali olarak.
+hayalî||Hayalî, hayal ür ünü. Karagöz oynatan.
+hayatî||Hayatla ilgili, yaşamsal.
+hayattar|حياتدار|Canlı, hayat sahibi.
+hayırhah||İyiliksever.
+hayli||Çok, fazla.
+hayme||Çadır.
+hayran||Şaşkın. Hayran, tutkun.
+hayretkâr||Hayret eden.
+haysiyet|حيثيت|Değer, saygınlık. Bakım, yön.
+hayvan||Canlı.
+hayvanî||Hayvansal.
+hayvaniye||Hayvana özgü, hayvansal.
+hayy||Diri.
+hayyât||Terzi.
+hazâin||Hazineler.
+hazân||Güz, sonbahar.
+hazar||Güvenlik.
+hazer||Sakınma.
+hazerat||Hazretler.
+hazf||Silme, kaldırıp atma.
+hâzık||Usta, yetenekli, ehil.
+hazır||Huzurda. Hazır, mevcut.
+hâzırûn||Bulunanlar, hazır olanlar.
+hazîn||Hüzün dolu. Haznedar.
+hazine|خزينه|Değerli şeylerin bir arada saklandığı yer, birikmiş servet.
+hazinedar||Haznedar, hazinenin bi rinci derecede sorumlusu.
+hazm||Sindirim.
+hazz||Sevinç, haz.
+hebâ||Boş.
+hecâ||Hece. Yerme, hiciv.
+hedâyâ||Armağanlar, hediyeler.
+hedef||Amaç, hedef.
+heder||Yazık olma, boşa gitme.
+helâk||Yok olma. Ölme.
+helal||Eş, hanım.
+heman||Derhal, hemen.
+hemcins||Aynı cinsten.
+hemşehrî||Hemşeri. Yurttaş.
+hemşîre||Kızkardeş.
+hemtâ||Eş, benzer, denk.
+hengâm||Vakit, zaman.
+henüz||Ancak, daha.
+hercâî||Şıpsevdi. Kararsız.
+hesâb||Hesap.|hesap
+hestî||Varlık.
+hevâ||İstek, nefis isteği.
+heves||İstek, heves.
+hevesât||İstekler, hevesler.
+heveskâr||Hevesli, istekli.
+heyecân||Coşku.
+heyet|هيئت|Bir şeyin görünüşü, şekli veya bütünü. Kurul, topluluk.|hey’et
+heyhât||Yazık.
+heykel||Gövde.
+heykeltıraş||Heykelci, heykeltıraş.
+heyûlâ||Ana madde. Zihinde tasarlanmış varlık.
+hezâr||Bin. Bülbül.
+hezârân||Binlerce. Bülbül.
+hezeyân||Sayıklama. Saçmalama.
+hıfz|حفظ|Koruma, saklama. Ezberleme.|hıfız
+hırs|حرص|Bir şeyi elde etmek için duyulan aşırı istek, açgözlülük.
+hırz||Sığınak. Nazar boncuğu.
+hısn||Kale.
+hıyânet||Hainlik.
+hıyâr||Seçme hakkı.
+hicâb||Perde. Utanma.
+hicaz||Arabistan’da Hicaz bölgesi. Hicaz makamı.
+hicr||Ayrılık.
+hicrân||Ayrılık. Ayrılık acısı.
+hicret||Göç.
+hiddet||Öfke. Keskinlik.
+hidemat||Hizmetler.
+hiffet||Hafiflik. Hoppalık.
+hikâyât||Hikayeler, öyküler.
+hikâyet||Öykü, hikaye.
+hikem||Hikmetler.
+hilâf||Aykırı, zıt.
+hilâl||Aralık. Kürdan. Yeni ay, ilkay.
+hîle||Düzen, oyun, hile.
+hîlebaz||Hilekâr, düzenbaz.
+hîlekâr||Düzenbaz, hileci.
+hilm||Yumuşaklık.
+hilye||Süs. Güzel yüz. Güzel özellikler.
+himaye||Koruma, esirgeme.
+himmet||Çaba.
+hiss|حس|Duyu, duygu, sezgi.|his
+hisse||Pay.
+hissedar||Pay sahibi.
+hisseyâb||Pay alan.
+hissî||Duygulu.
+hissiyât||Duygular.
+hissiye||Duygu.
+hitâb||Konuşma, hitap etme.|hitap
+hitâbe||Konuşma.
+hitabet||Hatiplik.
+hitâm||Son. Son bulma.
+hizb|حزب|Topluluk, grup. Düzenli olarak okunan dua veya Kur’ân bölümü.
+hoca||Sahip. Efendi. Üstad.
+hodbin||Bencil.
+hokka||Mürekkep kabı. Tükürük kabı.
+hoşnûd||Memnun, razı.|hoşnut
+hoşsohbet||Tatlı sözü, sohbeti tatlı.
+hubb|حب|Sevgi, muhabbet.
+hububat||Tahıl.
+hudâyâ||Tanrım.
+hudûd||Sınırlar.|hudut
+hudûs||Meydana gelme, vukubulma.
+huffâş||Yarasa.
+hukuk||Haklar.
+hulefa||Halifeler.
+hulk||Huy.
+hulûl||Gelme, gelip çatma.
+hulûs||İçtenlik.
+hummâ||Nöbet, ateş nöbeti. Sıtma.
+hums||Beşte biri.
+hunhâr||Kan içen.
+hurâfât||Hurafeler, batıl inançlar.
+hurafe||Batıl inanç.
+hurdebin||Büyüteç. Mikroskop.
+hûri||Huri, cennet kızı.
+hurûc||Çıkış. Ayaklanma.|huruç
+hurûş||Coşku, coşma.
+husûf||Ay tutulması.
+husûl||Ortaya çıkma, gerçekleşme, var olma.
+husûmet||Düşmanlık.
+husûs||Konu.
+husûsan|خصوصا|Özellikle, bilhassa.
+husûsat||Hususlar, konular.
+hususî||Özel.
+husûsiyet||Özellik.
+husûsiyetle||Özellikle, hele hele.
+huşû||Alçakgönüllülük. Tanrı’ya karşı korku ve saygı duyma.
+hutût||Hatlar, yollar. Çizgiler.
+hüccet|حجت|Bir iddiayı ispatlayan delil, belge.
+hüceyrat||Hücrecikler.
+hüceyre||Küçük hücre.
+hücre||Odacık. Hücre, canlı organizmaların en küçük yapıtaşı.
+hücum||Saldırı, akın.
+Hüdâ|خدا|Allah, yaratıcı.|huda
+hüdhüd||Çavuşkuşu, ibibik.
+hükemâ||Bilgeler, hakîmler.
+hükkâm||Hakimler.
+hükmen||Hüküm bakımından, gerçekte olmasa da hüküm gereği.
+hükûmet|حكومت|Devleti yöneten kurul, yönetim.
+hükümdar||Padişah, sultan, hüküm sahibi.
+hükümran||Hüküm süren, hakim olan.
+hülâsa||Özet.
+hümâyûn||Kutlu. Padişah ile ile ilgili.
+hüner||Sanat, ustalık, beceri.
+hürmetkâr||Saygı duyan.
+hürriyet||Özgürlük.
+hüsran||Zarar. Hayal kırıklığı.
+hüveydâ||Açık, aşikâr, besbelli.
+hüviyet|هويت|Kimlik, bir varlığı kendisi yapan özellikler.
+ırkî||Irk ile ilgili.
+ısfırâr||Sararma.
+ıskât||Düşürme.
+ıslâh||Düzeltme, iyileştirme, reform.
+ıslâhât||Düzeltmeler, iyileştirmeler, reformlar.
+ısrar||Diretme, üsteleme.
+ıstıfâ||Seçme, ayıklama.
+ıstılâhât||Terimler, tabirler.
+ıtlak||Bırakma, salma.
+ıttırad||Ritm.
+ızdırap||Acı.
+ızrâr||Zarar verme, zarara sokma.
+ıztırâr||Zorunluluk.
+ıztırârî||Zorunlu.
+i’câzkar||Benzerini yapmaktan âciz bırakan, hayranlık uyandıran.|icazkâr
+i’lem|اعلم|Bil, bil ki.|ilem
+iâde||Geri verme, geri gönderme.
+iâdeten||Geri verilmek üzere.
+iânât||Yardımlar, bağışlar.
+iâne||Yardım, bağış.
+iâşe||Geçindirme.
+ibâd||Kullar.
+ibâdât||İbadetler.
+ibâdullah||Tanrı’nın kulları. Çok, bol.
+ibâre||Cümle. Paragraf.
+ibâret||Meydana gelen, oluşan.
+ibhâm||Belirsizlik.
+ibkâ||Devamlılık kazandırma. Sınıfta bırakma.
+iblâğ||Bildirme. Ulaştırma.
+iblîs||Şeytan. Hileci.
+iblîsâne||Şeytanca.
+ibrâz||Gösterme.
+ibre||İğne. Gösterge.
+ibrişim||İpek, ibrişim.
+ibtilâ||Tutkunluk, müptelalık, düşkünlük.
+îcâb||Gerekme, gerek.
+îcâbât||Gereklilikler, gerekler.
+icâbet||Kabul edilme. Uyma.
+îcâd||Var etme, yaratma. İcat.
+icâzet||İzin. Mezuniyet belgesi, diploma.
+icbâr||Zorlama.
+icmâl||Özetleme. Özet. Toplam.
+icmâlen||Özetle, özetleyerek.
+icmâlî||Derli toplu, özet halinde.
+ictisâr||Yüreklenme, cesaret bulma.
+idâme||Devam ettirme, sürdürme.
+idâre||Döndürme. Çekip çevirme, yönetme. Devlet dairesi.
+idârî||Yönetimsel.
+iddiâ||Düşüncesindeısrar etme. Dava etme. İnat.
+idhâl||İçeri alma, sokma. Yurt dışından getirme, dışalım, ithal.
+idmân||Alıştırma. Spor, egzersiz.
+idrâk||Kavrama, anlama. Erişme.
+ifâdât||İfadeler.
+ifâde||Söylem, anlatım, dile getirme.
+iffet||Namusluluk, namus düşkünlüğü.
+ifhâm||Anlatma.
+iflâs||Her şeyini yitirme, bitip tükenme.
+ifnâ||Yok etme.
+ifrâğ||Dökme, boşaltma.
+ifrât|افراط|Gereğinden fazla yapma, ölçüyü aşma.
+ifrâtkâr||Aşırıya kaçan.
+ifrît||Mitolojik canavar.
+ifsâd||Bozma. Bozgunculuk yapma.|ifsat
+ifşâ||Açığa vurma.
+ifşâât||Açığa vurmalar.
+iftâr||Oruç açma. Ramazan ayında verilen akşam yemeği.
+iftihâr||Övünme, kıvanma, kıvanç.
+iftikâr||Yoksulluk çekme.
+iftirâ||Birine işlemediği suçu yıkma.
+iftirâk||Ayrılık.
+iftirâs||Parçalama.
+iğbirâr||Kırılma, alınma, gücenme.
+iğfâl||Aldatma, kandırma. Irza geçme.
+iğlâk||Üstü kapalı konuşma.
+iğtinâm||Ganimet bilme. Ganimet alma.
+iğvâ||Azdırma, ayartma.
+ihânet||Hainlik.
+ihâta||Kavrama. Kuşatma, sarma.
+ihbâr||Bildirme, haber verme.
+ihbârnâme||Bildiri kağıdı.
+ihdâ||Hediye etme.
+ihdâs||Kurma, oluşturma, meydana getirme.
+ihfâ||Gizleme, saklama.
+ihkâk||Hakkını verme.
+ihlâk||Helak etme, yok etme, öldürme.
+ihlâl||Bozma, lekeleme, halel getirme.
+ihlâssızlık||Bir işi yaparken yalnız Allah’ın rızasını gözetmeme, samimiyetsizlik.
+ihmâl||Önemsememe, savsaklatma.
+ihrâc||Çıkartma. Dışsatım, yurt dışına gönderme.|ihraç
+ihrâk||Yakma.
+ihrâz||Kazanma, elde etme.
+ihsâs||Hissettirme.
+ihtâr||Uyarı, hatırlatma.
+ihticâc||Kanıt gösterme.
+ihtidâ||Hidayete erme, müslüman olma.
+ihtifâ||Gizlenme.
+ihtifâl||Anma töreni.
+ihtikâr||Vurgun.
+ihtilâf||Uyuşmazlık.
+ihtilâfat||Uyuşmazlıklar.
+ihtilâl||Bozukluk, arıza.
+ihtilâlat||Bozukluklar. İhtilaller.
+ihtilât||Karışma. Görüşme, kaynaşma.
+ihtimâl||Olasılık. Yüklenme. Belki.
+ihtimâlât||Olasılıklar.
+ihtimâm||Özen.
+ihtirâ||İcat, buluş.
+ihtirâat||Buluşlar.
+ihtirâm||Saygı duyma, hürmet etme.
+ihtisâr||Kısaltma, özetleme.
+ihtisâren||Özetle, kısaltarak, kısaca.
+ihtisâs||Uzmanlık.
+ihtişâm||Görkem.
+ihtitâm||Sona erme.
+ihtivâ||İçerme.
+ihtiyâcât||Gereksinimler.
+ihtiyar|اختيار|Seçme, tercih etme gücü. Yaşlı kimse.
+ihtiyârî||Kişisel seçime bağlı, isteğe bağlı.
+ihtiyarsız||İstemeden, kendi seçimi dışında.
+ihtiyât||Tedbirli davranış. Yedek.
+ihtiyâten||Tedbirli davranarak, ihtiyatlı olarak.
+ihtizâz||Titreme, titreyiş.
+ihvân||Dostlar.
+ihyâ|احياء|Hayat verme, diriltme. Yeniden canlandırma.
+ihzâr||Çağırma, huzura getirme. Hazırlama. Hazırlanma.
+ihzârî||Hazırlayıcı.
+ikâb||Ceza.
+ikâme||Kaldırma. Oturma. Yerine koyma.
+ikâmet||Oturma. Namaza durma.
+ikâmetgah||Oturma yeri.
+ikbâl||Talih. Mutluluk.
+iklîm||Ülke, yer, diyar. Coğrâfî yaşam koşulları.
+ikmâl||Tamamlama, bitirme. Bütünleme.
+iknâ||Razı etme.
+ikrâh||Tiksinme, iğrenme.
+ikrâr||İtiraf. Dile getirme. Kabullenme.
+iksîr||Olağanüstü etkileri olan şurup.
+iktibâs||Alıntı.
+iktidâ||Uyma.
+iktifâ||Yetinme.
+iktirân||Yakınlaşma, yaklaşma.
+iktisâb||Kazanma, çalışarak kazanma.
+iktisad|اقتصاد|Ölçülü harcama, israftan sakınma. Ekonomi.|iktisat
+iktisâdî||Ekonomik.
+iktisâr||Kısaltma.
+iktizâ||Gerekme. İhtiyaç.
+ilâc||İlaç. Tedavi. Çare.|ilaç
+ilâh|اله|Kendisine ibadet edilen varlık, tanrı.
+ilâhe||Tanrıça.
+ilâhiye|الهيه|Allah’a ait olan, Allah ile ilgili.
+ilâve||Ek.
+ilâveten||Ek olarak, yanı sıra.
+ilel||Hastalıklar. Sebepler.
+ilgâ||Lağvetme, kaldırma.
+ilhâd||Dinden çıkma, dinsizlik.
+ilhâk||Katma, karıştırma. Katılma.
+ilhâm||Esin.
+ilhâmât||İlhamlar, esinler.
+ilkâ||Atma, bırakma.
+illâ||-den başka. İlle de, mutlaka. Yoksa, aksi takdirde.
+illet||Hastalık. Sebep.
+ilmelyakîn||Kesin delil ve bilgiyle ulaşılan şüphesiz kanaat.
+ilmî||Bilimsel.
+ilsâk||Bitiştirme, yapıştırma, kavuşturma.
+iltibâs||Benzerlik.
+ilticâ||Sığınma.
+iltifat||Dönme. İlgi gösterme. Gönül alma.
+iltihâb||Alevlenme. Yangı.
+iltihak||Katılma.
+iltihâm||Yara kapanması.
+iltimâs||Kayırma.
+iltiyâm||Yara iyileşmesi.
+iltizâm||Gerekli görme. Taraf tutma.
+ilzâm||Susturma.
+imâle||Kısa heceyi uzun okuma.
+imâm|امام|Namazda cemaate önderlik eden kişi. Rehber, öncü.
+imaniye|ايمانيه|İmana dair olan, inançla ilgili.
+imâret||Aşevi. Bayındırlık.
+imdâd||Yardım isteme, imdat.|imdat
+imhâ||Yok etme. Yok edilme.
+imkân||Olanak.
+imlâ||Doldurma. Yazı bilgisi.
+imrâr||Geçirme.
+imsâk||Orucun başlangıç saati.
+imtinâ||Kaçınma, çekinme. İmkânsızlık.
+imtisâl||Boyun eğme. Verilen işi yapma.
+imtiyâz||Ayrıcalık. Kapitülasyon.
+imtizâc||Uyuşma, uzlaşma.|imtizaç
+inâd||İnat.|inat
+inân||Dizgin.
+inâyât||İyilikler.
+incizâb||Cazibeye kapılma.
+indî||Kişisel, kişinin kendi kanısına dayanan.
+infâz||Uygulama, yerine getirme, yapma.
+infiâl||Kırılma, gücenme.
+infikâk||Ayrılış.
+infilâk||Patlama.
+infirâd||Bir başına kalma.
+infisâl||Ayrılma.
+inhidâm||Yıkılma.
+inhilâl||Çözülme, ayrışma. Dağılma.
+inhimâk||Aşırı düşkünlük.
+inhirâf||Sapma.
+inhisâr||Tekel.
+inhitat||Çöküş, düşüş.
+inhizâm||Bozguna uğrama.
+inkılâb||Devrim. Değişim, dönüşüm.
+inkıtâ||Kesilme, kesintiye uğrama.
+inkıyâd||Bağlanma, boyun eğme.
+inkızâ||Geçip gitme.
+inkisâr||İlenme, beddua etme. Kırılma.
+inkişaf|انكشاف|Açılma, ortaya çıkma, gelişme.
+insâf|انصاف|Hakkı gözetme, adaletle davranma, vicdanlı olma.
+insânî||İnsanlık. İnsan ile ilgili.
+insicam|انسجام|Düzenli ve uyumlu bir bütün oluşturma.
+inşâ||Yapma. Güzel yazı yazma. Kompozisyon.
+inşâallah|إن شاء الله|Allah dilerse.|inşallah
+inşikâk||Yarılma, bölünme.
+inşirâh||Açılma, ferahlama.
+intâc||Sonuçlandırma. Doğurma.
+intâk||Konuşturma.
+intibâ||İzlenim. Basılma.
+intibâh||Uyanış.
+intibâk||Uyum.
+intifâ||Ateşin sönmesi.
+intihâ||Son. Sona erme.
+intihâb||Seçme. Seçilme. Seçim.
+intihâl||Bir başkasının eserini sahiplenme.
+intihâr||Kendini öldürme, canına kıyma.
+intikâl||Göçme, taşınma. Kavrama. Miras geçmesi.
+intikâm||Öc.
+intisap|انتساب|Birine veya bir topluluğa bağlanma, mensup olma.|intisab
+intişâr||Yayılma. Yayınlanma. Üreme.
+intizam|انتظام|Düzen, tertip.
+intizâr||Bekleme, bekleyiş.
+inzâl||İndirme.
+inzibât||Zapturapt altında bulunma, düzen.
+inzimâm||Eklenme.
+inzivâ||Köşesine çekilme, tek başına yaşama.
+îrâd||Getirme, söyleme. Gelir, kazanç.
+irâdet||İsteme, istek.
+îrânî||İranlı.
+irfân||Bilme. Kültür.
+irsâl||Gönderme.
+irsen||Kalıtımsal, miras yoluyla.
+irtibât||Bağlantı, ilişki, ilgi.
+irticâ||Geriye dönüş. Gericilik.
+irticâlen||Düşünmeden söyleyerek.
+irtidâd||Dinden çıkma.
+irtifâ||Yükseklik.
+irtihâl||Göçme. Ölüm.
+irtikâb||Suç işleme.
+irzâ||İkna etme, razı etme.
+isâbet||Rastgelme. Tutarlılık.
+îsâl||Kavuşturma, ulaştırma.
+isâle||Akıtma.
+îsevî||Hıristiyan.
+iskân||Yerleştirme. Yerleştirilme.
+iskat||Düşürme. Susturma.
+İslâm|اسلام|Allah’a teslim olma. Hz. Muhammed’in tebliğ ettiği din.
+İslâmiyet|اسلاميت|İslâm dini.
+ismet||Masumluk. Haramdan kaçınma.
+isnâd||Dayama, yükleme. İftira.
+ispat|اثبات|Bir şeyin doğruluğunu delille gösterme, kanıtlama.|isbat
+İsrâ|اسراء|Gece yolculuğu. Hz. Muhammed’in Mescid-i Harâm’dan Mescid-i Aksâ’ya yolculuğu.
+isrâf||Savurganlık.
+istiâne|استعانه|Yardım isteme, yardım dileme.
+istiâze||Allah’a sığınma.|isti’aze
+istibdâd||Baskı rejimi.|istibdat
+istidlâl|استدلال|Bir delilden hareketle sonuca varma, akıl yürütme.
+istifhâm||Sorma. Soru işareti.
+istiğna|استغنا|İhtiyaç duymama, başkasından bir şey istemekten kaçınma.
+istiğrâk||Bir düşünce veya duyguya bütünüyle dalma, kendinden geçme.
+istihâle||Başkalaşım, değişim. İmkansızlık.
+istihdâf||Hedef edinme.
+istihdam|استخدام|Bir işte kullanma, çalıştırma.
+istihfâf||Hafife alma, küçümseme.
+istihkak||Hak etme. Hak edilmiş şey.
+istihkâr||Aşağılama.
+istihrâc||Çıkarma. Hüküm çıkarma. Anket.|istihraç
+istihsâl||Elde etme. Elde edilme. Üretim.
+istihsân||Güzel bulma, beğenme.
+istihzâ||Alay.
+istihzâr||Hazırlama. Hazırlanma. Huzura çağırma.
+istikamet|استقامت|Doğruluk, doğru yolda bulunma. Yön.
+istiklâl||Bağımsızlık.
+istikmâl||Tamamlama.
+istikrâh||İğrenme, tiksinme.
+istikrâr||Kararlılık.
+istîlâ||Yayılma, ele geçirme.
+istilzâm||Gerekme, gerektirme.
+istimâl|استعمال|Kullanma, yararlanma.|isti’mal
+istimdad|استمداد|Yardım isteme, imdat dileme.|istimdat
+istimrâr||Süreklilik.
+istinâd||Dayanma. Güvenme.
+istinâden||Dayanarak. Güvenerek.
+istinadgâh||Dayanak.
+istinbât||Anlam çıkarma, hüküm çıkarma.
+istinkâf||Çekimserlik.
+istintâk||Sorgulama.
+istirâhat||Dinlenme.
+istirdâd||Geri isteme, geri alma.
+istirhâm||Rica etme, yalvararak isteme.
+istiskâl||Hoş karşılamama, yüz vermeme.
+istisnâ||Kural dışı.
+istişâre||Danışma.
+istişhâd||Kanıt gösterme. Örnek verme.
+istitâr||Örtünme.
+istitrâden||Sırası gelmişken.
+istîzâh||Gensoru.
+isyân||Başkaldırı.
+işâa||Duyurma, yayma.
+işârât|اشارات|İşaretler, belirtiler.
+işâreten||İşaret ederek.
+işgâl||Meşgul etme. Ele geçirme.
+işhâd||Tanık getirme.
+işkence||Acı verme, eziyet etme.
+işrâk||Doğma. Aydınlatma.
+işret||İçki. İçki alemi.
+iştiâl||Alevlenme, yalazlanma, parlama, tutuşma.
+iştigâl||Uğraşı.
+iştihâ||İştah.
+iştihâr||Meşhur olma.
+iştirâk||Katılım. Ortaklık.
+iştiyak|اشتياق|Bir şeye kavuşmak için duyulan kuvvetli arzu, özlem.
+itâb||Azarlama, paylama, çıkışma.
+itfâ||Söndürme.
+ithâm||Suçlama, töhmet altında bırakma.
+itibâr||Saygınlık.
+itibârî||Göz kararı. Var sayılan.
+itidâl||Denge, ölçülü olma.
+itikâdât||İnançlar.
+itimâd||Güvenme, dayanma.|itimat
+itimâden||Güvenerek.
+itina|اعتنا|Özen gösterme, dikkat etme.
+itirâf||Sakladığı şeyi söyleme. Hakkını verme.
+itiraz|اعتراض|Bir düşünce veya karara karşı çıkma.
+itisâf||Yolsuzluk.
+itiyâd||Alışkanlık.
+itkân||Emin olma. Sağlamlaştırma.
+itlâf||Öldürme, telef etme, ortadan kaldırma.
+itmâm||Tamamlama, bitirme.
+itmînân||Emin olma, kendine güvenme.
+ittibâ||Uyma, izleme.
+ittibâen||Uyarak, izleyerek, ardından giderek.
+ittifâken||Tesadüfen, rastgele.
+ittifâkî||Tesadüfî.
+ittihâd||Birlik.|ittihat
+ittihâm||Suçlama, birine suç yükleme.
+ittihâz||Alma. Kabul etme. Kullanma. Değerlendirme.
+ittikâ||Dayanma, yaslanma.
+ittisâl||Birleşme, kavuşma. Bitişik.
+ityân||Getirme.
+ivaz||Karşılık, bedel.
+iyâl||Hanım, eş.
+izâbe||Eritme.
+izâe||Aydınlatma.
+izâfe||Ekleme.
+izâfî||Göreceli.
+îzâhât||Açıklamalar.
+îzâhen||Açıklayarak.
+izâle||Yok etme. Giderme.
+izâm||Büyükler, ulular.
+izdihâm||Aşırı kalabalık, aşırı yığılma.
+izdivâc||Evlilik.|izdivaç
+izdiyâd||Artış, çoğalma.
+izhâr||Gösterme.
+izmihlâl||Yok olma.
+jiyân||Kükremiş. Kızgın.
+kabâ||Cübbe.
+kabahat||Suç, kusur.
+kabâil||Kâbileler.
+kabîh||Çirkin, hoş olmayan.
+kâbil||Olabilir, mümkün. Kabul eden, yetenekli.
+kâbile||Ebe. Boy, kâbile.
+kâbiliyet||Yetenek.
+kabristan||Mezarlık.
+kabul||Kabul etme. Alma.
+kâbûs||Karabasan.
+kabz||Tutma, kavrama.
+kabza||Sap.
+kadeh||Bardak. İçki kadehi.
+kadem||Adım. Ayak.
+kadim||Eski.
+kâdir|قادر|Gücü yeten. Allah hakkında kullanıldığında her şeye gücü yeten.
+kadirşinâs||Değerbilir.
+kadr||Değer. Şeref. Derece.
+kafâ||Baş.
+kafes||Pencere kafesi.
+kâffe||Hepsi, tamamı.
+kâfi||Yeterli.
+kâfile||Kervan. Topluluk, kafile.
+kâfir|كافر|İman esaslarını inkâr eden kimse.
+kâfiye|قافيه|Şiirde dizelerin sonundaki ses benzerliği, uyak.
+kâğıd||Kağıt.|kağıt
+kahhar||Kahredici.
+kâhin||Gaipten haber veren, kehanette bulunan.
+kahr||Yok etme. Çok üzülme.
+kahraman||Yiğit.
+kaht||Kıtlık.
+kâide||Kural. Temel, esas.
+kâideten||Kural olarak, esas itibarıyla.
+kâil||Söyleyen. Razı olan.
+kâim||Ayakta. Yerine geçen. Dik.
+kâime||Kağıt para. Ferman.
+kâin||Bulunan, yer alan.
+kalbî||Yürekten. Kalp ile ilgili.
+kalem|قلم|Yazı yazma aracı. Yazı ve kayıt işi görülen yer.
+kâlıb||Kalıp. Beden.|kalıp
+kalil||Az.
+kamer||Ay.
+kâmet||Boy.
+kâmil||Tam. Olgun. Bilgili.
+kamus||Sözlük.
+kanâat||Eldekiyle yetinme, tokgözlülük. Görüş, düşünce.
+kanât||Yeraltı su kanalı.
+kâni||Yetinen, kanaat eden.
+kanun|قانون|Yasa, kural. Bir olayın gerçekleşmesinde görülen düzen.
+kanunî||Yasal. Kanun çalan. Yasa koyucu.
+karâbet||Yakınlık, akrabalık.
+karâin||İpuçları, karineler.
+karar||Bir sonuca varma, hüküm. Durma, yerleşme.
+kârdân||İşbilir.
+karîb||Yakın.
+karîben||Yakında.
+karîha||Düşünme gücü.
+karin||Yakın. Eş dost.
+karîne||İpucu.
+karn||Boynuz. Yüzyıl.
+karye||Köy.
+kasâid||Kasideler.
+kasâvet||Katılık, sertlik. Keder.
+kasd||Niyet, amaç. Bir şeye yönelme.|kast,kasıt
+kasden||Kasıtlı olarak.
+kâse||Çanak, kâse.
+kasem||Yemin.
+kasır||Köşk.
+kâsid||Ulak. Kasteden.
+kasr||Kasır, köşk.
+kasvet||Katılık. Gönül darlığı.
+kat’î|قطعي|Kesin, şüpheye yer bırakmayan.|kati
+kat’iyen|قطعيا|Kesin olarak, asla.|katiyen
+katarât||Damlalar.
+kâtib||Yazıcı.
+kâtip||Yazıcı.
+katl||Öldürme, katil.
+katre||Damla.
+kavâid||Kurallar, kâideler.
+kavânîn||Kanunlar.
+kavî||Güçlü.
+kavim||Topluluk, ulus.
+kavis||Yay.
+kavl||Söz.
+kavm||Kavim, topluluk.
+kavmî||Kavme dayalı.
+kavs||Yay.
+kayd||Bağ. Zincir. Kayıt.
+kayyûm|قيوم|Kendisi hiçbir şeye muhtaç olmadan bütün varlıkları ayakta tutan.
+kazâ||İlahî takdir. Kadılık. İlçe.
+kazârâ||Tesadüfen.
+kazâyâ||Meseleler, problemler.
+kâzib||Yalancı.
+kebîr||Büyük.
+keder||Üzüntü. Bulanıklık.
+kefâlet||Kefillik.
+kefere||Kafirler.
+kefil||Kefil, kefalet eden.
+kehânet||Falcılık, kahinlik.
+kehf||Mağara.
+kehkeşan||Samanyolu.
+kelâmî||Sözle veya kelâm ilmiyle ilgili.
+kelb||Köpek.
+kelimât||Kelimeler, sözcükler.
+kemâlât|كمالات|Olgunluklar, üstün ve güzel vasıflar.
+kemer||Bel.
+kemter||Daha az. Değersiz.
+kenâr||Kıyı. Kenar, yan.
+kenz||Hazine.
+kerâhet||İğrenme tiksinme.
+kerâmet|كرامت|Allah’ın bir velî kulunda gösterdiği olağanüstü hâl. Cömertlik, ikram.
+kere||Kez.
+kerem||Cömertlik.
+keremkâr||Cömert.
+kerhen||İstemeyerek, iğrenerek.
+kerîm||Cömert. Yüce.
+kerîme||Kız çocuk.
+kerrât||Defalar.
+kervan||Kafile, kervan.
+kesâd||Sürümsüz, kesat.
+kesâfet||Yoğunluk. Çokluk.
+kesâlet||Tembellik, gevşeklik.
+kesb||Çalışarak kazanma.
+kesbî||Çalışarak elde edilen.
+kese||Torba, küçük torba.
+kesîf||Yoğun. Kalın. Koyu.
+kesîr||Çok, bol.
+kesretli||Çok sayıda olan, bol.
+keşf||Keşif, bulma, ortaya çıkarma.
+keşif||Keşfetme, bulma.
+keşmekeş||Kargaşa, çekişme.
+keştî||Gemi.
+kevâkib||Yıldızlar.
+kevkeb||Yıldız.
+kevn||Varlık.
+kevser||Bol hayır ve bereket. Cennetteki bir ırmağın ve Kur’ân’daki bir surenin adı.
+keyf||Keyif, afiyet.
+keyfiyet||Nitelik.
+kezâ||Aynı şekilde, böylece.
+kezâlik||Aynı şekilde.
+kezzâb||Çok yalancı.
+kıble|قبله|Namaz kılarken yönelinen Kâbe yönü.
+kıllet||Azlık.
+kırâat||Okuma.
+kırba||Deriden yapılmış su kabı.
+kısas||Kıssalar, hikayeler.
+kısım|قسم|Bölüm, parça, bir bütünü oluşturan unsurlardan her biri.|kısm
+kısmen||Bir ölçüde, bir bölümüyle.
+kısmet||Nasip, pay. Bölme.
+kıssa||Öykü, fıkra. Olay.
+kışr||Kabuk.
+kıtal||Savaş. Birbirini öldürme.
+kıyafet||Kılık, görünüm.
+kıyâm||Kalkma. Ayaklanma.
+kıyas||İki şeyi karşılaştırma, benzetme yoluyla hüküm çıkarma.
+kıymet||Değer.
+kıymettar|قيمتدار|Kıymetli, değerli.
+kıyye||Okka.
+kibr||Büyüklük taslama, şişinme.
+kifayet||Yeterli olma. Yararlılık.
+kimyâger||Kimyacı.
+kimyevî||Kimyasal.
+kirâm||Yüce kişiler. Cömertler.
+kisve||Giysi.
+kizb||Yalan.
+köhne||Eski.
+kubh||Çirkinlik.
+kubûr||Mezarlar.
+kudemâ||Eskiler.
+kudsî|قدسي|Mukaddes, kutsal.
+kudsiyet||Kutsallık.
+kudûm||Gelme. Kudüm.
+kûfe||Küfe.
+kulûb||Kalpler.
+Kur’ânî||Kur’ân’a dayanan, Kur’ân ile ilgili.|kurani
+Kur’âniye||Kur’ân’a ait, Kur’ân ile ilgili.|kuraniye
+kur’âniyet||Kur’ân’a ait olma niteliği.|kuraniyet
+kurb||Yakınlık. Yakın.
+kurban|قربان|Allah’a yakınlık niyetiyle kesilen hayvan, bu yolla yapılan ibadet.
+kurûn||Yüzyıllar. Çağlar.
+kûşe||Köşe.
+kutb||Kutup.
+kutr||Çap.
+kuvâ||Güçler, kuvvetler.
+kuvve||Güç, kuvvet.
+kuvvet||Güç. Askerî güç.
+kuyûd||Bağlar. Kayıtlar.
+kuyûdat||Kayıtlar.
+kübrâ||En büyük.
+küdûret||Bulanıklık. Tasa.
+küffar||Kafirler.
+külah||Şapka.
+külfet||Zahmet. Merasim.
+küll||Tüm, bütün.
+külliyet||Bütünlük, genellik.
+künûz||Hazineler.
+küre|كره|Yuvarlak cisim, dünya.
+kürevî||Küresel.
+kürsî||Kürsü, taht. Başkent.
+küsûf||Güneş tutulması. Tutulma.
+küsûr||Kesirler. Parçalar.
+küşad||Açma. Açılma, açılış.
+kütüb|كتب|Kitaplar.|kütüp
+lâakal|لا اقل|En azından, hiç olmazsa.
+lâbis||Giyen.
+lâbüd||Gerekli, lazım.
+lâdînî||Laik, din dışı.
+lafız||Söz.
+lafz||Söz, lafız.
+lafzî||Lafız ile ilgili, söz ile ilgili.
+lağv||Kaldırma. Boşuna.
+lâhika|لاحقه|Bir esere sonradan eklenen bölüm. Risale-i Nur’da mektupları bir araya getiren eser.
+lahm||Et.
+lâhûtî||İlahî.
+laîn||Lanetlenmiş.
+lakab||Lakap.|lakap
+lâkayd||Kayıtsız.|lakayt
+lâmise||Dokunma duyusu.
+lanet||Lanet, beddua.
+lâsiyyema||Özellikle.
+lâşe||Leş.
+latif||Hoş, yumuşak.
+latife||Şaka.
+lâyemut||Ölümsüz.
+lâyenkatı||Kesintisiz, sürekli.
+lâyetecezza||Parçalanmaz, ayrılmaz.
+lâyetegayyer||Değişmez.
+lâyetenâhi||Sonsuz.
+lâyiha||Tasarı.
+lâzım||Gerekli olan, gereken.
+lâzıme||Gerekli.
+lebâleb||Ağzına kadar dolu.
+leffen||İlişikte.
+leîm||Alçak.
+lekedâr||Lekeli.
+lem’ât|لمعات|Parıltılar.|lemat
+lemeân||Parıldama.
+lemyezel||Yok olmayan, kalıcı. Tanrı.
+letâfet||Hoşluk. Yumuşaklık. Güzellik.
+letâif||Şakalar, fıkralar, latifeler.
+levâzım||Gereçler, gerekli şeyler.
+levh||Levha.
+levha||Plaka, tabela.
+levn||Renk. Tür.
+levs||Pislik.
+leyâlî||Geceler.
+leyl||Gece.
+leyle||Gece.
+leyyin||Yumuşak.
+lezâiz||Lezzetler.
+lezîz||Lezzetli.
+lezzât||Lezzetler. Zevkler.
+libas||Giysi.
+lihye||Sakal.
+likâ||Buluşma. Yüz.
+lisanî||Dil ile ilgili.
+livâ||Sancak, bayrak.
+liyakat||Yaraşma.
+lübb||Öz.
+lüzum||Gereklilik, lazım olma.
+ma’rifetullah|معرفة الله|Allah’ı isimleri, sıfatları ve eserleriyle tanıma.|marifetullah
+maâbid||Mabetler, ibadet yerleri.
+mâadâ||Dışında, -den başka, başka, öte, yanı sıra.
+maâdin||Madenler.
+maahâzâ||Bununla birlikte, böyle olmakla beraber.
+maalesef||Ne yazık ki.
+maalmemnûniye||Seve seve.
+maânî||Anlamlar.
+maârif||Bilimler. Kültür. Millî Eğitim Bakanlığı.
+maâş||Geçim. Aylık.
+maatteessüf||Ne yazık ki, üzülerek, maalesef.
+maâzallah||Allah esirgesin.
+mabed||Tapınak. İbadethane.
+mâbeyn||Arası. Padişah sarayı.
+mabud|معبود|Kendisine ibadet edilen.|mabut,ma’bud
+mâcera||Cereyan eden. Serüven.
+mâder||Anne.
+madûd||Sayılı.|ma’dud
+mâdum|معدوم|Var olmayan, yok olan.|ma’dum
+mâdumiyet||Yokluk.|ma’dumiyet
+mağdûr||Haksızlığa uğramış.
+mağduriyet||Haksızlığa uğrama, mağdur olma.
+mağfiret||Yarlıgama.
+mağfur||Yarlıganmış.
+mağlata||Laf salatası, yanıltmaca.
+mağlup|مغلوب|Yenilmiş, üstün gelinen.|mağlub
+mağmûm||Gamlı, kederli.
+mağrib||Batı. Akşam namazı. Kuzeybatı Afrika. Fas.
+mağrur|مغرور|Kendini beğenmiş, gurura kapılmış. Aldanmış.
+mağrûrane||Gururlanarak, kendini beğenerek.
+mağz||Beyin. İç, öz. İlik.
+mahal||Yer.
+mahall||Yer.
+mahallî||Yerel. Yerli.
+mâhâne||Aylık.
+mahâret||Beceri.
+mâhasal||Sonuç.
+mahbes||Hapishane.
+mahbûb||Sevilen. Sevgili.
+mahcûb||Örtülmüş. Utangaç.|mahcup
+mahcûbiyet||Utangaçlık.
+mahdud|محدود|Sınırlı, belli bir ölçü ile çevrilmiş.|mahdut
+mahdum||Oğul.
+mahfaza||Kutu, kap.
+mahfî||Gizli.
+mahfuz||Korunmuş, saklanmış.
+mâhî||Balık.
+mahir||Becerili, maharetli.
+mahkum||Hüküm giymiş.
+mahlûkiyet|مخلوقيت|Yaratılmış olma durumu.
+mahlut||Karışık.
+mahmûd||Övülmüş. Hamd edilmiş.
+mahrem||Nikah düşmeyen. Gizli.
+mahrum||Yoksun.
+mahrumiyet||Yoksunluk, mahrumluk.
+mahrut||Koni.
+mahsul|محصول|Ürün, bir çalışmanın sonucu.
+mahsur||Kuşatılmış.
+mahşer||Kıyamet yeri. Aşırı kalabalık.
+mahv||Yok etme. Yok olma.
+mahvetmek||Yok etmek.
+mahz|محض|Sırf, yalnız, katkısız.
+mahzun||Hüzünlü.
+mahzûnane||Hüzünlü bir halde.
+mahzur||Sakınca.
+mâide||Sofra.
+mâil||Eğilimli, istekli. Eğimli, meyilli. Çalan.
+maîşet||Geçim, dirlik.
+mâkabl||Önceki, önü.
+makam|مقام|Yer, mevki, derece. Bir eserin bölümü.
+makâmat||Makamlar.
+makarr||Başkent. Merkez.
+makâsıd||Maksatlar.
+makber||Mezar.
+makbul||Kabul edilen, beğenilen.
+makes||Yansıma yeri.|ma’kes
+makhûr||Kahrolmuş, yenilmiş. Gazaba uğramış.
+makrun||Yakın.
+maksûd||İstenilen, maksat.
+makta||Kesim yeri. Kesit.
+mâkul||Akla uygun.
+makûlat||Aklî bilgiler.
+makûle||Kategori.
+makûs||Ters. Uğursuz.
+mâlî||Mal ile ilgili. Maliye ile ilgili.
+mâlik|مالك|Bir şeyin sahibi, mülkü elinde tutan.
+mâlikiyet||Sahip olma.
+malûm||Bilinen.
+malûmat||Bilgi.
+mâmelek||Sahip olunan.
+mamûl||Yapılmış, imal edilmiş. Alışılmış.
+mamûlat||İmal edilenler.
+mamûr||Bayındır, imar edilmiş.
+mânâsız||Anlamı olmayan, anlamsız.
+manen||Mana yolu ile. Gönülden.
+mânend||Gibi.
+mâneviyat|معنويات|Ruh ve anlam dünyasıyla ilgili hususlar. Moral, iç güç.
+mânevîye||Mânâya, ruha ait olan.
+mani||Engel.
+mânia||Engel.
+mânidar||Anlamlı, düşündürücü.
+mantıkî||Mantıklı.
+manzar||Seyir yeri. Görünüş. Yüz.
+manzara||Görünüm.
+manzum||Nazmedilmiş.
+manzûmât||Manzumeler.
+manzûme||Dizilmiş. Vezinli söz, şiir. Sistem.
+manzur||Bakılan. Dikkat çeken.
+maraz||Hastalık.
+mariz||Hasta.
+maruf||Bilinen. Ünlü, tanınmış.
+maruz||Arzedilen, sunulan. Karşı karşıya kalma, tutulma.
+maruzat||Sunulanlar, arzedilecek şeyler.
+masârif||Harcamalar.
+masdar||Çıkış yeri, kaynak.
+mâsiva||Allah’tan başka her şey.
+masiyet||Günah. İsyan.
+maslahat||İş. Dirlik düzenlik.
+masnû|مصنوع|Sanatla yapılmış, yaratılmış eser.
+masnûat|مصنوعات|Sanatla yapılmış şeyler, yaratılmış varlıklar.
+masraf||Harcama, gider.
+masrûf||Harcanmış.
+masum||Suçsuz, günahsız. Küçük çocuk.
+masumane||Masumca.
+masume||Suçsuz, günahsız. Küçük kız çocuğu.
+masumiyet||Masumluk, suçsuzluk.
+masûn||Korunmuş, saklanmış.
+mâşâallah|ما شاء الله|Allah’ın dilediği olur. Beğeni ve hayranlık bildirir.|maşallah
+maşrık||Doğu.
+maşûk||(erkek) sevgili.
+matbaa||Basımevi.
+matbah||Mutfak.
+matbû||Basılı. Hoşa giden, hoş.
+matbûat||Basın. Basılı şeyler.
+mâtem||Yas.
+mâtemî||Yaslı.
+mâtemli||Yaslı.
+matla||Doğuş yeri. Kaside ve gazelin ilk beyti.
+matlab||Konu. İstek.
+matlub||İstenilen, aranan. Alacak.
+matrûd||Kovulmuş.
+matuf||Yönelik, çevrili.
+mâverâ||Öte, ötesinde. Ahiret, öbür dünya.
+mâye||Maya. Para. Mal. Güç.
+mâyi||Sıvı.
+mazarrat||Zarar verme. Zarar. Zararlar.
+mazbut||Zaptedilmiş. Kayda geçirilmiş. Derli toplu. Sağlam.
+mazeret||Özür.
+mazhar|مظهر|Bir şeyin ortaya çıktığı yer. Bir iyiliğe erişen kimse.
+mâzi||Geçmiş, geçmiş zaman.
+mazlum||Zulme uğramış. Sesiz sedasız.
+mazlumâne||Mazlumca.
+mazmaza||Gargara.
+mazmun||Kavram. İnce söz.
+maznun||Zanlı.
+mazruf||Kaba konulan. Zarflı.
+mazur||Geçerli bir mazereti olduğu için kusuru bağışlanan.
+meâb||Sığınma yeri.
+meâyib||Kusurlar, ayıplar.
+mebâdî||İlkeler, prensipler.
+mebâhis||Konular, bahisler.
+mebhas||Bölüm, fasıl. Bilim.
+mebhûs||Bahsedilen.
+mebhût||Şaşkın.
+mebnî||Dayanan. Bina edilmiş.
+mebsûten||Yaygın olarak.
+mebus||Gönderilmiş. Milletvekili. Ölümden sonra dirilen.
+mebzûl||Bol.
+mebzûliyet||Bolluk.
+mecâl||Güç, kuvvet. Fırsat.
+mecâlis||Meclisler.
+mecazî||Bir sözün gerçek anlamı dışında kullanılmasıyla ilgili.
+mecbûr||Zorunlu. Zora koşulmuş.
+mecbûrî||Zorunlu.
+mecbûriyet||Zorunluluk.
+meccânen||Parasız olarak.
+mecîd||Ulu.
+meclis||Toplantı yeri.
+meclûb||Celbedilmiş. Aşık, tutkun.
+mecmua|مجموعه|Bir araya gelen şeylerin bütünü. “Heyet-i mecmua” bir şeyin tüm parçalarıyla oluşturduğu bütündür. Yazı veya eser derlemesi, dergi.
+mecmûan||Toplam olarak.
+mecnûn||Delice seven. Cinli. Leyla’nın aşığı.
+mecrâ||Su yatağı. Yol, güzergah.
+mecrûh||Yaralı.
+mecûsî||Ateşperest, ateşe tapan.
+meczûb||Cezbedilmiş. Tanrı sevgisiyle cezbeye kapılan. Deli.|meczup
+medâr|مدار|Dayanak, sebep, vesile. Bir şeyin çevresinde döndüğü merkez.
+medâris||Medreseler.
+medd||Uzatma. Çekme.
+meded||Yardım, medet.
+mededkâr||Yardım eden, yardımcı.
+mededres||Yardıma koşan, imdada koşan.
+medenî||Şehirli. Uygar. Görgülü. Medineli.
+medeniyet|مدنيت|Uygarlık.
+medfen||Mezar, defin yeri.
+medfûn||Gömülü, defnedilmiş.
+medh||Övgü.
+medhal||Giriş. Giriş yeri. Başlangıç. Dehalet.
+medhiye||Övgü.
+medîne||Şehir.
+medlûl||Kanıt olarak gösterilen.
+medrese|مدرسه|Geleneksel eğitim ve öğretim kurumu.
+medyûn||Borçlu.
+mefâhîm||Mefhumlar.
+mefâhir||Övünülecek şeyler.
+mefhar||Övünç kaynağı.
+mefhum||Kavram.
+mefkûd||Kayıp. Yok olmuş.
+mefkûre||Ülkü, ideal.
+meflûc||Felçli.|mefluç
+meftûn||Tutkun, aşık.
+meftûniyet||Tutkunluk.
+mehâbet||Heybetlilik.
+mehâlik||Tehlikeli yerler.
+mehasin|محاسن|Güzellikler, iyi özellikler.
+mehaz||Kaynak.|me’haz
+mehd||Beşik.
+mehdî|مهدي|Doğru yola iletilmiş. İslâm geleneğinde âhir zamanda adaleti tesis edeceği bildirilen kişi.
+mehîb||Heybetli.
+mehtâb||Mehtap, ayışığı.|mehtap
+mehûz||Alınmış.|me’huz
+mekân||Yer. Ev.
+mekârim||Cömertlikler.
+mekâtîb||Mektuplar. Okullar.
+meknûn||Dizili. Gizli.
+mekr||Hile.
+mekrûh||İğrenç.
+mekşûf||Keşfedilmiş.
+mekteb||Okul. Ekol.
+mektep||Okul.
+mektûm||Gizli.
+mektup|مكتوب|Birine gönderilen yazı, yazılmış olan.|mektub
+melabe||Oyuncak.|me’labe
+melâike|ملائكه|Melekler.|melaik
+melce||Sığınak, sığınacak yer.
+melek|ملك|Allah’ın emirlerini yerine getiren nuranî varlık.
+melekât||Yetiler.
+meleke||Yeti.
+melekût||Varlıkların duyu organlarıyla kavranamayan iç ve görünmeyen yönü.
+melfûfen||İlişikte.
+melhûz||Düşünülen, öngörülen.
+melik||Padişah.
+melûf||Alışık.|me’luf
+melun||Lanet olası.|mel’un
+memâlik||Ülkeler. Topraklar, diyarlar.
+memât||Ölüm.
+memduh||Övülmüş.
+memer||Geçit.
+memleket||Ülke. Şehir.
+memlûk||Köle.
+memnû||Yasak.
+memnûiyet||Yasak olma hali.
+memnûn||Mutlu, razı. Sevinçli.
+memnuniyet||Memnunluk.
+memûl||Umulan, beklenilen.|me’mul
+memur||Görevli. Devlet memuru.
+memurîn||Memurlar, görevliler.
+memûriyet||Memurluk.
+memzuc||Karışık.|memzuç
+menâm||Uyku. Rüya.
+menâzır||Manzaralar.
+menâzil||Konaklar. Aşamalar.
+menba||Kaynak. Pınar.
+menetmek||Engellemek, yasaklamak.
+menfâ||Sürgün.
+menfez||Nüfuz etme yeri, delik, yarık, giriş veya çıkış yolu.
+menfî|منفي|Olumsuz. Sürgün edilmiş.
+menfur||Nefret edilen.
+menhiyat||Yasaklar.
+menhus||Uğursuz.
+menkul||Nakledilen. Anlatılan, rivayet edilen.
+menkûş||Nakışlı, işlemeli, desenli.
+mensûb||Nispet edilen, ait, bağlı.|mensup
+mensubiyet||Mensup olma, bağlı olma.
+mensûc||Dokunmuş.
+mensûcât||Dokumalar. Dokuma sektörü.
+mensûh||Hükümsüz.
+mensûr||Düzyazı.
+menşe||Köken.
+menşur||Ferman. Prizma.
+menus||Alışılmış. Alışkın.|me’nus
+menût||Bağlı.
+merâm||Amaç, anlatılmak istenen şey.
+merâsî||Ağıtlar, mersiyeler.
+merâsim||Törenler. Tören.
+merâtib||Rütbeler, mertebeler.
+merbut||Bağlı.
+merbûtiyet||Bağlılık. Düşkünlük, aşırı ilgi.
+merci||Başvuru yeri.
+merd||Adam. Yiğit.|mert
+merdâne||Yiğitçe.
+merdûd||Reddedilmiş, kabul edilmemiş.
+merdüm||İnsan. Halk. Gözbebeği.
+mergub||Rağbet edilen, aranılan, istenilen.
+merhametli||Acıyan.
+merhametsiz||Acımasız.
+merhem||Pomad, yara kremi.
+merhûm||Vefat etmiş, kendisine rahmet dilenen kimse.
+merhûme||(bayan) ölü.
+merkeb||Binit. Eşek.|merkep
+merkûz||Dikili, dikilmiş.
+mermi||Kurşun.
+merre||Defa.
+mersiye||Ağıt, mersiye.
+mesafe||Uzaklık.
+mesâha||Ölçüm.
+mesai||Çalışma, çalışmalar.
+mesâib||Musibetler.
+mesâil||Meseleler.
+mesâkîn||Yoksullar. Miskinler. Konutlar.
+mesâme||Derideki küçük delikler.
+mesâvî||Kötülükler.
+mescid|مسجد|Namaz kılınan yer, ibadethane.|mescit
+mesel||Örnek. Özlü söz. Öğretici hikaye.
+meserret||Sevinç.
+mesh||Silme, sıvama.
+meshûr||Büyülenmiş.
+mesîh||İsa.
+mesîhî||Hıristiyan.
+mesken||Konut.
+meskenet||Miskinlik.
+meskûn||Yerleşilmiş, iskan edilmiş.
+meslek||Yol, tarz. Sistem. Uğraşı, meslek.
+mesmû||Duyulan, işitilen.
+mesmûat||Duyulanlar, işitilenler.
+mesned||Dayanak. Makam.
+mesnevî|مثنوي|Her beytinin dizeleri kendi arasında kafiyeli olan manzum eser.
+mesrûr||Sevinçli.
+mesrûrane||Sevinçle.
+mest||Sarhoş, mest.
+mestî||Sarhoşluk.
+mestûr||Örtülü, gizli, kapalı. Yazılı.
+mesud||Mutlu, saadetli. Kutlu.
+mesûdâne||Mesutça, bahtiyarlıkla.
+mesuliyet||Sorumluluk.|mes’uliyet
+meşâgil||Uğraşlar.
+meşâhîr||Ünlüler.
+meşakkat||Sıkıntı, güçlük.
+meşâyih||Şeyhler.
+meşbû||Dolu. Tok, doygun.
+meşgale||Uğraşı.
+meşgul|مشغول|Bir işle uğraşan, vakti dolu olan.
+meşgûliyet||İş güç.
+meşher||Sergi, sergilenen yer.
+meşhûd||Görülmüş, gözlenmiş.
+meşhûn||Dolu.
+meşhûr||Ünlü, tanınmış, bilinen.
+meşîhat||Şeyhlik. Şeyhlik makamı.
+meşk||Yazı örneği. Temrin. Kırba.
+meşkûk||Şüphe götürür.
+meşkûr||Övülen, beğenilen.
+meşreb||Yaratılış, tabiat. İçme yeri.|meşrep
+meşrebe||Maşrapa.
+meşrû||Yasal.
+meşrûbât||İçilecek şeyler.
+meşrûhât||Açıklamalar.
+meşrût||Koşullu.
+meşveret||Danışma.
+metâ||Mal, eşya.
+metâli||Doğuş yerleri.
+metânet||Dayanıklılık.
+metbû||Uyulan, izinden gidilen, tâbi olunan.
+metin|متين|Sağlam, dayanıklı. Bir yazının bütünü.
+metn||Yazıya dökülmüş bilgi.
+metrûkat||Miras olarak bırakılanlar, geride bırakılanlar.
+mevâd||Maddeler.|mevat
+mevc||Dalga.
+mevcûdiyet|موجوديت|Varlık, var olma.
+meveddet||Sevgi.
+mevhibe||Bağış.
+mevhûm||Vehmedilmiş, asılsız, kuruntuya dayalı.
+mevki||Durum, konum. Yer.
+mevkib||Alay, kafile.
+mevkûf||Vakfedilmiş.
+mevlâ||Tanrı. Efendi. Velî. Köle azat eden.
+mevlid||Doğum yeri, doğuş yeri. Mevlüt.
+mevsuk||Güvenilir, belgeye dayanan.
+mevtâ||Ölüler.
+mevzi||Yer.
+mevzû||Konu.
+mevzun||Biçimli, düzgün. Vezinli.
+meyânında||Arasında.
+meydân||Alan.
+meyhâne||Şarap içilen yer, içkievi.
+meyil||İstek, eğilim.
+meyl||Eğim. Eğilim, istek. Yatkınlık.
+meysere||Sol kanat.
+meyus||Umutsuz, üzgün.
+meyvedâr||Meyve veren, verimli.
+meyyâl||Eğimli. Eğilimli.
+meyyit||Ölü.
+mezâhib||Mezhepler.
+mezâlim||Zulümlerr.
+mezâyâ||Meziyetler, üstünlükler.
+mezbele||Çöplük, döküntü alanı.
+mezbûr||Anılan, belirtilen.
+mezc||Karıştırma.
+mezcetmek||Karıştırmak.
+mezheb||Yol. Mezhep. Ekol.|mezhep
+meziyet|مزيت|Üstünlük, güzel ve beğenilen nitelik.
+mezkûr||Zikredilen, belirtilen, adı geçen.
+mezmûm||Kötülenmiş, ayıplanmış.
+mezun||İzinli. Diplomalı.
+mezunen||İzin alarak, izinli olarak.
+mısra||Dize.
+mızrak||Kargı.
+mi’rac|معراج|Yükselme, merdiven. Hz. Muhammed’in göklere yükselişi.|mirac,miraç,mi’raç
+midevî||Mideyi yormayan.
+miftah||Anahtar.
+mihnet||Sıkıntı, acı, dert.
+mihr||Sevgi. Güneş.
+mihrak||Odak.
+mihver||Eksen.
+mikyas||Ölçek, ölçü.
+mîlâd||Doğum günü.
+milel||Milletler. Dinler.
+millet||Din. Ulus.
+millî||Ulusal.
+minen||Minnetler.
+minvâl||Tarz, yol.
+miralay||Albay.
+mirsâd||Gözlemevi, gözlem yeri.
+mirza||Beyzade.
+mîsak||Sözleşme.
+misâli||Gibi.
+misillü||Gibi.
+miskin||Zavallı, uyuşuk. Cüzzamlı. Misk sürülmüş, miskli.
+misl||Gibi. Kat.
+miyâr||Ölçü.
+mizâc||Huy, tabiat, mizaç.|mizaç
+mu’ciz|معجز|Benzerini yapmaktan âciz bırakan.|mu’cizü’l,muciz
+mu’cizâne||Mucize gösterircesine, olağanüstü biçimde.|mucizane
+mu’cizât|معجزات|Mucizeler, peygamberlerin gösterdiği olağanüstü hâller.|mucizat
+muaccel||Peşin. Acele edilmiş.
+muaddil||Denk.
+muâdelet||Denklik.
+muâdil||Denk, eşdeğer.
+muâhede||Ahitleşme, antlaşma.
+muâheze||Çıkışma, azarlama, paylama.
+muahhar||Sonraki, daha sonraki, geç.
+mualla||Yüce, yüksek.
+muallak||Asılı, havada.
+muallim||Öğretmen.
+muallime||Bayan öğretmen.
+muamelat||İşlemler.
+muamele||İşlem. Davranış.
+muamma||Bilmece.
+muânid||İnatçı.
+muannid||İnatçı.
+muâraza||Çatışkı.
+muârız||Karşıt, itirazcı.
+muarrâ||Arınmış.
+muâsır||Çağdaş.
+muâşaka||Sevişme.
+muavenet||Yardım.
+muavin||Yardımcı.
+muayyen||Belirli.
+muazzam||Azametli, ulu.
+muazzeb||Acı çeken, azap çeken.
+muazzez||Değerli, aziz.
+mûcib||Gereken. Sebep.
+mûcid||İcat eden, mucit.
+mudhike||Gülünç.
+mufassalan||Ayrıntılı olarak.
+mugâlata||Yanıltmaca.
+mugâyeret||Zıtlık, aykırılık.
+mugayir||Aykırı, zıt.
+muğber||Kırgın, gücenik.
+muğlak||Karmaşık, çapraşık.
+muhabbetullah|محبة الله|Allah sevgisi.
+muhabere||Haberleşme.
+muhâceret||Göç.
+muhacir||Göçmen.
+muhaddis||Hadis bilgini.
+muhafazakâr||Tutucu.
+muhâfız||Koruyucu.
+muhâkemât|محاكمات|Akıl yürütmeler, değerlendirmeler. Yargılamalar.
+muhakeme||Hüküm yürütme. Yargılama.
+muhakkak||Doğru. Kesin. Mutlaka.
+muhakkik||Araştırıp inceleyen, gerçeği araştıran kimse.
+muhâl||İmkansız.
+muhalefet||Karşı düşüncede olma.
+muhalif|مخالف|Karşı olan, aykırı.
+muharebat||Harpler, muharebeler.
+muharebe||Harbetme, savaş.
+muharib||Savaşçı.|muharip
+muharremât||Dinî yasaklar.
+muharrer||Yazılı.
+muharrib||Tahrip edici, yıkıcı.
+muharrik||Yakıcı.
+muharrir||Yazar.
+muhassala||Sonuç.
+muhassas||Tahsis edilmiş, özgü.
+muhât||Çevrili, kuşatılmış.
+muhatap|مخاطب|Kendisine söz söylenen kimse.|muhatab
+muhavere||Konuşma.
+muhayyile||Hayal gücü.
+muhbir||Haber veren, haberci.
+muhib||Seven.
+mûhiş||Korkunç, korkutucu.
+muhit||Çevre. Kuşatan, içine alan.
+muhtaç|محتاج|Bir şeye ihtiyaç duyan.|muhtac
+muhtasar||Kısa, özlü.
+muhtasaran||Kısaca.
+muhtelif||Birbirinden farklı, çeşitli.
+muhtelit||Karışık.
+muhterem||Saygın, saygıdeğer.
+muhteşem||Görkemli, ihtişamlı.
+muhteva||İçerik.
+muhtevî||İçeren, içine alan.
+muhteviyat||İçindekiler.
+muhyî||Hayat veren.
+mukabele|مقابله|Karşılık verme. Karşılaştırma. Kur’ân’ı birinin okuyup diğerlerinin takip etmesi.
+mukâbil||Karşılığında. Karşılık.
+mukaddem||Önde. Önce, önceki.
+mukaddemâ||Önceden.
+mukadder||Takdir edilmiş, kaderde belirlenmiş.
+mukadderat||Yazgı.
+mukaddes|مقدس|Kutsal, saygı gösterilen.
+mukaddesat||Kutsal değerler.
+mukaddime||Giriş. Önsöz.
+mukallid||Taklitçi.
+mukannin||Yasa koyucu.
+mukarreb||Yakın.
+mukarrer||Kararlaştırılmış. Kesin.
+mukattar||Damıtılmış.
+mukavele||Sözleşme.
+mukavemet||Karşı koyma, direnme.
+mukavvî||Güç veren.
+mukâyese||Kıyaslama, karşılaştırma.
+mukayyed||Bağlı, zincire vurulmuş. Kayıtlı.
+mukîm||Oturan, yerleşik.
+mukni||İkna edici.
+muktebes||Alıntı yapılmış.
+muktedâ||Uyulan.
+muktedir||Güçlü, iktidarlı.
+muktesid||Tutumlu, iktisatlı.
+muktezî||Gereken.
+mûmâileyh||Anılan, adı geçen.
+munis||Cana yakın, alışılmış.
+munsif||İnsaflı.
+muntazam|منتظم|Düzenli, sıralı, ölçülü.
+muntazaman||Düzenli olarak.
+muntazır||Bekleyen.
+murabba||Dörtgen. Kare.
+murahhas||Delege.
+murakabe||Denetim. Kendi iç dünyasına dalma.
+murakıb||Denetçi.
+murassa||Değerli taşlarla süslenmiş.
+musâb||Yakalanmış, tutulmuş, uğramış.
+musâfaha||Tokalaşma.
+musahabe||Konuşma, sohbet etme.
+musahhah||Düzeltilmiş.
+musahhar|مسخر|Emre verilmiş, hizmete hazır kılınmış.
+musalaha||Barış.
+musannif||Yazar, kitap yazarı.
+musavver||Resimli. Tasvir edilmiş.
+musavvir|مصور|Şekil ve suret veren. Allah’ın isimlerinden biri. Tasvir eden, ressam.
+mutabık||Uyan, uyumlu.
+mutasarrıf||Sancak beyi.
+mutasavvıfâne||Sûfice.
+mutazarrır||Zarar gören.
+muteber||İtibarlı. Geçerli.
+mutedil||Ilıman. Mülayim, hoşgörülü.
+mutekid||İnanan, inancında olan.
+mutemed||Güvenilir.
+mutî||İtaat eden, boyun eğen.
+mutlak||Herhangi bir kayıt ve şarta bağlı olmayan, sınırsız. Kesin.
+mutlaka||Kesinlikle, zorunlu olarak, kayıtsız şartsız.
+muttasıl||Sürekli, durmadan.
+muvacehe||Karşı, yüzyüze.
+muvaffak||Başarılı.
+muvaffakiyet||Başarı.
+muvâfık|موافق|Uygun düşen, aynı düşüncede olan.
+muvahhid|موحد|Allah’ın birliğine inanan kimse.|muvahhit
+muvahhiş||Korkutucu.
+muvakkat||Geçici.
+muvakkaten||Geçici olarak.
+muvâsalat||Varma, ulaşma.
+muvazene||Denge.
+muvazenesiz||Dengesiz.
+muvazi||Paralel.
+muvazzaf||Görevli.
+muzafferiyet||Zafer kazanma.
+muzdarip||Izdıraplı, acı çeken.
+muzır||Zararlı, muzur.
+muzlim||Karanlık.
+muztarib||Acı çeken, ızdıraplı.
+mübadele||Değiştokuş, alışveriş.
+mübalağa||Abartma. Abartı.
+mübareze||Uğraşı, mücadele. Savaş.
+mübaşeret|مباشرت|Bir işe bizzat girişme, başlama.
+mübâyaa||Satın alma.
+mübeşşir||Müjdeci, müjdeleyen.
+mübhem||Belirsiz.
+mübin||Açıklayan, açıklayıcı.
+mübrem||Kaçınılmaz, zorunlu.
+mübtedi||Başlayan. İlkokula başlayan öğrenci.
+mücadele||Savaşım.
+mücahede|مجاهده|Gayretle çalışma, mücadele etme. Nefsin kötü arzularına karşı koyma.
+mücavir||Komşu.
+mücazat||Cezalandırma. Karşılık verme.
+mücbir||Zorlayıcı.
+müceddid||Yenilikçi.
+mücehhez||Donanmış.
+mücellâ||Cilalı.
+mücerreb||Deneyimli.
+mücerred||Bekar. Soyut.
+mücmelen||Özetle.
+mücrim||Suçlu.
+müdafaa||Savunma.
+müdahale||Karışma.
+müdahene||Yağcılık, yardakçılık.
+müdakkik||İnce ayrıntılara kadar araştıran kimse.
+müdavim||Devam eden.
+müddeî||Davacı. İnatçı.
+müddet||Süre.
+müdrik||İdrak eden.
+müellefat||Telif edilmiş yapıtlar.
+müellif||Yazar.
+müesses||Kurulu, kurulmuş.
+müessese||Kurum, kuruluş.
+müessir|مؤثر|Etkileyen, tesir eden. Duygulandırıcı.
+müessiriyet||Etkileme gücü.
+müessis||Kurucu.
+müfekkire||Düşünme gücü.
+müfid||Yararlı.
+müflis||İflas etmiş. Sefil.
+müfreze||Askerî birlik.
+müfrit||Aşırı.
+müfsid||Bozucu.
+müftehir||İftihar eden.
+müfteri||İftiracı.
+müheyya||Hazır.
+müheyyic||Heyecan verici.
+mühim|مهم|Önemli.
+mühimme||Önemli.
+mühlet||Tanınmış süre.
+mühlik||Öldürücü.
+mühr||Mühür.
+mühtedî||İslam dinini kabul etmiş.
+mühür||Bir şeye aidiyet veya onay bildiren damga.
+mükâleme||Konuşma.
+mükedder||Kederli.
+mükemmel|مكمل|Eksiksiz, kusursuz.
+mükemmelen||Tam olarak, mükemmel olarak.
+mükemmeliyet||Mükemmellik.
+mükerrer||Tekrarlanmış, yinelenmiş.
+mükerreren||Tekrar tekrar.
+mülakat||Buluşma. Görüşme.
+mülayim||Yumuşak.
+mülazım||Teğmen.
+mülevven||Rengarenk.
+mülevves||Kirli.
+mülga||Kaldırılmış.
+mülkiye||Mülk ve idare ile ilgili.
+mülteci||Sığınmacı.
+mültefit||İltifat eden, güleryüzlü.
+mülûk||Melikler.
+mümaselet||Benzerlik.
+mümasil||Benzer, andıran.
+mümessil||Temsilci. Sınıf temsilcisi.
+mümeyyiz||Katip. Sınava giren öğretmen.
+mümeyyize||Tırnak işareti.
+müminîn||İnananlar, iman edenler.|mü’minîn,mü’minin
+mümkin|ممكن|Varlığı da yokluğu da düşünülebilen. Olması imkân dahilinde bulunan.|mümkün
+mümkinat|ممكنات|Varlığı zorunlu olmayıp yaratılmaya bağlı olan şeyler.|mümkünat
+mümsik||Elisıkı.
+mümtaz||Seçkin.
+mümteni||İmkansız.
+mün’im|منعم|Nimet veren, iyilik ve ihsanda bulunan.|münim
+münâdi||Müezzin. Tellal, çığırtkan.
+münafık||İkiyüzlü, nifak sokucu.
+münâkaşa||Tartışma. İrdeleme.
+münakkaş||Nakışlı, işlemeli, desenli.
+münasebat||Münasebetler.
+münasip|مناسب|Uygun, yakışan.|münasib
+münâvebeten||Dönüşümlü olaram.
+münbais||İleri gelen, kaynaklanan.
+münbit||Verimli.
+müncemid||Donuk.
+mündemic||İçinde yer alan, içinde bulunan.
+münebbih||Uyarıcı, uyandırıcı.
+müneccim||Yıldızbilimci, astrolog.
+münekkid||Eleştirmen.
+münevver||Aydınlanmış, nurlu. Bilgili, aydın.
+münferid||Ayrı, tek başına. Tektük.
+münhal||Boş, açık. Çölülmüş.
+münhasır||Dönük, ait, yönelik.
+münhasıran||Sırf, sadece.
+münhezim||Bozguna uğramış.
+münkasım||Bölünmüş.
+münkir||İnkâr eden.
+müntakim||İntikam alan.
+müntehâ|منتهى|Son, en son nokta.
+müntesib||Mensup, intisab etmiş.|müntesip
+münteşir||Yaygın.
+müptelâ||Uğramış, tutulmuş, yakalanmış.
+mürâat||Gözetme.
+müracaat||Başvuru. Geri dönüş.
+mürasele||Mektuplaşma.
+mürebbî||Eğitmen, eğitici.
+müreccah||Tercih sebebi, tercih edilir.
+mürekkeb||Oluşan, bileşen. Mürekkep.|mürekkep
+müretteb||Düzenlenmiş, tertip edilmiş. Dizilmiş.
+mürettib||Dizgici.
+mürevvic||Revaç veren, propagandasını yapan.
+mürid||Buyuran. Şeyhe bağlı kişi, mürit.
+mürşid||Şeyh. Doğru yolu gösteren, irşad eden.
+mürteci||Gerici.
+mürted||İslam dininden çıkan.
+mürûr||Geçme, geçip gitme, geçiş.
+mürüvvet||İnsanlık. İyilik.
+müsaade||İzin. Yardım.
+müsaadekâr||Yardımcı, izin verici.
+müsabaka||Yarışma.
+müsademe||Çarpışma. Çatışma.
+müsadere||Mal varlığına el koyma.
+müsaid||Uygun.|müsait
+müsâmaha||Hoşgörü.
+müsâmahakâr||Hoşgörülü.
+müsamere||Gece eğlencesi. Okul piyesi.
+müsâvat||Eşitlik.
+müsâvatsızlık||Eşitsizlik.
+müsebbib|مسبب|Bir şeye sebep olan. Müsebbibü’l-esbab, sebepleri yaratan Allah.|müsebbip
+müsekkin||Sakinleştirici, yatıştırıcı.
+müsellah||Silahlı.
+müselleme||Herkes tarafından kabul edilmiş.
+müselsel||Zincirleme.
+müsemma||Adlandırılmış.
+müskirat||Sarhoş edici şeyler.
+Müslüman|مسلمان|İslâm dinine inanan kimse.|müslim
+müsmir||Verimli. İyi sonuç veren.
+müsrif||Savurgan.
+müstağnî|مستغني|Bir şeye veya bir kimseye ihtiyaç duymayan.
+müstahak||Hak kazanmış.
+müstaid||Yetenekli.
+müstakil||Bağımsız.
+müstakillen||Bağımsız olarak, ayrıca.
+müstakim|مستقيم|Doğru yolda olan, doğruluktan ayrılmayan.
+müstamel||Kullanılmış. Kullanılan.|müsta’mel
+müstantık||Sorgu yargıcı.
+müstebid||Despot.|müstebit
+müstehlik||Tüketici.
+müstehzi||Alaycı.
+müstemleke||Sömürge, koloni.
+müstenid||Dayanan.
+müsteniden||Dayanarak.
+müsterih||Gönlü rahat.
+müstesnâ||Apayrı. Dışında haricinde.
+müsteşrik||Doğubilimci, oryantalist.
+müsvedde||Taslak.
+müşabehet||Benzerlik.
+müşabih||Benzer.
+müşahedât||Gözlemler.
+müşahede|مشاهده|Gözle görme, gözlem.
+müşahhas||Somut, belirgin hâle gelmiş.
+müşavere||Danışma.
+müşevveş||Karışık.
+müşfik||Şefkatli.
+müşir||İşaret eden, gösteren. Mareşal.
+müşkül|مشكل|Güç, zor. Çözülmesi güç mesele.
+müştak||Çok isteyen, can atan.
+müştehir||Ünlü.
+müşteki||Şikayetçi.
+müştemilat||Eklentiler, ek yapılar.
+müştereken||Ortaklaşa.
+mütalaa||Okuma. Görüş. İnceleme.
+mütareke||Bırakışma, karşılıklı silah bırakma.
+müteaddid|متعدد|Birden çok, çeşitli.|müteaddit
+müteaffin||Kokuşmuş.
+müteahhid||Taahhüt eden, üstlenen.
+müteakib||Ardından.|müteakip
+müteallik||İlgili, ilişkin.
+müteallim||Öğrenci.
+müteannid||İnatçı.|müteannit
+müteârife||Kanıtlanmak gerektirmeyecek kadar açık.
+mütebahhir||Derin bilgi sahibi.
+mütebaki||Kalan, geriye kalan.
+mütebessim||Gülümseyen, tebessüm eden.
+müteceddid||Yenilikçi. Yenileşen.
+mütecellî||Görünen, tecelli eden.
+mütecessis||Meraklı, merak eden.
+mütedair||İlişkin.
+mütedeyyin||Dindar, dinine düşkün.
+müteellim||Elemli.
+müteessif||Üzgün.
+müteessifâne||Üzgün, esefli.
+müteessir||Üzgün. Etkilenen.
+mütefekkir|متفكر|Düşünen, derin düşünce sahibi.
+mütefekkirane||Düşünceli düşünceli.
+mütefennin||Fen bilimleri ile uğraşan, teknik ile uğraşan.
+müteferrik||Dağınık.
+mütegallib||Zorba.
+mütegâyir||Birbirine zıt.
+mütehaccir||Taşlaşmış, fosilleşmiş.
+mütehalif||Birbirine uymayan.
+mütehammil||Dayanan.
+müteharrî||Araştırıcı, araştıran.
+müteharrik||Hareket eden, kıpırdayan.
+mütehassıs||Uzman.
+mütehassir||Özlem duyan.
+mütehassis||Duygulu.
+mütehavvil||Değişken.
+mütehayyir||Şaşkın, şaşırmış.
+mütekâbil||Karşılıklı.
+mütekâbile||Karşılıklı.
+mütekaddim||Geçmiş, eski.
+mütekaid||Emekli.
+mütekamil||Olgun, tam, gelişmiş.
+mütekebbir||Kendini beğenmiş, şişinen, büyüklenen.
+mütekellim||Konuşan. Birinci tekil şahıs.
+mütemadi||Sürekli.
+mütemadiyen||Ara vermeden, sürekli.
+mütemeddin||Uygar.
+mütemmim||Tamamlayıcı. Tümleç.
+mütenâhi||Sona eren.
+mütenasib||Uygun, uyumlu.|mütenasip
+mütenevvi||Çeşitli, türlü türlü.
+mütercim||Çevirmen.
+mütesâvi||Eşit.
+müteselli||Teselli bulan, avunan.
+müteselsil||Zincirleme.
+müteselsilen||Zincirleme olarak, birbirinin ardı sıra.
+müteşâbih||Birbirine benzeyen. Anlamı ilk bakışta açık olmayan.
+müteşekkî||Şikayetçi.
+müteşekkil||Oluşmuş, teşekkül etmiş.
+müteşekkir||Şükran borçlu.
+mütevakkıf||Bağlı.
+müteveccih||Dönük, yönelik.
+müteveccihen||Dönük olarak. Bir yere gitmek üzere.
+müteveffâ||Ölmüş, ölü.
+mütevekkil||Tevekkül eden her işini Tanrı’nın iradesine bırakan.
+mütevellid||Doğan. İleri gelen, kaynaklanan.
+müteyakkız||Uyanık, teyakkuz durumunda olan.
+mütezâyid||Artan, çoğalan.
+mütezelzil||Sarsılan.
+müthiş||Hayret veya dehşet veren, olağanüstü.
+müttefik||Birlik olmuş, ittifak yapmış.
+müttehid||Birleşik.
+müzaheret||Destek, yardım, arka çıkma.
+müzakere||Görüşme.
+müzayede||Açık arttırma.
+müzehheb||Altın yaldızlı.
+müzekker||Eril.
+müzeyyen||Süslü, ziynetli.
+müzmin||Kronik, süreğen.
+nâbûd||Yok. Yokluk. Perişan.
+nâçâr||Çaresiz, sorunda. İster istemez.
+nâçîz||Değersiz, önemsiz.
+nâdân||Cahil. Hödük.
+nâdim||Pişman.
+nâdir||Az bulunur.
+nâdire||Az bulunur.
+nâdiren||Nadir olarak.
+nafaka||Geçim parası.
+nâfile||Boşuna. Nafile namazı, farz dışında kılınan namaz.
+nâfiz||Etkileyici, nüfuz edici, işleyici.
+nâgâh||Ansızın.
+nağamât||Nağmeler.
+nağme||Ezgi, melodi.
+nahif||Cılız.
+nâhiye||Yöre, bölge. Bucak. Taraf.
+nahl||Hurma ağacı. Bal arısı.
+nâhoş||Hoş olmayan.
+nahvî||Gramerci, nahiv uzmanı.
+nâib||Vekil. Kadı, yargıç.
+nâil||Erişen, kavuşan, murada eren.
+nâim||Uyuyan.
+nâka||Dişi deve.
+nakd||Nakit. Madeni para.
+nâkıs||Eksik. Eksi.
+nakış||Desen.
+nâkil||Taşıma, nakil. Anlatan, nakleden.
+nakîse||Kusur.
+nakkad||Eleştirmen.
+nakl||Nakil, anlatma. Taşıma.
+naklen||Naklederek, nakil yolu ile.
+nakliyat||Taşımacılık.
+nakliye||Taşıma.
+nakş||Nakış, desen. Resim. Duvar resmi.
+nakz||Yok sayma. Bozma, çözme.
+nâlân||İnleyen.
+nâm|نام|Ad, isim. Ün, şöhret.
+nâmahdud||Sınırsız.
+nâmahrem||Mahrem olmayan. Nikah düşmeyen kişi.
+namaz|نماز|Belirli vakitlerde kıyam, rükû ve secdeyle yerine getirilen ibadet.
+namazgâh||Namazlık, üstü açık mesçit.
+nâmdar||Ünlü, namlı.
+nâme||Mektup. Kitap.
+nâmerd||Alçak, aşağılık, namert.|namert
+nâmına||Adına, hesabına.
+nâmus||Irz. Dürüstlük. Yasa.
+nâmuskâr||Namuslu.
+namuskârane||Namusluca, namuslulara yakışır.
+nâmütenahi||Sonsuz, engin.
+namzed||Aday. Nişanlı.|namzet
+nasâra||Hıristiyanlar.
+nasâyih||Öğütler.
+nasib||Pay. Tanrı’nın kula verdiği.
+nasihat||Öğüt.
+nasrâni||Hıristiyan.
+nass|نص|Anlamı açık, kesin hüküm bildiren âyet veya hadis metni.
+nâşî||İleri gelen, kaynaklanan, dolayı.
+nâşir||Yayıncı.
+nâtamam||Tamamlanmamış, yarım kalmış.
+nâtık||Konuşan.
+nâtıka||Konuşma gücü.
+nâtüvân||Güçsüz, zayıf.
+nazar||Bakış. İlgi gösterme, iltifat etme. Bakış açısı.
+nazaran||Göre, nispetle, bakılırsa.
+nazargâh||Bakış yeri. Bakılan yer.
+nazarında||Göre, fikrince, gözünde.
+nazarî||Teorik.
+nazariyat||Teoriler, nazariyeler.
+nazariye||Teori.
+nâzenin||Narin, ince, nazlı.
+nâzır||Bakan. Nezaret eden.
+nâzırlık||Bakanlık.
+nazif||Temiz.
+nâzik|نازك|İnce, hassas, kırılgan.
+nâzikâne||Kibarca, nazikçe.
+nâzil||İnen.
+nazîr||Benzer.
+nazm|نظم|Düzene koyma. Ölçülü ve uyumlu söz, şiir.|nazım
+nebat|نبات|Bitki.
+nebatî||Bitkisel.
+nebî|نبي|Peygamber, kendisine vahiy gelen kimse.
+necabet||Soyluluk.
+necâset||Pislik.
+necat|نجات|Kurtuluş, selâmet.
+necîb||Soylu, asil, kişizade.|necip
+necîs||Pis.
+necm||Yıldız.
+nedâmet||Pişmanlık.
+nefer|نفر|Er, asker. Bir topluluğun tek bir ferdi.
+nefha||Üfürme.
+nefrin||Lanet, ilenç.
+nefsî||Nefis ile ilgili. Subjektif.
+nefy||Sürgün.
+nehâr||Gündüz.
+nehârî||Yatılı olmayan okul.
+nehiy||Olumsuzluk. Yasaklama.
+nehr||Irmak, nehir.
+nehy||Olumsuzluk. Yasaklama.
+nekahet||Hastalıktan sonraki tehlikeli geçiş dönemi.
+nemâ||Gelişme, büyüme, serpilme. Faiz.
+nesc||Doku.
+neseb||Soy.
+nesh||Hükümsüz kılma. Nesih yazı.
+nesîm||Meltem, esinti.
+nesl||Kuşak, nesil.
+nesr||Düzyazı.
+nesren||Düzyazı ile.
+neş’et|نشأت|Ortaya çıkma, doğma, kaynaklanma.|neşet
+neşr||Yayma. Yayınlama. Yayınlanma.
+neşriyat||Yayın.
+neşve||Sevinç.
+netâic||Sonuçlar.
+nevâz||Okşayan.
+nevbahar||İlkbahar.
+nevbet||Sıra, nöbet.
+nevi|نوع|Tür, çeşit.|nev,nev’i,nev’î
+nevm||Uyku.
+nevmîd||Umutsuz.
+nevruz||Yeni gün.
+nevzad||Yeni doğmuş. Bebek.
+nezâfet||Temizlik.
+nezâret||Nazırlık. Gözetme.
+nezd||Yan, yanı. Kat.
+nezih||Temiz.
+nısf||Yarı, yarım.
+niam|نعم|Nimetler.|ni’am
+nifâk||İkiyüzlülük.
+nihâd||Yaratılış, tabiat.
+nihân||Gizli. Gizlice.
+nihayet||Son.
+nihayetsiz||Sonu veya sınırı olmayan, sonsuz.
+nisâ||Kadınlar.
+nisâr||Saçma.
+nisbeten|نسبتا|Bir şeye göre, karşılaştırıldığında.|nispeten
+nisbî||Göreceli.
+nisvân||Kadınlar.
+nisyân||Unutma. Unutulma.
+nişan||İşaret, belirti, iz.
+nişâne||Belirti, işaret.
+nişîn||Oturan.
+niyâz||Yalvarma. Dua.
+nizâ||Kavga, çekişme.
+nizâm||Düzen.
+noksân||Eksiklik. Kusur. Eksik.
+nukûş||Nakışlar, işlemeler.
+nuranî||Nurlu, ışık saçan.
+nusret||Tanrı’nın yardımı. Üstünlük.
+nutfe||Sperma.
+nutk||Nutuk, söylev. Konuşma.
+nübüvvet|نبوت|Peygamberlik.
+nücum||Yıldızlar. Astoroloji.
+nüfus||Nefisler. İnsanlar.
+nüfuz||Etki etme, işleme. Etki gücü.
+nükte|نكته|Dikkatle anlaşılabilecek ince ve derin anlam. İnce söz.
+nümayan||Görünen.
+nümayiş||Gösteri.
+nüsah||Nüshalar.
+nüsha||Yazılı belge. Muska. Süreli yayın sayısı.
+nüve||Çekirdek.
+nüzul||İnme. Felç. Konaklama.
+oruç|اوروج|İmsaktan iftara kadar ibadet niyetiyle yeme, içme ve orucu bozan şeylerden uzak durma.
+örfen||Geleneğe göre.
+örfî||Geleneksel.
+pâre||Parça.
+pâyân||Son.
+pâyânsız||Sonsuz, bitmez tükenmez, engin.
+pâye||Rütbe, derece. Basamak.
+pâyidar||Kalıcı, sağlam, sürekli, devamlı.
+pâyitaht||Başkent.
+pâzâr||Çarşı, pazar. Alışveriş.
+peder||Baba.
+pederâne||Babaca.
+pederî||Babalık. Babaya ait, baba tarafı.
+penah||Sığınma.
+penâhî||Sığınma.
+perdedar||Kapı görevlisi.
+perest||Tapan.
+perestiş||Tapınma. Taparcasına sevme.
+perestişkâr||Tapan. Taparcasına seven.
+perestişkârâne||Taparcasına.
+pergâr||Pergel.
+perîşan||Dağınık. Kötü durumda, perişan.
+pertev||Işık.
+pervâ||Çekinme. Korku.
+pervâne||Pervane böceği. Fırıldak, pervane. Ulak.
+pervâsız||Çekinmeyen. Korkmayan.
+pervaz||Uçma. Saçak.
+perver||Yetiştiren, eğiten, büyüten, besleyen.
+pesend||Beğenen.
+peşin||Önceden.
+peydâ||Ortada, açıkta.
+peyderpey||Peşpeşe, ardy sıra.
+peygamber|پيغمبر|Allah’ın vahyini insanlara bildirmek üzere seçtiği elçi.
+peyk||Ulak.
+peymâ||Yol alan, kateden, ölçen.
+pinhan||Gizli, saklı.
+pîşdar||Öncü.
+pîşe||Meslek. Sanat. Huy.
+pûşîde||Örtülü. Gizli. Kapalı. Örtü.
+püştîban||Destek. Destek veren.
+rabbânî|رباني|Rabbe ait, Allah’ın terbiye ve idaresiyle ilgili.
+rabbî||Tanrım.
+râbıta||Bağ, ilişki, temas. Sıra, düzen.
+râbian||Dördüncüsü.
+rabt||Bağlama.
+râci||Rica eden. Ümitli.
+radıyallahu|رضي الله|Allah razı olsun. Sahâbeyi anarken kullanılan duanın ilk sözü.
+rağbet||İstek. İlgi duyma.
+râhib||Rahip.|rahip
+rahîmiyet|رحيميت|Allah’ın Rahîm isminin ifade ettiği şefkat ve merhamet.
+rahm||Acıma, merhamet. Rahim, döl yatağı.
+rahmâniyet|رحمانيت|Allah’ın bütün varlıkları kuşatan merhameti ve ihsanı.
+rahne||Yarık, gedik. Bozukluk.
+rakîb||Rakip. Binen. Binici.|rakip
+râkiben||Binerek.
+rakik||İnce. Hassas. Köle.
+raks||Dans.
+ramazan|رمضان|Hicrî takvimin oruç tutulan dokuzuncu ayı.
+ramazaniye||Ramazan kasidesi.
+rasad||Gözlem. Gözetleme.
+râsih||Derin din bilgisi olan. Temeli sağlam olan.
+râst||Doğru. Düz. Sağ.
+rauf||Esirgeyici.
+râvi||Rivayet eden. Anlatan, hikaye eden.
+ravza||Bahçe.
+rayb||Kuşku, şüphe.
+râyet||Sancak.
+râyiha||Koku.
+recâ||Ümit. Rica.
+recm||Taşlama, taşa tutma.
+recül||Erkek.
+redd||Geri çevirme. İnkar etme.
+refâh||Bolluk.
+refâkat||Eşlik.
+refik||Arkadaş, yoldaş.
+refîka||Eş, zevce, hayat arkadaşı.
+rehâ||Kurtuluş.
+rehavet||Gevşeklik. Tembellik.
+rehber||Kılavuz.
+reis||Başkan.
+rekz||Dikme.
+remiz||Sembol, işaret, rumuz.
+remz||Sembol, işaret. İmalı konuşma.
+rencîde||İncinmiş.
+rengin||Renkli. Hoş, havalı.
+resâil|رسائل|Risaleler, mektuplar, küçük eserler.|resaili’n
+resm||Resim. Çizme. Fotoğraf. Tören.
+resmen||Resmî olarak. Kesinlikle.
+resul||Elçi. Peygamber.
+reşehat||Sızıntılar.
+revâ||Uygun, layık.
+revâbıt||Bağlar, ilgiler, ilişkiler.
+revac||Yaygınlık, revaç, sürüm.|revaç
+revân||Giden. Akan. Ruh.
+revnak||Parlaklık.
+reyhan||Fesleğen.
+rezâil||Rezaletler.
+rezâlet||Rezillik.
+rezzak|رزاق|Bütün canlıların rızkını veren Allah.
+rıdvan||Cennet. Cennetin kapıcısı.
+rıhlet||Göçüş. Ölme.
+riâyet||Uyma. Sayma.
+riâyetkâr||Saygılı.
+ribâ||Tefecinin aldığı aşırı faiz.
+ricâl||Erkekler. Üst düzeyde bulunanlar.
+rikkat||İncelik, hassaslık. Acıma.
+risalet|رسالت|Elçilik, peygamberlik vazifesi.|risaletü’n
+rivâyât||Rivayetler, söylentiler.
+rivâyet||Nakletme, hikaye etme. Söylenti.
+riyâ||İkiyüzlü.
+riyâkâr||İkiyüzlü.
+riyâkârâne||İkiyüzlüce.
+riyakarlık||İkiyüzlülük.
+riyâset||Başkanlık.
+riyâzet||Nefsinin isteklerine boyun eğmeden yaşama.
+riyâzî||Matematikçi. Matematiksel.
+riyâziyat||Matematik.
+rubûbiyet|ربوبيت|Allah’ın varlıkları yaratıp beslemesi, yetiştirmesi ve idare etmesi.|rububiyyet
+ruhbân||Papazlar.
+rûhî||Ruh ile ilgili. Ruhsal.
+ruhsat||İzin.
+rumûz||İşaretler, semboller.
+rûşen||Aydınlık. Açık, aşikar.
+rutûbet||Nem.
+rücû||Geri dönme.
+rüesâ||Başkanlar, reisler.
+rüfekâ||Arkadaşlar.
+rükn||Direk, sütun. Esas.
+rüşd||Gelişme. Erginlik. Doğru yolda gidiş.
+rüya||Düş.
+rüzgâr||Zaman. Devir.
+sabâvet||Çocukluk.
+sâbık||Eski. Bir önceki.
+sâbıka||Geçmişte kalan suç. Bir insanın geçmişteki hali.
+sabî||Bebek. Küçük çocuk.
+sâbir||Sabırlı.
+sâbit||Kanıtlanmış. Yerinde duran.
+sabûr||Çok sabırlı.
+sâcid||Secde eden.
+sadâ||Ses.
+sadaka|صدقه|Allah rızası için yapılan yardım ve iyilik.
+sadâkat||Bağlılık.
+sadâret||Sadrazamlık.
+sâdât||Seyyitler.
+saded||Konu, asıl mesele.
+sadef||Sedef.
+sâdık||Yürekten bağlı olan. Doğru.
+sâdır||Çıkan.
+sâdis||Altıncı.
+sâdisen||Altıncısı, altıncı olarak.
+sadme||Çarpma, vurma, tokuşma. Musibet.
+sadr||Göğüs. Baş. Başköşe. Sadrazam.
+safahât||Aşamalar.
+safbeste||Sıralanmış, sıra olmuş.
+safdil||Yüreği temiz. Saf.
+safdilâne||Yürek temizliği ile. Safça.
+safdillik||Yürek temizliği. Saflık.
+saff||Sıra, dizi, saf.
+safha||Aşama. Düz olan yüz. Sayfa.
+sâfî||Temiz, arı, halis.
+safvet||Saflık, temizlik, arılık.
+sahâ||Cömertlik, eliaçıklık. Alan.
+sahâbe|صحابه|Hz. Muhammed’i iman ederek görmüş ve Müslüman olarak vefat etmiş kimseler.
+sahâbî||Hz. Muhammed’in sohbetlerini katılan müslüman.
+sahâif||Sayfalar.
+sahî||Cömert, eliaçık.
+sâhib||Bir şeyin maliki, onu elinde bulunduran.|sahip
+sahih||Doğru. Gerçek.
+sâhil||Kıyı.
+sâhir||Büyücü. Büyüleyici.
+sahra|صحرا|Çöl, geniş ve açık arazi.
+sahte||Yapay, yapma. Düzmece. Kalp, sahte.
+sahtekâr||Sahteci. Kalpazan.
+sâik||Sevk eden.
+sâika||Yıldırım.
+sâil||Dilenci. Soran. Akan.
+sâim||Oruçlu.
+sâir||Diğer, başka, geri kalan.
+sakf||Tavan. Çatı.
+sâkıb||Delici. Parlak yıldız.
+sâkıt||Düşük, düşük cenin. Düşen.
+sâkî||İçki sunan. Saka.
+sakil||Ağır. Hoş olmayan, yakışmayan.
+sakim||Hastalıklı, sakat.
+sâkin||Yerleşik. Kendi halinde.
+sâkit||Suskun.
+salâbet||Sağlamlık.
+salâh||Düzgünlük, yolunda gitme. Barış. Dine bağlılık.
+salâhiyet||Yetki.
+salavât|صلوات|Hz. Muhammed’e rahmet ve selâm dilemek için okunan dualar.
+salib||Haç.
+sâlih||Dinin kurallarına uyan.
+sâlik||Tarikat mensubu.
+sâlim||Sağ, esenlik içinde. Sağlam.
+sâlimen||Sağ salim.
+sâlis||Üçüncü.
+sâlisen||Üçüncüsü, üçüncü olarak.
+saltanat|سلطنت|Hükümdarlık, hüküm ve hâkimiyet.
+sâmân||Zenginlik. Huzur. Düzen.
+samed||Her şeyin kendisine muhtaç olduğu, kendisi hiçbir şeye muhtaç olmayan Allah.
+sâmia||İşitme duyusu.
+samîmâne||İçtenlikle.
+samimiyet||İçtenlik.
+sâminen||Sekizincisi, sekizinci olarak.
+sanat|صنعت|Ustalıkla yapma, bir eserde görülen incelik ve hüner.|san’at
+sanâyi||Sanatlar.
+sanem||Put. Put kadar güzel.
+sânevî||İkinci.
+sâni|صانع|Sanatla yapan, yaratan. Allah’ın isimlerinden biri.
+sânî|ثاني|İkinci, sırada birinciden sonra gelen.
+sâniye||Zaman ölçüsünde dakikanın altmışta biri. İkinci.
+sâniyen||İkincisi, ikinci olarak.
+sarâhat||Açıklık.
+sarâhaten||Açıkça.
+sarf||Harcama. Gramer.
+sarfiyat||Harcamalar. Salgılar.
+sârî||Bulaşıcı.
+sarîh||Açık, kuşku götürmeyen.
+sarîhan||Açıkça.
+sarsar||Fırtına.
+sath||Yüzey, satıh.
+sathî||Yüzeysel, üstünkörü.
+satvet||Güçlülük.
+savâb||Doğru. Dürüstlük.
+savb||Yön.
+savlet||Akın, saldırı.
+savm||Oruç.
+savt||Ses.
+sâye||Gölge.
+sâyeban||Gölgelik. Çadır.
+sayfiye||Yazlık.
+sayha||Haykırış.
+saykal||Cila.
+sayyad||Avcı.
+sebât||Yerinden kımıldamama, kararından vazgeçmeme.
+sebâtkâr||Sebat eden.
+sebeb||Sebep, neden.|sebep
+sebebiyet||Sebep olma.
+sebîke||Külçe.
+sebkat||Geçme.
+sebze||Çimenlik.
+secâyâ||Karakterler.
+secde|سجده|Allah’a kulluk için alnı yere koyma.
+secdegâh||Secde edilen yer.
+sedd||Set. Baraj. Engel. Kapama, tıkama.
+sefahet|سفاهت|Zevk ve eğlenceye ölçüsüzce dalma.
+sefâin||Gemiler.
+sefâlet||Sefillik.
+sefâret||Elçilik, büyükelçilik.
+sefer|سفر|Yolculuk, yola çıkış.
+seferber||Savaşa gönderilmiş. Savaşa hazırlanmış.
+seferberlik||Savaşa hazırlanma hali, savaş hali.
+seferî||Yolcu. Savaş ile ilgili.
+sefih||Zevk ve eğlence düşkünü.
+sefil||Aşağılık. Yoksul.
+sefîne||Gemi. Şiir mecmuası.
+sehâ||Cömertlik, eliaçıklık.
+sehâb||Bulut.
+sehâvet||Cömertlik, eliaçıklık.
+sehergâh||Seher vakti.
+sehhâr||Büyüleyici.
+sehl||Kolay.
+sehven||Yanlışlıkla.
+sekene||Oturanlar, sâkinler.
+sekr||Sarhoşluk.
+sekte||Durma. Kesilme.
+selâmet||Esenlik.
+selâse||Üç.
+selâset||Akıcılık.
+selâsil||Zincirler.
+selb||Kapma, kendine çekme. İnkâr etme.
+selef||Öncekiler, önceki görevliler.
+selhhâne||Kesim yeri, mezbaha, salhane.
+selim||Sağlam.
+selîs||Akıcı.
+semâ||Gökyüzü.
+semahat||İyilikseverlik.
+semâvât|سماوات|Gökler, semalar.
+semâvî||Gök ile ilgili. Tanrısal.
+semek||Balık.
+semer||Meyva. Ürün. Sonuç.
+semerât||Meyvalar. Ürünler. Sonuçlar.
+semere||Meyva. Ürün. Sonuç.
+semeredâr||Meyvalı. Ürün veren. Sonuç veren.
+semî||Çok iyi işiten.
+semîn||Değerli. Semirmiş, semiz.
+semt||Taraf. Yöre. Mahalle.
+senâ||Övgü.
+senâhân||Öven.
+senâkâr||Öven.
+senâya||Ön dişler.
+sene|سنه|Yıl.
+sened||Belge. Tapu.|senet
+senedât||Belgeler.
+senevî||Yıllık.
+serâ||Toprak. Saray.
+serâb||Serap.|serap
+serâir||Sırlar.
+serâpâ||Baştan ayağa, bir baştan bir başa, tüm.
+serâser||Bir baştan bir başa.
+serasker||Başkomutan. Savunma bakanı, harbiye nazırı.
+serbeser||Bir baştan bir başa.
+serbest||Özgür. Kayıtsız.
+serbestî||Serbestlik.
+serd||Düzgün dile getirme. Soğuk. Sert, haşin.
+serdâr||Önder. Komutan, başkomutan.
+serefrâz||Başı yüce. Başta gelen.
+serencâm||Son. Başa gelen olay.
+seretân||Yengeç.
+serfirâz||Başı yüce.
+serfürû||Başı önde, başı eğik, itaat eden.
+sergerdan||Başıboş, şaşkın ve ne yapacağını bilemeden dolaşan.
+sergüzeşt||Macera, serüven.
+serî||Hızlı.
+serîr||Taht.
+serkâtib||Başkâtip.
+serkeş||Dikkafalı, inatçı.
+sermâye||Anapara. Genelev kadını.
+sermed||Ebedî, sürekli.
+sermest||Sarhoş.
+sermestî||Sarhoşluk.
+serpuş||Başlık.
+serserî||Aylak. Anlamsız.
+server||Önder, lider, baş.
+servet||Zenginlik, varlık. Ekonomi.
+setr||Örtme, gizleme.
+settâr||Örten. Günahları örten Tanrı.
+sevâbit||Yıldızlar.
+sevâd||Karalık. Karalama, yazma.
+sevâhil||Kıyılar.
+sevdâ||Kara, siyah. İnsan yapısında bulunan dört maddeden biri.
+sevk||Gönderme.
+sevr||Boğa. Öküz. Boğa burcu.
+seyâhat||Gezi.
+seyelân||Akış, akma.
+seyf||Kılıç.
+seyl||Sel.
+seyr||Seyir. Yürüme. Gezi. İzleme.
+seyrân||Gezinme.
+seyrangâh||Gezinti yeri.
+seyyah|سياح|Gezgin, yolcu.
+seyyâl||Akışkan.
+seyyâle||Akıntı. Sıvı.
+seyyar||Taşınabilir. Gezen.
+seyyârât||Gezegenler.
+seyyâre||Gezegen.
+seyyiât|سيئات|Kötülükler, günahlar.
+seyyid||Efendi, önder. Hz. Muhammed’in soyundan gelen kimse.|seyit
+seyyie||Günah. Kötülük.
+sezâ||Layık, yaraşır.
+sıddık|صديق|Çok doğru sözlü, doğruluğu tasdik eden, sadık kimse.
+sıdk||Doğruluk. Kalp temizliği.
+sıfat|صفت|Nitelik, vasıf.
+sığâr||Küçükler. Küçüklük.
+sıhhî||Sağlıkla ilgili.
+sıhhiye||Sağlık işleri dairesi.
+sıklet||Ağırlık. Sıkıntı.
+sıla||Yakınlarını ziyarete gitme özlemi.
+sırât||Yol.
+sırf||Sadece, yalnız.
+sıyâm||Oruç.
+sıyânet||Koruma.
+sihir||Büyü.
+sihr||Sihir, büyü.
+sikke|سكه|Damga, mühür. Madeni para.
+silsile||Zincir. Hanedan. Sıradağ. Dizi.
+sîmâ|سيما|Yüz, görünüş, bir şeyi tanıtan belirgin özellik.
+sinan||Mızrak.
+sîne||Göğüs. Yürek. Uyuklama.
+sînî||Tepsi.
+sinn||Yaş. Diş.
+sinnen||Yaşça.
+sipeh||Ordu. Asker.
+sirâyet||Bulaşma, geçme.
+sîret||Hal ve gidiş. Biyografi.
+sirkat||Hırsızlık.
+sitâyiş||Övgü.
+sitte||Altı.
+siyâdet||Seyyidlik. Efendilik.
+siyâh||Kara.
+siyâset||Devlet işlerini yürütme, yönetme. Politika.
+siyasî||Siyasal. Politikacı.
+sohbet||Konuşma.
+sual|سؤال|Soru, sorma.
+subh||Sabah.
+sudûr||Çıkış. Göğüsler.
+sufûf||Sıralar, saflar.
+suhuf||Sayfalar.
+sukût||Düşüş.
+sulb||Döl, soy. Katı.
+sulehâ||Salih kişiler, iyi amelli kullar.
+sulh||Barış.
+sultân||Hükümdar, hüküm ve yetki sahibi.
+sûretâ||Görünüşte.
+sûsmâr||Kertenkele.
+sutûr||Satırlar.
+suver||Yüzler. Çareler. Biçimler. Tarzlar.
+sübhan||Tanrı.
+sübhanallah|سبحان الله|Allah’ı her türlü eksiklikten uzak tutarım.
+sübhânî||Tanrısal.
+sübût|ثبوت|Sabit olma, kesinleşme, varlığı ortaya çıkma.
+sücûd||Secde etme, yere kapanma.
+süedâ||Kutlu kişiler.
+süfehâ||Alçaklar, sefihler.
+süflî||Aşağı, aşağıda. Adi, bayağı.
+sükkân||Oturanlar, sakinler.
+sükûn||Sakinlik, hareketsizlik.
+sükûnet||Sakinlik, hareketsizlik. Rahatlık.
+sükût||Sessizlik.
+süllem||Merdiven.
+sülûk||Bir yola girme, manevî bir yolda ilerleme.
+sünen||Sünnetler.
+sünnet|سنت|Gelenek, yol. Hz. Muhammed’in sözleri, davranışları ve onayları.
+sünnetullah|سنة الله|Allah’ın yaratılış ve işleyiş için koyduğu düzen ve kanunlar.
+sünûhat||Akla gelenler, içe doğanlar.
+sürat|سرعت|Hız, çabukluk.|sür’at
+süreyya||Ülker, Pervin.
+sürûr|سرور|Sevinç, mutluluk.
+sütûn||Direk.
+süvârî||Binici. Atlı asker. Gemi kaptanı.
+süyûf||Kılıçlar.
+şafak||Güneşin doğacağı sıradaki aydınlık.
+şâhâne||Şahlara yakışır. Şahlarla ilgili.
+şâhenşâh||Şahlarşahı.
+şâheser||Üstün nitelikli eser.
+şâhid||Tanık, tanıklık eden. Bir şeyi doğrulayan delil.|şahit
+şâhika||Doruk.
+şâhrah||Anayol.
+şahs|شخص|Kişi, birey.|şahıs
+şahsen||Bizzet, kendisi.
+şahsî||Kişisel.
+şahsiyet|شخصيت|Kişilik, bir kimseyi diğerlerinden ayıran özellikler.
+şâibe||Leke, kötü iz.
+şaîr||Arpa. Ozan, şair.
+şâiran||Şairler.
+şâirâne||Romantik, şairce.
+şakî|شقي|Bedbaht, kötü yola sapmış kimse. Haydut.
+şâkir||Şükr eden.
+şâkird|شاگرد|Öğrenci, talebe.|şakirt
+şakk||Yarık, çatlak.
+şâmil||Kapsayan.
+şâmme||Koku alma duyusu.
+şarâb||Şarap.|şarap
+şark||Doğu. Doğu, Doğu dünyası.
+şarkî||Doğu, doğu ile ilgili.
+şarkiyat||Doğubilim.
+şart||Koşul. Yemin. Durum.
+şâyân||Layık, yaraşır, yakışık alır.
+şâyed||Belki, şayet.|şayet
+şâyeste||Yaraşır, layık.
+şâyia||Söylenti.
+şe’n|شأن|İş, hâl, durum veya bir şeyin gereği.
+şeâmet||Uğursuzluk.
+şebâb||Gençlik.
+şebîh||Benzer, benzeyen.
+şebnem||Çiy.
+şecâat||Cesaret, yiğitlik.
+şecer||Ağaç.
+şecere|شجره|Ağaç. Bir soyu veya bir şeyin dallanışını gösteren çizelge.
+şecî||Cesur, yiğit.
+şedîd||Şiddetli.|şedit
+şefaat|شفاعت|Allah’ın izniyle bir kimsenin bağışlanması veya derecesinin yükselmesi için aracı olma.
+şeffaf||Saydam.
+şefîk|شفيق|Şefkatli, merhametli.
+şehâdetnâme||Diploma, mezuniyet belgesi.
+şehâmet||Yiğitlik.
+şehd||Bal.
+şehevât||Şehvetler.
+şehid|شهيد|Allah yolunda canını veren kimse. Tanık.|şehit
+şehîr||Ünlü, meşhur.
+şehlâ||Hafifşaşı. Ela gözlü.
+şehr||Şehir, kent. Ay.|şehir
+şehrî||Şehirli, kentli.
+şehristan||Kent, büyük şehir.
+şehvânî||Şehvetle ilgili. Şehvet düşkünü.
+şehvet||Aşırı cinsel istek. Aşırı istek.
+şekk||Kuşku, şüphe.
+şekl||Şekil. Tür. Resim, çizim, kroki.
+şeklen||Şekilce.
+şeklî||Şekle dayanan, biçimsel.
+şekvâ||Şikayet, sızlanma.
+şemâil||Huylar, tavırlar.
+şemme||Çok az.
+şems||Güneş.
+şemsî||Güneşle ilgili. Güneş takvimi.
+şemsiye||Güneşlik.
+şenâat||Kötülük.
+şer’î|شرعي|Dinî hükümlere, İslâm hukukuna ilişkin.|şeri
+şerâfet||Şereflilik. Soyluluk.
+şerâit||Koşullar.
+şerâret||Kötülük, şerlilik.
+şerbet||Şurup.
+şeref||Üstünlük. Kıvanç.
+şerh|شرح|Açıklama, bir metnin ayrıntılı izahı.
+şeriat||Din hükümleri. Doğru yol.
+şerif|شريف|Şerefli, soylu, değerli.
+şerik||Ortak. Okul arkadaşı.
+şerîr||Kötü, şirret. Kötü insan, kötülük eden insan.
+şeşbeş||Altı ve beş.
+şetâret||Neşe.
+şevket||Ululuk.
+şeyâtin||Şeytanlar.
+şeydâ||Mecnun.
+şeyh||Yaşlı, ihtiyar. Tarikat şeyhi.
+şeyhûhet||Yaşlılık.
+şeytan|شيطان|İnsanı kötülüğe yönelten, doğru yoldan uzaklaştırmaya çalışan varlık.
+şeytanet||Şeytanlık, hilekârlık.
+şeytânî||Şeytanlık. Şeytanca.
+şiâr||Slogan. İşaret.
+şiddet||Sertlik. Aşırılık, fazlalık.
+şiddetle||Kuvvetle, güçlü bir biçimde.
+şifâhane||Hastane.
+şifâhen||Sözlü olarak.
+şifâhî||Sözlü olarak.
+şifâyâb||Şifa bulan.
+şikâf||Yarık. Yaran.
+şikâyât||Şikayetler.
+şikâyet||Sızlanma, şikayet.
+şikem||Karın. Mide.
+şiken||Kıran. Kıvrım, büklüm.
+şimâl||Kuzey. Sol.
+şinâs||Tanıyan. Bilen. Sayan.
+şîrin||Tatlı. Şirin, sevimli.
+şirk|شرك|Allah’a ortak koşma.
+şirket||Ortaklık.
+şitâ||Kış.
+şîve||Tarz, usül. Naz, işve. Aksan.
+şöhret||Ün.
+şuâ|شعاع|Işın, bir ışık kaynağından yayılan ışık.
+şuâât||Işınlar.
+şuarâ||Şairler.
+şube||Kol, dal, şube.
+şûrâ||Danışma.
+şûre||Çorak.
+şûristân||Çorak arazi.
+şurûb||Şurup.|şurup
+şuûn|شؤون|İşler, hâller, nitelikler.|şuûnât
+şuur||Bilinç.
+şuursuz||Bilinci olmayan, farkında olmadan davranan.
+şühedâ||Şehitler.
+şükrân||Teşekkür borcu, iyiliğin bilinmesi.
+şümûl||Kapsam. Kapsama.
+şüphe|شبهه|Kuşku, bir şeyden emin olamama.
+şürb||İçme.
+şürû||Başlama.
+şürûr||Kötülükler.
+şüyû||Yayılma. Dağılma. Duyulma.
+ta’zim||Büyük sayma, saygı gösterme.|tazim
+taabbüd||Kulluk, ibadet, tapınma.
+taaccüb||Şaşırma.
+taaddüd||Çokluk. Çoğalma.
+taaffün||Kokuşma.
+taahhüd||Üstlenme.
+taakkul||Akıl erdirme. Akıl etme.
+taallukât||İlgili olanlar. Akraba, yakınlar.
+taâm||Yemek.
+taammüd||Bilerek yapma.
+taammüm||Genelleşme, yayılma.
+taarruz||Saldırı. Sataşma.
+taassub||Fanatiklik, katı yandaşlık. Yobazlık.|taassup
+taaşşuk||Aşık olma.
+taayyün||Ortaya çıkma, belirme.
+tabaka||Kat. Katman. Sınıf.
+tabakât||Katlar. Katmanlar. Sınıflar.
+tâbân||Parlak, aydınlık.
+tabasbus||Yardakçılık, yaltaklanma.
+tâbi||Uyan, bağlı olan, boyun eğen.
+tabiat||Doğa. Huy, yaratılış.
+tabib||Doktor.|tabip
+tabîî||Doğal. Doğal olarak.
+tabîiyyûn||Natüralistler.
+tabir|تعبير|İfade, söyleyiş biçimi. Rüya yorumlama.|ta’bir
+tâbirat||Yorumlar. Terimler. Deyişler.
+tacir||Tüccar, ticaret yapan.
+taciz||Rahatsız etme.
+tadâd||Sayı. Sayma.|ta’dad
+tafsil||Ayrıntılı açıklama.
+tafsilât||Ayrıntılı açıklama. Ayrıntı.
+tafsilâtıyla||Bütün ayrıntılarıyla.
+tafsilatlı||Ayrıntılı.
+tafsîlen||Ayrıntılı olarak.
+tagaddî||Beslenme.
+tagallüb||Zorbalık.
+tagayyür||Değişme, başkalaşma.
+tâğî||İsyancı.
+tağlît||Yanıltma.
+tâğût||Büyücü. Şeytan.
+tağyîr||Değiştirme, başkalaştırma.
+tağyîrât||Değişiklikler.
+tahaccür||Taşlaşma.
+tahaddüs||Sezgi. Meydana gelme.
+tahakkuk||Gerçekleşme.
+tahakküm||Hükmetme, hükmü altında tutma.
+tahâret||Temizlik. Temizlenme.
+taharrî||Arama. Araştırma.
+taharriyât||Araştırmalar.
+tahassür||Özlem duyma. Üzülme.
+tahassüs||Duygulanma, hislenme.
+tahavvül||Değişim.
+tahavvülât|تحولات|Bir hâlden başka bir hâle geçişler, değişimler.
+tahayyül||Hayal etme.
+tahayyülât||Hayal etmeler, hayale dalışlar.
+tahayyür||Hayranlık.
+tahdîd||Sınırlandırma.
+tahdîdât||Sınırlandırmalar, kısıtlamalar.
+tahfîf||Hafifletme.
+tâhir||Temiz.
+tahkîkat||Araştırmalar.
+tahkikî||Araştırmaya ve delile dayanan.
+tahkim||Sağlamlaştırma.
+tahkîmât||Sağlamlaştırmalar. Sağlamlaştırılmış yer.
+tahkir|تحقير|Aşağılama, küçük görme.
+tahlîl||Ayrıştırma, çözümleme, analiz.
+tahlîs||Kurtarma.
+tahliye||Boşaltma. Salıverme.
+tahmîl||Yükleme. Sorumluluk verme.
+tahmînen||Tahminle, aşağı yukarı.
+tahmînî||Tahmin edilen.
+tahrib||Yıkma, harap etme.|tahrip
+tahrîbât||Yıkmalar, yıkımlar.
+tahrîf||Üstünde kalem oynatarak bozma, asıl anlamını bozma.
+tahrîk||Hareket ettirme, oynatma. Kışkırtma.
+tahrim||Yasaklama. Yasaklanma.
+tahrir||Yazma. Yazılma. Kitap yazma. Serbest bırakma.
+tahrîrî||Yazılı.
+tahsil||Elde etme. Öğrenim.
+tahsildar||Vergi memuru.
+tahsin||Beğenme, güzel bulma, takdir etme.
+tahsis||Özgü kılma, ayırma.
+tahsisat||Ödenek.
+tahşiye||Haşiye yazma.
+taht||Alt, aşağı. Saltanat koltuğu. Saltanat makamı.
+tahvil||Değiştirme. Borç senedi.
+tahvîlât||Tahviller, borç senetleri.
+tâib||Tövbekâr, tövbe eden.
+tâife||Zümre. Tayfa. Kavim.
+takaddüm||Öncelik. Öne geçme.
+takallüs||Kasılma.
+takattur||Damlama.
+takayyüd||Bağlanma. Özen gösterme.
+takbîh||Ayıplama, çirkin görme.
+takdim||Sunma, sunuş. Öne alma.
+takdime||Sunuş. Armağan.
+takdir||Değerlendirme. Beğenme. Tanrı’nın isteği.
+takdîs||Kutsama, ululama.
+takiben||Takip ederek, izleyerek.
+taklîd||Taklit, öykünme. Sahte.|taklit
+taklîden||Öykünerek, taklit ederek.
+taklidî||Araştırmadan başkasına uymaya dayanan.
+taklîl||Azaltma, kısma. Azaltılma, kısılma.
+takrîb||Yaklaştırma.
+takrîben||Yaklaşık olarak.
+takrîbî||Yaklaşık olarak.
+takrîr||Yerleştirme. Anlatma. Önerge. Sağlama.
+takrîz||Eleştiri. Borç verme. Kitaba beğeni yazısı yazma.
+taksîm||Bölme. Bölüm. Bölü.
+taksimat||Bölümlendirme, bölme.
+taksîr||Kısaltma. Kusur.
+taksîrât||Kusurlar.
+takviye||Kuvvetlendirme.
+talâk||Boşama. Boşanma.
+tâlân||Talan, yağma.
+taleb||İsteme, istek.|talep
+talebe|طلبه|Öğrenci, ilim öğrenen kimse.
+tâlib||İstekli.|talip
+tâlimat|تعليمات|Bir işin nasıl yapılacağını bildiren emirler, yönergeler.
+taltif||Ödüllendirme. Gönlünü alma.
+tamâm||Tam. Bitiş, sona erme. Bütün.
+tamâmen||Tümüyle.
+tamâmıyla||Tümüyle, tamamen.
+tâmme||Tam, eksiksiz.
+tanbûr||Tambur.
+tanîn||Tınlama, tını.
+tanzîf||Temizleme.
+tanzîfât||Temizlik işleri.
+tanzîm||Düzenleme, tertipleme.
+tanzîr||Benzetme. Nazire yazma.
+taraf||Yön. Ülke. Muhatap iki kişiden her biri. Yer.
+tarafeyn||İki taraf.
+tarafgîr||Yan tutan, yandaş.
+tarassud||Gözleme.
+tarâvet||Tazelik.
+tard||Kovma. Görevden uzaklaştırma.
+tarh||Atma. Düzenleme. Desen. Plan.
+târık||Çulpan, Zühre, Venüs.
+tarîk||Yol. Yöntem. Meslek. Tarikat.
+tarîkat|طريقت|Yol, usul. Tasavvufta manevî eğitim yolu.
+tarz||Şekil, biçim. Yöntem.
+tasallut||Musallat olma.
+tasannu||Yapmacık.
+tasarruf|تصرف|Bir şey üzerinde yetki kullanma, onu yönetme ve dilediği gibi işleme.
+tasavvufî||Tasavvuf ile ilgili.
+tasavvur||Zihinde kurma.
+tasavvurât||Tasavvurlar.
+tasfiye||Arıtma. Temizleme.
+tashih||Düzelti.
+tasnîf||Sınıflandırma.
+tasrîf||Fiil çekimi.
+tasrîh||Açıkça belirtme.
+tasrîhen||Açıkça bildirerek.
+tasvib||Uygun görme.|tasvip
+tasvîr||Resmetme. Resim. Niteleme.
+tatbîk||Uygulama.
+tatbîkat||Uygulamalar.
+tatbîkî||Uygulamalı.
+tathîr||Temizleme.
+tathîrat||Temizlik.
+tatlîk||Boşama.
+tatmin||Doyurma. Doyma.
+tatvîl||Uzatma.
+tâûn||Veba.
+tavâf||Etrafında dönme.
+tavâif||Zümreler. Tayfalar. Kavimler.
+tavassut||Aracılık.
+tavattun||Yerleşme, yurt tutma.
+tavk||Kolye, gerdanlık. Tasma.
+tavr||Tavır.
+tavsîf||Vasıflandırma, niteleme.
+tavsiye||Vasiyet etme. Ismarlama. Öğüt verme.
+tâvus||Tavus kuşu.
+tavzîf||Görevlendirme.
+tavzîh||Açıklama.
+tayr||Kuş.
+tayy||Geçip gitme. Katlama, dürme. Silme. Yok etme.
+tayyâr||Uçucu.
+tayyâre||Uçak.
+tayyib||Güzel, hoş.
+tayyibe||İyi davranış.
+tazallüm||Sızlanma, yakınma.
+tazammun||İçinde bulundurma. Kefil olma.
+tâze||Körpe, taze. Genç. Yeni.
+tâziyân||Araplar.
+tâziyâne||Kırbaç. Tezene.
+tazmînât||Zarar ödemeleri, tazminat.
+tazyik|تضييق|Baskı, sıkıştırma.
+teâkub||Birbirini izleme.
+teâlî||Yükselme.
+teânuk|تعانق|Kucaklaşma, birbirine sıkıca bağlanma.
+teârüf||Birbirini bilme. Herkesçe bilinme.
+teâvün|تعاون|Birbirine yardım etme, yardımlaşma.
+tebaa||Uyruk, teba.
+tebâh||Yok olmuş. Yıkılmış. Bozulmuş, çürümüş.
+tebahhur||Buharlanma. Göllenme. Derin bilgi sahibi olma, uzmanlaşma.
+tebcîl||Ululama.
+tebdîl||Değiştirme, dönüştürme, değişiklik.
+tebeddül||Değişim.
+tebeddülât||Değişimler, değişiklikler.
+tebellüğ||Alma.
+teberru||Bağış.
+teberruât||Bağışlar.
+teberrük||Mübarek görme, kutlu sayma.
+teberrüken||Mübarek görerek,uğur sayarak.
+tebessüm||Gülümseme.
+tebeyyün||Ortaya çıkma, anlaşılma.
+teblîğ||Bildiri. Yetiştirme.
+teblîğât||Bildiriler.
+tebrie||Arındırma, temize çıkarma.
+tebrîk||Kutlama, hayırlı ve bereketli olmasını dileme.
+tebrîkât||Kutlamalar.
+tebrîkname||Kutlama yazısı.
+tebşîr||Müjdeleme.
+tecâhül||Bilmezlikten gelme.
+tecâvüb|تجاوب|Birbirine karşılık verme, cevaplaşma.|tecavüp
+tecâvüz||Haddini aşma, sınırı geçme. Sarkıntılık etme.
+tecdîd||Yenileme. Yenilenme.
+teceddüd||Yenilenme, yenilik.
+tecellîgâh||Görünme yeri, zuhur yeri, ortaya çıkış yeri.
+tecelliyât|تجليات|Görünmeler, belirmeler. Allah’ın isim ve sıfatlarının eserlerdeki yansımaları.
+tecemmu||Toplanma, bir araya gelme.
+tecemmül||Süslenme.
+tecerrüd||Bekarlık. Çıplaklık. Soyutlanma.
+tecessüm||Cisimleşme, şekillenme.
+tecessüs||Araştırma. Merak.
+tecevvüf||Kofluk.
+tecezzî||Bölünme, parçalanma, ayrışma.
+techîl||Bilgisizliğini çıkarma.
+tecrîd||Soyutlama.|tecrit
+tecrübe||Deneme, sınama. Deneyim.
+tecvîz||Uygun görme. İzin verme.
+tecziye||Cezalandırma.
+tedâbir||Çareler, tedbirler.
+tedâfü||Savunma.
+tedâfüî||Savunma ile ilgili.
+tedâhül||Karışma. Yığılışma.
+tedâî||Çağrışım.
+tedârik|تدارك|Sağlama, hazırlama, edinme.
+tedarikât||Hazırlıklar.
+tedâvül||Dolaşım.
+tedbir|تدبير|Bir işi sonuçlarını düşünerek düzenleme, önlem alma.
+tedennî||Gerileme, alçalma, düşüş.
+tederrüs||Ders alma.
+tedrîcen||Gitgide, adım adım, yavaş yavaş.
+tedrîcî||Yavaş yavaş, azar azar, gittikçe.
+tedrîs||Ders verme.
+tedrîsât||Öğretim.
+teeddüb||Utanma, terbiye ile çekinme.
+teehhül||Evlenme. Evcilleşme.
+teehhür||Gecikme.
+teemmül||Enikonu düşünme.
+teennî||Yavaşlama, duraksama. Dikkat gösterme.
+teessüf||Üzülme, hayıflanma.
+teessür||Üzülme, üzüntü. Etkilenme.
+teessüs||Kurulma.
+tefâvüt||Farklılık.
+tefehhüm||Anlama.
+tefekkürât||Düşünmeler, düşünceler.
+tefelsüf||Felsefe yapma.
+teferruat||Ayrıntılar.
+tefessüh||Çürüme, çürüyerek dağılma.
+tefevvuk||Üstünlük.
+tefhîm||Yüceltme, ululama. Anlatma.
+tefrîh||Ferahlık verme.
+tefrîk||Ayırma, ayırdetme.
+tefrika||Bölücülük. Ayrılma. Bölüm bölüm yayınlama.
+tefriş||Döşeme.
+tefrît|تفريط|Gereğinden az yapma, ölçünün altında kalma, ihmal.|tefrit
+tefsirât||Yorumlar.
+teftiş||Denetleme.
+tefviz||Birine bırakma. İhale etme.
+tegafül||Bilmezlikten gelme, anlamazlıktan gelme.
+tehâcüm||Saldırı. Üşüşme.
+tehâlüf||Uygunsuzluk, uymama. Farklılık.
+tehâsum||Birbirine düşmanlık gütme.
+tehâvün||Hafife alma.
+tehcîr||Göçe zorlama, göç ettirme.
+tehdîd||Gözdağı.|tehdit
+tehî||Boş. Anlamsız, yararsız.
+tehzîb||Süsleme.
+tekabül||Karşılama.
+tekâlîf||Öneriler, teklifler. Vergiler. İbadetler.
+tekâmül||Olgunlaşma. Evrim.
+tekâsüf||Yoğunlaşma. Koyulaşma.
+tekâsül||Üşengeçlik, tembellik.
+tekâüd||Emeklilik.
+tekbîr||Allahuekber deme.
+tekdîr||Azarlama. Bulandırma.
+tekebbür||Büyüklük taslama.
+tekeffül||Kefil olma.
+tekellüm||Konuşma.
+tekemmül||Tamamlanma. Olgunlaşma.
+tekerrür||Tekrarlanma.
+tekessür||Çoğalma.
+tekeyyüf||Keyiflenme.
+tekfîr||Kafirlikle suçlama.
+teklîf||Öneri. Vergi.
+teklîfât||Öneriler.
+tekmîl||Tamamlama. Bütün, tüm.
+tekmile||Ek.
+tekrâr||Yine.
+tekrâren||Tekrar tekrar.
+tekrîm||Saygı gösterme.
+tekrîr||Tekrarlama.
+teksîf||Yoğunlaştırma. Toplama.
+teksîr||Çoğaltma.
+tekvîn||Yaratma, var etme.
+tekye||Tekke.
+tekzîb||Yalanlama.|tekzip
+telâfî||Zarar karşılama.
+telâkî||Buluşma, görüşme.
+telakkî||Anlayış, görüş, değerlendirme.
+telakkiyât||Görüşler, anlayışlar, değerlendirmeler.
+telâtum||Çalkantı.
+telebbüs||Giyinme.
+telef||Ölme. Boşa gitme.
+telehhüf||Yanıp yakılma.
+televvün||Yanardönerlik.
+telhîs||Kısaltma. Özetleme.
+telif|تأليف|Bir eser yazma, bir araya getirme, uzlaştırma.|te’lif
+telkîh||Aşılama.
+telkîn||Öğretme, kulağına anlatma.
+telkînî||Telkine dayalı.
+telmîh||Gönderme, îmâlı anlatma.
+telmîhât||Göndermeler, îmâlı anlatmalar.
+telmîhen||Göndermede bulunarak.
+temâdî||Uzama, sürme.
+temâs||Dokunma.
+temâsül||Benzeşme.
+temâşâ||Seyretme.
+temaşagâh||Seyir yeri.
+temâyül||Eğilim.
+temâyülât||Eğilimler.
+temâyüz||Seçkinlik, üstünlük, ayrıcalık.
+temcîd||Ululama.
+temdîd||Uzatma. Süre uzatma.
+temekkün||Yerleşme.
+temelluk||Yaltaklanma.
+temellük||Mülk edinme.
+temennî||İstek, arzu.
+temerküz||Toplanma, yığılışma.
+temerrüd||Dikbaşlılık, direniş.
+temevvüc||Dalgalanma.
+temeyyüz||Kendini gösterme, sivrilme, ayrıcalık kazanma.
+temîn||Sağlama, elde etme. Güven verme.
+temînât||Güvence parası.
+temkîn||İhtiyatlı davranma. Sağlamlık. Ağırbaşlılık.
+temlîk||Mülk verme, mülk edindirme.
+temsîlât|تمثيلات|Temsiller, benzetmeler ve açıklayıcı örnekler.
+temyîz||Ayırdetme. Seçme.
+tenâkus||Eksilme, azalma.
+tenâkuz||Çelişki.
+tenâkür||Antipati.
+tenâsüb|تناسب|Birbiriyle uyumlu ve ölçülü olma.|tenasüp
+tenâsüh||Ruhun bedenler arası göçü.
+tenâsül||Üreme, üreyiş.
+tenbîh||Uyandırma. Uyarı, tembih.
+tenbîhât||Uyarılar, tembihler.
+tenebbüh||Uyanma. Uyarım.
+tenebbüt||Bitme, yeşerme.
+teneffür||Nefret etme, iğrenme.
+teneffüs||Soluk alma.
+tenevvür||Aydınlanma.
+tenezzüh||Gezinti.
+tenezzül||Alçalma. Alçakgönüllülük.
+tenezzülen||Alçakgönüllülükle.
+tenhâ||Tek başına, yalnız. Boş yer, yssız yer.
+tenkîd||Eleştiri.|tenkit
+tenkîdât||Eleştiriler.
+tenkîl||Uzaklaştırma. Ortadan kaldırma. Cezalandırma.
+tenkîs||Azaltma, eksiltme.
+tenmiye||Geliştirme, artırma, nemalandırma.
+tensîb||Uygun görme.
+tensîk||Düzenleme, tertip etme.
+tenvîm||Uyutma.
+tenvîr||Aydınlatma, ışıklandırma. Düşünce yoluyla aydınlatma.
+tenzîh||Arındırma, uzak tutma, kusur kondurmama.
+tenzîl||İndirme. İndirim.
+terahhum||Acıma, merhamet etme.
+terakkî||İlerleme, yükselme, gelişme.
+terakkiyât||İlerlemeler.
+terâküm||Birikim, birikme, yığılma.
+terbiye||Yetiştirme, eğitme, geliştirme. Görgü.
+terbiyevî||Eğitimsel.
+tercîh||Yeğleme.
+tercüman||Çevirmen. Duyguları, görüşleri dile getiren.
+tereddüd||Gidip gelme. İkirciklenme.|tereddüt
+terekküb||Oluşum. Bileşim.|terekküp
+terennüm||Şarkı söyleme, şakıma. Dile getirme.
+teressüb||Tortulanma.
+terettüb||Gerekme. Üzerine görev düşmek.|terettüp
+tergîb||Rağbet ettirme, istek uyandırma.
+terhis||İzin verme. Askerlik süresi dolanı serbest bırakma.
+terk||Bırakma. Vazgeçme. Ayrılma.
+terkîb||Birleştirme, terkip.|terkip
+ters||Korku.
+tersîb||Tortulandırma.
+tersîm||Resmetme, resimleme.
+tertîb||Dizme. Düzen. Hazırlama, düzenleme.|tertip
+tervîc||Yaygınlaştırma, rayiç kılma. Değerini artırma.|terviç
+terzîk||Rızıklandırma.
+terzîl||Rezil etme.
+tesâdüf||Rastlama. Rastlantı.
+tesâdüfen||Rastlantı eseri, rastgele.
+tesâdüfî||Rastlantı eseri, rastgele.
+tesâdüm||Çarpışma, tokuşma.
+tesâhub||Sahip çıkma. Arkadaşlık etme.
+tesânüd|تساند|Birbirine dayanma, dayanışma.|tesanüt
+tesâvî||Eşitlik.
+tesâvîr||Resimler, tasvirler.
+tesbît||Sağlamlaştırma, tutturma. Kanıtlama.
+tesellîkâr||Avutan, teselli veren.
+teselsül||Zincirleme.
+tesettür||Örtünme.
+teshîl||Kolaylaştırma.
+teshîlât||Kolaylıklar.
+teshir|تسخير|Boyun eğdirme, hizmete verme.
+tesir|تأثير|Etki, bir şey üzerinde değişiklik meydana getirme.|te’sir
+teskîn||Yatıştırma, sakinleştirme.
+teslîh||Silahlandırma. Silahlandırılma.
+teslîm|تسليم|Kabul etme, boyun eğme. Bir şeyi sahibine verme.
+teslimiyet|تسليميت|Boyun eğme, güvenip kendini bırakma.
+teslîs||Üçleme.
+tesmîm||Zehirleme. Zehirlenme.
+tesmiye||Adlandırma.
+tesvîd||Karartma. Müsvedde yazma.
+tesviye||Eşitleme. Düzleme. Sonuçlandırma. Hesap kapatma.
+teşâbüh|تشابه|Birbirine benzeme, benzerlik.
+teşbîh||Benzetme.
+teşdîd||Şiddetlendirme, arttırma, çoğaltma.
+teşebbüs||Girişim.
+teşebbüsât||Girişimler.
+teşekkül||Oluşma, oluşum.
+teşekkürât||Teşekkürler.
+teşerrüf||Şereflenme.
+teşevvüş||Karışıklık.
+teşhîr||Meşhur etme. Sergileme. Sergilenme.
+teşhîs||Ayırt etme. Kişilik kazandırma. Tanı.
+teşkîl||Şekillendirme, oluşturma. Kurma.
+teşrîf||Şereflendirme. Gelme.
+teşrîfât||Protokol.
+teşrîfatçı||Protokol görevlisi.
+teşrîh||Açma. Açılama, şerh etme. Otopsi. Anatomi.
+teşrîk||Ortak etme.
+teşvîk||Şevklendirme.
+teşvîkât||Teşvikler.
+tetâbuk||Uyma, uygun düşme.
+tetimme||Tamamlayıcı ek.
+tetkik|تدقيق|Dikkatle araştırma, inceleme.
+tevâfuk|توافق|Birbirine uygun düşme, denk gelme.
+tevafukât||Birbirine uygun düşen durumlar, anlamlı denklikler.
+tevaggul||Sürekli uğraşı.
+tevahhuş||Korku, korkma.
+tevakki||Sakınma, korunma, çekinme.
+tevakkuf||Durma.
+tevâlî||Kesintisiz sürme, birbirini izleme.
+tevârîh||Tarihler.
+tevârüs||Miras alma.
+tevâtür|تواتر|Bir haberin, yalan üzerinde birleşmeleri düşünülemeyecek kadar çok kişi tarafından aktarılması.
+tevâzu||Alçakgönüllülük.
+tevâzün||Denklik.
+tevbe||Tövbe.
+tevbîh||Azarlama, azar.
+tevcîh||Yöneltme, yönlendirme. Yorumlama. Rütbe verme.
+teveccüh||Yönelme, dönme. İlgi gösterme.
+tevehhüm|توهم|Gerçekte olmayan bir şeyi var sanma, kuruntuya kapılma.
+tevellüd||Doğma. Doğum. Doğum tarihi.
+tevessü||Genişleme.
+tevessül||El atma, girişme. İnanma. Sarılma.
+tevfik|توفيق|Başarıya ulaştırma, Allah’ın yardımıyla muvaffak olma.
+tevfîkan||-e göre, uyarak, bakılarak.
+tevhidî||Allah’ın birliğiyle ilgili.
+tevkîf||Durdurma, alıkoyma, tutuklama.
+tevlîd||Doğurtma, üretme. Meydana getirme.
+tevsi||Genişletme, yayma.
+teyakkuz||Uyanıklık.
+teyemmün||Uğur sayma.
+teyid|تأييد|Destekleme, doğrulama.|teyit
+tezâd||Zıtlık, çelişki.|tezat
+tezâhür||Ortaya çıkma, belirme.
+tezâhürât||Ortaya çıkışlar, oluşlar. Destekler.
+tezâyüd||Artma, çoğalma.
+tezekkür|تذكر|Hatırlama, düşünüp öğüt alma.
+tezelzül||Sarsılma, sarsıntı.
+tezevvüc||Evllilik, evlenme.
+tezkâr||Anma hatırlama.
+tezkîr||Hatırlatma.
+tezlîl||Aşağılama, zelil etme.
+tezvîr||Arabozuculuk.
+tezyîd||Arttırma.
+tezyîn||Süsleme. Süslenme.
+tezyînat||Süslemeler, süsler.
+tıbb||Tıp.
+tıbbiye||Tıp fakültesi, tıp okulu.
+tıfl||Küçük çocuk.
+tılsım||Gizli bir sırrı olduğu düşünülen şey. Anlaşılması güç sır.
+tıynet||Mizaç.
+tilâvet||Güzel Kur’ân okuma.
+timsâl||Resim. Sembol.
+timsâlî||Sembolik.
+tiryâk||Panzehir. Afyon.
+tiryâkî||Esrarkeş. Sigara tutkunu.
+tufeylî||Parazit.
+tuğyân||Taşkınlık, azgınlık. Taşkın.
+tullâb||Öğrenciler.
+tulû||Doğuş.
+tulûât||Doğaçlamalar.
+turuk||Yollar.
+tûtî||Papağan, dudu kuşu.
+tuyûr||Kuşlar.
+tüccâr||Tacirler.
+türâb||Toprak.
+ubûr||Geçiş.
+udûl||Vazgeçme.
+ufûnet||Yangı. Kötü koku.
+uhde||Sorumluluk.
+uhrâ||Başka, diğer.
+uhuvvet||Kardeşlik.
+ukalâ||Akıl sahipleri.
+ukbâ||Ahiret.
+ukde||Düğüm. Gönül üzüntüsü. Sorun.
+ukûbet||Ceza.
+ukûl||Akıllar.
+ulemâ||Bilginler.
+ulûhiyet|الوهيت|İlâhlık, ibadete lâyık olma.|uluhiyyet
+ulûm||İlimler.
+ulüvv||Yücelik.
+ulvî||Yüce.
+ulyâ||Çok yüce. Yukarı, üst.
+umde||Dayanak. İlke, prensip.
+ummân||Okyanus.
+umûm||Genel. Halk. Tüm.
+umûmen||Genellikle.
+umûmî||Genel.
+umûr||İşler.
+unsur||Eleman.madde. Topluluk.
+urefâ||Arifler.
+urûc||Yükselme, göklere ağma.
+urve||Kulp.
+usâre||Özsuyu.
+usûl||Asıllar. Yöntem, yol yordam, metod.
+usûlî||Metodik.
+uyûb||Kusurlar.
+uyûn||Gözler.
+uzlet||Köşesine çekilme.
+uzmâ||Büyük, çok büyük.
+uzvî||Organik.
+ücret||Hizmet karşılığında verilen para.
+üdebâ||Edipler.
+ülfet||Alışkanlık, aşinalık. Yakınlık ve dostluk.
+ümem||Ümmetler.
+ümerâ||Emirler.
+ümîd||Ümit, umut.|ümit
+ümrân||Bayındırlık, kalkınma.
+ünûset||Dişilik.
+üryân||Çıplak, anadan doğma.
+üserâ||Tutsaklar, esirler.
+üslûb||Anlatım tarzı.|üslup
+üstâd|استاد|Hoca, öğretici, bir ilim veya sanatta usta olan kimse.|üstat
+üstâdâne||Ustaca.
+vaad|وعد|Bir işi yapacağına söz verme, verilen söz.|vaat
+vâbeste||Bağlı.
+vâcib|واجب|Zorunlu olan, yapılması gereken.|vacip,vâcibü’l
+vâcibe||Gereken, yapılması gerekli olan.
+vâdî||Nehir yatağı. Saha, alan.
+vahdânî||Tanrı’nın birliği ile ilgili.
+vahdâniyet|وحدانيت|Allah’ın bir ve benzersiz oluşu.
+vâhî||Yararsız.
+vâhid||Tek, bir tane. Tek, biricik.
+vâhidiyet|واحديت|Allah’ın birliğinin bütün varlıklarda bir arada görünmesi.|vahidiyyet
+vahîm||Korkunç.
+vahiy|وحي|Allah’ın peygamberlerine bildirdiği ilâhî mesaj.|vahy
+vahşet||Yabanîlik. Korku.
+vahşî||Yabanî. Acımasız.
+vâiz||Vaaz veren, dinî öğütler eden.
+vakar||Ağırbaşlılık.
+vakf||Durma, duruş. Durdurma. Vakıf. Adama.
+vâkıa||Olay. Gerçek.
+vâkıât||Olaylar.
+vâkıf||Vakfeden. Anlamak, bilmek.
+vâki||Olan, meydana gelen, gerçekleşmiş olan.
+vâlide||Anne, ana.
+vâlideyn||Anababa.
+vâlih||Şaşkın.
+varak||Yaprak. Kağıt. Plaka.
+varaka||Belge. Bir yaprak.
+vâreste||Kurtulmuş, rahat. Uzak.
+vârid||Gelen, ulaşan. Sözkonusu.
+vâridât||Kazanç, gelir.
+vâris||Mirasçı.
+varta||Uçurum. Tehlike.
+vasat||Orta. Ortalama.
+vasatî||Ortalama. Orta.
+vasf||Nitelik, özellik. Övgü.
+vâsıl||Ulaşan, kavuşan, gelen.
+vâsıta||Aracı. Araç, alet.
+vasl||Ulaşma. Kavuşma, vuslat. Bağlama, ulama.
+vassaf||Öven, anlatan, tavsif eden.
+vatan||Yurt.
+vatandaş||Yurttaş.
+vatanî||Yurt ile ilgili.
+vâveylâ||Yazık, eyvahlar olsun. Çığlık.
+vâzıh||Açık, net.
+vâzıhan||Açıkça, açık olarak.
+vazîfedâr||Görevli.
+vecd||Coşku.
+veche||Yüz. Yön, taraf.
+vecîbe||Yapılması gereken, görev.
+vecih|وجه|Yüz, yön, taraf. Bir konuyu ele alış biçimi.|vech
+veciz|وجيز|Kısa ve özlü.
+vecîze||Özdeyiş.
+vedâ||Ayrılış, ayrılma.
+vedîa||Emanet.
+vefâ||Sözünde durma. Dostluğu sürdürme.
+vefâdâr||Vefalı.
+vefâkâr||Vefalı.
+vefât||Ölüm.
+vehb||Bağış, vergi.
+vehbî||Tanrı vergisi.
+vehhâb||Çok bağışlayıcı Tanrı.
+vehim|وهم|Gerçeğe dayanmayan düşünce, kuruntu.|vehm
+vehmî||Kuruntuya dayalı, evham üstüne kurulmuş.
+vekâlet||Vekillik. Bakanlık. Avukatlık.
+vekâleten||Vekil olarak.
+vekâletnâme||Vekillik belgesi.
+vekil||Avukat. Biri tarafından yetki verilmiş. Bakan.
+velâdet||Doğum. Doğum günü.
+velâyet|ولايت|Velîlik, Allah’a yakınlık. Koruyup gözetme.
+velev||Olsa da.
+velhâsıl||Kısaca, sözün kısası.
+velî||Ermiş, velî. Çocuktan sorumlu olan. Ama, fakat.
+velvele||Gürültü patırtı.
+verâ||Öte.
+verâset||Varislik.
+verem||Şişkinlik, şiş. Verem, tüberküloz.
+verese||Varisler, mirasçılar.
+vesâil||Sebepler.
+vesâit||Araçlar. Aracılar.
+vesâyâ||Vasiyetler.
+vesîka||Belge.
+vesselâm|والسلام|Ve selâm olsun. Söz sonunda “işte o kadar” anlamında da kullanılır.
+veyl||Yazık, yazıklar olsun, eyvahlar olsun.
+vezâif||Görevler, ödevler.
+vezîr||Eskiden bakanlık görevini üstlenen kişi.
+vezn||Ağırlık.
+vicdân||İyi ile kötüyü ayırt edip değerlendirme duygusu.
+vicdânen||Vicdan bakımından.
+vikâye||Koruma.
+vilâyât||Vilayetler.
+vîrân||Yıkık, harap olmuş. Yıkıntı, harabe.
+vîrâne||Yıkıntı alan, harap yer, harap bina.
+vird||Dua.
+visâl||Ulaşma, varma. Kavuşma, vuslat.
+vukûât||Olaylar. Polisiye olaylar.
+vukûf||Bir konu hakkında geniş bilgi sahibi olma.
+vukufsuz||Bilgisiz.
+vuslat||Ulaşma. Kavuşma.
+vustâ||Orta, iç.
+vusûl||Ulaşma, gelme.
+vuzûh||Açıklık.
+vücûb|وجوب|Zorunluluk, var olması veya yapılması gerekli olma.|vücup
+vücûh||Yüzler. Şekiller, tarzlar. Yüzeyler. İleri gelenler.
+vükelâ||Vekiller. Bakanlar.
+vürûd||Giriş, geliş.
+vüskâ||Sağlam.
+vüsûk||Sağlamlık. Güvenilirlik.
+yâbis||Kuru.
+yağmâ||Talan, çapul.
+yâhud||Yahut.|yahut
+yakaza||Uyanıklık.
+yakînen||Kesin olarak.
+yâkût||Kırmızı renkli değerli taş.
+yakzân||Uyanık.
+yârân||Dostlar, arkadaşlar.
+yâver||Yardımcı.
+yegân||Birler.
+yegâne||Biricik.
+yekpâre||Tek parça. Bütün.
+yeksân||Bir şekilde. Birlikte.
+yekûn||Toplam.
+yemîn||Sağ, sağ yön. Ant, yemin.
+yesâr||Sol, sol taraf.
+yetîm||Biricik, tek.
+yevm||Gün.
+yevmî||Günlük, gündelik.
+yezdân||Tanrı.
+yümn||Uğur.
+yüsr||Kolaylık. Zenginlik.
+zâbıta||Güvenlik görevlisi.
+zâbit||Subay.
+zâbitân||Subaylar.
+zâde||Doğmuş. Evlat.
+zafer||Üstünlük kazanma.
+zâhib||Giden. Sanıya kapılan.
+zâhid||Aşırı dindar, zühd ile uğraşan.
+zâhidâne||Zahitçe.
+zâhir||Ortaya çıkan, görünen, zuhur eden. Belli, açık, aşikâr.
+zahîre||Depolanmış erzak.
+zâhiren||Görünüşte, görünüşe göre.
+zâhirî||Dış görünüş ile ilgili, görünüşteki.
+zahmet||Sıkıntı, meşakkat. Güç.
+zahr||Sırt, arka. Arka yüz.
+zâid||Artık. Artan. Artı. Gereksiz.
+zâika||Tat alma duyusu.
+zâil||Yok olan, yok olucu.
+zâkir||Zikreden.
+zakkûm||Zakkum ağacı. Zıkkım.
+zalâm||Karanlık.
+zâlim||Zulüm eden.
+zâlimâne||Zalimce.
+zamir|ضمير|Bir ismin yerini tutan sözcük. İç, gönül.
+zann||Zan, sanı.
+zarâfet||Zariflik.
+zarar||Ziyan.
+zarardîde||Zarar gören.
+zarf||Kap. Mektup zarfı.
+zârî||İnleme, zar zar ağlama.
+zarîf||Zarafet sahibi, nazik, nüktedan.
+zarûrât||Sıkıntılar, mecburiyetler.
+zarûret||Sıkıntı. Yoksulluk. Zorunluluk.
+zarûrî||Zorunlu.
+zâten||Aslında.
+zâtî||Bir şeyin kendi özüne ait, kendinden olan.
+zâviye||Açı. Köşe. Küçük tekke.
+zebân||Dil.
+zeber||Üst.
+zecr||Zorlama. Eziyet etme.
+zecrî||Zorlayarak, zorlayıcı.
+zehâb||Gidiş. Sanıya kapılma.
+zeheb||Altın.
+zehr||Çiçek. Zehir, ağı.
+zekâ||Zekilik.
+zekan||Çene.
+zekât|زكاة|Belirli şartlarla malın bir bölümünü hak sahiplerine vermeyi gerektiren ibadet.
+zekâvet||Zekilik.
+zelîl||Düşkün, zavallı.
+zelzele||Deprem.
+zemherîr||Karakış.
+zemîn||Yer. Dünya. Fon. Konu, alan.
+zemm||Kötüleme, yerme.
+zemzeme||Melodi. Mırıltı.
+zeneb||Kuyruk.
+zerîn||Altından.
+zerrât|ذرات|Zerreler, çok küçük parçacıklar.
+zerrin||Altından.
+zevât||Kişiler.
+zevc||Koca. Çiftin teki.
+zevcât||Nikahlı kadınlar, karılar.
+zevce||Nikahlı kadın, karı.
+zeyl||Ek, zeyil. Etek.
+zeylen||Ek olarak.
+zıdd||Zıt, karşıt.
+zıll||Gölge.
+zımnen||Bu arada, dolayısıyla.
+zımnî||Dolaylı, üstü kapalı.
+zîakıl||Akıl sahibi.|zîakl
+zîhayat|ذى حيات|Hayat sahibi, canlı.
+zihn||Zihin.
+zihnen||Zihin yoluyla.
+zihnî||Zihinle, düşünceyle ilgili.
+zîkıymet||Değerli, kıymetli.
+zîkudret||Güçlü, kudretli.
+zillet||Düşkünlük, aşağılık, alçaklık.
+zimâm||Yular.
+zimmet||Elde tutma zorunluluğu.
+zindân||Hapishane.
+zinde||Diri, canlı. Sağlığı yerinde.
+zinhâr||Sakın.
+zîruh|ذى روح|Ruh sahibi, canlı.
+zîşan||Şerefli.
+zîşuur|ذى شعور|Şuur sahibi, bilinçli varlık.
+ziyâdâr||Işıklı, aydınlık.
+ziyâde||Fazla, çok.
+ziyâfet||Şölen, ziyafet.
+ziyân||Zarar.
+ziyâretgâh||Ziyaret yeri.
+zuhr||Öğle.
+zuhûrât||Beklenmedik gelişmeler.
+zulm||Cefa, eziyet.
+zulmânî||Karanlıkla ilgili.
+zulümât||Karanlıklar.
+zunûn||Zanlar.
+zübde||Öz.
+zühd||Zahitlik, aşırı sofuluk.
+zühre||Venüs, Çoban Yıldızı.
+zülâl||Berrak, saf.
+zülcelâl|ذو الجلال|Celâl ve büyüklük sahibi olan Allah.
+zülcemâl|ذو الجمال|Güzellik sahibi.
+zülf||Zülüf.
+zülkemâl|ذو الكمال|Bütün üstün ve kusursuz sıfatlara sahip olan.
+züll||Alçalma, alçaklık, düşkünlük, zillet.
+zümre||Grup, topluluk.
+zünnâr||Papaz kuşağı.
+zünûb||Suçlar, günahlar. Kuyruklar.
+zürefâ||Zarifler.

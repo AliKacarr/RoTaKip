@@ -11,6 +11,7 @@ const vm = require('node:vm');
 
 const WORKER_SOURCE = fs.readFileSync(path.join(__dirname, '../../../public/offline-worker.js'), 'utf8');
 const ORIGIN = 'https://rotakip.net';
+const GLOSSARY = '/api/books/glossary/risale';
 
 function createCacheStorage() {
   const stores = new Map();
@@ -94,6 +95,12 @@ function loadWorker() {
     fetchLog.push(url.pathname + url.search);
     if (!state.online) throw new TypeError('Failed to fetch');
     if (url.pathname === state.failPath) return new Response(null, { status: 503 });
+    if (url.pathname === GLOSSARY) {
+      return Response.json({
+        success: true, contentVersion: state.glossaryVersion || 'v1',
+        entries: state.invalidGlossary ? [{}] : [{ word: 'teâvün', definition: 'Yardımlaşma.' }]
+      });
+    }
     if (url.pathname === '/api/books/kuran-i-kerim/package' || url.pathname === '/api/books/mealli-kuran-i-kerim/package') {
       const body = JSON.stringify(makePackage(state.packageVersion));
       return new Response(body, { headers: { 'X-Package-Size': String(Buffer.byteLength(body)) } });
@@ -283,6 +290,50 @@ test('işçi: Kur’an koleksiyonu Cevşen, Tesbihat ve tefsiri de indirir, Risa
   const removed = (await worker.message({ type: 'book-remove-collection', collection: 'kuran' })).at(-1);
   assert.deepEqual(Object.keys(removed.books).sort(), ['mektubat', 'sozler']);
   await assert.rejects(worker.request('/api/books/cevsen-i-kebir/sections?from=101'), /Failed to fetch/);
+});
+
+test('işçi: tek lügat bütün Risalelere yeter, çevrimdışı okunur ve koleksiyonla kaldırılır', async () => {
+  const worker = loadWorker();
+  const download = collection => worker.message({ type: 'book-download-collection', collection });
+  await download('kuran');
+  assert.ok(!worker.fetchLog.includes(GLOSSARY));
+  worker.state.failPath = GLOSSARY;
+  assert.equal((await download('risale')).at(-1).ok, false);
+  assert.ok(!worker.fetchLog.includes('/api/books/sozler/package'));
+  worker.state.failPath = null;
+  assert.equal((await download('risale')).at(-1).ok, true);
+  worker.state.online = false;
+  assert.equal((await worker.request(GLOSSARY)).entries[0].word, 'teâvün');
+  assert.equal(worker.fetchLog.filter(path => path === GLOSSARY).length, 2);
+  await worker.message({ type: 'book-remove-collection', collection: 'risale' });
+  assert.equal(await worker.cacheStorage.match(GLOSSARY), undefined);
+});
+
+test('işçi: eski Risale indirmesine lügati ekler, bozuk güncelleme sağlam kaydı silmez', async () => {
+  const worker = loadWorker();
+  await worker.message({ type: 'book-download', slug: 'sozler' });
+  const cache = await worker.cacheStorage.open('rotakip-books-v1');
+  assert.equal(await cache.delete(GLOSSARY), true);
+  await worker.context.refreshDownloadedBooks();
+  assert.equal((await worker.request(GLOSSARY)).contentVersion, 'v1');
+  worker.state.glossaryVersion = 'v2';
+  await worker.context.refreshDownloadedBooks();
+  worker.state.glossaryVersion = 'v3';
+  worker.state.invalidGlossary = true;
+  await worker.context.refreshDownloadedBooks();
+  worker.state.online = false;
+  assert.equal((await worker.request(GLOSSARY)).contentVersion, 'v2');
+  assert.equal(worker.fetchLog.filter(path => path.endsWith('/package')).length, 1);
+});
+
+test('işçi: kitabı indirmeden kullanılan lügat çevrimdışı tekrar açılır ve güncellenir', async () => {
+  const worker = loadWorker();
+  assert.equal((await worker.request(GLOSSARY)).contentVersion, 'v1');
+  worker.state.glossaryVersion = 'v2';
+  await worker.context.refreshDownloadedBooks();
+  worker.state.online = false;
+  assert.equal((await worker.request(GLOSSARY)).contentVersion, 'v2');
+  assert.deepEqual(worker.fetchLog, [GLOSSARY, GLOSSARY]);
 });
 
 test('işçi: açılışta makale paketi inmez, elle indirilen paket çevrimdışı önizleme, metin ve görsel sağlar', async () => {

@@ -23,7 +23,7 @@ function registerActivityRoutes(app, dependencies) {
     try {
       const { action, deviceInfo, groupId } = req.body;
       const gid = isSafeGroupId(groupId) ? String(groupId) : null;
-      const storedActor = await resolveLogActor(req, gid);
+      const storedActor = await resolveLogActor(req);
       const storedAction = typeof action === 'string' ? action.trim().slice(0, 100) : 'bilinmeyen_eylem';
 
       if (await hasLogInSameTurkeyMinute(AccessLog, {
@@ -251,7 +251,7 @@ function registerActivityRoutes(app, dependencies) {
       );
 
       const gid = isSafeGroupId(groupId) ? String(groupId) : null;
-      const storedActor = await resolveLogActor(req, gid);
+      const storedActor = await resolveLogActor(req);
 
       if (shouldWriteAccessLog) {
         if (!(await hasLogInSameTurkeyMinute(LoginLog, {
@@ -296,7 +296,7 @@ function registerActivityRoutes(app, dependencies) {
       );
 
       const gid = isSafeGroupId(groupId) ? String(groupId) : null;
-      const storedActor = await resolveLogActor(req, gid);
+      const storedActor = await resolveLogActor(req);
 
       if (shouldWriteAccessLog) {
         if (!(await hasLogInSameTurkeyMinute(LoginLog, {

@@ -5,12 +5,13 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { buildGlossary } = require('../../../scripts/import-risale-glossary');
 
 const scripts = ['book-glossary-data.js', 'book-glossary.js']
   .map(name => readFileSync(resolve(__dirname, '../../../src/client/features/articles', name), 'utf8'))
   .join('\n');
 
-function setup() {
+function setup({ book, fetch, caches } = {}) {
   class Element {
     children = [];
     handlers = {};
@@ -29,15 +30,15 @@ function setup() {
     addEventListener(type, action) { this.handlers[type] = action; }
     click() { this.handlers.click(); }
   }
-  const window = {};
+  const window = { fetch, caches };
   const document = { createElement: () => new Element() };
   const host = new Element();
   const body = { contains: () => true };
   const copied = [];
   const shared = [];
-  vm.runInNewContext(scripts, { window, document, NodeFilter: { SHOW_TEXT: 4 } });
+  vm.runInNewContext(scripts, { window, document, Response, NodeFilter: { SHOW_TEXT: 4 } });
   const glossary = window.RoTaKipBookGlossary.create({
-    host, body, copy: text => copied.push(text), share: text => shared.push(text)
+    host, body, book, copy: text => copied.push(text), share: text => shared.push(text)
   });
   return {
     glossary, window, document, host, body, copied, shared,
@@ -156,4 +157,85 @@ test('Kısa lügatteki tüm başlıkların açıklaması ve Arap harfli yazımı
     assert.equal(glossary.lookup(word), true, word);
     assert.equal(find('title').textContent, word);
   }
+});
+
+test('Risale lügati bir kez alınır, bütün başlıklar ve diğer yazımlar kendi anlamını açar', async () => {
+  const data = buildGlossary();
+  let calls = 0;
+  let kind = 'kuran';
+  const { glossary, find, copied, window } = setup({
+    book: () => ({ kind }),
+    fetch: async url => {
+      assert.equal(url, '/api/books/glossary/risale');
+      calls++;
+      return Response.json({ success: true, ...data });
+    }
+  });
+  assert.equal(glossary.prepare(), null);
+  kind = 'risale';
+  const ready = glossary.prepare();
+  assert.equal(glossary.prepare(), ready);
+  glossary.lookup('teavün');
+  assert.equal(await ready, true);
+  assert.equal(find('title').textContent, 'teâvün');
+  assert.equal(find('source'), undefined);
+  assert.equal(glossary.prepare(), null);
+  assert.equal(calls, 1);
+  for (const { word, definition, aliases = [] } of data.entries) {
+    for (const value of [word, ...aliases]) {
+      assert.equal(glossary.lookup(value), true, value);
+      assert.equal(find('title').textContent, word, value);
+      assert.equal(find('meaning').textContent, definition, value);
+    }
+  }
+  for (const row of window.RoTaKipBookGlossaryData.split(/\r?\n/)) {
+    const [word, script, definition] = row.split('|');
+    glossary.lookup(word);
+    assert.equal(find('script').textContent, script, word);
+    assert.equal(find('meaning').textContent, definition, word);
+  }
+  for (const [word, expected] of [
+    ['tesanüd', 'tesânüd'], ['RUBÛBİYETİN', 'rubûbiyet'], ['şakirdlerimden', 'şâkird'],
+    ['kalbimde', 'kalp'], ['kalbî', 'kalbî'], ['hâkim', 'hâkim'], ['hakîm', 'hakîm'],
+    ['mu’cizat', 'mu’cizât'], ['التَّعَاوُنُ', 'teâvün'], ['mecmuasındaki', 'mecmua'],
+    ['cihât', 'cihât'], ['cihat', 'cihâd'], ['sânî', 'sânî'], ['sâni', 'sâni']
+  ]) {
+    assert.equal(glossary.lookup(word), true, word);
+    assert.equal(find('title').textContent, expected, word);
+  }
+  for (const word of ['benim', 'birinci', 'hakim', 'edip', 'yakın', 'süre', 'عالم']) {
+    assert.equal(glossary.lookup(word, { silent: true }), false, word);
+  }
+  glossary.lookup('adâvet');
+  assert.equal(find('script'), undefined);
+  find('Kopyala').click();
+  assert.deepEqual(copied, ['adâvet\nDüşmanlık.']);
+  kind = 'cevsen';
+  assert.equal(glossary.lookup('teavün', { silent: true }), false);
+});
+
+test('Risale lügati gelmese de kısa sözlük çalışır, web önbelleği yeni oturumda çevrimdışı açılır', async () => {
+  const saved = new Map();
+  const cache = {
+    async match(key) { return saved.get(key)?.clone(); },
+    async put(key, response) { saved.set(key, response); }
+  };
+  let online = false;
+  const options = {
+    book: () => ({ kind: 'risale' }), caches: { open: async () => cache },
+    fetch: async () => {
+      if (!online) throw new TypeError('Çevrimdışı');
+      return Response.json({ success: true, ...buildGlossary() });
+    }
+  };
+  const { glossary } = setup(options);
+  assert.equal(await glossary.prepare(), false);
+  assert.equal(glossary.lookup('elemden'), true);
+  online = true;
+  assert.equal(await glossary.prepare(), true);
+  online = false;
+  const offline = setup(options);
+  assert.equal(await offline.glossary.prepare(), true);
+  assert.equal(offline.glossary.lookup('tesanütten'), true);
+  assert.equal(offline.find('title').textContent, 'tesânüd');
 });

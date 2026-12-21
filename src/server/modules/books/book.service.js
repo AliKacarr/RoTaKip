@@ -8,6 +8,7 @@
 
 const BOOKS_COLLECTION = 'books';
 const SECTIONS_COLLECTION = 'book_sections';
+const GLOSSARIES_COLLECTION = 'book_glossaries';
 const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
 const MAX_SECTIONS_PER_REQUEST = 20;
 const BOOKS_CACHE_MS = 5 * 60 * 1000;
@@ -60,7 +61,19 @@ function sectionRange(book) {
 
 function createBookService({ getCollection, now = () => Date.now() }) {
   let cache = null;
+  let glossaryCache = null;
   const packageCache = new Map();
+
+  async function getRisaleGlossary() {
+    if (glossaryCache && now() - glossaryCache.loadedAt < BOOKS_CACHE_MS) return glossaryCache.value;
+    const collection = await getCollection(GLOSSARIES_COLLECTION);
+    const value = await collection.findOne({ _id: 'risale' }, {
+      projection: { _id: 0, contentVersion: 1, source: 1, entries: 1 }
+    });
+    if (!value?.contentVersion || !Array.isArray(value.entries) || !value.entries.length) return null;
+    glossaryCache = { loadedAt: now(), value };
+    return value;
+  }
 
   async function loadBooks() {
     if (cache && now() - cache.loadedAt < BOOKS_CACHE_MS) return cache.bySlug;
@@ -181,14 +194,16 @@ function createBookService({ getCollection, now = () => Date.now() }) {
 
   function clearCache() {
     cache = null;
+    glossaryCache = null;
     packageCache.clear();
   }
 
-  return { clearCache, getBook, getPackage, getSections, getTafsir, listBooks };
+  return { clearCache, getBook, getPackage, getRisaleGlossary, getSections, getTafsir, listBooks };
 }
 
 module.exports = {
   BOOKS_COLLECTION,
+  GLOSSARIES_COLLECTION,
   MAX_SECTIONS_PER_REQUEST,
   SECTIONS_COLLECTION,
   createBookService,

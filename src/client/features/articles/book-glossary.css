@@ -1,9 +1,6 @@
 .book-word {
   color: #743194;
   cursor: pointer;
-  text-decoration: underline dotted;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .16em;
 }
 
 .is-dark .book-word {
@@ -43,9 +40,11 @@
 }
 
 .book-glossary-heading {
+  --action-width: 40px;
+  --action-gap: 7px;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--action-gap);
   position: relative;
 }
 
@@ -84,6 +83,7 @@
 }
 
 .book-glossary-heading > .book-glossary-button {
+  flex: 0 0 var(--action-width);
   color: color-mix(in srgb, currentColor 70%, transparent);
   font-size: 20px;
 }
@@ -94,9 +94,12 @@
 
 .book-glossary .book-glossary-menu {
   position: absolute;
-  right: 40px;
-  top: 100%;
-  min-width: 144px;
+  z-index: 1;
+  right: calc(var(--action-width) + var(--action-gap));
+  top: calc(100% + 4px);
+  width: max-content;
+  box-sizing: border-box;
+  max-width: calc(100% - var(--action-width) - var(--action-gap));
   padding: 4px;
   border-radius: 9px;
   box-shadow: 0 4px 16px rgb(0 0 0 / 19%);
@@ -106,7 +109,8 @@
 .book-glossary-menu .book-glossary-button {
   width: 100%;
   justify-content: flex-start;
-  padding-inline: 14px;
+  gap: 9px;
+  padding-inline: 10px;
   font-weight: 600;
 }
 

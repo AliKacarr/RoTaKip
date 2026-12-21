@@ -36,6 +36,21 @@ function registerBookRoutes(app, {
     }
   });
 
+  // Tüm Risale kitapları aynı çevrimdışı sözlüğü kullanır.
+  app.get('/api/books/glossary/risale', async (_req, res) => {
+    try {
+      const glossary = await bookService.getRisaleGlossary();
+      if (!glossary) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(404).json({ success: false, message: 'Risale-i Nur lügati bulunamadı.' });
+      }
+      res.setHeader('Cache-Control', LIST_CACHE_CONTROL);
+      return res.json({ success: true, ...glossary });
+    } catch (error) {
+      return respondWithFailure(res, error, 'Risale-i Nur lügati yüklenirken hata:');
+    }
+  });
+
   // Kitabın künyesi ve içindekileri.
   app.get('/api/books/:slug', async (req, res) => {
     try {

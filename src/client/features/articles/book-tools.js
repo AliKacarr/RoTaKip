@@ -51,6 +51,7 @@
                 return true;
             },
             closeDrawer: () => library.hideSheet(drawer),
+            closeBook: () => afterClose(closeBook),
             lookup: (word, options) => glossary.lookup(word, options),
             prepareText: root => glossary.decorate(root, library.settings.quick),
             openTools: () => openPanel('tools')
@@ -358,11 +359,27 @@
             }
         });
 
+        function refreshGlossary() {
+            if (window.getSelection()?.isCollapsed === false) {
+                document.addEventListener('selectionchange', refreshGlossary, { once: true });
+                return;
+            }
+            if (active && library.settings.quick) selection.decorate(body);
+        }
+
+        function prepareGlossary() {
+            const opened = book();
+            glossary.prepare()?.then(loaded => {
+                if (loaded && active && opened === book() && library.settings.quick) refreshGlossary();
+            });
+        }
+
         function toggleMode(name) {
             const key = name === 'glossary' ? 'quick' : 'colors';
             const enabled = !library.settings[key];
             library.appearance.update(key, enabled);
             if (name === 'glossary') {
+                if (enabled) prepareGlossary();
                 selection.decorate(body);
                 toast(enabled ? 'Anlamını görmek için renkli kelimeye dokunun.' : 'Hızlı lügat kapatıldı.');
             } else {
@@ -370,12 +387,17 @@
             }
         }
 
+        function closeBook() {
+            if (active) tabs.delete(book().slug);
+            library.back();
+        }
+
         function handleClick(event) {
             const target = event.target;
             if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark]')) return true;
             if (target.closest('[data-book-back]')) {
-                if (active) tabs.delete(book().slug);
-                return false;
+                closeBook();
+                return true;
             }
             if (target === overlay) {
                 library.hideSheet();
@@ -449,6 +471,7 @@
             refresh();
             resetScroll();
             reading.prepareColors(body);
+            prepareGlossary();
             selection.attach();
             controls.hidden = false;
             clock.start();
@@ -471,6 +494,7 @@
                 library.hideSheet(library.openSheet, { passive: true });
             }
             window.removeEventListener('storage', storage);
+            document.removeEventListener('selectionchange', refreshGlossary);
             selection.detach();
             glossary.close();
             host.classList.remove('is-quiet');

@@ -13,7 +13,7 @@ import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
-// Bildirim çubuğunda namaz vakitleri: sürekli duran, sessiz bir bildirim. Kapalı hali Android'in standart bildirimi:
+// Bildirim çubuğunda namaz vakitleri: sürekli duran, sessiz bir bildirim. Kapalı görünümde
 // başlık satırında "Elazığ • Öğle:12:23 • 1:37:22" (geri sayımı sistem sayar), altında "1 saat 37 dk kaldı.";
 // bu yazı her dakika yenilenir (aracınkiyle ortak, uyandırmayan dakika alarmı: PrayerWidgetRenderer.ACTION_MINUTE).
 // Açılınca şehir, hicri tarih, "Öğlene 1:37:49" ve altı vakit. Veri ve vakit geçişi alarmı ana ekran aracıyla ortaktır
@@ -103,18 +103,20 @@ final class PrayerStatusBar {
             builder.setContentTitle("Namaz vakitleri")
                 .setContentText(loading ? "Vakitler yükleniyor…" : "Vakitler alınamadı. Uygulamayı açmak için dokunun.");
         } else {
-            // Kapalı hal standart şablondur (özel görünüm verilmez); açık hal özel görünümdür.
             builder.setContentTitle(snapshot.locationName)
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                 .setCustomBigContentView(big(context, snapshot, theme(context)));
             if (snapshot.nextIndex >= 0) {
                 long remaining = Math.max(0L, snapshot.nextAtMillis - System.currentTimeMillis());
-                builder.setSubText(PrayerWidgetData.LABELS[snapshot.nextIndex] + ":" + nextTime(snapshot))
-                    .setContentText(remainingText(remaining))
-                    .setWhen(snapshot.nextAtMillis)
-                    .setShowWhen(true)
-                    .setUsesChronometer(true)
-                    .setChronometerCountDown(true);
+                // Vakti bildirim zamanı olarak verirsek bazı cihazlar ayrıca "8 saat içinde" yazar.
+                String next = PrayerWidgetData.LABELS[snapshot.nextIndex] + ":" + nextTime(snapshot);
+                String summary = remainingText(remaining);
+                RemoteViews compact = new RemoteViews(context.getPackageName(), R.layout.notification_prayer_compact);
+                compact.setTextViewText(R.id.notif_city, snapshot.locationName);
+                compact.setTextViewText(R.id.notif_next_label, " • " + next + " • ");
+                compact.setTextViewText(R.id.notif_summary, summary);
+                setCountdown(compact, snapshot);
+                builder.setContentText(next + " • " + summary).setCustomContentView(compact);
             }
         }
         try {
@@ -169,11 +171,12 @@ final class PrayerStatusBar {
                 colorText(views, TIME_IDS[i], colors.text);
             }
         }
-        setCountdown(views, snapshot, colors);
+        setCountdown(views, snapshot);
+        colorText(views, R.id.notif_countdown, colors.text);
         return views;
     }
 
-    private static void setCountdown(RemoteViews views, PrayerWidgetData.Snapshot snapshot, Colors colors) {
+    private static void setCountdown(RemoteViews views, PrayerWidgetData.Snapshot snapshot) {
         if (snapshot.nextIndex < 0) {
             views.setViewVisibility(R.id.notif_countdown, View.GONE);
             return;
@@ -181,8 +184,6 @@ final class PrayerStatusBar {
         long remaining = Math.max(0L, snapshot.nextAtMillis - System.currentTimeMillis());
         views.setChronometer(R.id.notif_countdown, SystemClock.elapsedRealtime() + remaining, null, true);
         views.setChronometerCountDown(R.id.notif_countdown, true);
-        // "Öğlene 1:37:49" başlık renginde ve kalın; renkli olan yalnız şu anki vakittir.
-        colorText(views, R.id.notif_countdown, colors.text);
     }
 
     // Şeffaf temada kutu ve yazı rengi verilmez: bildirim sistemin açık/koyu renklerini kullanır.

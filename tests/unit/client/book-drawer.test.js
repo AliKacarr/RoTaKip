@@ -45,6 +45,10 @@ function setup(book, position, records = []) {
   const drawer = window.RoTaKipBookDrawer.create({
     host, book: () => book, position: () => position, mushafPageCount: 604,
     closeDrawer: () => drawer.close(),
+    closeBook: () => {
+      drawer.close();
+      navigations.push('close');
+    },
     go: target => navigations.push({ ...target }),
     items: () => records,
     copy: text => copied.push(text),
@@ -62,6 +66,26 @@ function setup(book, position, records = []) {
   drawer.open();
   return { host, drawer, find, search, navigations, copied };
 }
+
+test('Kitabı Kapat tüm sekmelerde liste dışında kalır, üstteki çarpı yalnız paneli kapatır', () => {
+  const { drawer, find, search, navigations } = setup({ title: 'Sözler', unit: 'sayfa' }, { page: 1 });
+  const exit = find('exit');
+  assert.equal(exit.text, 'Kitabı Kapat');
+  assert.equal(exit.type, 'button');
+  assert.equal(exit.firstElementChild.attributes['aria-hidden'], 'true');
+  for (const tab of find('tabs').children) {
+    tab.click();
+    search('deneme');
+    assert.equal(find('panel').children.at(-1), exit);
+    assert.ok(!find('content').all.includes(exit));
+  }
+  find('close').click();
+  assert.deepEqual(navigations, []);
+  drawer.open();
+  find('exit').click();
+  assert.equal(drawer.isOpen(), false);
+  assert.deepEqual(navigations, ['close']);
+});
 
 test('Fihrist aynı sayfadaki alt başlığı seçer, aramada bağlamı gösterir ve doğrudan sonuca gider', () => {
   const book = {

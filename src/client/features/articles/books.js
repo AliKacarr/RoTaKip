@@ -146,6 +146,12 @@
         if (cursor < value.length) parent.appendChild(document.createTextNode(value.slice(cursor)));
     }
 
+    function mixedParagraph(className, text) {
+        const paragraph = el('p', className);
+        appendMixedText(paragraph, text);
+        return paragraph;
+    }
+
     function readRoute() {
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return null;
         const params = new URLSearchParams(window.location.search);
@@ -325,6 +331,7 @@
                 currentAyah: null,
                 mushafPage: null,
                 kuranScrollY: 0,
+                sheetPosition: null,
                 saveTimer: 0,
                 onScroll: null,
                 frame: 0
@@ -365,8 +372,6 @@
             this.translationSelect?.addEventListener('change', () => this.setTranslation(this.translationSelect.value));
             this.articlesPanel?.addEventListener('click', event => manager.handlePageClick(event));
 
-            // Yakalama aşamasında dinlenir: kabuk yönlendiricisinin popstate dinleyicisinden önce çalışıp onu atlatır.
-            window.addEventListener('popstate', event => this.handlePopState(event), true);
             if (window.RoTaKipBookDownloads?.isSupported()) {
                 this.page.querySelector('[data-open-library-downloads]')?.removeAttribute('hidden');
                 navigator.serviceWorker.addEventListener('controllerchange', () => this.refreshDownloads());
@@ -631,10 +636,16 @@
             if (this.openSheet && this.openSheet !== sheet) this.hideSheet(this.openSheet, { keepEntry: true });
             this.openSheet = sheet;
             if (!this.sheetEntry) {
+                const reading = this.currentView() === 'book-reader';
+                // Panel açıkken önceki sayfalar metnin başına eklenebilir. Okunan satırın
+                // ekrandaki yeri aynı kalsa bile belgenin kaydırma değeri değişir.
+                if (reading) {
+                    const anchor = this.readingAnchor() || this.readerBody;
+                    this.reader.sheetPosition = { anchor, top: anchor.getBoundingClientRect().top };
+                }
                 // Yazı boyutu değişince girişteki piksel konumu geçersiz olur. Bu tercih
                 // panel açılmadan önce, dönülecek geçmiş kaydı üzerinde ayarlanmalı.
-                this.restoreScrollMode = this.currentView() === 'book-reader'
-                    && window.history.scrollRestoration === 'auto';
+                this.restoreScrollMode = reading && window.history.scrollRestoration === 'auto';
                 if (this.restoreScrollMode) window.history.scrollRestoration = 'manual';
                 window.history.pushState({ librarySheet: true }, '', window.location.href);
                 if (this.restoreScrollMode) window.history.scrollRestoration = 'auto';
@@ -646,17 +657,27 @@
         // kayıt silinene kadar beklenen bir söz döner; ardından adresi değiştirecek işlemler buna bağlanır.
         // `passive`: gezinme zaten oldu (görünüm değişti, sekme terk edildi), kayıt kendiliğinden atlanır.
         // `keepEntry`: yerine başka bir panel açılıyor, kayıt kalır.
-        hideSheet(sheet = this.openSheet, { passive = false, keepEntry = false } = {}) {
-            if (!sheet || this.openSheet !== sheet) return Promise.resolve();
+        async hideSheet(sheet = this.openSheet, { passive = false, keepEntry = false } = {}) {
+            if (!sheet || this.openSheet !== sheet) return;
+            const reader = this.reader;
+            const position = reader.sheetPosition;
             this.openSheet = null;
             sheet.close();
             this.tools?.sheetClosed(sheet);
-            if (keepEntry) return Promise.resolve();
-            if (passive) {
-                this.sheetEntry = false;
-                return Promise.resolve();
-            }
-            return this.popSheetEntry();
+            if (keepEntry) return;
+            if (passive) this.sheetEntry = false;
+            else await this.popSheetEntry();
+
+            // Tarayıcı popstate sonrasında eski konumu uygulayabilir. Fihristten
+            // seçilen yeni hedefe gitmeden önce bu kaymayı ilk karede düzelt.
+            if (!position) return;
+            await new Promise(resolve => window.requestAnimationFrame(resolve));
+            if (reader !== this.reader || reader.sheetPosition !== position) return;
+            reader.sheetPosition = null;
+            if (!position.anchor.isConnected || this.currentView() !== 'book-reader') return;
+            const delta = position.anchor.getBoundingClientRect().top - position.top;
+            if (delta) window.scrollBy(0, delta);
+            this.tools.resetScroll();
         }
 
         popSheetEntry() {
@@ -681,28 +702,21 @@
             waiter?.();
         }
 
-        // Geri tuşu: açık panel kapanır, sayfada kalınır. Panelin kaydı arkada kalmışsa (panelden bir sayfaya
-        // gidilip geri dönüldüğünde) tekrar geri gidilerek atlanır.
-        handlePopState(event) {
-            if (this.restoreScrollMode && (this.swallowPop || this.sheetEntry)) {
+        // Kabuk, gezinmeye başlamadan önce panelin bu geri dönüşü işleyip işlemediğini sorar.
+        consumeSheetPopState() {
+            if (!this.swallowPop && !this.sheetEntry) {
+                // Panelden başka bir sayfaya gidildiyse geride kalan geçici kaydı atla.
+                if (!window.history.state?.librarySheet) return false;
+                window.history.back();
+                return true;
+            }
+            if (this.restoreScrollMode) {
                 this.restoreScrollMode = false;
                 window.setTimeout(() => { window.history.scrollRestoration = 'auto'; }, 0);
             }
-            if (this.swallowPop) {
-                event.stopImmediatePropagation();
-                this.finishPop();
-                return;
-            }
-            if (this.sheetEntry) {
-                this.sheetEntry = false;
-                event.stopImmediatePropagation();
-                this.hideSheet(this.openSheet, { passive: true });
-                return;
-            }
-            if (window.history.state?.librarySheet) {
-                event.stopImmediatePropagation();
-                window.history.back();
-            }
+            if (this.swallowPop) this.finishPop();
+            else this.hideSheet(this.openSheet, { passive: true });
+            return true;
         }
 
         openCollection(key) {
@@ -1106,7 +1120,7 @@
                 if (block.t === 'h') {
                     // Kabuktaki genel h3 kuralı (base.css, font-size !important) okuma boyutunu ezmesin diye
                     // başlık, başlık rolü taşıyan paragraf olarak çizilir.
-                    node = el('p', 'library-h', block.text);
+                    node = mixedParagraph('library-h', block.text);
                     node.setAttribute('role', 'heading');
                     node.setAttribute('aria-level', '3');
                 } else if (block.t === 'ar') {
@@ -1116,14 +1130,13 @@
                 } else if (block.t === 'cevsen-line' || block.t === 'cevsen-refrain') {
                     node = this.renderCevsenBlock(block);
                 } else if (block.t === 'pronunciation') {
-                    node = el('p', 'library-p library-pronunciation', block.text);
+                    node = mixedParagraph('library-p library-pronunciation', block.text);
                 } else if (block.t === 'resim') {
                     node = el('figure', 'library-photo');
                     node.appendChild(icon('fa-regular fa-image'));
                     node.appendChild(el('figcaption', '', block.text || 'Fotoğraf'));
                 } else {
-                    node = el('p', 'library-p');
-                    appendMixedText(node, block.text);
+                    node = mixedParagraph('library-p', block.text);
                 }
                 node.dataset.block = String(index);
                 page.appendChild(node);
@@ -1143,8 +1156,8 @@
             arabic.lang = 'ar';
             line.append(
                 arabic,
-                el('p', 'library-p library-cevsen-pronunciation', block.transliteration),
-                el('p', 'library-p', block.translation)
+                mixedParagraph('library-p library-cevsen-pronunciation', block.transliteration),
+                mixedParagraph('library-p', block.translation)
             );
             return line;
         }
@@ -1517,7 +1530,8 @@
                 if (meaning.meal) {
                     const meal = el('p', 'library-ayah-meal');
                     const number = meaning.mealTo ? `${ayah.n}–${meaning.mealTo}.` : `${ayah.n}.`;
-                    meal.append(el('span', 'library-ayah-meal-no', number), document.createTextNode(` ${meaning.meal}`));
+                    meal.appendChild(el('span', 'library-ayah-meal-no', number));
+                    appendMixedText(meal, ` ${meaning.meal}`);
                     item.appendChild(meal);
                 }
                 if (ayah.secde) {
@@ -1568,7 +1582,7 @@
                 if (reader.frame) return;
                 reader.frame = window.requestAnimationFrame(() => {
                     reader.frame = 0;
-                    if (this.openSheet) return;
+                    if (this.openSheet || reader.sheetPosition) return;
                     // Ekran dönünce önceki sayfaların satır sayısı değişse de aynı metinde kal.
                     if (width !== this.readerBody.clientWidth) {
                         width = this.readerBody.clientWidth;
@@ -1651,6 +1665,7 @@
         }
 
         detachReader() {
+            this.reader.sheetPosition = null;
             this.tools?.detach();
             const reader = this.reader;
             if (reader.onScroll) {
@@ -1739,7 +1754,7 @@
             window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
         }
 
-        restoreReadingLine() {
+        readingAnchor() {
             const { sure, currentAyah, currentPage, step } = this.reader;
             const selector = sure
                 ? `[data-sure="${sure}"][data-ayah="${currentAyah}"]`
@@ -1748,8 +1763,16 @@
             if (anchor?.dataset.mealFrom && this.kuranViewSelect.value === 'meal') {
                 anchor = this.readerBody.querySelector(`[data-ayah="${anchor.dataset.mealFrom}"]`);
             }
-            if (!anchor || (!window.scrollY && (currentPage === 1 || currentPage === this.reader.book.firstPage))) return;
+            return anchor;
+        }
+
+        restoreReadingLine() {
+            const { currentPage, book } = this.reader;
+            const anchor = this.readingAnchor();
+            if (!anchor || (!window.scrollY && (currentPage === 1 || currentPage === book.firstPage))) return;
             this.scrollToElement(anchor);
+            // Görünüm ayarları metni yeniden akıttıysa kapanışta önizlemedeki hizayı koru.
+            if (this.reader.sheetPosition) this.reader.sheetPosition.top = anchor.getBoundingClientRect().top;
             this.tools.resetScroll();
         }
 
@@ -1916,10 +1939,6 @@
                 return;
             }
 
-            if (target.closest('[data-book-back]')) {
-                this.back();
-                return;
-            }
             if (target.closest('[data-book-reader-retry]')) {
                 this.show(this.manager, { animate: false });
                 return;

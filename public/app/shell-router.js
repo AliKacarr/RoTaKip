@@ -988,7 +988,12 @@ async function start() {
   ]);
   if (typeof window.initializeCookieConsent === 'function') window.initializeCookieConsent();
   configureNavigation(route, target => navigate(target));
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', event => {
+    // Panelin geçmiş kaydından çıkarken navigate() okuyucuyu söküp sayfayı başa kaydırmamalı.
+    if (window.RoTaKipLibraryBooks?.consumeSheetPopState?.()) {
+      event.stopImmediatePropagation();
+      return;
+    }
     const url = new URL(window.location.href);
     if (activeLifecycle?.deferScrollReset && history.scrollRestoration === 'auto') {
       // Tarayıcı eski konumu hâlâ açık olan sayfaya uygulamasın.

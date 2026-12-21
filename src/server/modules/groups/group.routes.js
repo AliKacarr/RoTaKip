@@ -937,7 +937,7 @@ function registerGroupRoutes(app, dependencies) {
         return res.status(404).json({ error: 'Grup bulunamadı' });
       }
 
-      const deletionActor = await resolveLogActor(req, groupId);
+      const deletionActor = await resolveLogActor(req);
 
       // Dropbox temizliği başarısızsa grup kaydını silme; yönetici tekrar deneyebilsin.
       // Profil resimleri artık hesabındır; grup silinince yalnız grup görselleri silinir.

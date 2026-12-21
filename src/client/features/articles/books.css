@@ -911,7 +911,6 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 
 .library-reader .library-reader-bar {
   top: 0;
-  align-items: flex-start;
   margin: 0 0 12px;
   padding: calc(7px + env(safe-area-inset-top, 0px)) max(8px, (100% - 840px) / 2) 7px;
   gap: 8px;
@@ -967,7 +966,7 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 .library-reader-heading {
   flex: 1 1 auto;
   min-width: 0;
-  padding: max(0px, var(--reader-cutout, 0px) - 5px) 0 0;
+  padding: 0;
   border: 0;
   background: transparent;
   text-align: left;

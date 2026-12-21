@@ -240,13 +240,35 @@ test('Bozuk işaretler okuyucuyu durdurmaz, UTF-8 boyutu ve cihaz kotası aşıl
 
 test('Cümle renkleri boşlukları, metni ve seçimin dayandığı karakter sırasını değiştirmez', () => {
   const { prepareColors } = setup().api;
-  const data = 'Bir cümle.  İkinci cümle! Üçüncü cümle?';
-  const paragraph = { dataset: {}, childNodes: [{ nodeType: 3, data, replaceWith(fragment) { paragraph.childNodes = fragment.children; } }] };
+  const data = 'Bir cümle.  "Âferin, bârekellah" dedi. İşte hikmet budur. Öteki adam bir sanatkârdır. Sonra "On altın verilsin." irade etti. Son.';
+  const paragraph = { dataset: {}, matches: () => false, childNodes: [{ nodeType: 3, data, replaceWith(fragment) { paragraph.childNodes = fragment.children; } }] };
   const root = { querySelectorAll: () => [paragraph] };
   prepareColors(root);
   const parts = paragraph.childNodes;
   assert.equal(parts.map(node => node.textContent).join(''), data);
-  assert.equal(new Set(parts.map(node => node.className)).size, 3);
+  assert.deepEqual(parts.map(node => node.className), [0, 1, 2, 3, 4, 0].map(i => 'book-sentence-' + i));
+  assert.equal(parts[4].textContent.trim(), 'Sonra "On altın verilsin." irade etti.');
   prepareColors(root);
   assert.equal(paragraph.childNodes, parts);
+});
+
+test('Başlık tek renk alır, Arapça satırlar ve satır içi Arapça renk sırasına girmez', () => {
+  const { prepareColors } = setup().api;
+  const colors = [];
+  const text = data => ({ nodeType: 3, data, replaceWith(fragment) {
+    colors.push(...fragment.children.map(span => span.className));
+  } });
+  const block = (type, ...childNodes) => ({ dataset: {}, childNodes, matches: selector => selector === type, type });
+  const arabic = { nodeType: 1, textContent: 'السلام' };
+  const blocks = [
+    block('.library-h', text('On Birinci Söz')),
+    block('.library-ar', text('السلام')),
+    block('.library-ayah-ar', text('السلام')),
+    block('.library-mushaf-verse', text('السلام')),
+    block('.library-h', arabic),
+    block('.library-p', arabic, text('Bir cümle.')),
+    block('.library-ayah-meal', text('Meal.'))
+  ];
+  prepareColors({ querySelectorAll: selector => blocks.filter(item => selector.split(', ').includes(item.type)) });
+  assert.deepEqual(colors, ['book-sentence-0', 'book-sentence-1', 'book-sentence-2']);
 });

@@ -96,12 +96,13 @@ function createActivityService({ getSessionAccount, getBook }) {
     };
   }
 
-  // Kaydı yapan: girişli hesabın kullanıcı adı, yoksa IP. (groupId eski imza için duruyor.)
-  async function resolveLogActor(req, _groupId) {
-    const account = await getSessionAccount(req).catch(() => null);
-    return typeof account?.username === 'string' && account.username.trim()
-      ? account.username.trim().slice(0, 100)
-      : extractClientIp(req);
+  // Eski kayıtlarla uyum için her iki değer de ipAddress alanında tutulur.
+  async function resolveLogActor(req) {
+    const account = await getSessionAccount(req);
+    if (!account) return extractClientIp(req);
+    const username = typeof account.username === 'string' && account.username.trim();
+    if (!username) throw new Error('Oturumdaki hesabın kullanıcı adı bulunamadı.');
+    return username;
   }
 
   async function logSiteActivity({ action, req, groupId, deviceInfo, actor, view, vakit, tur, section, mode }) {
@@ -111,7 +112,7 @@ function createActivityService({ getSessionAccount, getBook }) {
       if (!ALLOWED_SITE_ACTIONS.has(normalizedAction)) return;
 
       const storedGroupId = isSafeGroupId(groupId) ? String(groupId) : null;
-      const storedActor = actor || await resolveLogActor(req, storedGroupId);
+      const storedActor = actor || await resolveLogActor(req);
       // Ayrıntılar yalnızca ait oldukları eylemde, doğrulanmış değerlerle saklanır.
       const activityDetails = {};
       let bookTitle;

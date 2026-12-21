@@ -1,11 +1,14 @@
-/* Kitaplık • Hızlı lügat. Sözlük aynı pakette olduğundan indirilmiş kitaplarda da kullanılabilir. */
+/* Kitaplık • Hızlı lügat. Kısa sözlük her zaman, ortak geniş paket Risale kitaplarında kullanılır. */
 (function () {
     'use strict';
 
     // İsim çekimlerine bakarken kelimenin başını keserek rasgele eşleşme üretme.
-    const ENDING = /^'?(?:lar|ler)?(?:[ıiuü]?[mn]|[ıiuü]m[ıiuü]z|[ıiuü]n[ıiuü]z|s?[ıiuü]|l[ıiuü])?(?:[ny]?[aeıiuü]|n?[dt][ae]n?|n?[ıiuü]n|yl[ae]|l[ae]|[dt][ıiuü]r)?$/;
+    const ENDING = /^'?(?:lar|ler)?(?:[ıiuü]?[mn]|[ıiuü]m[ıiuü]z|[ıiuü]n[ıiuü]z|s?[ıiuü]|l[ıiuü])?(?:[ny]?[aeıiuü]|n?[dt][ae](?:n|ki)?|n?[ıiuü]n|yl[ae]|l[ae]|[dt][ıiuü]r)?$/;
     const WORD = /\p{L}[\p{L}\p{M}]*(?:['’ʼ‘][\p{L}\p{M}]+)*/gu;
-    let dictionary;
+    const GLOSSARY_URL = '/api/books/glossary/risale';
+    let basic;
+    let risale;
+    let pending;
 
     function key(value) {
         return value.normalize('NFC').toLocaleLowerCase('tr-TR')
@@ -18,30 +21,76 @@
         return id.replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
     }
 
-    function loadDictionary() {
-        const entries = [];
-        const index = new Map();
-        for (const row of window.RoTaKipBookGlossaryData.split(/\r?\n/)) {
-            const [word, script, definition, aliases] = row.split('|');
-            const entry = { word, script, definition };
+    function loadDictionary(data) {
+        const entries = data ? [...basic.entries] : [];
+        const index = new Map(data ? basic.index : []);
+        function add(entry) {
+            const { word, script, aliases = [] } = entry;
+            entry.prefix = simplify(key(word));
+            entry.scriptKey = script ? key(script) : '';
             entries.push(entry);
-            const forms = [word, script, ...(aliases?.split(',') || [])];
+            const forms = [word, ...aliases];
+            if (script) forms.push(script);
             // Şapkasız yazılışı ayrı bir anlama gelen sözcükleri karıştırma.
-            if (!['âdem', 'âdet', 'âlem', 'sûre', 'yakîn', 'hayâ'].includes(word)) {
-                forms.push(simplify(key(word)));
+            if (!['âdem', 'âdet', 'âlem', 'sûre', 'yakîn', 'hayâ', 'cihât', 'şehîr', 'sânî'].includes(word)) {
+                forms.push(entry.prefix);
             }
             for (const form of forms) {
                 const id = key(form);
+                if (data && basic.index.has(id)) continue;
                 // Aynı yazılış birden fazla maddeye karşılık gelebilir (âlem, âlim).
                 if (!index.has(id)) index.set(id, entry);
                 else if (index.get(id) !== entry) index.set(id, null);
             }
         }
+        if (data) {
+            for (const entry of data.entries) add(entry);
+            // “Kalbî” sıfatı, “kalbin” ve “kalbimde” gibi çekimleri gölgelemesin.
+            for (const { word } of data.entries) {
+                if (!word.endsWith('î')) continue;
+                const id = simplify(key(word));
+                if (index.has(id.slice(0, -1)) && index.get(id)?.word === word) index.delete(id);
+            }
+        } else {
+            for (const row of window.RoTaKipBookGlossaryData.split(/\r?\n/)) {
+                const [word, script, definition, aliases] = row.split('|');
+                add({ word, script, definition, aliases: aliases?.split(',') });
+            }
+        }
         return { entries, index };
     }
 
-    function find(value) {
-        dictionary ||= loadDictionary();
+    async function fetchRisale() {
+        // Android'de saklamayı offline-worker üstlenir. Web'de son sağlam yanıtı koru.
+        let cache;
+        try {
+            if (!window.isNativeApp?.() || !window.navigator?.serviceWorker?.controller) {
+                cache = await window.caches?.open('rotakip-books-v1');
+            }
+        } catch (_error) {
+            // Depolama kapalı olsa da çevrimiçi sözlük kullanılabilir.
+        }
+        try {
+            const response = await window.fetch(GLOSSARY_URL);
+            if (!response.ok) throw new Error('Lügat alınamadı.');
+            const copy = cache && response.clone();
+            const data = await response.json();
+            if (!data?.success || !data.contentVersion || !Array.isArray(data.entries) || !data.entries.length
+                || !data.entries.every(entry => typeof entry?.word === 'string' && entry.word
+                    && typeof entry.definition === 'string' && entry.definition)) {
+                throw new Error('Lügat paketi geçersiz.');
+            }
+            const result = loadDictionary(data);
+            if (cache) await cache.put(GLOSSARY_URL, copy).catch(() => {});
+            return result;
+        } catch (error) {
+            const saved = await cache?.match(GLOSSARY_URL);
+            if (!saved) throw error;
+            return loadDictionary(await saved.json());
+        }
+    }
+
+    function find(value, dictionary) {
         const { index } = dictionary;
         const id = key(value);
         if (index.has(id)) return index.get(id);
@@ -61,8 +110,9 @@
 
     // Cümleler bölündükten sonra, kişisel vurgular tekrar uygulanmadan önce çalışır.
     // Metin aynı kalır, notlar ve vurgular aynı karakter aralıklarını kullanır.
-    function decorate(root, enabled) {
-        if (!enabled) {
+    function decorate(root, enabled, dictionary) {
+        const version = dictionary === risale ? 'risale' : '1';
+        if (!enabled || (version === 'risale' && root.querySelector?.('[data-glossed="1"]'))) {
             const parents = new Set();
             for (const word of root.querySelectorAll('.book-word')) {
                 parents.add(word.parentNode);
@@ -70,13 +120,13 @@
             }
             for (const parent of parents) parent.normalize();
             for (const block of root.querySelectorAll('[data-glossed]')) delete block.dataset.glossed;
-            return;
+            if (!enabled) return;
         }
         const matches = new Map();
         const blocks = '.library-page p, .library-ayah-ar, .library-ayah-meal, .library-mushaf-verse, .library-besmele';
         for (const block of root.querySelectorAll(blocks)) {
             if (block.dataset.glossed) continue;
-            block.dataset.glossed = '1';
+            block.dataset.glossed = version;
             const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
             const nodes = [];
             while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -86,7 +136,7 @@
                 let fragment;
                 for (const match of text.matchAll(WORD)) {
                     const word = match[0];
-                    if (!matches.has(word)) matches.set(word, Boolean(find(word)));
+                    if (!matches.has(word)) matches.set(word, Boolean(find(word, dictionary)));
                     if (!matches.get(word)) continue;
                     fragment ||= document.createDocumentFragment();
                     const link = element('span', 'book-word', word);
@@ -153,9 +203,23 @@
     }
 
     function create(api) {
+        basic ||= loadDictionary();
+        const isRisale = () => api.book?.()?.kind === 'risale';
+        const current = () => isRisale() && risale ? risale : basic;
         let panel;
+        let lookupId = 0;
+
+        function prepare() {
+            if (!isRisale() || risale) return null;
+            pending ||= fetchRisale().then(result => {
+                risale = result;
+                return true;
+            }).catch(() => false).finally(() => { pending = null; });
+            return pending;
+        }
 
         function close() {
+            lookupId++;
             panel?.remove();
             panel = null;
         }
@@ -208,8 +272,10 @@
                 external.hidden = !input;
                 external.href = 'https://sozluk.gov.tr/?ara=' + encodeURIComponent(input);
                 results.replaceChildren();
-                for (const entry of dictionary.entries) {
-                    if (!simplify(key(entry.word)).startsWith(simplify(input)) && !key(entry.script).startsWith(input)) continue;
+                const prefix = simplify(input);
+                for (const entry of current().entries) {
+                    if (!entry.prefix.startsWith(prefix) && !entry.scriptKey.startsWith(input)
+                        && !entry.aliases?.some(alias => simplify(key(alias)).startsWith(prefix))) continue;
                     const result = element('button', 'book-glossary-suggestion', entry.word);
                     result.type = 'button';
                     result.addEventListener('click', () => lookup(entry.word));
@@ -217,15 +283,24 @@
                     if (results.childElementCount === 5) break;
                 }
             };
-            field.addEventListener('input', update);
+            field.addEventListener('input', () => {
+                lookupId++;
+                update();
+            });
             update();
             panel.append(form, results, external);
         }
 
         function lookup(value, { silent = false } = {}) {
             const word = String(value || '').trim().replace(/^[^\p{L}]+|[^\p{L}\p{M}]+$/gu, '').slice(0, 64);
-            const entry = find(word);
+            const entry = find(word, current());
             close();
+            if (!entry && isRisale() && pending) {
+                const id = lookupId;
+                pending.then(() => {
+                    if (id === lookupId && isRisale()) lookup(word, { silent });
+                });
+            }
             if (!entry && silent) return false;
             panel = element('aside', 'book-glossary');
             panel.setAttribute('aria-label', 'Hızlı lügat');
@@ -237,17 +312,22 @@
             const title = element('strong', 'book-glossary-title', entry?.word || word || 'Hızlı lügat');
             title.dir = 'auto';
             header.append(title);
-            if (entry) {
+            if (entry?.script) {
                 const spelling = element('span', 'book-glossary-script', entry.script);
                 spelling.dir = 'rtl';
                 spelling.lang = 'ota';
                 header.append(spelling);
-                addMenu(header, [entry.word, entry.script, entry.definition].join('\n'));
+            }
+            if (entry) {
+                addMenu(header, [entry.word, entry.script, entry.definition].filter(Boolean).join('\n'));
             }
             header.append(button('Lügati kapat', 'fa-solid fa-xmark', close));
             panel.append(header);
             if (entry || word) {
-                const message = element('div', 'book-glossary-meaning', entry?.definition || 'Bu kelime kısa lügatte bulunamadı.');
+                const fallback = isRisale() && !risale
+                    ? (pending ? 'Risale-i Nur lügati yükleniyor…' : 'Geniş lügat yüklenemedi. Kelime kısa lügatte bulunamadı.')
+                    : 'Bu kelime lügatte bulunamadı.';
+                const message = element('div', 'book-glossary-meaning', entry?.definition || fallback);
                 message.setAttribute('role', 'status');
                 panel.append(message);
             }
@@ -265,7 +345,11 @@
             return Boolean(entry);
         }
 
-        return { lookup, close, decorate, isOpen: () => Boolean(panel), wordAt: event => wordAt(api.body, event) };
+        return {
+            prepare, lookup, close, isOpen: () => Boolean(panel),
+            decorate: (root, enabled) => decorate(root, enabled, current()),
+            wordAt: event => wordAt(api.body, event)
+        };
     }
 
     window.RoTaKipBookGlossary = { create };

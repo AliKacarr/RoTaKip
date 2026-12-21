@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bildirim çubuğu, açık hal (PrayerStatusBar): "Elazığ … 6 Recep Öğlene 1:37:49", altında altı vakit; şu anki
-     vakit renkli. Kapalı hal Android'in standart bildirim şablonudur. -->
+     vakit renkli. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/notif_root"
     android:layout_width="match_parent"

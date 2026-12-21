@@ -189,7 +189,7 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .share-t
 }
 
 .has-glossary .book-shortcuts [data-reader-tool="tools"] i {
-  color: var(--book-accent);
+  color: var(--book-muted);
 }
 
 body:has(.book-overlay:not([hidden])) {
@@ -246,11 +246,6 @@ body:has(.book-overlay:not([hidden])) {
 .book-tools i,
 .book-tools u {
   font-size: 19px;
-}
-
-.book-tools button[aria-pressed="true"] {
-  color: var(--book-accent);
-  box-shadow: inset 0 0 0 2px;
 }
 
 .book-jump {
@@ -379,25 +374,20 @@ body:has(.book-overlay:not([hidden])) {
 }
 
 .library-reader.has-colors {
-  --book-blue: #225581;
-  --book-red: #953727;
-  --book-green: #23604d;
+  --sentence-tint: 100%;
 }
 
 .library-reader.has-colors.is-dark {
-  --book-blue: #9dc9ff;
-  --book-red: #ffb5a4;
-  --book-green: #9adcb5;
+  --sentence-tint: 23%;
 }
 
-.has-colors :is(.book-sentence-0, .library-mushaf-verse:nth-child(3n+1), .library-ayah:nth-child(3n+1) .library-ayah-ar, .library-ar) {
-  color: var(--book-blue);
-}
+.has-colors .book-sentence-0 { --sentence-bg: #bac7d7; }
+.has-colors .book-sentence-1 { --sentence-bg: #dfb1c5; }
+.has-colors .book-sentence-2 { --sentence-bg: #c9da90; }
+.has-colors .book-sentence-3 { --sentence-bg: #ead5a0; }
+.has-colors .book-sentence-4 { --sentence-bg: #c1c3ad; }
 
-.has-colors :is(.book-sentence-1, .library-mushaf-verse:nth-child(3n+2), .library-ayah:nth-child(3n+2) .library-ayah-ar, .library-cevsen-line:nth-child(even) .library-ar) {
-  color: var(--book-red);
-}
-
-.has-colors :is(.book-sentence-2, .library-mushaf-verse:nth-child(3n), .library-ayah:nth-child(3n) .library-ayah-ar) {
-  color: var(--book-green);
+.has-colors [class^="book-sentence-"] {
+  background-color: color-mix(in srgb, var(--sentence-bg) var(--sentence-tint), var(--library-reader-bg));
+  padding-block: max(0px, (1lh - 1.15em) / 2);
 }

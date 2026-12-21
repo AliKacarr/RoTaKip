@@ -29,7 +29,7 @@ function setup() {
   const books = window.RoTaKipLibraryBooks;
   const manager = Object.create(window.ArticlesManager.prototype);
   books.manager = manager;
-  return { books, manager, requests, location: window.location };
+  return { books, manager, requests, window, location: window.location };
 }
 
 test('Kitap görünümü eski boyutları taşır ve hatalı değerleri sınırlar', () => {
@@ -122,6 +122,74 @@ test('okuma çizgisine göre sayfa ile aynı sayfadaki metin parçası birlikte 
   books.updateReaderPosition = (page, step) => updates.push([page, step]);
   books.updatePagePosition();
   assert.deepEqual(updates, [[241, 2]]);
+});
+
+function setupReaderSheet() {
+  const { books, manager, window } = setup();
+  manager.currentView = 'book-reader';
+  const block = {
+    dataset: { block: '4' },
+    isConnected: true,
+    offsetTop: 340,
+    getBoundingClientRect: () => ({ top: block.offsetTop - window.scrollY })
+  };
+  Object.assign(books.reader, { currentPage: 242, step: 5 });
+  books.readerBody = {
+    querySelector(selector) {
+      assert.equal(selector, '[data-page="242"] [data-block="4"]');
+      return block;
+    }
+  };
+  books.tools = { sheetClosed() {}, resetScroll() {}, detach() {} };
+  Object.assign(window, {
+    scrollY: 401,
+    scrollBy(_x, y) { this.scrollY += y; },
+    history: { scrollRestoration: 'auto', pushState() {}, back() {} },
+    setTimeout, clearTimeout, requestAnimationFrame: setImmediate
+  });
+  books.trackSheet({ close() {} });
+  const back = () => assert.equal(books.consumeSheetPopState(), true);
+  return { books, window, block, back };
+}
+
+test('Araçlar veya Fihrist kapanırken öne üç sayfa eklense de aynı satır ekranda kalır', async () => {
+  const { books, window, block, back } = setupReaderSheet();
+  const top = block.getBoundingClientRect().top;
+  block.offsetTop += 2102;
+  window.scrollY += 2102;
+  const closed = books.hideSheet();
+  back();
+  // Geçmişe dönüldüğünde tarayıcı sayfalar eklenmeden önceki değeri uyguluyor.
+  window.scrollY = 401;
+  await closed;
+  assert.equal(block.getBoundingClientRect().top, top);
+  assert.equal(window.scrollY, 2503);
+  assert.equal(books.reader.sheetPosition, null);
+});
+
+test('geri tuşuyla panel kapanınca konum düzeltilir, okuyucudan ayrılınca düzeltme iptal edilir', async () => {
+  for (const leaving of [false, true]) {
+    const { books, window, back } = setupReaderSheet();
+    back();
+    window.scrollY = 0;
+    if (leaving) books.detachReader();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(books.openSheet, null);
+    assert.equal(window.scrollY, leaving ? 0 : 401);
+  }
+});
+
+test('Görünüm kapanınca değişen yazı boyutunun son önizlemesi korunur', async () => {
+  const { books, window, block, back } = setupReaderSheet();
+  books.readerSection = { querySelector: () => ({ getBoundingClientRect: () => ({ height: 52 }) }) };
+  window.scrollTo = ({ top }) => { window.scrollY = top; };
+  block.offsetTop = 900;
+  books.restoreReadingLine();
+  assert.equal(window.scrollY, 836);
+  const closed = books.hideSheet();
+  back();
+  await closed;
+  assert.equal(window.scrollY, 836);
 });
 
 test('yatay gezinme kitap sınırlarını ve Kur’an’ın basılı sayfa numarasını kullanır', () => {

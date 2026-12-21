@@ -97,6 +97,7 @@ const NETWORK_FIRST_PATTERNS = [
 // kaldırınca ya da kitap yeni sürümle yeniden inince değişir.
 const BOOKS_CACHE_NAME = 'rotakip-books-v1';
 const BOOKS_INDEX_KEY = '/__rotakip-books/index';
+const RISALE_GLOSSARY_URL = '/api/books/glossary/risale';
 const bookPackageKey = base => `/__rotakip-books/package/${base}`;
 // Kitap künyesi, bölümleri ve ayet tefsiri indirilmiş paketten okunabilir. Paket adresi yakalanmaz.
 const BOOK_API_PATTERN = /^\/api\/books\/([a-z0-9-]{1,80})(?:\/(sections|tafsir\/(\d+)\/(\d+)))?$/;
@@ -173,6 +174,10 @@ self.addEventListener('fetch', event => {
     }
     if (url.pathname === '/api/articles') {
       event.respondWith(handleArticleList(request, url));
+      return;
+    }
+    if (url.pathname === RISALE_GLOSSARY_URL) {
+      event.respondWith(readRisaleGlossary());
       return;
     }
     const bookApi = url.pathname.match(BOOK_API_PATTERN);
@@ -570,6 +575,38 @@ async function openBooksCache() {
   return caches.open(BOOKS_CACHE_NAME);
 }
 
+// Kitap başına kopyalanmaz. Yeni bir paket doğrulanmadan çalışan sürümü değiştirme.
+function validGlossaryEntry(item) {
+  return typeof item?.word === 'string' && item.word
+    && typeof item.definition === 'string' && item.definition
+    && (item.script === undefined || typeof item.script === 'string')
+    && (item.aliases === undefined || (Array.isArray(item.aliases) && item.aliases.every(alias => typeof alias === 'string')));
+}
+
+let glossaryDownload;
+function downloadRisaleGlossary() {
+  if (!glossaryDownload) {
+    glossaryDownload = (async () => {
+      const response = await fetch(RISALE_GLOSSARY_URL, { cache: 'no-cache' });
+      if (!isCacheable(response)) throw new Error('Risale-i Nur lügati indirilemedi.');
+      const data = await response.json();
+      if (!data?.success || !data.contentVersion || !Array.isArray(data.entries) || !data.entries.length
+          || !data.entries.every(validGlossaryEntry)) {
+        throw new Error('Risale-i Nur lügat paketi bozuk.');
+      }
+      const cache = await openBooksCache();
+      await cache.put(RISALE_GLOSSARY_URL, jsonResponse(data));
+      return data;
+    })().finally(() => { glossaryDownload = null; });
+  }
+  return glossaryDownload;
+}
+
+async function readRisaleGlossary() {
+  const cache = await openBooksCache();
+  return (await cache.match(RISALE_GLOSSARY_URL)) || jsonResponse(await downloadRisaleGlossary());
+}
+
 async function readBooksIndex() {
   try {
     const cache = await openBooksCache();
@@ -717,6 +754,7 @@ function downloadBook(slug, onProgress = () => {}) {
     if (!data?.success || !data.base || !Array.isArray(data.books) || !data.books.length || !Array.isArray(data.sections)) {
       throw new Error('Kitap paketi bozuk');
     }
+    if (data.books.some(book => book.kind === 'risale')) await readRisaleGlossary();
     const cache = await openBooksCache();
     await cache.put(bookPackageKey(data.base), new Response(text, {
       headers: { 'Content-Type': 'application/json; charset=utf-8' }
@@ -761,10 +799,19 @@ async function removeBook(slug) {
 async function refreshDownloadedBooks() {
   const index = await readBooksIndex();
   const bases = [...new Set(Object.values(index.books).map(entry => entry.base))];
-  if (!bases.length) return;
+  // Yalnız çevrimiçi okuma sırasında saklanmış lügat de güncel kalsın.
+  const cachedGlossary = await matchCache(RISALE_GLOSSARY_URL);
+  if (!bases.length) {
+    if (cachedGlossary) await downloadRisaleGlossary();
+    return;
+  }
   const response = await fetch('/api/books', { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Kitap listesi alınamadı (${response.status})`);
   const { books = [] } = await response.json();
+  // Eski indirmelerde lügat ya da dizinde kitap türü bulunmayabilir.
+  if (cachedGlossary || books.some(book => book.kind === 'risale' && index.books[book.slug])) {
+    await downloadRisaleGlossary().catch(error => console.warn('Lügat güncellenemedi:', error));
+  }
   const latest = new Map(books.map(book => [book.slug, book.contentVersion]));
   const stale = bases.filter(base => {
     const version = latest.get(base);
@@ -783,6 +830,7 @@ async function downloadBookCollection(collection, onProgress) {
   const data = await response.json();
   const books = (Array.isArray(data.books) ? data.books : []).filter(book => belongsToBookCollection(book.kind, collection));
   if (!books.length) throw new Error('Koleksiyonda indirilecek kitap bulunamadı');
+  if (collection === 'risale') await readRisaleGlossary();
 
   let index = await readBooksIndex();
   const cache = await openBooksCache();
@@ -814,6 +862,7 @@ async function removeBookCollection(collection) {
     const slug = Object.keys(index.books).find(key => index.books[key].base === base);
     await removeBook(slug);
   }
+  if (collection === 'risale') await (await openBooksCache()).delete(RISALE_GLOSSARY_URL);
 }
 
 // Aynı cihazdaki istekler ve arka plan güncellemesi kitap dizinini sırayla değiştirir.

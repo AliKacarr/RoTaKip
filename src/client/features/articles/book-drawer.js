@@ -123,7 +123,9 @@
         search.append(icon('fa-solid fa-magnifying-glass'), input);
         const list = node('div', 'book-drawer-list');
         content.append(modes, search, list);
-        panel.append(heading, tabList, content);
+        const exit = button('book-drawer-exit', api.closeBook);
+        exit.append(icon('fa-solid fa-arrow-right-from-bracket'), node('span', '', 'Kitabı Kapat'));
+        panel.append(heading, tabList, content, exit);
         overlay.append(panel);
         let opener, book, here, activeTab, juzMode;
 

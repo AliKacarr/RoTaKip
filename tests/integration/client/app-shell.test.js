@@ -602,8 +602,8 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /renderRecent\(\) \{[\s\S]*?positions\[book\.slug\]\.at[\s\S]*?sort\(\(a, b\) => b\.at - a\.at\)[\s\S]*?if \(!recent\.length\) \{[\s\S]*?library-recent-empty[\s\S]*?dataset\.bookOpen = book\.slug/);
   // Paneller geçmişe bir kayıt ekler: tarayıcı/Android geri tuşu sayfadan çıkmaz, yalnız açık paneli kapatır.
   assert.match(books, /pushState\(\{ librarySheet: true \}/);
-  assert.match(books, /addEventListener\('popstate', event => this\.handlePopState\(event\), true\)/);
-  assert.match(books, /handlePopState\(event\) \{[\s\S]*?stopImmediatePropagation[\s\S]*?hideSheet\(this\.openSheet, \{ passive: true \}\)/);
+  assert.doesNotMatch(books, /addEventListener\('popstate'/);
+  assert.match(books, /consumeSheetPopState\(\) \{[\s\S]*?hideSheet\(this\.openSheet, \{ passive: true \}\)/);
   assert.match(books, /await this\.hideSheet\(\);\s*this\.navigate\(startRoute\(book\)\);/);
   // Kart yüksekliği sabittir: bölüm kitap varken de yokken de aynı yeri kaplar.
   assert.match(styles, /\.library-recent-card \{[^}]*height: 116px;/);
@@ -684,6 +684,46 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(nativeApp, /attributeFilter: \['hidden', 'data-theme', 'class', 'data-appearance', 'data-brightness'\]/);
   assert.equal((fragment.match(/data-book-theme=/g) || []).length, 11);
   assert.match(fragment, /id="libraryAppearance"[\s\S]*?data-script="latin"[\s\S]*?data-script="arabic"[\s\S]*?data-layout="spacing"[\s\S]*?data-layout="margin"[\s\S]*?data-layout="alignment"[\s\S]*?data-book-auto/);
+});
+
+test('Kitaplık panelinin geri dönüşü kabukta gezinme başlatmaz, sonraki geri tuşu normal çalışır', async () => {
+  const routes = [];
+  const events = new EventTarget();
+  const window = {
+    addEventListener: events.addEventListener.bind(events),
+    location: new URL('https://example.test/kitaplik?kitap=sozler&sayfa=242'),
+    history: { state: null, pushState() {}, back() {} },
+    setTimeout, clearTimeout, requestAnimationFrame: setImmediate
+  };
+  // Uygulamada önce kabuk dinlemeye başlar, Kitaplık paketi daha sonra yüklenir.
+  const registration = readPublic('app/shell-router.js').match(/window\.addEventListener\('popstate',[\s\S]*?^ {2}\}\);/m);
+  assert.ok(registration);
+  const context = vm.createContext({
+    window, URL, activeLifecycle: null, isSameOkumalarView: () => false,
+    navigate: url => routes.push(url.href)
+  });
+  vm.runInContext(registration[0], context);
+  vm.runInContext(readClient('features/articles/book-appearance.js'), context);
+  vm.runInContext(readClient('features/articles/books.js'), context);
+  const books = window.RoTaKipLibraryBooks;
+  books.manager = { currentView: 'book-reader' };
+  books.readerBody = {
+    isConnected: true, querySelector: () => null, getBoundingClientRect: () => ({ top: -4200 })
+  };
+  books.tools = { sheetClosed() {}, resetScroll() {} };
+  const pop = () => events.dispatchEvent(new Event('popstate'));
+  books.trackSheet({ close() {} });
+  const closing = books.hideSheet();
+  pop();
+  assert.equal(books.swallowPop, false);
+  await closing;
+  books.trackSheet({ close() {} });
+  pop();
+  assert.equal(books.openSheet, null);
+  assert.deepEqual(routes, []);
+  window.location.search = '';
+  pop();
+  assert.deepEqual(routes, ['https://example.test/kitaplik']);
 });
 
 test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkınca parlaklık sıfırlanır', () => {
@@ -866,7 +906,7 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(router, /window\.navigateRoTaKip = path => \{\s*const url = new URL\(path, window\.location\.origin\);\s*if \(isSameOkumalarView\(url\)\) return window\.RoTaKipOkumalarSections\.navigate\(url\);\s*return navigate\(url\);/);
   // Aynı grubun Okumalar görünümünde yalnız ?bolum değişirse sekme yeniden kurulmaz (yükleyici gösterilmez).
   assert.match(router, /function isSameOkumalarView\(url\)[\s\S]*?activeRouteName !== 'okumalar'[\s\S]*?privateGroupAccess[\s\S]*?route\.groupId === mountedGroupId/);
-  assert.match(router, /addEventListener\('popstate', \(\) => \{[\s\S]*?if \(isSameOkumalarView\(url\)\) \{\s*window\.RoTaKipOkumalarSections\.syncFromUrl\(\);\s*return;\s*\}\s*navigate\(url, \{ fromPopState: true \}\);/);
+  assert.match(router, /addEventListener\('popstate', event => \{[\s\S]*?if \(isSameOkumalarView\(url\)\) \{\s*window\.RoTaKipOkumalarSections\.syncFromUrl\(\);\s*return;\s*\}\s*navigate\(url, \{ fromPopState: true \}\);/);
   assert.match(router, /window\.refreshRoTaKipRoute = \(\) => navigate\(new URL\(window\.location\.href\), \{ fromPopState: true \}\)/);
   assert.match(navigation, /route\.navigationName \|\| route\.name/);
   assert.doesNotMatch(navigation, /missingGroup === 'true'/);

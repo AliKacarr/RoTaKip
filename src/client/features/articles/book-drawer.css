@@ -144,6 +144,28 @@ body:has(.book-drawer) {
   flex: 1;
 }
 
+.book-drawer .book-drawer-exit {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--drawer-line);
+  color: var(--drawer-accent);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.book-drawer-exit i {
+  font-size: 18px;
+  transform: scaleX(-1);
+}
+
+.book-drawer .book-drawer-exit:active {
+  background: var(--drawer-active);
+}
+
 .book-drawer-search {
   display: flex;
   align-items: center;

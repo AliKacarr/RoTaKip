@@ -10,6 +10,7 @@ const {
   normalizeSlug
 } = require('../../../src/server/modules/books/book.service');
 const { registerBookRoutes } = require('../../../src/server/modules/books/book.routes');
+const { parseEntries, buildGlossary } = require('../../../scripts/import-risale-glossary');
 
 const BOOKS = [
   {
@@ -109,6 +110,45 @@ test('kitap kimliği ve sayı sorguları yalnız düz değer kabul eder', () => 
   assert.equal(normalizePositiveInt('0', 4), null);
   assert.equal(normalizePositiveInt('1.5', 4), null);
   assert.equal(normalizePositiveInt(['3'], 4), null);
+});
+
+test('Risale aktarımı boş, bozuk veya yinelenen maddeleri reddeder, sürüm ve lisansı korur', () => {
+  for (const input of ['', 'kelime||', 'a|latin|anlam', 'şey||bir\nŞEY||iki', 'baş||bir|eski\neski||iki']) {
+    assert.throws(() => parseEntries(input));
+  }
+  const data = buildGlossary();
+  assert.equal(data.contentVersion, buildGlossary().contentVersion);
+  assert.ok(data.entries.length > 4000);
+  assert.match(data.source.licenseText, /Apache License/);
+});
+
+test('Risale lügati ayrı koleksiyondan gelir, eksikse saklanmaz ve sürüm yenilenebilir', async () => {
+  const app = createFakeApp();
+  let calls = 0;
+  let data;
+  const service = createBookService({ getCollection: async name => {
+    assert.equal(name, 'book_glossaries');
+    return { async findOne(filter, { projection }) {
+      assert.deepEqual(filter, { _id: 'risale' });
+      assert.equal(projection._id, 0);
+      calls++;
+      return data;
+    } };
+  } });
+  registerBookRoutes(app, { bookService: service });
+  const route = app.routes.get('/api/books/glossary/risale');
+  const missing = await route({}, createResponse());
+  assert.equal(missing.statusCode, 404);
+  assert.equal(missing.headers['Cache-Control'], 'no-store');
+  data = { contentVersion: 'v1', entries: [{ word: 'teâvün', definition: 'Yardımlaşma.' }] };
+  const result = await route({}, createResponse());
+  assert.deepEqual(result.body, { success: true, ...data });
+  assert.equal(result.headers['Cache-Control'], 'public, max-age=300');
+  data = { ...data, contentVersion: 'v2' };
+  assert.equal((await service.getRisaleGlossary()).contentVersion, 'v1');
+  assert.equal(calls, 2);
+  service.clearCache();
+  assert.equal((await service.getRisaleGlossary()).contentVersion, 'v2');
 });
 
 test('liste: Kur\'an önce, bağlı kitap kaynağından sonra; içindekiler ve telif notu taşınmaz', async () => {

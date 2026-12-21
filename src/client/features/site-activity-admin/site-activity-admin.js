@@ -882,7 +882,7 @@ function createRefreshButton(button) {
           ipFilterNotification.innerHTML =
             '<span class="filter-text"></span><button id="clearIpFilter" type="button">×</button>';
           ipFilterNotification.querySelector('.filter-text').textContent =
-            normalized + ' Kullanıcı adına göre filtrelendi';
+            normalized + ' için kayıtlar gösteriliyor';
           filterContainer.appendChild(ipFilterNotification);
           document.getElementById('clearIpFilter').addEventListener('click', function (e) {
             e.stopPropagation();
