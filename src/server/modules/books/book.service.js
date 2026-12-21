@@ -163,7 +163,7 @@ function createBookService({ getCollection, now = () => Date.now() }) {
    * Uygulamanın internetsiz okuma için indirdiği paket: kitabın tüm bölümleri ve aynı bölümleri paylaşan
    * kitapların künyeleri (Kur'an indirilince Mealli Kur'an da açılır; ikisi tek pakettir). Bulunamazsa null.
    */
-  async function getPackage(slugValue) {
+  async function loadPackage(slugValue) {
     const book = await getBook(slugValue);
     if (!book) return null;
     const base = book.contentOf || book.slug;
@@ -171,7 +171,7 @@ function createBookService({ getCollection, now = () => Date.now() }) {
     if (cached && cached.contentVersion === book.contentVersion) {
       packageCache.delete(base);
       packageCache.set(base, cached);
-      return cached.value;
+      return cached;
     }
     const books = await loadBooks();
     const related = await Promise.all([...books.values()]
@@ -186,10 +186,27 @@ function createBookService({ getCollection, now = () => Date.now() }) {
       .toArray();
 
     const value = { base, contentVersion: book.contentVersion, books: related.filter(Boolean), sections };
+    const entry = { contentVersion: book.contentVersion, value, body: null };
     packageCache.delete(base);
-    packageCache.set(base, { contentVersion: book.contentVersion, value });
+    packageCache.set(base, entry);
     while (packageCache.size > PACKAGE_CACHE_SIZE) packageCache.delete(packageCache.keys().next().value);
-    return value;
+    return entry;
+  }
+
+  async function getPackage(slugValue) {
+    return (await loadPackage(slugValue))?.value || null;
+  }
+
+  // Paketin yanıt gövdesi. Kur'an paketi tefsiriyle birkaç MB tuttuğundan her istekte yeniden
+  // serileştirilmez; aynı sürüm için bir kez üretilip paketle birlikte bellekte kalır.
+  async function getPackageBody(slugValue) {
+    const entry = await loadPackage(slugValue);
+    if (!entry) return null;
+    if (!entry.body) {
+      const text = JSON.stringify({ success: true, ...entry.value });
+      entry.body = { text, size: Buffer.byteLength(text) };
+    }
+    return entry.body;
   }
 
   function clearCache() {
@@ -198,7 +215,7 @@ function createBookService({ getCollection, now = () => Date.now() }) {
     packageCache.clear();
   }
 
-  return { clearCache, getBook, getPackage, getRisaleGlossary, getSections, getTafsir, listBooks };
+  return { clearCache, getBook, getPackage, getPackageBody, getRisaleGlossary, getSections, getTafsir, listBooks };
 }
 
 module.exports = {

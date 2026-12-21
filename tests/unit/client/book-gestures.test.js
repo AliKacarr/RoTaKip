@@ -71,6 +71,20 @@ test('kenardaki lügat kelimesi tek dokunuşu alır, yatay kaydırmayı engellem
   assert.deepEqual(actions, ['Fihrist']);
 });
 
+test('kenardaki tefsir ayetine dokunmak sayfa çevirmez, kaydırma yine çevirir', () => {
+  const { actions, fire } = setup();
+  const verse = { target: { closest: selector => selector === '[data-ayah][role="button"]' ? {} : null } };
+  fire('pointerdown', 355, verse);
+  fire('pointerup', 355, verse);
+  assert.equal(fire('click', 355, verse), false);
+  assert.deepEqual(actions, []);
+  fire('pointerdown', 355, verse);
+  fire('pointermove', 120, verse);
+  fire('pointerup', 120, verse);
+  assert.equal(fire('click', 120, verse), true);
+  assert.deepEqual(actions, [-1]);
+});
+
 test('kenar dokunuşları sayfa çevirir, orta ve düğme dokunuşları olaylarını korur', () => {
   const { fire, actions, disable } = setup();
   assert.equal(fire('click', 50), true);

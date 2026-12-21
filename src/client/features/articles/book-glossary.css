@@ -20,7 +20,7 @@
   margin: 0 auto;
   z-index: 1080;
   width: min(100%, var(--reader-measure));
-  padding: calc(14px + max(var(--reader-cutout, 0px), env(safe-area-inset-top, 0px))) 16px 0;
+  padding: 14px 16px 0;
   border-radius: 0 0 18px 18px;
   background: var(--glossary-paper);
   color: var(--glossary-ink);
@@ -28,6 +28,24 @@
   text-align: left;
   overflow-wrap: anywhere;
   font: 400 16px/1.35 system-ui, sans-serif;
+}
+
+/* Panel ekranın üstünden aşağı süzülerek açılır; yalnız boşken açılırken oynar, kelime değişince yeniden oynamaz. */
+.book-glossary.is-entering {
+  animation: book-glossary-in .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes book-glossary-in {
+  from {
+    transform: translateY(-100%);
+    opacity: .4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-glossary.is-entering {
+    animation: none;
+  }
 }
 
 .library-reader.is-dark .book-glossary {

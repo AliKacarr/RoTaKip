@@ -32,8 +32,9 @@ body:has(.tab-view-library .articles-view[data-view="article"]:not([hidden])) #f
 
 /* ---------- Arama ---------- */
 
-/* Kategori kartlarıyla aynı genişlikte, yuvarlak hatlı arama kutusu; odakta yeşil halka belirir. */
+/* Kategori kartlarıyla aynı genişlikte, yuvarlak hatlı arama kutusu; odakta mavi halka belirir. */
 .articles-search {
+  --articles-accent: #2563eb;
   max-width: 780px;
   margin: 10px auto 20px;
 }

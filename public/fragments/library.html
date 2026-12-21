@@ -178,7 +178,6 @@
           <span class="book-sun" aria-hidden="true">☼</span>Görünüm<span class="book-chevron"></span>
         </button>
       </div>
-      <span class="articles-reader-progress" aria-hidden="true"><span id="libraryReaderProgress"></span></span>
     </header>
     <div id="libraryReaderBody" class="library-reader-body"></div>
     <template id="libraryAppearance">
@@ -242,10 +241,21 @@
       </footer>
       <div class="book-overlay" hidden>
         <section class="book-tools" role="dialog" aria-modal="true" aria-label="Okuma araçları" tabindex="-1">
-          <form class="book-jump">
-            <span></span>
-            <input name="page" type="number" inputmode="numeric" required autocomplete="off" aria-label="Gidilecek sayfa">
-            <button type="submit" aria-label="Git"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <form class="book-jump" data-mode="slide">
+            <div class="book-jump-slide">
+              <small></small>
+              <span class="book-jump-track">
+                <input name="slide" type="range" step="1" aria-label="Sayfa seç">
+                <b class="book-jump-thumb" aria-hidden="true"></b>
+              </span>
+              <small></small>
+              <button type="button" data-jump-keyboard aria-label="Sayfa numarası yaz" title="Sayfa numarası yaz"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></button>
+            </div>
+            <div class="book-jump-type">
+              <input name="page" type="number" inputmode="numeric" required autocomplete="off" aria-label="Gidilecek sayfa">
+              <small></small>
+              <button type="submit" aria-label="Git"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
           </form>
           <div>
             <button type="button" data-reader-tool="scroll"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Kaydır</button>
@@ -263,14 +273,20 @@
           </div>
         </section>
         <section class="book-picker" role="dialog" aria-modal="true" aria-labelledby="libraryPickerTitle" tabindex="-1" hidden>
+          <button type="button" class="book-sheet-handle" aria-label="Paneli büyüt"></button>
           <header>
             <strong id="libraryPickerTitle"></strong>
             <button type="button" data-reader-tool="close" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </header>
-          <form class="book-search" hidden>
-            <input type="search" name="query" placeholder="Kitapta ara" aria-label="Kitapta ara" minlength="2" maxlength="80" required>
-            <button type="submit">Ara</button>
+          <form class="book-search" role="search" hidden>
+            <button type="submit" aria-label="Ara"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            <input type="search" name="query" placeholder="Kitapta ara" aria-label="Kitapta ara" minlength="2" maxlength="80" autocomplete="off" enterkeyhint="search" required>
+            <button type="button" class="book-search-clear" aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </form>
+          <div class="book-search-history" hidden>
+            <div><span>Son aramalar</span><button type="button" data-search-history-clear>Temizle</button></div>
+            <ul></ul>
+          </div>
           <div class="book-results"></div>
         </section>
       </div>

@@ -945,14 +945,6 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   font-weight: 700;
 }
 
-.library-reader-bar .articles-reader-progress {
-  height: 2px;
-}
-
-.library-reader-bar .articles-reader-progress > span {
-  background: var(--book-accent);
-}
-
 .library-reader .articles-reader-action:not(.articles-reader-font):is(:hover, :focus-visible, :active),
 .library-reader .articles-back:is(:hover, :focus-visible, :active) {
   background: var(--library-navigation-feedback);

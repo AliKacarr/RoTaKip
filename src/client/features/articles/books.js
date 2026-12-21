@@ -358,7 +358,6 @@
             this.readerBody = this.page.querySelector('#libraryReaderBody');
             this.readerTitle = this.page.querySelector('#libraryReaderTitle');
             this.readerSubtitle = this.page.querySelector('#libraryReaderSubtitle');
-            this.readerProgress = this.page.querySelector('#libraryReaderProgress');
             this.readerStatus = this.page.querySelector('#libraryReaderStatus');
             this.kuranViewSelect = this.page.querySelector('[data-book-kuran-view]');
             this.translationSelect = this.page.querySelector('[data-book-translation]');
@@ -476,7 +475,6 @@
             return cover;
         }
 
-        // Son okunan kitaplar: kaldığı yer kayıtlı kitaplar, en son okunan başta; yatay kaydırılır.
         // Son okunanlar: kitapların kaldığı yeri ile son açılan makaleler tek listede, en son okunan başta; yatay kaydırılır.
         renderRecent() {
             if (!this.recentList) return;
@@ -1172,10 +1170,19 @@
             top.classList.toggle('is-loading', hasPrevious && this.reader.loadingPrevious);
         }
 
-        updateEnd() {
+        updateEnd(failed = false) {
             const end = this.page.querySelector('#libraryReaderEnd');
             if (!end) return;
             end.replaceChildren();
+            if (failed) {
+                // Gözlemci uç görünür kaldıkça yeniden tetiklenmez: yükleme okurun isteğiyle tekrarlanır.
+                end.classList.remove('is-done');
+                end.appendChild(this.retryBox('Sonraki sayfalar yüklenemedi.', () => {
+                    this.updateEnd();
+                    this.loadNextPages();
+                }));
+                return;
+            }
             if (this.reader.nextFrom !== null && this.reader.nextFrom !== undefined) {
                 end.appendChild(this.manager.createLoader());
                 end.classList.remove('is-done');
@@ -1209,7 +1216,9 @@
                 reader.nextFrom = data.next;
                 this.updateEnd();
             } catch (error) {
+                if (sequence !== this.sequence) return;
                 console.warn('Sonraki sayfalar yüklenemedi:', error);
+                this.updateEnd(true);
             } finally {
                 reader.loadingNext = false;
             }
@@ -1242,10 +1251,21 @@
                 this.tools.resetScroll();
             } catch (error) {
                 console.warn('Önceki sayfalar yüklenemedi:', error);
+                if (sequence === this.sequence) this.retryTopEdgeLater(reader);
             } finally {
                 reader.loadingPrevious = false;
                 if (sequence === this.sequence) this.updateTopEdge();
             }
+        }
+
+        // Üst uçta düğme yoktur: uç hâlâ görünürse gözlemci biraz sonra yeniden bağlanır ve yükleme tekrar denenir.
+        retryTopEdgeLater(reader) {
+            window.setTimeout(() => {
+                const top = this.page.querySelector('#libraryReaderTop');
+                if (reader !== this.reader || !reader.observer || !top) return;
+                reader.observer.unobserve(top);
+                reader.observer.observe(top);
+            }, 4000);
         }
 
         // --- Kur'an: mushaf sayfası veya meal görünümü ---
@@ -1321,7 +1341,8 @@
             try {
                 const { tafsir } = await fetchJson(`/api/books/${this.reader.slug}/tafsir/${sure}/${ayah}`);
                 if (sheet !== this.openSheet || !text.contains(loader)) return;
-                const { from, to, paragraphs, mealOnly } = tafsir;
+                const { from, to, mealOnly } = tafsir;
+                const paragraphs = Array.isArray(tafsir.paragraphs) ? tafsir.paragraphs : [];
                 const fragment = document.createDocumentFragment();
                 if (!paragraphs.length || mealOnly) {
                     fragment.appendChild(el('p', 'library-tafsir-note', mealOnly
@@ -1592,7 +1613,6 @@
                     this.tools.onScroll();
                     if (reader.kind === 'kuran') {
                         this.updateKuranPosition();
-                        this.updateProgress();
                     } else {
                         this.updatePagePosition();
                     }
@@ -1614,7 +1634,6 @@
                 if (top) reader.observer.observe(top);
                 if (end) reader.observer.observe(end);
             }
-            this.updateProgress();
         }
 
         // Üst kenardaki sayfa ile metin parçasını bul. Fihrist ve işaretler aynı sayfadaki
@@ -1652,8 +1671,17 @@
             const bar = this.readerSection.querySelector('.articles-reader-bar');
             const line = (bar?.offsetHeight || 0) + 12;
             const selector = reader.mushafPage ? '.library-mushaf-verse' : '.library-ayah';
-            const verse = Array.from(this.readerBody.querySelectorAll(selector))
-                .find(item => item.getBoundingClientRect().bottom > line);
+            // Ayetler belge sırasında dizili, alt kenarları artan sıradadır: okuma çizgisinin altına uzanan
+            // ilk ayet ikili aramayla bulunur (uzun surelerde her karede yüzlerce ölçüm yapılmaz).
+            const verses = this.readerBody.querySelectorAll(selector);
+            let low = 0;
+            let high = verses.length;
+            while (low < high) {
+                const middle = Math.floor((low + high) / 2);
+                if (verses[middle].getBoundingClientRect().bottom > line) high = middle;
+                else low = middle + 1;
+            }
+            const verse = verses[low];
             if (!verse) return;
             const sure = Number(verse.dataset.sure) || reader.sure;
             const ayet = Number(verse.dataset.ayah);
@@ -1695,7 +1723,6 @@
             reader.currentPage = page;
             reader.step = step;
             this.saveCurrentPosition();
-            this.updateProgress();
         }
 
         // Adres ve kaldığı yer kısa bir gecikmeyle yazılır (kaydırırken her karede değil).
@@ -1724,27 +1751,6 @@
             if (`${window.location.pathname}${window.location.search}` !== url) {
                 window.history.replaceState(window.history.state, '', url);
             }
-        }
-
-        // İlerleme çubuğu: sayfa, bâb veya sure içindeki konum.
-        updateProgress() {
-            const reader = this.reader;
-            if (!this.readerProgress || !reader.book) return;
-            let progress = 0;
-            if (reader.mushafPage) {
-                progress = reader.mushafPage / MUSHAF_PAGE_COUNT;
-            } else if (reader.book.unit === 'vakit') {
-                const page = this.readerBody.querySelector(`.library-page[data-page="${reader.currentPage}"]`);
-                const fraction = (reader.step || 0) / (page?.childElementCount || 1);
-                progress = (reader.currentPage - 1 + fraction) / reader.book.sectionCount;
-            } else if (reader.kind !== 'kuran' && reader.currentPage) {
-                const span = Math.max(1, reader.book.lastPage - reader.book.firstPage);
-                progress = (reader.currentPage - reader.book.firstPage) / span;
-            } else {
-                const max = document.documentElement.scrollHeight - window.innerHeight;
-                progress = max > 0 ? window.scrollY / max : 1;
-            }
-            this.readerProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
         }
 
         scrollToElement(element) {

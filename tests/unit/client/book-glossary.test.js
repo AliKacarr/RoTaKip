@@ -122,29 +122,6 @@ test('Bulunamayan kelimede yerel arama ve kullanıcının açabileceği sözlük
   assert.equal(find('field'), undefined);
 });
 
-test('Vurguyla bölünmüş sözcüğe dokunma tam sözcüğü alır, satır boşluğunu ve okuyucu dışını yok sayar', () => {
-  const { document, glossary, body } = setup();
-  const block = { textContent: 'Ey elemden', closest: () => null };
-  const node = { nodeType: 3, data: 'den', length: 3, parentElement: { closest: () => block } };
-  const range = {
-    startContainer: node,
-    startOffset: 1,
-    setStart() {}, setEnd() {}, selectNodeContents() {},
-    getBoundingClientRect: () => ({ left: 40, right: 50, top: 0, bottom: 20 }),
-    toString: () => 'Ey elemd'
-  };
-  const event = { clientX: 46, clientY: 15 };
-  document.createRange = () => range;
-  document.caretPositionFromPoint = () => ({ offsetNode: node, offset: 1 });
-  assert.equal(glossary.wordAt(event), 'elemden');
-  delete document.caretPositionFromPoint;
-  document.caretRangeFromPoint = () => range;
-  assert.equal(glossary.wordAt(event), 'elemden');
-  assert.equal(glossary.wordAt({ ...event, clientX: 70 }), '');
-  body.contains = () => false;
-  assert.equal(glossary.wordAt(event), '');
-});
-
 test('Kısa lügatteki tüm başlıkların açıklaması ve Arap harfli yazımı var', () => {
   const { window, glossary, find } = setup();
   const words = new Set();

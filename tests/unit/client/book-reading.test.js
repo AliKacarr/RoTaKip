@@ -246,7 +246,7 @@ test('Cümle renkleri boşlukları, metni ve seçimin dayandığı karakter sır
   prepareColors(root);
   const parts = paragraph.childNodes;
   assert.equal(parts.map(node => node.textContent).join(''), data);
-  assert.deepEqual(parts.map(node => node.className), [0, 1, 2, 3, 4, 0].map(i => 'book-sentence-' + i));
+  assert.deepEqual(parts.map(node => node.className), [0, 1, 2, 3, 4, 5].map(i => 'book-sentence-' + i));
   assert.equal(parts[4].textContent.trim(), 'Sonra "On altın verilsin." irade etti.');
   prepareColors(root);
   assert.equal(paragraph.childNodes, parts);

@@ -40,6 +40,9 @@
   font-size: clamp(10px, 2.8vw, 13px);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  /* Kalıcı kendi katmanı: yanındaki düğmeler animasyon için katmana yükselirken yeniden katmanlanıp
+     hızlı kaydırmada bir an kaybolmasın. */
+  will-change: transform;
 }
 
 .book-foot button {
@@ -93,6 +96,7 @@
 .book-shortcuts button {
   opacity: 1;
   transform: scale(1);
+  will-change: transform, opacity;
   transition: transform var(--shortcut-duration) var(--shortcut-easing), opacity 200ms ease,
     border-radius var(--shortcut-duration) var(--shortcut-easing),
     padding var(--shortcut-duration) var(--shortcut-easing), visibility 0s;
@@ -145,8 +149,10 @@
   transition-delay: 0s;
 }
 
+/* Panel açıkken yalnız Araçlar düğmesi çekilir (panel onun yerinde açılır); Fihrist solda kalır.
+   Panel kapanırken Araçlar hemen geri gelir. */
 .is-quiet .book-shortcuts [data-book-toc]:not(:focus-visible),
-.book-controls:has(.book-overlay:not([hidden])) .book-shortcuts button,
+.book-controls:has(.book-overlay:not([hidden], .is-closing)) .book-shortcuts [data-reader-tool="tools"],
 .library-reader:has(.book-selection:not([hidden])) .book-shortcuts button {
   transform: scale(.35, .86);
   opacity: 0;
@@ -192,11 +198,14 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .share-t
   color: var(--book-muted);
 }
 
-body:has(.book-overlay:not([hidden])) {
-  overflow: hidden;
+/* Panel açıkken üst çubuk ve Fihrist karartmanın üstünde, olduğu gibi kalır (kapanırken de, panel gizlenene kadar). */
+.library-reader:has(.book-overlay:not([hidden])) .library-reader-bar,
+.library-reader:has(.book-overlay:not([hidden])) .book-shortcuts {
+  z-index: 1061;
 }
 
 .book-overlay {
+  scrollbar-width: none;
   position: fixed;
   inset: 0;
   z-index: 1060;
@@ -218,6 +227,13 @@ body:has(.book-overlay:not([hidden])) {
   gap: 10px;
   outline: 0;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.book-overlay::-webkit-scrollbar,
+.book-tools::-webkit-scrollbar,
+.book-picker::-webkit-scrollbar {
+  display: none;
 }
 
 .book-tools > div,
@@ -236,11 +252,17 @@ body:has(.book-overlay:not([hidden])) {
   border-radius: 14px;
 }
 
+.book-tools {
+  width: min(100%, 280px);
+}
+
 .book-tools > div > button {
   min-height: 52px;
   min-width: 54px;
-  padding-inline: clamp(9px, 3.5vw, 17px);
+  gap: 8px;
+  padding-inline: clamp(8px, 3vw, 13px);
   font-size: clamp(13px, 3.8vw, 16px);
+  white-space: nowrap;
 }
 
 .book-tools i,
@@ -249,19 +271,125 @@ body:has(.book-overlay:not([hidden])) {
 }
 
 .book-jump {
-  padding: 8px;
+  --jump-thumb: 32px;
+  --jump-accent: #ca461a;
+  padding: 8px 10px;
 }
 
-.book-jump span {
+.book-jump-slide,
+.book-jump-type {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+.book-jump[data-mode="slide"] .book-jump-type,
+.book-jump[data-mode="type"] .book-jump-slide {
+  display: none;
+}
+
+.book-jump small {
+  color: var(--book-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.book-jump-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--jump-thumb);
+  --p: 0;
+}
+
+/* Gerçek kaydırıcı görünmez bir tutamaç taşır; görünen yuvarlak (sayfa numaralı) onun üstünde durur. */
+.book-jump-track input[type="range"] {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.book-jump-track input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--jump-accent) calc(var(--jump-thumb) / 2 + (100% - var(--jump-thumb)) * var(--p)),
+    color-mix(in srgb, currentColor 16%, transparent) 0);
+}
+
+.book-jump-track input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--jump-thumb);
+  height: var(--jump-thumb);
+  margin-top: calc((4px - var(--jump-thumb)) / 2);
+  border: 0;
+  background: transparent;
+}
+
+.book-jump-track input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.book-jump-track input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--jump-accent);
+}
+
+.book-jump-track input[type="range"]::-moz-range-thumb {
+  width: var(--jump-thumb);
+  height: var(--jump-thumb);
+  border: 0;
+  background: transparent;
+}
+
+.book-jump-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--jump-thumb)) * var(--p));
   display: grid;
   place-items: center;
-  flex: 0 0 39px;
-  height: 39px;
+  width: var(--jump-thumb);
+  height: var(--jump-thumb);
   border-radius: 50%;
+  transform: translateY(-50%);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: #fff;
-  background: #ca461a;
+  background: var(--jump-accent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
+  pointer-events: none;
+}
+
+.book-jump-track input:focus-visible + .book-jump-thumb {
+  outline: 2px solid var(--book-accent);
+  outline-offset: 2px;
+}
+
+.book-jump-track input:disabled {
+  cursor: default;
+}
+
+/* 16px altına inmez: mobil tarayıcılar daha küçük yazılı alana odaklanınca sayfayı yakınlaştırır. */
+.book-jump-type input[name="page"] {
+  height: 40px;
+  padding-inline: 6px;
+  font-size: 16px;
 }
 
 .book-overlay input {
@@ -289,7 +417,7 @@ body:has(.book-overlay:not([hidden])) {
   min-height: 40px;
 }
 
-.book-jump:invalid button {
+.book-jump:invalid [type="submit"] {
   opacity: .28;
 }
 
@@ -316,9 +444,120 @@ body:has(.book-overlay:not([hidden])) {
 }
 
 .book-search {
-  padding-inline: 10px;
-  background: var(--library-navigation-feedback);
-  border-radius: 12px;
+  flex: none;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 52px;
+  padding: 0 14px 0 6px;
+  border: 1.5px solid color-mix(in srgb, var(--book-accent) 55%, transparent);
+  border-radius: 999px;
+  background: var(--book-surface);
+}
+
+/* Odak, kenarlığı kalınlaştırmadan (yazı kaymadan) gösterilir. */
+.book-search:focus-within {
+  border-color: var(--book-accent);
+  box-shadow: inset 0 0 0 1px var(--book-accent);
+}
+
+.book-search i {
+  font-size: 20px;
+}
+
+.book-overlay .book-search input {
+  outline: 0;
+}
+
+/* Tarayıcının mavi temizleme düğmesi yerine temaya uyan kendi düğmemiz kullanılır. */
+.book-search input::-webkit-search-cancel-button,
+.book-search input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.book-search .book-search-clear {
+  flex: none;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  color: var(--book-muted);
+  font-size: 16px;
+}
+
+.book-picker .book-sheet-handle {
+  display: none;
+}
+
+.book-search-history {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.book-search-history > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 2px;
+  color: var(--book-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-search-history > div button {
+  min-height: 40px;
+  color: var(--book-accent);
+  font-weight: 650;
+}
+
+.book-search-history ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.book-search-history ul::-webkit-scrollbar {
+  display: none;
+}
+
+.book-search-history li {
+  display: flex;
+  align-items: center;
+}
+
+.book-search-history li button {
+  min-height: 50px;
+}
+
+.book-search-history .book-search-recent {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 18px;
+  padding-inline: 2px;
+  font-size: 16px;
+  font-weight: 450;
+  text-align: start;
+}
+
+.book-search-recent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-search-history li i {
+  color: var(--book-muted);
+  font-size: 18px;
+}
+
+.book-search-history li button:last-child {
+  width: 44px;
 }
 
 .book-results {
@@ -364,12 +603,214 @@ body:has(.book-overlay:not([hidden])) {
   }
 }
 
+/* Araçlar paneli: açılışta düğmeler sağ alttan yukarı doğru tek tek belirir (--i, book-tools.js'te verilir),
+   kapanışta en üsttekinden başlayıp tek tek kaybolur (--o). Kapanış süresi book-tools.js LEAVE_MS ile uyumludur. */
+/* Yalnız ölçek ve saydamlık: yer değiştirme panelin sınırını aşıp anlık kaydırma çubuğu çıkarırdı. */
+@keyframes book-tool-in {
+  from {
+    opacity: 0;
+    transform: scale(.82);
+  }
+}
+
+@keyframes book-tool-out {
+  to {
+    opacity: 0;
+    transform: scale(.82);
+  }
+}
+
+@keyframes book-overlay-in {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes book-overlay-out {
+  to {
+    background-color: transparent;
+  }
+}
+
+.book-overlay:not([hidden]) {
+  animation: book-overlay-in 200ms ease-out;
+}
+
+.book-tools > .book-jump,
+.book-tools > div > button,
+.book-picker {
+  animation: book-tool-in 180ms cubic-bezier(.2, .75, .25, 1) both;
+  animation-delay: calc(var(--i, 0) * 24ms);
+}
+
+.book-overlay.is-closing {
+  animation: book-overlay-out 260ms ease-in forwards;
+  pointer-events: none;
+}
+
+.book-overlay.is-closing .book-tools > .book-jump,
+.book-overlay.is-closing .book-tools > div > button,
+.book-overlay.is-closing .book-picker {
+  animation: book-tool-out 130ms ease-in both;
+  animation-delay: calc(var(--o, 0) * 16ms);
+}
+
+body:has(.book-overlay:not([hidden], .is-closing)) {
+  overflow: hidden;
+}
+
+/* Telefonda "Kitapta ara" alttan açılan paneldir: tutamaç ya da başlık sürüklenerek yarım (%55) ⇄ tam boya
+   oturur, aşağı atılınca kapanır (book-search-sheet.js; oranlar orada da aynı). Klavye açıkken panel
+   klavyenin arkasına uzanır, içeriği klavyenin üstünde en az 280px kalır. */
+@keyframes book-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes book-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 768px) {
+  /* Arama paneli üst çubuğu ve kısayolları örter: Araçlar paneli için verilen z-index yükseltmesi geri alınır. */
+  .library-reader:has(.book-overlay[data-mode="search"]) .library-reader-bar {
+    z-index: 40;
+  }
+
+  .library-reader:has(.book-overlay[data-mode="search"]) .book-shortcuts {
+    z-index: 42;
+  }
+
+  .book-overlay[data-mode="search"] {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .book-overlay[data-mode="search"] .book-picker {
+    --sheet-height: 55dvh;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: min(calc(100dvh - 24px), max(var(--sheet-height), calc(var(--keyboard-inset, 0px) + 280px)));
+    max-height: none;
+    gap: 12px;
+    padding: 0 18px calc(8px + var(--keyboard-inset, 0px));
+    border-radius: 22px 22px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -6px 30px rgb(0 0 0 / 18%);
+    transition: height .3s cubic-bezier(.22, 1, .36, 1), padding-bottom .28s ease;
+    animation: book-sheet-in 280ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .book-overlay[data-mode="search"] .book-picker[data-size="full"] {
+    --sheet-height: 100dvh;
+  }
+
+  .book-overlay[data-mode="search"] .book-picker.is-dragging {
+    transition: none;
+    user-select: none;
+  }
+
+  .book-overlay.is-closing[data-mode="search"] .book-picker {
+    animation: book-sheet-out 240ms ease-in both;
+  }
+
+  .book-overlay[data-mode="search"] .book-sheet-handle {
+    display: flex;
+    flex: none;
+    width: 100%;
+    height: 22px;
+    margin-bottom: -10px;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .book-overlay[data-mode="search"] .book-sheet-handle::before {
+    content: '';
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 24%, transparent);
+  }
+
+  .book-overlay[data-mode="search"] .book-picker header {
+    flex: none;
+    font-size: 20px;
+    font-weight: 700;
+    touch-action: none;
+  }
+
+  .book-overlay[data-mode="search"] .book-picker header button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border-radius: 50%;
+    background: var(--library-navigation-feedback);
+    font-size: 16px;
+  }
+
+  .book-overlay[data-mode="search"] :is(.book-results, .book-search-history) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Klavye açıkken panelin görünen kısmı klavyenin üstündeki dar şerittir: başlık satırı gizlenir (kapatma
+     için aşağı sürükleme, Geri tuşu ya da klavye kapanınca X), arama kutusu ve boşluklar küçülür; böylece
+     "Son aramalar" ve sonuç satırları klavyenin altında kalmaz. */
+  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-picker {
+    gap: 6px;
+    padding-top: 0;
+  }
+
+  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-picker > header {
+    display: none;
+  }
+
+  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-sheet-handle {
+    height: 18px;
+    margin-bottom: 0;
+  }
+
+  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-search {
+    min-height: 46px;
+  }
+
+  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-search-history > div button {
+    min-height: 34px;
+  }
+
+  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-search-history li button {
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .book-overlay[data-mode="search"] .book-picker,
+  .book-overlay.is-closing[data-mode="search"] .book-picker {
+    transition: none;
+    animation: none;
+  }
+
   .library-reader .library-reader-bar,
   .book-shortcuts button,
   .book-shortcut-label,
   .book-shortcut-label > span {
     transition: none;
+  }
+
+  .book-overlay:not([hidden]),
+  .book-overlay.is-closing,
+  .book-tools > .book-jump,
+  .book-tools > div > button,
+  .book-picker,
+  .book-overlay.is-closing .book-tools > .book-jump,
+  .book-overlay.is-closing .book-tools > div > button,
+  .book-overlay.is-closing .book-picker {
+    animation: none;
   }
 }
 
@@ -381,11 +822,18 @@ body:has(.book-overlay:not([hidden])) {
   --sentence-tint: 23%;
 }
 
-.has-colors .book-sentence-0 { --sentence-bg: #bac7d7; }
-.has-colors .book-sentence-1 { --sentence-bg: #dfb1c5; }
-.has-colors .book-sentence-2 { --sentence-bg: #c9da90; }
-.has-colors .book-sentence-3 { --sentence-bg: #ead5a0; }
-.has-colors .book-sentence-4 { --sentence-bg: #c1c3ad; }
+.has-colors .book-sentence-0 { --sentence-bg: #bcc3dd; }
+.has-colors .book-sentence-1 { --sentence-bg: #eca3ae; }
+.has-colors .book-sentence-2 { --sentence-bg: #c9e399; }
+.has-colors .book-sentence-3 { --sentence-bg: #c1a4c0; }
+.has-colors .book-sentence-4 { --sentence-bg: #f1bc9d; }
+.has-colors .book-sentence-5 { --sentence-bg: #b7e9dd; }
+.has-colors .book-sentence-6 { --sentence-bg: #cdcc9e; }
+.has-colors .book-sentence-7 { --sentence-bg: #d1b8d8; }
+.has-colors .book-sentence-8 { --sentence-bg: #a8daa5; }
+.has-colors .book-sentence-9 { --sentence-bg: #daa8a1; }
+.has-colors .book-sentence-10 { --sentence-bg: #acc0bf; }
+.has-colors .book-sentence-11 { --sentence-bg: #e1e994; }
 
 .has-colors [class^="book-sentence-"] {
   background-color: color-mix(in srgb, var(--sentence-bg) var(--sentence-tint), var(--library-reader-bg));

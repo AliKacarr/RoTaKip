@@ -211,7 +211,8 @@
             const bottom = top + (viewport?.height || window.innerHeight);
             const edge = Math.max(top + 8,
                 (host.querySelector('.library-reader-bar')?.getBoundingClientRect().bottom || 0) + 6,
-                (host.querySelector('.book-glossary:not([hidden])')?.getBoundingClientRect().bottom || 0) + 6);
+                // Lügat paneli üste sabittir; offsetHeight açılış animasyonunun dönüşümünden etkilenmez.
+                (host.querySelector('.book-glossary:not([hidden])')?.offsetHeight || 0) + 6);
             const max = Math.max(top + 8, bottom - bar.offsetHeight - 40);
             const before = anchor.top - window.scrollY - bar.offsetHeight - 16;
             const after = anchor.bottom - window.scrollY + 28;

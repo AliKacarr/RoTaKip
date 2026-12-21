@@ -8,6 +8,12 @@
     const TAP_DURATION = 450;
     const CONTROLS = '.library-reader-bar, .book-controls, .book-drawer, .book-glossary, .book-selection, [data-book-mark], button, a, input, textarea, select';
 
+    // Kendi dokunuş işlevi olan metin: lügat kelimesi ve tefsir açan ayet. Kenar şeridine denk gelseler de
+    // dokunuş onlarındır; sayfa çevirmek için kaydırma ya da metnin dışındaki boşluğa dokunma kullanılır.
+    function opensOnTap(target) {
+        return Boolean(target.closest('.book-word') || target.closest('[data-ayah][role="button"]'));
+    }
+
     function edgeDirection(x) {
         const width = document.documentElement.clientWidth;
         const edge = Math.min(144, width * 0.22);
@@ -51,7 +57,7 @@
             press = null;
             if (event.pointerType === 'mouse' || !enabled()) return;
             if (!ignoreClick) {
-                if (event.target.closest('.book-word')) return;
+                if (opensOnTap(event.target)) return;
                 // WebView ve mobil tarayıcılar, kaydırmadan hemen sonra click üretmeyebilir.
                 const direction = edgeDirection(event.clientX);
                 if (direction) {
@@ -74,7 +80,7 @@
                 event.preventDefault();
                 return;
             }
-            if (!enabled() || event.target.closest(CONTROLS) || event.target.closest('.book-word')) return;
+            if (!enabled() || event.target.closest(CONTROLS) || opensOnTap(event.target)) return;
             const direction = edgeDirection(event.clientX);
             if (!direction) return;
             event.stopImmediatePropagation();

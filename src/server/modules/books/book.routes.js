@@ -68,13 +68,12 @@ function registerBookRoutes(app, {
   // (gzip'li yanıtta Content-Length sıkıştırılmış boyutu verir ya da hiç gelmez).
   app.get('/api/books/:slug/package', async (req, res) => {
     try {
-      const bookPackage = await bookService.getPackage(req.params.slug);
-      if (!bookPackage) return notFound(res);
-      const body = JSON.stringify({ success: true, ...bookPackage });
+      const body = await bookService.getPackageBody(req.params.slug);
+      if (!body) return notFound(res);
       res.setHeader('Cache-Control', SECTIONS_CACHE_CONTROL);
-      res.setHeader('X-Package-Size', String(Buffer.byteLength(body)));
+      res.setHeader('X-Package-Size', String(body.size));
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      return res.send(body);
+      return res.send(body.text);
     } catch (error) {
       return respondWithFailure(res, error, 'Kitap paketi hazırlanırken hata:');
     }

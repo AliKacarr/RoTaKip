@@ -27,9 +27,15 @@
 
         let reader = null;
         let applied = null;
-        const readerChanges = new MutationObserver(syncTheme);
+        let statusTimer = 0;
+        const readerChanges = new MutationObserver(() => syncTheme(false));
 
-        function syncTheme() {
+        // Yalnız üst şerit rengi (okuyucuda `is-quiet` ile değişir) farklıysa pencere zemini kaydırma ve
+        // düğme animasyonları sürerken değiştirilmez: hızlı kaydırmada her geçişte yerel pencere yeniden
+        // çizilip alt bilgi çubuğu kısa süre kayboluyordu. Geçişler durulunca tek çağrı yapılır.
+        function syncTheme(settled) {
+            window.clearTimeout(statusTimer);
+            statusTimer = 0;
             const nextReader = tabContent.querySelector(':scope > .tab-view-library .library-reader');
             if (reader !== nextReader) {
                 readerChanges.disconnect();
@@ -50,6 +56,10 @@
             const brightness = reading ? Number(reader.dataset.brightness) || 0 : 0;
             const theme = { dark, color, statusColor, brightness, bookReader: Boolean(reading) };
             if (applied && Object.keys(theme).every(key => theme[key] === applied[key])) return;
+            if (!settled && applied && Object.keys(theme).every(key => key === 'statusColor' || theme[key] === applied[key])) {
+                statusTimer = window.setTimeout(() => syncTheme(true), 400);
+                return;
+            }
             applied = theme;
             plugin.setTheme(theme).then(result => {
                 if (result?.brightnessSupported) document.documentElement.dataset.nativeBrightness = '';
@@ -58,10 +68,10 @@
             });
         }
 
-        const shellChanges = new MutationObserver(syncTheme);
+        const shellChanges = new MutationObserver(() => syncTheme(false));
         shellChanges.observe(tabContent, { childList: true });
         shellChanges.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-        syncTheme();
+        syncTheme(false);
     }
 
     setupSystemBarsTheme();

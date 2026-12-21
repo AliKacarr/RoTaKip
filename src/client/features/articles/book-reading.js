@@ -152,6 +152,8 @@
 
     // Türkçe noktalama ve kısaltmaların sınırlarını tarayıcının dil kurallarıyla bul.
     // Yalnız doğrudan metin düğümlerini işle. Satır içi Arapça ve ayet numaraları kendi etiketlerinde kalır.
+    // Renk sayısı book-tools.css içindeki .book-sentence-N kurallarıyla aynı olmalı.
+    const SENTENCE_COLORS = 12;
     const sentences = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('tr', { granularity: 'sentence' }) : null;
     function prepareColors(root) {
         let index = 0;
@@ -168,7 +170,7 @@
                 for (const { segment } of parts) {
                     const span = document.createElement('span');
                     const colorIndex = heading ? (headingIndex ??= index++) : index++;
-                    span.className = 'book-sentence-' + colorIndex % 5;
+                    span.className = 'book-sentence-' + colorIndex % SENTENCE_COLORS;
                     span.textContent = segment;
                     fragment.appendChild(span);
                 }
@@ -193,15 +195,22 @@
             let start = Math.max(0, at - 38);
             let end = at + needle.length + 64;
             if (normalized.length !== text.length) {
+                // Bir karakter katlanınca sıfır ya da birden fazla karaktere dönüşebilir: sınır tam
+                // denk gelmese de ilk aşıldığı yer alınır.
                 const from = start;
                 let length = 0;
                 let offset = 0;
+                let found = false;
                 for (const char of text) {
-                    if (length === from) start = offset;
+                    if (!found && length >= from) {
+                        start = offset;
+                        found = true;
+                    }
                     if (length >= end) break;
                     length += fold(char).length;
                     offset += char.length;
                 }
+                if (!found) start = offset;
                 end = offset;
             }
             const excerpt = (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');

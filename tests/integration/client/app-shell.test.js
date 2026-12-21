@@ -742,9 +742,13 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
     }
   }
   const SystemBarsTheme = { async setTheme(theme) { calls.push({ ...theme }); } };
+  const timers = [];
   const palette = { '--book-surface': '#ffffff', '--library-reader-bg': '#f3e7cf', '--book-panel': '#f4f4f5' };
   vm.runInNewContext(readClient('shared/native-app.js'), {
-    window: { Capacitor: { isNativePlatform: () => true, Plugins: { SystemBarsTheme } }, addEventListener() {} },
+    window: {
+      Capacitor: { isNativePlatform: () => true, Plugins: { SystemBarsTheme } }, addEventListener() {},
+      setTimeout: callback => timers.push(callback), clearTimeout: id => { if (id) timers[id - 1] = null; }
+    },
     document: { documentElement: { dataset: {} }, body, getElementById: () => tabs, addEventListener() {} },
     getComputedStyle: () => ({ getPropertyValue: key => palette[key] }),
     navigator: {}, MutationObserver
@@ -754,6 +758,9 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
   assert.deepEqual(calls, [cream]);
   classes.add('is-quiet');
   observers.get(reader).callback();
+  // Kaydırma sırasındaki hızlı geçişlerde pencere zemini değiştirilmez; yalnız durulunca bir kez uygulanır.
+  assert.deepEqual(calls, [cream]);
+  timers.splice(0).forEach(callback => callback?.());
   assert.deepEqual(calls.at(-1), { ...cream, statusColor: cream.color });
   classes.delete('is-quiet');
   reader.dataset.appearance = 'open';

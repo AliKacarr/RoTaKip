@@ -5,6 +5,9 @@
     const reading = window.RoTaKipBookReading;
     const selectionTools = window.RoTaKipBookSelection;
 
+    // Araçlar panelinin kapanış animasyonu süresi (book-tools.css `book-tool-out` ile uyumlu).
+    const LEAVE_MS = 270;
+
     function button(label, action) {
         const node = document.createElement('button');
         node.type = 'button';
@@ -22,8 +25,13 @@
         const picker = overlay.querySelector('.book-picker');
         const results = picker.querySelector('.book-results');
         const search = picker.querySelector('.book-search');
+        const clearSearch = search.querySelector('.book-search-clear');
         const jump = tools.querySelector('.book-jump');
         const input = jump.elements.page;
+        const slider = jump.elements.slide;
+        const thumb = jump.querySelector('.book-jump-thumb');
+        const [lowLabel, highLabel] = jump.querySelectorAll('.book-jump-slide > small');
+        const rangeLabel = jump.querySelector('.book-jump-type > small');
         const minutes = controls.querySelector('[data-reader-minutes]');
         const foot = controls.querySelector('.book-foot');
         const tool = name => controls.querySelector(`[data-reader-tool="${name}"]`);
@@ -38,6 +46,7 @@
         let opener;
         let request = 0;
         let active = false;
+        let leaving = 0;
 
         const api = {
             host, body, book, position, toast, mushafPageCount, go,
@@ -57,8 +66,16 @@
             openTools: () => openPanel('tools')
         };
         const glossary = window.RoTaKipBookGlossary.create(api);
+        const searchSheet = window.RoTaKipBookSearchSheet.create(picker, { close: () => library.hideSheet() });
         const selection = selectionTools.create(api);
         const drawer = window.RoTaKipBookDrawer.create(api);
+        // Panel açılırken ve kapanırken düğmeler tek tek belirir/kaybolur: açılışta sağ alttaki (Araçlar'ın
+        // yerinden) başlayıp yukarı, kapanışta en üsttekinden başlayıp aşağı doğru.
+        const staggered = [...tools.querySelectorAll(':scope > .book-jump, :scope > div > button')].reverse();
+        staggered.forEach((node, index) => {
+            node.style.setProperty('--i', index);
+            node.style.setProperty('--o', staggered.length - 1 - index);
+        });
         const cancelGesture = window.RoTaKipBookGestures.bind(host, {
             enabled: gesturesEnabled,
             turn: direction => library.turnPage(direction),
@@ -94,7 +111,6 @@
             foot.querySelector('button span').textContent = ' · ' + here.label;
             tool('jump').textContent = page;
             tool('jump').title = 'Konuma git';
-            jump.querySelector('span').textContent = here.page;
         }
 
         function resetScroll() {
@@ -143,15 +159,33 @@
         }
 
         // Aynı geçmiş kaydında araçlardan aramaya veya kitap seçimine geçilebilir.
+        function finishClose() {
+            window.clearTimeout(leaving);
+            leaving = 0;
+            overlay.classList.remove('is-closing');
+            overlay.hidden = true;
+            delete overlay.dataset.mode;
+            results.replaceChildren();
+            search.reset();
+            searchSheet.hideHistory();
+            searchSheet.reset();
+            jump.reset();
+            setJumpMode('slide');
+        }
+
         const panel = {
             close() {
                 request++;
-                overlay.hidden = true;
-                results.replaceChildren();
-                search.reset();
-                jump.reset();
                 opener?.focus({ preventScroll: true });
                 opener = null;
+                if (overlay.hidden || leaving) return;
+                if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+                    finishClose();
+                    return;
+                }
+                // Düğmeler sırayla kaybolur; panel bu süre sonunda gerçekten gizlenir.
+                overlay.classList.add('is-closing');
+                leaving = window.setTimeout(finishClose, LEAVE_MS);
             }
         };
 
@@ -187,14 +221,39 @@
             });
         }
 
+        function setJumpMode(mode) {
+            jump.dataset.mode = mode;
+        }
+
+        // Kaydırıcıdaki değeri ve yuvarlak göstergenin yerini günceller (sayfaya gitmez).
+        function showJumpValue(value) {
+            const min = Number(slider.min);
+            const max = Number(slider.max);
+            const page = Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+            slider.value = String(page);
+            thumb.textContent = page;
+            jump.querySelector('.book-jump-track').style.setProperty('--p', String(max > min ? (page - min) / (max - min) : 0));
+        }
+
         function configureJump() {
             const current = book();
             const kuran = current.kind === 'kuran';
             const unit = current.unit === 'bab' ? 'bölüm' : current.unit === 'vakit' ? 'vakit' : 'sayfa';
-            input.min = kuran ? 1 : current.firstPage;
-            input.max = kuran ? mushafPageCount : current.lastPage;
-            input.placeholder = `Gidilecek ${unit} (${input.min}–${input.max})`;
-            input.setAttribute('aria-label', input.placeholder);
+            const min = kuran ? 1 : current.firstPage;
+            const max = kuran ? mushafPageCount : current.lastPage;
+            for (const field of [slider, input]) {
+                field.min = String(min);
+                field.max = String(max);
+            }
+            slider.disabled = max <= min;
+            lowLabel.textContent = min;
+            highLabel.textContent = max;
+            rangeLabel.textContent = `${min} - ${max}`;
+            const page = position().page;
+            input.placeholder = String(Math.min(max, Math.max(min, Number.isFinite(page) ? page : min)));
+            input.setAttribute('aria-label', `Gidilecek ${unit} (${min}–${max})`);
+            slider.setAttribute('aria-label', `${unit[0].toLocaleUpperCase('tr')}${unit.slice(1)} seç`);
+            showJumpValue(page);
             const saved = hasBookmark();
             tool('bookmark').setAttribute('aria-pressed', String(Boolean(saved)));
             tool('bookmark').title = saved ? 'İşareti kaldır' : 'İşaretle';
@@ -218,6 +277,8 @@
 
         function openPanel(mode) {
             if (!active || library.swallowPop) return;
+            // Kapanış animasyonu sürerken yeniden açılırsa önce o kapanış tamamlanır.
+            if (leaving) finishClose();
             if (mode === 'toc') {
                 present(drawer);
                 drawer.open();
@@ -225,11 +286,14 @@
             }
             if (overlay.hidden) opener = document.activeElement;
             present(panel);
+            overlay.dataset.mode = mode;
             overlay.hidden = false;
             tools.hidden = !['tools', 'jump'].includes(mode);
             picker.hidden = !tools.hidden;
             if (!tools.hidden) {
                 configureJump();
+                // Araçlar kaydırıcıyla açılır (klavye kapalı); alt çubuktaki sayfa numarası doğrudan yazdırır.
+                setJumpMode(mode === 'jump' ? 'type' : 'slide');
                 (mode === 'jump' ? input : tools).focus({ preventScroll: true });
                 return;
             }
@@ -238,8 +302,11 @@
             results.replaceChildren();
             search.hidden = mode !== 'search';
             if (mode === 'search') {
+                searchSheet.reset();
+                searchSheet.showHistory();
                 search.elements.query.focus();
             } else {
+                searchSheet.hideHistory();
                 picker.focus({ preventScroll: true });
                 listBooks(mode);
             }
@@ -336,6 +403,15 @@
             await more();
         }
 
+        slider.addEventListener('input', () => showJumpValue(slider.valueAsNumber));
+        slider.addEventListener('change', () => {
+            const page = slider.valueAsNumber;
+            if (page !== position().page) go({ page });
+        });
+        jump.querySelector('[data-jump-keyboard]').addEventListener('click', () => {
+            setJumpMode('type');
+            input.focus();
+        });
         jump.addEventListener('submit', event => {
             event.preventDefault();
             if (input.checkValidity()) go({ page: input.valueAsNumber });
@@ -343,8 +419,29 @@
         search.addEventListener('submit', event => {
             event.preventDefault();
             const query = search.elements.query.value.trim();
-            if (query.length >= 2) findText(query);
-            else toast('En az iki karakter yazın.');
+            if (query.length < 2) {
+                toast('En az iki karakter yazın.');
+                return;
+            }
+            searchSheet.remember(query);
+            searchSheet.hideHistory();
+            // Klavye sonuçların üstünü örtmesin: Ara tuşuyla birlikte kapanır.
+            search.elements.query.blur();
+            findText(query);
+        });
+        clearSearch.addEventListener('click', () => {
+            search.elements.query.value = '';
+            search.elements.query.focus();
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        search.addEventListener('reset', () => { clearSearch.hidden = true; });
+        // Kutu boşaltılınca sürmekte olan arama bırakılır, son aramalar yeniden görünür.
+        search.addEventListener('input', () => {
+            clearSearch.hidden = !search.elements.query.value;
+            if (search.elements.query.value.trim()) return;
+            request++;
+            results.replaceChildren();
+            searchSheet.showHistory();
         });
 
         overlay.addEventListener('keydown', event => {
@@ -396,7 +493,9 @@
             const target = event.target;
             if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark]')) return true;
             if (target.closest('[data-book-back]')) {
-                closeBook();
+                // Üst çubuk açık panelin üstünde kalır: önce panel kapanır, sonra kitap kapanır.
+                if (library.openSheet) afterClose(closeBook);
+                else closeBook();
                 return true;
             }
             if (target === overlay) {
@@ -416,6 +515,7 @@
             else if (action) openPanel(action);
             else if (target.closest('[data-book-toc]')) openPanel('toc');
             else if (target.closest('[data-book-settings]')) {
+                if (library.openSheet === panel) library.hideSheet();
                 stop();
                 selection.close();
                 glossary.close();
@@ -499,6 +599,7 @@
             glossary.close();
             host.classList.remove('is-quiet');
             controls.hidden = true;
+            if (leaving) finishClose();
         }
 
         function decorate(page) {

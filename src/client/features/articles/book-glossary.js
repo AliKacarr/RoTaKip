@@ -153,36 +153,6 @@
         }
     }
 
-    function wordAt(body, { clientX: x, clientY: y }) {
-        const caret = document.caretPositionFromPoint?.(x, y);
-        const range = caret ? document.createRange() : document.caretRangeFromPoint?.(x, y);
-        if (!range) return '';
-        const node = caret?.offsetNode || range.startContainer;
-        const offset = caret?.offset ?? range.startOffset;
-        if (node.nodeType !== 3 || !body.contains(node)) return '';
-        const block = node.parentElement.closest('p, h2, .library-mushaf-verse');
-        if (!block || block.closest('button, nav, .library-reader-end, .library-sure-head')) return '';
-
-        // Caret, satırın boşluğuna dokunulduğunda da en yakın karakteri verir.
-        // Yalnızca gerçekten dokunulan harfi ve o harfin bulunduğu sözcüğü al.
-        for (const i of [offset, offset - 1]) {
-            if (i < 0 || i >= node.length || !/[\p{L}\p{M}'’ʼ‘]/u.test(node.data[i])) continue;
-            range.setStart(node, i);
-            range.setEnd(node, i + 1);
-            const rect = range.getBoundingClientRect();
-            if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue;
-            // Vurgu etiketleri bir sözcüğü birkaç metin düğümüne bölebilir.
-            range.selectNodeContents(block);
-            range.setEnd(node, i);
-            const start = range.toString().length;
-            for (const match of block.textContent.matchAll(WORD)) {
-                if (start < match.index) break;
-                if (start < match.index + match[0].length) return match[0];
-            }
-        }
-        return '';
-    }
-
     function element(tag, className, text) {
         const item = document.createElement(tag);
         item.className = className;
@@ -294,6 +264,7 @@
         function lookup(value, { silent = false } = {}) {
             const word = String(value || '').trim().replace(/^[^\p{L}]+|[^\p{L}\p{M}]+$/gu, '').slice(0, 64);
             const entry = find(word, current());
+            const wasOpen = Boolean(panel);
             close();
             if (!entry && isRisale() && pending) {
                 const id = lookupId;
@@ -302,7 +273,7 @@
                 });
             }
             if (!entry && silent) return false;
-            panel = element('aside', 'book-glossary');
+            panel = element('aside', wasOpen ? 'book-glossary' : 'book-glossary is-entering');
             panel.setAttribute('aria-label', 'Hızlı lügat');
             panel.addEventListener('click', event => event.stopPropagation());
             panel.addEventListener('pointerdown', event => {
@@ -347,8 +318,7 @@
 
         return {
             prepare, lookup, close, isOpen: () => Boolean(panel),
-            decorate: (root, enabled) => decorate(root, enabled, current()),
-            wordAt: event => wordAt(api.body, event)
+            decorate: (root, enabled) => decorate(root, enabled, current())
         };
     }
 

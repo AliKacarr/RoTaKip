@@ -279,3 +279,13 @@ test('rotalar: paket yanıtı açılmış boyutu X-Package-Size başlığıyla b
   assert.equal(data.sections.length, 27);
   assert.equal(res.headers['X-Package-Size'], String(Buffer.byteLength(res.body)));
 });
+
+test('paket: yanıt gövdesi aynı sürüm için bir kez serileştirilir', async () => {
+  const db = createFakeDb();
+  const service = createBookService(db);
+  const first = await service.getPackageBody('sozler');
+  assert.equal(first.size, Buffer.byteLength(first.text));
+  assert.equal(await service.getPackageBody('sozler'), first);
+  assert.equal(db.calls.sections.length, 1);
+  assert.equal(await service.getPackageBody('yok'), null);
+});
