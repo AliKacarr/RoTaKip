@@ -33,6 +33,10 @@ const accountSchema = new mongoose.Schema({
   // Google ile ilk girişte kullanıcı adı kişiye onaylatılana kadar true.
   usernamePending: { type: Boolean, default: false },
   lastLoginAt: { type: Date, default: null },
+  // Hesabın tek giriş serisi: Sayfam'ın açıldığı ardışık gün sayısı ve en son sayıldığı gün
+  // (İstanbul saatine göre YYYY-MM-DD). account-streak.service.js günceller.
+  loginStreak: { type: Number, default: 0 },
+  loginStreakDate: { type: String, default: null },
   createdAt: { type: Date, default: Date.now }
 }, { minimize: false });
 

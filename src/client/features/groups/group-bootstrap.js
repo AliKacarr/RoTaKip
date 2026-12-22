@@ -70,51 +70,6 @@ function waitForLayoutPaint() {
   });
 }
 
-// Giriş serisi artırıldığında bildirim göster
-window.showStreakNotification = function showStreakNotification(name, streak) {
-  console.log('Giriş serisi artırıldı4');
-  // Önceki karşılama bildirimi hâlâ ekrandaysa üst üste ikinci bir tane eklenmez.
-  document.querySelectorAll('.toast-streak').forEach(existing => existing.remove());
-  const toast = document.createElement('div');
-  toast.className = 'toast toast-streak';
-  toast.innerHTML = `
-    <div class="toast-streak-row">
-      <div class="toast-streak-icon">
-        <img src="/images/fire.webp" alt="Fire">
-      </div>
-      <div>
-        <div class="toast-streak-title">Hoş geldin ${window.escapeHtml(name)}!</div>
-        <div class="toast-streak-text">Giriş serin ${window.escapeHtml(streak)} oldu.</div>
-      </div>
-    </div>
-  `;
-  
-  // Animasyon CSS'i ekle
-  const style = document.createElement('style');
-  style.textContent = `
-    @keyframes streakPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-    }
-  `;
-  document.head.appendChild(style);
-  document.body.appendChild(toast);
-  
-  
-  // Bildirim azcık daha uzun (5 saniye) kalsın
-  setTimeout(() => {
-    toast.classList.add('toast-hide');
-    setTimeout(() => {
-      if (toast.parentNode) {
-        toast.parentNode.removeChild(toast);
-      }
-      if (style.parentNode) {
-        style.parentNode.removeChild(style);
-      }
-    }, 300);
-  }, 5000);
-}
-
 // Yetki bilgisi yalnızca sunucu oturumundan gelir; bu sınıf sadece sayfa içi UI durumunu tutar.
 class LocalStorageManager {
   static getGroups() {
@@ -323,38 +278,13 @@ async function initializeAuthSystem() {
     window.currentGroupData = data.group;
     window.currentSessionUser = user;
     
-    // Giriş serisi güncelle (sayfa yüklendiğinde kontrol et)
-    window.loginStreakUpdatePromise = fetch('/api/update-login-streak', {
+    // Grubu bugün açtığını kaydet (Yönetim'deki "son giriş"). Giriş serisi hesaptadır, Sayfam'da sayılır.
+    fetch('/api/record-group-visit', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        userId: user._id,
-        groupId: groupid
-      })
-    })
-      .then(async streakResponse => {
-        if (streakResponse.ok) {
-          const streakData = await streakResponse.json();
-          user.loginStreak = streakData.loginStreak;
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: user._id, groupId: groupid })
+    }).catch(visitError => console.warn('Grup ziyareti kaydedilemedi:', visitError));
 
-          // Giriş serisi bilgisini UI'da güncelle
-          const streakNumber = document.querySelector('.streak-number');
-          if (streakNumber) {
-            streakNumber.textContent = streakData.loginStreak;
-          }
-
-          // Giriş serisi artırıldıysa bildirim göster
-          if (streakData.streakIncreased && user.name) {
-            showStreakNotification(user.name, streakData.loginStreak);
-          }
-          return streakData;
-        }
-        return null;
-      })
-      .catch(streakError => console.error('Giriş serisi güncelleme hatası:', streakError));
-    
     // 7. 5 çerezi yeniden oluştur
     LocalStorageManager.loginUser(
       groupid,

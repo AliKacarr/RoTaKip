@@ -101,6 +101,12 @@
             </div>`;
     }
 
+    // İstatistikler grubun okuma alışkanlığına (ilk açık alışkanlık) aittir; adı kartların üstünde yazar.
+    function habitCaption(group) {
+        if (!group.habitName) return '';
+        return `<p class="sayfam-stats-habit"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>${escapeHtml(group.habitName)}</span></p>`;
+    }
+
     function tiles(group) {
         const me = group.me || {};
         const unit = unitOf(group);
@@ -187,6 +193,7 @@
         const previousLeft = body.querySelector('.sayfam-stats-groups')?.scrollLeft;
         body.innerHTML = `
             ${groupPicker(summary.groups, group)}
+            ${habitCaption(group)}
             ${tiles(group)}
             ${recentChart(group)}
             <a class="sayfam-card-link sayfam-stats-more" href="/grup/${encodeURIComponent(group.groupId)}/?bolum=ben" data-sayfam-route>

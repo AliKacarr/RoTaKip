@@ -86,7 +86,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -96,6 +96,22 @@
   margin: 2px 0 0;
   color: var(--sf-muted);
   font-size: 16px;
+}
+
+/* Giriş serisi şeridi (yalnız telefonda): ad ile özet kutuları arasında tam genişlikte ince satır. */
+.sayfam-profile-streak {
+  display: none;
+}
+
+/* Ad satırı: düzenle düğmesi adın hemen sağındadır; uzun ad "…" ile kısalır, düğme hep görünür. */
+.sayfam-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sayfam-name-row .sayfam-name {
+  min-width: 0;
 }
 
 .sayfam-meta {
@@ -162,15 +178,14 @@
 }
 
 .sayfam-edit-button {
-  order: 3;
-  align-self: flex-start;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
   border: 0;
-  border-radius: 11px;
-  background: var(--sf-tint);
+  border-radius: 9px;
+  background: transparent;
   color: var(--sf-accent);
-  font-size: 15px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -956,6 +971,23 @@ a.sayfam-row:focus-visible {
   color: var(--sf-accent-dark);
 }
 
+.sayfam-stats-habit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--sf-accent-dark);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.sayfam-stats-habit span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sayfam-stats-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1092,6 +1124,37 @@ a.sayfam-row:focus-visible {
     order: 4;
     flex: 1 0 100%;
   }
+  /* Ad satırının üstü, fotoğraf halkasının üstüyle aynı hizada başlar (satır ortalaması yerine üste yaslı). */
+  .sayfam-profile-text {
+    align-self: flex-start;
+  }
+  /* Telefonda giriş serisi özet kutusu değil, ad ile özet kutuları arasındaki şerittir. */
+  .sayfam-profile-stat.is-streak,
+  .sayfam-profile-stats.is-streak-only {
+    display: none;
+  }
+  .sayfam-profile-streak {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, #f97316 8%, #fff);
+    color: #9a3d00;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .sayfam-profile-streak i {
+    color: #f97316;
+  }
+  .sayfam-name {
+    font-size: 20px;
+  }
+  .sayfam-profile-streak strong {
+    font-weight: 800;
+  }
   .sayfam-profile-stat {
     flex: 1 1 0;
     min-width: 0;
@@ -1121,9 +1184,6 @@ a.sayfam-row:focus-visible {
   .sayfam-avatar {
     width: 60px;
     height: 60px;
-  }
-  .sayfam-name {
-    font-size: 19px;
   }
   .sayfam-card {
     padding: 14px 10px;

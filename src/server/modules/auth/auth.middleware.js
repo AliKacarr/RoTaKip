@@ -221,7 +221,6 @@ function createAuthMiddleware(dependencies) {
       profileImage: user.profileImage,
       authority: user.authority,
       visibility: normalizeUserVisibility(user.visibility),
-      loginStreak: user.loginStreak,
       lastLoginDate: user.lastLoginDate,
       lastCongratulatedLeague: user.lastCongratulatedLeague,
       readingGoal: user.readingGoal ?? null

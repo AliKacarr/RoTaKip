@@ -10,6 +10,7 @@ const {
   summarizeMemberReadings,
   summarizeOverall
 } = require('../../../src/server/modules/readings/reading-summary.service');
+const { getCeteleConfig } = require('../../../src/server/modules/cetele/cetele.service');
 const { shiftDateKey } = require('../../../src/server/shared/date-time');
 
 const TODAY = '2026-11-27';
@@ -120,6 +121,7 @@ test('üyelik özeti grupları okuma alanına göre özetler; pasif üyeleri ve 
   const { readingSummaryService } = createReadingSummaryService({
     UserGroup: { find: () => ({ lean: async () => groups }) },
     activeUserQuery: () => ({}),
+    getCeteleConfig,
     getGroupCollections,
     isActiveUser: user => user.visibility !== 'pasif',
     istanbulDateKey: () => TODAY,

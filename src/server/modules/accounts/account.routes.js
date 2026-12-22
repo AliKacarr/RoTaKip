@@ -26,6 +26,7 @@ function registerAccountRoutes(app, dependencies) {
     UserGroup,
     accountCreationLimiter,
     accountService,
+    accountStreakService,
     getSessionAccount,
     isActiveUser,
     isProduction,
@@ -83,6 +84,19 @@ function registerAccountRoutes(app, dependencies) {
     } catch (error) {
       console.error('Hesap bilgisi alınamadı:', error);
       res.status(500).json({ error: 'Hesap bilgisi alınamadı' });
+    }
+  });
+
+  // Hesabın giriş serisi: Sayfam her açılışta çağırır, gün başına bir kez sayılır.
+  // isNewDay → bugünün ilk sayımı (istemci karşılama bildirimini yalnız bunda gösterir).
+  app.post('/api/account/login-streak', requireSameOrigin, requireAccount, async (req, res) => {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      const result = await accountStreakService.recordDailyVisit(req.account._id);
+      if (!result) return res.status(404).json({ error: 'Hesap bulunamadı' });
+      res.json(result);
+    } catch (error) {
+      sendAccountError(res, error, 'Giriş serisi güncellenemedi');
     }
   });
 

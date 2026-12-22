@@ -31,10 +31,10 @@ const { registerGoogleAuthRoutes } = require('./modules/auth/google-auth.routes'
 const { registerBookRoutes } = require('./modules/books/book.routes');
 const { createBookService } = require('./modules/books/book.service');
 const { registerCeteleRoutes } = require('./modules/cetele/cetele.routes');
-const { createCeteleService } = require('./modules/cetele/cetele.service');
+const { createCeteleService, getCeteleConfig } = require('./modules/cetele/cetele.service');
 const { registerHabitWidgetRoutes } = require('./modules/habit-widget/habit-widget.routes');
 const { createHabitWidgetService } = require('./modules/habit-widget/habit-widget.service');
-const { handleLoginStreak } = require('./modules/auth/login-streak.service');
+const { recordGroupVisit } = require('./modules/auth/group-visit.service');
 const { registerContentRoutes } = require('./modules/content/content.routes');
 const { getContentCollection } = require('./modules/content/content-db');
 const { registerVideoCommentRoutes } = require('./modules/content/video-comment.routes');
@@ -122,7 +122,7 @@ const announcementService = createAnnouncementService({
 const readingSummaryService = createReadingSummaryService({
   UserGroup: groupModels.UserGroup,
   activeUserQuery: userVisibility.activeUserQuery,
-  getGroupCollections: groupModels.getGroupCollections,
+  getGroupCollections: groupModels.getGroupCollections, getCeteleConfig,
   isActiveUser: userVisibility.isActiveUser,
   istanbulDateKey: dateTime.istanbulDateKey,
   normalizeAmountType: groupSettings.normalizeAmountType,
@@ -171,7 +171,7 @@ const routeDependencies = {
   SITE_ACTIVITY_ADMIN_GROUP_ID,
   getDailyNotificationBatch: inspirationService.getDailyNotificationBatch,
   getWidgetTexts: inspirationService.getWidgetTexts,
-  handleLoginStreak,
+  recordGroupVisit,
   isProduction: sessionConfig.isProduction,
   isSafeGroupId,
   publicPath,

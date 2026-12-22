@@ -71,7 +71,6 @@ function createMembershipService({
       $setOnInsert: {
         authority,
         joinedAt,
-        loginStreak: 0,
         lastLoginDate: null,
         ...extraFields
       }

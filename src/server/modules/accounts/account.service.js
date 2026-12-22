@@ -9,6 +9,7 @@ const {
   validateLegacyUsername,
   validateNewUsername
 } = require('./account-username');
+const { currentLoginStreak } = require('./account-streak.service');
 
 const BCRYPT_COST = 12;
 // Yeni şifreler (kayıt, şifre değiştirme). bcrypt 72 bayttan sonrasını yok saydığı için üst sınır 72.
@@ -72,6 +73,7 @@ function publicAccount(account) {
     usernamePending: Boolean(account.usernamePending),
     usernameNextChangeAt: usernameNextChangeAt(account)?.toISOString() || null,
     groupIds: (account.groups || []).map(group => group.groupId),
+    loginStreak: currentLoginStreak(account),
     createdAt: account.createdAt || null
   };
 }

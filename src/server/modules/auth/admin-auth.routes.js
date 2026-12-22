@@ -2,47 +2,27 @@
 
 function registerAdminAuthRoutes(app, dependencies) {
   const {
-    getGroupCollections,
-    handleLoginStreak,
+    recordGroupVisit,
     requireSelfOrAdmin
   } = dependencies;
 
-  // 3.5. GİRİŞ SERİSİ (grup üyeliği üzerinde)
+  // GRUP ZİYARETİ (grup üyeliği üzerinde)
   // ============================================================================
   // Giriş: POST /api/account/login (modules/accounts/account.routes.js).
+  // Giriş serisi hesaptadır: POST /api/account/login-streak (Sayfam).
 
-  // Giriş serisi güncelleme endpoint'i
-  app.post('/api/update-login-streak', requireSelfOrAdmin, async (req, res) => {
+  // Üyenin grubu en son açtığı gün (Yönetim'deki "son giriş" bilgisi).
+  app.post('/api/record-group-visit', requireSelfOrAdmin, async (req, res) => {
     try {
       const { userId, groupId } = req.body;
-
-      // Users koleksiyonundan kullanıcıyı bul
-      const { users } = getGroupCollections(groupId);
-
-      const user = await users.findById(userId).lean();
-
-      if (!user) {
-        console.log(`❌ Kullanıcı bulunamadı: ${userId}`);
-        return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
-      }
-
-      // Giriş serisi hesapla
-      const { user: updatedUser, streakIncreased } = await handleLoginStreak(user, groupId);
-      res.json({
-        success: true,
-        loginStreak: updatedUser.loginStreak,
-        lastLoginDate: updatedUser.lastLoginDate,
-        streakIncreased: streakIncreased,
-        name: updatedUser.name
-      });
+      const result = await recordGroupVisit(groupId, userId);
+      if (!result) return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+      res.json({ success: true, ...result });
     } catch (error) {
-      console.error('Giriş serisi güncelleme hatası:', error);
+      console.error('Grup ziyareti kaydedilemedi:', error);
       res.status(500).json({ error: 'Server error' });
     }
   });
-
-  // Add an initial admin if none exists (you can remove this after first run)
-
 }
 
 module.exports = {

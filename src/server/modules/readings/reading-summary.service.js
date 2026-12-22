@@ -103,6 +103,7 @@ function summarizeOverall(readDateLists, { today, shiftDateKey }) {
 
 function createReadingSummaryService({
   activeUserQuery,
+  getCeteleConfig,
   getGroupCollections,
   isActiveUser,
   istanbulDateKey,
@@ -125,9 +126,14 @@ function createReadingSummaryService({
       .select('date status amount -_id').lean();
     const readToday = await readingStatuses.countDocuments({ userId: { $in: activeIds }, date: today, status: 'okudum' });
 
+    // İstatistikler grubun okuma alışkanlığı (ilk açık alışkanlık) içindir; adı kartta gösterilir.
+    const { fields, readField } = getCeteleConfig(group);
+    const habitName = fields.find(field => field.key === readField)?.label || '';
+
     return {
       groupId: group.groupId,
       groupName: group.groupName,
+      habitName,
       groupImage: group.groupImage || null,
       authority: user.authority,
       amountType: normalizeAmountType(group.amountType),

@@ -1,5 +1,5 @@
 // ==================== Sayfam ====================
-// Kişisel hesabın sayfası (/sayfam): profil kartı, Bekleyenler, Gruplarım (hesabın grupları; aktif olanlarda
+// Kişisel hesabın sayfası (/sayfam): profil kartı (hesabın giriş serisiyle), Bekleyenler, Gruplarım (hesabın grupları; aktif olanlarda
 // üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı altı bağlantı) ve dişli düğmesiyle açılan Hesabım paneli
 // (profili düzenle, kullanıcı adı, şifre, Google hesabı, çıkış, hesabı silme).
 // Hesap verisi window.RoTaKipAccount'tan (shared/account-store.js) gelir; `rotakip:account-changed`
@@ -57,24 +57,107 @@
     // Kartın boş kalan yeri: bu ay en çok okuduğum grubun bu ayki miktarı ve toplam okuması en çok olan grubun toplamı
     // (birim grubun sayfa/dakikasıdır); her kutuda grubun adı yazar.
     function profileStatsHtml(current) {
-        if (!current.groups.some(group => group.active)) return '';
-        const month = stats()?.topGroup('monthAmount');
-        const total = stats()?.topGroup('totalAmount');
-        if (!month?.me || !total?.me) return '';
         const number = value => (Number(value) || 0).toLocaleString('tr-TR');
         const unitOf = group => (group.amountType === 'dakika' ? 'dk' : 'sayfa');
-        const item = (icon, group, value, label, color) => `
-            <div class="sayfam-profile-stat" style="--stat-color:${color}">
+        const item = (icon, value, label, color, groupName = '', extraClass = '') => `
+            <div class="sayfam-profile-stat${extraClass}" style="--stat-color:${color}">
                 <i class="${icon}" aria-hidden="true"></i>
-                <strong>${number(value)} ${unitOf(group)}</strong>
+                <strong>${value}</strong>
                 <span>${label}</span>
-                <small title="${escapeHtml(group.groupName)}">${escapeHtml(group.groupName)}</small>
+                ${groupName ? `<small title="${escapeHtml(groupName)}">${escapeHtml(groupName)}</small>` : ''}
             </div>`;
+        const items = [];
+        if (current.groups.some(group => group.active)) {
+            const month = stats()?.topGroup('monthAmount');
+            const total = stats()?.topGroup('totalAmount');
+            if (month?.me && total?.me) {
+                items.push(
+                    item('fa-regular fa-calendar', `${number(month.me.monthAmount)} ${unitOf(month)}`, 'Bu ay en çok', 'var(--sf-accent)', month.groupName),
+                    item('fa-solid fa-book-open', `${number(total.me.totalAmount)} ${unitOf(total)}`, 'Toplam en çok', '#16a34a', total.groupName)
+                );
+            }
+        }
+        // Hesabın giriş serisi (gruplardan bağımsız); 0 ise görünmez. Webde özet kutusu, telefonda
+        // kartın sağ üstündeki rozet (profileStreakBadgeHtml); telefonda bu kutu CSS ile gizlenir.
+        const streak = loginStreakValue(current.account);
+        const onlyStreak = !items.length;
+        if (streak > 0) items.push(item('fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak'));
+        return items.length ? `<div class="sayfam-profile-stats${onlyStreak ? ' is-streak-only' : ''}">${items.join('')}</div>` : '';
+    }
+
+    // Telefonda adın ve özet kutularının arasındaki ince şerit: ikon + "N gün seri" (webde gizli; web özet kutusu kullanır).
+    function profileStreakBadgeHtml(user) {
+        const streak = loginStreakValue(user);
+        if (streak <= 0) return '';
+        const label = `${streak.toLocaleString('tr-TR')} günlük giriş serisi`;
         return `
-            <div class="sayfam-profile-stats">
-                ${item('fa-regular fa-calendar', month, month.me.monthAmount, 'Bu ay en çok', 'var(--sf-accent)')}
-                ${item('fa-solid fa-book-open', total, total.me.totalAmount, 'Toplam en çok', '#16a34a')}
+            <span class="sayfam-profile-streak" title="${label}" aria-label="${label}">
+                <i class="fa-solid fa-fire" aria-hidden="true"></i>
+                <strong>${streak.toLocaleString('tr-TR')} gün seri</strong>
+            </span>`;
+    }
+
+    // ---------- Giriş serisi ----------
+    // Hesabın tek giriş serisi (gruplardan bağımsız): Sayfam açıldıkça sunucu günde bir kez sayar.
+    // Günün ilk sayımında (isNewDay) karşılama bildirimi çıkar; aynı gün tekrar açınca çıkmaz.
+    let loginStreak = { accountId: null, value: null };
+    let loginStreakPromise = null;
+
+    function loginStreakValue(user) {
+        if (loginStreak.accountId === user._id && loginStreak.value != null) return loginStreak.value;
+        return Number(user.loginStreak) || 0;
+    }
+
+    function showStreakToast(name, value) {
+        document.querySelectorAll('.toast-streak').forEach(existing => existing.remove());
+        const toast = document.createElement('div');
+        toast.className = 'toast toast-streak';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        const text = value > 1
+            ? `Giriş serin <strong>${value.toLocaleString('tr-TR')} gün</strong> oldu.`
+            : 'Bugün yeni bir giriş serisi başladı.';
+        toast.innerHTML = `
+            <div class="toast-streak-row">
+                <div class="toast-streak-icon"><img src="/images/fire.webp" alt="" width="34" height="34"></div>
+                <div>
+                    <div class="toast-streak-title">Hoş geldin ${escapeHtml(name)}!</div>
+                    <div class="toast-streak-text">${text}</div>
+                </div>
             </div>`;
+        document.body.appendChild(toast);
+        window.setTimeout(() => {
+            toast.classList.add('toast-hide');
+            window.setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    function recordLoginStreak() {
+        const user = account()?.current().account;
+        if (!user) return Promise.resolve();
+        if (loginStreakPromise) return loginStreakPromise;
+        const accountId = user._id;
+        loginStreakPromise = fetch('/api/account/login-streak', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store'
+        })
+            .then(response => (response.ok ? response.json() : null))
+            .then(data => {
+                const current = account()?.current().account;
+                if (!data || current?._id !== accountId) return;
+                loginStreak = { accountId, value: Number(data.loginStreak) || 0 };
+                render();
+                // Bildirim yalnız Sayfam ekrandayken gösterilir (istek sürerken başka sekmeye geçildiyse çıkmaz).
+                if (data.isNewDay && page()?.isConnected && page().offsetParent !== null) {
+                    showStreakToast(current.name || current.username, loginStreak.value);
+                }
+            })
+            .catch(error => console.warn('Giriş serisi güncellenemedi:', error))
+            .finally(() => {
+                loginStreakPromise = null;
+            });
+        return loginStreakPromise;
     }
 
     function renderProfile(current) {
@@ -94,13 +177,16 @@
                 <img class="sayfam-avatar" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
             </span>
             <div class="sayfam-profile-text">
-                <p class="sayfam-name">${escapeHtml(user.name || user.username)}</p>
+                <div class="sayfam-name-row">
+                    <p class="sayfam-name">${escapeHtml(user.name || user.username)}</p>
+                    <button type="button" class="sayfam-edit-button" data-sayfam-edit-profile aria-label="Profili düzenle" title="Profili düzenle">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <p class="sayfam-username">@${escapeHtml(user.username)}</p>
             </div>
+            ${profileStreakBadgeHtml(user)}
             ${profileStatsHtml(current)}
-            <button type="button" class="sayfam-edit-button" data-sayfam-edit-profile aria-label="Profili düzenle" title="Profili düzenle">
-                <i class="fa-solid fa-pen" aria-hidden="true"></i>
-            </button>
             ${user.usernamePending ? `
             <div class="sayfam-notice">
                 <span>Kullanıcı adın otomatik oluşturuldu. İstersen değiştir.</span>
@@ -305,7 +391,7 @@
             window.RoTaKipGroupMembership?.openLinkCode(code);
         }
         render();
-        await Promise.all([loadGroupDetails(), loadPending(), stats()?.load()]);
+        await Promise.all([loadGroupDetails(), loadPending(), stats()?.load(), recordLoginStreak()]);
         render();
     }
 
@@ -773,9 +859,10 @@
                     groupDetails = new Map();
                     pending = { invitations: [], requests: [] };
                     stats()?.reset();
+                    loginStreak = { accountId: null, value: null };
                 }
                 render();
-                if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), stats()?.load()]).then(render);
+                if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), stats()?.load(), recordLoginStreak()]).then(render);
                 if (event.detail?.account && pendingJoinCode) {
                     const code = pendingJoinCode;
                     pendingJoinCode = null;

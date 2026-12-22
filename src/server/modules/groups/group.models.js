@@ -82,7 +82,7 @@ const userSchema = new mongoose.Schema({
     enum: [USER_VISIBILITY_ACTIVE, USER_VISIBILITY_PASSIVE],
     default: USER_VISIBILITY_ACTIVE
   },
-  loginStreak: { type: Number, default: 0 },
+  // Üyenin bu grubu en son açtığı gün (YYYY-MM-DD, Yönetim > üyeler "son giriş"); giriş serisi hesaptadır.
   lastLoginDate: { type: String, default: null },
   lastCongratulatedLeague: { type: String, default: 'Bronz' },
   phone: { type: String, default: null },
