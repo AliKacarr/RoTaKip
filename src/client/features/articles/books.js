@@ -1,6 +1,6 @@
 // ==================== Kitaplık › Kitaplar ====================
 // Kitaplık ana sayfası koleksiyon kartlarından oluşur (Kur'an-ı Kerim, Risale-i Nur, Makaleler). Karta dokununca
-// alttan bir panel açılır: kitapların kapakları ya da (Makaleler'de) makale araması ve kategoriler.
+// alttan bir panel açılır: kitapların kapakları ya da (Makaleler'de) kategoriler.
 // Kitaba dokununca doğrudan okuma ekranı açılır: kaldığı yerden, yoksa ilk sayfadan/sureden.
 //   `?kitap=<slug>&sayfa=<n>`            Risale sayfaları, Cevşen bâbları ve Kur'an'ın basılı sayfaları
 //                                        dikey akışta okunur (Kur'an ve Cevşen/Tesbihat: book-kuran.js, book-evrad.js).
@@ -396,6 +396,7 @@
             this.tesbihatControls = this.page.querySelector('.library-tesbihat-control');
             this.settingsMenu = this.page.querySelector('#libraryReaderSettings');
             this.tools = window.RoTaKipBookTools.create(this, MUSHAF_PAGE_COUNT);
+            this.searchBar = window.RoTaKipBookSearchBar?.create(this) || null;
             this.search = window.RoTaKipLibrarySearch?.create(this) || null;
             this.appearance = appearance.create(this, () => writeJson(SETTINGS_KEY, this.settings));
             this.appearance.apply();
@@ -1026,9 +1027,9 @@
 
         showSearch(query, options = {}) {
             this.manager.setView('book-search', options);
-            this.search.show(query, { focus: options.focus });
-            const top = this.manager.scrollMemory.get('book-search');
-            if (!options.focus && top) window.scrollTo({ top, left: 0, behavior: 'auto' });
+            // Genel bakış ⇄ kitap sonuçları arasında geçilince arama, dönülecek yeri kendisi verir.
+            const top = this.search.show(query, { focus: options.focus }) ?? this.manager.scrollMemory.get('book-search');
+            if (!options.focus && top !== undefined) window.scrollTo({ top, left: 0, behavior: 'auto' });
             return true;
         }
 
@@ -1079,6 +1080,8 @@
             }
             const sequence = ++this.sequence;
             const opened = await this.showReader(route, sequence, options);
+            // Arama sonucundan açıldıysa alttaki arama çubuğu görünür ve eşleşme boyanır (book-search-bar.js).
+            if (opened && sequence === this.sequence) this.searchBar?.opened(route.slug);
             if (opened && sequence === this.sequence && this.openedBookSlug !== route.slug) {
                 this.openedBookSlug = route.slug;
                 manager.logBookOpen(route.slug);
@@ -1093,6 +1096,7 @@
                 this.detachReader();
             }
             if (name !== 'book-search') this.search?.leave();
+            if (name !== 'book-reader') this.searchBar?.stop();
             if (name === 'home') this.renderRecent();
             if (name !== 'home' || this.openSheet?.element?.matches('.library-tafsir-sheet, .book-footnote-sheet, .book-appearance-sheet')) {
                 this.hideSheet(this.openSheet, { passive: true });
@@ -1105,6 +1109,7 @@
             if (readRoute()?.slug !== this.openedBookSlug) this.openedBookSlug = null;
             this.detachReader();
             this.search?.leave();
+            this.searchBar?.stop();
             this.hideSheet(this.openSheet, { passive: true });
             this.closeSettings();
         }
@@ -1802,7 +1807,7 @@
         // değilse okuyucu o sayfadan yeniden açılır. Kur'an'da sayfa basılı mushaf sayfasıdır.
         goToPage(page, block, footnote) {
             const reader = this.reader;
-            if (!reader.book) return;
+            if (!reader.book) return Promise.resolve();
             const showNote = () => {
                 if (!footnote || reader !== this.reader || reader.kind !== 'risale') return;
                 const anchor = this.page.querySelector('#libraryPages [data-page="' + page + '"] [data-block="' + block + '"]');
@@ -1838,18 +1843,19 @@
         }
 
         // Sure ya da ayet: akışta yüklüyse oraya kaydırılır, değilse o ayetin sayfasından açılır.
+        // Dönen söz, ayet ekrana geldiğinde tamamlanır (arama çubuğu ardından eşleşmeyi boyar).
         goToSure(sure, ayet) {
-            if (this.reader.kind !== 'kuran') return;
+            if (this.reader.kind !== 'kuran') return Promise.resolve();
             const head = !ayet || ayet === 1 ? this.readerBody.querySelector(`[data-sure-head="${sure}"]`) : null;
             const verse = kuranPages.verseElement(this.readerBody, sure, ayet || 1);
             if (verse) {
                 this.scrollToElement(head || verse);
                 this.tools.resetScroll();
                 this.syncKuranPosition({ sure, ayet: ayet || 1 });
-                return;
+                return Promise.resolve();
             }
             const sequence = ++this.sequence;
-            this.openKuran({ sure, ayet }, sequence).catch(error => {
+            return this.openKuran({ sure, ayet }, sequence).catch(error => {
                 if (sequence !== this.sequence) return;
                 console.warn('Sure açılamadı:', error);
                 this.showToast('Sure yüklenemedi.');

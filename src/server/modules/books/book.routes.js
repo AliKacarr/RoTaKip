@@ -55,10 +55,11 @@ function registerBookRoutes(app, {
 
   // Kitaplık › Ara: kitapların metninde arama (book-search.service.js). `/api/books/:slug`'tan önce
   // kaydedilir; "search" kitap adı sanılmasın.
-  // ?q=<sorgu>&books=<slug,slug>&mode=all|exact|any&quotes=0|1&hats=0|1&similar=0|1&offset=<n> ya da ?warm=1
+  // ?q=<sorgu>&books=<slug,slug>&mode=all|exact|any&quotes=0|1&hats=0|1&similar=0|1&offset=<n>&limit=<0-30>&full=0|1
+  // ya da ?warm=1
   app.get('/api/books/search', async (req, res) => {
     try {
-      const { q, books, mode, quotes, hats, similar, offset } = req.query;
+      const { q, books, mode, quotes, hats, similar, offset, limit, full } = req.query;
       // `?warm=1`: arama ekranı açıldı; dizin arka planda hazırlanır, yanıt beklemez.
       if (req.query.warm === '1') {
         bookSearchService.warm();
@@ -68,7 +69,7 @@ function registerBookRoutes(app, {
       const result = await bookSearchService.search({
         q: typeof q === 'string' ? q : '',
         books: typeof books === 'string' ? books : '',
-        mode, quotes, hats, similar, offset
+        mode, quotes, hats, similar, offset, limit, full
       });
       res.setHeader('Cache-Control', 'no-store');
       if (result.error) {

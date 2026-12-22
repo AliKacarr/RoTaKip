@@ -201,7 +201,7 @@ const bundles = {
       'features/articles/book-autoscroll.js', 'features/articles/book-tools.js',
       'features/articles/book-appearance.js', 'features/articles/book-risale-paragraphs.js', 'features/articles/book-risale.js',
       'features/articles/book-kuran.js', 'features/articles/book-evrad.js',
-      'features/articles/book-saved.js', 'features/articles/book-search.js', 'features/articles/books.js', 'features/articles/articles.js'
+      'features/articles/book-saved.js', 'features/articles/book-search.js', 'features/articles/book-search-bar.js', 'features/articles/books.js', 'features/articles/articles.js'
     ]
   }
 };

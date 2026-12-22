@@ -13,7 +13,7 @@
       </div>
     </header>
 
-    <!-- Kitaplarda arama kutusu: books.js; arama görünümü book-search.js. Tefeül (Risale-i Nur'dan rastgele bir sayfa) üst çubuktaki fan düğmesidir. -->
+    <!-- Kitaplarda (ve makalelerde) arama kutusu: books.js; arama görünümü book-search.js. Tefeül (Risale-i Nur'dan rastgele bir sayfa) üst çubuktaki fan düğmesidir. -->
     <div class="library-tools">
       <button type="button" class="library-search-entry" data-library-search-open aria-label="Kitaplarda ara">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -49,19 +49,8 @@
       </button>
     </section>
 
-    <!-- Makale araması ve kategoriler: Makaleler kartının paneline taşınır (books.js), olayları articles.js'tedir. -->
+    <!-- Makale kategorileri: Makaleler kartının paneline taşınır (books.js), olayları articles.js'tedir. Makale araması Kitaplık › Ara'dadır (book-search.js). -->
     <div class="library-articles-panel" data-library-articles hidden>
-      <form class="articles-search" role="search" data-search-form>
-        <label class="articles-search-field">
-          <i class="fa-solid fa-magnifying-glass articles-search-icon" aria-hidden="true"></i>
-          <input id="articlesSearchInput" class="articles-search-input" type="search" name="ara" placeholder="Aklındaki soruyu makalelerde ara…" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100" aria-label="Makalelerde ara" aria-controls="articlesSearchResults">
-          <button type="button" class="articles-search-clear" data-search-clear aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </label>
-      </form>
-      <div id="articlesSearchResults" class="articles-search-results" hidden>
-        <p id="articlesSearchSummary" class="articles-search-summary" role="status" aria-live="polite"></p>
-        <div id="articlesSearchList" class="articles-container articles-search-list"></div>
-      </div>
       <ul class="articles-category-grid">
         <li><button type="button" class="articles-category-card" data-category="Düşün" data-slug="dusun"><span class="articles-category-name">Düşün</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
         <li><button type="button" class="articles-category-card" data-category="Anla" data-slug="anla"><span class="articles-category-name">Anla</span><i class="fa-solid fa-chevron-right articles-category-chevron" aria-hidden="true"></i></button></li>
@@ -138,39 +127,60 @@
 
 
   <!-- Okuma ekranı (`?kitap=<slug>&sayfa=<n>` / `&sure=<n>`): Risale sayfaları dikey akar (aşağı/yukarı kaydırdıkça yüklenir), Kur'an sure sure okunur. -->
-  <!-- Kitaplarda arama (`?arama=<sorgu>`): book-search.js; sonuçlar GET /api/books/search'ten gelir. -->
+  <!-- Kitaplıkta arama (`?arama=<sorgu>`): book-search.js. Genel bakış raflara göre kitap başına sonuç sayısını gösterir
+       (GET /api/books/search?limit=0, makaleler GET /api/articles/search); satıra dokununca o kitabın sonuçları açılır (`&sonuc=<slug>`). -->
   <section class="articles-view library-search" data-view="book-search" aria-label="Kitaplarda ara" hidden>
-    <header class="library-search-bar">
-      <button type="button" class="library-search-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <form class="library-search-form" role="search" data-library-search-form>
-        <i class="fa-solid fa-magnifying-glass library-search-form-icon" aria-hidden="true"></i>
-        <input id="librarySearchInput" class="library-search-input" type="search" name="q" placeholder="Ara (metin, ayet, konu…)" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100" aria-label="Kitaplarda ara" aria-controls="librarySearchResults">
-        <button type="button" class="library-search-icon-button" data-library-search-clear aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        <button type="button" class="library-search-icon-button library-search-voice" data-library-search-voice aria-label="Sesle ara" title="Sesle ara" hidden><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
-      </form>
-    </header>
-    <div class="library-search-filters">
-      <button type="button" class="library-search-chip" data-library-search-books aria-haspopup="dialog">
-        <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span>Kitaplar</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="library-search-chip" data-library-search-settings aria-haspopup="dialog">
-        <i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Kelimelerin tümü</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-      </button>
-    </div>
-    <div class="library-search-intro">
-      <p class="library-search-hint">Risale-i Nur, Kur'an-ı Kerim, Cevşen ve Tesbihat'ın metninde arayın. Arapça da yazabilirsiniz; harekeler gerekmez.</p>
-      <div class="library-search-history" hidden>
-        <header>
-          <strong>Son aramalar</strong>
-          <button type="button" data-library-search-history-clear>Temizle</button>
-        </header>
-        <ul></ul>
+    <div class="library-search-overview">
+      <header class="library-search-bar">
+        <button type="button" class="library-search-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <form class="library-search-form" role="search" data-library-search-form>
+          <i class="fa-solid fa-magnifying-glass library-search-form-icon" aria-hidden="true"></i>
+          <input id="librarySearchInput" class="library-search-input" type="search" name="q" placeholder="Ara (metin, ayet, konu…)" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100" aria-label="Kitaplarda ara" aria-controls="librarySearchResults">
+          <button type="button" class="library-search-icon-button" data-library-search-clear aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          <button type="button" class="library-search-icon-button library-search-voice" data-library-search-voice aria-label="Sesle ara" title="Sesle ara" hidden><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+        </form>
+      </header>
+      <div class="library-search-filters">
+        <button type="button" class="library-search-chip" data-library-search-books aria-haspopup="dialog">
+          <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span>Kitaplar</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="library-search-chip" data-library-search-settings aria-haspopup="dialog">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Kelimelerin tümü</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
       </div>
+      <div class="library-search-intro">
+        <p class="library-search-hint">Risale-i Nur, Kur'an-ı Kerim, Cevşen ve Tesbihat'ın metninde ve makalelerde arayın. Arapça da yazabilirsiniz; harekeler gerekmez.</p>
+        <div class="library-search-history" hidden>
+          <header>
+            <strong>Son aramalar</strong>
+            <button type="button" data-library-search-history-clear>Temizle</button>
+          </header>
+          <ul></ul>
+        </div>
+      </div>
+      <p class="library-search-summary" role="status" aria-live="polite" hidden></p>
+      <div id="librarySearchResults" class="library-search-groups"></div>
     </div>
-    <p class="library-search-summary" role="status" aria-live="polite" hidden></p>
-    <ol id="librarySearchResults" class="library-search-results"></ol>
-    <div class="library-search-more" hidden>
-      <button type="button"><span>Daha fazla sonuç</span></button>
+
+    <!-- Bir kitabın sonuçları: başlık, önceki/sonraki kitap, sonuç kartları (dokununca kitap açılır, köşedeki düğme paragrafın tamamını gösterir). -->
+    <div class="library-search-detail" hidden>
+      <header class="library-search-detail-bar">
+        <button type="button" class="library-search-back" data-library-search-detail-back aria-label="Sonuçlara dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="library-search-detail-heading">
+          <p class="library-search-detail-title" role="heading" aria-level="2"></p>
+          <p class="library-search-detail-lead" role="status" aria-live="polite"></p>
+        </div>
+      </header>
+      <nav class="library-search-detail-nav" aria-label="Sonuç bulunan kitaplar">
+        <button type="button" data-library-search-step="-1"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>Önceki kitap</span></button>
+        <span class="library-search-detail-index"></span>
+        <button type="button" data-library-search-step="1"><span>Sonraki kitap</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </nav>
+      <ol class="library-search-hits"></ol>
+      <div class="articles-container library-search-articles-list" hidden></div>
+      <div class="library-search-more" hidden>
+        <button type="button"><span>Daha fazla sonuç</span></button>
+      </div>
     </div>
   </section>
 

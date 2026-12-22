@@ -51,6 +51,15 @@ function createService() {
   return { calls, service: createBookSearchService({ getCollection, bookService }) };
 }
 
+test('kitap araması: tire ve eğik çizgi içeren sorgu geçerli düzenek üretir', () => {
+  for (const query of ['Kur\'an-ı Kerim', 'kitab/ı', 'a-b-c']) {
+    const matcher = buildMatcher(query);
+    assert.equal(matcher.error, undefined, query);
+    assert.ok(matcher.regexes.length > 0, query);
+  }
+  assert.equal(testUnit(buildMatcher('Kur\'an-ı'), 'Kuran-ı Kerim’in'), true);
+});
+
 test('kitap araması: tırnak, şapka ve benzer harf ayarları sorguyu genişletir', () => {
   const unit = 'Kur’ân’ın nurudur, şükür ve hakikî iman.';
   assert.equal(testUnit(buildMatcher('kuran'), unit), true);
@@ -99,9 +108,19 @@ test('kitap araması: sonuçlar kitap sırasıyla, konum ve bölüm adıyla dön
     ['sozler', { page: 5, step: 2 }, 'Sayfa 5 · Birinci Söz']
   ]);
   assert.equal(result.next, null);
+  // Sonuç kartında solda bölüm adı, sağda sayfa durur.
+  assert.deepEqual(result.hits.map(hit => [hit.heading, hit.spot]), [['Birinci Söz', 's. 5'], ['Birinci Söz', 's. 5']]);
+  assert.equal(result.hits[0].paragraph, undefined);
+  // `limit=0` yalnız sayıları, `full=1` önizleme için paragrafın tamamını getirir.
+  const countsOnly = await service.search({ q: 'iman', limit: '0' });
+  assert.deepEqual([countsOnly.total, countsOnly.hits.length, countsOnly.next], [2, 0, null]);
+  const paged = await service.search({ q: 'iman', limit: '1', full: '1' });
+  assert.equal(paged.next, 1);
+  assert.equal(paged.hits[0].paragraph.excerpt, 'İman hakikatleri Kur’ân’ın nurudur.');
+  assert.deepEqual(paged.hits[0].paragraph.highlights, [[0, 4]]);
 
   const quran = await service.search({ q: 'rahman', books: 'kuran-i-kerim' });
-  assert.deepEqual(quran.hits.map(hit => [hit.position, hit.location]), [[{ sure: 1, ayet: 1 }, 'Fâtiha · 1. ayet · Meal']]);
+  assert.deepEqual(quran.hits.map(hit => [hit.position, hit.location, hit.heading, hit.spot]), [[{ sure: 1, ayet: 1 }, 'Fâtiha · 1. ayet · Meal', 'Fâtiha', '1. ayet · Meal']]);
   const arabic = await service.search({ q: 'الرحيم' });
   assert.equal(arabic.hits[0].arabic, true);
   // Mealli Kur'an aynı metni taşıdığından ayrıca aranmaz.

@@ -17,6 +17,9 @@ const PAGE_SIZE = 30;
 const MAX_RANGES = 40;
 const EXCERPT_BEFORE = 70;
 const EXCERPT_AFTER = 170;
+// `full=1`: sonucun önizleme paneli için paragrafın (çok uzunsa eşleşme çevresinin) tamamı.
+const PARAGRAPH_BEFORE = 900;
+const PARAGRAPH_AFTER = 2400;
 
 const APOSTROPHES = new Set(["'", '’', '‘', 'ʼ', '`', '´']);
 const APOSTROPHE_CLASS = "['’‘ʼ`´]";
@@ -44,7 +47,7 @@ function escapeClassChar(char) {
 }
 
 function escapeRegex(text) {
-  return text.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&');
+  return text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 }
 
 const classCache = new Map();
@@ -165,10 +168,10 @@ function matchRanges(matcher, text) {
 }
 
 // İlk eşleşmenin çevresinden kelime sınırına oturan kısa bir alıntı ve alıntıdaki işaret aralıkları.
-function buildExcerpt(text, ranges) {
+function buildExcerpt(text, ranges, { before = EXCERPT_BEFORE, after = EXCERPT_AFTER } = {}) {
   const [firstStart, firstEnd] = ranges[0];
-  let start = Math.max(0, firstStart - EXCERPT_BEFORE);
-  let end = Math.min(text.length, Math.max(firstEnd, firstStart + EXCERPT_AFTER));
+  let start = Math.max(0, firstStart - before);
+  let end = Math.min(text.length, Math.max(firstEnd, firstStart + after));
   if (start > 0) {
     const space = text.indexOf(' ', start);
     if (space >= 0 && space < firstStart) start = space + 1;
@@ -216,6 +219,19 @@ function locationLabel(book, unit) {
   else if (book.unit === 'bab') label = title || `Bölüm ${position.page}`;
   else label = [`Sayfa ${position.page}`, title].filter(Boolean).join(' · ');
   return position.footnote ? `${label} · Hâşiye` : label;
+}
+
+// Sonuç kartının iki ucu: solda bölüm (sure, söz, vakit…), sağda yer (sayfa, ayet).
+function hitPlace(book, unit) {
+  const { position } = unit;
+  const note = position.footnote ? ' · Hâşiye' : '';
+  if (book.kind === 'kuran') {
+    return { heading: unit.sure || `${position.sure}. sure`, spot: `${position.ayet}. ayet${unit.field === 'meal' ? ' · Meal' : ''}` };
+  }
+  const title = sectionTitleAt(book, position.page);
+  if (book.unit === 'vakit') return { heading: title || `${position.page}. vakit`, spot: note.slice(3) };
+  if (book.unit === 'bab') return { heading: title || `Bölüm ${position.page}`, spot: note.slice(3) };
+  return { heading: title || book.title, spot: `s. ${position.page}${note}` };
 }
 
 // Bir kitabın aranabilir birimleri: Risale/Cevşen/Tesbihat'ta blok (paragraf) ve alanları, hâşiyeler ayrı;
@@ -303,13 +319,19 @@ function createBookSearchService({ getCollection, bookService }) {
 
   /**
    * Arama. `books`: virgülle ayrılmış kitap adları (boşsa hepsi). `offset`: sayfalama başlangıcı.
-   * Dönüş: { total, counts: { slug: n }, offset, next, hits: [{ slug, title, position, location, excerpt,
-   * highlights, arabic }] } ya da { error }.
+   * `limit`: sayfadaki sonuç sayısı (0–PAGE_SIZE; 0 yalnız sayıları ister). `full`: her sonuca
+   * önizleme için paragrafın tamamı (`paragraph: { excerpt, highlights }`) eklenir.
+   * Dönüş: { total, counts: { slug: n }, offset, next, hits: [{ slug, title, position, location, heading,
+   * spot, excerpt, highlights, arabic }] } ya da { error }.
    */
-  async function search({ q, books, mode, quotes, hats, similar, offset } = {}) {
+  async function search({ q, books, mode, quotes, hats, similar, offset, limit, full } = {}) {
     const matcher = buildMatcher(q, { mode, quotes, hats, similar });
     if (matcher.error) return { error: matcher.error };
     const start = Number.isInteger(Number(offset)) && Number(offset) > 0 ? Math.min(Number(offset), 1e6) : 0;
+    const size = limit === undefined || limit === null || limit === '' || !Number.isInteger(Number(limit))
+      ? PAGE_SIZE
+      : Math.min(PAGE_SIZE, Math.max(0, Number(limit)));
+    const withParagraph = readFlag(full, false);
     const wanted = typeof books === 'string' && books.trim()
       ? new Set(books.split(',').map(slug => slug.trim()).filter(Boolean))
       : null;
@@ -322,17 +344,20 @@ function createBookSearchService({ getCollection, bookService }) {
       let count = 0;
       for (const unit of units) {
         if (!testUnit(matcher, unit.text)) continue;
-        if (total >= start && hits.length < PAGE_SIZE) {
+        if (total >= start && hits.length < size) {
           const ranges = matchRanges(matcher, unit.text);
           if (ranges.length) {
-            hits.push({
+            const hit = {
               slug: book.slug,
               title: book.title,
               position: unit.position,
               location: locationLabel(book, unit),
+              ...hitPlace(book, unit),
               arabic: unit.field === 'arabic',
               ...buildExcerpt(unit.text, ranges)
-            });
+            };
+            if (withParagraph) hit.paragraph = buildExcerpt(unit.text, ranges, { before: PARAGRAPH_BEFORE, after: PARAGRAPH_AFTER });
+            hits.push(hit);
           }
         }
         total += 1;
@@ -347,7 +372,7 @@ function createBookSearchService({ getCollection, bookService }) {
       total,
       counts,
       offset: start,
-      next: start + PAGE_SIZE < total ? start + PAGE_SIZE : null,
+      next: size && start + size < total ? start + size : null,
       hits
     };
   }

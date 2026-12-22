@@ -569,21 +569,64 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/articles/articles.css'), /\.article-image img\s*\{[^}]*height:\s*100%;[^}]*object-fit:\s*cover;/s);
 });
 
-test('Kitaplık makale panelinde kategori kartlarının üstünde arama kutusu bulunur', () => {
-  const articles = readPublic('fragments/library.html');
+test('Kitaplık araması makaleleri de kapsar; Makaleler panelinde ayrı arama kutusu yoktur', () => {
+  const fragment = readPublic('fragments/library.html');
   const script = readClient('features/articles/articles.js');
+  const search = readClient('features/articles/book-search.js');
   const styles = readClient('features/articles/articles.css');
 
-  assert.match(articles, /data-view="home"[\s\S]*?role="search"[\s\S]*?id="articlesSearchInput"[^>]*type="search"[\s\S]*?id="articlesSearchResults"[^>]*hidden[\s\S]*?class="articles-category-grid"/);
-  assert.match(articles, /id="articlesSearchInput"[^>]*aria-label="Makalelerde ara"/);
-  // Sorgu yazıldıkça gecikmeli istenir, eski istek iptal edilir ve eşleşmeler <mark> ile vurgulanır.
-  assert.match(script, /\/api\/articles\/search\?/);
-  assert.match(script, /SEARCH_DEBOUNCE_MS/);
-  assert.match(script, /new AbortController\(\)/);
+  // Makaleler panelinde yalnız kategori kartları durur.
+  assert.doesNotMatch(fragment, /articlesSearchInput|data-search-form|articles-search/);
+  assert.doesNotMatch(styles, /\.articles-search/);
+  assert.match(fragment, /data-library-search-open aria-label="Kitaplarda ara">[\s\S]*?<span>Kitaplarda ara \(metin, ayet, konu…\)<\/span>/);
+  assert.match(fragment, /id="librarySearchInput"[^>]*placeholder="Ara \(metin, ayet, konu…\)"/);
+  // Makaleler kitap aramasıyla aynı anda istenir ve "Aranacak kitaplar"da ayrı bir raftır.
+  assert.match(script, /async searchArticles\(value, \{ signal \} = \{\}\) \{[\s\S]*?\/api\/articles\/search\?/);
   assert.match(script, /<mark class="articles-mark">/);
-  assert.match(styles, /\.articles-category-grid\[hidden\]/);
-  // iOS odakta yakınlaştırmasın diye telefonda arama yazısı 16 px'ten küçük değildir.
-  assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.articles-search-input\s*\{[^}]*font-size:\s*16px;/);
+  assert.match(search, /Promise\.all\(\[fetchCounts\(text\), articlesRequest\]\)/);
+  assert.match(search, /const ARTICLES = \{ slug: 'makaleler', title: 'Makaleler', kind: 'makale' \}/);
+  assert.match(search, /\{ key: 'makaleler', title: 'Makaleler', match: book => book\.kind === ARTICLES\.kind \}/);
+  assert.match(search, /library\.manager\.createArticleCard\(article, Math\.min\(index, 5\), article\.matches\)/);
+});
+
+test('Kitaplık araması: raflara göre kitap satırları, kitabın sonuçları ve paragraf önizlemesi', () => {
+  const fragment = readPublic('fragments/library.html');
+  const search = readClient('features/articles/book-search.js');
+  const books = readClient('features/articles/books.js');
+  const styles = readClient('features/articles/book-search.css');
+
+  // Genel bakış yalnız kitap başına sayıları ister; kitabın sonuçları sayfalanır ve paragrafın tamamını taşır.
+  assert.match(fragment, /data-view="book-search"[\s\S]*?class="library-search-overview"[\s\S]*?id="librarySearchResults" class="library-search-groups"[\s\S]*?class="library-search-detail" hidden>[\s\S]*?data-library-search-detail-back[\s\S]*?data-library-search-step="-1"[\s\S]*?class="library-search-detail-index"[\s\S]*?data-library-search-step="1"[\s\S]*?class="library-search-hits"/);
+  assert.match(search, /params\.set\('limit', '0'\)/);
+  assert.match(search, /params\.set\('books', current\.slug\);\s*params\.set\('full', '1'\)/);
+  // Kitabın sonuçları geçmişe kayıt ekler (`&sonuc=`); önceki/sonraki kitap kaydın yerine geçer.
+  assert.match(search, /pushState\(\{ \[HISTORY_MARKER\]: true, librarySearchDetail: true \}, '', searchUrl\(state\.query, slug\)\)/);
+  assert.match(search, /function stepDetail\(slug\) \{[\s\S]*?replaceState/);
+  assert.match(search, /&sonuc=\$\{encodeURIComponent\(target\)\}/);
+  assert.match(books, /const top = this\.search\.show\(query, \{ focus: options\.focus \}\) \?\? this\.manager\.scrollMemory\.get\('book-search'\)/);
+  // Önizleme paneli: Kitabı aç, kopyala, paylaş.
+  assert.match(search, /className: 'library-search-preview-sheet'/);
+  assert.match(search, /'Kitabı aç'[\s\S]*?RoTaKipBookSelection\?\.copy\(plain, toast\)[\s\S]*?RoTaKipBookSelection\?\.share\(plain, toast\)/);
+  assert.match(styles, /\.library-search-group-head\[aria-expanded="false"\] > i:first-child \{[^}]*rotate\(-90deg\)/);
+});
+
+test('Kitaplık araması: sonuçtan açılan kitapta alttaki arama çubuğu sonuçlar arasında gezdirir', () => {
+  const bar = readClient('features/articles/book-search-bar.js');
+  const search = readClient('features/articles/book-search.js');
+  const books = readClient('features/articles/books.js');
+  const styles = readClient('features/articles/book-search.css');
+
+  // Sonuç kitabı açılmadan çubuk o kitabın sonuçlarıyla başlar; okuyucu açılınca görünür, okuyucudan çıkınca kapanır.
+  assert.match(search, /library\.searchBar\?\.start\(\{[\s\S]*?hits: hits\.slice\(\),[\s\S]*?\}\);\s*library\.openBook\(hit\.slug, hit\.position/);
+  assert.match(books, /if \(opened && sequence === this\.sequence\) this\.searchBar\?\.opened\(route\.slug\);/);
+  assert.match(books, /if \(name !== 'book-reader'\) this\.searchBar\?\.stop\(\);/);
+  // Önceki/sonraki sonuç aynı kitapta kaydırılarak açılır; geçmişe kayıt eklenmez.
+  assert.match(bar, /library\.goToSure\(position\.sure, position\.ayet\)\s*: library\.goToPage\(position\.page, position\.step - 1, position\.footnote\)/);
+  assert.match(books, /goToSure\(sure, ayet\) \{[\s\S]*?return this\.openKuran\(\{ sure, ayet \}, sequence\)/);
+  // Eşleşmeler DOM değiştirilmeden boyanır.
+  assert.match(bar, /window\.CSS\.highlights\.set\(HIGHLIGHT_NAME, new window\.Highlight\(\.\.\.ranges\)\)/);
+  assert.match(styles, /::highlight\(library-search\) \{/);
+  assert.match(styles, /\.book-controls:has\(\.book-search-bar:not\(\[hidden\]\)\) \.book-shortcuts \{/);
 });
 
 test('Kitapta ara paneli klavye açılınca büyümez ve yukarı kaymaz, başlık ve Kapat düğmesi görünür kalır', () => {
@@ -621,7 +664,7 @@ test('Kitaplık: Tefeül düğmesi ve sağındaki arama kutusu kitaplarda arama 
   assert.match(search, /fetch\(`\/api\/books\/search\?\$\{params\.toString\(\)\}`/);
   // Arama sonuçları çevrimdışı işçide saklanmaz.
   assert.match(worker, /BOOK_API_PATTERN = \/\^\\\/api\\\/books\\\/\(\?!search\$\)/);
-  assert.match(buildScript, /'features\/articles\/book-search\.js', 'features\/articles\/books\.js'/);
+  assert.match(buildScript, /'features\/articles\/book-search\.js', 'features\/articles\/book-search-bar\.js', 'features\/articles\/books\.js'/);
   assert.match(buildScript, /'features\/articles\/book-search\.css'/);
 });
 
@@ -633,8 +676,8 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   const accountSync = readClient('shared/account-sync.js');
   const buildScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
 
-  // Ana sayfa: başlığın altında koleksiyon kartları; makale araması/kategoriler Makaleler panelinde.
-  assert.match(fragment, /class="app-page-header"[\s\S]*?id="libraryCollections"[\s\S]*?class="library-articles-panel" data-library-articles hidden>[\s\S]*?class="articles-search"[\s\S]*?class="articles-category-grid"/);
+  // Ana sayfa: başlığın altında koleksiyon kartları; makale kategorileri Makaleler panelinde.
+  assert.match(fragment, /class="app-page-header"[\s\S]*?id="libraryCollections"[\s\S]*?class="library-articles-panel" data-library-articles hidden>\s*<ul class="articles-category-grid">/);
   assert.match(books, /key: 'kuran'[\s\S]*?key: 'risale'[\s\S]*?key: 'makaleler'[\s\S]*?articles: true/);
   // Son okunan kitaplar (kaldığı yer kayıtlı olanlar, en yenisi başta; hep görünür) ve "Kütüphane" başlığı koleksiyonların üstündedir.
   assert.match(fragment, /id="libraryRecent" class="library-section" aria-labelledby="libraryRecentTitle">[\s\S]*?Son Okunan Kitaplar[\s\S]*?id="libraryRecentList"[\s\S]*?Kütüphane[\s\S]*?id="libraryCollections"/);
@@ -676,7 +719,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Kitap sayfası yoktur: kitaba dokununca kaldığı yerden (yoksa baştan) okuma ekranı açılır.
   assert.doesNotMatch(fragment, /data-view="book"/);
   assert.match(books, /this\.navigate\(target \|\| startRoute\(book\), \{ replace \}\);/);
-  assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book\) return;/);
+  assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book\) return Promise\.resolve\(\);/);
   // Kur'an, Cevşen ve Tesbihat da Risale gibi dikey akan sayfalarla okunur.
   assert.match(books, /loadPageBatch\(book, from, count\) \{\s*return book\.kind === 'kuran' \? this\.loadKuranPages\(book, from, count\)/);
   assert.match(books, /goToMushafPage\(page\) \{\s*return this\.goToPage\(page, null\);/);
