@@ -616,7 +616,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /pushState\(\{ librarySheet: true \}/);
   assert.doesNotMatch(books, /addEventListener\('popstate'/);
   assert.match(books, /consumeSheetPopState\(\) \{[\s\S]*?hideSheet\(this\.openSheet, \{ passive: true \}\)/);
-  assert.match(books, /await this\.hideSheet\(\);\s*this\.navigate\(startRoute\(book\)\);/);
+  assert.match(books, /await this\.hideSheet\(\);[\s\S]*?this\.navigate\(target \|\| startRoute\(book\)\);/);
   // Kart yüksekliği sabittir: bölüm kitap varken de yokken de aynı yeri kaplar.
   assert.match(styles, /\.library-recent-card \{[^}]*height: 116px;/);
   assert.doesNotMatch(books, /recentSection\.hidden/);
@@ -648,7 +648,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /toLocaleUpperCase\('tr'\)/);
   // Kitap sayfası yoktur: kitaba dokununca kaldığı yerden (yoksa baştan) okuma ekranı açılır.
   assert.doesNotMatch(fragment, /data-view="book"/);
-  assert.match(books, /this\.navigate\(startRoute\(book\)\);/);
+  assert.match(books, /this\.navigate\(target \|\| startRoute\(book\)\);/);
   assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
   assert.match(books, /window\.RoTaKipBookRisale\.render\(block, layout, appendMixedText\)/);
   assert.match(books, /window\.RoTaKipBookRisale\.open\(this, footnote, appendMixedText\)/);
@@ -661,6 +661,13 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(tools, /library\.goToMushafPage\(here\.page\)/);
   assert.match(accountSync, /'rotakip:books:marks': \{ remote: 'books-marks'/);
   assert.match(accountSync, /'rotakip:books:time': \{ remote: 'books-time'/);
+  assert.match(accountSync, /'rotakip:books:collections': \{ remote: 'books-collections'/);
+  // Toplama adlı toplamalara girer, işaretten ayrı bir bayrakla gösterilir ve kitap menüsünde sekmesi vardır.
+  const collections = readClient('features/articles/book-collections.js');
+  assert.match(collections, /type: 'collection', collections: \[\.\.\.selected\]/);
+  assert.match(collections, /Toplamaya ekle/);
+  assert.match(readClient('features/articles/book-selection.js'), /className: 'is-collection'/);
+  assert.match(readClient('features/articles/book-selection.js'), /className: 'is-note'/);
   assert.match(books, /const POSITIONS_KEY = 'rotakip:books:positions';/);
   assert.match(accountSync, /'rotakip:books:positions': \{ remote: 'books-positions'/);
   // Önceki sayfalar düğmesiz yüklenir: üst uç görünür olunca.
@@ -768,7 +775,7 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
     },
     document: { documentElement: { dataset: {} }, body, getElementById: () => tabs, addEventListener() {} },
     getComputedStyle: () => ({ getPropertyValue: key => palette[key] }),
-    navigator: {}, MutationObserver
+    navigator: {}, MutationObserver, performance
   });
   const light = { dark: false, color: '#f4f4f9', statusColor: '#f4f4f9', brightness: 0, bookReader: false };
   const cream = { dark: false, color: '#f3e7cf', statusColor: '#ffffff', brightness: 0, bookReader: true };

@@ -1,0 +1,593 @@
+/* Toplama: "Toplamaya ekle" paneli ve kitap menüsündeki Toplama sekmesi. */
+.book-collect-sheet.rk-sheet {
+  --panel-width: 540px;
+  --collect-accent: #ba3d11;
+  --collect-pin: #2b6777;
+  --collect-line: #d7d7d9;
+  --collect-soft: #f4f4f4;
+  --collect-muted: #686868;
+  max-height: min(94dvh, 880px, 100%);
+  font: 16px/1.35 system-ui, sans-serif;
+}
+
+.book-collect-sheet .rk-sheet-header {
+  align-items: center;
+  padding: 12px 14px 6px 20px;
+}
+
+.book-collect-sheet .rk-sheet-title {
+  font: 700 22px/1.2 system-ui, sans-serif;
+}
+
+.book-collect-sheet .rk-sheet-body {
+  padding: 0 20px 18px;
+}
+
+.book-collect-question {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--collect-soft, #f4f4f4);
+  color: inherit;
+  font: 700 18px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.book-collect-question[hidden] {
+  display: none;
+}
+
+.book-collect {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.book-collect-quote {
+  position: relative;
+  margin-top: 12px;
+  padding: 18px 16px 12px;
+  border: 1px solid #e6dcc3;
+  border-radius: 6px;
+  background: #fbf7ec;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 12%);
+  font-family: Lora, Georgia, serif;
+}
+
+.book-collect-quote::before,
+.book-collect-cover::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--collect-pin);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+.book-collect-quote p {
+  display: -webkit-box;
+  margin: 0 0 6px;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.book-collect-quote small {
+  color: var(--collect-muted);
+  font: 500 14px/1.3 system-ui, sans-serif;
+}
+
+.book-collect-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+.book-collect-label small {
+  color: var(--collect-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.book-collect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.book-collect-chip {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 18px;
+  overflow: hidden;
+  border: 1.5px solid var(--collect-line);
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: 600 16px/1 system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.book-collect-chip[aria-pressed="true"] {
+  border-color: var(--collect-accent);
+  background: #fbe9e6;
+  color: var(--collect-accent);
+}
+
+.book-collect-chip.is-new {
+  border: 1.5px dashed var(--collect-accent);
+  color: var(--collect-accent);
+}
+
+.book-collect-new {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-collect-new input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--collect-accent, #ba3d11);
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: 16px system-ui, sans-serif;
+}
+
+.book-collect-new button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--collect-accent, #ba3d11);
+  font: 700 15px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.book-collect-new .book-collect-cancel {
+  color: var(--collect-muted, #686868);
+  font-weight: 500;
+}
+
+.book-collect-link,
+.book-collect-remove {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--collect-accent);
+  font: 650 16px system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.book-collect-remove {
+  align-self: center;
+  font-size: 15px;
+}
+
+.book-collect-note-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--collect-line);
+  border-radius: 12px;
+  background: var(--collect-soft);
+  color: inherit;
+  font: 16px/1.4 system-ui, sans-serif;
+  resize: vertical;
+}
+
+.book-collect-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.book-collect-secondary,
+.book-collect-primary {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 999px;
+  font: 700 18px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.book-collect-secondary {
+  border: 2px solid #b9b9bb;
+  background: #fff;
+  color: inherit;
+}
+
+.book-collect-primary {
+  border: none;
+  background: var(--collect-accent, #ba3d11);
+  color: #fff;
+}
+
+.book-collect-primary:disabled {
+  background: #e7e7e8;
+  color: #6d6d70;
+  cursor: default;
+}
+
+/* Yardım ("Toplama nedir?") hem panelde hem kitap menüsünde aynı görünür. */
+.book-collect-help {
+  --collect-accent: #ba3d11;
+  --collect-pin: #2b6777;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 20px 16px;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+.book-collect > .book-collect-help {
+  padding: 0;
+}
+
+.book-collect-lead,
+.book-collect-foot {
+  margin: 0;
+}
+
+.book-collect-foot {
+  color: #686868;
+}
+
+.book-collect-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.book-collect-note {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 150px;
+  padding: 14px 10px 8px;
+  border: 1px solid #e6dcc3;
+  border-radius: 5px;
+  background: #fbf7ec;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 12%);
+  font: 13px/1.35 Lora, Georgia, serif;
+}
+
+.book-collect-note::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--collect-pin);
+}
+
+.book-collect-note small {
+  color: #686868;
+  font: 12px system-ui, sans-serif;
+}
+
+.book-collect-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.book-collect-stack b {
+  font-size: 15px;
+}
+
+.book-collect-stack small {
+  color: #686868;
+  font-size: 13px;
+}
+
+.book-collect-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: collect;
+}
+
+.book-collect-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-left: 48px;
+  counter-increment: collect;
+}
+
+.book-collect-steps li::before {
+  content: counter(collect);
+  position: absolute;
+  top: 2px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--collect-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.book-collect-steps strong {
+  font-size: 17px;
+}
+
+.book-collect-steps span {
+  color: #4b4b4f;
+}
+
+.book-collect-help .book-collect-primary {
+  flex: none;
+}
+
+/* Kitap menüsü, Toplama sekmesi. */
+.book-collect-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--drawer-line);
+}
+
+.book-drawer .book-collect-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--drawer-accent);
+  border-radius: 999px;
+  color: var(--drawer-accent);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.book-drawer .book-collect-question {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--drawer-muted);
+  background: transparent;
+  color: var(--drawer-muted);
+  font-size: 16px;
+}
+
+.book-drawer .book-collect-new {
+  flex: 1;
+}
+
+.book-drawer .book-collect-new input {
+  border-color: var(--drawer-accent);
+  background: var(--drawer-paper);
+  color: var(--drawer-text);
+}
+
+.book-drawer .book-collect-new button {
+  color: var(--drawer-accent);
+}
+
+.book-drawer .book-collect-help {
+  padding: 16px 20px;
+}
+
+.book-drawer .book-collect-note {
+  border-color: #e6dcc3;
+  background: #fbf7ec;
+  color: #212124;
+}
+
+.book-drawer .book-collect-primary {
+  flex: none;
+  min-height: 50px;
+  background: var(--drawer-accent);
+  color: #fff;
+}
+
+.book-drawer .book-collect-primary:hover {
+  background: var(--drawer-accent);
+}
+
+.book-drawer .book-collect-row {
+  gap: 14px;
+}
+
+.book-collect-cover {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 40px;
+  border: 1px solid #e6dcc3;
+  border-radius: 6px;
+  background: #fbf7ec;
+}
+
+.book-collect-cover::before {
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+}
+
+.book-collect-row .book-drawer-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-collect-row > i {
+  color: var(--drawer-muted);
+}
+
+.book-collect-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 4px;
+}
+
+.book-drawer .book-collect-back,
+.book-drawer .book-collect-more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--drawer-muted);
+  font-size: 18px;
+}
+
+.book-collect-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-collect-titles h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 22px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-collect-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 4px;
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--drawer-line);
+  color: var(--drawer-muted);
+}
+
+.book-collect-menu button {
+  min-height: 40px;
+  padding: 0 12px;
+  font-weight: 600;
+}
+
+.book-collect-menu > span {
+  flex: 1 1 100%;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.book-collect-piece {
+  position: relative;
+  margin: 16px 12px 4px;
+  padding: 6px 0 2px;
+  border: 1px solid #e6dcc3;
+  border-radius: 6px;
+  background: #fbf7ec;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 12%);
+  color: #212124;
+}
+
+.book-collect-piece::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #2b6777;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+.book-drawer .book-collect-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px 16px 4px 44px;
+  font-family: Lora, Georgia, serif;
+  font-weight: 400;
+}
+
+.book-drawer .book-collect-card small {
+  color: #686868;
+  font-family: system-ui, sans-serif;
+}
+
+.book-collect-no {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  color: #686868;
+  font: 700 14px system-ui, sans-serif;
+}
+
+.book-collect-text {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.book-drawer .book-collect-card strong {
+  color: var(--drawer-accent);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.book-collect-piece .book-drawer-actions {
+  color: #686868;
+}
+
+.book-collect-piece .book-drawer-actions textarea {
+  background: #fff;
+  color: #212124;
+}
+
+@media (max-width: 480px) {
+  .book-collect-sheet .rk-sheet-body {
+    padding-inline: 16px;
+  }
+
+  .book-collect-demo {
+    gap: 6px;
+  }
+}

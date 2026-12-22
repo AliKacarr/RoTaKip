@@ -70,17 +70,19 @@
         }
         return {
             items: () => readMarks().filter(item => item.slug === book().slug),
+            // Toplama tüm kitaplardaki parçaları bir arada gösterir.
+            all: readMarks,
             save(item) {
                 if (!allowed()) return null;
-                const slug = book().slug;
+                const slug = item.slug || book().slug;
                 const id = item.id || window.crypto.randomUUID?.() || Array.from(window.crypto.getRandomValues(new Uint32Array(4))).join('-');
                 const record = { ...item, id, slug, at: Date.now() };
                 const rest = readMarks().filter(entry => entry.id !== id || entry.slug !== slug);
                 return write([record, ...rest]) ? record : null;
             },
-            remove(id) {
+            remove(id, slug = book().slug) {
                 if (!allowed()) return false;
-                return write(readMarks().filter(item => item.slug !== book().slug || item.id !== id));
+                return write(readMarks().filter(item => item.slug !== slug || item.id !== id));
             }
         };
     }

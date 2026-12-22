@@ -306,6 +306,12 @@
                 modes.children[0].setAttribute('aria-pressed', String(!juzMode));
                 modes.children[1].setAttribute('aria-pressed', String(juzMode));
                 renderToc(query);
+            } else if (activeTab === 'collection') {
+                api.collections.render(list, query, () => {
+                    const top = list.scrollTop;
+                    render();
+                    list.scrollTop = top;
+                });
             } else renderRecords(query);
             if (!list.childElementCount) list.append(node('p', 'book-drawer-empty', query ? 'Sonuç bulunamadı.' : empty[activeTab]));
             list.scrollTop = 0;
@@ -321,6 +327,7 @@
             title.textContent = book.title.toLocaleUpperCase('tr');
             position.textContent = locationText(book, here, true);
             juzMode = false;
+            api.collections.reset();
             api.host.append(overlay);
             select(tabs.some(([key]) => key === tab) ? tab : 'toc');
         }

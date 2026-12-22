@@ -276,3 +276,21 @@
 .book-flag i {
   pointer-events: none;
 }
+
+/* Toplama'ya eklenen parça: işaretten ayrılsın diye petrol mavisi, katman simgeli. */
+.book-flag.is-collection {
+  background: #2b6777;
+}
+
+/* Not: kehribar renkli konuşma balonu. */
+.book-flag.is-note {
+  background: #b7791f;
+}
+
+.book-flag.is-stacked {
+  margin-top: 32px;
+}
+
+.book-flag.is-stacked-2 {
+  margin-top: 64px;
+}

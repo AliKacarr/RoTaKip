@@ -10,6 +10,7 @@ const source = readFileSync(resolve(__dirname, '../../../src/client/features/art
 
 function setup(book, position, records = []) {
   const navigations = [];
+  const rendered = [];
   const copied = [];
   class Element {
     children = [];
@@ -51,6 +52,13 @@ function setup(book, position, records = []) {
     },
     go: target => navigations.push({ ...target }),
     items: () => records,
+    collections: {
+      reset() {},
+      render(list, query) {
+        rendered.push(query);
+        list.append(document.createElement());
+      }
+    },
     copy: text => copied.push(text),
     save: item => Object.assign(records.find(row => row.id === item.id), item),
     remove: id => records.splice(records.findIndex(row => row.id === id), 1).length === 1
@@ -64,7 +72,7 @@ function setup(book, position, records = []) {
     if (submit) form.onsubmit({ preventDefault() {} });
   }
   drawer.open();
-  return { host, drawer, find, search, navigations, copied };
+  return { host, drawer, find, search, navigations, copied, rendered };
 }
 
 test('Kitabı Kapat tüm sekmelerde liste dışında kalır, üstteki çarpı yalnız paneli kapatır', () => {
@@ -155,7 +163,7 @@ test('Vurgular işaretler içinde görünür, kayıtlar aranır, not düzenlenir
     { id: 'c', type: 'note', text: 'Niyet', note: 'Okunacak', position },
     { id: 'd', type: 'collection', text: 'Besmele', position }
   ];
-  const { host, find, search, copied } = setup({ title: 'Sözler', unit: 'sayfa' }, position, items);
+  const { host, find, search, copied, rendered } = setup({ title: 'Sözler', unit: 'sayfa' }, position, items);
   const control = label => host.all.find(el => el.attributes['aria-label'] === label || el.textContent === label);
   find('tabs').children[1].click();
   assert.match(find('list').text, /Başlangıç.*Hikmet/);
@@ -166,12 +174,15 @@ test('Vurgular işaretler içinde görünür, kayıtlar aranır, not düzenlenir
   find('actions').firstElementChild.value = 'Okundu';
   control('Kaydet').click();
   assert.equal(items[2].note, 'Okundu');
-  find('tabs').children[3].click();
   control('Kopyala').click();
-  assert.equal(copied[0], 'Besmele\n\nSözler · Birinci Söz · s. 3');
+  assert.equal(copied[0], 'Niyet\n\nOkundu\n\nSözler · Birinci Söz · s. 3');
   control('Sil').click();
   assert.equal(items.length, 4);
   control('Kaydı sil').click();
   assert.equal(items.length, 3);
   assert.ok(find('empty'));
+  // Toplama sekmesini kitaplar arası toplama görünümü çizer; kayıt listesi karışmaz.
+  find('tabs').children[3].click();
+  assert.equal(rendered.at(-1), '');
+  assert.doesNotMatch(find('list').text, /Besmele/);
 });

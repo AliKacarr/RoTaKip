@@ -167,10 +167,17 @@
         }
     }
 
-    // Kaydedilen işaretin ilk satırına, sayfanın sağ kenarında duran küçük bir bayrak koyar.
+    // Kaydedilen işaretin, notun ya da Toplama'ya eklenen parçanın ilk satırına, sayfanın sağ kenarında duran küçük bir
+    // bayrak koyar: işaret kırmızı, not kehribar renkli konuşma balonu, Toplama petrol mavisi katman simgesidir.
     // Bayrak metne boş bir satır içi öğe olarak girer: metni (textContent) değiştirmez, konumu
     // ise bulunduğu satırdan alır; böylece yazı boyutu değişince de doğru satırda kalır.
-    function placeFlag(block, part, item) {
+    const FLAGS = {
+        bookmark: { className: '', label: 'İşaret', icon: 'fa-solid fa-bookmark' },
+        note: { className: 'is-note', label: 'Not', icon: 'fa-solid fa-comment' },
+        collection: { className: 'is-collection', label: 'Toplama', icon: 'fa-solid fa-layer-group' }
+    };
+
+    function placeFlag(block, part, item, placed) {
         const { start, text } = part;
         if (!Number.isInteger(start) || start < 0 || !text || typeof text !== 'string') return;
         if (block.textContent.slice(start, start + text.length).replace(/\u00a0/g, ' ') !== text.replace(/\u00a0/g, ' ')) return;
@@ -186,11 +193,17 @@
             cursor += node.length;
         }
         if (!target) return;
-        const flag = element('span', 'book-flag');
+        const kind = FLAGS[item.type] || FLAGS.bookmark;
+        const flag = element('span', 'book-flag ' + kind.className);
         flag.dataset.bookFlag = item.id;
+        // Aynı yere işaret, not ve toplama birlikte konduysa üst üste binmesinler.
+        const spot = part.key + ':' + start;
+        const stack = placed.get(spot) || 0;
+        if (stack) flag.className += stack === 1 ? ' is-stacked' : ' is-stacked-2';
+        placed.set(spot, stack + 1);
         flag.setAttribute('role', 'button');
-        flag.setAttribute('aria-label', 'İşaret');
-        const icon = element('i', 'fa-solid fa-bookmark');
+        flag.setAttribute('aria-label', kind.label);
+        const icon = element('i', kind.icon);
         icon.setAttribute('aria-hidden', 'true');
         flag.append(icon);
         const range = document.createRange();
@@ -215,14 +228,16 @@
         prepareText?.(root);
         const index = new Map();
         const flags = new Map();
+        const placed = new Map();
         for (const item of [...items].reverse()) {
             if (!Array.isArray(item.parts)) continue;
-            if (item.type === 'bookmark') {
+            if (item.type === 'bookmark' || item.type === 'collection' || item.type === 'note') {
                 const part = item.parts[0];
-                if (!part?.key) continue;
-                if (!flags.has(part.key)) flags.set(part.key, []);
-                flags.get(part.key).push({ part, item });
-                continue;
+                if (part?.key) {
+                    if (!flags.has(part.key)) flags.set(part.key, []);
+                    flags.get(part.key).push({ part, item });
+                }
+                if (item.type !== 'note') continue;
             }
             if (!['highlight', 'note'].includes(item.type)) continue;
             for (const part of item.parts) {
@@ -235,7 +250,7 @@
         for (const block of root.matches?.(BLOCKS) ? [root] : root.querySelectorAll(BLOCKS)) {
             const key = blockKey(block);
             for (const { part, item } of index.get(key) || []) markPart(block, part, item);
-            for (const { part, item } of flags.get(key) || []) placeFlag(block, part, item);
+            for (const { part, item } of flags.get(key) || []) placeFlag(block, part, item, placed);
         }
     }
 
@@ -313,11 +328,11 @@
             return api.save({ ...record(type), ...active, type, ...data });
         }
 
-        function saveExcerpt(type) {
-            if (!save(type)) return;
+        function saveBookmark() {
+            if (!save('bookmark')) return;
             close();
-            if (type === 'bookmark') decorate();
-            toast(type === 'bookmark' ? 'Okuma yeri işaretlendi.' : 'Alıntı Toplama’ya eklendi.');
+            decorate();
+            toast('Okuma yeri işaretlendi.');
         }
 
         function actions() {
@@ -332,7 +347,7 @@
                 button('Paylaş', () => { share(active.text, toast); close(); }, 'fa-solid fa-share-nodes'),
                 flagged
                     ? button('İşareti kaldır', () => remove(flagged), 'fa-solid fa-bookmark', true)
-                    : button('İşaretle', () => saveExcerpt('bookmark'), 'fa-regular fa-bookmark'),
+                    : button('İşaretle', saveBookmark, 'fa-regular fa-bookmark'),
                 button('Tümü', more, 'fa-solid fa-table-cells-large')
             );
         }
@@ -347,7 +362,12 @@
                     api.lookup(word);
                     place();
                 }, 'fa-solid fa-book-atlas'),
-                button('Toplama', () => saveExcerpt('collection'), 'fa-solid fa-layer-group'),
+                button('Toplama', () => {
+                    const { text, parts, position } = active;
+                    const existing = record('collection');
+                    close();
+                    api.openCollect({ text, parts, position }, existing);
+                }, 'fa-solid fa-layer-group', Boolean(record('collection'))),
                 button('Araçlar', () => { close(); api.openTools(); }, 'fa-solid fa-table-cells')
             );
         }
@@ -462,6 +482,11 @@
             const item = api.items().find(entry => entry.id === (mark.dataset.bookMark || mark.dataset.bookFlag));
             if (!item) return close();
             const { text, parts, position } = item;
+            if (item.type === 'collection') {
+                close();
+                api.openCollect({ text, parts, position }, item);
+                return;
+            }
             show({ text, parts, position }, mark.getBoundingClientRect(), false);
             if (item.type === 'note') editNote();
         }

@@ -24,6 +24,8 @@
         // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.
         'rotakip:books:positions': { remote: 'books-positions', delayMs: 15000 },
         'rotakip:books:marks': { remote: 'books-marks', delayMs: 2000 },
+        // Toplama adları ([{ id, name, at }]); parçalar books-marks içinde durur. features/articles/book-collections.js yazar.
+        'rotakip:books:collections': { remote: 'books-collections', delayMs: 2000 },
         'rotakip:books:time': { remote: 'books-time', delayMs: 30000 },
         // Son açılan makaleler ([{ key, title, category, progress, at }]); features/articles/articles.js yazar.
         'rotakip:articles:recent': { remote: 'articles-recent', delayMs: 15000 },

@@ -58,6 +58,21 @@
             share: text => selectionTools.share(text, toast),
             items: records.items,
             save: records.save,
+            // Toplama parçaları tüm kitaplardan okunur, kaydedilir ve silinir.
+            allItems: records.all,
+            saveItem: records.save,
+            removeItem: item => records.remove(item.id, item.slug),
+            refresh: () => selection.decorate(body),
+            bookOf: slug => slug === book().slug ? book() : library.books.find(item => item.slug === slug),
+            openSheet: options => library.openLibrarySheet(options),
+            goTo(item) {
+                if (item.slug === book().slug) go(item.position);
+                else afterClose(() => library.openBook(item.slug, item.position));
+            },
+            openCollect(quote, existing) {
+                if (library.openSheet || library.swallowPop) return;
+                collections.open(quote, existing);
+            },
             remove(id) {
                 if (!records.remove(id)) return false;
                 if (drawer.isOpen()) selection.decorate(body);
@@ -71,6 +86,8 @@
         };
         const glossary = window.RoTaKipBookGlossary.create(api);
         const searchSheet = window.RoTaKipBookSearchSheet.create(picker, { close: () => library.hideSheet() });
+        const collections = window.RoTaKipBookCollections.create(api);
+        api.collections = collections;
         const selection = selectionTools.create(api);
         const drawer = window.RoTaKipBookDrawer.create(api);
         // Panel açılırken ve kapanırken düğmeler tek tek belirir/kaybolur: açılışta sağ alttaki (Araçlar'ın

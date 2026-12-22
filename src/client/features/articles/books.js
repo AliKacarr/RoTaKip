@@ -748,6 +748,7 @@
             });
             this.trackSheet(sheet);
             sheet.body.addEventListener('click', event => this.handleClick(event));
+            return sheet;
         }
 
         async loadCollectionBooks(collection, sheet) {
@@ -931,7 +932,8 @@
         }
 
         // Kitap panelinden kitabı aç: kaldığı yerden (yoksa baştan).
-        async openBook(slug) {
+        // `position` verilirse (Toplama'daki bir parça gibi) kitap o yerde açılır.
+        async openBook(slug, position) {
             const listed = this.books.find(book => book.slug === slug);
             let book = listed;
             try {
@@ -943,7 +945,9 @@
             }
             // Panelin geçmiş kaydı silindikten sonra gezinilir: geçmişte fazladan kayıt kalmaz.
             await this.hideSheet();
-            this.navigate(startRoute(book));
+            const target = position?.sure ? { slug, sure: position.sure, ayet: position.ayet }
+                : position?.page ? { slug, page: position.page, step: book.unit === 'vakit' ? position.step : null } : null;
+            this.navigate(target || startRoute(book));
         }
 
         navigate(route) {

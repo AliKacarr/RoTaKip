@@ -13,6 +13,7 @@ function setup(navigator = {}) {
   const flags = [];
   const items = [];
   const lookups = [];
+  const collects = [];
   const messages = [];
   const toast = value => messages.push(value);
   const element = () => ({
@@ -77,7 +78,8 @@ function setup(navigator = {}) {
       items.push(saved);
       return saved;
     },
-    remove(id) { items.splice(items.findIndex(entry => entry.id === id), 1); return true; }
+    remove(id) { items.splice(items.findIndex(entry => entry.id === id), 1); return true; },
+    openCollect: (quote, existing) => collects.push({ quote, existing })
   };
   const selectionTools = window.RoTaKipBookSelection;
   const tools = selectionTools.create(api);
@@ -92,7 +94,7 @@ function setup(navigator = {}) {
     selection.getRangeAt = () => ({ ...range(), startOffset, endOffset });
     document.selectionchange();
   }
-  return { ...selectionTools, toast, messages, api, bar, tools, items, marks, flags, lookups,
+  return { ...selectionTools, toast, messages, api, bar, tools, items, marks, flags, lookups, collects,
     select, click, block, setPage: value => { page = value; } };
 }
 
@@ -183,7 +185,7 @@ test('Arapça vurgu Mushaf ve çift görünümde aynı ayette kalır, mealler bi
 });
 
 test('not, işaret ve toplama kaydı aynı alıntıda birbirinden bağımsız kalır', () => {
-  const { select, click, items, marks, lookups, bar } = setup();
+  const { select, click, items, marks, lookups, bar, collects, tools } = setup();
   select(7, 17);
   click('Not');
   bar.firstChild.value = '  Okuma notum  ';
@@ -195,8 +197,14 @@ test('not, işaret ve toplama kaydı aynı alıntıda birbirinden bağımsız ka
   select(7, 17);
   click('Tümü');
   click('Toplama');
-  assert.deepEqual(items.map(item => item.type), ['note', 'bookmark', 'collection']);
+  // Toplama doğrudan kaydetmez: toplama seçme paneli açılır.
+  assert.deepEqual(items.map(item => item.type), ['note', 'bookmark']);
   assert.ok(items.every(item => item.text === 'elem, dert' && item.position.page === 241));
+  assert.equal(collects.length, 1);
+  assert.equal(collects[0].quote.text, 'elem, dert');
+  assert.equal(collects[0].quote.position.page, 241);
+  assert.equal(collects[0].existing, undefined);
+  assert.equal(tools.isOpen(), false);
   assert.deepEqual(lookups, []);
 });
 
@@ -212,6 +220,32 @@ test('işaretlenen alıntının satırına bayrak konur, aynı alıntıda işare
   assert.equal(items.length, 0);
   assert.equal(tools.isOpen(), false);
   assert.equal(bar.hidden, true);
+});
+
+test('Toplama\'ya eklenen parçanın satırına toplama bayrağı konur ve dokununca panel açılır', () => {
+  const { select, click, items, flags, collects, tools } = setup();
+  select(7, 17);
+  click('İşaretle');
+  items.push({ id: 'c1', type: 'collection', collections: ['k'], text: 'elem, dert', position: { page: 241 }, parts: items[0].parts });
+  tools.decorate();
+  const collected = flags.filter(flag => flag['aria-label'] === 'Toplama');
+  assert.equal(collected.length, 1);
+  assert.equal(collected[0].dataset.bookFlag, 'c1');
+  select(7, 17);
+  click('Tümü');
+  click('Toplama');
+  assert.equal(collects.at(-1).existing.id, 'c1');
+});
+
+test('not eklenen alıntının satırına not bayrağı konur ve dokununca not açılır', () => {
+  const { select, click, items, flags, tools } = setup();
+  select(7, 17);
+  click('İşaretle');
+  items.push({ id: 'n1', type: 'note', note: 'Düşün', text: 'elem, dert', position: { page: 241 }, parts: items[0].parts });
+  tools.decorate();
+  const notes = flags.filter(flag => flag['aria-label'] === 'Not');
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].dataset.bookFlag, 'n1');
 });
 
 test('kaydedilemeyen vurguda metin değiştirilmez ve seçim araçları açık kalır', () => {
