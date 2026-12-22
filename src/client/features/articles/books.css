@@ -917,6 +917,8 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   background: var(--book-surface);
   box-shadow: 0 3px 12px rgb(0 0 0 / 9%);
   transition: transform 180ms ease;
+  /* Kalıcı katman: kayarken katmana yükselmesi alt bilgi ve kısayolları yeniden katmanlayıp oynatıyordu. */
+  will-change: transform;
 }
 
 .library-reader.is-quiet .library-reader-bar:not(:focus-within) {
