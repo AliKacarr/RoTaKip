@@ -2,15 +2,15 @@
 // İki kitap da Risale gibi dikey akan sayfalarla okunur (Cevşen'de bâb, Tesbihat'ta vakit başına bir sayfa).
 //   Cevşen:   Arapça (satırlar ❁ ile akar, nakarat kırmızı) ya da Okunuş ve meal (her satırın altında).
 //   Tesbihat: Tesbihat sekmesindeki gibi Kısa/Uzun ve Arapça/Türkçe. Kısa tesbihat, uzun tesbihatın
-//             Kelime-i Tevhid/Salavât ve Esmâ-i Hüsnâ bölümleri çıkarılmış hâlidir; Türkçe okunuştur.
+//             `long` işaretli (Kelime-i Tevhid/Salavât ve Esmâ-i Hüsnâ) blokları çıkarılmış hâlidir.
+//             Bölümler metinde başlıksızdır; yeni bölümün ilk blokları `start` ile * * * ayracı alır,
+//             alt başlıklar (Ecirna Duası, Haşir Suresinin Ahiri…) yalnız fihristtedir.
 // Kitabın blokları değişmez: gizlenen bloklar yalnız çizilmez, `data-block` sıra numaraları (kaldığı yer,
 // işaretler, arama sonuçları) her görünümde aynıdır. Tercihler `rotakip:books:evrad` anahtarındadır.
 (function () {
     'use strict';
 
     const STORAGE_KEY = 'rotakip:books:evrad';
-    // scripts/library-book-content.js PARTS: kısa tesbihatta bulunmayan bölümlerin başlıkları.
-    const LONG_PARTS = new Set(['Kelime-i Tevhid ve Salavât', 'Esmâ-i Hüsnâ Duası']);
     const BESMELE = 'بسم الله الرحمن الرحيم';
     const CEVSEN_VIEWS = Object.freeze({ arapca: 'Arapça', tam: 'Okunuş ve meal' });
     const DEFAULTS = Object.freeze({ length: 'uzun', language: 'ar', cevsen: 'arapca' });
@@ -54,22 +54,12 @@
         }
     }
 
-    // Tesbihatın her bloğu uzun tesbihata özgü bir bölümde mi?
-    function longOnly(blocks) {
-        let long = false;
-        return blocks.map(block => {
-            if (block.t === 'h') long = LONG_PARTS.has(block.text);
-            return long;
-        });
-    }
-
     // Bloğun bu tercihlerle görünüp görünmediği.
     function visibility(book, section, prefs) {
         const blocks = section.blocks || [];
         if (book.kind !== 'tesbihat') return blocks.map(() => true);
-        const long = longOnly(blocks);
-        return blocks.map((block, index) => {
-            if (long[index] && prefs.length === 'kisa') return false;
+        return blocks.map(block => {
+            if (block.long && prefs.length === 'kisa') return false;
             if (block.t === 'ar') return prefs.language === 'ar';
             if (block.t === 'pronunciation') return prefs.language === 'tr';
             return true;
@@ -87,7 +77,7 @@
     // Aranan/işaretli bir yer kısa tesbihatta yoksa uzun tesbihat açılır.
     function needsLong(book, section, index) {
         if (book.kind !== 'tesbihat' || !Number.isInteger(index)) return false;
-        return Boolean(longOnly(section.blocks || [])[index]);
+        return Boolean(section.blocks?.[index]?.long);
     }
 
     function renderTesbihat(page, section, { title, prefs, appendArabic, appendMixedText }) {
@@ -99,16 +89,10 @@
             head.setAttribute('aria-level', '2');
             page.appendChild(head);
         }
-        let parts = 0;
         (section.blocks || []).forEach((block, index) => {
             if (!shown[index]) return;
             let node;
-            if (block.t === 'h') {
-                node = el('p', `library-h library-evrad-part${parts++ ? '' : ' is-first'}`);
-                appendMixedText(node, block.text);
-                node.setAttribute('role', 'heading');
-                node.setAttribute('aria-level', '3');
-            } else if (block.t === 'ar') {
+            if (block.t === 'ar') {
                 node = arabic(el('p', 'library-ar'));
                 node.classList.toggle('is-besmele', plain(block.text) === BESMELE);
                 appendArabic(node, block.text);
@@ -119,6 +103,7 @@
                 node = el('p', 'library-p library-evrad-note');
                 appendMixedText(node, block.text);
             }
+            node.classList.toggle('is-part-start', Boolean(block.start));
             node.dataset.block = String(index);
             page.appendChild(node);
         });

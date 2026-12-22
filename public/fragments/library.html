@@ -181,6 +181,16 @@
         <span id="libraryReaderTitle" class="library-reader-title"></span>
         <span id="libraryReaderSubtitle" class="library-reader-subtitle"></span>
       </button>
+      <div class="library-tesbihat-control" hidden>
+        <span class="library-segmented" role="group" aria-label="Tesbihat uzunluğu">
+          <button type="button" data-evrad-length="kisa" aria-pressed="false">Kısa</button>
+          <button type="button" data-evrad-length="uzun" aria-pressed="true">Uzun</button>
+        </span>
+        <span class="library-segmented" role="group" aria-label="Tesbihat dili">
+          <button type="button" data-evrad-language="tr" aria-pressed="false">Türkçe</button>
+          <button type="button" data-evrad-language="ar" aria-pressed="true">Arapça</button>
+        </span>
+      </div>
       <div class="articles-reader-actions">
         <button type="button" class="articles-reader-action articles-reader-font" data-book-settings aria-haspopup="true" aria-expanded="false" aria-controls="libraryReaderSettings" aria-label="Okuma ayarları" title="Okuma ayarları">Aa</button>
         <button type="button" class="articles-reader-action" data-reader-tool="tabs" aria-label="Açık kitaplar" aria-haspopup="dialog" title="Açık kitaplar"><span class="book-tab-count">1</span></button>
@@ -201,22 +211,6 @@
             <option value="tam">Okunuş ve meal</option>
           </select>
         </label>
-        <div class="library-tesbihat-control" hidden>
-          <div class="library-settings-row">
-            Uzunluk
-            <span class="library-segmented" role="group" aria-label="Tesbihat uzunluğu">
-              <button type="button" data-evrad-length="kisa" aria-pressed="false">Kısa</button>
-              <button type="button" data-evrad-length="uzun" aria-pressed="true">Uzun</button>
-            </span>
-          </div>
-          <div class="library-settings-row">
-            Dil
-            <span class="library-segmented" role="group" aria-label="Tesbihat dili">
-              <button type="button" data-evrad-language="ar" aria-pressed="true">Arapça</button>
-              <button type="button" data-evrad-language="tr" aria-pressed="false">Türkçe</button>
-            </span>
-          </div>
-        </div>
         <div class="book-setting-title">Açık</div>
         <div class="book-swatches" role="group" aria-label="Açık temalar">
           <button type="button" data-book-theme="sepya" title="Krem">Krem</button>

@@ -161,26 +161,20 @@
   margin-top: 0.45em;
 }
 
-/* Bölüm başlıkları (Namaz Sonrası Tesbihat, Bitiriş Sûresi…) talimatlar gibi italik; aralarında * * *. */
-.library-reader .library-evrad-part {
-  margin: 1.4em 0 0.5em;
-  color: var(--library-note-color);
-  font-size: 1em;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
+/* Yeni bölümün ilk bloğundan önce * * * ayracı. Gizli bloklar çizilmediği için kısa/Türkçe görünümde de
+   bölümün ilk görünen bloğu ayracı taşır. */
+.library-reader[data-kind="tesbihat"] .library-reader-body .is-part-start.is-part-start {
+  margin-top: 1.4em;
 }
 
-.library-reader .library-evrad-part.is-first {
-  margin-top: 0.2em;
-}
-
-.library-evrad-part:not(.is-first)::before {
+.library-reader .is-part-start::before {
   content: "*\2003*\2003*";
   display: block;
   margin-bottom: 1.2em;
   color: var(--library-reader-text);
+  font-family: inherit;
   font-style: normal;
+  text-align: center;
   user-select: none;
 }
 
@@ -266,32 +260,72 @@ div.library-cevsen-line .library-ar {
   font-style: italic;
 }
 
-/* ---------- Aa menüsü: Cevşen görünümü, Tesbihat uzunluğu ve dili ---------- */
+/* ---------- Tesbihat: Kısa/Uzun, Türkçe/Arapça ---------- */
+
+/* Geniş ekranda tek satır: geri · başlık · bu düğmeler · Aa ve sekmeler. */
+.library-tesbihat-control {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
 
 .library-tesbihat-control[hidden] {
   display: none;
+}
+
+/* Telefonda başlık ile Aa/sekmeler aynı satırda kalır, düğmeler çubuğun alt satırına iner. */
+@media (max-width: 768px) {
+  .library-reader .library-reader-bar {
+    flex-wrap: wrap;
+  }
+
+  .library-tesbihat-control {
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: center;
+    padding-bottom: 2px;
+  }
 }
 
 .library-segmented {
   display: inline-flex;
   padding: 3px;
   border: 1px solid var(--book-rule);
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--book-panel);
 }
 
-.library-reader-settings .library-segmented button {
-  min-width: 68px;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 8px;
+.library-tesbihat-control .library-segmented button {
+  min-width: 72px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
   color: var(--book-muted);
-  font-size: 14px;
-  font-weight: 600;
+  font: 650 14px system-ui, sans-serif;
+  cursor: pointer;
 }
 
-.library-reader-settings .library-segmented button[aria-pressed="true"] {
+.library-tesbihat-control .library-segmented button[aria-pressed="true"] {
   background: var(--book-surface);
-  color: var(--book-ink);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 16%);
+  color: var(--book-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+
+.library-tesbihat-control .library-segmented button:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 480px) {
+  .library-tesbihat-control .library-segmented {
+    flex: 1 1 0;
+  }
+
+  .library-tesbihat-control .library-segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+  }
 }

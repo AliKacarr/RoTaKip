@@ -742,8 +742,10 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(pageStyles, /\.library-lafz \{\s*color: var\(--library-holy-color\);/);
   assert.match(buildScript, /'features\/articles\/books\.css', 'features\/articles\/book-kuran\.css'/);
   assert.match(buildScript, /'features\/articles\/book-kuran\.js', 'features\/articles\/book-evrad\.js'[\s\S]*?'features\/articles\/books\.js'/);
-  // Tesbihat'ta Kısa/Uzun ve Arapça/Türkçe, Cevşen'de Arapça / Okunuş ve meal seçenekleri Aa menüsündedir.
-  assert.match(fragment, /id="libraryReaderSettings"[\s\S]*?data-book-cevsen-view[\s\S]*?class="library-tesbihat-control" hidden[\s\S]*?data-evrad-length="kisa"[\s\S]*?data-evrad-length="uzun"[\s\S]*?data-evrad-language="ar"[\s\S]*?data-evrad-language="tr"/);
+  // Cevşen'in Arapça / Okunuş ve meal seçeneği Aa menüsünde, Tesbihat'ın Kısa/Uzun ve Türkçe/Arapça düğmeleri üst çubuğun alt satırındadır.
+  assert.match(fragment, /id="libraryReaderSettings"[\s\S]*?data-book-cevsen-view/);
+  assert.ok(!fragment.slice(fragment.indexOf('id="libraryReaderSettings"'), fragment.indexOf('class="library-tesbihat-control"')).includes('data-evrad'));
+  assert.match(fragment, /data-book-toc[\s\S]*?<div class="library-tesbihat-control" hidden>[\s\S]*?data-evrad-length="kisa"[\s\S]*?data-evrad-length="uzun"[\s\S]*?data-evrad-language="tr"[\s\S]*?data-evrad-language="ar"[\s\S]*?<div class="articles-reader-actions">/);
   assert.match(styles, /:is\(\.app-navigation, #scrollToTopBtn\) \{\s*display: none;/);
   assert.match(readClient('features/articles/book-tools.css'), /\.book-foot\s*\{[^}]*position: fixed;/);
   const nativeApp = readClient('shared/native-app.js');

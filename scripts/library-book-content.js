@@ -11,11 +11,13 @@ const TRANSLATIONS = {
   omer_nasuhi_bilmen: 'Ömer Nasuhi Bilmen'
 };
 const PRAYERS = { sabah: 'Sabah', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' };
-const PARTS = {
-  ana: 'Namaz Sonrası Tesbihat',
-  'ozel-dua': 'Kelime-i Tevhid ve Salavât',
-  esma: 'Esmâ-i Hüsnâ Duası',
-  'kapanis-suresi': 'Bitiriş Sûresi'
+// Tesbihat bölümleri: hiçbiri metnin içinde başlık taşımaz (yalnız * * * ayracı). Fihristte ana bölüm
+// alt başlık almaz; ozel-dua, esma ve kapanış bölümleri alt başlıktır. ozel-dua ile esma yalnız uzun tesbihattadır (bloklarda long: true).
+const LONG_PARTS = new Set(['ozel-dua', 'esma']);
+const PART_NAMES = ['ana', 'ozel-dua', 'esma', 'kapanis-suresi'];
+const CLOSING_TITLES = {
+  sabah: 'Haşir Suresinin Ahiri', ogle: 'Fetih Suresinin Ahiri', ikindi: "Nebe' Suresi",
+  aksam: 'Haşir Suresinin Ahiri', yatsi: "Âmene'r-Resûlü"
 };
 const TAFSIR_NAME = 'Elmalılı Muhammed Hamdi Yazır';
 
@@ -34,21 +36,27 @@ function buildTesbihat(documents) {
       throw new Error(title + ' tesbihatı eksik veya okunuşla eşleşmiyor.');
     }
     toc.push({ level: 1, title: title + ' Tesbihatı', page });
+    const ecirna = pronunciation.some(item => item.bolum === 'esma' && /ecirn[âa] mine/i.test(item.metin));
     const blocks = [];
     for (const [index, step] of arabic.entries()) {
       const other = pronunciation[index];
       if (!step.metin?.trim() || !other.metin?.trim() || step.bolum !== other.bolum || step.tur !== other.tur) {
         throw new Error(title + ' tesbihatında adımlar eşleşmiyor: ' + (index + 1));
       }
-      if (step.bolum !== arabic[index - 1]?.bolum) {
-        const heading = PARTS[step.bolum] || step.bolum;
-        toc.push({ level: 2, title: heading, page, block: blocks.length });
-        blocks.push({ t: 'h', text: heading });
+      if (!PART_NAMES.includes(step.bolum)) throw new Error('Bilinmeyen tesbihat bölümü: ' + step.bolum);
+      const first = step.bolum !== arabic[index - 1]?.bolum;
+      if (first && step.bolum === 'ozel-dua') {
+        toc.push({ level: 2, title: "Fa'lem Ennehû Lâ İlâhe İllallah", page, block: blocks.length });
+      } else if (first && step.bolum === 'esma') {
+        toc.push({ level: 2, title: ecirna ? 'Ecirna Duası' : 'Esmalar', page, block: blocks.length });
+      } else if (first && step.bolum === 'kapanis-suresi') {
+        toc.push({ level: 2, title: CLOSING_TITLES[vakit], page, block: blocks.length });
       }
+      const mark = { ...(LONG_PARTS.has(step.bolum) && { long: true }), ...(first && index > 0 && { start: true }) };
       if (step.tur === 'turkce') {
-        blocks.push({ t: 'p', text: step.metin });
+        blocks.push({ t: 'p', text: step.metin, ...mark });
       } else if (step.tur === 'arapca') {
-        blocks.push({ t: 'ar', text: step.metin }, { t: 'pronunciation', text: other.metin });
+        blocks.push({ t: 'ar', text: step.metin, ...mark }, { t: 'pronunciation', text: other.metin, ...mark });
       } else {
         throw new Error('Bilinmeyen tesbihat adımı: ' + step.tur);
       }

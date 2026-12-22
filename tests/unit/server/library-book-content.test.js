@@ -86,7 +86,7 @@ test('Tesbihat beş vakti sıralar, yönergeyi bir kez ve her duayı okunuşuyla
     'Sabah Tesbihatı', 'Öğle Tesbihatı', 'İkindi Tesbihatı', 'Akşam Tesbihatı', 'Yatsı Tesbihatı'
   ]);
   assert.deepEqual(sections.map(section => section.index), [1, 2, 3, 4, 5]);
-  assert.deepEqual(sections[0].blocks.slice(1), [
+  assert.deepEqual(sections[0].blocks, [
     { t: 'p', text: 'Üç defa' }, { t: 'ar', text: 'نص' }, { t: 'pronunciation', text: 'Okunuş' }
   ]);
   assert.throws(() => buildTesbihat(docs.slice(1)), /eksik/);

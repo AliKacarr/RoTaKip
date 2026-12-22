@@ -958,7 +958,8 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 }
 
 .library-reader-heading {
-  flex: 1 1 auto;
+  /* Taban 0: uzun başlık satırı kırıp düğmeleri aşağı itmez, kalan yeri doldurup kısalır. */
+  flex: 1 1 0;
   min-width: 0;
   padding: 0;
   border: 0;

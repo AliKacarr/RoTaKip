@@ -1895,7 +1895,7 @@
             }
         }
 
-        // Cevşen (Arapça / Okunuş ve meal) ve Tesbihat (Kısa/Uzun, Arapça/Türkçe) seçenekleri yalnız o kitapta görünür.
+        // Cevşen görünümü (Aa menüsü) ve Tesbihat'ın Kısa/Uzun, Türkçe/Arapça düğmeleri (üst çubuğun alt satırı) yalnız o kitapta görünür.
         setupEvradControls(book) {
             if (this.cevsenViewSelect) this.cevsenViewSelect.parentElement.hidden = book.kind !== 'cevsen';
             if (this.tesbihatControls) this.tesbihatControls.hidden = book.kind !== 'tesbihat';
@@ -2011,8 +2011,9 @@
                 this.manager.openRecentArticle(recentArticle.dataset.articleRecent);
                 return;
             }
-            const evradOption = target.closest('#libraryReaderSettings [data-evrad-length], #libraryReaderSettings [data-evrad-language]');
+            const evradOption = target.closest('.library-tesbihat-control [data-evrad-length], .library-tesbihat-control [data-evrad-language]');
             if (evradOption) {
+                this.toggleSettings(false);
                 const { evradLength, evradLanguage } = evradOption.dataset;
                 this.setEvrad(evradLength ? { length: evradLength } : { language: evradLanguage });
                 return;
