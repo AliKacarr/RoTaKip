@@ -1,9 +1,11 @@
 'use strict';
 
 // Kitaplık › Ara: kitapların metninde arama (Risale sayfaları ve hâşiyeleri, Kur'an ayetleri ve meali,
-// Cevşen, Tesbihat). Metinler ilk aramada bellekte toplanır; kitap sürümleri (contentVersion) değişince
-// yeniden okunur. Eşleşme her zaman özgün metin üzerinde aranır (katlanmış kopya tutulmaz): sorgunun her
-// harfi, ayarlara göre denk sayılan harflerin sınıfına çevrilir (k → [kK], c → [cCçÇ], a → [aAâÂ] …).
+// Cevşen, Tesbihat). Metinler sunucu açılınca bellekte toplanır; sürümü (contentVersion) değişen kitap tek
+// başına yeniden okunur, bu sırada aramalar eski dizinle sürer. Eşleşme özgün metin üzerinde aranır: sorgunun
+// her harfi, ayarlara göre denk sayılan harflerin sınıfına çevrilir (k → [kK], c → [cCçÇ], a → [aAâÂ] …).
+// Hız için her birimin bir de "anahtar" kopyası tutulur (küçük harf, işaretsiz, ç→c ı→i, tırnaksız): sorgu
+// kelimesinin anahtarı orada geçmiyorsa birimde eşleşme olamaz, düzenli ifade hiç çalıştırılmaz.
 
 const { SECTIONS_COLLECTION } = require('./book.service');
 
@@ -34,6 +36,32 @@ const HAT_MARKS = /[\u0300\u0301\u0302\u0304]/g;
 const LATIN_LETTERS = 'abcçdefgğhıijklmnoöpqrsştuüvwxyzâêîôûáàéèíìóòúùäëïÿñ';
 const WORD_START = '(?<![\\p{L}\\p{M}\\p{N}])';
 const QUERY_PUNCTUATION = /["“”«»()[\]{}.,;:!?…]/g;
+// Yalnız tek karakter sınanır (charKey); birleşik karakter uyarısı burada geçersizdir.
+// eslint-disable-next-line no-misleading-character-class
+const ARABIC_MARK = new RegExp(ARABIC_MARKS.slice(0, -1));
+const ARABIC_BASE = new Map(ARABIC_GROUPS.flatMap(group => [...group].map(char => [char, group[0]])));
+
+// Ön eleme anahtarı: bütün ayarlar açıkken denk sayılan harfler aynı anahtara düşer, aradaki atlanan
+// işaretler (harekeler, şapkalar, tırnaklar) düşer. Sorgu düzeni hangi ayarla kurulursa kurulsun eşleştiği
+// metnin anahtarı sorgu kelimesinin anahtarını içerir; tersi gerekmez (son karar düzenli ifadenindir).
+const keyCache = new Map();
+
+function charKey(char) {
+  let value = keyCache.get(char);
+  if (value !== undefined) return value;
+  if (APOSTROPHES.has(char) || ARABIC_MARK.test(char) || /\p{M}/u.test(char)) value = '';
+  else {
+    value = char.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+    value = [...value].map(item => ARABIC_BASE.get(item) || item).join('');
+  }
+  keyCache.set(char, value);
+  return value;
+}
+
+// Tek parça (düz) dize üretilir: karakter karakter `+=` birleştirme bellekte binlerce küçük parça bırakır.
+function searchKey(text) {
+  return text.replace(/[^]/gu, charKey);
+}
 
 function letterKey(char, options) {
   let key = char.toLocaleLowerCase('tr');
@@ -127,10 +155,14 @@ function buildMatcher(query, settings = {}) {
   if (letters < MIN_QUERY_LETTERS) return { error: 'short' };
 
   const toRegex = item => new RegExp((item.arabic ? '' : WORD_START) + item.pattern, 'gu');
-  const regexes = mode === 'exact' || words.length === 1
+  const joined = mode === 'exact' || words.length === 1;
+  const regexes = joined
     ? [new RegExp((words[0].arabic ? '' : WORD_START) + words.map(item => item.pattern).join('[^\\p{L}\\p{M}\\p{N}]+'), 'gu')]
     : words.map(toRegex);
-  return { mode: regexes.length === 1 ? 'exact' : mode, options, words: words.map(item => item.word), regexes };
+  // Her düzenin ön eleme anahtarları: birleşik düzende bütün kelimeler, ayrı düzenlerde kendi kelimesi.
+  const wordKeys = words.map(item => searchKey(item.word)).map(key => (key ? [key] : []));
+  const keys = joined ? [wordKeys.flat()] : wordKeys;
+  return { mode: regexes.length === 1 ? 'exact' : mode, options, words: words.map(item => item.word), regexes, keys };
 }
 
 function hasMatch(regex, text) {
@@ -138,10 +170,13 @@ function hasMatch(regex, text) {
   return regex.test(text);
 }
 
-function testUnit(matcher, text) {
+// `key`: birimin searchKey'i (dizinde hazır). Verilmezse ön eleme atlanır, yalnız düzenli ifade bakar.
+function testUnit(matcher, text, key) {
   if (!text) return false;
-  if (matcher.mode === 'any') return matcher.regexes.some(regex => hasMatch(regex, text));
-  return matcher.regexes.every(regex => hasMatch(regex, text));
+  const test = (regex, index) => (key === undefined || matcher.keys[index].every(word => key.includes(word)))
+    && hasMatch(regex, text);
+  if (matcher.mode === 'any') return matcher.regexes.some(test);
+  return matcher.regexes.every(test);
 }
 
 // Metindeki eşleşme aralıkları (sıralı, çakışanlar birleşik).
@@ -271,13 +306,42 @@ function sectionUnits(book, section) {
   return units;
 }
 
-const SECTION_PROJECTION = {
-  _id: 0, book: 1, index: 1, title: 1, blocks: 1, risaleLayout: 1, 'ayat.n': 1, 'ayat.ar': 1, 'ayat.meal': 1
+// risaleLayout bir nesnedir ({ "<blok>": { lines, styles, notes } }); satır/stil bilgisi aramada gerekmez ve
+// verinin çoğunu tutar. Sunucuda yalnız hâşiyesi olan blokların `notes` alanı bırakılır.
+const LAYOUT_NOTES = {
+  $cond: [
+    { $eq: [{ $type: '$risaleLayout' }, 'object'] },
+    {
+      $arrayToObject: {
+        $map: {
+          input: {
+            $filter: {
+              input: { $objectToArray: '$risaleLayout' },
+              cond: { $gt: [{ $size: { $ifNull: ['$$this.v.notes', []] } }, 0] }
+            }
+          },
+          in: { k: '$$this.k', v: { notes: '$$this.v.notes' } }
+        }
+      }
+    },
+    '$$REMOVE'
+  ]
 };
 
+const SECTION_PROJECTION = {
+  _id: 0, book: 1, index: 1, title: 1, blocks: 1, risaleLayout: LAYOUT_NOTES, 'ayat.n': 1, 'ayat.ar': 1, 'ayat.meal': 1
+};
+
+function bookVersion(book) {
+  return `${book.slug}:${book.contentVersion || ''}`;
+}
+
 function createBookSearchService({ getCollection, bookService }) {
+  // Hazır dizin: { version, entries: [{ book, units }] }. `entries` kitap sırasındadır.
   let index = null;
   let loading = null;
+  // Kitap başına hazır birimler: sürümü değişmeyen kitap yeniden okunmaz.
+  const unitCache = new Map();
 
   async function searchableBooks() {
     const listed = (await bookService.listBooks()).filter(book => SEARCHABLE_KINDS.has(book.kind) && !book.contentOf);
@@ -286,35 +350,52 @@ function createBookSearchService({ getCollection, bookService }) {
   }
 
   async function build(books, version) {
-    const collection = await getCollection(SECTIONS_COLLECTION);
-    const sections = await collection
-      .find({ book: { $in: books.map(book => book.slug) } }, { projection: SECTION_PROJECTION })
-      .toArray();
-    const bySlug = new Map(books.map(book => [book.slug, []]));
-    for (const section of sections) bySlug.get(section.book)?.push(section);
-    const entries = books.map(book => {
-      const units = bySlug.get(book.slug)
-        .sort((a, b) => a.index - b.index)
-        .flatMap(section => sectionUnits(book, section));
-      return { book, units };
-    });
-    return { version, entries };
+    const missing = books.filter(book => unitCache.get(book.slug)?.version !== bookVersion(book));
+    if (missing.length) {
+      const collection = await getCollection(SECTIONS_COLLECTION);
+      const sections = await collection
+        .find({ book: { $in: missing.map(book => book.slug) } }, { projection: SECTION_PROJECTION })
+        .toArray();
+      const bySlug = new Map(missing.map(book => [book.slug, []]));
+      for (const section of sections) bySlug.get(section.book)?.push(section);
+      for (const book of missing) {
+        const units = bySlug.get(book.slug)
+          .sort((a, b) => a.index - b.index)
+          .flatMap(section => sectionUnits(book, section));
+        for (const unit of units) unit.key = searchKey(unit.text);
+        unitCache.set(book.slug, { version: bookVersion(book), units });
+      }
+    }
+    const slugs = new Set(books.map(book => book.slug));
+    for (const slug of unitCache.keys()) if (!slugs.has(slug)) unitCache.delete(slug);
+    return { version, entries: books.map(book => ({ book, units: unitCache.get(book.slug).units })) };
   }
 
+  function rebuild(books, version) {
+    if (loading?.version === version) return loading.promise;
+    const promise = build(books, version).then(value => {
+      index = value;
+      return value;
+    }, error => {
+      // Eski dizinle aranmaya devam edilirken yenileme düştüyse bir sonraki arama yeniden dener.
+      if (index) console.warn('Kitap arama dizini yenilenemedi:', error?.message || error);
+      throw error;
+    }).finally(() => {
+      if (loading?.promise === promise) loading = null;
+    });
+    promise.catch(() => {});
+    loading = { version, promise };
+    return promise;
+  }
+
+  // Dizin hazırsa hemen döner; bir kitabın sürümü değiştiyse o kitap arka planda yenilenir. Yalnız hiç
+  // dizin yokken (sunucu yeni açıldıysa) kurulması beklenir.
   async function loadIndex() {
     const books = await searchableBooks();
-    const version = books.map(book => `${book.slug}:${book.contentVersion || ''}`).join('|');
+    const version = books.map(bookVersion).join('|');
     if (index?.version === version) return index;
-    if (loading?.version !== version) {
-      const promise = build(books, version).then(value => {
-        index = value;
-        return value;
-      }).finally(() => {
-        if (loading?.promise === promise) loading = null;
-      });
-      loading = { version, promise };
-    }
-    return loading.promise;
+    const promise = rebuild(books, version);
+    return index || promise;
   }
 
   /**
@@ -343,7 +424,7 @@ function createBookSearchService({ getCollection, bookService }) {
       if (wanted && !wanted.has(book.slug)) continue;
       let count = 0;
       for (const unit of units) {
-        if (!testUnit(matcher, unit.text)) continue;
+        if (!testUnit(matcher, unit.text, unit.key)) continue;
         if (total >= start && hits.length < size) {
           const ranges = matchRanges(matcher, unit.text);
           if (ranges.length) {
@@ -377,7 +458,7 @@ function createBookSearchService({ getCollection, bookService }) {
     };
   }
 
-  // Arama ekranı açılınca istemci çağırır: ilk aramayı beklemeden metinler belleğe alınmaya başlar.
+  // Sunucu açılınca ve arama ekranı açılınca: ilk aramayı beklemeden metinler belleğe alınmaya başlar.
   function warm() {
     loadIndex().catch(error => console.warn('Kitap arama dizini hazırlanamadı:', error?.message || error));
   }
@@ -385,6 +466,7 @@ function createBookSearchService({ getCollection, bookService }) {
   function clearCache() {
     index = null;
     loading = null;
+    unitCache.clear();
   }
 
   return { clearCache, search, warm };
@@ -396,6 +478,7 @@ module.exports = {
   buildMatcher,
   createBookSearchService,
   matchRanges,
+  searchKey,
   sectionUnits,
   testUnit
 };

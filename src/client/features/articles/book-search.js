@@ -15,7 +15,11 @@
     const SETTINGS_KEY = 'rotakip:books:search-settings';
     const SEARCH_KINDS = ['kuran', 'cevsen', 'tesbihat', 'risale'];
     const HISTORY_MARKER = 'rotakipArticles';
-    const LIVE_DELAY_MS = 450;
+    const LIVE_DELAY_MS = 300;
+    // Aynı istek (sorgu + ayarlar + kitap + sayfa) kısa süre yeniden sorulmaz: genel bakışa dönüş, kitaplar
+    // arası geçiş, silip yeniden yazma beklemeden açılır.
+    const RESPONSE_CACHE_SIZE = 40;
+    const RESPONSE_CACHE_MS = 5 * 60 * 1000;
     const MIN_LETTERS = 2;
     // "Aranacak kitaplar"da makaleler tek bir seçenektir; sonuç sayfası adresi de bu adı taşır.
     const ARTICLES = { slug: 'makaleler', title: 'Makaleler', kind: 'makale' };
@@ -257,8 +261,13 @@
             });
         }
 
+        const responses = new Map();
+
         async function requestBooks(params, controller) {
-            const response = await fetch(`/api/books/search?${params.toString()}`, {
+            const key = params.toString();
+            const cached = responses.get(key);
+            if (cached && Date.now() - cached.at < RESPONSE_CACHE_MS) return cached.data;
+            const response = await fetch(`/api/books/search?${key}`, {
                 signal: controller.signal,
                 headers: { Accept: 'application/json' }
             });
@@ -268,6 +277,9 @@
                 error.status = response.status;
                 throw error;
             }
+            responses.delete(key);
+            responses.set(key, { data, at: Date.now() });
+            if (responses.size > RESPONSE_CACHE_SIZE) responses.delete(responses.keys().next().value);
             return data;
         }
 

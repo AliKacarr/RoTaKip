@@ -9,6 +9,7 @@ const {
   buildMatcher,
   createBookSearchService,
   matchRanges,
+  searchKey,
   testUnit
 } = require('../../../src/server/modules/books/book-search.service');
 
@@ -36,16 +37,17 @@ const SECTIONS = [
   }
 ];
 
-function createService() {
-  const calls = { sections: 0 };
+function createService(books = BOOKS, sections = SECTIONS) {
+  const calls = { sections: 0, slugs: [] };
   const bookService = {
-    listBooks: async () => BOOKS.map(({ toc: _toc, ...book }) => book),
-    getBook: async slug => BOOKS.find(book => book.slug === slug) || null
+    listBooks: async () => books.map(({ toc: _toc, ...book }) => book),
+    getBook: async slug => books.find(book => book.slug === slug) || null
   };
   const getCollection = async () => ({
     find(filter) {
       calls.sections += 1;
-      return { toArray: async () => SECTIONS.filter(section => filter.book.$in.includes(section.book)) };
+      calls.slugs.push(filter.book.$in);
+      return { toArray: async () => sections.filter(section => filter.book.$in.includes(section.book)) };
     }
   });
   return { calls, service: createBookSearchService({ getCollection, bookService }) };
@@ -76,6 +78,29 @@ test('kitap araması: tırnak, şapka ve benzer harf ayarları sorguyu genişlet
   assert.equal(testUnit(buildMatcher('man'), 'imanın nuru'), false);
   assert.deepEqual(buildMatcher('a'), { error: 'short' });
   assert.deepEqual(buildMatcher('x'.repeat(101)), { error: 'long' });
+});
+
+test('kitap araması: anahtar ön elemesi hiçbir ayarda sonucu değiştirmez', () => {
+  const texts = [
+    'Kur’ân’ın nurudur, şükür ve hakikî iman.', 'KURAN-I KERİM', 'İnsanın ıslahı', 'IŞIK ışık isik',
+    'ḥaḳīḳat', 'Hâşiye: ateş ve âteş', 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ', 'إِنَّ ٱلْإِنسَٰنَ', 'a-b-c 1/2', 'k\u0302ur\u0302an'
+  ];
+  const queries = ['kuran', "Kur'an-ı", 'şükür', 'sukur', 'hakiki', 'ışık', 'İSİK', 'ateş', 'الله', 'الانسان', 'a-b', '1/2', 'iman nur', 'kûran'];
+  const variants = [{}, { quotes: '0' }, { hats: '0' }, { similar: '0' }, { quotes: '0', hats: '0', similar: '0' }];
+  for (const mode of ['all', 'exact', 'any']) {
+    for (const extra of variants) {
+      for (const query of queries) {
+        const matcher = buildMatcher(query, { mode, ...extra });
+        if (matcher.error) continue;
+        for (const text of texts) {
+          assert.equal(testUnit(matcher, text, searchKey(text)), testUnit(matcher, text), `${mode} ${JSON.stringify(extra)} ${query} / ${text}`);
+        }
+      }
+    }
+  }
+  // Anahtar: küçük harf, işaretsiz, tırnaksız; Arapçada harekesiz ve elif biçimleri bir.
+  assert.equal(searchKey('Kur’ân-ı ŞÜKÜR'), 'kuran-i sukur');
+  assert.equal(searchKey('ٱللَّهِ'), 'الله');
 });
 
 test('kitap araması: tümü, aynen ve herhangi biri kipleri', () => {
@@ -128,4 +153,21 @@ test('kitap araması: sonuçlar kitap sırasıyla, konum ve bölüm adıyla dön
   assert.equal(calls.sections, 1);
   assert.deepEqual(await service.search({ q: ' ' }), { error: 'short' });
   assert.equal(PAGE_SIZE, 30);
+});
+
+test('kitap araması: sürümü değişen kitap tek başına yeniden okunur, bu sırada eski dizinle aranır', async () => {
+  const books = BOOKS.map(book => ({ ...book }));
+  const sections = SECTIONS.map(section => ({ ...section }));
+  const { calls, service } = createService(books, sections);
+  assert.equal((await service.search({ q: 'saadet' })).total, 1);
+  assert.equal(calls.sections, 1);
+
+  books.find(book => book.slug === 'sozler').contentVersion = 's2';
+  sections[2] = { ...sections[2], blocks: [{ t: 'p', text: 'Yeni metin: saadet ve saadet.' }, { t: 'p', text: 'Saadet' }] };
+  // Yenileme arka planda sürerken yanıt eski dizinden gelir.
+  assert.equal((await service.search({ q: 'saadet' })).total, 1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await service.search({ q: 'saadet' })).total, 2);
+  assert.deepEqual(calls.slugs.at(-1), ['sozler']);
+  assert.equal(calls.sections, 2);
 });

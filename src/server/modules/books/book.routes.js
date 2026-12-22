@@ -1,6 +1,6 @@
 'use strict';
 
-const { getContentCollection, isDatabaseNotReadyError } = require('../content/content-db');
+const { getContentCollection, isDatabaseNotReadyError, onDatabaseReady } = require('../content/content-db');
 const { createBookService } = require('./book.service');
 const { createBookSearchService } = require('./book-search.service');
 
@@ -8,11 +8,18 @@ const { createBookSearchService } = require('./book-search.service');
 // İstemci `contentVersion` değişince indirilmiş paketini yeniler.
 const LIST_CACHE_CONTROL = 'public, max-age=300';
 const SECTIONS_CACHE_CONTROL = 'public, max-age=600';
+// Sunucu açıldıktan bu kadar sonra arama dizini hazırlanmaya başlar (açılıştaki işler önce biter).
+const SEARCH_WARM_DELAY_MS = 5000;
 
 function registerBookRoutes(app, {
   bookService = createBookService({ getCollection: getContentCollection }),
   bookSearchService = createBookSearchService({ getCollection: getContentCollection, bookService })
 } = {}) {
+  // İlk arama dizinin kurulmasını beklemesin: metinler sunucu açılınca belleğe alınır.
+  onDatabaseReady(() => {
+    setTimeout(() => bookSearchService.warm?.(), SEARCH_WARM_DELAY_MS).unref?.();
+  });
+
   function respondWithFailure(res, error, logMessage) {
     res.setHeader('Cache-Control', 'no-store');
     if (isDatabaseNotReadyError(error)) {

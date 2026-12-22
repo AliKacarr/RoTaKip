@@ -661,7 +661,9 @@ test('Kitaplık: Tefeül düğmesi ve sağındaki arama kutusu kitaplarda arama 
   assert.match(books, /if \(search !== null && this\.search\) return this\.showSearch\(search, options\);/);
   // Sonuç kitabı o yerde açar; "geri dönülebilsin" kapalıysa arama kaydının yerine geçer.
   assert.match(search, /library\.openBook\(hit\.slug, hit\.position, \{ replace: !settings\.returnable \}\)/);
-  assert.match(search, /fetch\(`\/api\/books\/search\?\$\{params\.toString\(\)\}`/);
+  // Aynı istek kısa süre yeniden sorulmaz (sorgu dizesine göre önbellek).
+  assert.match(search, /const key = params\.toString\(\);\s+const cached = responses\.get\(key\);/);
+  assert.match(search, /fetch\(`\/api\/books\/search\?\$\{key\}`/);
   // Arama sonuçları çevrimdışı işçide saklanmaz.
   assert.match(worker, /BOOK_API_PATTERN = \/\^\\\/api\\\/books\\\/\(\?!search\$\)/);
   assert.match(buildScript, /'features\/articles\/book-search\.js', 'features\/articles\/book-search-bar\.js', 'features\/articles\/books\.js'/);

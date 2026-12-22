@@ -40,6 +40,15 @@ async function getContentCollection(name) {
   return db.collection(name);
 }
 
+// Bağlantı kurulunca (kuruluysa hemen) bir kez çağrılır; arka plan ısınmaları için.
+function onDatabaseReady(callback) {
+  if (mongoose.connection.readyState === 1) {
+    queueMicrotask(callback);
+    return;
+  }
+  mongoose.connection.once('connected', callback);
+}
+
 function isDatabaseNotReadyError(error) {
   return /DB not ready/i.test(error?.message || '');
 }
@@ -47,5 +56,6 @@ function isDatabaseNotReadyError(error) {
 module.exports = {
   getContentCollection,
   isDatabaseNotReadyError,
+  onDatabaseReady,
   waitForDatabase
 };
