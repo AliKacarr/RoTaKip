@@ -265,7 +265,7 @@ body:has(.book-drawer) {
 
 .book-drawer-children .book-drawer-link {
   min-height: 44px;
-  padding-left: 38px;
+  padding-left: calc(20px + var(--toc-depth, 1) * 22px);
   font-weight: 400;
 }
 

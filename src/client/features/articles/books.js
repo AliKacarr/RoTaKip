@@ -951,7 +951,7 @@
                         if (status) status.textContent = label;
                     }
                 });
-                this.showToast(removing ? 'Koleksiyon cihazdan kaldırıldı.' : 'Koleksiyon çevrimdışı okumaya hazır.');
+                if (removing) this.showToast('Koleksiyon cihazdan kaldırıldı.');
             } catch (error) {
                 console.warn('Koleksiyon işlemi tamamlanamadı:', error);
                 this.showToast(removing ? 'Koleksiyon kaldırılamadı.' : 'Koleksiyon indirilemedi. Tekrar deneyin.');
@@ -1898,11 +1898,36 @@
             const { book, currentPage } = this.reader;
             if (!book || !currentPage) return;
             const page = currentPage + direction;
+            let turned = null;
             if (book.kind === 'kuran') {
-                if (page >= 1 && page <= MUSHAF_PAGE_COUNT) this.goToMushafPage(page);
+                if (page >= 1 && page <= MUSHAF_PAGE_COUNT) turned = this.goToMushafPage(page);
             } else if (page >= book.firstPage && page <= book.lastPage) {
-                this.goToPage(page, null);
+                turned = this.goToPage(page, null);
             }
+            if (!turned) return;
+            const reader = this.reader;
+            turned.then(() => {
+                if (reader === this.reader && reader.currentPage === page) this.animatePageTurn(direction);
+            });
+        }
+
+        // Yeni sayfa, çevrilen yönden hafifçe kayarak belirir. Arka plan sabit kalsın diye gövde değil
+        // içindekiler oynatılır; dönüşüm animasyon bitince kalkar.
+        animatePageTurn(direction) {
+            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            const body = this.readerBody;
+            const offset = `${direction * 28}px`;
+            (this.pageTurnAnimations || []).forEach(animation => animation.cancel());
+            const animations = Array.from(body.children).map(node => node.animate?.([
+                { transform: `translateX(${offset})`, opacity: 0.25 },
+                { transform: 'translateX(0)', opacity: 1 }
+            ], { duration: 280, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)' })).filter(Boolean);
+            if (!animations.length) return;
+            this.pageTurnAnimations = animations;
+            body.classList.add('is-page-turning');
+            Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+                if (this.pageTurnAnimations === animations) body.classList.remove('is-page-turning');
+            });
         }
 
         // İçindekilerden bir sayfaya git: yüklüyse oraya kaydırılır, değilse okuyucu o sayfadan yeniden açılır.
@@ -1928,11 +1953,11 @@
                     this.tools.resetScroll();
                     this.updateReaderPosition(page, Number.isInteger(block) ? block + 1 : null);
                     showNote();
-                    return;
+                    return Promise.resolve();
                 }
             }
             const sequence = ++this.sequence;
-            this.openPage(page, block, sequence).then(() => {
+            return this.openPage(page, block, sequence).then(() => {
                 if (sequence === this.sequence) showNote();
             }).catch(error => {
                 console.warn('Sayfa açılamadı:', error);
@@ -1952,7 +1977,7 @@
 
         goToMushafPage(page) {
             const sequence = ++this.sequence;
-            this.openMushafPage(page, null, sequence, this.kuranView()).catch(error => {
+            return this.openMushafPage(page, null, sequence, this.kuranView()).catch(error => {
                 if (sequence !== this.sequence) return;
                 console.warn('Mushaf sayfası açılamadı:', error);
                 this.showToast('Mushaf sayfası yüklenemedi.');

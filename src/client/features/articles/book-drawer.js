@@ -63,7 +63,7 @@
         if (book.kind !== 'kuran') return toc.map(entry => {
             const target = { page: entry.page };
             if (Number.isInteger(entry.block)) target.step = entry.block + 1;
-            return { title: entry.title, child: entry.level === 2, target };
+            return { title: entry.title, depth: Math.max(0, (entry.level || 1) - 1), target };
         });
         if (juzMode) return book.juzs.map(entry => ({
             title: entry.index + '. Cüz',
@@ -234,34 +234,46 @@
             }
             const rows = tocRows(book, juzMode);
             const current = currentRow(rows, here);
-            const groups = [];
+            // Fihrist kademeli olabilir (Söz › Mebhas › Nokta): her kayıt kendinden önceki sığ kaydın altına girer.
+            const tree = [];
+            const stack = [];
             for (const entry of rows) {
-                if (entry.child && groups.length) groups.at(-1).children.push(entry);
-                else groups.push({ entry, children: [] });
+                const item = { entry, children: [] };
+                stack.length = Math.min(stack.length, entry.depth || 0);
+                (stack.at(-1)?.children || tree).push(item);
+                stack.push(item);
             }
             const matches = entry => /^\d+$/.test(query)
                 ? entry.index === Number(query) || entry.target.page === Number(query)
                 : fold([entry.title, entry.detail, entry.arabic].join(' ')).includes(query);
-            for (const { entry, children } of groups) {
-                const matched = matches(entry);
-                const visible = matched ? children : children.filter(matches);
-                if (!matched && !visible.length) continue;
-                const row = rowElement(entry, current);
-                if (!matched) row.firstElementChild.dataset.context = '';
-                list.append(row);
-                if (!visible.length) continue;
-                const sublist = node('div', 'book-drawer-children');
-                const toggle = button('book-drawer-toggle', () => expand(sublist.hidden),
-                    entry.title + ' alt başlıkları', 'fa-solid fa-chevron-right');
-                function expand(expanded) {
-                    sublist.hidden = !expanded;
-                    toggle.setAttribute('aria-expanded', String(expanded));
+            // Eşleşen başlığın bütün altı görünür; eşleşmeyen başlık yalnızca eşleşen alt başlığı için kalır.
+            const filter = ({ entry, children }) => {
+                if (!query || matches(entry)) return { entry, children };
+                const visible = children.map(filter).filter(Boolean);
+                return visible.length ? { entry, children: visible, context: true } : null;
+            };
+            const holds = item => item.entry === current || item.children.some(holds);
+            const append = (items, parent, depth) => {
+                for (const item of items) {
+                    const row = rowElement(item.entry, current);
+                    row.style.setProperty('--toc-depth', String(depth));
+                    if (item.context) row.firstElementChild.dataset.context = '';
+                    parent.append(row);
+                    if (!item.children.length) continue;
+                    const sublist = node('div', 'book-drawer-children');
+                    const toggle = button('book-drawer-toggle', () => expand(sublist.hidden),
+                        item.entry.title + ' alt başlıkları', 'fa-solid fa-chevron-right');
+                    function expand(expanded) {
+                        sublist.hidden = !expanded;
+                        toggle.setAttribute('aria-expanded', String(expanded));
+                    }
+                    expand(Boolean(query) || holds(item));
+                    row.append(toggle);
+                    append(item.children, sublist, depth + 1);
+                    parent.append(sublist);
                 }
-                expand(Boolean(query) || visible.includes(current) || entry === current);
-                row.append(toggle);
-                for (const child of visible) sublist.append(rowElement(child, current));
-                list.append(sublist);
-            }
+            };
+            append(tree.map(filter).filter(Boolean), list, 0);
         }
 
         function renderRecords(query) {

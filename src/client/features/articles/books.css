@@ -1006,6 +1006,11 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   -webkit-user-select: text;
 }
 
+/* Sayfa çevirme animasyonunda (books.js animatePageTurn) kayan metin yatay kaydırma çubuğu açmasın. */
+.library-reader-body.is-page-turning {
+  overflow-x: clip;
+}
+
 .library-reader {
   touch-action: pan-y pinch-zoom;
 }

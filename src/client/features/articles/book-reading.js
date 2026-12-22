@@ -32,7 +32,7 @@
         const path = [];
         for (const item of toc) {
             if (item.page > page || (item.page === page && (item.block || 0) >= (step || 1))) continue;
-            const depth = item.level === 2 && path.length ? 1 : 0;
+            const depth = Math.min(Math.max(0, (item.level || 1) - 1), path.length);
             path.splice(depth, path.length, item.title);
         }
         const label = path.join(' · ') || (book.unit === 'bab' ? `${page}. Bâb` : book.author || 'Metin');

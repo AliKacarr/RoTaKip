@@ -79,7 +79,7 @@ function createBookService({ getCollection, now = () => Date.now() }) {
     if (cache && now() - cache.loadedAt < BOOKS_CACHE_MS) return cache.bySlug;
     const collection = await getCollection(BOOKS_COLLECTION);
     const documents = await collection
-      .find({}, { projection: { _id: 0, createdAt: 0 } })
+      .find({}, { projection: { _id: 0, createdAt: 0, risaleTocBase: 0 } })
       .toArray();
     cache = { loadedAt: now(), bySlug: new Map(documents.map(book => [book.slug, book])) };
     return cache.bySlug;

@@ -68,7 +68,7 @@
             }
             if (vertical || Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
             if (fromLeft && dx > 0) openDrawer();
-            else turn(Math.sign(dx));
+            else turn(-Math.sign(dx));
         }
 
         function click(event) {

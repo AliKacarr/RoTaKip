@@ -44,10 +44,10 @@ function setup() {
   return { actions, fire, swipe, disable: () => { enabled = false; } };
 }
 
-test('sağa kaydırma ilerler, sola kaydırma geri gider ve ikincil tıklama yutulur', () => {
+test('sola kaydırma ilerler, sağa kaydırma geri gider ve ikincil tıklama yutulur', () => {
   const { actions, swipe } = setup();
-  assert.equal(swipe(140, 340), true);
   assert.equal(swipe(300, 65), true);
+  assert.equal(swipe(140, 340), true);
   assert.deepEqual(actions, [1, -1]);
 });
 
@@ -82,7 +82,7 @@ test('kenardaki tefsir ayetine dokunmak sayfa çevirmez, kaydırma yine çevirir
   fire('pointermove', 120, verse);
   fire('pointerup', 120, verse);
   assert.equal(fire('click', 120, verse), true);
-  assert.deepEqual(actions, [-1]);
+  assert.deepEqual(actions, [1]);
 });
 
 test('kenar dokunuşları sayfa çevirir, orta ve düğme dokunuşları olaylarını korur', () => {

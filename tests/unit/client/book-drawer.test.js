@@ -16,9 +16,10 @@ function setup(book, position, records = []) {
     children = [];
     attributes = {};
     dataset = {};
-    style = {};
+    style = { setProperty(key, value) { this[key] = value; } };
     textContent = '';
     setAttribute(key, value) { this.attributes[key] = value; }
+    addEventListener() {}
     append(...nodes) {
       for (const node of nodes) {
         node.parent = this;
@@ -121,6 +122,32 @@ test('Fihrist aynı sayfadaki alt başlığı seçer, aramada bağlamı gösteri
   assert.deepEqual(navigations, [{ page: 241 }, { page: 350 }]);
   find('close').click();
   assert.equal(drawer.isOpen(), false);
+});
+
+test('Kademeli fihrist (Söz › Mebhas › Nokta) iç içe açılır, aramada üst başlıklar bağlam olur', () => {
+  const book = {
+    title: 'Sözler', unit: 'sayfa', firstPage: 6, lastPage: 860,
+    toc: [
+      { title: 'Yirmi Üçüncü Söz', page: 334, block: 0, level: 1 },
+      { title: 'Birinci Mebhas', page: 334, block: 3, level: 2 },
+      { title: 'Birinci Nokta', page: 334, block: 5, level: 3 },
+      { title: 'İkinci Nokta', page: 335, block: 1, level: 3 },
+      { title: 'İkinci Mebhas', page: 343, block: 0, level: 2 },
+      { title: 'Birinci Nükte', page: 343, block: 2, level: 3 }
+    ]
+  };
+  const { host, find, search, navigations } = setup(book, { page: 336, step: 2 });
+  const lists = () => host.all.filter(el => el.className === 'book-drawer-children');
+  const [root, first, second] = lists();
+  assert.equal(lists().length, 3);
+  assert.equal(host.querySelector('[aria-current]').text, 'İkinci Nokta');
+  assert.deepEqual([root.hidden, first.hidden, second.hidden], [false, false, true]);
+  assert.ok(root.children.includes(first) && root.children.includes(second));
+  assert.equal(first.children[1].style['--toc-depth'], '2');
+  search('nukte');
+  assert.equal(find('list').text, 'Yirmi Üçüncü Sözİkinci MebhasBirinci Nükte');
+  search('nukte', true);
+  assert.deepEqual(navigations, [{ page: 343, step: 3 }]);
 });
 
 test('Tesbihat adımlarını birden sayar, Cevşen bölüm numarasıyla açılır', () => {
