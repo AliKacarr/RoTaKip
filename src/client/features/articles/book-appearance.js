@@ -47,7 +47,9 @@
             colors: data.colors === true,
             quick: data.quick === true,
             automatic: data.automatic !== false,
-            brightness: integer(data.brightness, 5, 100, 55)
+            brightness: integer(data.brightness, 5, 100, 55),
+            // Kaydır'ın "Ekrana dokunarak" hızı (0,5–5).
+            scrollSpeed: Number.isFinite(data.scrollSpeed) ? Math.min(5, Math.max(0.5, Math.round(data.scrollSpeed * 10) / 10)) : 1
         };
         for (const [name, choices] of Object.entries(layouts)) {
             settings[name] = integer(data[name], 0, choices.length - 1, 0);

@@ -591,7 +591,9 @@
         '[role="alertdialog"]',
         '.rk-sheet-backdrop',
         'div[id$="Modal"]',
-        '#readingEditRestrictionPanel'
+        '#readingEditRestrictionPanel',
+        // Kitap okuyucudaki Kaydır çubuğu: geri tuşu önce kaydırmayı kapatır.
+        '.book-autoscroll'
     ].join(',');
     // Kapanış animasyonu süren katmanlar açık sayılmaz; art arda basılan geri tuşu sayfayı geri götürür.
     const CLOSING_SELECTOR = '.rk-sheet-backdrop:not(.is-open), .app-menu:not(.is-open), .tesbihat-dialog-backdrop.is-closing';

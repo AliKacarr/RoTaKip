@@ -43,8 +43,8 @@
         const records = reading.marks(book, toast);
         const clock = reading.clock(value => { minutes.textContent = `bugün ${value} dk.`; });
         const tabs = new Map();
+        const scrollMenu = tools.querySelector('.book-scroll-menu');
         let scrollY = 0;
-        let scrolling = 0;
         let opener;
         let request = 0;
         let active = false;
@@ -90,6 +90,14 @@
         api.collections = collections;
         const selection = selectionTools.create(api);
         const drawer = window.RoTaKipBookDrawer.create(api);
+        const autoscroll = window.RoTaKipBookAutoscroll.create({
+            host, toast,
+            root: controls.querySelector('.book-autoscroll'),
+            settings: () => library.settings,
+            saveSpeed: value => library.appearance.update('scrollSpeed', value),
+            blocked: () => !active || selection.isOpen(),
+            waiting: () => Boolean(library.reader.loadingNext)
+        });
         // Panel açılırken ve kapanırken düğmeler tek tek belirir/kaybolur: açılışta sağ alttaki (Araçlar'ın
         // yerinden) başlayıp yukarı, kapanışta en üsttekinden başlayıp aşağı doğru.
         const staggered = [...tools.querySelectorAll(':scope > .book-jump, :scope > div > button')].reverse();
@@ -104,7 +112,7 @@
         });
 
         function gesturesEnabled() {
-            return active && !scrolling && !library.openSheet && !library.swallowPop && library.settingsMenu.hidden
+            return active && !autoscroll.isPlaying() && !library.openSheet && !library.swallowPop && library.settingsMenu.hidden
                 && !selection.isOpen() && !glossary.isOpen() && !window.RoTaKipAuthGate?.isOpen()
                 && window.getSelection()?.isCollapsed !== false && (window.visualViewport?.scale || 1) <= 1.05;
         }
@@ -172,7 +180,8 @@
             const delta = window.scrollY - scrollY;
             if (Math.abs(delta) < 40 && window.scrollY > 0) return;
             resetScroll();
-            if (!library.settingsMenu.hidden || selection.isOpen()) return;
+            // Kaydır açıkken düğmeler çekilmiş kalır; eğimle yukarı kayınca geri gelmesin.
+            if (autoscroll.isActive() || !library.settingsMenu.hidden || selection.isOpen()) return;
             const quiet = scrollY > 50 && delta > 0;
             if (quiet === host.classList.contains('is-quiet')) {
                 cancelQuiet();
@@ -188,31 +197,34 @@
             }, QUIET_DELAY_MS);
         }
 
-        function stop() {
-            window.cancelAnimationFrame(scrolling);
-            scrolling = 0;
-            tool('stop').hidden = true;
+        // Kaydır'a basınca üstünde iki biçim açılır; eğim algılayıcısı olmayan cihazda doğrudan başlar.
+        function openScrollMenu() {
+            if (!window.RoTaKipBookAutoscroll.tiltAvailable()) {
+                startScroll('touch');
+                return;
+            }
+            // Menü içeriği kadar geniştir ve Kaydır düğmesinin sol kenarından açılır.
+            const anchor = tool('scroll').getBoundingClientRect();
+            scrollMenu.style.left = `${Math.round(anchor.left)}px`;
+            scrollMenu.style.bottom = `${Math.round(document.documentElement.clientHeight - anchor.top + 10)}px`;
+            scrollMenu.hidden = false;
+            tools.dataset.scrollMenu = 'open';
+            tool('scroll').setAttribute('aria-expanded', 'true');
+            scrollMenu.querySelector('button').focus({ preventScroll: true });
         }
 
-        function autoScroll() {
-            let time = performance.now();
-            let offset = 0;
-            function frame(now) {
-                if (document.hidden || !active || selection.isOpen()) return stop();
-                offset += Math.min(100, now - time) * 0.025;
-                time = now;
-                if (offset >= 1) {
-                    const pixels = Math.floor(offset);
-                    const before = window.scrollY;
-                    window.scrollBy(0, pixels);
-                    offset -= pixels;
-                    if (window.scrollY === before && !library.reader.loadingNext) return stop();
-                }
-                scrolling = window.requestAnimationFrame(frame);
-            }
-            tool('stop').hidden = false;
-            host.classList.add('is-quiet');
-            scrolling = window.requestAnimationFrame(frame);
+        function closeScrollMenu(refocus) {
+            if (scrollMenu.hidden) return;
+            scrollMenu.hidden = true;
+            delete tools.dataset.scrollMenu;
+            tool('scroll').setAttribute('aria-expanded', 'false');
+            if (refocus) tool('scroll').focus({ preventScroll: true });
+        }
+
+        function startScroll(mode) {
+            // iOS eğim iznini yalnız dokunuşun içinde verir; panel kapanmadan istenir.
+            const permission = mode === 'tilt' ? autoscroll.requestTilt() : null;
+            afterClose(() => autoscroll.open(mode, permission));
         }
 
         function dismissTextTools() {
@@ -234,6 +246,7 @@
             searchSheet.reset();
             jump.reset();
             setJumpMode('slide');
+            closeScrollMenu(false);
         }
 
         const panel = {
@@ -254,7 +267,7 @@
 
         function present(sheet) {
             if (library.openSheet === sheet) return;
-            stop();
+            autoscroll.pause();
             dismissTextTools();
             library.trackSheet(sheet);
             clock.stop();
@@ -493,6 +506,13 @@
         });
 
         overlay.addEventListener('keydown', event => {
+            // Esc (ve Android geri tuşu) önce Kaydır menüsünü kapatır, panel açık kalır.
+            if (event.key === 'Escape' && !scrollMenu.hidden) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeScrollMenu(true);
+                return;
+            }
             if (event.key !== 'Tab') return;
             const focusable = [...overlay.querySelectorAll('input, button')].filter(node => node.getClientRects().length);
             const first = focusable[0];
@@ -540,6 +560,7 @@
         function handleClick(event) {
             const target = event.target;
             if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark], [data-book-flag]')) return true;
+            if (autoscroll.handleClick(target)) return true;
             if (target.closest('[data-book-back]')) {
                 // Üst çubuk açık panelin üstünde kalır: önce panel kapanır, sonra kitap kapanır.
                 if (library.openSheet) afterClose(closeBook);
@@ -551,9 +572,16 @@
                 return true;
             }
             const action = target.closest('[data-reader-tool]')?.dataset.readerTool;
-            if (action === 'stop') stop();
-            else if (action === 'close') library.hideSheet();
-            else if (action === 'scroll') afterClose(autoScroll);
+            // Menü açıkken soluk düğmelere ya da panelin boşluğuna dokunmak yalnız menüyü kapatır.
+            if (!scrollMenu.hidden && !['scroll', 'scroll-touch', 'scroll-tilt'].includes(action) && tools.contains(target)) {
+                closeScrollMenu(true);
+                return true;
+            }
+            if (action === 'close') library.hideSheet();
+            else if (action === 'scroll') {
+                if (scrollMenu.hidden) openScrollMenu();
+                else closeScrollMenu(true);
+            } else if (action === 'scroll-touch' || action === 'scroll-tilt') startScroll(action === 'scroll-tilt' ? 'tilt' : 'touch');
             else if (action === 'more') afterClose(() => {
                 host.classList.remove('is-quiet');
                 library.toggleSettings(true);
@@ -563,7 +591,7 @@
             else if (target.closest('[data-book-toc]')) openPanel('toc');
             else if (target.closest('[data-book-settings]')) {
                 if (library.openSheet === panel) library.hideSheet();
-                stop();
+                autoscroll.pause();
                 selection.close();
                 glossary.close();
                 host.classList.remove('is-quiet');
@@ -574,8 +602,9 @@
                     library.closeSettings();
                     return true;
                 }
-                if (scrolling) {
-                    stop();
+                // Kaydırırken metne dokunmak duraklatır ve çubuğu geri getirir.
+                if (autoscroll.isPlaying()) {
+                    autoscroll.pause();
                     return true;
                 }
                 if (target.closest('button, a')) return false;
@@ -589,6 +618,7 @@
                     return true;
                 }
                 if (target.closest('[data-ayah]')) return false;
+                if (autoscroll.isActive()) return true;
                 cancelQuiet();
                 host.classList.toggle('is-quiet');
             } else return false;
@@ -598,7 +628,7 @@
         function escape() {
             if (selection.isOpen()) selection.close();
             else if (glossary.isOpen()) glossary.close();
-            else if (scrolling) stop();
+            else if (autoscroll.isActive()) autoscroll.exit();
             else if (host.classList.contains('is-quiet')) host.classList.remove('is-quiet');
             else return false;
             return true;
@@ -639,7 +669,7 @@
             window.removeEventListener('pageshow', enableAndroidGestures);
             window.removeEventListener('pagehide', disableAndroidGestures);
             clock.stop();
-            stop();
+            autoscroll.exit();
             if (library.openSheet === panel || library.openSheet === drawer) {
                 library.hideSheet(library.openSheet, { passive: true });
             }

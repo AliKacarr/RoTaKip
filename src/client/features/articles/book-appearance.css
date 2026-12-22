@@ -139,7 +139,7 @@ body:has(#tabContent > .tab-view-library .library-reader.is-dark:not([hidden])) 
   color-scheme: dark;
 }
 
-.library-reader .book-controls :is(.book-tools, .book-picker, .book-shortcuts button, .book-stop) {
+.library-reader .book-controls :is(.book-tools, .book-picker, .book-shortcuts button, .book-autoscroll) {
   color: var(--book-ink);
 }
 

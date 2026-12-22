@@ -277,7 +277,27 @@
         <button type="button" data-book-toc aria-haspopup="dialog"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>Fihrist</span></button>
         <button type="button" data-reader-tool="tools" aria-haspopup="dialog" aria-label="Araçlar"><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span class="book-shortcut-label"><span>Araçlar</span></span></button>
       </div>
-      <button type="button" class="book-stop" data-reader-tool="stop" hidden><i class="fa-solid fa-pause" aria-hidden="true"></i>Durdur</button>
+      <div class="book-autoscroll" role="toolbar" aria-label="Otomatik kaydırma" data-mode="touch" data-state="paused" hidden>
+        <div class="book-autoscroll-bar">
+          <button type="button" class="book-autoscroll-play" data-autoscroll="toggle" aria-label="Başlat"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+          <div class="book-autoscroll-speed">
+            <button type="button" data-autoscroll="slower" aria-label="Yavaşlat"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            <span class="book-autoscroll-track">
+              <input type="range" min="0.5" max="5" step="0.1" aria-label="Kaydırma hızı">
+              <b aria-hidden="true"></b>
+            </span>
+            <button type="button" data-autoscroll="faster" aria-label="Hızlandır"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <output aria-hidden="true"></output>
+          </div>
+          <span class="book-autoscroll-tilt">Telefonu yatırarak hız</span>
+          <button type="button" data-autoscroll="exit" aria-label="Kaydırmayı kapat" title="Kaydırmayı kapat"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></button>
+          <button type="button" class="book-autoscroll-collapse" data-autoscroll="collapse" aria-label="Küçült" title="Küçült">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="100"></circle><circle cx="24" cy="24" r="21" pathLength="100"></circle></svg>
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+          </button>
+        </div>
+        <button type="button" class="book-autoscroll-bubble" data-autoscroll="bubble" aria-label="Kaydırmayı duraklat"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+      </div>
       <footer class="book-foot">
         <button type="button" data-book-toc aria-haspopup="dialog"><b></b><span></span></button>
         <button type="button" data-reader-tool="jump" aria-haspopup="dialog"></button>
@@ -302,7 +322,7 @@
             </div>
           </form>
           <div>
-            <button type="button" data-reader-tool="scroll"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Kaydır</button>
+            <button type="button" data-reader-tool="scroll" aria-haspopup="menu" aria-expanded="false"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Kaydır</button>
             <button type="button" data-reader-tool="add"><i class="fa-solid fa-book" aria-hidden="true"></i>Kitap ekle</button>
           </div>
           <div>
@@ -314,6 +334,10 @@
             <button type="button" data-reader-tool="search" aria-label="Kitapta ara" title="Kitapta ara"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
             <button type="button" data-reader-tool="close" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
+          <section class="book-scroll-menu" role="menu" aria-label="Kaydırma biçimi" hidden>
+            <button type="button" role="menuitem" data-reader-tool="scroll-touch"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>Ekrana dokunarak</button>
+            <button type="button" role="menuitem" data-reader-tool="scroll-tilt"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>Telefonu yatırarak</button>
+          </section>
         </section>
         <section class="book-picker" role="dialog" aria-modal="true" aria-labelledby="libraryPickerTitle" tabindex="-1" hidden>
           <button type="button" class="book-sheet-handle" aria-label="Paneli büyüt"></button>

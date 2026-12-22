@@ -80,7 +80,7 @@
 
     // ---------- Parçalar ----------
     function groupPicker(groups, current) {
-        if (groups.length < 2) return '';
+        if (!groups.length) return '';
         return `
             <div class="sayfam-stats-groups" role="group" aria-label="Grup seç">
                 ${groups.map(group => `
@@ -101,10 +101,10 @@
             </div>`;
     }
 
-    // İstatistikler grubun okuma alışkanlığına (ilk açık alışkanlık) aittir; adı kartların üstünde yazar.
-    function habitCaption(group) {
-        if (!group.habitName) return '';
-        return `<p class="sayfam-stats-habit"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>${escapeHtml(group.habitName)}</span></p>`;
+    // İstatistikler grubun okuma alışkanlığına (ilk açık alışkanlık) aittir; adı kart başlığında yazar.
+    function setTitle(group) {
+        const title = document.getElementById('sayfamStatsTitle');
+        if (title) title.textContent = group?.habitName ? `İstatistiklerim (${group.habitName})` : 'İstatistiklerim';
     }
 
     function tiles(group) {
@@ -179,12 +179,14 @@
         }
         section.hidden = false;
         if (!summary) {
+            setTitle(null);
             body.innerHTML = failed
                 ? '<p class="sayfam-stats-message">İstatistikler şu an alınamadı. Biraz sonra yeniden dene.</p>'
                 : skeleton();
             return;
         }
         const group = selectedGroup();
+        setTitle(group);
         if (!group) {
             body.innerHTML = '<p class="sayfam-stats-message">Okuma kaydı girdikçe istatistiklerin burada görünecek.</p>';
             return;
@@ -193,7 +195,6 @@
         const previousLeft = body.querySelector('.sayfam-stats-groups')?.scrollLeft;
         body.innerHTML = `
             ${groupPicker(summary.groups, group)}
-            ${habitCaption(group)}
             ${tiles(group)}
             ${recentChart(group)}
             <a class="sayfam-card-link sayfam-stats-more" href="/grup/${encodeURIComponent(group.groupId)}/?bolum=ben" data-sayfam-route>

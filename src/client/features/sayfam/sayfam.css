@@ -971,23 +971,6 @@ a.sayfam-row:focus-visible {
   color: var(--sf-accent-dark);
 }
 
-.sayfam-stats-habit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
-  color: var(--sf-accent-dark);
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.sayfam-stats-habit span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .sayfam-stats-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

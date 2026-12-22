@@ -79,8 +79,7 @@
   will-change: transform;
 }
 
-.book-shortcuts button,
-.book-controls .book-stop {
+.book-shortcuts button {
   min-height: 46px;
   padding: 0 18px;
   border-radius: 30px;
@@ -170,14 +169,6 @@
     transform: scale(.35, .86);
     opacity: 0;
   }
-}
-
-.book-controls .book-stop {
-  position: fixed;
-  z-index: 44;
-  bottom: calc(var(--foot-height) + 18px);
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 .book-controls [hidden] {
