@@ -416,6 +416,8 @@
 .book-drawer .book-collect-primary {
   flex: none;
   min-height: 50px;
+  padding: 0 20px;
+  text-align: center;
   background: var(--drawer-accent);
   color: #fff;
 }

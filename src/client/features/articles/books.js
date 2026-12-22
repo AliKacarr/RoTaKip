@@ -164,6 +164,14 @@
         return { slug };
     }
 
+    // `?liste=isaretlerim|toplamalarim`: ☰ menüsü ve Sayfam kısayolları kitaplık ana sayfasında bu paneli açar (book-saved.js).
+    function readSavedRoute() {
+        if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return null;
+        const list = new URLSearchParams(window.location.search).get('liste');
+        const routes = window.RoTaKipBookSaved?.ROUTES;
+        return routes && Object.hasOwn(routes, list) ? routes[list] : null;
+    }
+
     function routeUrl(route) {
         const params = new URLSearchParams({ kitap: route.slug });
         if (route.sure) {
@@ -969,13 +977,28 @@
             this.manager.render({ view: 'home' }, { animate: true });
         }
 
+        hasSavedRoute() {
+            return Boolean(readSavedRoute());
+        }
+
+        // İşaretlerim / Toplamalarım paneli; açık başka bir panel varsa önce kapanır.
+        async openSaved(kind) {
+            if (this.swallowPop) return;
+            if (this.openSheet) await this.hideSheet();
+            if (this.openSheet || this.swallowPop) return;
+            window.RoTaKipBookSaved.open(this, kind);
+        }
+
         // ArticlesManager, adres `?kitap=` taşıyınca çağırır.
         async show(manager, options = {}) {
             if (!this.manager) this.attach(manager);
             const route = readRoute();
             if (!route) {
+                const saved = readSavedRoute();
                 window.history.replaceState({}, '', TAB_PATH);
-                return this.manager.render({ view: 'home' }, options);
+                const shown = await this.manager.render({ view: 'home' }, options);
+                if (saved) this.openSaved(saved);
+                return shown;
             }
             const sequence = ++this.sequence;
             const opened = await this.showReader(route, sequence, options);

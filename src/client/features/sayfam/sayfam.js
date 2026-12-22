@@ -1,6 +1,6 @@
 // ==================== Sayfam ====================
 // Kişisel hesabın sayfası (/sayfam): profil kartı, Bekleyenler, Gruplarım (hesabın grupları; aktif olanlarda
-// üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı üç bağlantı) ve dişli düğmesiyle açılan Hesabım paneli
+// üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı altı bağlantı) ve dişli düğmesiyle açılan Hesabım paneli
 // (profili düzenle, kullanıcı adı, şifre, Google hesabı, çıkış, hesabı silme).
 // Hesap verisi window.RoTaKipAccount'tan (shared/account-store.js) gelir; `rotakip:account-changed`
 // olayında yeniden çizilir. Paneller ortak alttan açılan paneli (shared/bottom-sheet.js) kullanır.

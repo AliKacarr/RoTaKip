@@ -688,7 +688,13 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(fragment, /data-view="book-reader"[\s\S]*?data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-reader-tool="tabs"[\s\S]*?id="libraryReaderSettings"[\s\S]*?data-book-kuran-view[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>[\s\S]*?data-book-theme="gece"[\s\S]*?data-book-translation[\s\S]*?id="libraryReaderBody"/);
   assert.match(fragment, /class="book-foot"[\s\S]*?data-reader-minutes[\s\S]*?class="book-jump"[\s\S]*?Hızlı lügat[\s\S]*?Renkli cümle/);
   assert.equal((fragment.match(/data-book-kuran-view\b/g) || []).length, 1);
-  assert.match(articles, /if \(params\.has\('kitap'\) && window\.RoTaKipLibraryBooks\) return \{ view: 'books' \};/);
+  assert.match(articles, /if \(window\.RoTaKipLibraryBooks && \(params\.has\('kitap'\) \|\| window\.RoTaKipLibraryBooks\.hasSavedRoute\(\)\)\) return \{ view: 'books' \};/);
+  // İşaretlerim / Toplamalarım: ☰ menüsü ve Sayfam kısayolları kitaplık ana sayfasında paneli açar.
+  const savedLists = readClient('features/articles/book-saved.js');
+  assert.match(savedLists, /ROUTES = \{ isaretlerim: 'marks', toplamalarim: 'collections', lugat: 'glossary' \}/);
+  for (const html of [readPublic('fragments/global-overlays.html'), readPublic('fragments/sayfam.html')]) {
+    assert.match(html, /href="\/kitaplik\?liste=isaretlerim"[\s\S]*?İşaretlerim[\s\S]*?href="\/kitaplik\?liste=toplamalarim"[\s\S]*?Toplamalarım[\s\S]*?href="\/kitaplik\?liste=lugat"[\s\S]*?Lügat/);
+  }
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
   assert.doesNotMatch(books, /innerHTML/);
   assert.equal((fragment.match(/data-open-library-downloads/g) || []).length, 1);

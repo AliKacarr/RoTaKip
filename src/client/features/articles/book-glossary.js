@@ -121,6 +121,40 @@
         return null;
     }
 
+    // Yazılan harflerle başlayan maddeler (şapkasız, Arap harfli ve takma yazılışlar dahil).
+    function suggest(dictionary, value, limit) {
+        const input = key(String(value || '').trim());
+        if (!input) return [];
+        const prefix = simplify(input);
+        const found = [];
+        for (const entry of dictionary.entries) {
+            if (!entry.prefix.startsWith(prefix) && !entry.scriptKey.startsWith(input)
+                && !entry.aliases?.some(alias => simplify(key(alias)).startsWith(prefix))) continue;
+            found.push(entry);
+            if (found.length === limit) break;
+        }
+        return found;
+    }
+
+    // Kitap dışında (Araçlarım › Lügat) kullanılan arama: kısa sözlük hemen, geniş paket yüklenince.
+    function browse() {
+        basic ||= loadDictionary();
+        const current = () => risale || basic;
+        return {
+            ready: () => Boolean(risale),
+            load() {
+                if (risale) return Promise.resolve(true);
+                pending ||= fetchRisale().then(result => {
+                    risale = result;
+                    return true;
+                }).catch(() => false).finally(() => { pending = null; });
+                return pending;
+            },
+            suggest: (value, limit = 40) => suggest(current(), value, limit),
+            find: value => find(String(value || '').trim().slice(0, 64), current())
+        };
+    }
+
     // En uzun kayıtlı terkibi tek bağlantı yap. Bilinmeyen terkipte tek tek kelimelere dön.
     function markedTerm(text, match, dictionary, matches) {
         let word = match[0];
@@ -342,15 +376,11 @@
                 external.hidden = !input;
                 external.href = 'https://sozluk.gov.tr/?ara=' + encodeURIComponent(input);
                 results.replaceChildren();
-                const prefix = simplify(input);
-                for (const entry of current().entries) {
-                    if (!entry.prefix.startsWith(prefix) && !entry.scriptKey.startsWith(input)
-                        && !entry.aliases?.some(alias => simplify(key(alias)).startsWith(prefix))) continue;
+                for (const entry of suggest(current(), field.value, 5)) {
                     const result = element('button', 'book-glossary-suggestion', entry.word);
                     result.type = 'button';
                     result.addEventListener('click', () => lookup(entry.word));
                     results.append(result);
-                    if (results.childElementCount === 5) break;
                 }
             };
             field.addEventListener('input', () => {
@@ -414,5 +444,5 @@
         };
     }
 
-    window.RoTaKipBookGlossary = { create, addTextMenu };
+    window.RoTaKipBookGlossary = { create, addTextMenu, browse };
 })();

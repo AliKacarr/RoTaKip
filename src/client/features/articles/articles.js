@@ -333,11 +333,12 @@
 
         // URL biçimi: /kitaplik, /kitaplik?kategori=kader, /kitaplik?kategori=kaydedilenler,
         // /kitaplik?makale=inkar-mumkun-mu (eski /makaleler adresleri sunucuda 301 ile buraya gelir),
-        // /kitaplik?kitap=sozler[&sayfa=53] ve ?kitap=kuran-i-kerim[&sure=36] (kitaplar: books.js).
+        // /kitaplik?kitap=sozler[&sayfa=53] ve ?kitap=kuran-i-kerim[&sure=36] (kitaplar: books.js),
+        // /kitaplik?liste=isaretlerim|toplamalarim (kitaplık ana sayfası + kayıt paneli: books.js, book-saved.js).
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
             const params = new URLSearchParams(window.location.search);
-            if (params.has('kitap') && window.RoTaKipLibraryBooks) return { view: 'books' };
+            if (window.RoTaKipLibraryBooks && (params.has('kitap') || window.RoTaKipLibraryBooks.hasSavedRoute())) return { view: 'books' };
             const key = String(params.get('makale') || '').trim().toLowerCase();
             if (isArticleKey(key)) return { view: 'article', key };
             const rawSlug = params.get('kategori');
