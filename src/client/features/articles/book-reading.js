@@ -222,9 +222,20 @@
             if (view !== 'arapca') test((ayah.translations?.[translation] || ayah).meal, here);
         }
         (section.blocks || []).forEach((block, index) => {
-            for (const text of [block.text, block.arabic, block.transliteration, block.translation]) {
-                test(text, { page: section.index, step: index + 1 });
+            const here = { page: section.index, step: index + 1 };
+            let main = block.text;
+            const notes = section.risaleLayout?.[index]?.notes;
+            if (notes?.length) {
+                let cursor = 0;
+                main = '';
+                for (const note of notes) {
+                    main += block.text.slice(cursor, note.start);
+                    cursor = note.end;
+                    if (note.text) test(note.text, { ...here, footnote: note.label });
+                }
+                main = (main + block.text.slice(cursor)).replace(/\s+/g, ' ');
             }
+            for (const text of [main, block.arabic, block.transliteration, block.translation]) test(text, here);
         });
         return found;
     }

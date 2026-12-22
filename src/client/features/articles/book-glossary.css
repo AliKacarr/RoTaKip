@@ -28,11 +28,25 @@
   text-align: left;
   overflow-wrap: anywhere;
   font: 400 16px/1.35 system-ui, sans-serif;
+  transform: translateY(var(--glossary-drag, 0px));
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), opacity .2s ease;
 }
 
 /* Panel ekranın üstünden aşağı süzülerek açılır; yalnız boşken açılırken oynar, kelime değişince yeniden oynamaz. */
 .book-glossary.is-entering {
   animation: book-glossary-in .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+.book-glossary.is-closing {
+  transform: translateY(calc(-100% - 20px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.book-glossary.is-dragging {
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @keyframes book-glossary-in {
@@ -43,6 +57,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .book-glossary {
+    transition: none;
+  }
+
   .book-glossary.is-entering {
     animation: none;
   }
@@ -80,7 +98,8 @@
   font: 24px/1.3 var(--library-arabic-font);
 }
 
-.book-glossary button {
+.book-glossary button,
+.book-footnote-sheet .book-glossary-button {
   padding: 0;
   border: 0;
   background: transparent;
@@ -90,7 +109,7 @@
   cursor: pointer;
 }
 
-.book-glossary .book-glossary-button {
+:is(.book-glossary, .book-footnote-sheet) .book-glossary-button {
   border-radius: 8px;
   min-height: 42px;
   min-width: 40px;
@@ -103,14 +122,14 @@
 .book-glossary-heading > .book-glossary-button {
   flex: 0 0 var(--action-width);
   color: color-mix(in srgb, currentColor 70%, transparent);
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .book-glossary-heading > button:first-of-type {
   margin-left: auto;
 }
 
-.book-glossary .book-glossary-menu {
+:is(.book-glossary, .book-footnote-sheet) .book-glossary-menu {
   position: absolute;
   z-index: 1;
   right: calc(var(--action-width) + var(--action-gap));
@@ -136,7 +155,8 @@
   opacity: .7;
 }
 
-.book-glossary button:is(:active, :focus-visible, [aria-expanded="true"]) {
+.book-glossary button:is(:active, :focus-visible, [aria-expanded="true"]),
+.book-footnote-sheet .book-glossary-button:is(:active, :focus-visible, [aria-expanded="true"]) {
   background: var(--glossary-chip);
   color: var(--glossary-script);
 }
@@ -144,6 +164,18 @@
 .book-glossary-meaning {
   margin-top: 6px;
   font-size: 17px;
+}
+
+.book-glossary-heading,
+.book-glossary-grip,
+.book-glossary:not(:has(.book-glossary-search)) .book-glossary-meaning {
+  touch-action: pan-x pinch-zoom;
+  cursor: grab;
+}
+
+.book-glossary.is-dragging,
+.book-glossary.is-dragging > * {
+  cursor: grabbing;
 }
 
 .book-glossary-grip {

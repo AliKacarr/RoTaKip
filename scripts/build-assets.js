@@ -199,7 +199,8 @@ const bundles = {
       'features/articles/book-drawer.js', 'features/articles/book-selection.js',
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-search-sheet.js',
       'features/articles/book-tools.js',
-      'features/articles/book-appearance.js', 'features/articles/books.js', 'features/articles/articles.js'
+      'features/articles/book-appearance.js', 'features/articles/book-risale-paragraphs.js', 'features/articles/book-risale.js',
+      'features/articles/books.js', 'features/articles/articles.js'
     ]
   }
 };

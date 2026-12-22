@@ -75,6 +75,8 @@
   bottom: calc(var(--foot-height) + 18px);
   z-index: 42;
   pointer-events: none;
+  /* Alt bilgi gibi kalıcı katman: düğmeler animasyon için katmana girip çıkarken konum oynamasın. */
+  will-change: transform;
 }
 
 .book-shortcuts button,
@@ -198,8 +200,8 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .share-t
   color: var(--book-muted);
 }
 
-/* Panel açıkken üst çubuk ve Fihrist karartmanın üstünde, olduğu gibi kalır (kapanırken de, panel gizlenene kadar). */
-.library-reader:has(.book-overlay:not([hidden])) .library-reader-bar,
+/* Uzun sonuçlarda üst çubuk arama başlığını ve Kapat düğmesini örtmesin. */
+.library-reader:has(.book-overlay:not([hidden], [data-mode="search"])) .library-reader-bar,
 .library-reader:has(.book-overlay:not([hidden])) .book-shortcuts {
   z-index: 1061;
 }
@@ -659,9 +661,8 @@ body:has(.book-overlay:not([hidden], .is-closing)) {
   overflow: hidden;
 }
 
-/* Telefonda "Kitapta ara" alttan açılan paneldir: tutamaç ya da başlık sürüklenerek yarım (%55) ⇄ tam boya
-   oturur, aşağı atılınca kapanır (book-search-sheet.js; oranlar orada da aynı). Klavye açıkken panel
-   klavyenin arkasına uzanır, içeriği klavyenin üstünde en az 280px kalır. */
+/* Telefonda "Kitapta ara" tutamaçtan ya da başlıktan sürüklenerek yarım (%55) ⇄ tam boya
+   oturur, aşağı atılınca kapanır (book-search-sheet.js). */
 @keyframes book-sheet-in {
   from {
     transform: translateY(100%);
@@ -675,38 +676,36 @@ body:has(.book-overlay:not([hidden], .is-closing)) {
 }
 
 @media (max-width: 768px) {
-  /* Arama paneli üst çubuğu ve kısayolları örter: Araçlar paneli için verilen z-index yükseltmesi geri alınır. */
-  .library-reader:has(.book-overlay[data-mode="search"]) .library-reader-bar {
-    z-index: 40;
-  }
-
+  /* Telefonda arama paneli kısayolları da örter. */
   .library-reader:has(.book-overlay[data-mode="search"]) .book-shortcuts {
     z-index: 42;
   }
 
+  /* Klavye boşluğu dış katmanda kalır. Panelin max-height sınırı yalnızca
+     seçilen boy klavyenin üstüne sığmadığında devreye girer. */
   .book-overlay[data-mode="search"] {
-    padding: 0;
+    container: book-search / size;
+    padding: 24px 0 var(--keyboard-inset, 0px);
     overflow: hidden;
+    transition: padding-bottom .28s ease;
   }
 
   .book-overlay[data-mode="search"] .book-picker {
-    --sheet-height: 55dvh;
     flex: none;
     width: 100%;
     max-width: none;
-    height: min(calc(100dvh - 24px), max(var(--sheet-height), calc(var(--keyboard-inset, 0px) + 280px)));
-    max-height: none;
+    height: max(55dvh, 280px);
     gap: 12px;
-    padding: 0 18px calc(8px + var(--keyboard-inset, 0px));
+    padding: 0 18px 8px;
     border-radius: 22px 22px 0 0;
     overflow: hidden;
     box-shadow: 0 -6px 30px rgb(0 0 0 / 18%);
-    transition: height .3s cubic-bezier(.22, 1, .36, 1), padding-bottom .28s ease;
+    transition: height .3s cubic-bezier(.22, 1, .36, 1);
     animation: book-sheet-in 280ms cubic-bezier(.22, 1, .36, 1) both;
   }
 
   .book-overlay[data-mode="search"] .book-picker[data-size="full"] {
-    --sheet-height: 100dvh;
+    height: 100%;
   }
 
   .book-overlay[data-mode="search"] .book-picker.is-dragging {
@@ -758,37 +757,32 @@ body:has(.book-overlay:not([hidden], .is-closing)) {
     min-height: 0;
   }
 
-  /* Klavye açıkken panelin görünen kısmı klavyenin üstündeki dar şerittir: başlık satırı gizlenir (kapatma
-     için aşağı sürükleme, Geri tuşu ya da klavye kapanınca X), arama kutusu ve boşluklar küçülür; böylece
-     "Son aramalar" ve sonuç satırları klavyenin altında kalmaz. */
-  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-picker {
-    gap: 6px;
-    padding-top: 0;
-  }
-
-  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-picker > header {
+  .book-overlay[data-mode="search"] .book-results:empty {
     display: none;
   }
+}
 
-  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-sheet-handle {
-    height: 18px;
-    margin-bottom: 0;
+/* Yatay telefonda klavye çok az yer bırakabilir. Panel başlığı ve arama alanı
+   sabit kalırken "Son aramalar" başlığı da listeyle birlikte kayar. */
+@container book-search (max-height: 240px) {
+  .book-overlay[data-mode="search"] .book-picker {
+    gap: 6px;
+    padding-bottom: 4px;
   }
 
-  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-search {
-    min-height: 46px;
+  .book-search {
+    min-height: 42px;
   }
 
-  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-search-history > div button {
-    min-height: 34px;
-  }
-
-  html[data-keyboard-open] .book-overlay[data-mode="search"] .book-search-history li button {
-    min-height: 44px;
+  .book-search-history {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .book-overlay[data-mode="search"],
   .book-overlay[data-mode="search"] .book-picker,
   .book-overlay.is-closing[data-mode="search"] .book-picker {
     transition: none;

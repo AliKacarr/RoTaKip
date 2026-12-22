@@ -108,6 +108,10 @@ function loadWorker() {
     const single = [...RISALE_BOOKS, ...PRAYER_BOOKS].find(book => `/api/books/${book.slug}/package` === url.pathname);
     if (single) {
       const sections = Array.from({ length: single.sectionCount || single.lastPage }, (_, i) => ({ index: i + 1, text: single.title }));
+      if (single.kind === 'risale') {
+        sections[0].blocks = [{ t: 'p', text: 'Metin. Açıklama.' }];
+        sections[0].risaleLayout = { 0: { notes: [{ start: 7, end: 16, label: '1', text: 'Açıklama.' }] } };
+      }
       return Response.json({ success: true, base: single.slug, contentVersion: single.contentVersion, books: [single], sections });
     }
     if (url.pathname === '/api/books/cevsen-i-kebir/package') {
@@ -276,6 +280,7 @@ test('işçi: Kur’an koleksiyonu Cevşen, Tesbihat ve tefsiri de indirir, Risa
   worker.state.online = false;
   const book = await worker.request('/api/books/mektubat/sections?from=1');
   assert.equal(book.sections[0].text, 'Mektubat');
+  assert.equal(book.sections[0].risaleLayout[0].notes[0].text, 'Açıklama.');
   const cevsen = await worker.request('/api/books/cevsen-i-kebir/sections?from=101');
   assert.equal(cevsen.sections[0].blocks[0].translation, 'Kapanış Duası');
   const prayer = await worker.request('/api/books/tesbihat/sections?from=5');

@@ -7,6 +7,8 @@
 
     // Araçlar panelinin kapanış animasyonu süresi (book-tools.css `book-tool-out` ile uyumlu).
     const LEAVE_MS = 270;
+    // Kaydırma yönü bu kadar sabit kalmadan düğmeler küçülüp geri gelmez.
+    const QUIET_DELAY_MS = 140;
 
     function button(label, action) {
         const node = document.createElement('button');
@@ -47,6 +49,8 @@
         let request = 0;
         let active = false;
         let leaving = 0;
+        let quietTimer = 0;
+        let quietTarget = false;
 
         const api = {
             host, body, book, position, toast, mushafPageCount, go,
@@ -117,12 +121,31 @@
             scrollY = window.scrollY;
         }
 
+        function cancelQuiet() {
+            window.clearTimeout(quietTimer);
+            quietTimer = 0;
+        }
+
+        // Hızlı yukarı-aşağı kaydırmada yön her değiştiğinde düğmeler yarıda kesilip yeniden başlıyor,
+        // alt bilgi ve kısayollar oynuyordu. Geçiş yalnız yön kısa süre sabit kalırsa uygulanır.
         function onScroll() {
             const delta = window.scrollY - scrollY;
             if (Math.abs(delta) < 40 && window.scrollY > 0) return;
             resetScroll();
             if (!library.settingsMenu.hidden || selection.isOpen()) return;
-            host.classList.toggle('is-quiet', scrollY > 50 && delta > 0);
+            const quiet = scrollY > 50 && delta > 0;
+            if (quiet === host.classList.contains('is-quiet')) {
+                cancelQuiet();
+                return;
+            }
+            if (quietTimer && quietTarget === quiet) return;
+            cancelQuiet();
+            quietTarget = quiet;
+            quietTimer = window.setTimeout(() => {
+                quietTimer = 0;
+                if (!active || !library.settingsMenu.hidden || selection.isOpen()) return;
+                host.classList.toggle('is-quiet', quietTarget);
+            }, QUIET_DELAY_MS);
         }
 
         function stop() {
@@ -212,7 +235,7 @@
             afterClose(() => {
                 host.classList.remove('is-quiet');
                 if (book().kind !== 'kuran') {
-                    library.goToPage(here.page, here.step ? here.step - 1 : null);
+                    library.goToPage(here.page, here.step ? here.step - 1 : null, here.footnote);
                 } else if (here.sure) {
                     library.goToSure(here.sure, here.ayet);
                 } else {
@@ -383,6 +406,7 @@
                                 label.textContent = hit.position.sure
                                     ? `${section.title} · ${hit.position.ayet}. ayet`
                                     : reading.pageName(current, hit.position.page);
+                                if (hit.position.footnote) label.textContent += ' · Hâşiye';
                                 row.prepend(label);
                                 results.appendChild(row);
                                 total++;
@@ -542,6 +566,7 @@
                     return true;
                 }
                 if (target.closest('[data-ayah]')) return false;
+                cancelQuiet();
                 host.classList.toggle('is-quiet');
             } else return false;
             return true;
@@ -596,7 +621,8 @@
             window.removeEventListener('storage', storage);
             document.removeEventListener('selectionchange', refreshGlossary);
             selection.detach();
-            glossary.close();
+            glossary.close({ immediate: true });
+            cancelQuiet();
             host.classList.remove('is-quiet');
             controls.hidden = true;
             if (leaving) finishClose();

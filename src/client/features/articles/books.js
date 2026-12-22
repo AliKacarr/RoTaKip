@@ -989,7 +989,7 @@
                 this.detachReader();
             }
             if (name === 'home') this.renderRecent();
-            if (name !== 'home' || this.openSheet?.element?.matches('.library-tafsir-sheet, .book-appearance-sheet')) {
+            if (name !== 'home' || this.openSheet?.element?.matches('.library-tafsir-sheet, .book-footnote-sheet, .book-appearance-sheet')) {
                 this.hideSheet(this.openSheet, { passive: true });
             }
             this.closeSettings();
@@ -1115,7 +1115,10 @@
             page.appendChild(marker);
             (section.blocks || []).forEach((block, index) => {
                 let node;
-                if (block.t === 'h') {
+                const layout = book.kind === 'risale' && section.risaleLayout?.[index];
+                if (layout && window.RoTaKipBookRisale) {
+                    node = window.RoTaKipBookRisale.render(block, layout, appendMixedText);
+                } else if (block.t === 'h') {
                     // Kabuktaki genel h3 kuralı (base.css, font-size !important) okuma boyutunu ezmesin diye
                     // başlık, başlık rolü taşıyan paragraf olarak çizilir.
                     node = mixedParagraph('library-h', block.text);
@@ -1794,9 +1797,19 @@
         }
 
         // İçindekilerden bir sayfaya git: yüklüyse oraya kaydırılır, değilse okuyucu o sayfadan yeniden açılır.
-        goToPage(page, block) {
+        goToPage(page, block, footnote) {
             const reader = this.reader;
             if (!reader.book || reader.kind === 'kuran') return;
+            const showNote = () => {
+                if (!footnote || reader !== this.reader || reader.kind !== 'risale') return;
+                const anchor = this.page.querySelector('#libraryPages [data-page="' + page + '"] [data-block="' + block + '"]');
+                const button = Array.from(anchor?.querySelectorAll('[data-footnote]') || [])
+                    .find(node => node.dataset.footnote === footnote);
+                if (button) {
+                    this.scrollToElement(button);
+                    window.RoTaKipBookRisale.open(this, button, appendMixedText);
+                }
+            };
             if (reader.pages.has(page)) {
                 const target = (block !== null && block !== undefined
                     ? this.page.querySelector(`#libraryPages [data-page="${page}"] [data-block="${block}"]`)
@@ -1805,10 +1818,14 @@
                     this.scrollToElement(target);
                     this.tools.resetScroll();
                     this.updateReaderPosition(page, Number.isInteger(block) ? block + 1 : null);
+                    showNote();
                     return;
                 }
             }
-            this.openPage(page, block, ++this.sequence).catch(error => {
+            const sequence = ++this.sequence;
+            this.openPage(page, block, sequence).then(() => {
+                if (sequence === this.sequence) showNote();
+            }).catch(error => {
                 console.warn('Sayfa açılamadı:', error);
                 this.showToast('Sayfa yüklenemedi.');
             });
@@ -1938,6 +1955,12 @@
             if (target.closest('.book-appearance, #libraryReaderSettings') && this.appearance.handleClick(target)) return;
             if (!target.closest('[data-view="book-reader"]')) return;
             if (this.tools.handleClick(event)) return;
+
+            const footnote = target.closest('button[data-footnote]');
+            if (footnote) {
+                window.RoTaKipBookRisale.open(this, footnote, appendMixedText);
+                return;
+            }
 
             const verse = target.closest('[data-sure][data-ayah][role="button"]');
             if (verse) {

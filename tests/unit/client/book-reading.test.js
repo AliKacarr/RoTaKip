@@ -238,6 +238,20 @@ test('Bozuk işaretler okuyucuyu durdurmaz, UTF-8 boyutu ve cihaz kotası aşıl
   assert.equal(messages.length, 2);
 });
 
+test('Risale aramasında hâşiye ayrı açılır, işaretin iki yanındaki sözler birlikte aranabilir', () => {
+  const { matches } = setup().api;
+  const section = {
+    index: 59, blocks: [{ t: 'p', text: 'Bir metin. Açıklama. Son cümle.' }],
+    risaleLayout: { 0: { notes: [{ start: 11, end: 20, label: '3', text: 'Açıklama.' }] } }
+  };
+  const note = matches(section, 'açıklama');
+  assert.equal(note.length, 1);
+  assert.deepEqual({ ...note[0].position }, { page: 59, step: 1, footnote: '3' });
+  const [main] = matches(section, 'metin. son');
+  assert.equal(main.text, 'Bir metin. Son cümle.');
+  assert.equal(main.position.footnote, undefined);
+});
+
 test('Cümle renkleri boşlukları, metni ve seçimin dayandığı karakter sırasını değiştirmez', () => {
   const { prepareColors } = setup().api;
   const data = 'Bir cümle.  "Âferin, bârekellah" dedi. İşte hikmet budur. Öteki adam bir sanatkârdır. Sonra "On altın verilsin." irade etti. Son.';

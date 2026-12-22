@@ -7,6 +7,7 @@ export default defineConfig([
     ignores: [
       'node_modules/**',
       'mobile/**',
+      'Risale-i-Nur/obsidian-markdown/.obsidian/**',
       'whatsapp-analytics-bots/**',
       'public/**/*.min.js',
       'public/OneSignalSDK*.js',

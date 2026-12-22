@@ -28,6 +28,7 @@ function setup({ book, fetch, caches } = {}) {
     remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
     setAttribute(name, value) { this[name] = value; }
     addEventListener(type, action) { this.handlers[type] = action; }
+    focus() { document.activeElement = this; }
     click() { this.handlers.click(); }
   }
   const window = { fetch, caches };
@@ -47,7 +48,7 @@ function setup({ book, fetch, caches } = {}) {
 }
 
 test('Hızlı lügat, kopyala ve paylaş için seçili sözcüğün madde başını ve anlamını kullanır', () => {
-  const { glossary, host, find, copied, shared } = setup();
+  const { glossary, document, host, find, copied, shared } = setup();
   assert.equal(glossary.lookup('“Elemin,”', { silent: true }), true);
   assert.equal(find('title').textContent, 'elem');
   assert.equal(find('script').textContent, 'ألم');
@@ -56,6 +57,7 @@ test('Hızlı lügat, kopyala ve paylaş için seçili sözcüğün madde başı
   assert.equal(find('menu').hidden, false);
   find('Kopyala').click();
   assert.equal(find('menu').hidden, true);
+  assert.equal(document.activeElement, find('Lügat işlemleri'));
   find('Lügat işlemleri').click();
   find('Paylaş').click();
   assert.deepEqual(copied, ['elem\nألم\nAcı, dert, kaygı.']);
@@ -67,6 +69,52 @@ test('Hızlı lügat, kopyala ve paylaş için seçili sözcüğün madde başı
   find('Lügati kapat').click();
   assert.equal(glossary.isOpen(), false);
   assert.equal(host.childElementCount, 0);
+});
+
+test('Lügat sürüklemeyi izler, kısa veya iptal edilen çekişten sonra yerine döner', () => {
+  const { glossary, host } = setup();
+  glossary.lookup('elem');
+  const panel = host.children[0];
+  const classes = new Set(panel.className.split(' '));
+  const styles = new Map();
+  panel.classList = { contains: key => classes.has(key), add: key => classes.add(key), remove: key => classes.delete(key) };
+  panel.style = { setProperty: (key, value) => styles.set(key, value), removeProperty: key => styles.delete(key) };
+  panel.offsetHeight = 120;
+  panel.setPointerCapture = id => { panel.captured = id; };
+  const target = { closest: selector => selector === '.book-glossary-grip' };
+  const pointer = { pointerId: 2, isPrimary: true, button: 0, clientY: 110, target };
+  function drag(distance, end) {
+    panel.handlers.pointerdown(pointer);
+    assert.equal(panel.captured, 2);
+    panel.handlers.pointermove({ ...pointer, clientY: pointer.clientY - distance });
+    assert.equal(styles.get('--glossary-drag'), '-' + distance + 'px');
+    panel.handlers[end]({ ...pointer, type: end });
+  }
+  drag(12, 'pointerup');
+  assert.equal(styles.size, 0);
+  drag(64, 'pointercancel');
+  assert.equal(styles.size, 0);
+  assert.equal(glossary.isOpen(), true);
+  drag(48, 'pointerup');
+  assert.equal(glossary.isOpen(), false);
+  assert.equal(host.childElementCount, 0);
+});
+
+test('Kapanış animasyonu sürerken açılan yeni kelime eski panelle birlikte silinmez', async () => {
+  const { glossary, host, find } = setup();
+  glossary.lookup('elem');
+  const first = host.children[0];
+  const motion = Promise.withResolvers();
+  first.getAnimations = () => [{ transitionProperty: 'transform', finished: motion.promise }];
+  glossary.close();
+  assert.equal(first.inert, true);
+  assert.match(first.className, /is-closing/);
+  assert.equal(glossary.isOpen(), false);
+  glossary.lookup('münacat');
+  motion.resolve();
+  await motion.promise;
+  assert.equal(host.childElementCount, 1);
+  assert.equal(find('title').textContent, 'münacat');
 });
 
 function decorateText({ glossary, document }, data) {

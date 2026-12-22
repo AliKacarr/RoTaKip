@@ -1048,6 +1048,199 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   margin-top: 0;
 }
 
+.library-page-marker + .book-risale-block > .library-h:first-child {
+  margin-top: 0;
+}
+
+.library-reader .book-footnote {
+  appearance: none;
+  display: inline;
+  vertical-align: baseline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #984523;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: .085em;
+  text-underline-offset: .1em;
+  text-decoration-skip-ink: none;
+  white-space: nowrap;
+  cursor: pointer;
+  text-indent: 0;
+  user-select: none;
+}
+
+.library-reader.is-dark .book-footnote {
+  color: #ffb48a;
+}
+
+.book-footnote::before {
+  content: '(Hâşiye)';
+}
+
+.library-reader .book-footnote:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.book-footnote-original,
+.book-footnote-continuation:not(:has([data-book-mark])) {
+  display: none;
+}
+
+.book-footnote-original:has([data-book-mark]) {
+  display: inline;
+}
+
+.book-footnote-backdrop.rk-sheet-backdrop {
+  align-items: flex-start;
+  padding-top: 0;
+}
+
+.book-footnote-backdrop.rk-sheet-backdrop.is-open {
+  background: rgb(0 0 0 / calc(30% * var(--sheet-dimming, 1)));
+}
+
+.book-footnote-sheet.rk-sheet {
+  --panel-width: 760px;
+  --glossary-paper: #f5f5f5;
+  --glossary-chip: #eaeaea;
+  --glossary-script: #222;
+  --footnote-title: #c93333;
+  --footnote-control: #929292;
+  --library-reader-arabic: #273984;
+  max-height: min(80vh, 760px);
+  max-height: min(80dvh, 760px);
+  padding: max(env(safe-area-inset-top, 0px), var(--reader-cutout, 0px)) 0 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--glossary-paper);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 20%);
+  color: #222;
+  font: 400 16px/1.5 Roboto, Arial, sans-serif;
+  transform: translateY(-100%);
+}
+
+.book-footnote-sheet.rk-sheet.is-dark {
+  --glossary-paper: #262b34;
+  --glossary-chip: #393f4c;
+  --glossary-script: #f5f5f5;
+  --footnote-title: #ff9186;
+  --footnote-control: #bbbfc6;
+  --library-reader-arabic: #d8e3ff;
+  color: #f1f1f1;
+  color-scheme: dark;
+}
+
+.book-footnote-sheet .rk-sheet-header {
+  --action-width: 42px;
+  --action-gap: 0px;
+  position: relative;
+  align-items: center;
+  gap: 0;
+  padding: 12px 0 8px 20px;
+}
+
+.book-footnote-sheet .rk-sheet-title {
+  margin: 0;
+  color: var(--footnote-title);
+  font: 500 18px/1.25 Roboto, Arial, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.book-footnote-sheet .rk-sheet-subtitle {
+  color: inherit;
+  font-size: 13px;
+}
+
+.book-footnote-sheet .rk-sheet-header > button {
+  display: grid;
+  place-items: center;
+  width: var(--action-width);
+  height: var(--action-width);
+  background: transparent;
+  color: var(--footnote-control);
+  border-radius: 50%;
+}
+
+/* Başlıktaki iki simge çevrimdışıyken de görünür. */
+.book-footnote-sheet .rk-sheet-header > button > i {
+  display: none;
+}
+
+.book-footnote-sheet .rk-sheet-header > .book-glossary-button::before {
+  content: '';
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 -6px, 0 6px;
+}
+
+.book-footnote-sheet .rk-sheet-close::before,
+.book-footnote-sheet .rk-sheet-close::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.book-footnote-sheet .rk-sheet-close::after {
+  transform: rotate(-45deg);
+}
+
+.book-footnote-sheet .rk-sheet-header > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.book-footnote-sheet .rk-sheet-body {
+  padding: 0 20px;
+  min-height: 0;
+}
+
+.book-footnote-sheet .rk-sheet-handle {
+  display: block;
+  flex: none;
+  order: 1;
+  width: 64px;
+  height: 28px;
+  margin: 4px auto 0;
+  background: none;
+}
+
+.book-footnote-sheet .rk-sheet-handle::after {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 12px auto;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: .23;
+}
+
+.book-footnote-content {
+  font-size: max(16px, calc(17px * var(--reader-font-scale)));
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.book-footnote-content p {
+  margin: 0;
+}
+
+.book-footnote-content p + p {
+  margin-top: 1.55em;
+}
+
 .library-h {
   margin: 1.4em 0 0.8em;
   color: var(--library-reader-text);

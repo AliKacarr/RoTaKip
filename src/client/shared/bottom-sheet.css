@@ -16,7 +16,7 @@ body.rk-sheet-open {
 }
 
 .rk-sheet-backdrop.is-open {
-  background: rgba(17, 20, 38, 0.48);
+  background: rgb(17 20 38 / calc(48% * var(--sheet-dimming, 1)));
 }
 
 .rk-sheet {

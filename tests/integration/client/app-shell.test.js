@@ -586,6 +586,17 @@ test('Kitaplık makale panelinde kategori kartlarının üstünde arama kutusu b
   assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.articles-search-input\s*\{[^}]*font-size:\s*16px;/);
 });
 
+test('Kitapta ara paneli klavye açılınca büyümez, başlık ve Kapat düğmesi görünür kalır', () => {
+  const styles = readClient('features/articles/book-tools.css');
+  const fragment = readPublic('fragments/library.html');
+
+  assert.match(fragment, /<header>\s*<strong id="libraryPickerTitle"><\/strong>\s*<button[^>]*data-reader-tool="close"/);
+  // Klavye boşluğunu dış katman ayırır. Panelin boyuna veya iç boşluğuna eklenmez.
+  assert.match(styles, /\.book-overlay\[data-mode="search"\]\s*\{[^}]*padding[^;]*var\(--keyboard-inset/);
+  assert.doesNotMatch(styles, /\.book-picker[^{]*\{[^}]*--keyboard-inset/);
+  assert.doesNotMatch(styles, /\[data-keyboard-open\][^{]*\.book-picker[^{]*header\s*\{[^}]*display:\s*none/);
+});
+
 test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden açılan okuma ekranı', () => {
   const fragment = readPublic('fragments/library.html');
   const books = readClient('features/articles/books.js');
@@ -637,10 +648,15 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Kitap sayfası yoktur: kitaba dokununca kaldığı yerden (yoksa baştan) okuma ekranı açılır.
   assert.doesNotMatch(fragment, /data-view="book"/);
   assert.match(books, /this\.navigate\(startRoute\(book\)\);/);
-  assert.match(books, /goToPage\(page, block\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
+  assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
+  assert.match(books, /window\.RoTaKipBookRisale\.render\(block, layout, appendMixedText\)/);
+  assert.match(books, /window\.RoTaKipBookRisale\.open\(this, footnote, appendMixedText\)/);
+  assert.match(styles, /\.book-footnote::before\s*\{\s*content: '\(Hâşiye\)'/);
+  assert.match(styles, /\.library-reader \.book-footnote\s*\{[^}]*text-decoration: underline/);
+  assert.match(styles, /\.book-footnote-sheet\.rk-sheet\s*\{[^}]*transform: translateY\(-100%\)/);
   assert.match(drawer, /api\.go\(entry\.target\)/);
   assert.match(drawer, /aria-expanded/);
-  assert.match(tools, /library\.goToPage\(here\.page, here\.step \? here\.step - 1 : null\)/);
+  assert.match(tools, /library\.goToPage\(here\.page, here\.step \? here\.step - 1 : null, here\.footnote\)/);
   assert.match(tools, /library\.goToMushafPage\(here\.page\)/);
   assert.match(accountSync, /'rotakip:books:marks': \{ remote: 'books-marks'/);
   assert.match(accountSync, /'rotakip:books:time': \{ remote: 'books-time'/);

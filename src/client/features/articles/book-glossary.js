@@ -203,11 +203,88 @@
         return item;
     }
 
+    function addTextMenu(panel, header, text, api, label) {
+        const menu = element('div', 'book-glossary-menu');
+        const toggle = button(label, 'fa-solid fa-ellipsis-vertical', () => setOpen(menu.hidden));
+        const setOpen = open => {
+            menu.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+        setOpen(false);
+        for (const [name, icon, action] of [
+            ['Kopyala', 'fa-regular fa-copy', api.copy],
+            ['Paylaş', 'fa-solid fa-share-nodes', api.share]
+        ]) {
+            const item = button(name, icon, () => {
+                setOpen(false);
+                toggle.focus({ preventScroll: true });
+                action(text);
+            });
+            item.append(name);
+            menu.append(item);
+        }
+        header.append(toggle, menu);
+        panel.addEventListener('click', event => {
+            if (!toggle.contains(event.target)) setOpen(false);
+        });
+        panel.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || menu.hidden) return;
+            event.preventDefault();
+            setOpen(false);
+            toggle.focus({ preventScroll: true });
+        });
+    }
+
+    function enableDrag(panel, close) {
+        let drag;
+        panel.addEventListener('pointerdown', event => {
+            if (event.target.closest('button')) {
+                event.preventDefault();
+                return;
+            }
+            if (drag || event.button !== 0 || !event.isPrimary || event.target.closest('input, a, form, .book-glossary-menu, .book-glossary-results')) return;
+            const header = event.target.closest('.book-glossary-heading');
+            if (!header && !event.target.closest('.book-glossary-grip') && panel.scrollHeight > panel.clientHeight) return;
+            panel.setPointerCapture(event.pointerId);
+            const height = panel.offsetHeight;
+            // Başlık ekranın üst kenarına çok yakın, parmak burada daha az yol alabilir.
+            const threshold = Math.min(header ? 20 : 80, height * .25);
+            drag = { id: event.pointerId, start: event.clientY, distance: 0, height, threshold };
+        });
+        panel.addEventListener('pointermove', event => {
+            if (event.pointerId !== drag?.id || panel.inert) return;
+            const distance = Math.max(0, Math.min(drag.height, drag.start - event.clientY));
+            if (!drag.distance && distance < 4) return;
+            drag.distance = distance;
+            if (!panel.classList.contains('is-dragging')) {
+                panel.classList.remove('is-entering');
+                panel.classList.add('is-dragging');
+            }
+            panel.style.setProperty('--glossary-drag', -distance + 'px');
+        });
+        function release(event) {
+            if (event.pointerId !== drag?.id) return;
+            const { distance, threshold } = drag;
+            drag = null;
+            if (panel.inert || !panel.classList.contains('is-dragging')) return;
+            if (event.type === 'pointerup' && distance >= threshold) {
+                close();
+                return;
+            }
+            panel.classList.remove('is-dragging');
+            panel.style.removeProperty('--glossary-drag');
+        }
+        panel.addEventListener('pointerup', release);
+        panel.addEventListener('pointercancel', release);
+        panel.addEventListener('lostpointercapture', release);
+    }
+
     function create(api) {
         basic ||= loadDictionary();
         const isRisale = () => api.book?.()?.kind === 'risale';
         const current = () => isRisale() && risale ? risale : basic;
         let panel;
+        let leaving;
         let lookupId = 0;
 
         function prepare() {
@@ -219,35 +296,27 @@
             return pending;
         }
 
-        function close() {
+        function close({ immediate = false } = {}) {
             lookupId++;
-            panel?.remove();
-            panel = null;
-        }
-
-        function addMenu(header, text) {
-            const menu = element('div', 'book-glossary-menu');
-            const toggle = button('Lügat işlemleri', 'fa-solid fa-ellipsis-vertical', () => setOpen(menu.hidden));
-            const setOpen = open => {
-                menu.hidden = !open;
-                toggle.setAttribute('aria-expanded', String(open));
-            };
-            setOpen(false);
-            for (const [label, icon, action] of [
-                ['Kopyala', 'fa-regular fa-copy', api.copy],
-                ['Paylaş', 'fa-solid fa-share-nodes', api.share]
-            ]) {
-                const item = button(label, icon, () => {
-                    setOpen(false);
-                    action(text);
-                });
-                item.append(label);
-                menu.append(item);
+            if (immediate) {
+                leaving?.remove();
+                leaving = null;
             }
-            header.append(toggle, menu);
-            panel.addEventListener('click', event => {
-                if (!toggle.contains(event.target)) setOpen(false);
-            });
+            if (!panel) return;
+            const old = panel;
+            panel = null;
+            if (immediate) return old.remove();
+            old.inert = true;
+            old.className = 'book-glossary is-closing';
+            const motion = old.getAnimations?.().find(item => item.transitionProperty === 'transform');
+            if (!motion) return old.remove();
+            leaving = old;
+            const finish = () => {
+                if (leaving !== old) return;
+                old.remove();
+                leaving = null;
+            };
+            motion.finished.then(finish, finish);
         }
 
         function addSearch(word) {
@@ -296,7 +365,7 @@
             const word = String(value || '').trim().replace(/^[^\p{L}]+|[^\p{L}\p{M}]+$/gu, '').slice(0, 64);
             const entry = find(word, current());
             const wasOpen = Boolean(panel);
-            close();
+            close({ immediate: true });
             if (!entry && isRisale() && pending) {
                 const id = lookupId;
                 pending.then(() => {
@@ -307,9 +376,7 @@
             panel = element('aside', wasOpen ? 'book-glossary' : 'book-glossary is-entering');
             panel.setAttribute('aria-label', 'Hızlı lügat');
             panel.addEventListener('click', event => event.stopPropagation());
-            panel.addEventListener('pointerdown', event => {
-                if (event.target.closest('button')) event.preventDefault();
-            });
+            enableDrag(panel, close);
             const header = element('div', 'book-glossary-heading');
             const title = element('strong', 'book-glossary-title', entry?.word || word || 'Hızlı lügat');
             title.dir = 'auto';
@@ -321,7 +388,7 @@
                 header.append(spelling);
             }
             if (entry) {
-                addMenu(header, [entry.word, entry.script, entry.definition].filter(Boolean).join('\n'));
+                addTextMenu(panel, header, [entry.word, entry.script, entry.definition].filter(Boolean).join('\n'), api, 'Lügat işlemleri');
             }
             header.append(button('Lügati kapat', 'fa-solid fa-xmark', close));
             panel.append(header);
@@ -336,12 +403,6 @@
             if (!entry) addSearch(word);
             const grip = element('div', 'book-glossary-grip');
             grip.setAttribute('aria-hidden', 'true');
-            grip.addEventListener('pointerdown', event => {
-                grip.setPointerCapture(event.pointerId);
-                grip.onpointerup = end => {
-                    if (end.clientY < event.clientY - 12) close();
-                };
-            });
             panel.append(grip);
             api.host.append(panel);
             return Boolean(entry);
@@ -353,5 +414,5 @@
         };
     }
 
-    window.RoTaKipBookGlossary = { create };
+    window.RoTaKipBookGlossary = { create, addTextMenu };
 })();

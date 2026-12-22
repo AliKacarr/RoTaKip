@@ -2,6 +2,7 @@
  * Alttan açılan panel (bottom sheet). Telefonda ekranın altına yapışır, geniş ekranda
  * ortalanmış pencere olur. Esc, arka plana dokunma, kapatma düğmesi ve aşağı sürükleme kapatır.
  *
+ * Üstten açılan panellerde placement: 'top' sürükleme yönünü tersine çevirir.
  *   const sheet = window.RoTaKipBottomSheet.open({ title, subtitle, content, className, backdropClassName, onOpened, onClose });
  *   sheet.body   // içerik kapsayıcısı
  *   sheet.close()
@@ -224,14 +225,15 @@
     });
     document.addEventListener('keydown', onKeyDown);
 
-    // Aşağı sürükleyerek kapatma (telefon). Tutamaç, başlık ya da içerik sürüklenebilir; içerik
-    // kaydırılmışsa (en üstte değilse) önce normal kaydırma çalışır, panel ancak en üstteyken iner.
+    // İçerik kaydırılabiliyorsa önce metni kaydır. Panel geldiği kenara sürüklenerek kapanır.
+    const fromTop = options.placement === 'top';
+    const direction = fromTop ? -1 : 1;
     const sheetMode = window.matchMedia('(max-width: 768px)');
     const drag = { state: 'idle', startX: 0, startY: 0, offset: 0, lastY: 0, lastTime: 0, velocity: 0 };
 
     function isScrolledInside(target) {
       for (let node = target; node && node !== sheet; node = node.parentElement) {
-        if (node.scrollTop > 0) {
+        if (fromTop ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) {
           const overflowY = window.getComputedStyle(node).overflowY;
           if (overflowY === 'auto' || overflowY === 'scroll' || node.tagName === 'TEXTAREA') return true;
         }
@@ -241,20 +243,20 @@
 
     function setDragOffset(offset) {
       drag.offset = offset;
-      sheet.style.transform = `translateY(${offset}px)`;
+      sheet.style.transform = `translateY(${direction * offset}px)`;
       const progress = Math.min(1, offset / Math.max(1, sheet.offsetHeight));
-      backdrop.style.background = `rgba(17, 20, 38, ${(0.48 * (1 - progress)).toFixed(3)})`;
+      backdrop.style.setProperty('--sheet-dimming', String(1 - progress));
     }
 
     function resetDragStyles() {
       sheet.classList.remove('is-dragging');
       sheet.style.transform = '';
-      backdrop.style.background = '';
+      backdrop.style.removeProperty('--sheet-dimming');
     }
 
     sheet.addEventListener('touchstart', event => {
       drag.state = 'idle';
-      if (closed || !sheetMode.matches || event.touches.length !== 1) return;
+      if (closed || (!fromTop && !sheetMode.matches) || event.touches.length !== 1) return;
       const target = event.target instanceof Element ? event.target : null;
       if (!target || target.closest('input[type="range"], [data-sheet-no-drag]')) return;
       if (isScrolledInside(target)) return;
@@ -272,10 +274,10 @@
       if (drag.state === 'idle') return;
       const touch = event.touches[0];
       const dx = touch.clientX - drag.startX;
-      const dy = touch.clientY - drag.startY;
+      const dy = direction * (touch.clientY - drag.startY);
       if (drag.state === 'pending') {
         if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-        // Yukarı ya da yatay hareket: kaydırmaya bırak.
+        // Ters yöndeki ya da yatay hareketi kaydırmaya bırak.
         if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
           drag.state = 'idle';
           return;
@@ -288,7 +290,7 @@
       }
       if (event.cancelable) event.preventDefault();
       const elapsed = event.timeStamp - drag.lastTime;
-      if (elapsed > 0) drag.velocity = (touch.clientY - drag.lastY) / elapsed;
+      if (elapsed > 0) drag.velocity = direction * (touch.clientY - drag.lastY) / elapsed;
       drag.lastY = touch.clientY;
       drag.lastTime = event.timeStamp;
       setDragOffset(Math.max(0, dy));

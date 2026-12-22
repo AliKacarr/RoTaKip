@@ -100,13 +100,20 @@
             }
             if (block.contains(range.endContainer)) clipped.setEnd(range.endContainer, range.endOffset);
             const value = clipped.toString();
-            const text = value.trim();
-            if (!text) continue;
-            first ||= block.classList.contains('library-besmele') ? followingVerse(block) : block;
-            parts.push({ key, start: start + value.indexOf(text), text });
+            const pieces = window.RoTaKipBookRisale?.selectionParts(block, start, value) || [{ start, value }];
+            for (const piece of pieces) {
+                const text = piece.value.trim();
+                if (!text) continue;
+                first ||= block.classList.contains('library-besmele') ? followingVerse(block) : block;
+                parts.push({ key, start: piece.start + piece.value.indexOf(text), text });
+            }
         }
         if (!parts.length) return null;
-        return { position: api.position(first), text: parts.map(part => part.text).join('\n'), parts };
+        const text = parts.map((part, i) => {
+            if (!i) return part.text;
+            return (parts[i - 1].key === part.key ? ' ' : '\n') + part.text;
+        }).join('');
+        return { position: api.position(first), text, parts };
     }
 
     function sameQuote(a, b) {
