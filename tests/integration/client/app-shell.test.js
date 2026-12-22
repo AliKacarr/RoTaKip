@@ -449,14 +449,14 @@ test('Tesbihat, Tefekkür ve Kitaplık ana sayfaları ortak sayfa başlığıyla
     assert.equal((content.match(/class="app-page-header"/g) || []).length, 1, file);
     assert.match(content, new RegExp(`data-view="home"[^>]*>\\s*<header class="app-page-header">\\s*<button type="button" class="app-page-header-menu" data-app-menu-open[^>]*aria-controls="appMenu"[\\s\\S]*?fa-bars[\\s\\S]*?<h2 class="app-page-header-title">${title}</h2>\\s*<div class="app-page-header-actions">`), file);
   });
-  // Sağdaki düğmeler: Tesbihat ayarları, günün tefekkürü ve Kitaplık'ta günün makalesi.
+  // Sağdaki düğmeler: Tesbihat ayarları, günün tefekkürü ve Kitaplık'ta Tefeül.
   // Her birinin görünüp ikona toplanan yazısı vardır; düğmeye bir kez basılınca bir daha gösterilmez (shared/page-header.js).
   assert.match(readPublic('fragments/tesbihat.html'), /id="tesbihatNotificationButton"[^>]*data-header-hint="tesbihat-notifications"[\s\S]*?fa-gear[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Ayarlar</);
   assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurRandomButton" class="app-page-header-action" data-random-tefekkur data-header-hint="tefekkur-random"[\s\S]*?fa-solid fa-gem[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</);
-  assert.match(readPublic('fragments/library.html'), /id="articlesRandomButton" class="app-page-header-action" data-random-article data-header-hint="articles-random"[\s\S]*?fa-solid fa-feather[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Günün makalesi</);
+  assert.match(readPublic('fragments/library.html'), /id="articlesTefeulButton" class="app-page-header-action" data-library-tefeul data-header-hint="library-tefeul"[\s\S]*?fa-solid fa-fan[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Tefeül</);
   assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-random-tefekkur\]'\)[\s\S]*?openRandomTefekkur\(randomButton\)/);
   assert.match(readClient('shared/page-header.js'), /'rotakip:page-header-hints-used'[\s\S]*?HINT_VISIBLE_MS = 3000[\s\S]*?localStorage/);
-  assert.match(readClient('features/articles/articles.js'), /closest\('\[data-random-article\]'\)[\s\S]*?openRandomArticle\(\)/);
+  assert.doesNotMatch(readClient('features/articles/articles.js'), /data-random-article|openRandomArticle/);
 
   // ☰ menüsü: global katmanlarda tek örnek, soldan kayan panel; footer bağlantılarını taşır.
   const overlays = readPublic('fragments/global-overlays.html');
@@ -598,6 +598,33 @@ test('Kitapta ara paneli klavye açılınca büyümez ve yukarı kaymaz, başlı
   assert.doesNotMatch(styles, /\[data-keyboard-open\][^{]*\.book-picker[^{]*header\s*\{[^}]*display:\s*none/);
 });
 
+test('Kitaplık: Tefeül düğmesi ve sağındaki arama kutusu kitaplarda arama görünümünü açar', () => {
+  const fragment = readPublic('fragments/library.html');
+  const books = readClient('features/articles/books.js');
+  const articles = readClient('features/articles/articles.js');
+  const search = readClient('features/articles/book-search.js');
+  const worker = readPublic('offline-worker.js');
+  const buildScript = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
+
+  // Ana sayfa: üst çubukta fan ikonlu Tefeül düğmesi; başlığın altında arama kutusu, ardından Son Okunanlar.
+  assert.match(fragment, /class="app-page-header"[\s\S]*?data-library-tefeul[\s\S]*?fa-solid fa-fan[\s\S]*?<\/header>\s*(?:<!--[\s\S]*?-->\s*)?<div class="library-tools">\s*<button[^>]*class="library-search-entry" data-library-search-open[\s\S]*?id="libraryRecent"/);
+  assert.match(fragment, /data-view="book-search"[\s\S]*?data-back[\s\S]*?data-library-search-form[\s\S]*?name="q"[\s\S]*?data-library-search-books[\s\S]*?data-library-search-settings[\s\S]*?id="librarySearchResults"/);
+  // Tefeül yalnız Risale-i Nur kitaplarından, sayfa sayısıyla tartılmış rastgele bir sayfa açar.
+  assert.match(books, /pickTefeulPage\(books, random = Math\.random\(\)\) \{[\s\S]*?book\.kind === 'risale'/);
+  assert.match(books, /openTefeul\(button\) \{[\s\S]*?this\.openBook\(target\.slug, \{ page: target\.page \}\)/);
+  // `?arama=` adresi kitap görünümlerine devredilir; geri dönüşte ana sayfanın kaydırma yeri korunur.
+  assert.match(articles, /books\.hasSearchRoute\(\)\)\) return \{ view: 'books' \}/);
+  assert.match(articles, /\['article', 'book-reader', 'book-search'\]\.includes\(this\.currentView\)/);
+  assert.match(books, /if \(search !== null && this\.search\) return this\.showSearch\(search, options\);/);
+  // Sonuç kitabı o yerde açar; "geri dönülebilsin" kapalıysa arama kaydının yerine geçer.
+  assert.match(search, /library\.openBook\(hit\.slug, hit\.position, \{ replace: !settings\.returnable \}\)/);
+  assert.match(search, /fetch\(`\/api\/books\/search\?\$\{params\.toString\(\)\}`/);
+  // Arama sonuçları çevrimdışı işçide saklanmaz.
+  assert.match(worker, /BOOK_API_PATTERN = \/\^\\\/api\\\/books\\\/\(\?!search\$\)/);
+  assert.match(buildScript, /'features\/articles\/book-search\.js', 'features\/articles\/books\.js'/);
+  assert.match(buildScript, /'features\/articles\/book-search\.css'/);
+});
+
 test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden açılan okuma ekranı', () => {
   const fragment = readPublic('fragments/library.html');
   const books = readClient('features/articles/books.js');
@@ -616,7 +643,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /pushState\(\{ librarySheet: true \}/);
   assert.doesNotMatch(books, /addEventListener\('popstate'/);
   assert.match(books, /consumeSheetPopState\(\) \{[\s\S]*?hideSheet\(this\.openSheet, \{ passive: true \}\)/);
-  assert.match(books, /await this\.hideSheet\(\);[\s\S]*?this\.navigate\(target \|\| startRoute\(book\)\);/);
+  assert.match(books, /await this\.hideSheet\(\);[\s\S]*?this\.navigate\(target \|\| startRoute\(book\), \{ replace \}\);/);
   // Kart yüksekliği sabittir: bölüm kitap varken de yokken de aynı yeri kaplar.
   assert.match(styles, /\.library-recent-card \{[^}]*height: 116px;/);
   assert.doesNotMatch(books, /recentSection\.hidden/);
@@ -648,7 +675,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(books, /toLocaleUpperCase\('tr'\)/);
   // Kitap sayfası yoktur: kitaba dokununca kaldığı yerden (yoksa baştan) okuma ekranı açılır.
   assert.doesNotMatch(fragment, /data-view="book"/);
-  assert.match(books, /this\.navigate\(target \|\| startRoute\(book\)\);/);
+  assert.match(books, /this\.navigate\(target \|\| startRoute\(book\), \{ replace \}\);/);
   assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
   assert.match(books, /window\.RoTaKipBookRisale\.render\(block, layout, appendMixedText\)/);
   assert.match(books, /window\.RoTaKipBookRisale\.open\(this, footnote, appendMixedText\)/);
@@ -688,7 +715,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(fragment, /data-view="book-reader"[\s\S]*?data-book-toc[\s\S]*?data-book-settings[\s\S]*?data-reader-tool="tabs"[\s\S]*?id="libraryReaderSettings"[\s\S]*?data-book-kuran-view[\s\S]*?<option value="arapca">Mushaf<\/option>[\s\S]*?<option value="ikisi">Arapça \+ Meal<\/option>[\s\S]*?<option value="meal">Meal<\/option>[\s\S]*?data-book-theme="gece"[\s\S]*?data-book-translation[\s\S]*?id="libraryReaderBody"/);
   assert.match(fragment, /class="book-foot"[\s\S]*?data-reader-minutes[\s\S]*?class="book-jump"[\s\S]*?Hızlı lügat[\s\S]*?Renkli cümle/);
   assert.equal((fragment.match(/data-book-kuran-view\b/g) || []).length, 1);
-  assert.match(articles, /if \(window\.RoTaKipLibraryBooks && \(params\.has\('kitap'\) \|\| window\.RoTaKipLibraryBooks\.hasSavedRoute\(\)\)\) return \{ view: 'books' \};/);
+  assert.match(articles, /if \(books && \(params\.has\('kitap'\) \|\| books\.hasSavedRoute\(\) \|\| books\.hasSearchRoute\(\)\)\) return \{ view: 'books' \};/);
   // İşaretlerim / Toplamalarım: ☰ menüsü ve Sayfam kısayolları kitaplık ana sayfasında paneli açar.
   const savedLists = readClient('features/articles/book-saved.js');
   assert.match(savedLists, /ROUTES = \{ isaretlerim: 'marks', toplamalarim: 'collections', lugat: 'glossary' \}/);

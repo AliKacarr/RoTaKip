@@ -100,6 +100,25 @@
         return page >= first && page <= last ? page : null;
     }
 
+    // Kitap menüsü ve kitaplık panellerindeki (İşaretlerim, Toplamalarım, Lügat) arama kutusu. Tarayıcının
+    // temizleme düğmesi yerine kendi çarpı düğmemiz kullanılır; kutu boşken CSS ile gizlenir (:placeholder-shown),
+    // böylece değer koddan silindiğinde de kendiliğinden kaybolur. Temizleyince `input` olayı yayılır.
+    function searchBox(options = {}) {
+        const form = node('form', 'book-drawer-search');
+        const input = node('input');
+        Object.assign(input, { type: 'search', autocomplete: 'off', placeholder: ' ', ...options });
+        if (options.placeholder) input.setAttribute('aria-label', options.placeholder);
+        const clear = button('book-drawer-search-clear', () => {
+            input.value = '';
+            input.focus();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        }, 'Aramayı temizle', 'fa-solid fa-xmark');
+        // Dokunurken kutu odağını kaybetmesin (klavye kapanıp yeniden açılmasın).
+        clear.addEventListener('mousedown', event => event.preventDefault());
+        form.append(icon('fa-solid fa-magnifying-glass'), input, clear);
+        return { form, input };
+    }
+
     function create(api) {
         const overlay = node('div', 'book-drawer');
         const panel = node('div', 'book-drawer-panel');
@@ -117,10 +136,7 @@
         content.id = 'libraryReaderDrawerBody';
         content.setAttribute('role', 'tabpanel');
         const modes = node('div', 'book-drawer-modes');
-        const search = node('form', 'book-drawer-search');
-        const input = node('input');
-        Object.assign(input, { type: 'search', enterKeyHint: 'go', autocomplete: 'off' });
-        search.append(icon('fa-solid fa-magnifying-glass'), input);
+        const { form: search, input } = searchBox({ enterKeyHint: 'go' });
         const list = node('div', 'book-drawer-list');
         content.append(modes, search, list);
         const exit = button('book-drawer-exit', api.closeBook);
@@ -344,5 +360,5 @@
         return { open, close, isOpen: () => overlay.isConnected };
     }
 
-    window.RoTaKipBookDrawer = { create };
+    window.RoTaKipBookDrawer = { create, searchBox };
 })();

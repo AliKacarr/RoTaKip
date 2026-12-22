@@ -100,7 +100,8 @@ const BOOKS_INDEX_KEY = '/__rotakip-books/index';
 const RISALE_GLOSSARY_URL = '/api/books/glossary/risale';
 const bookPackageKey = base => `/__rotakip-books/package/${base}`;
 // Kitap künyesi, bölümleri ve ayet tefsiri indirilmiş paketten okunabilir. Paket adresi yakalanmaz.
-const BOOK_API_PATTERN = /^\/api\/books\/([a-z0-9-]{1,80})(?:\/(sections|tafsir\/(\d+)\/(\d+)))?$/;
+// `/api/books/search` (kitaplarda arama) her zaman ağdan gelir; saklanmaz.
+const BOOK_API_PATTERN = /^\/api\/books\/(?!search$)([a-z0-9-]{1,80})(?:\/(sections|tafsir\/(\d+)\/(\d+)))?$/;
 // src/server/modules/books/book.service.js MAX_SECTIONS_PER_REQUEST ile aynı.
 const BOOK_MAX_SECTIONS = 20;
 // İçeriği değişmeyen görseller önce saklanan sürümden verilir.

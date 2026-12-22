@@ -66,11 +66,7 @@
         const selection = window.RoTaKipBookSelection;
         const dictionary = window.RoTaKipBookGlossary.browse();
         const root = node('div', 'book-drawer book-saved');
-        const search = node('form', 'book-drawer-search');
-        const input = node('input');
-        Object.assign(input, { type: 'search', enterKeyHint: 'search', autocomplete: 'off', maxLength: 64, placeholder: 'Kelime ara' });
-        input.setAttribute('aria-label', 'Kelime ara');
-        search.append(icon('fa-solid fa-magnifying-glass'), input);
+        const { form: search, input } = window.RoTaKipBookDrawer.searchBox({ enterKeyHint: 'search', maxLength: 64, placeholder: 'Kelime ara' });
         const list = node('div', 'book-drawer-list');
         root.append(search, list);
         let chosen = null;
@@ -214,11 +210,7 @@
 
         const root = node('div', 'book-drawer book-saved');
         const list = node('div', 'book-drawer-list');
-        const search = node('form', 'book-drawer-search');
-        const input = node('input');
-        Object.assign(input, { type: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: 'Kayıtlarda ara' });
-        input.setAttribute('aria-label', 'Kayıtlarda ara');
-        search.append(icon('fa-solid fa-magnifying-glass'), input);
+        const { form: search, input } = window.RoTaKipBookDrawer.searchBox({ enterKeyHint: 'search', placeholder: 'Kayıtlarda ara' });
         search.addEventListener('submit', event => event.preventDefault());
         let filter = 'all';
         const tabs = [];

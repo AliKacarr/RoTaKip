@@ -334,11 +334,13 @@
         // URL biçimi: /kitaplik, /kitaplik?kategori=kader, /kitaplik?kategori=kaydedilenler,
         // /kitaplik?makale=inkar-mumkun-mu (eski /makaleler adresleri sunucuda 301 ile buraya gelir),
         // /kitaplik?kitap=sozler[&sayfa=53] ve ?kitap=kuran-i-kerim[&sure=36] (kitaplar: books.js),
-        // /kitaplik?liste=isaretlerim|toplamalarim (kitaplık ana sayfası + kayıt paneli: books.js, book-saved.js).
+        // /kitaplik?liste=isaretlerim|toplamalarim (kitaplık ana sayfası + kayıt paneli: books.js, book-saved.js),
+        // /kitaplik?arama=<sorgu> (kitaplarda arama: books.js, book-search.js).
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
             const params = new URLSearchParams(window.location.search);
-            if (window.RoTaKipLibraryBooks && (params.has('kitap') || window.RoTaKipLibraryBooks.hasSavedRoute())) return { view: 'books' };
+            const books = window.RoTaKipLibraryBooks;
+            if (books && (params.has('kitap') || books.hasSavedRoute() || books.hasSearchRoute())) return { view: 'books' };
             const key = String(params.get('makale') || '').trim().toLowerCase();
             if (isArticleKey(key)) return { view: 'article', key };
             const rawSlug = params.get('kategori');
@@ -453,7 +455,7 @@
                 return;
             }
             // Okuma sayfasından (makale ya da kitap) geri dönüş: liste yeniden çizilmez, kaldığı konuma kaydırılır.
-            if (['article', 'book-reader'].includes(this.currentView) && this.canReturnTo(route)) {
+            if (['article', 'book-reader', 'book-search'].includes(this.currentView) && this.canReturnTo(route)) {
                 this.returnFromReader(route);
                 return;
             }
@@ -501,10 +503,6 @@
             }
             if (event.target.closest('[data-retry]')) {
                 this.retry();
-                return;
-            }
-            if (event.target.closest('[data-random-article]')) {
-                this.openRandomArticle();
                 return;
             }
             if (event.target.closest('[data-search-clear]')) {
@@ -764,40 +762,6 @@
             button.textContent = 'Yeniden dene';
             search.summary.replaceChildren('Arama yapılamadı. ', button);
             search.grid.hidden = false;
-        }
-
-        // ---------- Rastgele makale ----------
-
-        // Üst çubuktaki gazete düğmesi: önizlemesi hazır kategorilerden rastgele bir makaleyi uygulama
-        // içinde açar (metni hazır değilse kaynak sitede). Önizleme sekme açılırken zaten hazırlandığından
-        // genelde beklemeden açılır.
-        async openRandomArticle() {
-            const button = this.page.querySelector('[data-random-article]');
-            if (button?.disabled) return;
-            if (button) button.disabled = true;
-            try {
-                try {
-                    await this.loadPreview();
-                } catch (_error) {
-                    // Önizleme alınamazsa elde olanlardan seçilir.
-                }
-                const pool = [];
-                this.entries.forEach(entry => {
-                    entry.articles.forEach(article => {
-                        if (canReadInApp(article) || window.safeExternalUrl(article.destination_url)) pool.push(article);
-                    });
-                });
-                if (!pool.length) {
-                    showShareToast('Şu an önerilecek makale bulunamadı.');
-                    return;
-                }
-                const article = pool[Math.floor(Math.random() * pool.length)];
-                logArticleAction('Rastgele makale');
-                if (canReadInApp(article)) this.openArticle(article);
-                else window.open(window.safeExternalUrl(article.destination_url), '_blank', 'noopener');
-            } finally {
-                if (button) button.disabled = false;
-            }
         }
 
         // ---------- Veri ----------

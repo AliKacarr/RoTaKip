@@ -1,0 +1,112 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const {
+  PAGE_SIZE,
+  buildExcerpt,
+  buildMatcher,
+  createBookSearchService,
+  matchRanges,
+  testUnit
+} = require('../../../src/server/modules/books/book-search.service');
+
+const BOOKS = [
+  { slug: 'kuran-i-kerim', title: "Kur'an-ı Kerim", kind: 'kuran', unit: 'sure', contentVersion: 'k1' },
+  { slug: 'mealli-kuran-i-kerim', title: "Mealli Kur'an-ı Kerim", kind: 'kuran', unit: 'sure', contentOf: 'kuran-i-kerim', contentVersion: 'k1' },
+  {
+    slug: 'sozler', title: 'Sözler', kind: 'risale', unit: 'sayfa', firstPage: 4, lastPage: 6, contentVersion: 's1',
+    toc: [{ level: 1, title: 'Birinci Söz', page: 5 }]
+  }
+];
+
+const SECTIONS = [
+  {
+    book: 'kuran-i-kerim', index: 1, title: 'Fâtiha',
+    ayat: [{ n: 1, ar: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', meal: 'Rahmân ve rahîm olan Allah’ın adıyla.' }]
+  },
+  { book: 'sozler', index: 4, blocks: [{ t: 'h', text: 'Sözler' }] },
+  {
+    book: 'sozler', index: 5,
+    blocks: [
+      { t: 'p', text: 'İman hakikatleri Kur’ân’ın nurudur.' },
+      { t: 'p', text: 'Şükür, nimetin anahtarıdır; hakikî iman ise saadettir.' }
+    ]
+  }
+];
+
+function createService() {
+  const calls = { sections: 0 };
+  const bookService = {
+    listBooks: async () => BOOKS.map(({ toc: _toc, ...book }) => book),
+    getBook: async slug => BOOKS.find(book => book.slug === slug) || null
+  };
+  const getCollection = async () => ({
+    find(filter) {
+      calls.sections += 1;
+      return { toArray: async () => SECTIONS.filter(section => filter.book.$in.includes(section.book)) };
+    }
+  });
+  return { calls, service: createBookSearchService({ getCollection, bookService }) };
+}
+
+test('kitap araması: tırnak, şapka ve benzer harf ayarları sorguyu genişletir', () => {
+  const unit = 'Kur’ân’ın nurudur, şükür ve hakikî iman.';
+  assert.equal(testUnit(buildMatcher('kuran'), unit), true);
+  assert.equal(testUnit(buildMatcher('kuran', { quotes: '0' }), unit), false);
+  assert.equal(testUnit(buildMatcher('hakiki'), unit), true);
+  assert.equal(testUnit(buildMatcher('hakiki', { hats: '0' }), unit), false);
+  assert.equal(testUnit(buildMatcher('sukur'), unit), true);
+  assert.equal(testUnit(buildMatcher('sukur', { similar: '0' }), unit), false);
+  // Büyük/küçük harf Türkçe kurala göre: İ ↔ i, I ↔ ı.
+  assert.equal(testUnit(buildMatcher('iman', { similar: '0' }), 'İMAN'), true);
+  assert.equal(testUnit(buildMatcher('ışık', { similar: '0' }), 'IŞIK'), true);
+  // Kelime başında eşleşir: ek alabilir, kelimenin ortasında aranmaz.
+  assert.equal(testUnit(buildMatcher('iman'), 'imanın nuru'), true);
+  assert.equal(testUnit(buildMatcher('man'), 'imanın nuru'), false);
+  assert.deepEqual(buildMatcher('a'), { error: 'short' });
+  assert.deepEqual(buildMatcher('x'.repeat(101)), { error: 'long' });
+});
+
+test('kitap araması: tümü, aynen ve herhangi biri kipleri', () => {
+  const text = 'hakikat ve iman beraberdir';
+  assert.equal(testUnit(buildMatcher('iman hakikat'), text), true);
+  assert.equal(testUnit(buildMatcher('iman hakikat', { mode: 'exact' }), text), false);
+  assert.equal(testUnit(buildMatcher('ve iman', { mode: 'exact' }), text), true);
+  assert.equal(testUnit(buildMatcher('iman nur'), text), false);
+  assert.equal(testUnit(buildMatcher('iman nur', { mode: 'any' }), text), true);
+  // Arapçada harekeler ve elif biçimleri gözetilmez.
+  assert.equal(testUnit(buildMatcher('الرحمن'), 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ'), true);
+});
+
+test('kitap araması: alıntı ilk eşleşmenin çevresinden alınır, işaretler alıntıdaki yeri gösterir', () => {
+  const text = `${'önce '.repeat(30)}iman   hakikati ${'sonra '.repeat(50)}`;
+  const matcher = buildMatcher('iman hakikat');
+  const { excerpt, highlights } = buildExcerpt(text, matchRanges(matcher, text));
+  assert.ok(excerpt.startsWith('…') && excerpt.endsWith('…'));
+  assert.deepEqual(highlights.map(([from, to]) => excerpt.slice(from, to)), ['iman', 'hakikat']);
+});
+
+test('kitap araması: sonuçlar kitap sırasıyla, konum ve bölüm adıyla döner; içerik bir kez okunur', async () => {
+  const { calls, service } = createService();
+  service.warm();
+  const result = await service.search({ q: 'iman' });
+  assert.equal(result.total, 2);
+  assert.deepEqual(result.counts, { sozler: 2 });
+  assert.deepEqual(result.hits.map(hit => [hit.slug, hit.position, hit.location]), [
+    ['sozler', { page: 5, step: 1 }, 'Sayfa 5 · Birinci Söz'],
+    ['sozler', { page: 5, step: 2 }, 'Sayfa 5 · Birinci Söz']
+  ]);
+  assert.equal(result.next, null);
+
+  const quran = await service.search({ q: 'rahman', books: 'kuran-i-kerim' });
+  assert.deepEqual(quran.hits.map(hit => [hit.position, hit.location]), [[{ sure: 1, ayet: 1 }, 'Fâtiha · 1. ayet · Meal']]);
+  const arabic = await service.search({ q: 'الرحيم' });
+  assert.equal(arabic.hits[0].arabic, true);
+  // Mealli Kur'an aynı metni taşıdığından ayrıca aranmaz.
+  assert.equal((await service.search({ q: 'rahman', books: 'mealli-kuran-i-kerim' })).total, 0);
+  assert.equal(calls.sections, 1);
+  assert.deepEqual(await service.search({ q: ' ' }), { error: 'short' });
+  assert.equal(PAGE_SIZE, 30);
+});

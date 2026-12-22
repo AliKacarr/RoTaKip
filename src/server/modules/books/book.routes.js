@@ -2,6 +2,7 @@
 
 const { getContentCollection, isDatabaseNotReadyError } = require('../content/content-db');
 const { createBookService } = require('./book.service');
+const { createBookSearchService } = require('./book-search.service');
 
 // Güncellenen kitap içeriği önbellek süresi dolunca görünür.
 // İstemci `contentVersion` değişince indirilmiş paketini yeniler.
@@ -9,7 +10,8 @@ const LIST_CACHE_CONTROL = 'public, max-age=300';
 const SECTIONS_CACHE_CONTROL = 'public, max-age=600';
 
 function registerBookRoutes(app, {
-  bookService = createBookService({ getCollection: getContentCollection })
+  bookService = createBookService({ getCollection: getContentCollection }),
+  bookSearchService = createBookSearchService({ getCollection: getContentCollection, bookService })
 } = {}) {
   function respondWithFailure(res, error, logMessage) {
     res.setHeader('Cache-Control', 'no-store');
@@ -48,6 +50,34 @@ function registerBookRoutes(app, {
       return res.json({ success: true, ...glossary });
     } catch (error) {
       return respondWithFailure(res, error, 'Risale-i Nur lügati yüklenirken hata:');
+    }
+  });
+
+  // Kitaplık › Ara: kitapların metninde arama (book-search.service.js). `/api/books/:slug`'tan önce
+  // kaydedilir; "search" kitap adı sanılmasın.
+  // ?q=<sorgu>&books=<slug,slug>&mode=all|exact|any&quotes=0|1&hats=0|1&similar=0|1&offset=<n> ya da ?warm=1
+  app.get('/api/books/search', async (req, res) => {
+    try {
+      const { q, books, mode, quotes, hats, similar, offset } = req.query;
+      // `?warm=1`: arama ekranı açıldı; dizin arka planda hazırlanır, yanıt beklemez.
+      if (req.query.warm === '1') {
+        bookSearchService.warm();
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(204).end();
+      }
+      const result = await bookSearchService.search({
+        q: typeof q === 'string' ? q : '',
+        books: typeof books === 'string' ? books : '',
+        mode, quotes, hats, similar, offset
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      if (result.error) {
+        const message = result.error === 'long' ? 'Arama metni çok uzun.' : 'En az iki harf yazın.';
+        return res.status(400).json({ success: false, message });
+      }
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      return respondWithFailure(res, error, 'Kitaplarda arama yapılırken hata:');
     }
   });
 

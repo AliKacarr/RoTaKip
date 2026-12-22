@@ -191,6 +191,33 @@ body:has(.book-drawer) {
 
 .book-drawer-search input::placeholder { color: var(--drawer-muted); }
 
+/* Tarayıcının temizleme düğmesi yerine temaya uyan kendi düğmemiz (book-drawer.js searchBox); kutu boşken gizlenir. */
+.book-drawer-search input::-webkit-search-cancel-button,
+.book-drawer-search input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.book-drawer .book-drawer-search-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -6px;
+  border-radius: 50%;
+  color: var(--drawer-muted);
+  font-size: 16px;
+}
+
+.book-drawer .book-drawer-search-clear:active {
+  background: var(--drawer-active);
+}
+
+.book-drawer-search input:placeholder-shown + .book-drawer-search-clear {
+  display: none;
+}
+
 .book-drawer-list {
   position: relative;
   flex: 1;

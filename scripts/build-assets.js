@@ -191,7 +191,7 @@ const bundles = {
     css: [
       'shared/bottom-sheet.css', 'features/articles/articles.css', 'features/articles/books.css',
       'features/articles/book-tools.css', 'features/articles/book-icons.css', 'features/articles/book-drawer.css',
-      'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css'
+      'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css'
     ],
     js: [
       'shared/bottom-sheet.js', 'features/articles/book-downloads.js',
@@ -200,7 +200,7 @@ const bundles = {
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-search-sheet.js',
       'features/articles/book-tools.js',
       'features/articles/book-appearance.js', 'features/articles/book-risale-paragraphs.js', 'features/articles/book-risale.js',
-      'features/articles/book-saved.js', 'features/articles/books.js', 'features/articles/articles.js'
+      'features/articles/book-saved.js', 'features/articles/book-search.js', 'features/articles/books.js', 'features/articles/articles.js'
     ]
   }
 };

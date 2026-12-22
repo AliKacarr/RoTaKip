@@ -204,5 +204,5 @@
         return { reset, showHistory, hideHistory, remember };
     }
 
-    window.RoTaKipBookSearchSheet = { create, settle, addToHistory };
+    window.RoTaKipBookSearchSheet = { create, settle, addToHistory, readHistory, writeHistory };
 })();

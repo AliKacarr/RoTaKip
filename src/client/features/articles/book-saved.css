@@ -5,9 +5,21 @@
   height: min(78dvh, 680px);
 }
 
-html[data-keyboard-open] .book-saved-sheet.rk-sheet {
-  height: calc(100vh - 16px);
-  height: calc(100dvh - 16px);
+/* Arama kutusuna dokunup klavye açılınca panel yukarı kaymaz, yerinde kalır: ortak alt panelin
+   --keyboard-inset dolgusu burada kullanılmaz. Klavyenin örttüğü kısım yalnızca listeye alt dolgu olarak
+   eklenir; böylece son satırlar da kaydırılarak klavyenin üstüne getirilebilir. */
+.rk-sheet-backdrop:has(> .book-saved-sheet) {
+  padding-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .rk-sheet-backdrop:has(> .book-saved-sheet) {
+    padding-bottom: 0;
+  }
+
+  .book-saved-sheet.rk-sheet {
+    padding-bottom: 0;
+  }
 }
 
 .book-saved-sheet .rk-sheet-body {
@@ -39,7 +51,7 @@ html[data-keyboard-open] .book-saved-sheet.rk-sheet {
 
 .book-saved .book-drawer-list {
   min-height: 0;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--keyboard-inset, 0px)));
 }
 
 .book-saved-meaning {

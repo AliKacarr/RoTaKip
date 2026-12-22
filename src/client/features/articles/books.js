@@ -172,6 +172,34 @@
         return routes && Object.hasOwn(routes, list) ? routes[list] : null;
     }
 
+    // `?arama=<sorgu>`: kitaplarda arama görünümü (book-search.js). Sorgu boş olabilir.
+    function readSearchRoute() {
+        if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return null;
+        const params = new URLSearchParams(window.location.search);
+        return params.has('arama') ? String(params.get('arama')).trim().slice(0, 100) : null;
+    }
+
+    // Tefeül: Risale-i Nur'dan rastgele bir sayfa. Kitaplar sayfa sayılarıyla tartılır (her sayfa eşit şanslı);
+    // her kitabın ilk sayfası (iç kapak) dışarıda kalır.
+    function pickTefeulPage(books, random = Math.random()) {
+        const candidates = books
+            .filter(book => book.kind === 'risale' && !book.contentOf && Number.isInteger(book.firstPage) && book.lastPage > book.firstPage)
+            .map(book => ({ book, count: book.lastPage - book.firstPage }));
+        const total = candidates.reduce((sum, item) => sum + item.count, 0);
+        if (!total) return null;
+        let index = Math.min(total - 1, Math.floor(random * total));
+        for (const { book, count } of candidates) {
+            if (index < count) return { slug: book.slug, page: book.firstPage + 1 + index };
+            index -= count;
+        }
+        return null;
+    }
+
+    function randomFraction() {
+        if (window.crypto?.getRandomValues) return window.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+        return Math.random();
+    }
+
     function routeUrl(route) {
         const params = new URLSearchParams({ kitap: route.slug });
         if (route.sure) {
@@ -371,6 +399,7 @@
             this.translationSelect = this.page.querySelector('[data-book-translation]');
             this.settingsMenu = this.page.querySelector('#libraryReaderSettings');
             this.tools = window.RoTaKipBookTools.create(this, MUSHAF_PAGE_COUNT);
+            this.search = window.RoTaKipLibrarySearch?.create(this) || null;
             this.appearance = appearance.create(this, () => writeJson(SETTINGS_KEY, this.settings));
             this.appearance.apply();
 
@@ -941,7 +970,8 @@
 
         // Kitap panelinden kitabı aç: kaldığı yerden (yoksa baştan).
         // `position` verilirse (Toplama'daki bir parça gibi) kitap o yerde açılır.
-        async openBook(slug, position) {
+        // `replace`: arama sonucundan, geri dönülmesi istenmeyen açılış (arama kaydının yerine geçer).
+        async openBook(slug, position, { replace = false } = {}) {
             const listed = this.books.find(book => book.slug === slug);
             let book = listed;
             try {
@@ -954,14 +984,16 @@
             // Panelin geçmiş kaydı silindikten sonra gezinilir: geçmişte fazladan kayıt kalmaz.
             await this.hideSheet();
             const target = position?.sure ? { slug, sure: position.sure, ayet: position.ayet }
-                : position?.page ? { slug, page: position.page, step: book.unit === 'vakit' ? position.step : null } : null;
-            this.navigate(target || startRoute(book));
+                : position?.page ? { slug, page: position.page, step: positiveInt(position.step) } : null;
+            this.navigate(target || startRoute(book), { replace });
         }
 
-        navigate(route) {
-            if (this.currentView() === 'home') this.manager.scrollMemory.set('home', window.scrollY);
-            if (this.currentView() === 'book-reader') this.detachReader();
-            window.history.pushState({ [HISTORY_MARKER]: true }, '', routeUrl(route));
+        navigate(route, { replace = false } = {}) {
+            const view = this.currentView();
+            if (view === 'home' || view === 'book-search') this.manager.scrollMemory.set(view, window.scrollY);
+            if (view === 'book-reader') this.detachReader();
+            if (replace) window.history.replaceState(window.history.state, '', routeUrl(route));
+            else window.history.pushState({ [HISTORY_MARKER]: true }, '', routeUrl(route));
             window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
             this.show(this.manager, { animate: true });
         }
@@ -981,6 +1013,51 @@
             return Boolean(readSavedRoute());
         }
 
+        hasSearchRoute() {
+            return Boolean(this.search) && readSearchRoute() !== null;
+        }
+
+        // Ana sayfadaki arama kutusu: arama görünümü açılır, klavye aynı dokunuşla gelsin diye kutu hemen odaklanır.
+        openSearch() {
+            if (!this.search || this.openSheet || this.swallowPop) return;
+            this.manager.scrollMemory.set('home', window.scrollY);
+            window.history.pushState({ [HISTORY_MARKER]: true }, '', `${TAB_PATH}?arama=`);
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            this.showSearch('', { animate: true, focus: true });
+        }
+
+        showSearch(query, options = {}) {
+            this.manager.setView('book-search', options);
+            this.search.show(query, { focus: options.focus });
+            const top = this.manager.scrollMemory.get('book-search');
+            if (!options.focus && top) window.scrollTo({ top, left: 0, behavior: 'auto' });
+            return true;
+        }
+
+        // Tefeül düğmesi: fan döner, ardından Risale-i Nur'dan rastgele bir sayfa açılır.
+        async openTefeul(button) {
+            if (this.openSheet || this.swallowPop || this.tefeulBusy) return;
+            this.tefeulBusy = true;
+            try {
+                let books = this.books;
+                if (!pickTefeulPage(books)) books = await this.loadList();
+                const target = pickTefeulPage(books, randomFraction());
+                if (!target) throw new Error('Risale-i Nur kitapları bulunamadı');
+                if (button && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+                    button.classList.add('is-spinning');
+                    await new Promise(resolve => window.setTimeout(resolve, 650));
+                    button.classList.remove('is-spinning');
+                }
+                if (this.currentView() !== 'home') return;
+                await this.openBook(target.slug, { page: target.page });
+            } catch (error) {
+                console.warn('Tefeül açılamadı:', error);
+                this.showToast('Kitaplar alınamadı. İnternet bağlantınızı kontrol edin.');
+            } finally {
+                this.tefeulBusy = false;
+            }
+        }
+
         // İşaretlerim / Toplamalarım paneli; açık başka bir panel varsa önce kapanır.
         async openSaved(kind) {
             if (this.swallowPop) return;
@@ -993,6 +1070,8 @@
         async show(manager, options = {}) {
             if (!this.manager) this.attach(manager);
             const route = readRoute();
+            const search = route ? null : readSearchRoute();
+            if (search !== null && this.search) return this.showSearch(search, options);
             if (!route) {
                 const saved = readSavedRoute();
                 window.history.replaceState({}, '', TAB_PATH);
@@ -1015,6 +1094,7 @@
                 this.openedBookSlug = null;
                 this.detachReader();
             }
+            if (name !== 'book-search') this.search?.leave();
             if (name === 'home') this.renderRecent();
             if (name !== 'home' || this.openSheet?.element?.matches('.library-tafsir-sheet, .book-footnote-sheet, .book-appearance-sheet')) {
                 this.hideSheet(this.openSheet, { passive: true });
@@ -1026,6 +1106,7 @@
             this.sequence++;
             if (readRoute()?.slug !== this.openedBookSlug) this.openedBookSlug = null;
             this.detachReader();
+            this.search?.leave();
             this.hideSheet(this.openSheet, { passive: true });
             this.closeSettings();
         }
@@ -1069,7 +1150,8 @@
                     if (target.page) return await this.openMushafPage(Math.min(target.page, MUSHAF_PAGE_COUNT), null, sequence, this.kuranView());
                     return await this.openSure(target.sure || 1, target.ayet, sequence);
                 }
-                const block = book.unit === 'vakit' && target.step ? target.step - 1 : null;
+                // Adım: vakitte metin içindeki yer, diğer kitaplarda paragraf (arama sonucu, Toplama parçası).
+                const block = target.step ? target.step - 1 : null;
                 await this.openPage(target.page || book.firstPage, block, sequence);
                 return true;
             } catch (error) {
@@ -1969,6 +2051,15 @@
                 this.openBook(open.dataset.bookOpen);
                 return;
             }
+            const tefeul = target.closest('[data-library-tefeul]');
+            if (tefeul) {
+                this.openTefeul(tefeul);
+                return;
+            }
+            if (target.closest('[data-library-search-open]')) {
+                this.openSearch();
+                return;
+            }
             const scroller = target.closest('[data-recent-scroll]');
             if (scroller) {
                 this.scrollRecent(Number(scroller.dataset.recentScroll) || 1);
@@ -2020,4 +2111,5 @@
     }
 
     window.RoTaKipLibraryBooks = new LibraryBooks();
+    window.RoTaKipLibraryBooks.pickTefeulPage = pickTefeulPage;
 })();
