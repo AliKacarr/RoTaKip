@@ -12,7 +12,7 @@
     const COLLAPSE_MS = 4000;
     // Eğim: başlangıç açısının çevresindeki bu kadar derece boşta sayılır; FULL_TILT derecede en yüksek hıza varılır.
     const DEAD_ZONE = 3;
-    const FULL_TILT = 25;
+    const FULL_TILT = 18;
     // Bu süre içinde eğim okunamazsa cihazda algılayıcı yok sayılır.
     const SENSOR_WAIT_MS = 1500;
 
@@ -28,13 +28,13 @@
         return event.beta;
     }
 
-    // Başlangıca göre yatırma açısı → hız. Öne yatırınca aşağı, geri kaldırınca yukarı kayar; küçük eğimde
-    // ince ayar yapılabilsin diye hız açıyla doğrusal değil, yavaş başlayarak artar.
+    // Başlangıca göre yatırma açısı → hız. Yalnız öne yatırınca aşağı kayar; geri yatırınca durur (yukarı
+    // kaymaz). Küçük eğimde ince ayar yapılabilsin diye hız açıyla doğrusal değil, yavaş başlayarak artar.
     function tiltSpeed(tilt) {
-        const size = Math.abs(tilt) - DEAD_ZONE;
+        const size = tilt - DEAD_ZONE;
         if (size <= 0) return 0;
         const ratio = Math.min(1, size / (FULL_TILT - DEAD_ZONE));
-        return Math.sign(tilt) * MAX_SPEED * ratio ** 1.5;
+        return MAX_SPEED * ratio ** 1.5;
     }
 
     function tiltAvailable() {
@@ -199,7 +199,7 @@
                     const before = window.scrollY;
                     window.scrollBy(0, pixels);
                     offset -= pixels;
-                    // Kitabın sonu: dokunarak kaydırmada durulur; eğimde kullanıcı telefonu geri kaldırabilir.
+                    // Kitabın sonu: dokunarak kaydırmada durulur; eğimde telefon geri kaldırılınca kayma zaten durur.
                     if (window.scrollY === before && mode === 'touch' && pixels > 0 && !waiting()) {
                         pause();
                         return;
@@ -309,6 +309,8 @@
             root.hidden = true;
             root.classList.remove('is-collapsed');
             syncHost();
+            // Kaydırma bitince Fihrist ve üst çubuk (sakin kipte çekilmişlerdi) geri gelir.
+            host.classList.remove('is-quiet');
         }
 
         // Okuyucunun tıklama yöneticisinden gelir; çubuk dışındaki tıklamalarda false döner.

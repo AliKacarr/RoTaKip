@@ -5,9 +5,9 @@
   /* book-tools.css'teki .book-shortcuts ile aynı alt boşluk ve düğme yüksekliği (Araçlar / Fihrist). */
   --shortcut-bottom: calc(var(--foot-height) + 18px);
   --shortcut-height: 46px;
-  --bar-height: var(--shortcut-height);
-  /* Çubuğun içindeki yuvarlak düğmeler: kenarlardan 4px içeride, çubukla eş merkezli. */
-  --inner: calc(var(--bar-height) - 8px);
+  --bar-height: 60px;
+  /* Çubuğun içindeki yuvarlak düğmeler: kenarlardan 8px içeride, çubukla eş merkezli. */
+  --inner: calc(var(--bar-height) - 16px);
 }
 
 .library-reader.is-dark .book-autoscroll {
@@ -27,7 +27,7 @@
   height: var(--bar-height);
   margin-inline: auto;
   box-sizing: border-box;
-  padding: 0 4px;
+  padding: 0 8px;
   border-radius: calc(var(--bar-height) / 2);
   background: var(--book-surface);
   box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
@@ -65,7 +65,7 @@
 }
 
 .book-autoscroll .book-autoscroll-play i {
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .book-autoscroll-tilt {
@@ -73,7 +73,7 @@
   min-width: 0;
   padding-inline: 8px;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 450;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -88,7 +88,7 @@
 }
 
 .book-autoscroll-speed button {
-  width: 30px;
+  width: 34px;
   color: var(--book-ink);
 }
 
@@ -98,14 +98,14 @@
 }
 
 .book-autoscroll-speed i {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .book-autoscroll output {
   min-width: 2em;
   padding-right: 2px;
   color: var(--book-muted);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -129,7 +129,7 @@
   content: '';
   position: absolute;
   top: 50%;
-  height: 14px;
+  height: 18px;
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -228,7 +228,7 @@
   font-size: 18px;
 }
 
-/* Küçülmüş hali: metni örtmeyen, yarı saydam yuvarlak duraklat düğmesi. */
+/* Küçülmüş hali: metni örtmeyen, Araçlar düğmesi gibi şeffaf zeminli yuvarlak duraklat düğmesi. */
 .book-autoscroll .book-autoscroll-bubble {
   position: fixed;
   z-index: 44;
@@ -236,16 +236,25 @@
   bottom: var(--shortcut-bottom);
   width: var(--shortcut-height);
   height: var(--shortcut-height);
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  color: color-mix(in srgb, var(--book-ink) 72%, transparent);
-  background: color-mix(in srgb, var(--book-surface) 40%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  animation: book-autoscroll-in 200ms cubic-bezier(.2, .75, .25, 1) both;
+  color: var(--book-ink);
+  background: var(--book-surface);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 18%);
+  opacity: .35;
+  animation: book-autoscroll-bubble-in 200ms cubic-bezier(.2, .75, .25, 1) both;
 }
 
-/* Çubuk açıkken Fihrist ve Araçlar aynı yerde olduğundan çekilir; küçülünce Araçlar yine soluk görünür. */
-.has-autoscroll-bar .book-shortcuts button,
+.book-autoscroll .book-autoscroll-bubble i {
+  color: var(--book-muted);
+  font-size: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-autoscroll .book-autoscroll-bubble:hover {
+    opacity: 1;
+  }
+}
+
+/* Kaydırma açıkken Fihrist çekilir (Araçlar soluk kalır). */
 .has-autoscroll .book-shortcuts [data-book-toc] {
   transform: scale(.35, .86);
   opacity: 0;
@@ -256,6 +265,22 @@
 
 body:has(#tabContent > .tab-view-library .library-reader.has-autoscroll-bar:not([hidden])) .share-toast {
   bottom: calc(var(--foot-height, 26px) + 90px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Dar ekranda çubuk kenardan kenara uzanır; Araçlar kesişmesin diye çubuğun üstüne çıkar: çubuğun üst
+   kenarı (alttan 18px + (çubuk 60px + düğme 46px) / 2) + 12px boşluk. Geniş ekranda çubuk ortada kalır. */
+@media (max-width: 1023px) {
+  .book-shortcuts {
+    transition: bottom 240ms cubic-bezier(.2, .75, .25, 1);
+  }
+
+  .has-autoscroll-bar .book-shortcuts {
+    bottom: calc(var(--foot-height) + 18px + 65px);
+  }
+
+  body:has(#tabContent > .tab-view-library .library-reader.has-autoscroll-bar:not([hidden])) .share-toast {
+    bottom: calc(var(--foot-height, 26px) + 146px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Araçlar › Kaydır: biçim menüsü Kaydır satırının üstünde açılır (yeri book-tools.js'te ölçülür). */
@@ -296,6 +321,13 @@ body:has(#tabContent > .tab-view-library .library-reader.has-autoscroll-bar:not(
 }
 
 @keyframes book-autoscroll-in {
+  from {
+    opacity: 0;
+    transform: scale(.9);
+  }
+}
+
+@keyframes book-autoscroll-bubble-in {
   from {
     opacity: 0;
     transform: scale(.9);
