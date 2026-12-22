@@ -123,16 +123,27 @@
             return true;
         }
 
-        function syncAndroidGestures(enabled) {
+        // Eski uygulama sürümlerinde eklentinin yeni yöntemleri hiç yoktur (undefined): çağrı yalnız yöntem
+        // varsa yapılır; yoksa okuyucu açılırken/kapanırken TypeError fırlar ve sayfa yükleme yarıda kalır.
+        function callReaderPlugin(method, options) {
             if (!window.Capacitor?.isPluginAvailable?.('BookReaderGestures')) return;
-            window.Capacitor.Plugins.BookReaderGestures.setReading({ enabled }).catch(() => {});
+            const plugin = window.Capacitor.Plugins?.BookReaderGestures;
+            if (typeof plugin?.[method] !== 'function') return;
+            try {
+                Promise.resolve(plugin[method](options)).catch(() => {});
+            } catch (_error) {
+                // Yerel çağrı hatası okuyucuyu durdurmaz.
+            }
+        }
+
+        function syncAndroidGestures(enabled) {
+            callReaderPlugin('setReading', { enabled });
         }
 
         // Android'de cihazın Kopyala/Paylaş paneli gizlenir; metin kutularında (not, arama) açık kalır
-        // ki yapıştırma çalışsın. Eski uygulama sürümlerinde yöntem yoktur, hata yutulur.
+        // ki yapıştırma çalışsın. Uygulama 1.5.6 ve öncesinde bu yöntem yoktur.
         function syncSelectionMenu(hidden) {
-            if (!window.Capacitor?.isPluginAvailable?.('BookReaderGestures')) return;
-            window.Capacitor.Plugins.BookReaderGestures.setSelectionMenu({ hidden }).catch(() => {});
+            callReaderPlugin('setSelectionMenu', { hidden });
         }
 
         const isTextField = node => Boolean(node?.closest?.('input, textarea'));
