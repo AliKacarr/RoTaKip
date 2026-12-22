@@ -167,26 +167,75 @@
         }
     }
 
+    // Kaydedilen işaretin ilk satırına, sayfanın sağ kenarında duran küçük bir bayrak koyar.
+    // Bayrak metne boş bir satır içi öğe olarak girer: metni (textContent) değiştirmez, konumu
+    // ise bulunduğu satırdan alır; böylece yazı boyutu değişince de doğru satırda kalır.
+    function placeFlag(block, part, item) {
+        const { start, text } = part;
+        if (!Number.isInteger(start) || start < 0 || !text || typeof text !== 'string') return;
+        if (block.textContent.slice(start, start + text.length).replace(/\u00a0/g, ' ') !== text.replace(/\u00a0/g, ' ')) return;
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        let cursor = 0;
+        let target;
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (node.length && start < cursor + node.length) {
+                target = { node, offset: start - cursor };
+                break;
+            }
+            cursor += node.length;
+        }
+        if (!target) return;
+        const flag = element('span', 'book-flag');
+        flag.dataset.bookFlag = item.id;
+        flag.setAttribute('role', 'button');
+        flag.setAttribute('aria-label', 'İşaret');
+        const icon = element('i', 'fa-solid fa-bookmark');
+        icon.setAttribute('aria-hidden', 'true');
+        flag.append(icon);
+        const range = document.createRange();
+        range.setStart(target.node, target.offset);
+        range.setEnd(target.node, target.offset);
+        range.insertNode(flag);
+        block.classList.add('has-book-flag');
+    }
+
     function decorateBlocks(root, items, prepareText) {
         const parents = new Set();
         for (const mark of root.querySelectorAll('[data-book-mark]')) {
             parents.add(mark.parentNode);
             mark.replaceWith(...mark.childNodes);
         }
+        for (const flag of root.querySelectorAll('[data-book-flag]')) {
+            parents.add(flag.parentNode);
+            flag.closest(BLOCKS)?.classList.remove('has-book-flag');
+            flag.remove();
+        }
         for (const parent of parents) parent.normalize();
         prepareText?.(root);
         const index = new Map();
+        const flags = new Map();
         for (const item of [...items].reverse()) {
-            if (!['highlight', 'note'].includes(item.type) || !Array.isArray(item.parts)) continue;
+            if (!Array.isArray(item.parts)) continue;
+            if (item.type === 'bookmark') {
+                const part = item.parts[0];
+                if (!part?.key) continue;
+                if (!flags.has(part.key)) flags.set(part.key, []);
+                flags.get(part.key).push({ part, item });
+                continue;
+            }
+            if (!['highlight', 'note'].includes(item.type)) continue;
             for (const part of item.parts) {
                 if (!part?.key) continue;
                 if (!index.has(part.key)) index.set(part.key, []);
                 index.get(part.key).push({ part, item });
             }
         }
-        if (!index.size) return;
+        if (!index.size && !flags.size) return;
         for (const block of root.matches?.(BLOCKS) ? [root] : root.querySelectorAll(BLOCKS)) {
-            for (const { part, item } of index.get(blockKey(block)) || []) markPart(block, part, item);
+            const key = blockKey(block);
+            for (const { part, item } of index.get(key) || []) markPart(block, part, item);
+            for (const { part, item } of flags.get(key) || []) placeFlag(block, part, item);
         }
     }
 
@@ -225,7 +274,7 @@
                 // Lügat paneli üste sabittir; offsetHeight açılış animasyonunun dönüşümünden etkilenmez.
                 (host.querySelector('.book-glossary:not([hidden])')?.offsetHeight || 0) + 6);
             const max = Math.max(top + 8, bottom - bar.offsetHeight - 40);
-            const before = anchor.top - window.scrollY - bar.offsetHeight - 16;
+            const before = anchor.top - window.scrollY - bar.offsetHeight - 24;
             const after = anchor.bottom - window.scrollY + 28;
             const y = before >= edge || after > max ? before : after;
             bar.style.top = Math.min(max, Math.max(edge, y)) + 'px';
@@ -267,11 +316,13 @@
         function saveExcerpt(type) {
             if (!save(type)) return;
             close();
+            if (type === 'bookmark') decorate();
             toast(type === 'bookmark' ? 'Okuma yeri işaretlendi.' : 'Alıntı Toplama’ya eklendi.');
         }
 
         function actions() {
             const color = record('highlight')?.color;
+            const flagged = record('bookmark');
             const highlight = button('Vurgula', () => palette({}), 'book-selection-color');
             highlight.firstChild.style.backgroundColor = Object.hasOwn(COLORS, color) ? color : DEFAULT_COLOR;
             render('actions',
@@ -279,7 +330,9 @@
                 button('Not', editNote, 'fa-solid fa-pencil'),
                 button('Kopyala', () => { copy(active.text, toast); close(); }, 'fa-regular fa-copy'),
                 button('Paylaş', () => { share(active.text, toast); close(); }, 'fa-solid fa-share-nodes'),
-                button('İşaretle', () => saveExcerpt('bookmark'), 'fa-regular fa-bookmark'),
+                flagged
+                    ? button('İşareti kaldır', () => remove(flagged), 'fa-solid fa-bookmark', true)
+                    : button('İşaretle', () => saveExcerpt('bookmark'), 'fa-regular fa-bookmark'),
                 button('Tümü', more, 'fa-solid fa-table-cells-large')
             );
         }
@@ -308,7 +361,7 @@
             if (!api.remove(item.id)) return;
             close();
             decorate();
-            toast(item.type === 'note' ? 'Not silindi.' : 'Vurgu kaldırıldı.');
+            toast({ note: 'Not silindi.', bookmark: 'İşaret kaldırıldı.' }[item.type] || 'Vurgu kaldırıldı.');
         }
 
         function editNote() {
@@ -403,10 +456,10 @@
 
         function bookClick(event) {
             if (window.getSelection()?.isCollapsed === false) return;
-            const mark = event.target.closest('[data-book-mark]');
+            const mark = event.target.closest('[data-book-mark], [data-book-flag]');
             if (!mark) return close();
             event.stopPropagation();
-            const item = api.items().find(entry => entry.id === mark.dataset.bookMark);
+            const item = api.items().find(entry => entry.id === (mark.dataset.bookMark || mark.dataset.bookFlag));
             if (!item) return close();
             const { text, parts, position } = item;
             show({ text, parts, position }, mark.getBoundingClientRect(), false);

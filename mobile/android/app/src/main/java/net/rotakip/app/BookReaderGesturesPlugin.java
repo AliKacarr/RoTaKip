@@ -40,6 +40,17 @@ public class BookReaderGesturesPlugin extends Plugin {
         });
     }
 
+    // Okuyucuda metin seçilince cihazın Kopyala/Paylaş/Tümünü seç paneli yerine sitenin kendi
+    // araç çubuğu görünür; seçim tutamaçları açık kalır (MainActivity.onWindowStartingActionMode).
+    @PluginMethod
+    public void setSelectionMenu(PluginCall call) {
+        final boolean hidden = Boolean.TRUE.equals(call.getBoolean("hidden"));
+        getActivity().runOnUiThread(() -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).setSelectionMenuHidden(hidden);
+            call.resolve();
+        });
+    }
+
     private void registerBackCallback() {
         backCallback = new OnBackPressedCallback(false) {
             private boolean fromLeft;

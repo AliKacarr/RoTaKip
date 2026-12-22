@@ -4,6 +4,9 @@ import android.content.Intent;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.ActionMode;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -86,6 +89,53 @@ public class MainActivity extends BridgeActivity {
                 + "if(typeof window.navigateRoTaKip==='function')window.navigateRoTaKip('/tesbihat');"
                 + "else location.href='/tesbihat';})();",
             null));
+    }
+
+    private boolean hideSelectionMenu;
+
+    void setSelectionMenuHidden(boolean hidden) {
+        hideSelectionMenu = hidden;
+    }
+
+    // Kitap okuyucuda metin seçimi sitenin kendi araç çubuğuyla yönetilir. WebView'in yüzen
+    // Kopyala/Paylaş paneli için gerçek bir ActionMode açılmaz, yerine boş bir kabuk verilir:
+    // null dönmek WebView'in seçimi hemen silmesine yol açar, boş kabukta ise seçim ve tutamaçlar kalır.
+    @Override
+    public ActionMode onWindowStartingActionMode(ActionMode.Callback callback, int type) {
+        if (hideSelectionMenu && type == ActionMode.TYPE_FLOATING) return new HiddenActionMode(callback);
+        return super.onWindowStartingActionMode(callback, type);
+    }
+
+    private static final class HiddenActionMode extends ActionMode {
+        private final ActionMode.Callback callback;
+        private CharSequence title;
+        private CharSequence subtitle;
+        private View customView;
+        private boolean finished;
+
+        HiddenActionMode(ActionMode.Callback callback) {
+            this.callback = callback;
+        }
+
+        @Override public int getType() { return TYPE_FLOATING; }
+        @Override public void setTitle(CharSequence value) { title = value; }
+        @Override public void setTitle(int resId) { }
+        @Override public void setSubtitle(CharSequence value) { subtitle = value; }
+        @Override public void setSubtitle(int resId) { }
+        @Override public void setCustomView(View view) { customView = view; }
+        @Override public void invalidate() { }
+        @Override public Menu getMenu() { return null; }
+        @Override public CharSequence getTitle() { return title; }
+        @Override public CharSequence getSubtitle() { return subtitle; }
+        @Override public View getCustomView() { return customView; }
+        @Override public MenuInflater getMenuInflater() { return null; }
+
+        @Override
+        public void finish() {
+            if (finished) return;
+            finished = true;
+            callback.onDestroyActionMode(this);
+        }
     }
 
     private boolean bookReader;

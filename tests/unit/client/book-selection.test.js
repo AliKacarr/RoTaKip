@@ -10,6 +10,7 @@ const source = readFileSync(resolve(__dirname, '../../../src/client/features/art
 
 function setup(navigator = {}) {
   const marks = [];
+  const flags = [];
   const items = [];
   const lookups = [];
   const messages = [];
@@ -29,12 +30,12 @@ function setup(navigator = {}) {
   let page = '241';
   const block = {
     dataset: { block: '4' }, nodeType: 1, textContent: 'elem,  elem, dert',
-    classList: { contains: () => false },
+    classList: { contains: () => false, add() {}, remove() {} },
     getClientRects: () => [{}], contains: () => true,
     closest: key => key === '[data-page]' ? { dataset: { page } } : block
   };
   body.contains = node => node === block;
-  body.querySelectorAll = key => key === '[data-book-mark]' ? [] : [block];
+  body.querySelectorAll = key => key.startsWith('[data-book-') ? [] : [block];
   function range() {
     return {
       commonAncestorContainer: block, startContainer: block, endContainer: block,
@@ -43,6 +44,7 @@ function setup(navigator = {}) {
       setStart(node, offset) { this.start = offset; this.value = node.data; },
       setEnd(node, offset) { this.end = offset; },
       toString() { return (this.value || block.textContent).slice(this.start, this.end); },
+      insertNode(node) { flags.push(node); },
       surroundContents(mark) { marks.push({ mark, text: this.toString(), offset: this.start }); }
     };
   }
@@ -90,7 +92,7 @@ function setup(navigator = {}) {
     selection.getRangeAt = () => ({ ...range(), startOffset, endOffset });
     document.selectionchange();
   }
-  return { ...selectionTools, toast, messages, api, bar, tools, items, marks, lookups,
+  return { ...selectionTools, toast, messages, api, bar, tools, items, marks, flags, lookups,
     select, click, block, setPage: value => { page = value; } };
 }
 
@@ -196,6 +198,20 @@ test('not, işaret ve toplama kaydı aynı alıntıda birbirinden bağımsız ka
   assert.deepEqual(items.map(item => item.type), ['note', 'bookmark', 'collection']);
   assert.ok(items.every(item => item.text === 'elem, dert' && item.position.page === 241));
   assert.deepEqual(lookups, []);
+});
+
+test('işaretlenen alıntının satırına bayrak konur, aynı alıntıda işaret kaldırılabilir', () => {
+  const { select, click, items, flags, tools, bar } = setup();
+  select(7, 17);
+  click('İşaretle');
+  assert.equal(items.length, 1);
+  assert.equal(flags.length, 1);
+  assert.equal(flags[0].dataset.bookFlag, items[0].id);
+  select(7, 17);
+  click('İşareti kaldır');
+  assert.equal(items.length, 0);
+  assert.equal(tools.isOpen(), false);
+  assert.equal(bar.hidden, true);
 });
 
 test('kaydedilemeyen vurguda metin değiştirilmez ve seçim araçları açık kalır', () => {

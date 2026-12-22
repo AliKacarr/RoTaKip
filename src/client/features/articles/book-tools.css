@@ -155,7 +155,9 @@
    Panel kapanırken Araçlar hemen geri gelir. */
 .is-quiet .book-shortcuts [data-book-toc]:not(:focus-visible),
 .book-controls:has(.book-overlay:not([hidden], .is-closing)) .book-shortcuts [data-reader-tool="tools"],
-.library-reader:has(.book-selection:not([hidden])) .book-shortcuts button {
+.library-reader:has(.book-selection:not([hidden])) .book-shortcuts button,
+/* Kitap ekle / Açık kitaplar panelleri Fihrist'i de örter (panel Fihrist'in üstünde durur). */
+.book-controls:has(.book-overlay:not([hidden], .is-closing)[data-mode="add"], .book-overlay:not([hidden], .is-closing)[data-mode="tabs"]) .book-shortcuts [data-book-toc] {
   transform: scale(.35, .86);
   opacity: 0;
   visibility: hidden;
@@ -202,7 +204,7 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .share-t
 
 /* Uzun sonuçlarda üst çubuk arama başlığını ve Kapat düğmesini örtmesin. */
 .library-reader:has(.book-overlay:not([hidden], [data-mode="search"])) .library-reader-bar,
-.library-reader:has(.book-overlay:not([hidden])) .book-shortcuts {
+.library-reader:has(.book-overlay:not([hidden])[data-mode="tools"], .book-overlay:not([hidden])[data-mode="jump"]) .book-shortcuts {
   z-index: 1061;
 }
 
@@ -218,6 +220,11 @@ body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .share-t
   background: rgb(0 0 0 / 31%);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Üst çubuk panelin üstünde kaldığından (z-index) panel çubuğun altından başlar; yüksekliği book-tools.js ölçer. */
+.book-overlay:not([data-mode="search"]) {
+  padding-top: calc(var(--book-bar-bottom, 0px) + 12px);
 }
 
 .book-tools, .book-picker {
@@ -681,13 +688,11 @@ body:has(.book-overlay:not([hidden], .is-closing)) {
     z-index: 42;
   }
 
-  /* Klavye boşluğu dış katmanda kalır. Panelin max-height sınırı yalnızca
-     seçilen boy klavyenin üstüne sığmadığında devreye girer. */
+  /* Arama panelinde klavye açılınca panel yukarı kaymaz, yerinde kalır (--keyboard-inset kullanılmaz). */
   .book-overlay[data-mode="search"] {
     container: book-search / size;
-    padding: 24px 0 var(--keyboard-inset, 0px);
+    padding: 24px 0 0;
     overflow: hidden;
-    transition: padding-bottom .28s ease;
   }
 
   .book-overlay[data-mode="search"] .book-picker {

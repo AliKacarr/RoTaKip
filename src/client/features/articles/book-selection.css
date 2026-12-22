@@ -240,3 +240,39 @@
     color: #fff;
   }
 }
+
+/* Kaydedilen işaretin satırında, okuma alanının sağ kenarında duran kırmızı bayrak. */
+.library-reader-body .has-book-flag {
+  position: relative;
+}
+
+.book-flag {
+  position: absolute;
+  right: calc(-1 * var(--book-inset, 12px));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #d32f2f;
+  color: #fff;
+  font: 13px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Görünen daire küçük kalır; dokunma alanı görünmez bir katmanla genişler. */
+.book-flag::before {
+  content: '';
+  position: absolute;
+  inset: -14px -8px -14px -20px;
+}
+
+.book-flag i {
+  pointer-events: none;
+}

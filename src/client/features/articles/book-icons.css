@@ -1,5 +1,5 @@
 /* Okuyucu araçları internet veya simge yazı tipi yüklemesi beklemez. */
-.library-reader :is(.library-reader-bar, .book-controls, .book-selection, .book-glossary, .book-drawer) i:is(.fa-solid, .fa-regular) {
+.library-reader :is(.library-reader-bar, .book-controls, .book-selection, .book-glossary, .book-drawer, .book-flag) i:is(.fa-solid, .fa-regular) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7,7 +7,7 @@
   width: 1.12em;
 }
 
-.library-reader :is(.library-reader-bar, .book-controls, .book-selection, .book-glossary, .book-drawer) i:is(.fa-solid, .fa-regular)::before {
+.library-reader :is(.library-reader-bar, .book-controls, .book-selection, .book-glossary, .book-drawer, .book-flag) i:is(.fa-solid, .fa-regular)::before {
   content: '';
   width: 1.12em;
   height: 1.12em;

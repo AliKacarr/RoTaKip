@@ -103,8 +103,26 @@
             window.Capacitor.Plugins.BookReaderGestures.setReading({ enabled }).catch(() => {});
         }
 
-        const enableAndroidGestures = () => syncAndroidGestures(true);
-        const disableAndroidGestures = () => syncAndroidGestures(false);
+        // Android'de cihazın Kopyala/Paylaş paneli gizlenir; metin kutularında (not, arama) açık kalır
+        // ki yapıştırma çalışsın. Eski uygulama sürümlerinde yöntem yoktur, hata yutulur.
+        function syncSelectionMenu(hidden) {
+            if (!window.Capacitor?.isPluginAvailable?.('BookReaderGestures')) return;
+            window.Capacitor.Plugins.BookReaderGestures.setSelectionMenu({ hidden }).catch(() => {});
+        }
+
+        const isTextField = node => Boolean(node?.closest?.('input, textarea'));
+        const fieldFocused = event => { if (isTextField(event.target)) syncSelectionMenu(false); };
+        const fieldBlurred = event => { if (isTextField(event.target)) syncSelectionMenu(true); };
+
+        function enableAndroidGestures() {
+            syncAndroidGestures(true);
+            syncSelectionMenu(!isTextField(document.activeElement));
+        }
+
+        function disableAndroidGestures() {
+            syncAndroidGestures(false);
+            syncSelectionMenu(false);
+        }
 
         function refresh() {
             const here = position();
@@ -282,25 +300,6 @@
             input.setAttribute('aria-label', `Gidilecek ${unit} (${min}–${max})`);
             slider.setAttribute('aria-label', `${unit[0].toLocaleUpperCase('tr')}${unit.slice(1)} seç`);
             showJumpValue(page);
-            const saved = hasBookmark();
-            tool('bookmark').setAttribute('aria-pressed', String(Boolean(saved)));
-            tool('bookmark').title = saved ? 'İşareti kaldır' : 'İşaretle';
-            tool('bookmark').setAttribute('aria-label', tool('bookmark').title);
-        }
-
-        function hasBookmark() {
-            const here = position();
-            return records.items().find(item => item.type === 'bookmark' && !item.parts
-                && item.position.page === here.page && item.position.sure === here.sure
-                && item.position.ayet === here.ayet && (book().unit !== 'vakit' || item.position.step === here.step));
-        }
-
-        function toggleBookmark() {
-            const saved = hasBookmark();
-            const here = position();
-            const ok = saved ? records.remove(saved.id)
-                : records.save({ type: 'bookmark', position: here, text: here.label });
-            if (ok) toast(saved ? 'İşaret kaldırıldı.' : 'Konum işaretlendi.');
         }
 
         function openPanel(mode) {
@@ -315,6 +314,8 @@
             if (overlay.hidden) opener = document.activeElement;
             present(panel);
             overlay.dataset.mode = mode;
+            const bar = host.querySelector('.library-reader-bar');
+            overlay.style.setProperty('--book-bar-bottom', `${Math.max(0, Math.round(bar.getBoundingClientRect().bottom))}px`);
             overlay.hidden = false;
             tools.hidden = !['tools', 'jump'].includes(mode);
             picker.hidden = !tools.hidden;
@@ -332,7 +333,8 @@
             if (mode === 'search') {
                 searchSheet.reset();
                 searchSheet.showHistory();
-                search.elements.query.focus();
+                // Arama kutusu odaksız açılır: klavye kendiliğinden gelmez, kullanıcı dokununca açılır.
+                picker.focus({ preventScroll: true });
             } else {
                 searchSheet.hideHistory();
                 picker.focus({ preventScroll: true });
@@ -520,7 +522,7 @@
 
         function handleClick(event) {
             const target = event.target;
-            if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark]')) return true;
+            if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark], [data-book-flag]')) return true;
             if (target.closest('[data-book-back]')) {
                 // Üst çubuk açık panelin üstünde kalır: önce panel kapanır, sonra kitap kapanır.
                 if (library.openSheet) afterClose(closeBook);
@@ -539,7 +541,6 @@
                 host.classList.remove('is-quiet');
                 library.toggleSettings(true);
             });
-            else if (action === 'bookmark') afterClose(toggleBookmark);
             else if (action === 'colors' || action === 'glossary') afterClose(() => toggleMode(action));
             else if (action) openPanel(action);
             else if (target.closest('[data-book-toc]')) openPanel('toc');
@@ -609,6 +610,8 @@
             window.addEventListener('pageshow', enableAndroidGestures);
             window.addEventListener('pagehide', disableAndroidGestures);
             window.addEventListener('storage', storage);
+            document.addEventListener('focusin', fieldFocused);
+            document.addEventListener('focusout', fieldBlurred);
         }
 
         function detach() {
@@ -624,6 +627,8 @@
                 library.hideSheet(library.openSheet, { passive: true });
             }
             window.removeEventListener('storage', storage);
+            document.removeEventListener('focusin', fieldFocused);
+            document.removeEventListener('focusout', fieldBlurred);
             document.removeEventListener('selectionchange', refreshGlossary);
             selection.detach();
             glossary.close({ immediate: true });

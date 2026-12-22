@@ -6,7 +6,7 @@
     const SWIPE_DISTANCE = 52;
     const TAP_DISTANCE = 10;
     const TAP_DURATION = 450;
-    const CONTROLS = '.library-reader-bar, .book-controls, .book-drawer, .book-glossary, .book-selection, [data-book-mark], button, a, input, textarea, select';
+    const CONTROLS = '.library-reader-bar, .book-controls, .book-drawer, .book-glossary, .book-selection, [data-book-mark], [data-book-flag], button, a, input, textarea, select';
 
     // Kendi dokunuş işlevi olan metin: lügat kelimesi ve tefsir açan ayet. Kenar şeridine denk gelseler de
     // dokunuş onlarındır; sayfa çevirmek için kaydırma ya da metnin dışındaki boşluğa dokunma kullanılır.

@@ -586,13 +586,14 @@ test('Kitaplık makale panelinde kategori kartlarının üstünde arama kutusu b
   assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.articles-search-input\s*\{[^}]*font-size:\s*16px;/);
 });
 
-test('Kitapta ara paneli klavye açılınca büyümez, başlık ve Kapat düğmesi görünür kalır', () => {
+test('Kitapta ara paneli klavye açılınca büyümez ve yukarı kaymaz, başlık ve Kapat düğmesi görünür kalır', () => {
   const styles = readClient('features/articles/book-tools.css');
   const fragment = readPublic('fragments/library.html');
 
   assert.match(fragment, /<header>\s*<strong id="libraryPickerTitle"><\/strong>\s*<button[^>]*data-reader-tool="close"/);
-  // Klavye boşluğunu dış katman ayırır. Panelin boyuna veya iç boşluğuna eklenmez.
-  assert.match(styles, /\.book-overlay\[data-mode="search"\]\s*\{[^}]*padding[^;]*var\(--keyboard-inset/);
+  // Arama paneli klavyeyle birlikte yukarı kaymaz: dış katman da panel de --keyboard-inset kullanmaz.
+  assert.match(styles, /\.book-overlay\[data-mode="search"\]\s*\{[^}]*padding:\s*24px 0 0;/);
+  assert.doesNotMatch(styles, /\.book-overlay\[data-mode="search"\][^{]*\{[^}]*--keyboard-inset/);
   assert.doesNotMatch(styles, /\.book-picker[^{]*\{[^}]*--keyboard-inset/);
   assert.doesNotMatch(styles, /\[data-keyboard-open\][^{]*\.book-picker[^{]*header\s*\{[^}]*display:\s*none/);
 });
