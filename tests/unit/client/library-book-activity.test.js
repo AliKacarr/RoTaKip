@@ -22,7 +22,7 @@ function setup() {
       return { ok: true };
     }
   });
-  for (const file of ['book-appearance.js', 'books.js', 'articles.js']) {
+  for (const file of ['book-appearance.js', 'book-kuran.js', 'book-evrad.js', 'books.js', 'articles.js']) {
     const path = resolve(__dirname, '../../../src/client/features/articles', file);
     vm.runInContext(readFileSync(path, 'utf8'), context);
   }
@@ -83,27 +83,28 @@ test('açılamayan kitap ve okuyucu kapandıktan sonra biten istek kaydedilmez',
   assert.deepEqual(requests, []);
 });
 
-test('ortak Mushaf sayfasına numarayla geçişte meal düzeni ve ilk ayet korunur', async () => {
+test('Kur’an sayfaları surelerden toplanır; ortak sayfada her iki surenin ayetleri sırayla gelir', async () => {
   const { books } = setup();
-  const toc = [{ index: 1, page: 1 }, { index: 2, page: 3 }, { index: 3, page: 3 }];
-  books.reader.book = { kind: 'kuran', slug: 'kuran', toc };
+  const toc = [{ index: 1, page: 1 }, { index: 2, page: 3 }, { index: 3, page: 3 }, { index: 4, page: 5 }];
+  const book = { kind: 'kuran', slug: 'kuran', toc, pageCount: 6 };
   const ayat = {
     1: [{ n: 4, page: 2 }, { n: 5, page: 3 }],
     2: [{ n: 1, page: 3 }],
-    3: [{ n: 1, page: 3 }, { n: 2, page: 4 }]
+    3: [{ n: 1, page: 3 }, { n: 2, page: 4 }],
+    4: [{ n: 1, page: 5 }]
   };
-  books.loadKuranSection = async (_book, sure) => ({ section: { index: sure, ayat: ayat[sure] } });
-  books.openSure = async (...args) => args;
-  for (const view of ['meal', 'ikisi']) {
-    assert.deepEqual(await books.openMushafPage(3, null, books.sequence, view), [1, 5, books.sequence, view]);
-  }
-  books.renderMushafPage = (_page, parts) => parts.map(part => part.section.index);
-  books.showKuranContent = data => data;
-  const page = await books.openMushafPage(3, { sure: 2, ayet: 1 });
-  assert.deepEqual([...page.content], [1, 2, 3]);
-  assert.equal(page.sure, 2);
-  assert.equal(page.view, 'arapca');
-  assert.equal(await books.openMushafPage(3, null, books.sequence - 1, 'meal'), false);
+  const loaded = [];
+  books.loadKuranSection = async (_book, sure) => {
+    loaded.push(sure);
+    return { section: { index: sure, ayat: ayat[sure] } };
+  };
+  const data = await books.loadKuranPages(book, 3, 2);
+  assert.deepEqual(loaded, [1, 2, 3]);
+  assert.deepEqual([data.from, data.to, data.previous, data.next], [3, 4, 2, 5]);
+  assert.deepEqual(JSON.parse(JSON.stringify(data.sections.map(page => [page.index, page.parts.map(part => `${part.section.index}:${part.ayat.map(ayah => ayah.n)}`)]))),
+    [[3, ['1:5', '2:1', '3:1']], [4, ['3:2']]]);
+  const last = await books.loadKuranPages(book, 6, 3);
+  assert.deepEqual([last.to, last.next], [6, null]);
 });
 
 test('okuma çizgisine göre sayfa ile aynı sayfadaki metin parçası birlikte değişir', () => {
@@ -195,8 +196,8 @@ test('Görünüm kapanınca değişen yazı boyutunun son önizlemesi korunur', 
 test('yatay gezinme kitap sınırlarını ve Kur’an’ın basılı sayfa numarasını kullanır', () => {
   const { books } = setup();
   const visited = [];
-  books.goToPage = (page, block) => visited.push([page, block]);
-  books.goToMushafPage = page => visited.push(page);
+  books.goToPage = async (page, block) => visited.push([page, block]);
+  books.goToMushafPage = async page => visited.push(page);
   books.reader.book = { kind: 'risale', firstPage: 4, lastPage: 7 };
   books.reader.currentPage = 4;
   books.turnPage(-1);

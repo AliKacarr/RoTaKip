@@ -8,7 +8,7 @@
     };
     const STYLES = { fill: 'Arka plan', underline: 'Altını çiz', ink: 'Yazı rengi' };
     const BLOCKS = [
-        '.library-page [data-block]:not(.library-cevsen-line)', '.library-cevsen-line > p',
+        '.library-page [data-block]:not(.library-cevsen-line)', '.library-cevsen-line > p', '.library-cevsen-line > .library-cevsen-ar',
         '.library-ayah-ar', '.library-ayah-meal', '.library-mushaf-verse', '.library-besmele'
     ].join(', ');
     const DEFAULT_COLOR = '#ffeb3b';

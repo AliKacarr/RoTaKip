@@ -194,6 +194,29 @@
             <option value="meal">Meal</option>
           </select>
         </label>
+        <label class="library-settings-row library-cevsen-view-control" hidden>
+          Cevşen
+          <select data-book-cevsen-view aria-label="Cevşen görünümü">
+            <option value="arapca">Arapça</option>
+            <option value="tam">Okunuş ve meal</option>
+          </select>
+        </label>
+        <div class="library-tesbihat-control" hidden>
+          <div class="library-settings-row">
+            Uzunluk
+            <span class="library-segmented" role="group" aria-label="Tesbihat uzunluğu">
+              <button type="button" data-evrad-length="kisa" aria-pressed="false">Kısa</button>
+              <button type="button" data-evrad-length="uzun" aria-pressed="true">Uzun</button>
+            </span>
+          </div>
+          <div class="library-settings-row">
+            Dil
+            <span class="library-segmented" role="group" aria-label="Tesbihat dili">
+              <button type="button" data-evrad-language="ar" aria-pressed="true">Arapça</button>
+              <button type="button" data-evrad-language="tr" aria-pressed="false">Türkçe</button>
+            </span>
+          </div>
+        </div>
         <div class="book-setting-title">Açık</div>
         <div class="book-swatches" role="group" aria-label="Açık temalar">
           <button type="button" data-book-theme="sepya" title="Krem">Krem</button>

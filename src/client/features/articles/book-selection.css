@@ -9,7 +9,7 @@
   background: rgba(220, 173, 23, 0.36);
 }
 
-.library-reader-body :is(.library-page-marker, .library-sure-nav, .library-reader-end, .library-mushaf-meta) {
+.library-reader-body :is(.library-page-marker, .library-reader-end, .library-sure-name, .library-ornament) {
   -webkit-user-select: none;
   user-select: none;
 }

@@ -1,0 +1,297 @@
+/* ==================== Kitaplık › Kur'an, Cevşen ve Tesbihat sayfaları ==================== */
+/* book-kuran.js ve book-evrad.js'in çizdiği sayfalar. Sayfa çizgisi ve numara kutusu Risale ile aynıdır
+   (books.css `.library-page-marker`): sayfalar dikey akar. Arapça metin okuma metninin renginde; ayet
+   numaraları ve ❁ süsü mavi, besmele, lafzatullah ve Cevşen nakaratı kırmızı, tesbihat talimatları kahverengidir. */
+
+.library-reader {
+  --library-ayah-color: #2b4aa8;
+  --library-holy-color: #d4232b;
+  --library-note-color: #a24a1d;
+}
+
+.library-reader.is-dark {
+  --library-ayah-color: #a3b8ff;
+  --library-holy-color: #ff8e86;
+  --library-note-color: #e9a67b;
+}
+
+.library-ornament,
+.library-reader-body .library-ayah-no,
+.library-mushaf-sajda {
+  color: var(--library-ayah-color);
+}
+
+.library-reader-body .library-ayah-no {
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.library-lafz {
+  color: var(--library-holy-color);
+}
+
+/* ---------- Kur'an ---------- */
+
+.library-sure-head {
+  margin: 1.1em 0 0.2em;
+  text-align: center;
+}
+
+.library-page-marker + .library-sure-head {
+  margin-top: 0.5em;
+}
+
+.library-sure-title {
+  margin: 0;
+  color: var(--library-reader-text);
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.library-sure-name {
+  margin: 0.35em 0 0;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: calc(1.55 * var(--book-arabic-size));
+  line-height: 1.6;
+}
+
+.library-sure-name .library-ornament {
+  margin-inline: 0.35em;
+  font-size: 0.7em;
+}
+
+.library-besmele {
+  margin: 0.45em 0 0.35em;
+  color: var(--library-holy-color);
+  font-family: var(--library-arabic-font);
+  font-size: calc(1.65 * var(--book-arabic-size));
+  line-height: 1.9;
+  text-align: center;
+}
+
+.library-besmele .library-lafz {
+  color: inherit;
+}
+
+.library-mushaf-text {
+  margin: 0.35em 0 0.5em;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: calc(1.65 * var(--book-arabic-size));
+  line-height: calc(2.15 + var(--book-leading));
+  text-align: var(--book-align);
+  text-align-last: center;
+}
+
+.library-mushaf-sajda {
+  margin-inline-start: 0.2em;
+}
+
+.library-reader [data-ayah][role="button"] {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.library-reader [data-ayah][role="button"]:focus-visible {
+  outline: 2px solid var(--library-navigation-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .library-reader [data-ayah][role="button"]:hover {
+    background: var(--library-navigation-feedback);
+  }
+}
+
+/* Arapça + Meal ve Meal: her ayetin Arapçası ortalanır, meali "64 - …" diye altında başlar. */
+.library-ayah {
+  padding: 0.3em 0 0.55em;
+}
+
+.library-ayah-ar {
+  margin: 0;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: calc(1.65 * var(--book-arabic-size));
+  line-height: calc(2.1 + var(--book-leading));
+  text-align: center;
+}
+
+.library-ayah-meal {
+  margin: 0.3em 0 0;
+  overflow-wrap: break-word;
+}
+
+.library-reader[data-kuran-view="meal"] .library-ayah {
+  padding: 0.2em 0 0.4em;
+}
+
+.library-reader[data-kuran-view="meal"] .library-ayah-meal {
+  margin-top: 0;
+}
+
+.library-sajda {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--library-ayah-color) 12%, transparent);
+  color: var(--library-ayah-color);
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Tesbihat ---------- */
+
+.library-evrad-title {
+  margin: 0.9em 0 0.35em;
+  color: var(--library-reader-text);
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.library-page-marker + .library-evrad-title {
+  margin-top: 0.45em;
+}
+
+/* Bölüm başlıkları (Namaz Sonrası Tesbihat, Bitiriş Sûresi…) talimatlar gibi italik; aralarında * * *. */
+.library-reader .library-evrad-part {
+  margin: 1.4em 0 0.5em;
+  color: var(--library-note-color);
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.library-reader .library-evrad-part.is-first {
+  margin-top: 0.2em;
+}
+
+.library-evrad-part:not(.is-first)::before {
+  content: "*\2003*\2003*";
+  display: block;
+  margin-bottom: 1.2em;
+  color: var(--library-reader-text);
+  font-style: normal;
+  user-select: none;
+}
+
+/* books.css'teki hizalama kuralından (`.library-reader-body :is(...)`) özgül olmalı. */
+.library-reader[data-kind="tesbihat"] .library-reader-body .library-evrad-note {
+  margin: 0.6em 0 0.25em;
+  color: var(--library-note-color);
+  font-style: italic;
+  text-align: center;
+}
+
+.library-reader[data-kind="tesbihat"] .library-ar {
+  margin: 0.25em 0 0.6em;
+  font-size: calc(1.5 * var(--book-arabic-size));
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.library-reader[data-kind="tesbihat"] .library-ar.is-besmele {
+  color: var(--library-holy-color);
+}
+
+.library-reader[data-kind="tesbihat"] .library-ar.is-besmele .library-lafz {
+  color: inherit;
+}
+
+.library-reader[data-kind="tesbihat"] .library-reader-body .library-pronunciation {
+  margin: 0.25em 0 0.6em;
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* ---------- Cevşen ---------- */
+
+/* Arapça: bâbın satırları tek paragrafta akar, nakarat ayrı satırda kırmızıdır. */
+.library-cevsen-flow {
+  margin: 0.4em 0 0.3em;
+  color: var(--library-reader-arabic);
+  font-family: var(--library-arabic-font);
+  font-size: calc(1.55 * var(--book-arabic-size));
+  line-height: calc(2.1 + var(--book-leading));
+  text-align: var(--book-align);
+  text-align-last: center;
+}
+
+.library-cevsen-flow .library-ornament {
+  font-size: 0.75em;
+}
+
+/* Okunuş ve meal: her satır Arapçası, okunuşu ve anlamıyla ayrı bir bloktur. */
+div.library-cevsen-line {
+  margin: 0 0 1em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--library-line);
+}
+
+.library-page-marker + div.library-cevsen-line,
+.library-cevsen-flow + div.library-cevsen-line.is-refrain {
+  padding-top: 0;
+  border-top: 0;
+}
+
+div.library-cevsen-line p {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+div.library-cevsen-line .library-ar {
+  margin: 0.2em 0 0.4em;
+}
+
+.library-cevsen-line.is-refrain .library-cevsen-ar {
+  color: var(--library-holy-color);
+  font-size: calc(1.5 * var(--book-arabic-size));
+}
+
+.library-cevsen-line.is-refrain .library-lafz {
+  color: inherit;
+}
+
+.library-cevsen-pronunciation {
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+/* ---------- Aa menüsü: Cevşen görünümü, Tesbihat uzunluğu ve dili ---------- */
+
+.library-tesbihat-control[hidden] {
+  display: none;
+}
+
+.library-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--book-rule);
+  border-radius: 11px;
+  background: var(--book-panel);
+}
+
+.library-reader-settings .library-segmented button {
+  min-width: 68px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--book-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.library-reader-settings .library-segmented button[aria-pressed="true"] {
+  background: var(--book-surface);
+  color: var(--book-ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 16%);
+}

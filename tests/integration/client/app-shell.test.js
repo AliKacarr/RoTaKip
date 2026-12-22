@@ -676,7 +676,11 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Kitap sayfası yoktur: kitaba dokununca kaldığı yerden (yoksa baştan) okuma ekranı açılır.
   assert.doesNotMatch(fragment, /data-view="book"/);
   assert.match(books, /this\.navigate\(target \|\| startRoute\(book\), \{ replace \}\);/);
-  assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book \|\| reader\.kind === 'kuran'\) return;/);
+  assert.match(books, /goToPage\(page, block, footnote\) \{\s*const reader = this\.reader;\s*if \(!reader\.book\) return;/);
+  // Kur'an, Cevşen ve Tesbihat da Risale gibi dikey akan sayfalarla okunur.
+  assert.match(books, /loadPageBatch\(book, from, count\) \{\s*return book\.kind === 'kuran' \? this\.loadKuranPages\(book, from, count\)/);
+  assert.match(books, /goToMushafPage\(page\) \{\s*return this\.goToPage\(page, null\);/);
+  assert.doesNotMatch(books, /openSure|openMushafPage|kuranNavigation|data-book-mushaf-page/);
   assert.match(books, /window\.RoTaKipBookRisale\.render\(block, layout, appendMixedText\)/);
   assert.match(books, /window\.RoTaKipBookRisale\.open\(this, footnote, appendMixedText\)/);
   assert.match(styles, /\.book-footnote::before\s*\{\s*content: '\(Hâşiye\)'/);
@@ -733,7 +737,13 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(buildScript, /'shared\/bottom-sheet\.js'[\s\S]*?'features\/articles\/book-downloads\.js'[\s\S]*?'features\/articles\/book-glossary-data\.js'[\s\S]*?'features\/articles\/book-glossary\.js'[\s\S]*?'features\/articles\/book-drawer\.js'[\s\S]*?'features\/articles\/book-selection\.js'[\s\S]*?'features\/articles\/book-reading\.js'[\s\S]*?'features\/articles\/book-tools\.js'[\s\S]*?'features\/articles\/books\.js', 'features\/articles\/articles\.js'/);
 
   assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="book-reader"\]:not\(\[hidden\]\)\) #footerRoot/);
-  assert.match(styles, /\.library-reader\[data-kuran-view="arapca"\] \.library-ayah-meal/);
+  const pageStyles = readClient('features/articles/book-kuran.css');
+  assert.match(pageStyles, /\.library-mushaf-text \{[^}]*text-align-last: center;/);
+  assert.match(pageStyles, /\.library-lafz \{\s*color: var\(--library-holy-color\);/);
+  assert.match(buildScript, /'features\/articles\/books\.css', 'features\/articles\/book-kuran\.css'/);
+  assert.match(buildScript, /'features\/articles\/book-kuran\.js', 'features\/articles\/book-evrad\.js'[\s\S]*?'features\/articles\/books\.js'/);
+  // Tesbihat'ta Kısa/Uzun ve Arapça/Türkçe, Cevşen'de Arapça / Okunuş ve meal seçenekleri Aa menüsündedir.
+  assert.match(fragment, /id="libraryReaderSettings"[\s\S]*?data-book-cevsen-view[\s\S]*?class="library-tesbihat-control" hidden[\s\S]*?data-evrad-length="kisa"[\s\S]*?data-evrad-length="uzun"[\s\S]*?data-evrad-language="ar"[\s\S]*?data-evrad-language="tr"/);
   assert.match(styles, /:is\(\.app-navigation, #scrollToTopBtn\) \{\s*display: none;/);
   assert.match(readClient('features/articles/book-tools.css'), /\.book-foot\s*\{[^}]*position: fixed;/);
   const nativeApp = readClient('shared/native-app.js');
@@ -761,6 +771,8 @@ test('Kitaplık panelinin geri dönüşü kabukta gezinme başlatmaz, sonraki ge
   });
   vm.runInContext(registration[0], context);
   vm.runInContext(readClient('features/articles/book-appearance.js'), context);
+  vm.runInContext(readClient('features/articles/book-kuran.js'), context);
+  vm.runInContext(readClient('features/articles/book-evrad.js'), context);
   vm.runInContext(readClient('features/articles/books.js'), context);
   const books = window.RoTaKipLibraryBooks;
   books.manager = { currentView: 'book-reader' };
