@@ -20,8 +20,38 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "SystemBarsTheme")
 public class SystemBarsThemePlugin extends Plugin {
     private static final int LIGHT_BACKGROUND = Color.parseColor("#F4F4F9");
-    private Integer lastBackground;
-    private Integer lastStatus;
+    private StatusStripBackground background;
+
+    // Pencere zemini bir kez kurulur ve rengi yerinde güncellenir. Her geçişte yeni bir Drawable atamak
+    // kök görünümü baştan çizdirip kaydırma sırasında alt bilgi ve kısayolların titremesine yol açıyordu.
+    // Üst şerit (statusColor) yalnız görünürken, yani üst dolgu varken yeniden çizilir.
+    private static final class StatusStripBackground extends ColorDrawable {
+        private final View decor;
+        private int status;
+
+        StatusStripBackground(View decor, int color, int status) {
+            super(color);
+            this.decor = decor;
+            this.status = status;
+        }
+
+        void update(int color, int status) {
+            boolean stripChanged = this.status != status;
+            this.status = status;
+            if (getColor() != color) setColor(color);
+            else if (stripChanged && decor.getPaddingTop() > 0) invalidateSelf();
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            super.draw(canvas);
+            if (status == getColor()) return;
+            int save = canvas.save();
+            canvas.clipRect(0, 0, decor.getWidth(), decor.getPaddingTop());
+            canvas.drawColor(status);
+            canvas.restoreToCount(save);
+        }
+    }
 
     @PluginMethod
     public void setTheme(PluginCall call) {
@@ -38,23 +68,14 @@ public class SystemBarsThemePlugin extends Plugin {
         activity.runOnUiThread(() -> {
             Window window = activity.getWindow();
             View decor = window.getDecorView();
-            if (lastBackground == null || lastBackground != color || lastStatus != status) {
-                lastBackground = color;
-                lastStatus = status;
-                window.setBackgroundDrawable(new ColorDrawable(color) {
-                    @Override
-                    public void draw(Canvas canvas) {
-                        super.draw(canvas);
-                        if (status == color) return;
-                        int save = canvas.save();
-                        canvas.clipRect(0, 0, decor.getWidth(), decor.getPaddingTop());
-                        canvas.drawColor(status);
-                        canvas.restoreToCount(save);
-                    }
-                });
+            if (background == null || background.decor != decor) {
+                background = new StatusStripBackground(decor, color, status);
+                window.setBackgroundDrawable(background);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     window.setNavigationBarContrastEnforced(false);
                 }
+            } else {
+                background.update(color, status);
             }
             // Yalnız bu etkinliğin parlaklığı değişir. Otomatik mod ve okuyucudan çıkış sistem ayarını kullanır.
             WindowManager.LayoutParams params = window.getAttributes();

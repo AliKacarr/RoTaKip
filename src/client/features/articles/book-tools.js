@@ -109,12 +109,17 @@
         function refresh() {
             const here = position();
             const page = reading.pageName(book(), here.page);
-            library.readerTitle.textContent = book().title + ' · ' + page;
-            library.readerSubtitle.textContent = here.label.replaceAll(' · ', ' › ');
-            foot.querySelector('b').textContent = book().title;
-            foot.querySelector('button span').textContent = ' · ' + here.label;
-            tool('jump').textContent = page;
+            // Aynı metni yeniden yazmak düğümleri yenileyip alt bilgiyi her karede yeniden dizdiriyordu.
+            setText(library.readerTitle, book().title + ' · ' + page);
+            setText(library.readerSubtitle, here.label.replaceAll(' · ', ' › '));
+            setText(foot.querySelector('b'), book().title);
+            setText(foot.querySelector('button span'), ' · ' + here.label);
+            setText(tool('jump'), String(page));
             tool('jump').title = 'Konuma git';
+        }
+
+        function setText(node, text) {
+            if (node.textContent !== text) node.textContent = text;
         }
 
         function resetScroll() {

@@ -28,6 +28,9 @@
         let reader = null;
         let applied = null;
         let statusTimer = 0;
+        let lastScroll = -Infinity;
+        const SCROLL_IDLE_MS = 700;
+        window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
         const readerChanges = new MutationObserver(() => syncTheme(false));
 
         // Yalnız üst şerit rengi (okuyucuda `is-quiet` ile değişir) farklıysa pencere zemini kaydırma ve
@@ -58,6 +61,13 @@
             if (applied && Object.keys(theme).every(key => theme[key] === applied[key])) return;
             if (!settled && applied && Object.keys(theme).every(key => key === 'statusColor' || theme[key] === applied[key])) {
                 statusTimer = window.setTimeout(() => syncTheme(true), 400);
+                return;
+            }
+            // Kaydırma sürerken (yön değiştirip geri dönülebilir) yerel pencere yeniden çizilmez; kaydırma
+            // durduktan sonra tek çağrı yapılır.
+            if (settled && applied && performance.now() - lastScroll < SCROLL_IDLE_MS
+                && Object.keys(theme).every(key => key === 'statusColor' || theme[key] === applied[key])) {
+                statusTimer = window.setTimeout(() => syncTheme(true), SCROLL_IDLE_MS);
                 return;
             }
             applied = theme;
