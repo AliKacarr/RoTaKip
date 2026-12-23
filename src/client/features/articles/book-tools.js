@@ -619,6 +619,8 @@
                     return true;
                 }
                 if (target.closest('button, a')) return false;
+                const passage = target.closest('.book-passage');
+                if (library.settings.quick && passage && glossary.lookupPassage(passage)) return true;
                 const word = target.closest('.book-word');
                 if (library.settings.quick && word) {
                     glossary.lookup(word.textContent);

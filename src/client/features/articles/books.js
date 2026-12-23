@@ -1951,7 +1951,7 @@
         }
 
         handleKeydown(event) {
-            if (!event.defaultPrevented && (event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.book-word')) {
+            if (!event.defaultPrevented && (event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.book-word, .book-passage')) {
                 event.preventDefault();
                 event.target.click();
                 return;

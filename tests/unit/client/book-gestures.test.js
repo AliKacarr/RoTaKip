@@ -69,6 +69,12 @@ test('kenardaki lügat kelimesi tek dokunuşu alır, yatay kaydırmayı engellem
   fire('pointerup', 220, word);
   assert.equal(fire('click', 220, word), true);
   assert.deepEqual(actions, ['Fihrist']);
+  // Arapça ibare de lügat kelimesi gibi kendi dokunuşunu alır.
+  const passage = { target: { closest: selector => selector === '.book-passage' ? {} : null } };
+  fire('pointerdown', 15, passage);
+  fire('pointerup', 15, passage);
+  assert.equal(fire('click', 15, passage), false);
+  assert.deepEqual(actions, ['Fihrist']);
 });
 
 test('kenardaki tefsir ayetine dokunmak sayfa çevirmez, kaydırma yine çevirir', () => {

@@ -195,7 +195,7 @@ const bundles = {
     ],
     js: [
       'shared/bottom-sheet.js', 'features/articles/book-downloads.js',
-      'features/articles/book-glossary-data.js', 'features/articles/book-glossary.js',
+      'features/articles/book-glossary-data.js', 'features/articles/book-ibare.js', 'features/articles/book-glossary.js',
       'features/articles/book-collections.js', 'features/articles/book-drawer.js', 'features/articles/book-selection.js',
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-search-sheet.js',
       'features/articles/book-autoscroll.js', 'features/articles/book-tools.js',

@@ -64,13 +64,21 @@ function createBookService({ getCollection, now = () => Date.now() }) {
   let glossaryCache = null;
   const packageCache = new Map();
 
+  // Risale lügati ile Arapça ibare paketi (`risale-ibare`) ayrı aktarılır, tek yanıtta (`passages`) döner;
+  // çevrimdışı saklama ve okuyucudaki yükleme tek pakettir. İbare paketi yoksa lügat yalnız döner.
   async function getRisaleGlossary() {
     if (glossaryCache && now() - glossaryCache.loadedAt < BOOKS_CACHE_MS) return glossaryCache.value;
     const collection = await getCollection(GLOSSARIES_COLLECTION);
-    const value = await collection.findOne({ _id: 'risale' }, {
-      projection: { _id: 0, contentVersion: 1, source: 1, entries: 1 }
-    });
-    if (!value?.contentVersion || !Array.isArray(value.entries) || !value.entries.length) return null;
+    const [glossary, passages] = await Promise.all([
+      collection.findOne({ _id: 'risale' }, { projection: { _id: 0, contentVersion: 1, source: 1, entries: 1 } }),
+      collection.findOne({ _id: 'risale-ibare' }, {
+        projection: { _id: 0, contentVersion: 1, source: 1, entries: 1, ayat: 1, sures: 1 }
+      })
+    ]);
+    if (!glossary?.contentVersion || !Array.isArray(glossary.entries) || !glossary.entries.length) return null;
+    const value = passages?.contentVersion && Array.isArray(passages.entries) && passages.entries.length
+      ? { ...glossary, contentVersion: `${glossary.contentVersion}.${passages.contentVersion}`, passages }
+      : glossary;
     glossaryCache = { loadedAt: now(), value };
     return value;
   }

@@ -1,0 +1,173 @@
+# Risale-i Nur • Arapça ibarelerin anlamları (Kur'an alıntıları dışındakiler) • RoTaKip
+# Satır: durum|Arapça ibare (Risale'deki yazımıyla, harekeli)|Türkçe anlamı|kaynak (isteğe bağlı: hadis, dua, kelâm-ı kibar…)
+# durum: onay = gözden geçirildi, pakete girer · taslak = henüz gözden geçirilmedi, pakete girmez.
+# İbare Risale metninde aynen geçmeli: harekeler ve elif/hemze yazım farkları önemsizdir, kelimeler aynı olmalıdır.
+# node scripts/import-risale-ibare.js --dry-run --report <dosya> anlamı henüz olmayan ibareleri sıklığa göre yazar.
+
+# — Mektup başları ve sonları, selâm —
+taslak|بِاسْمِهٖ سُبْحَانَهُ|O’nun (Allah’ın) adıyla. O, her türlü noksandan uzaktır.|Mektup başlarında
+taslak|اَلْبَاقٖى هُوَ الْبَاقٖى|Bâkî (sonsuz kalıcı) olan ancak O’dur.|Mektup sonlarında
+taslak|يَا بَاقٖى اَنْتَ الْبَاقٖى|Ey Bâkî! Bâkî olan ancak Sensin.|Münâcât
+taslak|اَلسَّلَامُ عَلَيْكُمْ|Selâm (esenlik) üzerinize olsun.|Selâm
+taslak|اَلسَّلَامُ عَلَيْكُمْ وَ رَحْمَةُ اللّٰهِ وَ بَرَكَاتُهُ|Allah’ın selâmı, rahmeti ve bereketleri üzerinize olsun.|Selâm
+taslak|اَبَدًا دَائِمًا|Ebediyen ve daima.|
+taslak|اِلٰى اٰخِرِ|…sonuna kadar (ayetin, duanın ya da sözün devamı).|
+taslak|اِلٰى اٰخِرِ الْاٰيَةِ|…ayetin sonuna kadar.|
+taslak|وَمِنَ اللّٰهِ التَّوْفٖيقُ|Başarı (tevfik) Allah’tandır.|
+
+# — Tevhid, şehadet, zikir —
+taslak|لَٓا اِلٰهَ اِلَّا اللّٰهُ|Allah’tan başka ilah yoktur.|Kelime-i tevhid
+taslak|لَٓا اِلٰهَ اِلَّاهُوَ|O’ndan başka ilah yoktur.|Kelime-i tevhid
+taslak|اَللّٰهُ لَٓا اِلٰهَ اِلَّا هُوَ|Allah ki O’ndan başka ilah yoktur.|Kur’an, Bakara 255 ve başka yerler
+taslak|لَٓا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهُ لَا شَرٖيكَ لَهُ لَهُ الْمُلْكُ وَ لَهُ الْحَمْدُ يُحْيٖى وَ يُمٖيتُ وَ هُوَ حَىٌّ لَا يَمُوتُ بِيَدِهِ الْخَيْرُ وَ هُوَ عَلٰى كُلِّ شَىْءٍ قَدٖيرٌ وَ اِلَيْهِ الْمَصٖيرُ|Allah’tan başka ilah yoktur. O birdir, ortağı yoktur. Mülk O’nundur, hamd O’na mahsustur. Diriltir ve öldürür. O, ölmeyen ebedî diridir. Hayır O’nun elindedir. O her şeye gücü yetendir ve dönüş O’nadır.|Tevhid zikri
+taslak|اَشْهَدُ اَنْ لَٓا اِلٰهَ اِلَّا اللّٰهُ|Şehadet ederim ki Allah’tan başka ilah yoktur.|Kelime-i şehadet
+taslak|اَشْهَدُ اَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ|Şehadet ederim ki Muhammed (a.s.m.) Allah’ın Resûlüdür.|Kelime-i şehadet
+taslak|وَ اَشْهَدُ اَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ|Ve şehadet ederim ki Muhammed (a.s.m.) Allah’ın Resûlüdür.|Kelime-i şehadet
+taslak|لَا شَرٖيكَ لَهُ|O’nun ortağı yoktur.|
+taslak|لَا مَوْجُودَ اِلَّا هُوَ|O’ndan başka (hakiki) mevcut yoktur.|Vahdetü’l-vücud meşrebinin sözü
+taslak|لَا مَشْهُودَ اِلَّا هُوَ|O’ndan başka (hakiki) müşahede edilen yoktur.|Vahdetü’ş-şuhud meşrebinin sözü
+taslak|اَللّٰهُ اَكْبَرُ|Allah en büyüktür.|Tekbir
+taslak|سُبْحَانَ اللّٰهِ|Allah her türlü noksandan uzaktır.|Tesbih
+taslak|اَلْحَمْدُ لِلّٰهِ|Hamd Allah’a mahsustur (Allah’a hamdolsun).|Hamdele
+taslak|بِسْمِ اللّٰهِ|Allah’ın adıyla.|
+taslak|وَ بِهٖ نَسْتَعٖينُ|Ve ancak O’ndan yardım dileriz.|
+taslak|اَللّٰهُ اَعْلَمُ|En doğrusunu Allah bilir.|
+taslak|اَللّٰهُ اَعْلَمُ بِالصَّوَابِ|Doğrusunu en iyi Allah bilir.|
+taslak|وَالْعِلْمُ عِنْدَ اللّٰهِ|İlim Allah katındadır (doğrusunu Allah bilir).|
+taslak|اَعُوذُ بِاللّٰهِ مِنَ الشَّيْطَانِ وَ السِّيَاسَةِ|Şeytandan ve siyasetten Allah’a sığınırım.|Bediüzzaman’ın sözü
+taslak|يَا اَللّٰهُ يَا رَحْمٰنُ يَا رَحٖيمُ يَا فَرْدُ يَا حَىُّ يَا قَيُّومُ يَا حَكَمُ يَا عَدْلُ يَا قُدُّوسُ|Ey Allah, ey Rahmân, ey Rahîm, ey Ferd, ey Hayy, ey Kayyûm, ey Hakem, ey Adl, ey Kuddûs!|Esmâ-i Hüsnâ ile niyaz
+taslak|سُبْحَانَكَ يَا مَنْ جَعَلَ مِنَ الْمَاءِ كُلَّ شَىْءٍ حَىٍّ|Ey her canlıyı sudan yaratan! Sen her türlü noksandan uzaksın.|Münâcât
+
+# — Hamd ve dua —
+taslak|هٰذَا مِنْ فَضْلِ رَبّٖى|Bu, Rabbimin fazlındandır (lütfu ve ihsanıdır).|Kur’an, Neml 40
+taslak|اَلْحَمْدُ لِلّٰهِ عَلٰى كُلِّ حَالٍ|Her hâlimizde Allah’a hamdolsun.|Hadis-i şerif (dua)
+taslak|اَلْحَمْدُ لِلّٰهِ عَلٰى كُلِّ حَالٍ سِوَى الْكُفْرِ وَ الضَّلَالِ|Küfür ve dalâlet dışında her hâlimiz için Allah’a hamdolsun.|
+taslak|اَلْحَمْدُ لِلّٰهِ عَلٰى نِعْمَةِ الْاٖيمَانِ|İman nimeti için Allah’a hamdolsun.|
+taslak|اَلْحَمْدُ لِلّٰهِ عَلٰى دٖينِ الْاِسْلَامِ وَ كَمَالِ الْاٖيمَانِ|İslâm dini ve imanın kemali için Allah’a hamdolsun.|
+taslak|اَلْحَمْدُ لِلّٰهِ عَلٰى نُورِ الْاٖيمَانِ وَ الْقُرْاٰنِ|İman ve Kur’an nuru için Allah’a hamdolsun.|
+taslak|اَللّٰهُمَّ اغْفِرْ لِلْمُؤْمِنٖينَ وَ الْمُؤْمِنَاتِ|Allah’ım! Mümin erkekleri ve mümin kadınları bağışla.|Dua
+taslak|وَ الصَّلَاةُ وَ السَّلَامُ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَ عَلٰى اٰلِهٖ وَ صَحْبِهٖ اَجْمَعٖينَ|Salât ve selâm efendimiz Muhammed’e (a.s.m.), âline ve bütün ashabına olsun.|Salavât
+taslak|اَلْفُ اَلْفِ صَلَاةٍ وَ اَلْفُ اَلْفِ سَلَامٍ عَلَيْكَ يَا رَسُولَ اللّٰهِ|Ey Allah’ın Resûlü! Sana binlerce salât ve binlerce selâm olsun.|Salavât
+taslak|لِكُلِّ مُصٖيبَةٍ|Her musibete karşı…|
+taslak|اَلتَّحِيَّاتُ لِلّٰهِ|Bütün tahiyyeler (hürmet ve senalar) Allah’adır.|Tahiyyât duası
+taslak|اَلْمُبَارَكَاتُ لِلّٰهِ|Bütün bereketli (mübarek) şeyler Allah’adır.|Tahiyyât duası
+taslak|اَلصَّلَوَاتُ لِلّٰهِ|Bütün dualar ve namazlar Allah’adır.|Tahiyyât duası
+taslak|اَلطَّيِّبَاتُ لِلّٰهِ|Bütün güzel söz ve ameller Allah’adır.|Tahiyyât duası
+taslak|اَلتَّحِيَّاتُ اَلْمُبَارَكَاتُ اَلصَّلَوَاتُ اَلطَّيِّبَاتُ لِلّٰهِ|Bütün tahiyyeler, bereketli şeyler, dualar ve güzel şeyler Allah’adır.|Tahiyyât duası
+taslak|اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِىُّ|Ey Nebî! Selâm sana olsun.|Tahiyyât duası
+taslak|اَلسَّلَامُ عَلَيْكَ يَا اَيُّهَا النَّبِىُّ|Ey Nebî! Selâm sana olsun.|Tahiyyât duası
+
+# — Kur’an’dan kısa alıntılar (tek ayete bağlanamayacak kadar kısa ya da birçok yerde geçen) —
+taslak|لَٓا اُحِبُّ الْاٰفِلٖينَ|Ben batıp gidenleri sevmem.|Kur’an, En’âm 76 (Hz. İbrahim’in sözü)
+taslak|وَ انْشَقَّ الْقَمَرُ|Ve ay yarıldı.|Kur’an, Kamer 1
+taslak|اِنَّ الْاِنْسَانَ لَيَطْغٰى|Muhakkak ki insan azgınlık eder.|Kur’an, Alak 6
+taslak|يَٓا اَيُّهَا النَّاسُ اعْبُدُوا|Ey insanlar! (Rabbinize) kulluk edin.|Kur’an, Bakara 21
+taslak|اِيَّاكَ نَعْبُدُ|Yalnız Sana kulluk ederiz.|Kur’an, Fâtiha 5
+taslak|اِيَّاكَ نَسْتَعٖينُ|Yalnız Senden yardım dileriz.|Kur’an, Fâtiha 5
+taslak|وَهُوَ عَلٰى كُلِّ شَىْءٍ قَدٖيرٌ|O, her şeye gücü yetendir.|Kur’an’da birçok yerde
+taslak|اِنَّ اللّٰهَ عَلٰى كُلِّ شَىْءٍ قَدٖيرٌ|Şüphesiz Allah her şeye gücü yetendir.|Kur’an’da birçok yerde
+taslak|وَهُوَ بِكُلِّ شَىْءٍ عَلٖيمٌ|O, her şeyi bilendir.|Kur’an’da birçok yerde
+taslak|رَبُّ الْعَالَمٖين|Âlemlerin Rabbi.|Kur’an’da birçok yerde
+taslak|رَبُّ السَّمٰوَاتِ وَ الْاَرْضِ|Göklerin ve yerin Rabbi.|Kur’an’da birçok yerde
+taslak|رَبُّ الْاَرْضِ وَ رَبُّ الْعَالَمٖينَ|Yerin Rabbi ve âlemlerin Rabbi.|
+taslak|خَلَقَ السَّمٰوَاتِ وَالْاَرْضَ|Gökleri ve yeri yarattı.|Kur’an’da birçok yerde
+taslak|لَا يَعْلَمُ الْغَيْبَ اِلَّا اللّٰهُ|Gaybı Allah’tan başkası bilmez.|Kur’an, Neml 65’in mealinden
+taslak|فَاسْتَقِمْ كَمَٓا اُمِرْتَ|Emrolunduğun gibi dosdoğru ol.|Kur’an, Hûd 112
+taslak|اِسْتَقِمْ كَمَٓا اُمِرْتَ|Emrolunduğun gibi dosdoğru ol.|Kur’an, Şûrâ 15; Hûd 112
+taslak|اَوَمَنْ كَانَ مَيْتًا|Ölü iken (diriltip kendisine bir nur verdiğimiz) kimse…|Kur’an, En’âm 122
+taslak|تِلْكَ اٰيَاتُ الْكِتَابِ|Bunlar Kitab’ın ayetleridir.|Kur’an’da birçok surenin başında
+taslak|تَنْزٖيلُ الْكِتَابِ|Kitab’ın indirilişi…|Kur’an’da birçok surenin başında
+taslak|نِعْمَ الْمَوْلٰى وَ نِعْمَ النَّصٖيرُ|O ne güzel Mevlâ, ne güzel yardımcıdır.|Kur’an, Enfâl 40; Hac 78
+taslak|وِلْدَانٌ مُخَلَّدُونَ|Hep aynı gençlikte kalan hizmetçiler.|Kur’an, Vâkıa 17; İnsan 19
+taslak|خَالِدٖينَ فٖيهَٓا اَبَدًا|Orada ebedî kalmak üzere.|Kur’an’da birçok yerde
+taslak|كُلُّ نَفْسٍ ذَٓائِقَةُ الْمَوْتِ|Her nefis ölümü tadacaktır.|Kur’an, Âl-i İmrân 185; Enbiyâ 35; Ankebût 57
+taslak|وَلَا تَشْتَرُوا بِاٰيَاتٖى ثَمَنًا قَلٖيلًا|Ayetlerimi az bir bedele değişmeyin.|Kur’an, Bakara 41; Mâide 44
+taslak|اِنْ لَمْ تَفْعَلُوا|Eğer yapamazsanız…|Kur’an, Bakara 24
+taslak|اِنَّا مَعَكُمْ|Biz sizinle beraberiz.|Kur’an, Bakara 14
+taslak|بِالْعُرْوَةِ الْوُثْقٰى|Kopmayan sağlam kulpa (yapışarak).|Kur’an, Bakara 256; Lokmân 22
+taslak|بِيَدِهِ الْخَيْرُ|Hayır O’nun elindedir.|Kur’an, Âl-i İmrân 26
+taslak|تَرْمٖيهِمْ بِحِجَارَةٍ|Onlara taşlar atıyorlardı.|Kur’an, Fîl 4
+taslak|سَمِعْنَا وَاَطَعْنَا|İşittik ve itaat ettik.|Kur’an, Bakara 285 ve başka yerler
+taslak|فَاصْدَعْ بِمَا تُؤْمَرُ|Sana emrolunanı açıkça bildir.|Kur’an, Hicr 94
+taslak|هَلْ مِنْ مَزٖيدٍ|Daha var mı?|Kur’an, Kâf 30
+taslak|وَ اِلَيْهِ الْمَصٖيرُ|Dönüş O’nadır.|Kur’an’da birçok yerde
+taslak|اِذَا الصُّحُفُ نُشِرَتْ|Sayfalar (amel defterleri) açılıp yayıldığı zaman.|Kur’an, Tekvîr 10
+taslak|اِذَا جَٓاءَ نَصْرُ اللّٰهِ|Allah’ın yardımı geldiği zaman.|Kur’an, Nasr 1
+taslak|اِلَّا الَّذٖينَ اٰمَنُوا وَ عَمِلُوا الصَّالِحَاتِ|Ancak iman edip salih ameller işleyenler müstesna.|Kur’an’da birçok yerde
+taslak|اِلَّا الَّذٖينَ اٰمَنُوا|Ancak iman edenler müstesna.|Kur’an’da birçok yerde
+taslak|اَلَّذٖينَ اٰمَنُوا|İman edenler.|Kur’an’da birçok yerde
+taslak|اِنَّ اللّٰهَ مَعَ الصَّابِرٖينَ|Şüphesiz Allah sabredenlerle beraberdir.|Kur’an, Bakara 153; Enfâl 46
+taslak|اِنَّمَٓا اُوتٖيتُهُ عَلٰى عِلْمٍ|Bu bana ancak bendeki bir bilgi sayesinde verildi.|Kur’an, Kasas 78 (Karun’un sözü); Zümer 49
+taslak|ثُمَّ اِلَيْهِ تُرْجَعُونَ|Sonra O’na döndürüleceksiniz.|Kur’an’da birçok yerde
+taslak|وَاِلَيْهِ تُرْجَعُونَ|Ve O’na döndürüleceksiniz.|Kur’an’da birçok yerde
+taslak|ثُمَّ يُمٖيتُكُمْ|Sonra sizi öldürür.|Kur’an, Bakara 28 ve başka yerler
+taslak|حَسْبِىَ اللّٰهُ|Allah bana yeter.|Kur’an, Tevbe 129; Zümer 38
+taslak|صِرَاطٍ مُسْتَقٖيمٍ|Dosdoğru bir yol.|Kur’an’da birçok yerde
+taslak|فَاَعْرِضْ عَنْهُمْ|Onlardan yüz çevir.|Kur’an’da birçok yerde
+taslak|فَاَمَّا الَّذٖينَ شَقُوا|Bedbaht olanlara gelince…|Kur’an, Hûd 106
+taslak|وَاَمَّا الَّذٖينَ سُعِدُوا|Bahtiyar olanlara gelince…|Kur’an, Hûd 108
+taslak|قُلْ لَٓا اَسْئَلُكُمْ|De ki: Sizden (buna karşılık bir ücret) istemiyorum.|Kur’an’da birçok yerde
+taslak|قُلْ هُوَ اللّٰهُ|De ki: O, Allah’tır…|Kur’an, İhlâs 1
+taslak|لَهُ الْمُلْكُ|Mülk O’nundur.|Kur’an’da birçok yerde
+taslak|مَنِ اتَّخَذَ اِلٰهَهُ هَوٰيهُ|Hevâsını (nefsinin arzusunu) ilah edinen kimse.|Kur’an, Furkân 43; Câsiye 23
+taslak|نُورٍ مِنْ رَبِّهٖ|Rabbinden bir nur.|Kur’an, Zümer 22
+taslak|هُدًى لِلْمُتَّقٖينَ|Takva sahipleri için bir hidayet (rehber).|Kur’an, Bakara 2
+taslak|وَ الْعَصْرِ|Asra yemin olsun.|Kur’an, Asr 1
+taslak|وَ هُوَ حَىٌّ لَا يَمُوتُ|O, ölmeyen ebedî diridir.|
+taslak|وَ يُمٖيتُ|Ve öldürür.|
+taslak|وَ يَبْغُونَهَا عِوَجًا|Onu (Allah yolunu) eğri göstermek isterler.|Kur’an’da birçok yerde
+taslak|وَالْعَاقِبَةُ لِلْمُتَّقٖينَ|Güzel sonuç takva sahiplerinindir.|Kur’an, A’râf 128; Kasas 83
+taslak|وَلَهُمْ عَذَابٌ عَظٖيمٌ|Ve onlar için büyük bir azap vardır.|Kur’an’da birçok yerde
+taslak|وَمَا الْحَيٰوةُ الدُّنْيَٓا اِلَّا مَتَاعُ الْغُرُورِ|Dünya hayatı aldatıcı bir metadan başka bir şey değildir.|Kur’an, Âl-i İmrân 185; Hadîd 20
+taslak|يُولِجُ الَّيْلَ فِى النَّهَارِ وَ يُولِجُ النَّهَارَ فِى الَّيْلِ|Geceyi gündüze katar, gündüzü geceye katar.|Kur’an’da birçok yerde
+taslak|اَحْسَنُ الْخَالِقٖينَ|Yaratanların en güzeli.|Kur’an, Mü’minûn 14; Sâffât 125
+taslak|اَفَلَا يَعْقِلُونَ|Hâlâ akıllarını kullanmıyorlar mı?|Kur’an’da birçok yerde
+taslak|تَغْرُبُ ( الشَّمْسُ ) فٖى عَيْنٍ حَمِئَةٍ|(Güneş) kara balçıklı bir suda batıyor.|Kur’an, Kehf 86’nın mealinden
+taslak|مِنْ قَبْلِكَ|Senden önce.|
+taslak|فِى الْاَرْضِ|Yeryüzünde.|
+taslak|لَا يُؤْمِنُونَ|İman etmezler.|
+taslak|لَا يُبْصِرُونَ|Görmezler.|
+taslak|اِلَّا اللّٰهُ|Allah’tan başka.|
+
+# — Hadis rivayetleri —
+taslak|تَفَكُّرُ سَاعَةٍ خَيْرٌ مِنْ عِبَادَةِ سَنَةٍ|Bir saat tefekkür, bir sene (nafile) ibadetten hayırlıdır.|Hadis olarak rivayet edilir
+taslak|خَيْرُ الْاُمُورِ اَحْمَزُهَا|İşlerin en hayırlısı en meşakkatlisidir.|Hadis olarak rivayet edilir
+taslak|لَوْلَاكَ لَوْلَاكَ لَمَا خَلَقْتُ الْاَفْلَاكَ|Sen olmasaydın, sen olmasaydın felekleri yaratmazdım.|Hadis-i kudsî olarak rivayet edilir
+taslak|سَيِّدُ الْقَوْمِ خَادِمُهُمْ|Bir kavmin efendisi, onlara hizmet edendir.|Hadis olarak rivayet edilir
+taslak|عُلَمَاءُ اُمَّتٖى كَاَنْبِيَاءِ بَنٖى اِسْرَائٖيلَ|Ümmetimin âlimleri, İsrailoğullarının peygamberleri gibidir.|Hadis olarak rivayet edilir
+taslak|اَلْحُبُّ فِى اللّٰهِ|Allah için sevmek.|Hadis-i şerif
+taslak|اَلْحُبُّ فِى اللّٰهِ وَ الْبُغْضُ فِى اللّٰهِ|Allah için sevmek ve Allah için buğzetmek.|Hadis-i şerif
+taslak|شَاهَتِ الْوُجُوهُ|Yüzler kara olsun!|Hadis-i şerif (Peygamberimizin savaşta düşmana bir avuç toprak atarken söylediği söz)
+taslak|اَلْاِسْلَامِيَّةُ جَبَّتِ الْعَصَبِيَّةَ الْجَاهِلِيَّةَ|İslâmiyet, cahiliye asabiyetini (kavmiyetçiliğini) kesip atmıştır.|Hadis mealinden
+
+# — Kaideler ve hikmetli sözler —
+taslak|مَنْ اٰمَنَ بِالْقَدَرِ اَمِنَ مِنَ الْكَدَرِ|Kadere iman eden kederden emin olur.|Kelâm-ı kibar
+taslak|اَلسَّبَبُ كَالْفَاعِلِ|Sebep olan, yapan gibidir.|Kaide
+taslak|اَلرَّاضٖى بِالضَّرَرِ لَا يُنْظَرُ لَهُ|Zarara razı olana acınmaz (hâline bakılmaz).|Fıkıh kaidesi
+taslak|اَلْخَيْرُ فٖيمَا اخْتَارَهُ اللّٰهُ|Hayır, Allah’ın seçtiğindedir.|Kelâm-ı kibar
+taslak|اَلْمَوْتُ حَقٌّ|Ölüm haktır.|
+taslak|اَلْجَنَّةُ حَقٌّ|Cennet haktır.|
+taslak|فٖيهِ نَظَرٌ|Bunda tartışılacak bir yön var.|İlmî kayıt
+taslak|كُلُّ اٰتٍ قَرٖيبٌ|Gelecek olan her şey yakındır.|Söz
+taslak|اَلْحَرٖيصُ خَائِبٌ خَاسِرٌ|Hırslı kimse mahrum ve zarardadır.|Kelâm-ı kibar
+taslak|اَلْحَقُّ يَعْلُو|Hak üstün gelir.|Söz
+taslak|اَلْحَقُّ يَعْلُو وَلَا يُعْلٰى عَلَيْهِ|Hak üstün gelir, ona üstün gelinmez.|Söz
+taslak|اَلظُّلْمُ لَا يَدُومُ وَالْكُفْرُ يَدُومُ|Zulüm devam etmez, küfür ise devam edebilir.|Söz
+taslak|اَلْقَطْرَةُ تَدُلُّ عَلَى الْبَحْرِ|Damla denizi gösterir.|Söz
+taslak|اَلْوَاحِدُ لَا يَصْدُرُ اِلَّا عَنِ الْوَاحِدِ|Bir olan (tek bir eser), ancak birden (tek bir elden) çıkar.|Kaide
+taslak|اَلْجَزَاءُ مِنْ جِنْسِ الْعَمَلِ|Ceza, amelin cinsindendir.|Kaide
+taslak|اَلْحُبُّ فِى السِّيَاسَةِ وَ الْبُغْضُ لِلسِّيَاسَةِ|Siyaset için sevmek ve siyaset için buğzetmek.|Bediüzzaman’ın tenkit ettiği tavır
+taslak|اَلتَّنَزُّلَاتُ الْاِلٰهِيَّةُ اِلٰى عُقُولِ الْبَشَرِ|İlâhî hitabın insan akıllarının seviyesine göre tenezzülü.|
+taslak|اِقْتَضَتْهُ الطَّبٖيعَةُ|Tabiat onu gerektirmiş.|Tabiat Risalesi’nde reddedilen söz
+taslak|تَشَكَّلَ بِنَفْسِهٖ|Kendi kendine oluşmuş.|Tabiat Risalesi’nde reddedilen söz
+taslak|اَوْجَدَتْهُ الْاَسْبَابُ|Onu sebepler var etmiş.|Tabiat Risalesi’nde reddedilen söz
+taslak|فَاِنَّكَ مَحْرُوسٌ بِعَيْنِ الْعِنَايَةِ|Çünkü sen inayet gözüyle korunmaktasın.|
+taslak|اَنْتَ فٖى دَارِ الْحِكْمَةِ فَاطْلُبْ طَبٖيبًا يُدَاوٖى قَلْبَكَ|Sen hikmet yurdundasın; kalbini tedavi edecek bir tabip ara.|
+
+# — Beyitler —
+taslak|وَ فٖى كُلِّ شَىْءٍ لَهُ اٰيَةٌ تَدُلُّ عَلٰى اَنَّهُ وَاحِدٌ|Her şeyde O’nun bir delili vardır ki O’nun bir olduğunu gösterir.|Beyit
+taslak|تَاَمَّلْ سُطُورَ الْكَائِنَاتِ فَاِنَّهَا مِنَ الْمَلَاِ الْاَعْلٰى اِلَيْكَ رَسَائِلُ|Kâinatın satırlarını dikkatle oku; çünkü onlar Mele-i A’lâ’dan sana gönderilmiş mektuplardır.|Beyit
+taslak|عِبَارَاتُنَا شَتّٰى وَحُسْنُكَ وَاحِدٌ وَكُلٌّ اِلٰى ذَاكَ الْجَمَالِ يُشٖيرُ|İfadelerimiz çeşit çeşit, Senin güzelliğin ise birdir; hepsi o cemâle işaret eder.|Beyit
+taslak|وَ مَا مَدَحْتُ مُحَمَّدًا بِمَقَالَتٖى وَ لٰكِنْ مَدَحْتُ مَقَالَتٖى بِمُحَمَّدٍ|Ben sözümle Muhammed’i (a.s.m.) övmedim; fakat sözümü Muhammed (a.s.m.) ile güzelleştirdim.|Beyit
+taslak|وَ مَا مَدَحْتُ الْقُرْاٰنَ بِكَلِمَاتٖى وَ لٰكِنْ مَدَحْتُ كَلِمَاتٖى بِالْقُرْاٰنِ|Ben sözlerimle Kur’an’ı övmedim; fakat sözlerimi Kur’an ile güzelleştirdim.|
+taslak|بَدَئْتُ بِبِسْمِ اللّٰهِ رُوحٖى بِهِ اهْتَدَتْ اِلٰى كَشْفِ اَسْرَارٍ بِبَاطِنِهِ انْطَوَتْ|Bismillah ile başladım; ruhum onunla, bâtınında gizlenmiş sırların keşfine yol buldu.|Kaside-i Celcelûtiye

@@ -8,10 +8,10 @@
     const TAP_DURATION = 450;
     const CONTROLS = '.library-reader-bar, .book-controls, .book-drawer, .book-glossary, .book-selection, [data-book-mark], [data-book-flag], button, a, input, textarea, select';
 
-    // Kendi dokunuş işlevi olan metin: lügat kelimesi ve tefsir açan ayet. Kenar şeridine denk gelseler de
+    // Kendi dokunuş işlevi olan metin: lügat kelimesi, Arapça ibare ve tefsir açan ayet. Kenar şeridine denk gelseler de
     // dokunuş onlarındır; sayfa çevirmek için kaydırma ya da metnin dışındaki boşluğa dokunma kullanılır.
     function opensOnTap(target) {
-        return Boolean(target.closest('.book-word') || target.closest('[data-ayah][role="button"]'));
+        return Boolean(target.closest('.book-word') || target.closest('.book-passage') || target.closest('[data-ayah][role="button"]'));
     }
 
     function edgeDirection(x) {

@@ -131,11 +131,13 @@ test('Risale lügati ayrı koleksiyondan gelir, eksikse saklanmaz ve sürüm yen
   const app = createFakeApp();
   let calls = 0;
   let data;
+  let passages;
   const service = createBookService({ getCollection: async name => {
     assert.equal(name, 'book_glossaries');
     return { async findOne(filter, { projection }) {
-      assert.deepEqual(filter, { _id: 'risale' });
+      assert.ok(['risale', 'risale-ibare'].includes(filter._id));
       assert.equal(projection._id, 0);
+      if (filter._id === 'risale-ibare') return passages;
       calls++;
       return data;
     } };
@@ -154,6 +156,16 @@ test('Risale lügati ayrı koleksiyondan gelir, eksikse saklanmaz ve sürüm yen
   assert.equal(calls, 2);
   service.clearCache();
   assert.equal((await service.getRisaleGlossary()).contentVersion, 'v2');
+  // Arapça ibare paketi aynı yanıta eklenir; sürümü lügatin sürümünü de değiştirir.
+  passages = { contentVersion: 'p1', entries: [{ key: 'بسمله', ref: [1, 1, 1] }], ayat: { '1:1': 'Meal.' }, sures: { 1: 'Fâtiha' } };
+  service.clearCache();
+  const merged = await service.getRisaleGlossary();
+  assert.equal(merged.contentVersion, 'v2.p1');
+  assert.deepEqual(merged.passages, passages);
+  assert.deepEqual(merged.entries, data.entries);
+  passages = { contentVersion: 'p2', entries: [] };
+  service.clearCache();
+  assert.equal((await service.getRisaleGlossary()).passages, undefined);
 });
 
 test('liste: Kur\'an önce, bağlı kitap kaynağından sonra; içindekiler ve telif notu taşınmaz', async () => {

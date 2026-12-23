@@ -71,6 +71,24 @@
         return { entries, index };
     }
 
+    // Arapça ibare paketi (sunucuda `risale-ibare`). Bozuksa lügat yine çalışır, yalnız ibareler tanınmaz.
+    function loadPassages(data) {
+        const ibare = window.RoTaKipBookIbare;
+        if (!ibare || !data?.contentVersion || !Array.isArray(data.entries) || !data.entries.length
+            || !data.ayat || typeof data.ayat !== 'object' || !data.sures || typeof data.sures !== 'object') return null;
+        const valid = data.entries.every(entry => typeof entry?.key === 'string' && entry.key && (Array.isArray(entry.ref)
+            ? entry.ref.length === 3 && entry.ref.every(Number.isInteger)
+                && typeof data.ayat[entry.ref[0] + ':' + entry.ref[1]] === 'string'
+            : typeof entry.meaning === 'string' && entry.meaning));
+        return valid ? { ...data, index: ibare.createIndex(data.entries) } : null;
+    }
+
+    function loadPack(data) {
+        const result = loadDictionary(data);
+        result.passages = loadPassages(data.passages);
+        return result;
+    }
+
     async function fetchRisale() {
         // Android'de saklamayı offline-worker üstlenir. Web'de son sağlam yanıtı koru.
         let cache;
@@ -91,13 +109,13 @@
                     && typeof entry.definition === 'string' && entry.definition)) {
                 throw new Error('Lügat paketi geçersiz.');
             }
-            const result = loadDictionary(data);
+            const result = loadPack(data);
             if (cache) await cache.put(GLOSSARY_URL, copy).catch(() => {});
             return result;
         } catch (error) {
             const saved = await cache?.match(GLOSSARY_URL);
             if (!saved) throw error;
-            return loadDictionary(await saved.json());
+            return loadPack(await saved.json());
         }
     }
 
@@ -173,13 +191,50 @@
         return matches.get(word) ? word : null;
     }
 
+    // Tanınan Arapça ibareleri (ayet alıntısı ya da açıklaması yazılmış ibare) dokunulabilir yapar. İbare
+    // birkaç metin düğümüne (vurgu, hâşiye) yayılabilir: her parça aynı kaydı taşır, metin değişmez.
+    const passageOf = new WeakMap();
+
+    function markPassages(block, passages) {
+        const text = block.textContent;
+        const found = window.RoTaKipBookIbare.segments(text, passages.index);
+        if (!found.length) return;
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        for (let offset = 0; walker.nextNode(); offset += walker.currentNode.data.length) {
+            nodes.push({ node: walker.currentNode, start: offset });
+        }
+        // Sondan başa: bölünen düğümün baş kısmı aynı nesnede, aynı konumda kalır.
+        for (const segment of found.reverse()) {
+            const record = { entry: segment.entry, text: text.slice(segment.start, segment.end).replace(/\s+/g, ' ').trim() };
+            for (let i = nodes.length - 1; i >= 0; i--) {
+                const { node, start } = nodes[i];
+                const length = node.data.length;
+                if (start + length <= segment.start || start >= segment.end) continue;
+                let part = node;
+                const to = Math.min(segment.end - start, length);
+                const from = Math.max(segment.start - start, 0);
+                if (to < length) part.splitText(to);
+                if (from > 0) part = part.splitText(from);
+                if (!part.data.trim()) continue;
+                const link = element('span', 'book-passage');
+                link.setAttribute('role', 'button');
+                link.tabIndex = 0;
+                link.setAttribute('aria-label', 'Arapça ibarenin anlamı');
+                passageOf.set(link, record);
+                part.replaceWith(link);
+                link.append(part);
+            }
+        }
+    }
+
     // Cümleler bölündükten sonra, kişisel vurgular tekrar uygulanmadan önce çalışır.
     // Metin aynı kalır, notlar ve vurgular aynı karakter aralıklarını kullanır.
     function decorate(root, enabled, dictionary) {
         const version = dictionary === risale ? 'risale' : '1';
         if (!enabled || (version === 'risale' && root.querySelector?.('[data-glossed="1"]'))) {
             const parents = new Set();
-            for (const word of root.querySelectorAll('.book-word')) {
+            for (const word of root.querySelectorAll('.book-word, .book-passage')) {
                 parents.add(word.parentNode);
                 word.replaceWith(...word.childNodes);
             }
@@ -188,13 +243,18 @@
             if (!enabled) return;
         }
         const matches = new Map();
+        const passages = dictionary === risale ? risale.passages : null;
         const blocks = '.library-page p, .library-ayah-ar, .library-ayah-meal, .library-mushaf-verse, .library-besmele';
         for (const block of root.querySelectorAll(blocks)) {
             if (block.dataset.glossed) continue;
             block.dataset.glossed = version;
+            if (passages && /[\u0621-\u064A]/.test(block.textContent)) markPassages(block, passages);
             const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
             const nodes = [];
-            while (walker.nextNode()) nodes.push(walker.currentNode);
+            while (walker.nextNode()) {
+                // İbarenin içindeki kelimeler ayrıca renklenmez; dokunuş ibarenin tamamını açar.
+                if (!passages || !walker.currentNode.parentNode?.closest('.book-passage')) nodes.push(walker.currentNode);
+            }
             for (const node of nodes) {
                 const text = node.data;
                 let start = 0;
@@ -438,8 +498,70 @@
             return Boolean(entry);
         }
 
+        function ayahTitle(passages, [sure, from, to]) {
+            const name = passages.sures[sure] || sure + '.';
+            return name + ' Sûresi, ' + (from === to ? from + '. ayet' : from + '-' + to + '. ayetler');
+        }
+
+        // Ortak meali olan ayetler (Diyanet Vakfı "(5-7) …") bir kez yazılır.
+        function ayahMeaning(passages, [sure, from, to]) {
+            const lines = [];
+            let previous;
+            for (let n = from; n <= to; n++) {
+                const meal = passages.ayat[sure + ':' + n];
+                if (!meal || meal === previous) continue;
+                previous = meal;
+                lines.push(from === to || meal.startsWith('(') ? meal : n + '. ' + meal);
+            }
+            return lines.join('\n');
+        }
+
+        // Tanınan Arapça ibare: ayet alıntısında sure, ayet ve meal; diğerlerinde RoTaKip'in açıklaması.
+        function lookupPassage(target) {
+            const record = passageOf.get(target);
+            const passages = risale?.passages;
+            if (!record || !passages) return false;
+            const { entry, text } = record;
+            const wasOpen = Boolean(panel);
+            close({ immediate: true });
+            panel = element('aside', wasOpen ? 'book-glossary is-passage' : 'book-glossary is-passage is-entering');
+            panel.setAttribute('aria-label', 'Arapça ibare');
+            panel.addEventListener('click', event => event.stopPropagation());
+            enableDrag(panel, close);
+            const header = element('div', 'book-glossary-heading');
+            const label = entry.ref ? ayahTitle(passages, entry.ref) : entry.source || 'Arapça ibare';
+            const meaning = entry.ref ? ayahMeaning(passages, entry.ref) : entry.meaning;
+            header.append(element('strong', 'book-glossary-title', label));
+            addTextMenu(panel, header, [text, label, meaning].join('\n'), api, 'İbare işlemleri');
+            header.append(button('Lügati kapat', 'fa-solid fa-xmark', close));
+            panel.append(header);
+            const arabic = element('p', 'book-glossary-passage', text);
+            arabic.dir = 'rtl';
+            arabic.lang = 'ar';
+            panel.append(arabic);
+            if (entry.partial) panel.append(element('p', 'book-glossary-note', 'Ayetin bir kısmı. Meal ayetin tamamınındır.'));
+            const message = element('div', 'book-glossary-meaning', meaning);
+            message.setAttribute('role', 'status');
+            panel.append(message);
+            if (entry.ref && api.goTo) {
+                const [sure, ayet, last] = entry.ref;
+                const open = element('button', 'book-glossary-open', ayet === last ? 'Ayeti Kur’an’da aç' : 'Ayetleri Kur’an’da aç');
+                open.type = 'button';
+                open.addEventListener('click', () => {
+                    close();
+                    api.goTo({ slug: 'kuran-i-kerim', position: { sure, ayet } });
+                });
+                panel.append(open);
+            }
+            const grip = element('div', 'book-glossary-grip');
+            grip.setAttribute('aria-hidden', 'true');
+            panel.append(grip);
+            api.host.append(panel);
+            return true;
+        }
+
         return {
-            prepare, lookup, close, isOpen: () => Boolean(panel),
+            prepare, lookup, lookupPassage, close, isOpen: () => Boolean(panel),
             decorate: (root, enabled) => decorate(root, enabled, current())
         };
     }

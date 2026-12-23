@@ -7,6 +7,19 @@
   color: #e3b8ff;
 }
 
+/* Anlamı bilinen Arapça ibare (ayet alıntısı ya da açıklaması yazılmış ibare). Harekeler alt çizgiye değmesin. */
+.book-passage {
+  color: #17695a;
+  cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .5em;
+}
+
+.is-dark .book-passage {
+  color: #8fdcc6;
+}
+
 /* Hızlı lügat, seçim çubuğu ve okuma metni aynı anda görünür. */
 .book-glossary {
   --glossary-paper: #f7f7f7;
@@ -166,6 +179,43 @@
   font-size: 17px;
 }
 
+/* Arapça ibare paneli: uzun alıntılarda panel ekranın yarısını aşmaz, içi kaydırılır. */
+.book-glossary.is-passage {
+  max-height: min(60dvh, 460px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.book-glossary.is-passage .book-glossary-title {
+  font-size: 18px;
+}
+
+.book-glossary-passage {
+  margin: 8px 0 0;
+  color: var(--glossary-script);
+  font: 23px/1.7 var(--library-arabic-font);
+  text-align: right;
+}
+
+.book-glossary-note {
+  margin: 6px 0 0;
+  font-size: 14px;
+  opacity: .72;
+}
+
+.book-glossary.is-passage .book-glossary-meaning {
+  white-space: pre-line;
+}
+
+.book-glossary .book-glossary-open {
+  margin-top: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  color: var(--glossary-script);
+  background: var(--glossary-chip);
+  font-weight: 600;
+}
+
 .book-glossary-heading,
 .book-glossary-grip,
 .book-glossary:not(:has(.book-glossary-search)) .book-glossary-meaning {
@@ -176,6 +226,12 @@
 .book-glossary.is-dragging,
 .book-glossary.is-dragging > * {
   cursor: grabbing;
+}
+
+/* Uzun meal ve alıntı parmakla kaydırılır; panel başlıktan ya da tutamaçtan çekilerek kapanır. */
+.book-glossary.is-passage > :is(.book-glossary-meaning, .book-glossary-passage) {
+  touch-action: auto;
+  cursor: auto;
 }
 
 .book-glossary-grip {
