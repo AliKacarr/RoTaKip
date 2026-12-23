@@ -28,10 +28,23 @@
         latin: ['Souvenir', 'Roboto', 'Bookerly', 'Baskerville', 'Times New Roman', 'Arial'],
         arabic: ['Hasenat', 'Shaikh Hamdullah', 'Islamic Font']
     };
-    const sizes = { latin: [13, 36], arabic: [60, 180] };
+    // Latin yazı px; Arapça yüzde olarak saklanır ve %10'luk adımlarla -3 … Normal (%100) … 10 diye gösterilir.
+    const sizes = { latin: [5, 90], arabic: [70, 200] };
+    const ARABIC_STEP = 10;
 
     function integer(value, min, max, fallback) {
         return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+    }
+
+    // Eski kayıtlar (%60–180, ara değerler) en yakın adıma taşınır.
+    function arabicSize(value, fallback) {
+        if (!Number.isFinite(value) || value < 60 || value > sizes.arabic[1]) return fallback;
+        return Math.max(sizes.arabic[0], Math.round(value / ARABIC_STEP) * ARABIC_STEP);
+    }
+
+    function arabicLabel(value) {
+        const level = (value - 100) / ARABIC_STEP;
+        return level ? String(level) : 'Normal';
     }
 
     function preferences(stored) {
@@ -41,7 +54,7 @@
             translation: typeof data.translation === 'string' ? data.translation : 'diyanet_vakfi',
             theme: themes.includes(data.theme) ? data.theme : 'sepya',
             latin: integer(data.latin, ...sizes.latin, legacy),
-            arabic: integer(data.arabic, ...sizes.arabic, data.fontIndex == null ? 100 : legacy * 5),
+            arabic: arabicSize(data.arabic, arabicSize(data.fontIndex == null ? 100 : legacy * 5, 100)),
             latinFonts: { ...data.latinFonts },
             arabicFont: data.arabicFont || 'Osman Taha',
             colors: data.colors === true,
@@ -88,7 +101,7 @@
             for (const card of root.querySelectorAll('[data-script]')) {
                 const { script } = card.dataset;
                 const value = settings[script];
-                card.querySelector('output').value = script === 'latin' ? value : value === 100 ? 'Normal' : '%' + value;
+                card.querySelector('output').value = script === 'latin' ? value : arabicLabel(value);
                 card.querySelector('select').value = font(script);
                 const [min, max] = sizes[script];
                 card.querySelector('[data-size="-1"]').disabled = value <= min;
@@ -133,6 +146,23 @@
             save();
             apply();
             if (reflow) library.restoreReadingLine();
+        }
+
+        // İki parmakla yakınlaştırma: Latin yazı oranla değişir, Arapça aynı oranla en yakın adıma gider.
+        function scaleLimits() {
+            return sizes.latin.map(value => value / settings.latin);
+        }
+
+        function resize(scale) {
+            const clamp = (value, [min, max]) => Math.min(max, Math.max(min, Math.round(value)));
+            const latin = clamp(settings.latin * scale, sizes.latin);
+            if (latin === settings.latin) return 0;
+            const arabic = settings.arabic * latin / settings.latin / ARABIC_STEP;
+            settings.arabic = clamp(arabic, sizes.arabic.map(value => value / ARABIC_STEP)) * ARABIC_STEP;
+            settings.latin = latin;
+            save();
+            apply();
+            return latin;
         }
 
         function fillFonts(card) {
@@ -204,7 +234,7 @@
             else if (size) {
                 const { script } = button.closest('[data-script]').dataset;
                 const [min, max] = sizes[script];
-                const next = settings[script] + Number(size) * (script === 'latin' ? 1 : 10);
+                const next = settings[script] + Number(size) * (script === 'latin' ? 1 : ARABIC_STEP);
                 update(script, Math.min(max, Math.max(min, next)), true);
             } else return false;
             return true;
@@ -212,7 +242,7 @@
 
         if (Object.values(settings.latinFonts).some(name => localFonts.latin.includes(name))
             || localFonts.arabic.includes(settings.arabicFont)) detectFonts().then(apply);
-        return { apply, update, handleClick };
+        return { apply, update, handleClick, resize, scaleLimits };
     }
 
     window.RoTaKipBookAppearance = { create, preferences };

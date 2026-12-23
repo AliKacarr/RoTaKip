@@ -157,6 +157,8 @@
     // Renk sayısı book-tools.css içindeki .book-sentence-N kurallarıyla aynı olmalı.
     const SENTENCE_COLORS = 12;
     const sentences = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('tr', { granularity: 'sentence' }) : null;
+    // Cümle bitiren noktalama (ardından kapanış tırnağı/parantezi olabilir).
+    const SENTENCE_END = /[.!?…؟]["'”’»)\]]*\s*$/u;
     function prepareColors(root) {
         let index = 0;
         for (const p of root.querySelectorAll('.library-h, .library-p, .library-ayah-meal')) {
@@ -164,14 +166,33 @@
             p.dataset.segmented = '1';
             const heading = p.matches('.library-h');
             let headingIndex;
+            // Henüz bitmemiş cümlenin rengi. Hâşiye düğmesi cümlenin ortasındaysa metin ikiye bölünür
+            // ama cümle aynı kalır. Hâşiye ve devamı o cümlenin rengini alır.
+            let open = null;
             for (const node of [...p.childNodes]) {
-                if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
+                if (node.matches?.('.book-footnote')) {
+                    const colorIndex = heading ? (headingIndex ??= index++) : (open ?? index++);
+                    const span = document.createElement('span');
+                    span.className = 'book-sentence-' + colorIndex % SENTENCE_COLORS;
+                    node.replaceWith(span);
+                    span.appendChild(node);
+                    continue;
+                }
+                if (node.nodeType !== Node.TEXT_NODE) {
+                    // Gizli özgün Hâşiye metni cümleyi bölmez, diğer satır içi öğeler böler.
+                    if (!node.matches?.('.book-footnote-original')) open = null;
+                    continue;
+                }
+                if (!node.data.trim()) continue;
                 const parts = heading ? [{ segment: node.data }] :
                     sentences?.segment(node.data) || node.data.split(/(?<=[.!?])(?=\s)/u).map(segment => ({ segment }));
                 const fragment = document.createDocumentFragment();
+                let first = true;
                 for (const { segment } of parts) {
                     const span = document.createElement('span');
-                    const colorIndex = heading ? (headingIndex ??= index++) : index++;
+                    const colorIndex = heading ? (headingIndex ??= index++) : (first && open !== null ? open : index++);
+                    first = false;
+                    open = SENTENCE_END.test(segment) ? null : colorIndex;
                     span.className = 'book-sentence-' + colorIndex % SENTENCE_COLORS;
                     span.textContent = segment;
                     fragment.appendChild(span);

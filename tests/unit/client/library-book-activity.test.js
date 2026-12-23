@@ -41,7 +41,9 @@ test('Kitap görünümü eski boyutları taşır ve hatalı değerleri sınırla
   assert.equal(books.settings.theme, 'sepya');
   const migrated = preferences({ theme: 'acik', fontIndex: 2 });
   assert.equal(migrated.latin, 23);
-  assert.equal(migrated.arabic, 115);
+  assert.equal(migrated.arabic, 120);
+  assert.equal(preferences({ arabic: 60 }).arabic, 70);
+  assert.equal(preferences({ arabic: 113 }).arabic, 110);
   assert.equal(migrated.theme, 'acik');
   const reset = preferences({ theme: 'abc', arabic: 0, latin: 100, brightness: -8, alignment: 3 });
   assert.deepEqual({ ...reset, latinFonts: {} }, { ...books.settings, latinFonts: {} });

@@ -20,6 +20,155 @@
         return node;
     }
 
+    // Fosforlu kalem darbesi: her vurgunun kimliğinden (aynı kimlik hep aynı çizimi verir) üretilen bir SVG.
+    // Kenarlar rastgele dalgalıdır, uçlar düzensizdir, sağ uç hafif yukarıdadır; dolgunun tonu soldan sağa
+    // değişir ve içinde açık/koyu fırça izleri vardır. Arka plan olarak %100 x %100 gerildiği için genişliğe
+    // göre uzar; yarı saydam olduğundan yazı rengi korunur.
+    const markArtCache = new Map();
+
+    function seededRandom(seed) {
+        let state = seed >>> 0;
+        return function () {
+            state = (state + 0x6D2B79F5) >>> 0;
+            let t = state;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // Noktalardan geçen yumuşak eğri (Catmull-Rom'dan Bézier'e); ilk noktaya çizgiyle gidilmez, "C" parçaları döner.
+    function smoothCurve(points) {
+        let path = '';
+        for (let i = 0; i < points.length - 1; i += 1) {
+            const p0 = points[Math.max(i - 1, 0)];
+            const p1 = points[i];
+            const p2 = points[i + 1];
+            const p3 = points[Math.min(i + 2, points.length - 1)];
+            const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+            const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+            path += ` C${c1.map(n => n.toFixed(1))} ${c2.map(n => n.toFixed(1))} ${p2.map(n => n.toFixed(1))}`;
+        }
+        return path;
+    }
+
+    function hexToRgb(hex) {
+        const value = parseInt(String(hex).replace('#', ''), 16);
+        return Number.isFinite(value) ? [(value >> 16) & 255, (value >> 8) & 255, value & 255] : [255, 235, 59];
+    }
+
+    // amount > 0 beyaza, < 0 siyaha doğru karıştırır.
+    function shade(rgb, amount) {
+        const target = amount >= 0 ? 255 : 0;
+        const weight = Math.abs(amount);
+        return rgb.map(channel => Math.round(channel + (target - channel) * weight));
+    }
+
+    function buildMarkArt(color, seed, dark, steps, calm, strong) {
+        const rand = seededRandom(seed);
+        const W = 200;
+        const STEPS = steps;
+        const lean = rand() * 3 * calm;
+        const top = [];
+        const bottom = [];
+        for (let i = 0; i <= STEPS; i += 1) {
+            const x = Math.min(Math.max(i * W / STEPS + (i > 0 && i < STEPS ? (rand() - 0.5) * 8 : 0), 0), W);
+            const rise = (1 - i / STEPS) * lean;
+            top.push([x, 1 + rise + rand() * 4.5 * calm]);
+            bottom.push([x, 32 + rise + rand() * 4.5 * calm]);
+        }
+        const leftTop = 1 + rand() * 4;
+        const leftBottom = 1 + rand() * 4;
+        const rightTop = W - 1 - rand() * 4;
+        const rightBottom = W - 1 - rand() * 4;
+        top[0][0] = leftTop;
+        top[STEPS][0] = rightTop;
+        bottom[0][0] = leftBottom;
+        bottom[STEPS][0] = rightBottom;
+        const bottomBack = bottom.slice().reverse();
+        const mid = (a, b) => ((a + b) / 2).toFixed(1);
+        const shape = `M${top[0].map(n => n.toFixed(1))}${smoothCurve(top)}`
+            + ` Q${(W - rand() * 2).toFixed(1)},${mid(top[STEPS][1], bottom[STEPS][1])} ${bottomBack[0].map(n => n.toFixed(1))}`
+            + smoothCurve(bottomBack)
+            + ` Q${(rand() * 2).toFixed(1)},${mid(top[0][1], bottom[0][1])} ${top[0].map(n => n.toFixed(1))}Z`;
+
+        const base = hexToRgb(color);
+        const alpha = strong ? (dark ? 0.62 : 0.88) : (dark ? 0.44 : 0.66);
+        const stops = [0, 0.17, 0.39, 0.6, 0.82, 1].map(offset => {
+            const tint = shade(base, strong ? (rand() - 0.6) * 0.2 : (rand() - 0.55) * (dark ? 0.3 : 0.4));
+            const opacity = Math.min(alpha * (0.7 + rand() * 0.42), 0.95);
+            return `<stop offset="${offset}" stop-color="rgb(${tint})" stop-opacity="${opacity.toFixed(2)}"/>`;
+        }).join('');
+
+        // İki fırça izi: biri açık (boya inceldiği yer), biri koyu (üst üste binen darbe).
+        const streak = (y, thickness, fill, opacity) => {
+            const start = 6 + rand() * 40;
+            const end = W - 6 - rand() * 40;
+            const wobble = (rand() - 0.5) * 4;
+            return `<path d="M${start.toFixed(1)},${y} Q${((start + end) / 2).toFixed(1)},${(y + wobble).toFixed(1)} ${end.toFixed(1)},${(y + wobble / 2).toFixed(1)}`
+                + ` L${end.toFixed(1)},${(y + thickness + wobble / 2).toFixed(1)} Q${((start + end) / 2).toFixed(1)},${(y + thickness + wobble).toFixed(1)} ${start.toFixed(1)},${y + thickness}Z"`
+                + ` fill="${fill}" fill-opacity="${opacity}"/>`;
+        };
+        const lightStreak = streak(10 + Math.round(rand() * 6), 3 + rand() * 3, '#fff', dark ? 0.06 : 0.14);
+        const darkStreak = streak(21 + Math.round(rand() * 6), 2 + rand() * 3, `rgb(${shade(base, -0.25)})`, dark ? 0.16 : 0.12);
+        const edge = shade(base, strong ? -0.35 : -0.12);
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 40" preserveAspectRatio="none">`
+            + `<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="0">${stops}</linearGradient><clipPath id="c"><path d="${shape}"/></clipPath></defs>`
+            + `<path d="${shape}" fill="url(#g)"/>`
+            + `<g clip-path="url(#c)">${lightStreak}${darkStreak}</g>`
+            + `<path d="${shape}" fill="none" stroke="rgb(${edge})" stroke-opacity="${strong ? 0.75 : (dark ? 0.3 : 0.38)}" stroke-width="${strong ? 1.8 : 1.3}" vector-effect="non-scaling-stroke"/>`
+            + '</svg>';
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    }
+
+    // Renkli cümle özelliğinin arka planları (book-tools.css içindeki .book-sentence-N kurallarıyla aynı olmalı).
+    const SENTENCE_BACKGROUNDS = [
+        '#bcc3dd', '#eca3ae', '#c9e399', '#c1a4c0', '#f1bc9d', '#b7e9dd',
+        '#cdcc9e', '#d1b8d8', '#a8daa5', '#daa8a1', '#acc0bf', '#e1e994'
+    ];
+
+    function hueOf(rgb) {
+        const [r, g, b] = rgb.map(channel => channel / 255);
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        if (max === min) return null;
+        const d = max - min;
+        const hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        return (hue * 60 + 360) % 360;
+    }
+
+    // Vurgu rengi altındaki cümle zeminine renk tonu bakımından yakınsa (örn. pembe vurgu, pembe cümle) vurgu
+    // ayırt edilemez; böyle durumda daha dolgun ve koyu kenarlı bir darbe kullanılır.
+    function clashesWithSentence(color, target) {
+        const sentence = target?.closest?.('[class^="book-sentence-"]');
+        const background = SENTENCE_BACKGROUNDS[Number.parseInt(sentence?.className.slice('book-sentence-'.length), 10)];
+        if (!background) return false;
+        const a = hueOf(hexToRgb(color));
+        const b = hueOf(hexToRgb(background));
+        if (a === null || b === null) return false;
+        const gap = Math.abs(a - b);
+        return Math.min(gap, 360 - gap) < 40;
+    }
+
+    // Darbe genişliğe gerildiği için dalga sayısı ve yüksekliği metnin uzunluğuna göre ayarlanır: kısa bir parçada
+    // az ve sakin, uzun parçada çok ve belirgin dalga olur; yoksa dar bir darbede kenarlar sıkışıp kıvrılır.
+    function markArt(item, length, strong = false) {
+        const color = Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR;
+        const id = String(item.id);
+        const steps = Math.min(Math.max(Math.round(length / 6), 1), 7);
+        const calm = Math.min(Math.max(length / 30, 0.2), 1);
+        const key = color + id + steps + calm.toFixed(1) + (strong ? 's' : '');
+        let art = markArtCache.get(key);
+        if (!art) {
+            let seed = 0;
+            for (const char of id) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+            art = { light: buildMarkArt(color, seed, false, steps, calm, strong), dark: buildMarkArt(color, seed, true, steps, calm, strong) };
+            markArtCache.set(key, art);
+        }
+        return art;
+    }
+
     async function copy(text, toast, success = 'Metin kopyalandı.') {
         try {
             if (navigator.clipboard?.writeText) {
@@ -159,6 +308,16 @@
                 mark.title = 'Notu aç';
             } else {
                 mark.dataset.mode = Object.hasOwn(STYLES, item.mode) ? item.mode : 'fill';
+                const art = markArt(item, range.toString().length);
+                mark.style.setProperty('--book-mark-art', art.light);
+                mark.style.setProperty('--book-mark-art-dark', art.dark);
+                const markColor = Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR;
+                if (clashesWithSentence(markColor, range.startContainer.parentElement)) {
+                    const strong = markArt(item, range.toString().length, true);
+                    mark.dataset.clash = '1';
+                    mark.style.setProperty('--book-mark-art-strong', strong.light);
+                    mark.style.setProperty('--book-mark-art-strong-dark', strong.dark);
+                }
                 mark.style.setProperty('--book-mark-color', Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR);
                 mark.classList.toggle('is-bold', Boolean(item.bold));
                 mark.classList.toggle('is-italic', Boolean(item.italic));
@@ -437,8 +596,7 @@
             controls.append(
                 button('Kalın', () => palette({ bold: !item.bold }), 'fa-solid fa-bold', Boolean(item.bold)),
                 button('İtalik', () => palette({ italic: !item.italic }), 'fa-solid fa-italic', Boolean(item.italic)),
-                button('Sil', () => remove(item), 'fa-regular fa-trash-can'),
-                button('Tamam', close)
+                button('Sil', () => remove(item), 'fa-regular fa-trash-can')
             );
             bar.style.setProperty('--book-selection-sample', Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR);
             render('palette', modes, colors, controls);

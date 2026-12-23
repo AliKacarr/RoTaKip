@@ -1,0 +1,300 @@
+/* Sayfam › Zinciri Kırma paneli (sayfam-streak.js). Ölçüler Sayfam'ınkilerle aynıdır: metin 16px, ikincil
+   metin 14px, kutu köşeleri 14–18px, düğme 48px; vurgu giriş serisinin turuncusudur (#f97316 ailesi). */
+.sayfam-streak-sheet {
+  --streak-accent: #ea580c;
+  --streak-accent-dark: #c2410c;
+  --streak-tint: color-mix(in srgb, #f97316 8%, #fff);
+}
+
+.sayfam-streak-sheet .rk-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sayfam-streak-title-icon {
+  color: var(--streak-accent);
+  font-size: 0.85em;
+}
+
+.sayfam-streak {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #1f2430;
+}
+
+.sayfam-streak p,
+.sayfam-streak blockquote {
+  margin: 0;
+}
+
+/* Üst özet: büyük sayı + "gün", altında açıklama ve en uzun seri. */
+.sayfam-streak-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sayfam-streak-count {
+  color: var(--streak-accent);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sayfam-streak-unit {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.sayfam-streak .sayfam-streak-lead {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sayfam-streak .sayfam-streak-best {
+  margin-top: 2px;
+  color: #5b6472;
+  font-size: 14px;
+}
+
+.sayfam-streak-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--streak-tint);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.sayfam-streak-status i {
+  flex: 0 0 auto;
+  color: var(--streak-accent);
+  font-size: 15px;
+}
+
+.sayfam-streak-status.is-waiting {
+  background: #fff6e0;
+}
+
+.sayfam-streak-status.is-waiting i {
+  color: #b7791f;
+}
+
+/* Son 7 günün zinciri: sayılan günler dolu turuncu halka. Her halkanın iki yanında yarım çizgi vardır
+   (şeridin dış kenarları hariç). Çizgi yalnız ardışık iki sayılan günün arasında turuncudur ve orada
+   birleşip zincir olur; diğer her yerde (boş komşu) gridir ve sütun kenarında küçük bir boşluk bırakır,
+   böylece boş günler zincirin parçası gibi görünmez. */
+.sayfam-streak-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sayfam-streak-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sayfam-streak-day-name {
+  color: #5b6472;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sayfam-streak-day.is-today .sayfam-streak-day-name {
+  color: #1f2430;
+  font-weight: 800;
+}
+
+.sayfam-streak-dot-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.sayfam-streak-dot-wrap::before,
+.sayfam-streak-dot-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: #e3e7ee;
+}
+
+.sayfam-streak-dot-wrap::before {
+  left: 3px;
+  right: 50%;
+}
+
+.sayfam-streak-dot-wrap::after {
+  left: 50%;
+  right: 3px;
+}
+
+/* Şeridin dış kenarlarında (ilk halkanın solu, son halkanın sağı) çizgi yoktur. */
+.sayfam-streak-day:first-child .sayfam-streak-dot-wrap::before,
+.sayfam-streak-day:last-child .sayfam-streak-dot-wrap::after {
+  content: none;
+}
+
+.sayfam-streak-day.is-linked-prev .sayfam-streak-dot-wrap::before {
+  left: 0;
+  background: var(--streak-accent);
+}
+
+.sayfam-streak-day.is-linked-next .sayfam-streak-dot-wrap::after {
+  right: 0;
+  background: var(--streak-accent);
+}
+
+.sayfam-streak-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #e3e7ee;
+  border-radius: 50%;
+  background: #fff;
+  color: #cfd5de;
+  font-size: 15px;
+}
+
+.sayfam-streak-day.is-done .sayfam-streak-dot {
+  border-color: var(--streak-accent);
+  background: var(--streak-accent);
+  color: #fff;
+}
+
+.sayfam-streak-day.is-today:not(.is-done) .sayfam-streak-dot {
+  border-style: dashed;
+  border-color: var(--streak-accent);
+}
+
+.sayfam-streak-quote {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f4f6f9;
+  color: #3d4452;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.sayfam-streak-daily {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+/* Anahtar: sitedeki diğer anahtarlarla (Tesbihat ayarları) aynı boy, 44×27. */
+.sayfam-streak-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sayfam-streak-switch span {
+  position: absolute;
+  top: 3.5px;
+  left: 3.5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.sayfam-streak-switch[aria-checked="true"] {
+  background: var(--streak-accent);
+}
+
+.sayfam-streak-switch[aria-checked="true"] span {
+  transform: translateX(17px);
+}
+
+.sayfam-streak-switch:focus-visible,
+.sayfam-streak-continue:focus-visible {
+  outline: 3px solid #4e54c8;
+  outline-offset: 2px;
+}
+
+.sayfam-streak-continue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--streak-accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sayfam-streak-continue:hover {
+  background: var(--streak-accent-dark);
+}
+
+.sayfam-streak-continue strong {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sayfam-streak-continue small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.2;
+  opacity: 0.92;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sayfam-streak-message {
+  padding: 18px 0;
+  color: #5b6472;
+  font-size: 16px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .sayfam-streak-dot {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+}

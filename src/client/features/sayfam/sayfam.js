@@ -59,13 +59,17 @@
     function profileStatsHtml(current) {
         const number = value => (Number(value) || 0).toLocaleString('tr-TR');
         const unitOf = group => (group.amountType === 'dakika' ? 'dk' : 'sayfa');
-        const item = (icon, value, label, color, groupName = '', extraClass = '') => `
-            <div class="sayfam-profile-stat${extraClass}" style="--stat-color:${color}">
+        // Seri kutusu düğmedir: Zinciri Kırma panelini açar (sayfam-streak.js).
+        const item = (icon, value, label, color, groupName = '', extraClass = '', attrs = '') => {
+            const tag = attrs ? 'button' : 'div';
+            return `
+            <${tag} class="sayfam-profile-stat${extraClass}" style="--stat-color:${color}"${attrs ? ` type="button" ${attrs}` : ''}>
                 <i class="${icon}" aria-hidden="true"></i>
                 <strong>${value}</strong>
                 <span>${label}</span>
                 ${groupName ? `<small title="${escapeHtml(groupName)}">${escapeHtml(groupName)}</small>` : ''}
-            </div>`;
+            </${tag}>`;
+        };
         const items = [];
         if (current.groups.some(group => group.active)) {
             const month = stats()?.topGroup('monthAmount');
@@ -81,31 +85,49 @@
         // kartın sağ üstündeki rozet (profileStreakBadgeHtml); telefonda bu kutu CSS ile gizlenir.
         const streak = loginStreakValue(current.account);
         const onlyStreak = !items.length;
-        if (streak > 0) items.push(item('fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak'));
+        if (streak > 0) items.push(item('fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak', 'data-sayfam-streak aria-haspopup="dialog"'));
         return items.length ? `<div class="sayfam-profile-stats${onlyStreak ? ' is-streak-only' : ''}">${items.join('')}</div>` : '';
     }
 
     // Telefonda adın ve özet kutularının arasındaki ince şerit: ikon + "N gün seri" (webde gizli; web özet kutusu kullanır).
+    // Dokununca Zinciri Kırma paneli açılır (sayfam-streak.js).
     function profileStreakBadgeHtml(user) {
         const streak = loginStreakValue(user);
         if (streak <= 0) return '';
         const label = `${streak.toLocaleString('tr-TR')} günlük giriş serisi`;
         return `
-            <span class="sayfam-profile-streak" title="${label}" aria-label="${label}">
+            <button type="button" class="sayfam-profile-streak" title="${label}" aria-label="${label}" aria-haspopup="dialog" data-sayfam-streak>
                 <i class="fa-solid fa-fire" aria-hidden="true"></i>
                 <strong>${streak.toLocaleString('tr-TR')} gün seri</strong>
-            </span>`;
+                <i class="fa-solid fa-chevron-right sayfam-profile-streak-arrow" aria-hidden="true"></i>
+            </button>`;
     }
 
     // ---------- Giriş serisi ----------
     // Hesabın tek giriş serisi (gruplardan bağımsız): Sayfam açıldıkça sunucu günde bir kez sayar.
     // Günün ilk sayımında (isNewDay) karşılama bildirimi çıkar; aynı gün tekrar açınca çıkmaz.
-    let loginStreak = { accountId: null, value: null };
+    // Sunucunun son yanıtı: güncel ve en uzun seri, son sayılan günler, İstanbul'a göre bugün (Zinciri Kırma paneli).
+    const EMPTY_LOGIN_STREAK = { accountId: null, value: null, longest: 0, days: [], today: null };
+    let loginStreak = EMPTY_LOGIN_STREAK;
     let loginStreakPromise = null;
 
     function loginStreakValue(user) {
         if (loginStreak.accountId === user._id && loginStreak.value != null) return loginStreak.value;
         return Number(user.loginStreak) || 0;
+    }
+
+    function loginStreakDetails() {
+        const user = account()?.current().account;
+        if (!user || loginStreak.accountId !== user._id || !loginStreak.today) return null;
+        return { streak: loginStreak.value, longest: loginStreak.longest, days: loginStreak.days, today: loginStreak.today };
+    }
+
+    // Seri henüz alınmadıysa panel "yükleniyor" ile açılır, yanıt gelince dolar.
+    function openStreakPanel() {
+        const panel = window.RoTaKipSayfamStreak;
+        if (!panel) return;
+        const details = loginStreakDetails();
+        panel.open(details, details ? null : recordLoginStreak().then(loginStreakDetails));
     }
 
     function showStreakToast(name, value) {
@@ -146,10 +168,18 @@
             .then(data => {
                 const current = account()?.current().account;
                 if (!data || current?._id !== accountId) return;
-                loginStreak = { accountId, value: Number(data.loginStreak) || 0 };
+                loginStreak = {
+                    accountId,
+                    value: Number(data.loginStreak) || 0,
+                    longest: Number(data.longestLoginStreak) || 0,
+                    days: Array.isArray(data.loginDays) ? data.loginDays : [],
+                    today: typeof data.today === 'string' ? data.today : null
+                };
                 render();
                 // Bildirim yalnız Sayfam ekrandayken gösterilir (istek sürerken başka sekmeye geçildiyse çıkmaz).
-                if (data.isNewDay && page()?.isConnected && page().offsetParent !== null) {
+                // Zinciri Kırma panelindeki "Her gün ilk açılışta göster" kapalıysa bildirim çıkmaz (varsayılan açık).
+                const toastEnabled = window.RoTaKipSayfamStreak?.isDaily() ?? true;
+                if (data.isNewDay && toastEnabled && page()?.isConnected && page().offsetParent !== null) {
                     showStreakToast(current.name || current.username, loginStreak.value);
                 }
             })
@@ -828,6 +858,10 @@
             openSettings();
             return;
         }
+        if (event.target.closest('[data-sayfam-streak]')) {
+            openStreakPanel();
+            return;
+        }
         if (event.target.closest('[data-sayfam-edit-profile]')) {
             openProfileEditor();
             return;
@@ -859,7 +893,7 @@
                     groupDetails = new Map();
                     pending = { invitations: [], requests: [] };
                     stats()?.reset();
-                    loginStreak = { accountId: null, value: null };
+                    loginStreak = EMPTY_LOGIN_STREAK;
                 }
                 render();
                 if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), stats()?.load(), recordLoginStreak()]).then(render);

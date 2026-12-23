@@ -142,6 +142,19 @@
   background: color-mix(in srgb, var(--stat-color) 8%, #fff);
 }
 
+/* Seri kutusu düğmedir (Zinciri Kırma panelini açar). */
+button.sayfam-profile-stat {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.sayfam-profile-stat:hover {
+  background: color-mix(in srgb, var(--stat-color) 14%, #fff);
+}
+
 .sayfam-profile-stat i {
   grid-row: 1 / span 3;
   color: var(--stat-color);
@@ -1123,14 +1136,23 @@ a.sayfam-row:focus-visible {
     align-items: center;
     gap: 8px;
     padding: 8px 14px;
+    border: 0;
     border-radius: 12px;
     background: color-mix(in srgb, #f97316 8%, #fff);
     color: #9a3d00;
+    font: inherit;
     font-size: 15px;
     line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
   }
   .sayfam-profile-streak i {
     color: #f97316;
+  }
+  .sayfam-profile-streak .sayfam-profile-streak-arrow {
+    margin-left: auto;
+    color: #c2410c;
+    font-size: 12px;
   }
   .sayfam-name {
     font-size: 20px;

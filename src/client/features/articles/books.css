@@ -1008,8 +1008,17 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   overflow-x: clip;
 }
 
+/* Tarayıcı yakınlaştırması yerine iki parmak hareketi yazı boyutunu değiştirir (book-pinch.js). */
 .library-reader {
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
+}
+
+.library-reader.is-pinching {
+  overflow-x: clip;
+}
+
+.library-reader.is-pinching .library-reader-body {
+  will-change: transform;
 }
 
 .library-page-marker {

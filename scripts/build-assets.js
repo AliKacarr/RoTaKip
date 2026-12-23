@@ -13,8 +13,8 @@ const bundles = {
   // Sayfam: hesap, gruplarım, kaydettiklerim. Ortak panel ve davet kodu paneli diğer paketlerde de var (kopya kendini atlar).
   sayfam: {
     sourceRoot: clientSourcePath,
-    css: ['shared/bottom-sheet.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css'],
-    js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'features/sayfam/sayfam-stats.js', 'features/sayfam/sayfam-create-group.js', 'features/sayfam/sayfam.js']
+    css: ['shared/bottom-sheet.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css', 'features/sayfam/sayfam-streak.css'],
+    js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'features/sayfam/sayfam-stats.js', 'features/sayfam/sayfam-streak.js', 'features/sayfam/sayfam-create-group.js', 'features/sayfam/sayfam.js']
   },
   'groups-directory': {
     sourceRoot: clientSourcePath,
@@ -197,7 +197,7 @@ const bundles = {
       'shared/bottom-sheet.js', 'features/articles/book-downloads.js',
       'features/articles/book-glossary-data.js', 'features/articles/book-ibare.js', 'features/articles/book-glossary.js',
       'features/articles/book-collections.js', 'features/articles/book-drawer.js', 'features/articles/book-selection.js',
-      'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-search-sheet.js',
+      'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-pinch.js', 'features/articles/book-search-sheet.js',
       'features/articles/book-autoscroll.js', 'features/articles/book-tools.js',
       'features/articles/book-appearance.js', 'features/articles/book-risale-paragraphs.js', 'features/articles/book-risale.js',
       'features/articles/book-kuran.js', 'features/articles/book-evrad.js',

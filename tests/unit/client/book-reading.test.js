@@ -21,7 +21,7 @@ function setup(start = new Date(2026, 11, 20, 14)) {
   const document = Object.assign(new EventTarget(), {
     hidden: false,
     hasFocus: () => state.focused,
-    createElement: () => ({}),
+    createElement: () => ({ appendChild() {} }),
     createDocumentFragment: () => ({ children: [], appendChild(node) { this.children.push(node); } })
   });
   const window = Object.assign(new EventTarget(), {
@@ -264,6 +264,20 @@ test('Cümle renkleri boşlukları, metni ve seçimin dayandığı karakter sır
   assert.equal(parts[4].textContent.trim(), 'Sonra "On altın verilsin." irade etti.');
   prepareColors(root);
   assert.equal(paragraph.childNodes, parts);
+});
+
+test('Cümlenin ortasındaki Hâşiye cümlenin rengini alır, ayrı duran Hâşiye yeni renk alır', () => {
+  const { prepareColors } = setup().api;
+  const wrapped = [];
+  const footnote = () => ({ nodeType: 1, matches: selector => selector === '.book-footnote', replaceWith(span) { wrapped.push(span); } });
+  const colors = [];
+  const text = data => ({ nodeType: 3, data, replaceWith(fragment) { colors.push(...fragment.children.map(span => span.className)); } });
+  const paragraph = { dataset: {}, matches: () => false, childNodes: [
+    text('Evet. Hem muhal ucunda gayr-ı makul '), footnote(), text(' hülâsa-i mezhepleri hazırım. Son cümle. '), footnote(), text(' Yeni.')
+  ] };
+  prepareColors({ querySelectorAll: () => [paragraph] });
+  assert.deepEqual(colors, ['book-sentence-0', 'book-sentence-1', 'book-sentence-1', 'book-sentence-2', 'book-sentence-4']);
+  assert.deepEqual(wrapped.map(span => span.className), ['book-sentence-1', 'book-sentence-3']);
 });
 
 test('Başlık tek renk alır, Arapça satırlar ve satır içi Arapça renk sırasına girmez', () => {

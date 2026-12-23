@@ -111,6 +111,16 @@
             openDrawer: openFromEdge
         });
 
+        window.RoTaKipBookPinch.bind(host, body, {
+            enabled: () => gesturesEnabled() && !body.classList.contains('is-page-turning'),
+            limits: () => library.appearance.scaleLimits(),
+            resize: scale => library.appearance.resize(scale),
+            reflowed: anchored => {
+                if (anchored) resetScroll();
+                else library.restoreReadingLine();
+            }
+        });
+
         function gesturesEnabled() {
             return active && !autoscroll.isPlaying() && !library.openSheet && !library.swallowPop && library.settingsMenu.hidden
                 && !selection.isOpen() && !glossary.isOpen() && !window.RoTaKipAuthGate?.isOpen()

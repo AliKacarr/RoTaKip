@@ -24,9 +24,42 @@
   --book-mark-text: color-mix(in srgb, var(--book-mark-color) 72%, #fff);
 }
 
+/* Fosforlu kalem: darbe, her vurgu için kimliğinden üretilen bir SVG'dir (book-selection.js, markArt): kenarları
+   dalgalı ve düzensiz, rengi her yerde aynı tonda değil. Yarı saydam olduğu için yazının rengini ezmez (lügatlı
+   kelime morunu, ibare yeşilini korur). Satır kırılsa da her satırda ayrı bir fırça darbesi olur. Yan yana iki
+   vurgunun birbirine değmemesi için taşma payı (negatif kenar boşluğu) küçük tutulur. */
 .book-mark[data-mode="fill"] {
-  color: #151515;
-  background: color-mix(in srgb, var(--book-mark-color) 68%, white);
+  --book-marker: color-mix(in srgb, var(--book-mark-color) 55%, transparent);
+  padding: 0.2em 0.24em;
+  margin-inline: -0.06em;
+  background: var(--book-mark-art, linear-gradient(var(--book-marker), var(--book-marker))) center / 100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.library-reader.is-dark .book-mark[data-mode="fill"] {
+  --book-marker: color-mix(in srgb, var(--book-mark-color) 36%, transparent);
+  background-image: var(--book-mark-art-dark, var(--book-mark-art, linear-gradient(var(--book-marker), var(--book-marker))));
+}
+
+/* Renkli cümle açıkken vurgu, altındaki cümle zeminiyle aynı renk ailesindeyse (data-clash) daha dolgun çizilir. */
+.library-reader.has-colors .book-mark[data-clash] {
+  background-image: var(--book-mark-art-strong, var(--book-mark-art));
+}
+
+.library-reader.has-colors.is-dark .book-mark[data-clash] {
+  background-image: var(--book-mark-art-strong-dark, var(--book-mark-art-dark));
+}
+
+/* Açık temada pembe/kırmızı zemin üzerinde mor ve yeşil okunaklı kalsın diye bir ton koyulaşır. */
+.library-reader:not(.is-dark) .book-mark[data-mode="fill"] .book-word,
+.library-reader:not(.is-dark) .book-word .book-mark[data-mode="fill"] {
+  color: #5f2380;
+}
+
+.library-reader:not(.is-dark) .book-mark[data-mode="fill"] .book-passage,
+.library-reader:not(.is-dark) .book-passage .book-mark[data-mode="fill"] {
+  color: #0f5446;
 }
 
 .book-mark[data-mode="ink"] {
@@ -158,8 +191,12 @@
 
 .book-selection-row button[aria-label="Sil"] {
   margin-left: auto;
-  color: #ffaaa3;
-  background: rgba(239, 86, 75, 0.13);
+  color: #fff;
+  background: #d94a40;
+}
+
+.book-selection-row button[aria-label="Sil"]:is(:hover, :active) {
+  background: #c23b32;
 }
 
 .book-selection-row button[aria-label="Sil"] i {
@@ -167,7 +204,7 @@
   font-size: 16px;
 }
 
-.book-selection-row:last-child button:last-child {
+.book-selection-row:last-child button:last-child:not([aria-label="Sil"]) {
   color: #222a3f;
   background: #f8f8fb;
 }
@@ -186,6 +223,7 @@
 }
 
 .book-selection button[data-mode="fill"] b {
+  border-radius: 0.3em 0.12em 0.32em 0.16em / 0.32em 0.16em 0.36em 0.22em;
   background-color: var(--book-selection-sample);
   color: #111;
 }

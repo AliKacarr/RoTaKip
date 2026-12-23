@@ -37,6 +37,9 @@ const accountSchema = new mongoose.Schema({
   // (İstanbul saatine göre YYYY-MM-DD). account-streak.service.js günceller.
   loginStreak: { type: Number, default: 0 },
   loginStreakDate: { type: String, default: null },
+  // En uzun giriş serisi ve son sayılan günler (en fazla 14, eskiden yeniye; Sayfam'daki Zinciri Kırma paneli).
+  longestLoginStreak: { type: Number, default: 0 },
+  loginDays: { type: [String], default: undefined },
   createdAt: { type: Date, default: Date.now }
 }, { minimize: false });
 
