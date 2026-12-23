@@ -176,4 +176,40 @@
             // Gizli sekme gibi depolamanın kapalı olduğu durumlarda tercih hatırlanmaz.
         }
     };
+
+    // ---------- Kitaplık'taki Tesbihat kitabı ----------
+    // Vakit kutuları, bildirimler, ana ekran kısayolu ve araç (hepsi /tesbihat?vakit=…) bu kitabı açar.
+    // Kitapta vakit başına bir sayfa vardır, sıra ns.VAKITS ile aynıdır (Sabah 1 … Yatsı 5).
+    // Uygulamada kitap kendiliğinden indirilir (offline-worker.js AUTO_DOWNLOADED_BOOKS); internet yokken
+    // indirilmemişse (web sitesi, ilk açılış) metinleri cihazda duran sekme okuyucusu açılır.
+    const BOOKS_CACHE_NAME = 'rotakip-books-v1'; // offline-worker.js
+    const BOOKS_INDEX_KEY = '/__rotakip-books/index';
+
+    ns.tesbihatBookPage = function tesbihatBookPage(vakitKey) {
+        return ns.VAKITS.findIndex(vakit => vakit.key === vakitKey) + 1;
+    };
+
+    ns.tesbihatBookAvailable = async function tesbihatBookAvailable() {
+        if (navigator.onLine !== false) return true;
+        try {
+            if (!('caches' in window) || !await window.caches.has(BOOKS_CACHE_NAME)) return false;
+            const response = await (await window.caches.open(BOOKS_CACHE_NAME)).match(BOOKS_INDEX_KEY);
+            const index = response ? await response.json() : null;
+            return Boolean(index?.books?.tesbihat);
+        } catch (_error) {
+            return false;
+        }
+    };
+
+    // Geçmiş kaydı Kitaplık'ın işaretini taşır: okuyucudaki geri oku Tesbihat'a döner (books.js `back`).
+    ns.openTesbihatBook = function openTesbihatBook(vakitKey) {
+        const page = ns.tesbihatBookPage(vakitKey);
+        if (!page) return;
+        const path = `/kitaplik?kitap=tesbihat&sayfa=${page}`;
+        if (typeof window.navigateRoTaKip === 'function') {
+            window.navigateRoTaKip(path, { historyState: { rotakipArticles: true } });
+        } else {
+            window.location.assign(path);
+        }
+    };
 })();

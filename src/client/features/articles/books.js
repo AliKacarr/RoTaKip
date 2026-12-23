@@ -18,6 +18,8 @@
 
     const TAB_PATH = '/kitaplik';
     const HISTORY_MARKER = 'rotakipArticles';
+    // Uygulamada kullanıcı indirmeden cihazda tutulan kitaplar (offline-worker.js AUTO_DOWNLOADED_BOOKS).
+    const AUTO_DOWNLOADED_BOOKS = new Set(['tesbihat']);
     const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
     const SETTINGS_KEY = 'rotakip:books:reader';
     const KURAN_VIEW_KEY = 'rotakip:books:kuran-view';
@@ -875,7 +877,9 @@
             const slugs = new Set(books.map(book => book.slug));
             return {
                 complete: books.length > 0 && books.every(book => this.downloads.books[book.slug]),
-                removable: Object.entries(this.downloads.books).some(([slug, entry]) => slugs.has(slug) || collection.match(entry))
+                // Kendiliğinden inen kitap (Tesbihat) koleksiyonla kaldırılmaz; tek başına "Kaldır" göstermez.
+                removable: Object.entries(this.downloads.books)
+                    .some(([slug, entry]) => !AUTO_DOWNLOADED_BOOKS.has(slug) && (slugs.has(slug) || collection.match(entry)))
             };
         }
 

@@ -780,7 +780,7 @@ async function navigate(url, options = {}) {
   warmGroupRoute(route);
   setScrollToTopEnabled(route.requiresGroup);
   if (route.name === 'okumalar' && previousRouteName && previousRouteName !== 'okumalar') groupOriginRouteName = previousRouteName;
-  if (!options.fromPopState) history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  if (!options.fromPopState) history.pushState(options.historyState || {}, '', `${url.pathname}${url.search}${url.hash}`);
   if (route.name === 'groups') rememberReadingPath(canonicalPath(route));
   const targetWasReady = hasReadyCachedView(route);
   const useFullScreenLoader = routeUsesFullScreenLoader(route)
@@ -966,10 +966,11 @@ function isSameOkumalarView(url) {
     && Boolean(window.RoTaKipOkumalarSections);
 }
 
-window.navigateRoTaKip = path => {
+// `historyState`: yeni geçmiş kaydına yazılır (ör. Tesbihat'tan açılan kitapta geri okunun Tesbihat'a dönmesi için).
+window.navigateRoTaKip = (path, { historyState } = {}) => {
   const url = new URL(path, window.location.origin);
   if (isSameOkumalarView(url)) return window.RoTaKipOkumalarSections.navigate(url);
-  return navigate(url);
+  return navigate(url, { historyState });
 };
 window.refreshRoTaKipRoute = () => navigate(new URL(window.location.href), { fromPopState: true });
 

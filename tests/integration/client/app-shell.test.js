@@ -398,7 +398,13 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.equal((tesbihat.match(/data-open-location/g) || []).length, 1);
   assert.match(tesbihat, /data-view="location"[^>]*hidden[\s\S]*?id="tesbihatLocationSearch"[\s\S]*?id="tesbihatUseMyLocation"[\s\S]*?id="tesbihatLocationList"/);
   assert.doesNotMatch(tesbihat, /data-view="types"|tesbihatReaderSubtitle/);
-  assert.match(readClient('features/tesbihat/tesbihat-home.js'), /ns\.navigate\(\{ view: 'reader', vakit: row\.dataset\.vakit, tur: ns\.preferredTur\(\) \}\)/);
+  // Vakit kutusu Kitaplık'taki Tesbihat kitabını o vaktin sayfasında açar; okuyucudaki geri oku Tesbihat'a döner.
+  assert.match(readClient('features/tesbihat/tesbihat-home.js'), /if \(row\) openVakit\(row\.dataset\.vakit\)/);
+  assert.match(readClient('features/tesbihat/tesbihat-home.js'), /if \(await ns\.tesbihatBookAvailable\(\)\) ns\.openTesbihatBook\(vakitKey\);\s*else ns\.navigate\(\{ view: 'reader', vakit: vakitKey, tur: ns\.preferredTur\(\) \}\);/);
+  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /`\/kitaplik\?kitap=tesbihat&sayfa=\$\{page\}`[\s\S]*?window\.navigateRoTaKip\(path, \{ historyState: \{ rotakipArticles: true \} \}\)/);
+  // Bildirim, kısayol ve araçtan gelen /tesbihat?vakit= de kitabı açar; adres /tesbihat olur, kitap gezinme bitince açılır.
+  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /if \(route\.view === 'reader' && route\.fromUrl && await ns\.tesbihatBookAvailable\(\)\)[\s\S]*?openBookAfterNavigation\(route\.vakit, sequence\);\s*route = \{ view: 'home' \};\s*window\.history\.replaceState\(window\.history\.state, '', TAB_PATH\);/);
+  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /addEventListener\('rotakip:primary-content-ready'[\s\S]*?ns\.openTesbihatBook\(vakit\);[\s\S]*?\{ once: true \}/);
   assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'kisa';/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*12px;/s);
@@ -1026,7 +1032,8 @@ test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden
   assert.match(router, /if \(!keepVisible\) activeView\.classList\.add\('is-preparing-return'\)/);
   assert.match(readClient('features/videos/videos-tab.js'), /keepVisibleInTab: true/);
   assert.match(readClient('shell/shell.css'), /\.tab-view\.is-preparing-return\s*\{[^}]*visibility:\s*hidden/s);
-  assert.match(router, /window\.navigateRoTaKip = path => \{\s*const url = new URL\(path, window\.location\.origin\);\s*if \(isSameOkumalarView\(url\)\) return window\.RoTaKipOkumalarSections\.navigate\(url\);\s*return navigate\(url\);/);
+  assert.match(router, /window\.navigateRoTaKip = \(path, \{ historyState \} = \{\}\) => \{\s*const url = new URL\(path, window\.location\.origin\);\s*if \(isSameOkumalarView\(url\)\) return window\.RoTaKipOkumalarSections\.navigate\(url\);\s*return navigate\(url, \{ historyState \}\);/);
+  assert.match(router, /history\.pushState\(options\.historyState \|\| \{\}, ''/);
   // Aynı grubun Okumalar görünümünde yalnız ?bolum değişirse sekme yeniden kurulmaz (yükleyici gösterilmez).
   assert.match(router, /function isSameOkumalarView\(url\)[\s\S]*?activeRouteName !== 'okumalar'[\s\S]*?privateGroupAccess[\s\S]*?route\.groupId === mountedGroupId/);
   assert.match(router, /addEventListener\('popstate', event => \{[\s\S]*?if \(isSameOkumalarView\(url\)\) \{\s*window\.RoTaKipOkumalarSections\.syncFromUrl\(\);\s*return;\s*\}\s*navigate\(url, \{ fromPopState: true \}\);/);

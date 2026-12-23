@@ -104,6 +104,10 @@ const bookPackageKey = base => `/__rotakip-books/package/${base}`;
 const BOOK_API_PATTERN = /^\/api\/books\/(?!search$)([a-z0-9-]{1,80})(?:\/(sections|tafsir\/(\d+)\/(\d+)))?$/;
 // src/server/modules/books/book.service.js MAX_SECTIONS_PER_REQUEST ile aynı.
 const BOOK_MAX_SECTIONS = 20;
+// Kullanıcı indirmeden de cihazda tutulan kitaplar: Tesbihat sekmesinin vakit kutuları, bildirimler ve kısayol
+// Kitaplık'taki Tesbihat kitabını açar (tesbihat-utils.js), internetsiz de açılabilsin. Açılıştaki tazelemede
+// eksikse iner; koleksiyon kaldırılınca silinmez (books.js `collectionDownloadStatus` de saymaz).
+const AUTO_DOWNLOADED_BOOKS = ['tesbihat'];
 // İçeriği değişmeyen görseller önce saklanan sürümden verilir.
 const CACHE_FIRST_PATTERNS = [
   /^\/quotes\//,
@@ -821,6 +825,16 @@ async function refreshDownloadedBooks() {
   await runLimited(stale, 1, base => downloadBook(base));
 }
 
+async function ensureAutoDownloadedBooks() {
+  const index = await readBooksIndex();
+  const cache = await openBooksCache();
+  for (const slug of AUTO_DOWNLOADED_BOOKS) {
+    const entry = index.books[slug];
+    if (entry && await cache.match(bookPackageKey(entry.base))) continue;
+    await downloadBook(slug);
+  }
+}
+
 function belongsToBookCollection(bookKind, collection) {
   return bookKind === collection || (collection === 'kuran' && ['cevsen', 'tesbihat'].includes(bookKind));
 }
@@ -852,6 +866,7 @@ async function removeBookCollection(collection) {
   const index = await readBooksIndex();
   const bases = new Set();
   for (const [slug, entry] of Object.entries(index.books)) {
+    if (AUTO_DOWNLOADED_BOOKS.includes(slug)) continue;
     // Eski indirme kayıtlarında tür yalnızca paketin künyesinde bulunur.
     const bookKind = entry.kind || (await readBookPackage(entry.base))?.books.get(slug)?.kind;
     // Önceki sürümün ayrı Elmalılı paketi de koleksiyonla birlikte silinsin.
@@ -921,5 +936,6 @@ async function warmOfflineContent({ prayerLocationId } = {}) {
     cacheFonts()
   ].filter(Boolean));
   await queueDownload(refreshDownloadedBooks).catch(error => console.warn('İndirilen kitaplar güncellenemedi:', error));
+  await queueDownload(ensureAutoDownloadedBooks).catch(error => console.warn('Tesbihat kitabı indirilemedi:', error));
   await cacheTefekkurImages();
 }

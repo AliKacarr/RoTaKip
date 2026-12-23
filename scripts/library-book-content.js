@@ -35,7 +35,7 @@ function buildTesbihat(documents) {
     if (!arabic?.length || arabic.length !== pronunciation?.length) {
       throw new Error(title + ' tesbihatı eksik veya okunuşla eşleşmiyor.');
     }
-    toc.push({ level: 1, title: title + ' Tesbihatı', page });
+    toc.push({ level: 1, title: title + ' Namazı', page });
     const ecirna = pronunciation.some(item => item.bolum === 'esma' && /ecirn[âa] mine/i.test(item.metin));
     const blocks = [];
     for (const [index, step] of arabic.entries()) {

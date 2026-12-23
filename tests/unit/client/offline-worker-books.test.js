@@ -293,8 +293,24 @@ test('işçi: Kur’an koleksiyonu Cevşen, Tesbihat ve tefsiri de indirir, Risa
     assert.deepEqual(result.tafsir, { from: 1, to: 3, paragraphs: ['Tefsir 2'] });
   }
   const removed = (await worker.message({ type: 'book-remove-collection', collection: 'kuran' })).at(-1);
-  assert.deepEqual(Object.keys(removed.books).sort(), ['mektubat', 'sozler']);
+  // Tesbihat kendiliğinden inen kitaptır (AUTO_DOWNLOADED_BOOKS): koleksiyonla birlikte silinmez.
+  assert.deepEqual(Object.keys(removed.books).sort(), ['mektubat', 'sozler', 'tesbihat']);
   await assert.rejects(worker.request('/api/books/cevsen-i-kebir/sections?from=101'), /Failed to fetch/);
+});
+
+test('işçi: Tesbihat kitabı açılıştaki tazelemede kendiliğinden iner, bir kez iner ve internetsiz okunur', async () => {
+  const worker = loadWorker();
+  const tesbihatDownloads = () => worker.fetchLog.filter(url => url === '/api/books/tesbihat/package').length;
+  await worker.context.ensureAutoDownloadedBooks();
+  await worker.context.ensureAutoDownloadedBooks();
+  assert.equal(tesbihatDownloads(), 1);
+  assert.deepEqual(worker.fetchLog.filter(url => url.endsWith('/package')), ['/api/books/tesbihat/package']);
+
+  worker.state.online = false;
+  const prayer = await worker.request('/api/books/tesbihat/sections?from=2');
+  assert.equal(prayer.sections[0].index, 2);
+  const book = await worker.request('/api/books/tesbihat');
+  assert.equal(book.book.kind, 'tesbihat');
 });
 
 test('işçi: tek lügat bütün Risalelere yeter, çevrimdışı okunur ve koleksiyonla kaldırılır', async () => {

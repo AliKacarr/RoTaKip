@@ -8,6 +8,8 @@
     // Ana ekrandaki 1x1 "Tesbihat" kısayolu (mobile/…/TesbihatShortcutProvider.java) /tesbihat?vakit=simdi açar:
     // o anki vaktin tesbihatı. Güneş vaktinde (kendi tesbihatı yok) sabah tesbihatı; vakitler yüklenemediyse
     // ana görünüm. Adres hemen gerçek vakitle değiştirilir (geri/yenile o tesbihatta kalır).
+    // Adresten gelen `?vakit=` (bildirim, kısayol, araç, paylaşılan bağlantı) Kitaplık'taki Tesbihat kitabını açar:
+    // adres /tesbihat olur, kitap üstüne açılır (geri oku Tesbihat'a döner). Kitap açılamıyorsa sekme okuyucusu açılır.
     const CURRENT_VAKIT = 'simdi';
     // Bildirim ayarları › Sorun giderme: /tesbihat?bildirimler=sorun-giderme (tesbihat-health.js).
     const HEALTH_PARAM = 'sorun-giderme';
@@ -30,7 +32,7 @@
         const vakit = resolved ? currentVakitKey() : requested;
         const tur = params.get('tur');
         if (!ns.findVakit(vakit)) return { view: 'home', resolved };
-        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.preferredTur(), resolved };
+        return { view: 'reader', vakit, tur: Object.hasOwn(ns.TUR_LABELS, tur) ? tur : ns.preferredTur(), resolved, fromUrl: true };
     }
 
     function routeUrl(route) {
@@ -48,6 +50,17 @@
     }
 
     let renderSequence = 0;
+
+    // Kitaplık'a geçiş, kabuğun Tesbihat'a gezinmesi bitince başlar (shell-router.js `markPrimaryReady`);
+    // bu arada kullanıcı başka yere gittiyse kitap açılmaz.
+    function openBookAfterNavigation(vakit, sequence) {
+        window.addEventListener('rotakip:primary-content-ready', () => {
+            window.setTimeout(() => {
+                if (sequence !== renderSequence || window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return;
+                ns.openTesbihatBook(vakit);
+            }, 0);
+        }, { once: true });
+    }
 
     // Yalnızca yönetici panelindeki (admin.html) etkinlik kayıtlarında görünür.
     // Çerez onayından bağımsızdır; hata sessizce yutulur, sekmenin çalışmasını etkilemez.
@@ -85,6 +98,12 @@
 
     async function render(route) {
         const sequence = ++renderSequence;
+        if (route.view === 'reader' && route.fromUrl && await ns.tesbihatBookAvailable()) {
+            if (sequence !== renderSequence) return;
+            openBookAfterNavigation(route.vakit, sequence);
+            route = { view: 'home' };
+            window.history.replaceState(window.history.state, '', TAB_PATH);
+        }
         if (route.resolved) window.history.replaceState(window.history.state, '', routeUrl(route));
         // Konum listesi hazır olana kadar önceki görünüm ekranda kalır; liste yüklenince
         // görünüm içeriğiyle birlikte giriş animasyonuyla açılır.

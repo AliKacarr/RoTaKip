@@ -83,7 +83,7 @@ test('Tesbihat beş vakti sıralar, yönergeyi bir kez ve her duayı okunuşuyla
     })));
   const { book, sections } = buildTesbihat(docs);
   assert.deepEqual(book.toc.filter(entry => entry.level === 1).map(entry => entry.title), [
-    'Sabah Tesbihatı', 'Öğle Tesbihatı', 'İkindi Tesbihatı', 'Akşam Tesbihatı', 'Yatsı Tesbihatı'
+    'Sabah Namazı', 'Öğle Namazı', 'İkindi Namazı', 'Akşam Namazı', 'Yatsı Namazı'
   ]);
   assert.deepEqual(sections.map(section => section.index), [1, 2, 3, 4, 5]);
   assert.deepEqual(sections[0].blocks, [

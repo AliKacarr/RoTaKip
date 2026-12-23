@@ -300,6 +300,14 @@
         window.setTimeout(finish, PANEL_CLOSE_MS);
     }
 
+    // Vakit kutusu Kitaplık'taki Tesbihat kitabını o vaktin sayfasında açar; diğer vakitlere kitabın içinden
+    // geçilir (tesbihat-utils.js). Kitap açılamıyorsa (internetsiz ve indirilmemiş) sekme okuyucusu açılır.
+    async function openVakit(vakitKey) {
+        if (!ns.findVakit(vakitKey)) return;
+        if (await ns.tesbihatBookAvailable()) ns.openTesbihatBook(vakitKey);
+        else ns.navigate({ view: 'reader', vakit: vakitKey, tur: ns.preferredTur() });
+    }
+
     function bindEvents() {
         elements.view.addEventListener('click', event => {
             if (event.target.closest('#tesbihatNotificationButton')) {
@@ -314,7 +322,7 @@
                 return;
             }
             const row = event.target.closest('.tesbihat-prayer-row');
-            if (row) ns.navigate({ view: 'reader', vakit: row.dataset.vakit, tur: ns.preferredTur() });
+            if (row) openVakit(row.dataset.vakit);
         });
 
         ns.schedule.subscribe((reason, detail) => {
