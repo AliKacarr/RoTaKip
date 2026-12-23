@@ -1281,6 +1281,26 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   unicode-bidi: isolate;
 }
 
+.library-besmele-line {
+  display: block;
+  margin-bottom: 0.3em;
+}
+
+/* Ayet sonu ۝ metinde kalır ama çizilmez; yerine ayetler arasında çiçek süsü (❁) görünür. */
+.library-ayah-end {
+  font-size: 0;
+}
+
+.library-half {
+  font-size: 0;
+}
+
+.library-ayah-end::after {
+  content: "\2741";
+  margin-inline: 0.25em;
+  font-size: calc(0.9 * var(--book-arabic-size));
+}
+
 .library-photo {
   display: flex;
   flex-direction: column;

@@ -29,8 +29,21 @@
             }
             const append = (parent, value) => {
                 if (!value) return;
-                if (kind === 'ar') parent.append(value);
-                else appendMixedText(parent, value);
+                if (kind !== 'ar') {
+                    appendMixedText(parent, value);
+                    return;
+                }
+                // Ayet sonu işareti (۝) çiçek süsü olarak çizilir; metin ve karakter konumları aynı kalır.
+                value.split(/(\u06DD)/u).forEach(part => {
+                    if (part === '\u06DD') {
+                        const mark = document.createElement('span');
+                        mark.className = 'library-ayah-end';
+                        mark.textContent = part;
+                        parent.appendChild(mark);
+                    } else if (part) {
+                        parent.append(part);
+                    }
+                });
             };
             let cursor = at;
             const spans = [...notes, ...styles].filter(span => span.start === span.end

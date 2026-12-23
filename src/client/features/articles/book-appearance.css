@@ -116,6 +116,19 @@ body:has(#tabContent > .tab-view-library .library-reader[data-theme="siyah"]:not
   --library-reader-text: #f0eeee;
 }
 
+/* Risale'de Arapça yazı ve ayet çiçekleri düz yazıdan farklı, temayla uyumlu kırmızı tonlarında çizilir. */
+.library-reader[data-kind="risale"][data-theme="sepya"] { --library-reader-arabic: #d4232b; }
+.library-reader[data-kind="risale"][data-theme="kagit"] { --library-reader-arabic: #cc2229; }
+.library-reader[data-kind="risale"][data-theme="fildisi"] { --library-reader-arabic: #d4232b; }
+.library-reader[data-kind="risale"][data-theme="acik"] { --library-reader-arabic: #d0202a; }
+.library-reader[data-kind="risale"][data-theme="gul"] { --library-reader-arabic: #b3122f; }
+.library-reader[data-kind="risale"][data-theme="nane"] { --library-reader-arabic: #c8202f; }
+.library-reader[data-kind="risale"][data-theme="gri"] { --library-reader-arabic: #a5141c; }
+.library-reader[data-kind="risale"][data-theme="gece"] { --library-reader-arabic: #ff9a8f; }
+.library-reader[data-kind="risale"][data-theme="koyu"] { --library-reader-arabic: #ff8e86; }
+.library-reader[data-kind="risale"][data-theme="komur"] { --library-reader-arabic: #ff8e86; }
+.library-reader[data-kind="risale"][data-theme="siyah"] { --library-reader-arabic: #ff7b72; }
+
 body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) {
   --book-surface: #ffffff;
   --book-panel: #f4f4f5;

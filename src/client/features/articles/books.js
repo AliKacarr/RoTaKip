@@ -42,7 +42,12 @@
     const RECENT_MAX = 10;
     const SAVED_ARTICLES = 'Kaydedilenler';
     // Paragraf içindeki Arapça ifadeler: Arapça harfle başlayıp biten, arada boşluk/işaret olabilen koşu.
-    const ARABIC_RUN = /[\p{Script_Extensions=Arabic}](?:[\p{Script_Extensions=Arabic}\p{M}\s]*[\p{Script_Extensions=Arabic}\p{M}])?/gu;
+    // Ayet sonu işareti (۝) koşunun içinde kalır.
+    const ARABIC_RUN = /[\p{Script_Extensions=Arabic}](?:[\p{Script_Extensions=Arabic}\p{M}\s\u06DD]*[\p{Script_Extensions=Arabic}\p{M}\u06DD])?/gu;
+    const AYAH_END = /(\u06DD)/u;
+// RNK metninde ½...½ arasındaki ifade kalın yazılır; ½ işaretleri metinde kalır ama çizilmez.
+const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
+    const BESMELE_WORDS = ['بسم', 'الله', 'الرحمن', 'الرحيم'];
     // Ana sayfadaki koleksiyon kartları. `watermark`: kartın arkasındaki soluk, harekeli Arapça hat; tek satır,
     // "N kitap" düğmesinin sağından başlayıp kapakların arkasına uzanır.
     const COLLECTIONS = Object.freeze([
@@ -127,13 +132,56 @@
         return data;
     }
 
+    // Arapça metni ekler; ayet sonu işareti (۝) çiçek süsü olarak çizilir. Metin ve karakter konumları aynı kalır.
+    function appendAyahEnds(parent, value) {
+        String(value || '').split(AYAH_END).forEach(part => {
+            if (part === '\u06DD') parent.appendChild(el('span', 'library-ayah-end', part));
+            else if (part) parent.appendChild(document.createTextNode(part));
+        });
+    }
+
+    // Metnin başındaki besmelenin uzunluğu (karakter); besmele yoksa 0.
+    function besmeleLength(value) {
+        let end = 0;
+        for (const word of BESMELE_WORDS) {
+            const next = /^\s*(\S+)/u.exec(value.slice(end));
+            const skeleton = next?.[1].replace(/[\p{M}\u0640]/gu, '').replace(/[ٱأإآ]/gu, 'ا').replace(/ى/g, 'ي');
+            if (skeleton !== word) return 0;
+            end += next[0].length;
+        }
+        return end;
+    }
+
+    // Arapça blok: başındaki besmele kendi satırında durur. Hepsi tek öğede kalır, metin konumları değişmez.
+    function appendArabicBlock(parent, value) {
+        const text = String(value || '');
+        const length = besmeleLength(text);
+        if (length) parent.appendChild(el('span', 'library-besmele-line', text.slice(0, length)));
+        appendAyahEnds(parent, text.slice(length));
+    }
+
     // Paragraf metnini, içindeki Arapça ifadeleri sağdan sola yazılan ayrı parçalar olarak ekler.
     function appendMixedText(parent, text) {
         const value = String(text || '');
         let cursor = 0;
+        for (const match of value.matchAll(BOLD_MARKED)) {
+            appendMixedRuns(parent, value.slice(cursor, match.index));
+            const strong = el('strong');
+            strong.appendChild(el('span', 'library-half', '\u00BD'));
+            appendMixedRuns(strong, match[1]);
+            strong.appendChild(el('span', 'library-half', '\u00BD'));
+            parent.appendChild(strong);
+            cursor = match.index + match[0].length;
+        }
+        appendMixedRuns(parent, value.slice(cursor));
+    }
+
+    function appendMixedRuns(parent, value) {
+        let cursor = 0;
         for (const match of value.matchAll(ARABIC_RUN)) {
             if (match.index > cursor) parent.appendChild(document.createTextNode(value.slice(cursor, match.index)));
-            const span = el('span', 'library-inline-ar', match[0]);
+            const span = el('span', 'library-inline-ar');
+            appendAyahEnds(span, match[0]);
             span.dir = 'rtl';
             span.lang = 'ar';
             parent.appendChild(span);
@@ -1289,7 +1337,8 @@
                         node.setAttribute('role', 'heading');
                         node.setAttribute('aria-level', '3');
                     } else if (block.t === 'ar') {
-                        node = el('p', 'library-ar', block.text);
+                        node = el('p', 'library-ar');
+                        appendArabicBlock(node, block.text);
                         node.dir = 'rtl';
                         node.lang = 'ar';
                     } else if (block.t === 'resim') {
