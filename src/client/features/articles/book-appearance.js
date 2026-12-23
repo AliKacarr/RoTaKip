@@ -148,7 +148,7 @@
             if (reflow) library.restoreReadingLine();
         }
 
-        // İki parmakla yakınlaştırma: Latin yazı oranla değişir, Arapça aynı oranla en yakın adıma gider.
+        // İki parmakla yakınlaştırma: Latin yazı oranla değişir; Arapça, Latin ile aynı punto olacak şekilde (Latin 30 → 30px → %150) en yakın adıma gider.
         function scaleLimits() {
             return sizes.latin.map(value => value / settings.latin);
         }
@@ -157,8 +157,8 @@
             const clamp = (value, [min, max]) => Math.min(max, Math.max(min, Math.round(value)));
             const latin = clamp(settings.latin * scale, sizes.latin);
             if (latin === settings.latin) return 0;
-            const arabic = settings.arabic * latin / settings.latin / ARABIC_STEP;
-            settings.arabic = clamp(arabic, sizes.arabic.map(value => value / ARABIC_STEP)) * ARABIC_STEP;
+            // Arapça yüzdesi 5'e bölünerek px olur (--book-arabic-size); Latin × 5 yüzdesi aynı punto demektir.
+            settings.arabic = clamp(latin * 5 / ARABIC_STEP, sizes.arabic.map(value => value / ARABIC_STEP)) * ARABIC_STEP;
             settings.latin = latin;
             save();
             apply();

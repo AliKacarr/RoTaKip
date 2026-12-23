@@ -117,14 +117,7 @@
             className: 'book-footnote-sheet',
             backdropClassName: 'book-footnote-backdrop',
             placement: 'top',
-            content,
-            onOpened: ({ element }) => {
-                // Üstteki panelin örttüğü işareti okunabilir kısmın içine al.
-                // Kapanırken ortak panel geçmişi ilk satırı eski konumuna döndürür.
-                if (!button.isConnected) return;
-                const delta = button.getBoundingClientRect().top - element.getBoundingClientRect().bottom - 24;
-                if (delta < 0) window.scrollBy(0, delta);
-            }
+            content
         });
         const sheet = library.openSheet?.element;
         if (!sheet) return;
