@@ -64,7 +64,10 @@
         return rgb.map(channel => Math.round(channel + (target - channel) * weight));
     }
 
-    function buildMarkArt(color, seed, dark, steps, calm, strong) {
+    // joins: bu parçanın solunda/sağında aynı vurgunun devam eden parçası varsa o birleşim noktasının numarası.
+    // Birleşim noktasının yüksekliği ve tonu yalnızca numarasından üretildiği için iki komşu parça aynı kenarı çizer;
+    // böylece birden fazla düğüme bölünmüş (örn. lügatlı kelimeler) vurgu tek darbe gibi görünür.
+    function buildMarkArt(color, seed, dark, steps, calm, strong, joins = {}) {
         const rand = seededRandom(seed);
         const W = 200;
         const STEPS = steps;
@@ -77,27 +80,45 @@
             top.push([x, 1 + rise + rand() * 4.5 * calm]);
             bottom.push([x, 32 + rise + rand() * 4.5 * calm]);
         }
+        const base = hexToRgb(color);
+        const alpha = strong ? (dark ? 0.62 : 0.88) : (dark ? 0.44 : 0.66);
+        const stopValues = random => ({
+            tint: strong ? (random() - 0.6) * 0.2 : (random() - 0.55) * (dark ? 0.3 : 0.4),
+            opacity: Math.min(alpha * (0.7 + random() * 0.42), 0.95)
+        });
+        const joinPoint = number => {
+            if (number === undefined || number === null) return null;
+            const random = seededRandom(seed + 7919 * (number + 1));
+            // Birleşimde ton orta değerde tutulur; uçlardaki aşırı açık/koyu bir şerit birleşim yerini belli eder.
+            return { top: 1 + random() * 3, bottom: 32 + random() * 3, tint: 0, opacity: alpha * (0.9 + random() * 0.1) };
+        };
+        const joinLeft = joinPoint(joins.left);
+        const joinRight = joinPoint(joins.right);
         const leftTop = 1 + rand() * 4;
         const leftBottom = 1 + rand() * 4;
         const rightTop = W - 1 - rand() * 4;
         const rightBottom = W - 1 - rand() * 4;
-        top[0][0] = leftTop;
-        top[STEPS][0] = rightTop;
-        bottom[0][0] = leftBottom;
-        bottom[STEPS][0] = rightBottom;
+        top[0] = joinLeft ? [0, joinLeft.top] : [leftTop, top[0][1]];
+        bottom[0] = joinLeft ? [0, joinLeft.bottom] : [leftBottom, bottom[0][1]];
+        top[STEPS] = joinRight ? [W, joinRight.top] : [rightTop, top[STEPS][1]];
+        bottom[STEPS] = joinRight ? [W, joinRight.bottom] : [rightBottom, bottom[STEPS][1]];
         const bottomBack = bottom.slice().reverse();
         const mid = (a, b) => ((a + b) / 2).toFixed(1);
-        const shape = `M${top[0].map(n => n.toFixed(1))}${smoothCurve(top)}`
-            + ` Q${(W - rand() * 2).toFixed(1)},${mid(top[STEPS][1], bottom[STEPS][1])} ${bottomBack[0].map(n => n.toFixed(1))}`
-            + smoothCurve(bottomBack)
-            + ` Q${(rand() * 2).toFixed(1)},${mid(top[0][1], bottom[0][1])} ${top[0].map(n => n.toFixed(1))}Z`;
+        const point = p => p.map(n => n.toFixed(1));
+        const rightControl = joinRight ? null : `${(W - rand() * 2).toFixed(1)},${mid(top[STEPS][1], bottom[STEPS][1])}`;
+        const leftControl = joinLeft ? null : `${(rand() * 2).toFixed(1)},${mid(top[0][1], bottom[0][1])}`;
+        const rightCap = rightControl ? ` Q${rightControl} ${point(bottomBack[0])}` : ` L${point(bottomBack[0])}`;
+        const leftCap = leftControl ? ` Q${leftControl} ${point(top[0])}` : ` L${point(top[0])}`;
+        const shape = `M${point(top[0])}${smoothCurve(top)}${rightCap}${smoothCurve(bottomBack)}${leftCap}Z`;
+        // Kenar çizgisi kapalı biçimden değil açık parçalardan oluşur; birleşim noktalarında dikey çizgi kalmasın.
+        const outline = `M${point(top[0])}${smoothCurve(top)} M${point(bottomBack[0])}${smoothCurve(bottomBack)}`
+            + (rightControl ? ` M${point(top[STEPS])} Q${rightControl} ${point(bottomBack[0])}` : '')
+            + (leftControl ? ` M${point(bottom[0])} Q${leftControl} ${point(top[0])}` : '');
 
-        const base = hexToRgb(color);
-        const alpha = strong ? (dark ? 0.62 : 0.88) : (dark ? 0.44 : 0.66);
-        const stops = [0, 0.17, 0.39, 0.6, 0.82, 1].map(offset => {
-            const tint = shade(base, strong ? (rand() - 0.6) * 0.2 : (rand() - 0.55) * (dark ? 0.3 : 0.4));
-            const opacity = Math.min(alpha * (0.7 + rand() * 0.42), 0.95);
-            return `<stop offset="${offset}" stop-color="rgb(${tint})" stop-opacity="${opacity.toFixed(2)}"/>`;
+        const stops = [0, 0.17, 0.39, 0.6, 0.82, 1].map((offset, i, all) => {
+            const joined = i === 0 ? joinLeft : i === all.length - 1 ? joinRight : null;
+            const { tint, opacity } = joined || stopValues(rand);
+            return `<stop offset="${offset}" stop-color="rgb(${shade(base, tint)})" stop-opacity="${opacity.toFixed(2)}"/>`;
         }).join('');
 
         // İki fırça izi: biri açık (boya inceldiği yer), biri koyu (üst üste binen darbe).
@@ -117,7 +138,7 @@
             + `<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="0">${stops}</linearGradient><clipPath id="c"><path d="${shape}"/></clipPath></defs>`
             + `<path d="${shape}" fill="url(#g)"/>`
             + `<g clip-path="url(#c)">${lightStreak}${darkStreak}</g>`
-            + `<path d="${shape}" fill="none" stroke="rgb(${edge})" stroke-opacity="${strong ? 0.75 : (dark ? 0.3 : 0.38)}" stroke-width="${strong ? 1.8 : 1.3}" vector-effect="non-scaling-stroke"/>`
+            + `<path d="${outline}" fill="none" stroke="rgb(${edge})" stroke-opacity="${strong ? 0.75 : (dark ? 0.3 : 0.38)}" stroke-width="${strong ? 1.8 : 1.3}" vector-effect="non-scaling-stroke"/>`
             + '</svg>';
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
@@ -153,17 +174,17 @@
 
     // Darbe genişliğe gerildiği için dalga sayısı ve yüksekliği metnin uzunluğuna göre ayarlanır: kısa bir parçada
     // az ve sakin, uzun parçada çok ve belirgin dalga olur; yoksa dar bir darbede kenarlar sıkışıp kıvrılır.
-    function markArt(item, length, strong = false) {
+    function markArt(item, length, strong = false, joins = {}) {
         const color = Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR;
         const id = String(item.id);
         const steps = Math.min(Math.max(Math.round(length / 6), 1), 7);
         const calm = Math.min(Math.max(length / 30, 0.2), 1);
-        const key = color + id + steps + calm.toFixed(1) + (strong ? 's' : '');
+        const key = [color, id, steps, calm.toFixed(1), strong ? 's' : '', joins.left ?? '', joins.right ?? ''].join('|');
         let art = markArtCache.get(key);
         if (!art) {
             let seed = 0;
             for (const char of id) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
-            art = { light: buildMarkArt(color, seed, false, steps, calm, strong), dark: buildMarkArt(color, seed, true, steps, calm, strong) };
+            art = { light: buildMarkArt(color, seed, false, steps, calm, strong, joins), dark: buildMarkArt(color, seed, true, steps, calm, strong, joins) };
             markArtCache.set(key, art);
         }
         return art;
@@ -300,7 +321,10 @@
             }
             cursor += node.length;
         }
-        for (const range of ranges) {
+        // Aynı vurgu birden fazla düğüme bölünmüşse (lügatlı kelime, cümle renkleri) komşu parçalar birleşir.
+        const markColor = Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR;
+        const clash = item.type !== 'note' && ranges.some(range => clashesWithSentence(markColor, range.startContainer.parentElement));
+        ranges.forEach((range, i) => {
             const mark = element('span', 'book-mark');
             mark.dataset.bookMark = item.id;
             if (item.type === 'note') {
@@ -308,22 +332,27 @@
                 mark.title = 'Notu aç';
             } else {
                 mark.dataset.mode = Object.hasOwn(STYLES, item.mode) ? item.mode : 'fill';
-                const art = markArt(item, range.toString().length);
+                const length = range.toString().length;
+                const joins = {};
+                if (i > 0) joins.left = i - 1;
+                if (i < ranges.length - 1) joins.right = i;
+                const joined = [joins.left !== undefined && 'left', joins.right !== undefined && 'right'].filter(Boolean).join(' ');
+                if (joined) mark.dataset.join = joined;
+                const art = markArt(item, length, false, joins);
                 mark.style.setProperty('--book-mark-art', art.light);
                 mark.style.setProperty('--book-mark-art-dark', art.dark);
-                const markColor = Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR;
-                if (clashesWithSentence(markColor, range.startContainer.parentElement)) {
-                    const strong = markArt(item, range.toString().length, true);
+                if (clash) {
+                    const strong = markArt(item, length, true, joins);
                     mark.dataset.clash = '1';
                     mark.style.setProperty('--book-mark-art-strong', strong.light);
                     mark.style.setProperty('--book-mark-art-strong-dark', strong.dark);
                 }
-                mark.style.setProperty('--book-mark-color', Object.hasOwn(COLORS, item.color) ? item.color : DEFAULT_COLOR);
+                mark.style.setProperty('--book-mark-color', markColor);
                 mark.classList.toggle('is-bold', Boolean(item.bold));
                 mark.classList.toggle('is-italic', Boolean(item.italic));
             }
             range.surroundContents(mark);
-        }
+        });
     }
 
     // Kaydedilen işaretin, notun ya da Toplama'ya eklenen parçanın ilk satırına, sayfanın sağ kenarında duran küçük bir

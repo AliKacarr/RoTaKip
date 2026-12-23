@@ -42,6 +42,18 @@
   background-image: var(--book-mark-art-dark, var(--book-mark-art, linear-gradient(var(--book-marker), var(--book-marker))));
 }
 
+/* Aynı vurgu birden fazla düğüme bölünmüşse (lügatlı kelime vb.) komşu parçalar boşluksuz bitişir: birleşen
+   kenarda dolgu payı yoktur, böylece tek darbe gibi görünür ve metin de kaymaz. */
+.book-mark[data-mode="fill"][data-join~="left"] {
+  padding-left: 0;
+  margin-left: 0;
+}
+
+.book-mark[data-mode="fill"][data-join~="right"] {
+  padding-right: 0;
+  margin-right: 0;
+}
+
 /* Renkli cümle açıkken vurgu, altındaki cümle zeminiyle aynı renk ailesindeyse (data-clash) daha dolgun çizilir. */
 .library-reader.has-colors .book-mark[data-clash] {
   background-image: var(--book-mark-art-strong, var(--book-mark-art));
