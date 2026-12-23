@@ -160,10 +160,26 @@
     stroke-linecap: round;
 }
 
+/* CSS animasyonu görünür olduğu anda başlar (SMIL sayfa yüklenene kadar bekleyebiliyordu). */
 .tefekkur-kible-eight .tefekkur-kible-eight-phone {
-    fill: var(--section-tint);
-    stroke: var(--section-color);
-    stroke-width: 2.5;
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 23.5px;
+    height: 15.5px;
+    border: 2.5px solid var(--section-color);
+    border-radius: 4px;
+    background: var(--section-tint);
+    offset-path: path("M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z");
+    offset-rotate: auto;
+    offset-anchor: 50% 50%;
+    animation: tefekkur-kible-eight-move 3.2s linear infinite;
+}
+
+@keyframes tefekkur-kible-eight-move {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
 }
 
 .tefekkur-kible-eight.is-small {

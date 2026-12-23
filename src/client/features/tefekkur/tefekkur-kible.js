@@ -548,7 +548,7 @@
         if (key === state.hintKey) return;
         state.hintKey = key;
         live.dataset.hint = key;
-        const eight = '<span class="tefekkur-kible-eight is-small" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/><rect class="tefekkur-kible-eight-phone" x="-11.75" y="-7.75" width="23.5" height="15.5" rx="4"><animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></rect></svg></span>';
+        const eight = '<span class="tefekkur-kible-eight is-small" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>';
         const content = {
             calibrate: ['fa-solid fa-arrows-rotate', 'Yön sapıyorsa telefonu havada “8” çizer gibi birkaç kez çevirin.', eight],
             'calibrate-now': ['fa-solid fa-triangle-exclamation', 'Pusula kalibrasyonu zayıf. Telefonu havada “8” çizer gibi çevirin.', eight],
@@ -678,7 +678,7 @@
     }
 
     function openInfo() {
-        const eight = '<span class="tefekkur-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/><rect class="tefekkur-kible-eight-phone" x="-11.75" y="-7.75" width="23.5" height="15.5" rx="4"><animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></rect></svg></span>';
+        const eight = '<span class="tefekkur-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>';
         const sections = [
             ['fa-solid fa-earth-europe', 'Kıble nasıl hesaplanır', `
                 <p>Kâbe'nin konumu 21,4225° K, 39,8262° D olarak alınır. Kıble açısı, bulunduğunuz yerden Kâbe'ye uzanan en kısa yolun (yer küre üzerindeki büyük dairenin) başlangıç yönüdür; bu yüzden düz bir haritada çizilen çizgiden biraz farklı görünebilir.</p>
