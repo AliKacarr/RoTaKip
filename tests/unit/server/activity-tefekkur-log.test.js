@@ -41,10 +41,11 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'siyer', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'dort-halife', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'kirmizi-asa', mode: null });
+    await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'podcast', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'risale', section: 'risale-dinle', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'risale-dinle', mode: 'sozler' });
   });
-  assert.equal(saved.length, 8);
+  assert.equal(saved.length, 9);
   assert.deepEqual(
     saved.map(({ action, view, section, mode }) => ({ action, view, section, mode })),
     [
@@ -54,6 +55,7 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
       { action: ACTION, view: 'seri', section: 'siyer', mode: undefined },
       { action: ACTION, view: 'seri', section: 'dort-halife', mode: undefined },
       { action: ACTION, view: 'seri', section: 'kirmizi-asa', mode: undefined },
+      { action: ACTION, view: 'seri', section: 'podcast', mode: undefined },
       { action: ACTION, view: 'risale', section: 'risale-dinle', mode: undefined },
       { action: ACTION, view: 'seri', section: 'risale-dinle', mode: 'sozler' }
     ]

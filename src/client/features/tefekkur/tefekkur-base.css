@@ -26,6 +26,7 @@
 .tefekkur-page [data-section] {
     --section-dark: color-mix(in srgb, var(--section-color) 72%, #000);
     --section-tint: color-mix(in srgb, var(--section-color) 12%, #fff);
+    --section-track: color-mix(in srgb, var(--section-color) 24%, #fff);
 }
 
 .tefekkur-page [data-section="ayet"] { --section-color: #0f8a5f; }

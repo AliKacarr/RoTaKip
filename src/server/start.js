@@ -5,6 +5,7 @@ require('./config/env');
 const { closeDatabase, connectDatabase } = require('./config/database');
 const {
   scheduleDailyNotifications,
+  schedulePodcastRefresh,
   scheduleTokenRefresh,
   stopSchedulers
 } = require('./jobs/schedulers');
@@ -15,6 +16,7 @@ const {
   initializeDatabaseIndexes,
   initializeDropbox,
   refreshDropboxToken,
+  refreshPodcast,
   sendOneSignalNotification
 } = require('./app');
 
@@ -94,6 +96,7 @@ async function startServer(options = {}) {
     console.error('Dropbox başlatılamadı:', error);
   });
   scheduleTokenRefresh(refreshDropboxToken);
+  schedulePodcastRefresh(refreshPodcast);
   scheduleDailyNotifications({
     getRandomNotification: getRandomVecizeForPush,
     sendNotification: sendOneSignalNotification

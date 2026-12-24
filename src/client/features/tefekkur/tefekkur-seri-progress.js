@@ -2,10 +2,10 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
     const P = ns.kuranProgress;
 
-    // Sıralı serilerin (Siyer, Dört Halife, Kırmızı Asa ve Risale-i Nur kitapları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
+    // Sıralı serilerin (Siyer, Dört Halife, Kırmızı Asa, Podcast ve Risale-i Nur kitapları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
     // Konum, tamamlanma ve "kaldığın yer" kuralları Kur'an bölümüyle aynıdır (tefekkur-kuran-progress.js); burada
     // yalnız seri başına kayıt ve bölüm sayımı vardır.
-    //   - Seri anahtarı `?bolum=` değeridir (siyer, dort-halife, kirmizi-asa), Risale kitaplarında `risale-<kitap>`; kayıt
+    //   - Seri anahtarı `?bolum=` değeridir (siyer, dort-halife, kirmizi-asa, podcast), Risale kitaplarında `risale-<kitap>`; kayıt
     //     `lists[<seri>]` altında durur.
     //   - Tanıtım videosu (`tanitim`) listede yer alır ama bölüm sayılmaz: numarası ve ilerlemeye katkısı yoktur.
     //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım").
@@ -58,6 +58,12 @@
 
     function thumbUrl(item) {
         return `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg`;
+    }
+
+    // Bölümün paylaşılan bağlantısı.
+    function itemUrl(item, player) {
+        const id = encodeURIComponent(item.videoId);
+        return player === 'spotify' ? `https://open.spotify.com/episode/${id}` : `https://www.youtube.com/watch?v=${id}`;
     }
 
     // Bölümün konusu, varsa kitaptaki sayfalarıyla: "3. parça · Sayfa 43–52".
@@ -167,6 +173,15 @@
         return byTopic.length > 0 ? byTopic : pick(onPage);
     }
 
+    // Podcast'te bölüm araması: sayı bölüm numarasıdır ("23", "23. bölüm"), sözcükler başlıkta aranır ("kuran").
+    function searchEpisodes(items, query) {
+        const tokens = P.foldTr(query).split(/[\s.,?!]+/).filter(token => token && token !== 'bolum');
+        return items.flatMap((item, index) => {
+            const text = P.foldTr(item.baslik);
+            return tokens.every(token => (/^\d+$/.test(token) ? Number(token) === item.no : text.includes(token))) ? [index] : [];
+        });
+    }
+
     ns.seriProgress = Object.freeze({
         bookOf,
         bookSeries,
@@ -178,9 +193,11 @@
         hasProgress,
         isBook,
         isSeriesKey,
+        itemUrl,
         latestSeries,
         normalizeStore,
         routeOf,
+        searchEpisodes,
         searchItems,
         seriesOfRoute,
         summary,

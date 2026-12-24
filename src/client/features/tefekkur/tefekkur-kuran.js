@@ -35,7 +35,7 @@
 
     const SAVED_EMPTY = 'Henüz kaydettiğiniz bir sure ya da cüz yok. Çalan videonun yanındaki işarete dokunarak ekleyebilirsiniz.';
 
-    const player = ns.createYoutubeStage({
+    const player = ns.createStage({
         id: 'tefekkurKuranStage',
         className: 'is-kuran',
         frameTitle: 'Kur\'an-ı Kerim oynatıcısı',

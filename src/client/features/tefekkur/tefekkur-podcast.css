@@ -1,0 +1,181 @@
+/* --- Dinle › Podcast: sayfa seri görünümüdür (tefekkur-seri.css); satırlar ve ilerleme kartı Kur'an-ı Kerim'inkidir. Burada
+   yalnız podcast'e özgü olanlar vardır: Spotify kartının ölçüleri ve sarma çubuğu. --------------------- */
+
+/* Spotify kartının düzeni yüksekliğine göre değişir: 232 pikselde büyük kapaklı ve denetimlidir; telefonda başlık o boyda
+   kesildiğinden 152 piksel kullanılır. Köşeler kartınkiyle aynıdır. */
+.tefekkur-page .tefekkur-view[data-section="podcast"] .tefekkur-ilahi-slot {
+    height: 232px;
+    border-radius: 12px;
+    aspect-ratio: auto;
+}
+
+.tefekkur-ilahi-stage.is-podcast {
+    --ilahi-color: #d1477f;
+}
+
+.tefekkur-ilahi-stage.is-podcast.is-full {
+    border-radius: 12px;
+    background: transparent;
+}
+
+/* Sarma çubuğu: solda geçen, sağda toplam süre. */
+.tefekkur-page .tefekkur-podcast-seek {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 2px 0;
+    color: var(--tf-muted);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-page .tefekkur-podcast-seek[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-podcast-seek span {
+    flex: 0 0 auto;
+    min-width: 36px;
+}
+
+.tefekkur-page .tefekkur-podcast-seek span:last-child {
+    text-align: right;
+}
+
+.tefekkur-page .tefekkur-podcast-seek input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    margin: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.tefekkur-page .tefekkur-podcast-seek input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--section-color) var(--seek, 0%), var(--section-track) var(--seek, 0%));
+}
+
+.tefekkur-page .tefekkur-podcast-seek input::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--section-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.tefekkur-page .tefekkur-podcast-seek input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--section-track);
+}
+
+.tefekkur-page .tefekkur-podcast-seek input::-moz-range-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-podcast-seek input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--section-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.tefekkur-page .tefekkur-podcast-seek input:disabled {
+    cursor: default;
+}
+
+.tefekkur-page .tefekkur-podcast-seek input:disabled::-webkit-slider-thumb {
+    visibility: hidden;
+}
+
+.tefekkur-page .tefekkur-podcast-seek input:disabled::-moz-range-thumb {
+    visibility: hidden;
+}
+
+.tefekkur-page .tefekkur-podcast-seek input:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+/* Köşedeki mini hâl: Spotify kartının sığdığı en dar ölçü 320 x 152 pikseldir; toplam boy öteki mini oynatıcılarınkine
+   yakındır. Düğmeler kartın yazılarını örtmesin diye altındaki başlık satırının sağında durur. */
+.tefekkur-ilahi-stage.is-podcast.is-mini {
+    width: 320px;
+}
+
+.tefekkur-ilahi-stage.is-podcast.is-mini .tefekkur-ilahi-frame {
+    height: 152px;
+    background: #604040;
+    aspect-ratio: auto;
+}
+
+.tefekkur-ilahi-stage.is-podcast.is-mini .tefekkur-ilahi-mini-controls {
+    inset: 100% 0 auto auto;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    width: 84px;
+    height: 60px;
+    background: none;
+}
+
+.tefekkur-ilahi-stage.is-podcast .tefekkur-ilahi-mini-controls button {
+    position: static;
+    color: #111;
+    filter: none;
+}
+
+.tefekkur-ilahi-stage.is-podcast .tefekkur-ilahi-mini-controls button:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.tefekkur-ilahi-stage.is-podcast .tefekkur-ilahi-mini-controls button:focus-visible {
+    outline-color: #4b87e4;
+}
+
+.tefekkur-ilahi-stage.is-podcast.is-mini .tefekkur-ilahi-mini-info {
+    box-sizing: border-box;
+    justify-content: center;
+    height: 60px;
+    padding: 0 88px 0 12px;
+}
+
+@media (max-width: 768px) {
+    .tefekkur-page .tefekkur-view[data-section="podcast"] .tefekkur-ilahi-slot {
+        height: 152px;
+    }
+
+    .tefekkur-page .tefekkur-podcast-seek {
+        font-size: 15px;
+    }
+
+    /* Telefonda 320 piksel geniş kalır: kart o ölçüde çizilip küçültülür. */
+    .tefekkur-ilahi-stage.is-podcast.is-mini {
+        width: 260px;
+    }
+
+    .tefekkur-ilahi-stage.is-podcast.is-mini .tefekkur-ilahi-frame {
+        height: 123.5px;
+    }
+
+    .tefekkur-ilahi-stage.is-podcast.is-mini .tefekkur-ilahi-frame > iframe {
+        width: 320px;
+        height: 152px;
+        transform: scale(0.8125);
+        transform-origin: 0 0;
+    }
+}

@@ -3,9 +3,9 @@
     const P = ns.kuranProgress;
     const S = ns.seriProgress;
 
-    // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Siyer, Dört Halife, Kırmızı Asa) ve Dinle › Risale-i Nur'un
-    // kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir). Tek görünüm ve tek
-    // oynatıcı hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
+    // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Siyer, Dört Halife, Kırmızı Asa), Dinle › Podcast ve
+    // Dinle › Risale-i Nur'un kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir). Tek
+    // görünüm hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
     const STORAGE_KEY = 'rotakip:tefekkur-seri';
     const TAB_PATH = '/tefekkur';
     const VIDEOS_PATH = '/videolar';
@@ -18,10 +18,13 @@
     const PRELOADED_THUMBS = 4;
     // Mini oynatıcıdan açıldıktan hemen sonra gelebilecek istem dışı dokunuşlar yok sayılır.
     const OPEN_GUARD_MS = 500;
-    // Türler: verinin dosyası, satır biçimi ve metinler. `izle` video serileri, `dinle` Risale-i Nur kitaplarıdır.
+    // Türler: verinin adresi, oynatıcı (`players`), satır biçimi, varsa bölüm araması ve metinler. `izle` video serileri,
+    // `dinle` Risale-i Nur kitapları, `podcast` Spotify'daki podcast'tir (sarma çubuğu yalnız ondadır: videoların
+    // çubuğu kendi oynatıcısındadır, Spotify kartınınki telefonda kullanılamayacak kadar dardır).
     const TYPES = Object.freeze({
         izle: {
             url: '/video-serileri.json',
+            player: 'youtube',
             rows: ns.seriRows.izle,
             progressTitle: 'İzlediğiniz bölümler',
             loadError: 'Videolar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
@@ -32,32 +35,62 @@
         },
         dinle: {
             url: '/risale-dinle.json',
+            player: 'youtube',
             rows: ns.seriRows.dinle,
+            search: S.searchItems,
             progressTitle: 'Dinlediğiniz bölümler',
             loadError: 'Bölümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
             empty: 'Henüz bölüm eklenmedi.',
             playError: 'Bu bölüm şu an oynatılamıyor.',
             completed: label => `${label} kitabını tamamladınız.`,
             resetMessage: label => `${label} kitabında dinlediğiniz bölümlerin işaretleri ve kaldığınız yerler silinecek.`
+        },
+        podcast: {
+            url: '/api/tefekkur/podcast',
+            player: 'spotify',
+            rows: ns.seriRows.dinle,
+            search: S.searchEpisodes,
+            searchHint: 'Bölüm ara (ad ya da numara)',
+            hasSeek: true,
+            progressTitle: 'Dinlediğiniz bölümler',
+            loadError: 'Bölümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+            empty: 'Henüz bölüm eklenmedi.',
+            playError: 'Bölüm başlatılamadı. Tekrar deneyin ya da Spotify kartındaki oynat düğmesine dokunun.',
+            completed: () => 'Bütün bölümleri dinlediniz.',
+            resetMessage: () => 'Podcast\'te dinlediğiniz bölümlerin işaretleri ve kaldığınız yerler silinecek.'
         }
     });
 
-    const player = ns.createYoutubeStage({
-        id: 'tefekkurSeriStage',
-        className: 'is-seri',
-        frameTitle: 'Video oynatıcısı',
-        closeLabel: 'Videoyu kapat'
+    // Aynı anda yalnız biri kuruludur: öteki oynatıcıyı kullanan bir seri açılınca kapatılır (loadItem).
+    const players = Object.freeze({
+        youtube: ns.createStage({
+            id: 'tefekkurSeriStage',
+            className: 'is-seri',
+            frameTitle: 'Video oynatıcısı',
+            closeLabel: 'Videoyu kapat'
+        }),
+        spotify: ns.createStage({
+            id: 'tefekkurPodcastStage',
+            className: 'is-podcast',
+            frameTitle: 'Spotify oynatıcısı',
+            closeLabel: 'Podcast\'i kapat',
+            engine: ns.spotifyEngine
+        })
     });
+    let player = players.youtube;
 
     const state = {
         elements: null,
         // Türe göre yüklenen veri; liste önceden inmediyse istek bölüme girilince yapılır.
         sources: {
             izle: { data: null, promise: null, failed: false },
-            dinle: { data: null, promise: null, failed: false }
+            dinle: { data: null, promise: null, failed: false },
+            podcast: { data: null, promise: null, failed: false }
         },
-        // Kitap sayfasındaki arama; başka bir seri açılınca temizlenir.
+        // Sayfadaki bölüm araması; başka bir seri açılınca temizlenir.
         query: '',
+        // Sarma çubuğu sürüklenirken çalan bölümün konumu çubuğu ezmez.
+        scrubbing: false,
         // Önden indirilen küçük resimler (bellekte tutulur ki satır çizilirken hazır olsunlar).
         thumbs: [],
         store: S.emptyStore(),
@@ -85,6 +118,7 @@
             title: document.getElementById('tefekkurSeriTrackTitle'),
             meta: document.getElementById('tefekkurSeriTrackMeta'),
             topic: document.getElementById('tefekkurSeriTrackTopic'),
+            seek: document.getElementById('tefekkurSeriSeek'),
             share: document.getElementById('tefekkurSeriShare'),
             prev: document.getElementById('tefekkurSeriPrev'),
             toggle: document.getElementById('tefekkurSeriToggle'),
@@ -119,7 +153,7 @@
     });
 
     function typeOf(series) {
-        return S.bookOf(series) ? 'dinle' : 'izle';
+        return S.bookOf(series) ? 'dinle' : ns.findSection(series)?.tur || 'izle';
     }
 
     function dataOf(series) {
@@ -130,7 +164,7 @@
         return dataOf(series)?.items || [];
     }
 
-    // Bölümün altında yazan ad: videoda kanal, kitapta okuyan.
+    // Bölümün altında yazan ad: videoda kanal, podcast'te podcast'in adı, kitapta okuyan.
     function creditOf(series, item) {
         const data = dataOf(series);
         return (typeOf(series) === 'dinle' ? item.okuyan || data?.okuyan : data?.kanalAdi) || '';
@@ -195,6 +229,30 @@
         renderList();
     }
 
+    function paintSeek(seconds, duration) {
+        const { seek } = state.elements;
+        seek.style.setProperty('--seek', `${duration > 0 ? Math.min(100, (seconds / duration) * 100) : 0}%`);
+        seek.querySelector('[data-time="current"]').textContent = P.formatTime(seconds);
+        seek.querySelector('[data-time="duration"]').textContent = P.formatTime(duration);
+    }
+
+    function renderSeek() {
+        const { seek } = state.elements;
+        const { series } = state.playing;
+        const item = state.series === series ? currentItem() : null;
+        seek.hidden = !TYPES[typeOf(state.series)].hasSeek;
+        if (seek.hidden || state.scrubbing) return;
+        const duration = item ? player.duration() || item.sureSaniye : 0;
+        const saved = item ? P.resumeSeconds(entryOf(series, item.videoId), item.sureSaniye) : 0;
+        const seconds = player.isReady() && item ? player.currentTime() : saved;
+        const range = seek.querySelector('input');
+        range.disabled = !item;
+        range.max = String(Math.floor(duration));
+        range.value = String(Math.floor(seconds));
+        range.setAttribute('aria-valuetext', `${P.formatTime(seconds)} / ${P.formatTime(duration)}`);
+        paintSeek(seconds, duration);
+    }
+
     function renderCurrent() {
         const { title, meta, topic, share, prev, next } = state.elements;
         const { series, index } = state.playing;
@@ -214,8 +272,11 @@
         const playing = player.isPlaying();
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
         toggle.disabled = !currentItem();
-        toggle.querySelector('i').className = `fa-solid ${playing ? 'fa-pause' : 'fa-play'}`;
+        // Video beklerken kendi yükleniyor işaretini gösterir; Spotify kartında yoktur, düğmede gösterilir.
+        const loading = player === players.spotify && player.state() === player.STATES.BUFFERING;
+        toggle.querySelector('i').className = `fa-solid ${loading ? 'fa-spinner fa-spin' : playing ? 'fa-pause' : 'fa-play'}`;
         updateRow(state.playing.series, state.playing.index, player.isReady() && state.trackStarted ? player.currentTime() : undefined);
+        renderSeek();
     }
 
     function renderProgress() {
@@ -258,8 +319,9 @@
         const { series } = state;
         const type = typeOf(series);
         const items = itemsOf(series);
-        list.classList.toggle('tefekkur-ilahi-list', type === 'izle');
-        list.classList.toggle('tefekkur-kuran-list', type === 'dinle');
+        const numbered = TYPES[type].rows === ns.seriRows.dinle;
+        list.classList.toggle('tefekkur-ilahi-list', !numbered);
+        list.classList.toggle('tefekkur-kuran-list', numbered);
         if (items.length === 0) {
             const { data, failed } = state.sources[type];
             delete list.dataset.series;
@@ -276,15 +338,16 @@
         renderSearch();
     }
 
-    // Arama yalnız kitaplarda vardır (bölümleri çoktur); uymayan satırlar gizlenir, liste yeniden kurulmaz.
+    // Arama yalnız kitaplarda ve podcast'te vardır (bölümleri çoktur); uymayan satırlar gizlenir, liste yeniden kurulmaz.
     function renderSearch() {
         const { searchWrap, search, list, noResult } = state.elements;
         const items = itemsOf(state.series);
-        const searchable = typeOf(state.series) === 'dinle' && items.length > 0;
+        const { search: find, searchHint } = TYPES[typeOf(state.series)];
+        const searchable = Boolean(find) && items.length > 0;
         searchWrap.hidden = !searchable;
         if (search.value !== state.query) search.value = state.query;
-        if (searchable) search.placeholder = items.some(item => item.sayfa) ? 'Bölüm ara (ad ya da sayfa)' : 'Bölüm ara';
-        const found = searchable && state.query.trim() ? new Set(S.searchItems(items, state.query)) : null;
+        if (searchable) search.placeholder = searchHint || (items.some(item => item.sayfa) ? 'Bölüm ara (ad ya da sayfa)' : 'Bölüm ara');
+        const found = searchable && state.query.trim() ? new Set(find(items, state.query)) : null;
         noResult.hidden = !found || found.size > 0;
         if (items.length === 0) return;
         Array.from(list.children).forEach((row, index) => {
@@ -330,6 +393,7 @@
         state.tickTimer = window.setInterval(() => {
             if (!state.trackStarted || !player.isReady()) return;
             updateRow(state.playing.series, state.playing.index, player.currentTime());
+            renderSeek();
         }, TICK_EVERY_MS);
     }
 
@@ -366,6 +430,11 @@
         clearAdvanceTimer();
         const item = itemsOf(series)[index];
         if (!item) return;
+        const nextPlayer = players[TYPES[typeOf(series)].player];
+        if (nextPlayer !== player) {
+            player.destroy();
+            player = nextPlayer;
+        }
         state.playing = { series, index };
         state.trackStarted = false;
         const startSeconds = P.resumeSeconds(entryOf(series, item.videoId), item.sureSaniye);
@@ -453,13 +522,13 @@
     }
 
     // Oynatılamayan video (kaldırılmış, gömmeye kapalı) bildirilir. Otomatik geçiş açıksa sıradakine geçilir; art arda
-    // hatada durulur.
-    function handlePlayerError() {
+    // hatada durulur. Zamanında başlamayan bölüm (`timeout`: bağlantı ya da tarayıcı izni) atlanmaz, yerinde bekler.
+    function handlePlayerError(code) {
         stopSaving();
         state.trackStarted = false;
         state.errorStreak += 1;
         ns.toast(TYPES[typeOf(state.playing.series)].playError, 'error');
-        if (state.store.autoNext && state.errorStreak < MAX_ERROR_STREAK) scheduleAdvance(ERROR_NEXT_DELAY_MS);
+        if (code !== 'timeout' && state.store.autoNext && state.errorStreak < MAX_ERROR_STREAK) scheduleAdvance(ERROR_NEXT_DELAY_MS);
     }
 
     // --- Yaşam döngüsü ------------------------------------------------------------------------
@@ -581,7 +650,7 @@
         ns.share.shareLink({
             title: item.baslik,
             text: `${label} · ${S.episodeLabel(item)}: ${item.baslik}`,
-            url: `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`,
+            url: S.itemUrl(item, TYPES[typeOf(state.playing.series)].player),
             label
         });
     }
@@ -654,12 +723,28 @@
     }
 
     function bindEvents() {
-        const { prev, toggle, next, share, menu, search, list } = state.elements;
+        const { prev, toggle, next, seek, share, menu, search, list } = state.elements;
         prev.addEventListener('click', guarded(() => step(-1)));
         next.addEventListener('click', guarded(() => step(1)));
         toggle.addEventListener('click', guarded(togglePlayback));
         share.addEventListener('click', guarded(shareCurrent));
         menu.addEventListener('click', openMenuSheet);
+        // Sürüklerken yalnız süre yazısı ve dolgu değişir; bırakılınca bölüm o saniyeye sarılır.
+        const range = seek.querySelector('input');
+        range.addEventListener('input', () => {
+            state.scrubbing = true;
+            paintSeek(Number(range.value), Number(range.max));
+        });
+        range.addEventListener('change', () => {
+            state.scrubbing = false;
+            player.seekTo(Number(range.value));
+            savePosition();
+            renderSeek();
+        });
+        range.addEventListener('pointercancel', () => {
+            state.scrubbing = false;
+            renderSeek();
+        });
         search.addEventListener('input', () => {
             state.query = search.value;
             renderSearch();
@@ -680,13 +765,13 @@
         init() {
             state.elements = queryElements();
             loadStore();
-            player.configure({
+            Object.values(players).forEach(stage => stage.configure({
                 onState: handlePlayerState,
                 onError: handlePlayerError,
                 onMiniToggle: togglePlayback,
                 onMiniClose: dispose,
                 onMiniOpen: openFull
-            });
+            }));
             bindEvents();
             // Video serilerinin listesi küçüktür (4 KB); sekme açılır açılmaz istenir ki bölüme girildiğinde beklenmesin.
             // Kitapların listesi (96 KB) boşta kalınca iner (tefekkur-tab.js prepareContent).
@@ -703,7 +788,10 @@
             return loadData('dinle');
         },
         preload() {
-            return loadData('izle').then(preloadThumbs).catch(() => null);
+            return Promise.all([
+                loadData('izle').then(preloadThumbs),
+                loadData('podcast')
+            ]).catch(() => null);
         }
     };
 })();

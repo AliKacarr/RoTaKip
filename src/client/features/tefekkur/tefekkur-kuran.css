@@ -133,7 +133,7 @@
     height: 8px;
     overflow: hidden;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--section-color) 16%, #fff);
+    background: var(--section-track);
 }
 
 .tefekkur-page .tefekkur-kuran-progress-bar span {
@@ -459,7 +459,7 @@
     height: 3px;
     overflow: hidden;
     border-radius: 2px;
-    background: #e5e7eb;
+    background: var(--section-track);
 }
 
 .tefekkur-page .tefekkur-kuran-row-bar span {

@@ -252,6 +252,7 @@ function createRefreshButton(button) {
           ilahi: 'İlahiler',
           'kuran-radyo': 'Diyanet Kur\'an Radyo',
           'risalet-radyo': 'Diyanet Risalet Radyo',
+          podcast: 'Podcast',
           kuran: 'Kur\'an-ı Kerim',
           siyer: 'Siyer',
           'dort-halife': 'Dört Halife',

@@ -253,7 +253,7 @@
             }
             const row = event.target.closest('.tefekkur-section-row');
             if (row) {
-                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler (Podcast, Belgeseller…): ns.SECTIONS'a
+                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler (Kâinat Kitabı, Belgeseller…): ns.SECTIONS'a
                 // eklendiklerinde kendiliğinden açılır. `data-opens`: kart, kendi bölümü gelene kadar var olan bir bölümü açar.
                 const sectionKey = row.dataset.opens || row.dataset.section;
                 if (!ns.findSection(sectionKey)) {

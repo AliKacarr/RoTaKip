@@ -10,6 +10,7 @@ const { configureSession } = require('./config/session');
 const dropboxService = require('./integrations/dropbox/dropbox.service');
 const { registerDropboxRoutes } = require('./integrations/dropbox/dropbox.routes');
 const oneSignalService = require('./integrations/onesignal/onesignal.service');
+const { createPodcastReader } = require('./integrations/spotify/podcast-reader');
 const {
   configureCoreMiddleware,
   configureStaticFiles
@@ -55,6 +56,7 @@ const inspirationModels = require('./modules/inspiration/inspiration.models');
 const inspirationService = require('./modules/inspiration/inspiration.service');
 const { registerInspirationRoutes } = require('./modules/inspiration/inspiration.routes');
 const { createIlahiService } = require('./modules/inspiration/ilahi.service');
+const { createPodcastService } = require('./modules/inspiration/podcast.service');
 const { registerTefekkurRoutes } = require('./modules/inspiration/tefekkur.routes');
 const { createTefekkurService } = require('./modules/inspiration/tefekkur.service');
 const joinRequestModel = require('./modules/join-requests/join-request.models');
@@ -108,6 +110,7 @@ const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeo
 const mosqueService = createMosqueService({ findProvinceMosques: createMosqueFinder() });
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
+const podcastService = createPodcastService({ ...createPodcastReader(), getCollection: getContentCollection, publicPath });
 const videoService = createVideoService({ getCollection: getContentCollection });
 const videoSearchService = createVideoSearchService({ getCollection: getContentCollection });
 const videoCommentService = createVideoCommentService({ getCollection: getContentCollection });
@@ -157,6 +160,7 @@ const routeDependencies = {
   ...groupSettings,
   ...habitWidgetService,
   ...ilahiService,
+  ...podcastService,
   ...mosqueService,
   ...inactiveMemberPolicy,
   ...invitationService,
@@ -249,5 +253,6 @@ module.exports = {
   initializeDatabaseIndexes,
   initializeDropbox: dropboxService.initializeDropbox,
   refreshDropboxToken: dropboxService.refreshDropboxToken,
+  refreshPodcast: podcastService.refreshPodcast,
   sendOneSignalNotification: oneSignalService.sendOneSignalNotification
 };

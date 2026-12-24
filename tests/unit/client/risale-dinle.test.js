@@ -67,15 +67,16 @@ test('risale-dinle: kitabın adresi ile kayıt anahtarı birbirine çevrilir', (
   assert.equal(seriProgress.bookOf('risale-olmayan'), '');
 });
 
-test('risale-dinle: bütün kitapların kaydı doğrulamadan geçer, hesaba eşitlenen boyutu aşmaz', () => {
+test('risale-dinle: bütün kitapların ve podcast\'in kaydı doğrulamadan geçer, hesaba eşitlenen boyutu aşmaz', () => {
   const { ACCOUNT_DATA_LIMITS } = require('../../../src/server/modules/accounts/account.models');
+  const podcast = JSON.parse(fs.readFileSync(path.join(projectRoot, 'public/podcast.json'), 'utf8'));
   const store = seriProgress.emptyStore();
-  Object.entries(data.seriler).forEach(([key, { items }]) => {
+  Object.entries({ ...data.seriler, ...podcast.seriler }).forEach(([key, { items }]) => {
     const list = seriProgress.ensureSeries(store, key);
     items.forEach(item => { list.items[item.videoId] = { t: 1234, done: true, at: 1798000000000 }; });
   });
   const saved = plain(seriProgress.normalizeStore(plain(store)));
-  assert.equal(Object.keys(saved.lists).length, 15);
+  assert.equal(Object.keys(saved.lists).length, 16);
   assert.ok(Buffer.byteLength(JSON.stringify(saved)) < ACCOUNT_DATA_LIMITS['tefekkur-seri'] * 0.75);
 });
 

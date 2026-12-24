@@ -294,8 +294,13 @@
         <p id="tefekkurSeriTrackMeta"></p>
         <p id="tefekkurSeriTrackTopic" class="tefekkur-seri-topic"></p>
       </div>
+      <div id="tefekkurSeriSeek" class="tefekkur-podcast-seek" hidden>
+        <span data-time="current">0:00</span>
+        <input type="range" min="0" max="0" step="1" value="0" aria-label="Bölümde konum" disabled>
+        <span data-time="duration">0:00</span>
+      </div>
       <div class="tefekkur-ilahi-actions">
-        <div class="tefekkur-ilahi-reactions" role="group" aria-label="Video işlemleri">
+        <div class="tefekkur-ilahi-reactions" role="group" aria-label="Bölüm işlemleri">
           <button type="button" id="tefekkurSeriShare" class="tefekkur-kuran-action" title="Paylaş"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Paylaş</span></button>
         </div>
         <div class="tefekkur-ilahi-transport" role="group" aria-label="Oynatma kontrolleri">

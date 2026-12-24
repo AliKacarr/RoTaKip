@@ -6,6 +6,7 @@ const {
 } = require('./tefekkur.service');
 
 function registerTefekkurRoutes(app, {
+  getTefekkurPodcast,
   ilahiReportLimiter,
   ilahiSuggestionLimiter,
   listTefekkurIlahiler,
@@ -58,6 +59,18 @@ function registerTefekkurRoutes(app, {
     } catch (error) {
       console.error('Tefekkür ilahileri yüklenemedi:', error);
       return res.status(500).json({ success: false, message: 'İlahiler yüklenemedi' });
+    }
+  });
+
+  // Yanıt, seri sayfasının öteki verileriyle (public/video-serileri.json) aynı biçimdedir.
+  app.get('/api/tefekkur/podcast', async (req, res) => {
+    try {
+      const podcast = await getTefekkurPodcast();
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.json({ success: true, seriler: { podcast } });
+    } catch (error) {
+      console.error('Podcast bölümleri yüklenemedi:', error);
+      return res.status(500).json({ success: false, message: 'Bölümler yüklenemedi' });
     }
   });
 

@@ -4,7 +4,7 @@
     const S = ns.seriProgress;
 
     // Seri sayfasının liste satırları. İki biçim vardır: `izle` küçük resimli (İlahiler'in satırı), `dinle` numaralı
-    // (Kur'an-ı Kerim'in satırı). Satır bir kez kurulur (`html`), sonra yalnız değişen yerleri güncellenir (`update`);
+    // (Kur'an-ı Kerim'in satırı; Risale-i Nur kitapları ve Podcast). Satır bir kez kurulur (`html`), sonra yalnız değişen yerleri güncellenir (`update`);
     // böylece küçük resimler yeniden yüklenmez, kaydırma bozulmaz.
     // `row`: { item, index, seconds, ratio, done, current, playing }
 

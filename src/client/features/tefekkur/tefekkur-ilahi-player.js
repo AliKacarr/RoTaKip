@@ -2,13 +2,15 @@
     const ns = window.RoTaKipTefekkur;
     const edge = window.RoTaKipMiniEdge;
 
-    // YouTube sahnesi fabrikası (`ns.createYoutubeStage`): İlahiler, Kur'an-ı Kerim ve video serileri (Siyer, Dört Halife, Kırmızı Asa) birer örnek kullanır.
-    // Her örnek tek bir YouTube iframe'i, `document.body`'ye bağlı kalıcı bir "sahne" içinde yaşatır.
+    // Oynatıcı sahnesi fabrikası (`ns.createStage`): İlahiler, Kur'an-ı Kerim ve seriler (Siyer, Dört Halife, Kırmızı Asa,
+    // Risale-i Nur kitapları, Podcast) birer örnek kullanır. Sahnenin içindeki oynatıcıyı `engine` kurar: varsayılanı aşağıdaki
+    // YouTube'dur, Podcast'inki Spotify'dır (tefekkur-podcast-player.js).
+    // Her örnek tek bir iframe'i, `document.body`'ye bağlı kalıcı bir "sahne" içinde yaşatır.
     // Sekme görünümü DOM'dan sökülünce iframe taşınmaz (taşınan iframe baştan yüklenir). Sahne iki durumdadır:
     //  - full: İlahi sayfasındaki yer tutucunun (slot) üstüne oturur (`absolute`, belge koordinatı); kaydırma
     //    tarayıcıya bırakılır, konum yalnız yerleşim değişince eşitlenir.
     //  - mini: Sağ alt köşede küçülür; sürüklenebilir, dokununca bölümün sayfası açılır.
-    // YouTube iframe'i fare/dokunma olaylarını yuttuğu için mini durumda üstüne şeffaf bir "kalkan" konur.
+    // iframe fare/dokunma olaylarını yuttuğu için mini durumda üstüne şeffaf bir "kalkan" konur.
     const API_SRC = 'https://www.youtube.com/iframe_api';
     const PLAYER_HOST = 'https://www.youtube-nocookie.com';
     const API_TIMEOUT_MS = 8000;
@@ -50,8 +52,34 @@
         return apiPromise;
     }
 
-    // `options`: id (sahne kimliği), className (renk vb. için ek sınıf), frameTitle, closeLabel.
-    function createYoutubeStage({ id, className = '', frameTitle, closeLabel }) {
+    // Motor: `load()` oynatıcının betiğini yükler; `create()` oynatıcıyı `host` öğesinin yerine kurar ve YT.Player'ın
+    // sahnede kullanılan yöntemlerini, olaylarını ve durum kodlarını taşıyan bir nesne döndürür.
+    const youtubeEngine = Object.freeze({
+        load: loadApi,
+        create(YT, host, { videoId, startSeconds, events }) {
+            return new YT.Player(host, {
+                host: PLAYER_HOST,
+                videoId,
+                width: '100%',
+                height: '100%',
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1,
+                    playsinline: 1,
+                    rel: 0,
+                    iv_load_policy: 3,
+                    modestbranding: 1,
+                    start: startSeconds,
+                    enablejsapi: 1,
+                    origin: window.location.origin
+                },
+                events
+            });
+        }
+    });
+
+    // `options`: id (sahne kimliği), className (renk vb. için ek sınıf), frameTitle, closeLabel, engine (yukarıda).
+    function createStage({ id, className = '', frameTitle, closeLabel, engine = youtubeEngine }) {
         let stage = null;
         let player = null;
         let playerPromise = null;
@@ -106,7 +134,7 @@
             progressTimer = window.setInterval(updateProgress, 500);
         }
 
-        function createStage() {
+        function createElement() {
             const element = document.createElement('div');
             element.id = id;
             element.className = `tefekkur-ilahi-stage ${className}`.trim();
@@ -347,26 +375,19 @@
             currentVideoId = videoId;
             currentStart = Math.max(0, Math.floor(Number(startSeconds) || 0));
             const initialStart = currentStart;
-            stage = stage || createStage();
+            stage = stage || createElement();
             applyColor();
-            const attempt = loadApi().then(YT => new Promise((resolve, reject) => {
+            const owner = stage;
+            const attempt = engine.load().then(library => new Promise((resolve, reject) => {
+                // Betik inerken sahne kapatıldıysa (yerine yenisi açılmış olabilir) oynatıcı kurulmaz.
+                if (stage !== owner) {
+                    reject(new Error('Oynatıcı hazırlanırken kapatıldı'));
+                    return;
+                }
                 const timer = window.setTimeout(() => reject(new Error('Oynatıcı hazırlanamadı')), API_TIMEOUT_MS);
-                player = new YT.Player(stage.querySelector('.tefekkur-ilahi-host'), {
-                    host: PLAYER_HOST,
+                player = engine.create(library, stage.querySelector('.tefekkur-ilahi-host'), {
                     videoId,
-                    width: '100%',
-                    height: '100%',
-                    playerVars: {
-                        autoplay: 0,
-                        controls: 1,
-                        playsinline: 1,
-                        rel: 0,
-                        iv_load_policy: 3,
-                        modestbranding: 1,
-                        start: initialStart,
-                        enablejsapi: 1,
-                        origin: window.location.origin
-                    },
+                    startSeconds: initialStart,
                     events: {
                         onReady() {
                             window.clearTimeout(timer);
@@ -396,7 +417,7 @@
                 });
             }));
             playerPromise = attempt.catch(error => {
-                destroy();
+                if (stage === owner) destroy();
                 throw error;
             });
             return playerPromise;
@@ -531,8 +552,9 @@
         return api;
     }
 
-    ns.createYoutubeStage = createYoutubeStage;
-    ns.ilahiPlayer = createYoutubeStage({
+    ns.STAGE_STATES = STATES;
+    ns.createStage = createStage;
+    ns.ilahiPlayer = createStage({
         id: 'tefekkurIlahiStage',
         frameTitle: 'İlahi oynatıcısı',
         closeLabel: 'İlahiyi kapat'

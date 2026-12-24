@@ -101,7 +101,8 @@ test('video-serileri.json: Siyer 11, Dört Halife 5, Kırmızı Asa 8 video; num
 test('her serinin istemcide bölümü, ana listede kutusu ve sunucuda izinli kaydı vardır', () => {
   const { TEFEKKUR_SECTIONS } = require('../../../src/server/modules/activity/activity.service');
   const fragment = fs.readFileSync(path.join(projectRoot, 'public/fragments/tefekkur.html'), 'utf8');
-  const keys = Object.keys(SECTIONS).filter(key => SECTIONS[key].kind === 'seri');
+  // Podcast aynı sayfayı kullanır ama verisi ayrıdır (podcast.test.js).
+  const keys = Object.keys(SECTIONS).filter(key => SECTIONS[key].kind === 'seri' && !SECTIONS[key].tur);
   assert.deepEqual(keys, Object.keys(data.seriler));
   keys.forEach(key => {
     assert.equal(seriProgress.isSeriesKey(key), true, key);

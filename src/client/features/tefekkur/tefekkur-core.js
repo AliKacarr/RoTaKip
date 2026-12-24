@@ -6,7 +6,8 @@
     // Ana listedeki bölümler. `kind` hangi görünümün açılacağını belirler:
     //  - slides: kaydırmalı okuyucu (`modes` varsa başlıkta Metin / Resim anahtarı çıkar)
     //  - radio / ilahi / kuran: kendi görünümleri
-    //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır
+    //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır.
+    //    `tur: 'podcast'` aynı sayfada Spotify'dan dinlenir; bölümleri /api/tefekkur/podcast adresinden gelir
     //  - risale: sesli kitaplar; `?mod=` yoksa kitap listesi (tefekkur-risale.js), varsa o kitap seri sayfasında açılır.
     //    Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
     //  - saved: okuyucuda yıldızla kaydedilenlerin listesi (tefekkur-favorites.js)
@@ -49,6 +50,7 @@
         ilahi: { label: 'İlahiler', kind: 'ilahi' },
         'kuran-radyo': { label: 'Diyanet Kur\'an Radyo', kind: 'radio', icon: 'fa-solid fa-tower-broadcast' },
         'risalet-radyo': { label: 'Diyanet Risalet Radyo', kind: 'radio', icon: 'fa-solid fa-radio' },
+        podcast: { label: 'Podcast', kind: 'seri', tur: 'podcast' },
         'risale-dinle': {
             label: 'Risale-i Nur',
             kind: 'risale',

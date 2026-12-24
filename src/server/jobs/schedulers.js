@@ -5,6 +5,7 @@ const schedule = require('node-schedule');
 let morningNotificationJob = null;
 let eveningNotificationJob = null;
 let tokenRefreshJob = null;
+let podcastRefreshJob = null;
 
 function scheduleDailyNotifications({ getRandomNotification, sendNotification }) {
   if (process.env.NODE_ENV === 'development') {
@@ -53,17 +54,38 @@ function scheduleTokenRefresh(refreshToken) {
   return tokenRefreshJob;
 }
 
+// Her gece çalışır; Spotify'a haftada bir gidilir, başarısız kontrol ertesi gece yenilenir (podcast.service.js).
+function schedulePodcastRefresh(refreshPodcast) {
+  if (process.env.NODE_ENV === 'development') return null;
+
+  podcastRefreshJob?.cancel();
+  podcastRefreshJob = schedule.scheduleJob({ rule: '30 4 * * *', tz: 'Europe/Istanbul' }, async () => {
+    try {
+      const result = await refreshPodcast();
+      if (!result) return;
+      console.log(`Podcast kontrol edildi: ${result.added} yeni bölüm, toplam ${result.total}`);
+      if (result.missing.length > 0) console.warn(`Podcast'te eksik bölümler: ${result.missing.join(', ')}`);
+    } catch (error) {
+      console.error('Podcast kontrol edilemedi, yarın yeniden denenecek:', error.message);
+    }
+  });
+  return podcastRefreshJob;
+}
+
 function stopSchedulers() {
   morningNotificationJob?.cancel();
   eveningNotificationJob?.cancel();
   tokenRefreshJob?.cancel();
+  podcastRefreshJob?.cancel();
   morningNotificationJob = null;
   eveningNotificationJob = null;
   tokenRefreshJob = null;
+  podcastRefreshJob = null;
 }
 
 module.exports = {
   scheduleDailyNotifications,
+  schedulePodcastRefresh,
   scheduleTokenRefresh,
   stopSchedulers
 };
