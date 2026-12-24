@@ -1,6 +1,6 @@
 'use strict';
 
-// Tefekkür > İzle bölümlerinin sıralı video serilerini (Siyer, Dört Halife) YouTube oynatma listelerinden hazırlar.
+// Tefekkür > İzle bölümlerinin sıralı video serilerini (Siyer, Dört Halife, Kırmızı Asa) YouTube oynatma listelerinden hazırlar.
 //
 //   node scripts/import-video-serileri.js            # oynatma listelerini okur, public/video-serileri.json yazar
 //   node scripts/import-video-serileri.js --dry-run  # yalnız rapor verir, dosyaya yazmaz
@@ -23,7 +23,7 @@ const PLAYABLE_PRIVACY = new Set(['public', 'unlisted']);
 
 // `key` istemcideki `?bolum=` değeridir. `bolumler` YouTube başlıklarının sade hâlini ve videonun açıklamasından
 // özetlenen konuyu verir (video kimliğiyle); burada olmayan video başlığı kendiliğinden sadeleştirilir.
-// `tanitim: true` bölüm sayılmaz (numarası ve ilerlemeye katkısı yoktur).
+// `tanitim: true` bölüm sayılmaz (numarası ve ilerlemeye katkısı yoktur); `etiket` satırda "Fragman" yerine yazar.
 const SERILER = Object.freeze([
   {
     key: 'siyer',
@@ -55,6 +55,22 @@ const SERILER = Object.freeze([
       'TjM9wlLoitY': { baslik: 'Hz. Ömer\'in Hayatı', konu: 'Adaleti ve Kudüs\'ün fethi' },
       'gv_NoVNx_8k': { baslik: 'Hz. Osman\'ın Hayatı', konu: 'Kuşatma altındaki son günleri ve şehadeti' },
       '7_WwduW2VEw': { baslik: 'Hz. Ali\'nin Halifelik Döneminde Yaşananlar', konu: 'Cemel ve Sıffin olayları, sahabelerin fedakârlığı' }
+    }
+  },
+  {
+    key: 'kirmizi-asa',
+    baslik: 'Kırmızı Asa',
+    playlistId: 'PLD4cFlbKVT9eY5lDVETqE-W-IlTF98slg',
+    expected: 8,
+    bolumler: {
+      'HDrNFzcN2qw': { baslik: 'Organik Bilim', konu: 'Kırmızı Asa serisinin tanıtımı', tanitim: true, etiket: 'Tanıtım' },
+      'qU87-1e5Ekw': { baslik: 'Ateizmi Big Bang\'den Kurtarıyoruz!', konu: 'Allah\'ın varlığı tartışmalarındaki önemli bir hata ve Kırmızı Asa metodu' },
+      'MaPdk4IYFOM': { baslik: 'Bilimin İçindeki Din ve Özgür Akıl', konu: 'Bilim gerçekten objektif mi? Natüralizm ve bilimsellik ilişkisi' },
+      '0EVOvraUi7M': { baslik: 'Bilim Boşluk Doldurur mu?', konu: 'Bilim neyi açıklar? "Boşlukların Tanrısı" iddiası' },
+      'fMmLwjSNOxM': { baslik: 'Evrende Düzen mi Var, Kaos mu?', konu: 'Düzenin ölçütleri, kuantum fiziği ve kaos teorisi' },
+      '0xQ3DN3r7mU': { baslik: 'Hani İnançları Bilime Sokmayacaktık!', konu: 'Tesadüf iddiası ve doğa yasaları' },
+      'c92bmeAHYjo': { baslik: 'Bilim Adamları Neden Ateist?', konu: 'Vahyin bakışına göre âlimlik ve cahillik' },
+      'elqFdofqevI': { baslik: 'Natüralizm İşe Yarar mı?', konu: 'Final: "Bilimsel metodun doğruluğunu nereden biliyoruz?" sorusu' }
     }
   }
 ]);
@@ -100,7 +116,8 @@ function buildEpisodes(playlistItems, details, bolumler = {}) {
       baslik: edited?.baslik || cleanSeriesTitle(rawTitle),
       konu: edited?.konu || '',
       sureSaniye,
-      ...(tanitim ? { tanitim: true } : {})
+      ...(tanitim ? { tanitim: true } : {}),
+      ...(tanitim && edited.etiket ? { etiket: edited.etiket } : {})
     });
   });
   return { items, skipped, untitled };

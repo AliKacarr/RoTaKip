@@ -2,7 +2,7 @@
     const ns = window.RoTaKipTefekkur;
     const edge = window.RoTaKipMiniEdge;
 
-    // YouTube sahnesi fabrikası (`ns.createYoutubeStage`): İlahiler, Kur'an-ı Kerim ve video serileri (Siyer, Dört Halife) birer örnek kullanır.
+    // YouTube sahnesi fabrikası (`ns.createYoutubeStage`): İlahiler, Kur'an-ı Kerim ve video serileri (Siyer, Dört Halife, Kırmızı Asa) birer örnek kullanır.
     // Her örnek tek bir YouTube iframe'i, `document.body`'ye bağlı kalıcı bir "sahne" içinde yaşatır.
     // Sekme görünümü DOM'dan sökülünce iframe taşınmaz (taşınan iframe baştan yüklenir). Sahne iki durumdadır:
     //  - full: İlahi sayfasındaki yer tutucunun (slot) üstüne oturur (`absolute`, belge koordinatı); kaydırma

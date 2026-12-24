@@ -255,6 +255,7 @@ function createRefreshButton(button) {
           kuran: 'Kur\'an-ı Kerim',
           siyer: 'Siyer',
           'dort-halife': 'Dört Halife',
+          'kirmizi-asa': 'Kırmızı Asa',
           'risale-dinle': 'Risale-i Nur (dinle)',
           kaydedilenler: 'Kaydedilenler',
           kible: 'Kıble',

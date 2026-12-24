@@ -3,7 +3,7 @@
     const P = ns.kuranProgress;
     const S = ns.seriProgress;
 
-    // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Siyer, Dört Halife) ve Dinle › Risale-i Nur'un
+    // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Siyer, Dört Halife, Kırmızı Asa) ve Dinle › Risale-i Nur'un
     // kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir). Tek görünüm ve tek
     // oynatıcı hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
     const STORAGE_KEY = 'rotakip:tefekkur-seri';

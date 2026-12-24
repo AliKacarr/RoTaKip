@@ -582,11 +582,11 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/tesbihat/tesbihat-kible.js'), /removeEventListener\(state\.sensor\.type, state\.sensor\.handler\)/);
   // Kur'an-ı Kerim: aynı sahne düzeni; Sureler/Cüzler sekmeleri, ilerleme, devam kartı ve arama listeden önce gelir.
   assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
-  // Siyer ve Dört Halife: tek "seri" görünümü; oynatıcı, konu, kontroller ve ilerleme bölüm listesinden önce gelir.
+  // Siyer, Dört Halife ve Kırmızı Asa: tek "seri" görünümü; oynatıcı, konu, kontroller ve ilerleme bölüm listesinden önce gelir.
   assert.match(tefekkur, /id="tefekkurSeriTitle"[\s\S]*?id="tefekkurSeriMenu"[\s\S]*?id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriTrackTitle"[\s\S]*?id="tefekkurSeriTrackTopic"[\s\S]*?id="tefekkurSeriShare"[\s\S]*?id="tefekkurSeriPrev"[\s\S]*?id="tefekkurSeriToggle"[\s\S]*?id="tefekkurSeriNext"[\s\S]*?id="tefekkurSeriProgress"[\s\S]*?id="tefekkurSeriSearch"[\s\S]*?id="tefekkurSeriList"[\s\S]*?id="tefekkurSeriNoResult"/);
   // Dinle › Risale-i Nur: kitap listesi; kitabın bölümleri "seri" görünümünde açılır.
   assert.match(tefekkur, /data-view="risale"[\s\S]*?data-back[\s\S]*?id="tefekkurRisaleTitle">Risale-i Nur<[\s\S]*?id="tefekkurRisaleResume"[\s\S]*?id="tefekkurRisaleBooks"[\s\S]*?Rnk Neşriyat/);
-  assert.match(readClient('features/tefekkur/tefekkur-core.js'), /siyer: \{ label: 'Siyer', kind: 'seri' \},\s*'dort-halife': \{ label: 'Dört Halife', kind: 'seri' \}/);
+  assert.match(readClient('features/tefekkur/tefekkur-core.js'), /siyer: \{ label: 'Siyer', kind: 'seri' \},\s*'dort-halife': \{ label: 'Dört Halife', kind: 'seri' \},\s*'kirmizi-asa': \{ label: 'Kırmızı Asa', kind: 'seri' \}/);
   // İlahi çaları: YouTube sahnesi kalıcı bir yer tutucuya oturur; kontroller sade ve sıralı kalır.
   assert.match(tefekkur, /id="tefekkurIlahiMenu"[\s\S]*?id="tefekkurIlahiSlot"[\s\S]*?id="tefekkurIlahiLike"[\s\S]*?id="tefekkurIlahiDislike"[\s\S]*?id="tefekkurIlahiShare"[\s\S]*?id="tefekkurIlahiPrev"[\s\S]*?id="tefekkurIlahiToggle"[\s\S]*?id="tefekkurIlahiNext"[\s\S]*?id="tefekkurIlahiList"/);
   const ilahiCss = readClient('features/tefekkur/tefekkur-ilahi.css');

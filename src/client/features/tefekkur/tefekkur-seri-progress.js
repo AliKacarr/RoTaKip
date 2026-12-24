@@ -2,12 +2,13 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
     const P = ns.kuranProgress;
 
-    // Sıralı serilerin (Siyer, Dört Halife ve Risale-i Nur kitapları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
+    // Sıralı serilerin (Siyer, Dört Halife, Kırmızı Asa ve Risale-i Nur kitapları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
     // Konum, tamamlanma ve "kaldığın yer" kuralları Kur'an bölümüyle aynıdır (tefekkur-kuran-progress.js); burada
     // yalnız seri başına kayıt ve bölüm sayımı vardır.
-    //   - Seri anahtarı `?bolum=` değeridir (siyer, dort-halife), Risale kitaplarında `risale-<kitap>`; kayıt
+    //   - Seri anahtarı `?bolum=` değeridir (siyer, dort-halife, kirmizi-asa), Risale kitaplarında `risale-<kitap>`; kayıt
     //     `lists[<seri>]` altında durur.
     //   - Tanıtım videosu (`tanitim`) listede yer alır ama bölüm sayılmaz: numarası ve ilerlemeye katkısı yoktur.
+    //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım").
     const STORE_VERSION = 1;
     const SERIES_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
     const MAX_SERIES_KEY_LENGTH = 40;
@@ -52,7 +53,7 @@
     }
 
     function episodeLabel(item) {
-        return item.tanitim === true ? 'Fragman' : `${item.no}. Bölüm`;
+        return item.tanitim === true ? item.etiket || 'Fragman' : `${item.no}. Bölüm`;
     }
 
     function thumbUrl(item) {

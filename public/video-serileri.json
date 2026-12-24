@@ -127,6 +127,71 @@
           "sureSaniye": 2319
         }
       ]
+    },
+    "kirmizi-asa": {
+      "baslik": "Kırmızı Asa",
+      "kanalAdi": "Kafile",
+      "oynatmaListesi": "PLD4cFlbKVT9eY5lDVETqE-W-IlTF98slg",
+      "items": [
+        {
+          "no": 0,
+          "videoId": "HDrNFzcN2qw",
+          "baslik": "Organik Bilim",
+          "konu": "Kırmızı Asa serisinin tanıtımı",
+          "sureSaniye": 721,
+          "tanitim": true,
+          "etiket": "Tanıtım"
+        },
+        {
+          "no": 1,
+          "videoId": "qU87-1e5Ekw",
+          "baslik": "Ateizmi Big Bang'den Kurtarıyoruz!",
+          "konu": "Allah'ın varlığı tartışmalarındaki önemli bir hata ve Kırmızı Asa metodu",
+          "sureSaniye": 661
+        },
+        {
+          "no": 2,
+          "videoId": "MaPdk4IYFOM",
+          "baslik": "Bilimin İçindeki Din ve Özgür Akıl",
+          "konu": "Bilim gerçekten objektif mi? Natüralizm ve bilimsellik ilişkisi",
+          "sureSaniye": 568
+        },
+        {
+          "no": 3,
+          "videoId": "0EVOvraUi7M",
+          "baslik": "Bilim Boşluk Doldurur mu?",
+          "konu": "Bilim neyi açıklar? \"Boşlukların Tanrısı\" iddiası",
+          "sureSaniye": 586
+        },
+        {
+          "no": 4,
+          "videoId": "fMmLwjSNOxM",
+          "baslik": "Evrende Düzen mi Var, Kaos mu?",
+          "konu": "Düzenin ölçütleri, kuantum fiziği ve kaos teorisi",
+          "sureSaniye": 932
+        },
+        {
+          "no": 5,
+          "videoId": "0xQ3DN3r7mU",
+          "baslik": "Hani İnançları Bilime Sokmayacaktık!",
+          "konu": "Tesadüf iddiası ve doğa yasaları",
+          "sureSaniye": 808
+        },
+        {
+          "no": 6,
+          "videoId": "c92bmeAHYjo",
+          "baslik": "Bilim Adamları Neden Ateist?",
+          "konu": "Vahyin bakışına göre âlimlik ve cahillik",
+          "sureSaniye": 1024
+        },
+        {
+          "no": 7,
+          "videoId": "elqFdofqevI",
+          "baslik": "Natüralizm İşe Yarar mı?",
+          "konu": "Final: \"Bilimsel metodun doğruluğunu nereden biliyoruz?\" sorusu",
+          "sureSaniye": 1114
+        }
+      ]
     }
   }
 }

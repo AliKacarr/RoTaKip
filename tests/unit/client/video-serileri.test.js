@@ -70,12 +70,20 @@ test('seri-progress: fragman bölüm sayılmaz ama seri fragmanla açılır', ()
   assert.equal(kuranProgress.resumeIndex(items, series), 1);
 });
 
-test('video-serileri.json: Siyer 11, Dört Halife 5 video; numaralar sıralı, videolar tekil', () => {
-  assert.deepEqual(Object.keys(data.seriler), ['siyer', 'dort-halife']);
+test('seri-progress: tanıtım videosunun veride etiketi varsa "Fragman" yerine o yazar', () => {
+  const [intro, first] = data.seriler['kirmizi-asa'].items;
+  assert.equal(seriProgress.episodeLabel(intro), 'Tanıtım');
+  assert.equal(seriProgress.episodeLabel(first), '1. Bölüm');
+  assert.equal(seriProgress.episodes(data.seriler['kirmizi-asa'].items).length, 7);
+});
+
+test('video-serileri.json: Siyer 11, Dört Halife 5, Kırmızı Asa 8 video; numaralar sıralı, videolar tekil', () => {
+  assert.deepEqual(Object.keys(data.seriler), ['siyer', 'dort-halife', 'kirmizi-asa']);
   assert.equal(data.seriler.siyer.items.length, 11);
   assert.equal(data.seriler['dort-halife'].items.length, 5);
   assert.deepEqual(data.seriler.siyer.items.map(item => item.no), Array.from({ length: 11 }, (_value, index) => index + 1));
   assert.deepEqual(data.seriler['dort-halife'].items.map(item => [item.no, item.tanitim === true]), [[0, true], [1, false], [2, false], [3, false], [4, false]]);
+  assert.deepEqual(data.seriler['kirmizi-asa'].items.map(item => [item.no, item.tanitim === true]), Array.from({ length: 8 }, (_value, index) => [index, index === 0]));
 
   const seen = new Set();
   Object.values(data.seriler).forEach(series => {
@@ -114,9 +122,10 @@ test('import-video-serileri: oynatılamayan video atlanır, numaralar kaymaz', (
   const { items, skipped, untitled } = buildEpisodes(
     [entry('t', 'Fragman'), entry('a', 'Bir'), entry('b', 'İki'), entry('c', 'Üç')],
     new Map([['t', video()], ['a', video()], ['b', video(false)], ['c', video()]]),
-    { t: { baslik: 'Tanıtım', konu: 'Konu', tanitim: true }, a: { baslik: 'Birinci', konu: 'Konu' } }
+    { t: { baslik: 'Tanıtım', konu: 'Konu', tanitim: true, etiket: 'Tanıtım' }, a: { baslik: 'Birinci', konu: 'Konu', etiket: 'Yok sayılır' } }
   );
   assert.deepEqual(items.map(item => [item.no, item.baslik, item.sureSaniye]), [[0, 'Tanıtım', 605], [1, 'Birinci', 605], [3, 'Üç', 605]]);
+  assert.deepEqual(items.map(item => item.etiket), ['Tanıtım', undefined, undefined]);
   assert.deepEqual(skipped, ['İki']);
   assert.deepEqual(untitled, ['Üç']);
 });
