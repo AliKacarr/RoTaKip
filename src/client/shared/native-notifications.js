@@ -1,35 +1,45 @@
-// Android uygulamasının günlük hatırlatmaları (Firebase/OneSignal olmadan, @capacitor/local-notifications).
-// Kullanıcı Tesbihat › Bildirim ayarlarında en fazla MAX_SLOTS hatırlatma kurar: her birinin saati ve içerik türleri
-// (ayet, hadis, dua, söz, hatırlatma) ayrıdır; varsayılan 09.00 ve 21.00, tüm türler. Metinler internet varken
-// /api/notifications/daily'den (aynı tür kümesi için tek istek) toplu indirilir ve sonraki günlere dağıtılır.
+// Android uygulamasının günlük içerik bildirimleri (Firebase/OneSignal olmadan, @capacitor/local-notifications).
+// Tesbihat › Bildirim ayarları › Günlük içerikler: Günün Hadisi (08.30), Günün Ayeti (12.30) ve Günün Vecizesi
+// (20.00, Risale-i Nur) ayrı ayrı açılıp kapanır; saatler sabittir (ITEMS). Metinler internet varken
+// /api/notifications/daily'den (her içerik için bir istek) toplu indirilir ve sonraki günlere dağıtılır.
 // Bildirim anında internet gerekmez. Uygulama her açılışta (en fazla REFILL_INTERVAL_MS'de bir) listeyi yeniler.
 // Tarayıcıda (web sitesinde) bu dosyanın etkisi yoktur; orada bildirimler OneSignal ile gelir.
 (function () {
     'use strict';
 
+    // '1': günlük içerikler açık (en az biri seçili ve bildirim izni istendi).
     const PREF_KEY = 'rotakip:local-notifications';
-    // Hatırlatmalar: [{ hour, minute, types }]. Türler sunucudaki DAILY_NOTIFICATION_TYPES ile aynıdır.
+    // Açık içeriklerin anahtarları (['ayet', 'hadis', 'soz'] gibi). Anahtarlar sunucudaki DAILY_NOTIFICATION_TYPES'tır.
+    const CONTENTS_KEY = 'rotakip:local-notifications-contents';
+    // Önceki sürümlerin seçimleri (saat + tür kümesi hatırlatmaları ve daha eski tek tür seçimi): içerik seçimi hiç
+    // kaydedilmediyse bunlarda geçen türler açık sayılır.
     const SLOTS_KEY = 'rotakip:local-notifications-slots';
-    // Önceki sürümün tek tür seçimi: hatırlatmalar hiç kaydedilmediyse 09.00 ve 21.00'e bu türlerle taşınır.
     const LEGACY_TYPES_KEY = 'rotakip:local-notifications-types';
-    const TYPES = Object.freeze(['ayet', 'hadis', 'dua', 'soz']);
-    const MAX_SLOTS = 6;
+    // index bildirim kimliğinin son iki hanesidir (notificationId); değişirse eski bildirimler yine iptal edilir.
+    const ITEMS = Object.freeze([
+        Object.freeze({ key: 'ayet', index: 1, hour: 12, minute: 30, title: 'Günün Ayeti', description: "Her gün 12:30'da bir ayet meali" }),
+        Object.freeze({ key: 'hadis', index: 0, hour: 8, minute: 30, title: 'Günün Hadisi', description: "Her gün 08:30'da bir hadis-i şerif" }),
+        Object.freeze({ key: 'soz', index: 2, hour: 20, minute: 0, title: 'Günün Vecizesi', description: "Her gün 20:00'de bir Risale-i Nur vecizesi" })
+    ]);
+    const TYPES = Object.freeze(ITEMS.map(item => item.key));
+    // Zamanlama biçimi değişince (saatler, başlıklar) kurulu bildirimler ilk açılışta yeniden kurulsun.
+    const SIGNATURE_VERSION = 'v2';
     const STATE_KEY = 'rotakip:local-notifications-state';
     const PUSH_CACHE_KEY = 'rotakip:push-enabled'; // tesbihat-home.js zil simgesi
     const CHANNEL_ID = 'gunluk-hatirlatmalar';
     // Android bir uygulamanın aynı anda ~500 alarmına izin verir: en fazla bu kadar bildirim önceden kurulur;
-    // hatırlatma sayısı arttıkça ileriye dönük gün sayısı kısalır (2 hatırlatma → 60 gün, 6 → 20 gün).
+    // açık içerik sayısı arttıkça ileriye dönük gün sayısı kısalır (1-2 içerik → 60 gün, 3 → 40 gün).
     const MAX_SCHEDULED = 120;
     const MAX_DAYS = 60;
     const REFILL_INTERVAL_MS = 24 * 60 * 60 * 1000;
     // Kalan bildirim bu sayının altına düşerse (ör. uygulama uzun süre açılmadıysa) süre beklenmeden yenilenir.
     const MIN_PENDING = 20;
     const FETCH_TIMEOUT_MS = 10000;
-    // İlk açılışta internet yoksa ve daha önce hiç liste indirilmediyse kullanılır (yalnız hatırlatmanın türlerine uyanlar).
+    // İlk açılışta internet yoksa ve daha önce hiç liste indirilmediyse kullanılır (yalnız içeriğin türüne uyanlar).
     const FALLBACK_ITEMS = Object.freeze([
         { source: 'ayet', heading: 'Bir Ayet', message: "Andolsun ki, Resûlullah, sizin için, Allah'a ve Ahiret gününe kavuşmayı umanlar ve Allah'ı çok zikredenler için güzel bir örnektir. (Ahzâb sûresi, 33/21)" },
         { source: 'hadis', heading: 'Bir Hadis', message: "İlmin tâlibi (talebesi), Rahman'ın tâlibidir. İlmin talipçisi, İslâm'ın rüknüdür. Onun ser-ü mükâfatı, Peygamberlerle beraber verilir. (Hadis-i Şerif)" },
-        { source: 'dua', heading: 'Bir Dua', message: "Allah'ım! Senden Seni sevmeyi Seni sevenleri sevmeyi ve Senin sevgine ulaştıran ameli yapmayı isterim. Allah'ım! Senin sevgini, bana canımdan, ailemden ve soğuk sudan daha sevgili kıl. (Tirmizî, Deavât,73)" }
+        { source: 'vecize', heading: 'Bir Söz', message: 'Güzel gören, güzel düşünür. Güzel düşünen, hayatından lezzet alır. (Risale-i Nur)' }
     ]);
     // Tür → sunucunun döndürdüğü `source` (inspiration.service.js DAILY_NOTIFICATION_SOURCES); `source`u olmayan
     // eski kayıtlar başlıktan tanınır.
@@ -96,29 +106,25 @@
         return TYPES.filter(type => Array.isArray(value) && value.includes(type));
     }
 
-    function normalizeSlots(value) {
-        const seen = new Set();
-        const slots = [];
-        (Array.isArray(value) ? value : []).forEach(slot => {
-            const hour = Number(slot?.hour);
-            const minute = Number(slot?.minute);
-            let types = validTypes(slot?.types);
-            // Kaldırılan türlerden (ör. eski "hatirlatma") başka tür seçmemiş hatırlatma silinmez, tüm türlere döner.
-            if (!types.length && Array.isArray(slot?.types) && slot.types.length) types = TYPES.slice();
-            if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) return;
-            if (!types.length || seen.has(hour * 60 + minute) || slots.length >= MAX_SLOTS) return;
-            seen.add(hour * 60 + minute);
-            slots.push({ hour, minute, types });
-        });
-        return slots.sort((a, b) => (a.hour * 60 + a.minute) - (b.hour * 60 + b.minute));
+    // Önceki sürümün hatırlatmalarında ya da tek tür seçiminde geçen türler; hiçbiri yoksa (ör. yalnız "dua"
+    // seçilmişti) üç içeriğin hepsi.
+    function migratedTypes() {
+        const slots = readJson(SLOTS_KEY);
+        const fromSlots = Array.isArray(slots) ? slots.flatMap(slot => (Array.isArray(slot?.types) ? slot.types : [])) : [];
+        const legacy = readJson(LEGACY_TYPES_KEY);
+        const types = validTypes(fromSlots.length ? fromSlots : legacy);
+        return types.length ? types : TYPES.slice();
+    }
+
+    // Seçili içerikler (sırası ITEMS'teki gibi). Bildirimler kapalıyken de son seçim saklanır.
+    function selectedTypes() {
+        const saved = readJson(CONTENTS_KEY);
+        return Array.isArray(saved) ? validTypes(saved) : migratedTypes();
     }
 
     function selectedSlots() {
-        const saved = normalizeSlots(readJson(SLOTS_KEY));
-        if (saved.length) return saved;
-        const legacy = validTypes(readJson(LEGACY_TYPES_KEY));
-        const types = legacy.length ? legacy : TYPES.slice();
-        return [{ hour: 9, minute: 0, types }, { hour: 21, minute: 0, types: types.slice() }];
+        const types = selectedTypes();
+        return ITEMS.filter(item => types.includes(item.key)).map(item => ({ ...item, types: [item.key] }));
     }
 
     function typesKey(types) {
@@ -126,7 +132,7 @@
     }
 
     function slotsSignature(slots) {
-        return slots.map(slot => `${slot.hour}:${slot.minute}=${typesKey(slot.types)}`).join('|');
+        return [SIGNATURE_VERSION, ...slots.map(slot => `${slot.hour}:${slot.minute}=${typesKey(slot.types)}`)].join('|');
     }
 
     function dayCount(slots) {
@@ -172,7 +178,7 @@
         return Number(`${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}${pad(slotIndex + 1)}`);
     }
 
-    // itemsByKey: tür kümesi → metinler. Her hatırlatma kendi tür kümesinin kuyruğundan alır.
+    // itemsByKey: tür kümesi → metinler. Her içerik kendi türünün kuyruğundan alır.
     function buildNotifications(slots, itemsByKey, exact) {
         const now = Date.now();
         const today = new Date();
@@ -189,16 +195,16 @@
         };
         const limit = days * slots.length;
         for (let day = 0; day < days + 1 && notifications.length < limit; day += 1) {
-            slots.forEach((slot, slotIndex) => {
+            slots.forEach(slot => {
                 const at = new Date(today.getFullYear(), today.getMonth(), today.getDate() + day, slot.hour, slot.minute, 0, 0);
                 if (notifications.length >= limit || at.getTime() <= now + MIN_LEAD_MS) return;
-                // Seçilen türlerde hiç metin yoksa (ör. çevrimdışı ilk kurulum) başka türden metin gönderilmez.
+                // Bu türde hiç metin yoksa (ör. çevrimdışı ilk kurulum) başka türden metin gönderilmez.
                 const item = nextItem(typesKey(slot.types));
                 if (!item) return;
                 const message = item.message.trim();
                 notifications.push({
-                    id: notificationId(at, slotIndex),
-                    title: item.heading || 'RoTaKip',
+                    id: notificationId(at, slot.index),
+                    title: slot.title || item.heading || 'RoTaKip',
                     body: message,
                     largeBody: message,
                     channelId: CHANNEL_ID,
@@ -233,8 +239,8 @@
         try {
             await LocalNotifications.createChannel({
                 id: CHANNEL_ID,
-                name: 'Günlük hatırlatmalar',
-                description: 'Seçtiğiniz saatlerde ayet, hadis, dua, söz veya hatırlatma bildirimleri alın',
+                name: 'Günlük içerikler',
+                description: 'Günün hadisi, ayeti ve Risale-i Nur vecizesi',
                 importance: 3,
                 visibility: 1
             });
@@ -244,7 +250,7 @@
     }
 
     // Listeyi indirir (olmazsa son indirilen ya da yedek metinlerle) ve önümüzdeki günleri yeniden zamanlar.
-    // Aynı tür kümesini kullanan hatırlatmalar için tek istek atılır.
+    // Her açık içerik için bir istek atılır.
     async function refill() {
         const previous = readJson(STATE_KEY);
         const previousItems = previous?.itemsByKey && typeof previous.itemsByKey === 'object' ? previous.itemsByKey : {};
@@ -314,9 +320,11 @@
         return run;
     }
 
-    // Kullanıcı "Bildirimleri Aç"a bastığında: izin istenir, bildirimler zamanlanır. Sonuç: { enabled, reason? }.
+    // Kullanıcı "Bildirimleri Aç"a bastığında (zil paneli) ya da kapalıyken bir içeriği açtığında: izin istenir,
+    // bildirimler zamanlanır. Seçili içerik yoksa üçü de açılır. Sonuç: { enabled, reason? }.
     function enable() {
         return runExclusive(async () => {
+            if (!selectedTypes().length) writeStorage(CONTENTS_KEY, TYPES.slice());
             let granted = await hasDisplayPermission();
             if (!granted) {
                 try {
@@ -382,18 +390,42 @@
         }).catch(error => console.warn('Bildirimler yenilenemedi:', error));
     }
 
-    // Hatırlatmalar değişince (ya da kesin alarm izni verilince) bildirimler yeniden kurulur.
+    // İçerikler değişince (ya da kesin alarm izni verilince) bildirimler yeniden kurulur.
     function refresh() {
         if (!isPreferred()) return Promise.resolve();
         return runExclusive(refill).catch(error => console.warn('Bildirimler yenilenemedi:', error));
     }
 
-    // [{ hour, minute, types }]: geçersizler, aynı saattekiler ve MAX_SLOTS'u aşanlar atılır; boşsa kaydedilmez.
-    function setSlots(slots) {
-        const valid = normalizeSlots(slots);
-        if (!valid.length) return Promise.resolve(false);
-        writeStorage(SLOTS_KEY, valid);
-        return refresh().then(() => true);
+    // Bildirim ayarlarındaki satırlar: [{ key, title, description, hour, minute, enabled }]. Bildirimler kapalıyken
+    // (izin kaldırılmış olsa da) hepsi kapalı görünür.
+    function contents() {
+        const on = window.rotakipPushEnabled === true;
+        const types = selectedTypes();
+        return ITEMS.map(item => ({ ...item, enabled: on && types.includes(item.key) }));
+    }
+
+    // Bir içeriği açar ya da kapatır. Bildirimler kapalıyken açılan içerik tek başına açılır (izin istenir);
+    // son açık içerik kapanınca bildirimler tümden kapanır. Sonuç: { enabled, reason? } (enabled: bildirimler açık mı).
+    async function setContent(key, enabled) {
+        if (!TYPES.includes(key)) return { enabled: window.rotakipPushEnabled === true };
+        const on = window.rotakipPushEnabled === true;
+        if (enabled && !on) {
+            const previous = readJson(CONTENTS_KEY);
+            writeStorage(CONTENTS_KEY, [key]);
+            const result = await enable();
+            // İzin verilmediyse önceki seçim geri yüklenir; anahtar kapalı kalır.
+            if (!result.enabled) writeStorage(CONTENTS_KEY, Array.isArray(previous) ? previous : []);
+            return result;
+        }
+        const current = selectedTypes();
+        const next = enabled ? validTypes([...current, key]) : current.filter(type => type !== key);
+        if (!next.length) {
+            writeStorage(CONTENTS_KEY, []);
+            return disable();
+        }
+        writeStorage(CONTENTS_KEY, next);
+        await refresh();
+        return { enabled: true };
     }
 
     // Bildirim sağlığı: Android'in izin penceresi açılır; izin verildiyse true. Hatırlatmalar açıkken izin
@@ -436,10 +468,9 @@
         refresh,
         requestPermission,
         pending,
-        slots: selectedSlots,
-        setSlots,
-        TYPES,
-        MAX_SLOTS
+        contents,
+        setContent,
+        TYPES
     };
 
     if (!LocalNotifications) return;

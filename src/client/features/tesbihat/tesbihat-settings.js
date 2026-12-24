@@ -1,6 +1,6 @@
 // Tesbihat › Bildirim ayarları (/tesbihat?bildirimler): yalnız Android uygulamasında.
-// Sorun giderme, günlük hatırlatmalar (en fazla 6; shared/native-notifications.js), vakitten önce ve vakit girince
-// uyarılar (dakika + ses), bildirim çubuğu ve ana ekran aracı. Yerel taraf mobile/…/PrayerAlerts.java,
+// Sorun giderme, bildirim çubuğu, günlük içerikler (günün hadisi / ayeti / vecizesi; shared/native-notifications.js),
+// vakitten önce ve vakit girince uyarılar (dakika + ses) ve ana ekran aracı. Yerel taraf mobile/…/PrayerAlerts.java,
 // PrayerStatusBar.java ve PrayerWidget*.java; köprü native-app.js window.RoTaKipPrayerWidget.
 // Uygulamada zil bu sayfayı açar (tesbihat-home.js); web sitesinde ve eski uygulama sürümlerinde zil paneli kalır.
 (function () {
@@ -12,12 +12,6 @@
         { key: 'ikindi', label: 'İkindi' },
         { key: 'aksam', label: 'Akşam' },
         { key: 'yatsi', label: 'Yatsı' }
-    ]);
-    const DAILY_TYPES = Object.freeze([
-        { key: 'ayet', label: 'Ayet' },
-        { key: 'hadis', label: 'Hadis' },
-        { key: 'dua', label: 'Dua' },
-        { key: 'soz', label: 'Risale-i Nur' }
     ]);
     const STATUS_BAR_THEMES = Object.freeze([
         { key: 'seffaf', label: 'Şeffaf' },
@@ -32,7 +26,7 @@
     const HOLD_REPEAT_MS = 90;
     const HOLD_FAST_REPEAT_MS = 40;
     const PERMISSION_MESSAGE = 'Bildirim izni verilmedi. Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.';
-    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'slot', 'theme', 'size', 'preview'];
+    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'content', 'theme', 'size', 'preview'];
 
     let root = null;
     let state = null;
@@ -104,51 +98,22 @@
         return `<button type="button" class="tesbihat-switch" role="switch" aria-checked="${checked}" aria-label="${escapeHtml(label)}" data-action="${action}" ${attrs}><span aria-hidden="true"></span></button>`;
     }
 
-    function pad(value) {
-        return String(value).padStart(2, '0');
-    }
-
-    function slotTime(slot) {
-        return `${pad(slot.hour)}:${pad(slot.minute)}`;
-    }
-
-    function typesSummary(types) {
-        if (types.length === DAILY_TYPES.length) return 'Tüm türler';
-        return DAILY_TYPES.filter(type => types.includes(type.key)).map(type => type.label).join(', ');
-    }
-
+    // Günlük içerikler (shared/native-notifications.js): Günün Hadisi, Ayeti ve Vecizesi, saatleri sabit; satırlar
+    // vakit uyarıları gibidir (ad, altında açıklama, sağda anahtar).
     function dailyHtml() {
         const notifications = local();
-        if (!notifications) return '';
-        const enabled = notifications.isEnabled();
-        const slots = notifications.slots();
-        const canAdd = slots.length < notifications.MAX_SLOTS;
-        const rows = enabled ? slots.map((slot, index) => `
-            <button type="button" class="tesbihat-settings-row tesbihat-settings-slot" data-action="slot-edit" data-slot="${index}" aria-label="${slotTime(slot)} hatırlatmasını düzenle: ${escapeHtml(typesSummary(slot.types))}">
-                <span class="tesbihat-settings-text">
-                    <span class="tesbihat-settings-slot-time">${slotTime(slot)}</span>
-                    <span class="tesbihat-settings-sub">${escapeHtml(typesSummary(slot.types))}</span>
-                </span>
-                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-            </button>
-        `).join('') : '';
-        const add = enabled && canAdd
-            ? '<button type="button" class="tesbihat-settings-row tesbihat-settings-add" data-action="slot-add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Hatırlatma ekle</button>'
-            : '';
+        if (!notifications?.contents) return '';
+        const rows = notifications.contents().map(item => `
+            <div class="tesbihat-settings-row tesbihat-alert-row${item.enabled ? ' is-on' : ''}">
+                <span class="tesbihat-settings-name">${escapeHtml(item.title)}</span>
+                <span class="tesbihat-alert-sound">${escapeHtml(item.description)}</span>
+                ${switchHtml({ checked: item.enabled, action: 'daily', label: item.title, attrs: `data-content="${item.key}"` })}
+            </div>
+        `).join('');
         return `
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsDailyTitle">
-                <h5 id="tesbihatSettingsDailyTitle">Günlük hatırlatmalar</h5>
-                <div class="tesbihat-settings-card">
-                    <div class="tesbihat-settings-row">
-                        <div class="tesbihat-settings-text">
-                            <span class="tesbihat-settings-name">Bildirimleri aç</span>
-                            <span class="tesbihat-settings-sub">Seçtiğiniz saatlerde ayet, hadis, dua ve Risale-i Nur vecizeleri bildirim olarak gelir.</span>
-                        </div>
-                        ${switchHtml({ checked: enabled, action: 'daily', label: 'Günlük hatırlatmalar' })}
-                    </div>
-                    ${rows}
-                    ${add}
-                </div>
+                <h5 id="tesbihatSettingsDailyTitle">Günlük içerikler</h5>
+                <div class="tesbihat-settings-card">${rows}</div>
             </section>
         `;
     }
@@ -363,6 +328,7 @@
             : null;
         root.innerHTML = `
             ${healthHtml()}
+            ${statusBarHtml()}
             ${dailyHtml()}
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsBeforeTitle">
                 <h5 id="tesbihatSettingsBeforeTitle">Vakitten önce uyar</h5>
@@ -372,7 +338,6 @@
                 <h5 id="tesbihatSettingsAtTitle">Vakit girince uyar</h5>
                 <div class="tesbihat-settings-card">${alertRowsHtml('vakit')}</div>
             </section>
-            ${statusBarHtml()}
             ${widgetHtml()}
         `;
         if (!focusKey) return;
@@ -383,8 +348,8 @@
     }
 
     // Küçük seçim pencereleri (dakika, ses): Esc ve Android geri tuşuyla (native-app.js) kapanır.
-    // onConfirm false dönerse pencere açık kalır (ör. eksik seçim). onDelete verilirse solda "Sil" düğmesi olur.
-    function openDialog({ title, content, onConfirm, onDelete = null, onClose = null, confirmLabel = 'Tamam', cancelLabel = 'Vazgeç' }) {
+    // onConfirm false dönerse pencere açık kalır (ör. eksik seçim).
+    function openDialog({ title, content, onConfirm, onClose = null, confirmLabel = 'Tamam', cancelLabel = 'Vazgeç' }) {
         const backdrop = document.createElement('div');
         backdrop.className = 'tesbihat-dialog-backdrop';
         backdrop.innerHTML = `
@@ -392,7 +357,6 @@
                 <h2 id="tesbihatSettingsDialogTitle">${escapeHtml(title)}</h2>
                 <div class="tesbihat-settings-dialog-body"></div>
                 <div class="tesbihat-dialog-actions">
-                    ${onDelete ? '<button type="button" class="is-confirm tesbihat-dialog-delete" data-dialog="delete">Sil</button>' : ''}
                     <button type="button" data-dialog="cancel">${escapeHtml(cancelLabel)}</button>
                     <button type="button" data-dialog="ok">${escapeHtml(confirmLabel)}</button>
                 </div>
@@ -420,9 +384,6 @@
             if (action === 'ok') {
                 if (onConfirm() === false) return;
                 close();
-            } else if (action === 'delete') {
-                close();
-                onDelete();
             }
         });
         document.addEventListener('keydown', onKeyDown, true);
@@ -602,11 +563,11 @@
         });
     }
 
-    // Kullanıcı bir bildirim kurduğunda (günlük hatırlatmaları açma, hatırlatma ekleme/düzenleme, vakit uyarısını
+    // Kullanıcı bir bildirim kurduğunda (günlük içeriklerden birini açma, vakit uyarısını
     // açma) bildirimlerin gelmesini engelleyebilecek ayarlar varsa tek pencerede sayılır (Sorun giderme'nin sorun ve
     // uyarı maddeleri: pil kısıtlaması, kesin alarm, kapalı kanal, sessiz mod…); "Düzelt" Sorun giderme sayfasını
     // açar, adımlar orada tamamlanır. Sayfa her açılışında en fazla bir kez. Sorun giderme'yi bilmeyen eski
-    // uygulama sürümlerinde yalnız kesin alarm izni sorulur (izin ekranından dönünce onVisible hatırlatmaları
+    // uygulama sürümlerinde yalnız kesin alarm izni sorulur (izin ekranından dönünce onVisible günlük içerikleri
     // yeniden kurar).
     let setupAsked = false;
 
@@ -709,81 +670,15 @@
         });
     }
 
-    function toggleDaily() {
+    function toggleDaily(key, enabled) {
         const notifications = local();
         if (!notifications) return Promise.resolve();
         return guarded(async () => {
-            const enabling = !notifications.isEnabled();
-            const result = enabling ? await notifications.enable() : await notifications.disable();
+            const result = await notifications.setContent(key, enabled);
             draw();
             if (result.reason === 'permission') ns.toast(PERMISSION_MESSAGE, 'error');
             else if (result.reason === 'error') ns.toast('Bildirimler açılamadı. Lütfen tekrar deneyin.', 'error');
-            else if (result.enabled) askSetup();
-        });
-    }
-
-    // index null: yeni hatırlatma. Saat (input type=time, Android'in saat seçicisi) ve türler seçilir.
-    function openSlot(index) {
-        const notifications = local();
-        if (!notifications) return;
-        const slots = notifications.slots();
-        const editing = index === null ? null : slots[index];
-        const used = new Set(slots.filter((_slot, i) => i !== index).map(slotTime));
-        const fresh = ['09:00', '12:00', '15:00', '18:00', '21:00', '06:00', '22:00'].find(time => !used.has(time)) || '09:00';
-        let types = editing ? editing.types.slice() : DAILY_TYPES.map(type => type.key);
-        const content = document.createElement('div');
-        content.className = 'tesbihat-slot-editor';
-        content.innerHTML = `
-            <label class="tesbihat-slot-time">
-                <span>Saat</span>
-                <input type="time" value="${editing ? slotTime(editing) : fresh}" required>
-            </label>
-            <span class="tesbihat-slot-label" id="tesbihatSlotTypesLabel">Neler gelsin?</span>
-            <div class="tesbihat-slot-types" role="group" aria-labelledby="tesbihatSlotTypesLabel">
-                ${DAILY_TYPES.map(type => `<button type="button" aria-pressed="${types.includes(type.key)}" data-type="${type.key}">${type.label}</button>`).join('')}
-            </div>
-        `;
-        content.addEventListener('click', event => {
-            const button = event.target.closest('[data-type]');
-            if (!button) return;
-            const key = button.dataset.type;
-            types = types.includes(key) ? types.filter(item => item !== key) : [...types, key];
-            button.setAttribute('aria-pressed', String(types.includes(key)));
-        });
-        const save = (next, { ask = true } = {}) => guarded(async () => {
-            const saving = notifications.setSlots(next);
-            draw();
-            const saved = await saving;
-            if (!saved) ns.toast('Hatırlatma kaydedilemedi. Lütfen tekrar deneyin.', 'error');
-            draw();
-            if (saved && ask) askSetup();
-        });
-        openDialog({
-            title: editing ? 'Hatırlatmayı düzenle' : 'Hatırlatma ekle',
-            content,
-            onConfirm: () => {
-                const [hour, minute] = (content.querySelector('input').value || '').split(':').map(Number);
-                if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
-                    ns.toast('Bir saat seçin.');
-                    return false;
-                }
-                if (!types.length) {
-                    ns.toast('En az bir tür seçin.');
-                    return false;
-                }
-                const slot = { hour, minute, types };
-                if (used.has(slotTime(slot))) {
-                    ns.toast('Bu saatte zaten bir hatırlatma var.');
-                    return false;
-                }
-                const next = slots.slice();
-                if (editing) next[index] = slot;
-                else next.push(slot);
-                save(next);
-                return true;
-            },
-            // Son hatırlatma silinmez; hepsini kapatmak için üstteki anahtar kullanılır.
-            onDelete: editing && slots.length > 1 ? () => save(slots.filter((_slot, i) => i !== index), { ask: false }) : null
+            else if (enabled && result.enabled) askSetup();
         });
     }
 
@@ -799,10 +694,8 @@
         if (!control || !root.contains(control) || busy) return;
         const { action, kind, theme, size } = control.dataset;
         const vakit = VAKITS.find(item => item.key === control.dataset.vakit);
-        if (action === 'daily') toggleDaily();
+        if (action === 'daily') toggleDaily(control.dataset.content, control.getAttribute('aria-checked') !== 'true');
         else if (action === 'health') ns.navigate({ view: 'health' });
-        else if (action === 'slot-edit') openSlot(Number(control.dataset.slot));
-        else if (action === 'slot-add') openSlot(null);
         else if (action === 'alert' && vakit) {
             saveAlert({ kind, vakit: vakit.key, enabled: control.getAttribute('aria-checked') !== 'true' });
         } else if (action === 'minutes' && vakit) openMinutes(vakit);
@@ -813,7 +706,7 @@
     }
 
     // Kesin alarm izni ekranından ya da telefon ayarlarından dönünce durum yeniden okunur; izin yeni verildiyse
-    // günlük hatırlatmalar tam saatlerine yeniden kurulur (vakit uyarılarını yerel taraf kendisi yeniden kurar).
+    // günlük içerikler tam saatlerine yeniden kurulur (vakit uyarılarını yerel taraf kendisi yeniden kurar).
     async function onVisible() {
         if (document.visibilityState !== 'visible' || !root || root.closest('[hidden]') || !state) return;
         const wasExact = state.alerts?.exact;

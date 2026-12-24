@@ -182,7 +182,7 @@
     // Uygulamada panelin içeriğini OneSignal yerine biz çizeriz; yazı ve düğme sitedeki Custom Link ile aynıdır.
     function renderLocalNotificationContent(container) {
         container.innerHTML = `
-            <p class="tesbihat-local-notification-text">Her gün 09.00 ve 21.00'de ayet, hadis, dua veya Risale-i Nur hatırlatmaları alın:</p>
+            <p class="tesbihat-local-notification-text">Her gün 08.30'da bir hadis-i şerif, 12.30'da bir ayet meali ve 20.00'de bir Risale-i Nur vecizesi alın:</p>
             <button type="button" class="tesbihat-local-notification-toggle" data-local-notification-toggle></button>
         `;
         updateLocalNotificationToggle();

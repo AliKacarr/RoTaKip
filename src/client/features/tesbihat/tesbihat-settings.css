@@ -530,9 +530,8 @@
     font-weight: 600;
 }
 
-/* Günlük hatırlatma satırları: dokununca düzenleme penceresi açılır. */
-.tesbihat-page .tesbihat-settings-slot,
-.tesbihat-page .tesbihat-settings-add {
+/* Dokununca başka sayfa açan satır (Bildirim sağlığı). */
+.tesbihat-page .tesbihat-settings-slot {
     width: 100%;
     border: 0;
     background: transparent;
@@ -541,29 +540,12 @@
     cursor: pointer;
 }
 
-.tesbihat-page .tesbihat-settings-slot:active,
-.tesbihat-page .tesbihat-settings-add:active {
+.tesbihat-page .tesbihat-settings-slot:active {
     background: var(--tb-tint-soft);
-}
-
-.tesbihat-page .tesbihat-settings-slot-time {
-    color: var(--tb-text);
-    font-size: 24px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.15;
 }
 
 .tesbihat-page .tesbihat-settings-slot > i {
     color: #94a3b8;
-}
-
-.tesbihat-page .tesbihat-settings-add {
-    justify-content: flex-start;
-    gap: 10px;
-    color: var(--tb-primary);
-    font-size: 16px;
-    font-weight: 700;
 }
 
 /* Bildirim ayarlarındaki "Bildirim sağlığı" satırı (Sorun giderme sayfasına gider). */
@@ -853,82 +835,6 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-}
-
-/* Hatırlatma düzenleme penceresi. */
-.tesbihat-slot-editor {
-    display: grid;
-    gap: 12px;
-}
-
-.tesbihat-slot-time {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    color: #475569;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.tesbihat-slot-time input {
-    min-height: 48px;
-    padding: 0 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    color: #111;
-    background: #fff;
-    font: inherit;
-    font-size: 24px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.tesbihat-slot-time input:focus {
-    border-color: #2b67c4;
-    outline: 3px solid rgba(43, 103, 196, 0.2);
-}
-
-.tesbihat-slot-label {
-    margin-top: 4px;
-    color: #475569;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.tesbihat-slot-types {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.tesbihat-slot-types button {
-    min-height: 38px;
-    padding: 0 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 999px;
-    color: #1f2937;
-    background: #fff;
-    font: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.tesbihat-slot-types button[aria-pressed="true"] {
-    border-color: #2b67c4;
-    color: #fff;
-    background: #2b67c4;
-}
-
-.tesbihat-slot-types button:focus-visible {
-    outline: 3px solid #4b87e4;
-    outline-offset: 2px;
-}
-
-.tesbihat-settings-dialog .tesbihat-dialog-actions .tesbihat-dialog-delete {
-    min-width: 0;
-    margin-right: auto;
 }
 
 .tesbihat-stepper {

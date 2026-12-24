@@ -63,7 +63,7 @@
     }
 
     function channelLabel(channel) {
-        if (channel.kind === 'daily') return 'Günlük hatırlatmalar';
+        if (channel.kind === 'daily') return 'Günlük içerikler';
         if (channel.kind === 'statusbar') return 'Bildirim çubuğu';
         return channel.name || 'Vakit uyarısı';
     }
@@ -85,7 +85,7 @@
             items.push({
                 level: 'error',
                 title: 'Bildirim izni kapalı',
-                text: 'Vakit uyarılarını ve günlük hatırlatmaları almak için RoTaKip bildirimlerine izin verin.',
+                text: 'Vakit uyarılarını ve günlük içerikleri almak için RoTaKip bildirimlerine izin verin.',
                 fix: { target: 'notifications', label: 'İzin ver' }
             });
         } else {
@@ -232,19 +232,19 @@
         }
 
         if (daily && !daily.enabled) {
-            items.push({ level: 'info', title: 'Günlük hatırlatmalar kapalı', text: 'Bildirim ayarlarından açabilirsiniz.' });
+            items.push({ level: 'info', title: 'Günlük içerikler kapalı', text: 'Bildirim ayarlarından açabilirsiniz.' });
         } else if (daily?.pending) {
             const { count, nextAt } = daily.pending;
             items.push(count > 0
                 ? {
                     level: 'ok',
-                    title: 'Günlük hatırlatmalar kurulu',
-                    text: `${count} hatırlatma telefona kurulu.${nextAt ? ` Sıradaki: ${when(nextAt)}.` : ''}`
+                    title: 'Günlük içerikler kurulu',
+                    text: `${count} bildirim telefona kurulu.${nextAt ? ` Sıradaki: ${when(nextAt)}.` : ''}`
                 }
                 : {
                     level: 'error',
-                    title: 'Günlük hatırlatmalar kurulamadı',
-                    text: 'Telefonda kurulu hatırlatma yok. "Bildirimleri yeniden kur" ile tekrar deneyin.'
+                    title: 'Günlük içerikler kurulamadı',
+                    text: 'Telefonda kurulu bildirim yok. "Bildirimleri yeniden kur" ile tekrar deneyin.'
                 });
         }
 
