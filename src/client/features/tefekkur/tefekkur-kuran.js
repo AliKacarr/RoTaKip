@@ -19,21 +19,21 @@
             unit: 'sure',
             progressTitle: 'Dinlediğiniz sureler',
             resetLabel: 'Sure ilerlemesini sıfırla',
-            resetMessage: 'Dinlediğin surelerin işaretleri ve kaldığın yerler silinecek.',
-            empty: 'Aradığın sure bulunamadı.',
+            resetMessage: 'Dinlediğiniz surelerin işaretleri ve kaldığınız yerler silinecek.',
+            empty: 'Aradığınız sure bulunamadı.',
             meta: item => `${item.no}. sure`
         },
         cuz: {
             unit: 'cüz',
             progressTitle: 'Hatim ilerlemesi',
             resetLabel: 'Hatmi baştan başlat',
-            resetMessage: 'Tamamladığın cüzlerin işaretleri ve kaldığın yerler silinecek; hatim 1. cüzden yeniden başlar.',
+            resetMessage: 'Tamamladığınız cüzlerin işaretleri ve kaldığınız yerler silinecek; hatim 1. cüzden yeniden başlar.',
             empty: 'Listede cüz yok.',
             meta: () => 'Hatim'
         }
     });
 
-    const SAVED_EMPTY = 'Henüz kaydettiğin bir sure ya da cüz yok. Çalan videonun yanındaki işarete dokunarak ekleyebilirsin.';
+    const SAVED_EMPTY = 'Henüz kaydettiğiniz bir sure ya da cüz yok. Çalan videonun yanındaki işarete dokunarak ekleyebilirsiniz.';
 
     const player = ns.createYoutubeStage({
         id: 'tefekkurKuranStage',
@@ -257,7 +257,7 @@
         `;
     }
 
-    // "Kaldığın yerden devam et" kartı: gösterilen listede en son dinlenen video oynatıcıdakinden farklıysa çıkar.
+    // "Kaldığınız yerden devam et" kartı: gösterilen listede en son dinlenen video oynatıcıdakinden farklıysa çıkar.
     function renderResume() {
         const { resume } = state.elements;
         const items = itemsOf(state.listView);
@@ -275,7 +275,7 @@
         resume.innerHTML = `
             <span class="tefekkur-kuran-resume-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
             <span class="tefekkur-kuran-resume-text">
-                <small>Kaldığın yerden devam et</small>
+                <small>Kaldığınız yerden devam et</small>
                 <strong>${window.escapeHtml(item.baslik)}</strong>
             </span>
             <span class="tefekkur-kuran-resume-time">${start > 0 ? P.formatTime(start) : 'Baştan'}</span>
@@ -289,7 +289,7 @@
         const seconds = liveSeconds ?? entry?.t ?? 0;
         const ratio = P.partialRatio({ t: seconds }, item.sureSaniye);
         let text = P.formatTime(item.sureSaniye);
-        if (ratio > 0) text = `${P.formatTime(seconds)} / ${text} · %${Math.max(1, Math.floor(ratio * 100))}`;
+        if (ratio > 0) text = P.formatPartial(seconds, item.sureSaniye);
         else if (entry?.done) text += ' · Tamamlandı';
         // Kaydedilenlerde sure ve cüzler (farklı okuyucularla) karışık durur; tür ve okuyucu satırda belirtilir.
         if (state.savedView) text = `${P.kindOf(list) === 'cuz' ? 'Cüz' : 'Sure'} · ${reciterNameOf(list)} · ${text}`;
@@ -339,7 +339,7 @@
         if (search.value !== state.query) search.value = state.query;
         if (!state.data) {
             list.innerHTML = `<li class="tefekkur-ilahi-empty">${state.loadFailed
-                ? 'Liste yüklenemedi. Bağlantını kontrol edip tekrar dene.'
+                ? 'Liste yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.'
                 : 'Yükleniyor…'}</li>`;
             return;
         }
@@ -494,7 +494,7 @@
         renderResume();
         updateRow(list, index);
         if (P.kindOf(list) === 'cuz' && P.completedCount(items, listState(list)) === items.length && index === items.length - 1) {
-            ns.toast('Hatmini tamamladın. Allah kabul etsin.');
+            ns.toast('Hatminizi tamamladınız. Allah kabul etsin.');
             return;
         }
         if (state.store.autoNext && index + 1 < items.length) scheduleAdvance(AUTO_NEXT_DELAY_MS);
@@ -518,9 +518,10 @@
                 renderResume();
             }
             startSaving();
-            // Tek ses kuralı: Kur'an çalarken radyo susar, ilahi ve Videolar'ın mini oynatıcısı kapanır.
+            // Tek ses kuralı: Kur'an çalarken radyo susar; ilahi, seri ve Videolar'ın mini oynatıcısı kapanır.
             if (ns.radio.activeKey()) ns.radio.stop();
             if (ns.ilahiPlayer.exists()) ns.ilahi?.dispose();
+            ns.seri?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();

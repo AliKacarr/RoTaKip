@@ -1,0 +1,526 @@
+/* --- Camiler (Tesbihat › Araçlar; tesbihat-camiler.js) ---------------------------------------- */
+.tesbihat-tool-page .tesbihat-camiler-panel[hidden],
+.tesbihat-tool-page .tesbihat-camiler-live[hidden],
+.tesbihat-tool-page .tesbihat-camiler-button[hidden],
+.tesbihat-tool-page .tesbihat-camiler-more[hidden],
+.tesbihat-tool-page .tesbihat-camiler-empty[hidden] {
+    display: none;
+}
+
+/* Durum kartı ile harita aynı boyuttadır: yükleme kartının yerine harita gelirken sayfa zıplamaz. */
+.tesbihat-tool-page .tesbihat-tool-view[data-view="camiler"] {
+    --camiler-map-height: clamp(300px, 52vh, 460px);
+    --camiler-map-radius: 20px;
+}
+
+/* Tanıtım (konum izni) ve durum kartı: Kıble'deki kartlarla aynı yapı. */
+.tesbihat-tool-page .tesbihat-camiler-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 30px 22px 24px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 25%, #fff);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--section-tint) 0%, #fff 62%);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--section-color) 14%, transparent);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-intro-art {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    margin: 6px 0 4px;
+    border-radius: 50%;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--section-color) 70%, #fff) 0%, var(--section-dark) 78%);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--section-color) 35%, transparent);
+    font-size: 44px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-intro-pulse {
+    position: absolute;
+    inset: -12px;
+    border: 2px dashed color-mix(in srgb, var(--section-color) 45%, #fff);
+    border-radius: 50%;
+    animation: tesbihat-tool-spin 40s linear infinite;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-intro h5 {
+    margin: 0;
+    color: var(--tf-text);
+    font-size: 24px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin: 2px 0 4px;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-steps li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-step-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    color: var(--section-color);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section-color) 25%, #fff);
+    font-size: 19px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-steps strong {
+    display: block;
+    color: var(--tf-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-steps p {
+    margin: 3px 0 0;
+    color: var(--tf-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    min-height: 54px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 16px;
+    color: #fff;
+    background: var(--section-color);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--section-color) 35%, transparent);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-button:hover {
+    background: var(--section-dark);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-button:active {
+    transform: scale(0.98);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-button:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 3px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status {
+    gap: 10px;
+    text-align: center;
+}
+
+/* +2px: harita kartının üst ve alt çerçevesi. */
+.tesbihat-tool-page .tesbihat-camiler-panel.tesbihat-camiler-status {
+    box-sizing: border-box;
+    justify-content: center;
+    min-height: calc(var(--camiler-map-height) + 2px);
+    padding: 20px 16px;
+    border-radius: var(--camiler-map-radius);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 92px;
+    height: 92px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    color: var(--section-color);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section-color) 25%, #fff);
+    font-size: 34px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status[data-tone="busy"] .tesbihat-camiler-status-icon::before,
+.tesbihat-tool-page .tesbihat-camiler-status[data-tone="busy"] .tesbihat-camiler-status-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid color-mix(in srgb, var(--section-color) 50%, #fff);
+    border-radius: 50%;
+    animation: tesbihat-camiler-ping 2.2s ease-out infinite;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status[data-tone="busy"] .tesbihat-camiler-status-icon::after {
+    animation-delay: 1.1s;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status[data-tone="error"] .tesbihat-camiler-status-icon {
+    color: #b3261e;
+    box-shadow: inset 0 0 0 1px #f3c4c0;
+    background: #fdeeed;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status strong {
+    color: var(--tf-text);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-status p {
+    max-width: 380px;
+    margin: 0 0 6px;
+    color: var(--tf-muted);
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+@keyframes tesbihat-camiler-ping {
+    from { opacity: 0.9; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.7); }
+}
+
+/* Harita kartı: anahtarsız Google Haritalar gömmesi (konum çevresinde "cami" araması). */
+.tesbihat-tool-page .tesbihat-camiler-map-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--section-color) 30%, #fff);
+    border-radius: var(--camiler-map-radius);
+    background: #fff;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--section-color) 14%, transparent);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-map {
+    position: relative;
+    height: var(--camiler-map-height);
+}
+
+/* Google haritası çizilene kadar yükleme kartının aynısı haritanın üstünde durur, sonra solarak açılır. */
+.tesbihat-tool-page .tesbihat-camiler-map-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    background: linear-gradient(180deg, var(--section-tint) 0%, #fff 62%);
+    pointer-events: none;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-map-card.is-loaded .tesbihat-camiler-map-loading {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-row-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 17px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-row-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-row-text strong {
+    overflow: hidden;
+    color: var(--tf-text);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-row-text small {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--tf-muted);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Haritanın altındakiler sırayla, alttan belirerek gelir (sekme içi görünüm geçişiyle aynı hareket). */
+.tesbihat-tool-page .tesbihat-camiler-live > :not(.tesbihat-camiler-map-card) {
+    animation: tesbihat-tool-in 0.4s ease-out both;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-live > :nth-child(2) { animation-delay: 0.08s; }
+.tesbihat-tool-page .tesbihat-camiler-live > :nth-child(3) { animation-delay: 0.16s; }
+.tesbihat-tool-page .tesbihat-camiler-live > :nth-child(4) { animation-delay: 0.24s; }
+.tesbihat-tool-page .tesbihat-camiler-live > :nth-child(n + 5) { animation-delay: 0.32s; }
+
+/* Arama ve liste */
+.tesbihat-tool-page .tesbihat-camiler-search {
+    position: relative;
+    display: block;
+    margin-top: 16px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-search i {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    color: #9aa1ab;
+    font-size: 16px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-search input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px 0 42px;
+    border: 1.5px solid #d4d8df;
+    border-radius: 12px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    font-size: 17px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-search input:focus {
+    border-color: var(--section-color);
+    outline: none;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 2px 8px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-list-head h5 {
+    margin: 0;
+    color: var(--tf-text);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-list-head span {
+    flex: 0 0 auto;
+    color: var(--tf-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-item {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--tf-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(36, 50, 70, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-item:hover {
+    border-color: color-mix(in srgb, var(--section-color) 55%, #fff);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-row {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 66px;
+    padding: 10px 12px 10px 14px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-route {
+    display: inline-flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    border-left: 1px solid var(--tf-border);
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-size: 20px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-route span {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-route:hover,
+.tesbihat-tool-page .tesbihat-camiler-route:active {
+    background: color-mix(in srgb, var(--section-color) 22%, #fff);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-route:focus-visible,
+.tesbihat-tool-page .tesbihat-camiler-more:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: -3px;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-more {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 40%, #fff);
+    border-radius: 14px;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-camiler-more:hover {
+    background: var(--section-tint);
+}
+
+.tesbihat-tool-page .tesbihat-camiler-empty {
+    margin: 10px 0 0;
+    padding: 22px 16px;
+    border: 1px dashed var(--tf-border);
+    border-radius: 16px;
+    color: var(--tf-muted);
+    font-size: 16px;
+    text-align: center;
+}
+
+.tesbihat-tool-page [data-view="camiler"] .tesbihat-tool-note a {
+    color: var(--section-dark);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .tesbihat-tool-page .tesbihat-camiler-panel {
+        padding: 24px 16px 20px;
+        border-radius: 20px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-intro h5 {
+        font-size: 21px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-steps strong {
+        font-size: 16px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-steps p {
+        font-size: 14px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-view[data-view="camiler"] {
+        --camiler-map-height: clamp(260px, 46vh, 400px);
+        --camiler-map-radius: 18px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-row-text strong {
+        font-size: 16px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-row-text small {
+        font-size: 13px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-list-head h5 {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tesbihat-tool-page .tesbihat-camiler-intro-art {
+        width: 96px;
+        height: 96px;
+        font-size: 38px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-row {
+        gap: 10px;
+        min-height: 60px;
+        padding: 8px 10px 8px 12px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-row-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-route {
+        width: 76px;
+        font-size: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-tool-page .tesbihat-camiler-intro-pulse,
+    .tesbihat-tool-page .tesbihat-camiler-live > :not(.tesbihat-camiler-map-card),
+    .tesbihat-tool-page .tesbihat-camiler-status[data-tone="busy"] .tesbihat-camiler-status-icon::before,
+    .tesbihat-tool-page .tesbihat-camiler-status[data-tone="busy"] .tesbihat-camiler-status-icon::after {
+        animation: none;
+    }
+
+    .tesbihat-tool-page .tesbihat-camiler-map-loading {
+        transition: none;
+    }
+}

@@ -9,11 +9,11 @@
     // `type`: listede yalnızca o türdeki videolar gösterilir (beğenilenler videolar ve Shorts diye ayrılır);
     // verilmezse tümü listelenir ve üstte Tümü/Videolar/Shorts filtresi bulunur.
     const LISTS = {
-        gecmis: { title: 'Geçmiş', search: 'İzleme geçmişinde ara', store: 'history', empty: 'Henüz video izlemedin.', icon: 'fa-solid fa-clock-rotate-left' },
-        begenilenler: { title: 'Beğendiğim videolar', store: 'liked', type: 'video', empty: 'Beğendiğin videolar burada görünür.', icon: 'fa-solid fa-thumbs-up' },
-        'begenilen-shorts': { title: "Beğendiğim Shorts'lar", store: 'liked', type: 'shorts', empty: "Beğendiğin Shorts'lar burada görünür.", icon: 'fa-solid fa-heart' },
-        kaydedilenler: { title: 'Kaydedilen videolar', store: 'saved', type: 'video', empty: 'Daha sonra izlemek için kaydettiğin videolar burada görünür.', icon: 'fa-solid fa-bookmark' },
-        'kaydedilen-shorts': { title: "Kaydedilen Shorts'lar", store: 'saved', type: 'shorts', empty: "Daha sonra izlemek için kaydettiğin Shorts'lar burada görünür.", icon: 'fa-solid fa-bolt' },
+        gecmis: { title: 'Geçmiş', search: 'İzleme geçmişinde ara', store: 'history', empty: 'Henüz video izlemediniz.', icon: 'fa-solid fa-clock-rotate-left' },
+        begenilenler: { title: 'Beğendiğim videolar', store: 'liked', type: 'video', empty: 'Beğendiğiniz videolar burada görünür.', icon: 'fa-solid fa-thumbs-up' },
+        'begenilen-shorts': { title: "Beğendiğim Shorts'lar", store: 'liked', type: 'shorts', empty: "Beğendiğiniz Shorts'lar burada görünür.", icon: 'fa-solid fa-heart' },
+        kaydedilenler: { title: 'Kaydedilen videolar', store: 'saved', type: 'video', empty: 'Daha sonra izlemek için kaydettiğiniz videolar burada görünür.', icon: 'fa-solid fa-bookmark' },
+        'kaydedilen-shorts': { title: "Kaydedilen Shorts'lar", store: 'saved', type: 'shorts', empty: "Daha sonra izlemek için kaydettiğiniz Shorts'lar burada görünür.", icon: 'fa-solid fa-bolt' },
         kanallar: { title: 'Kanallar', empty: 'Kanallar yükleniyor…', icon: 'fa-solid fa-tv' }
     };
     ns.LIBRARY_LISTS = Object.keys(LISTS);
@@ -246,7 +246,7 @@
             const subscribed = channels.filter(channel => ns.store.isSubscribed(channel.id));
             const emptyChannels = channels.length
                 ? `<div class="videos-subscriptions-empty">
-                        <p class="videos-muted">Henüz abone olduğun kanal yok.</p>
+                        <p class="videos-muted">Henüz abone olduğunuz kanal yok.</p>
                         <a class="videos-pill" href="${ns.TAB_PATH}?bolum=hesabim&amp;liste=kanallar" data-library-list="kanallar">Kanalları keşfet</a>
                     </div>`
                 : '<p class="videos-muted videos-library-empty">Kanallar yükleniyor…</p>';
@@ -330,7 +330,7 @@
             if (!all.length) {
                 const paused = listKey === 'gecmis' && ns.store.isHistoryPaused();
                 const icon = paused ? 'fa-solid fa-pause' : list.icon;
-                const message = paused ? 'İzleme geçmişin duraklatıldı. İzlediğin videolar kaydedilmiyor.' : list.empty;
+                const message = paused ? 'İzleme geçmişiniz duraklatıldı. İzlediğiniz videolar kaydedilmiyor.' : list.empty;
                 results.innerHTML = `<div class="videos-empty"><i class="${icon}" aria-hidden="true"></i><p>${ns.escape(message)}</p></div>`;
                 return;
             }

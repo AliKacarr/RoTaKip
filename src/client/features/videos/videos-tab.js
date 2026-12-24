@@ -408,7 +408,7 @@
             console.warn('Video akışı yüklenemedi:', error);
             if (!homeData) {
                 ns.feed.list.setAttribute('aria-busy', 'false');
-                ns.feed.setStatus('<div class="videos-error"><p>Videolar yüklenemedi. Bağlantını kontrol edip tekrar dene.</p><button type="button" class="videos-pill" data-retry="feed"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button></div>');
+                ns.feed.setStatus('<div class="videos-error"><p>Videolar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</p><button type="button" class="videos-pill" data-retry="feed"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button></div>');
             }
             return homeData;
         });
@@ -725,7 +725,7 @@
     function clearAllHistory() {
         openConfirm({
             title: 'İzleme geçmişi temizlensin mi?',
-            text: 'İzlediğin videoların listesi ve kaldığın yerler silinir.',
+            text: 'İzlediğiniz videoların listesi ve kaldığınız yerler silinir.',
             okLabel: 'Temizle',
             onConfirm: () => {
                 ns.store.clearHistory();

@@ -139,8 +139,8 @@ public class PrayerWidgetConfigActivity extends Activity {
         if (habit) {
             ((TextView) findViewById(R.id.config_title)).setText("Alışkanlıklarım");
             ((TextView) findViewById(R.id.config_location)).setText(
-                "Seçtiğin grubun bugünkü alışkanlıklarını buradan tek dokunuşla işaretle. "
-                + "Hepsini görmek için aracı yeniden boyutlandır.");
+                "Seçtiğiniz grubun bugünkü alışkanlıklarını buradan tek dokunuşla işaretleyin. "
+                + "Hepsini görmek için aracı yeniden boyutlandırın.");
             findViewById(R.id.config_group_row).setVisibility(View.VISIBLE);
             return;
         }
@@ -148,7 +148,7 @@ public class PrayerWidgetConfigActivity extends Activity {
             ((TextView) findViewById(R.id.config_title)).setText("Zikirmatik");
             ((TextView) findViewById(R.id.config_location)).setText(
                 "Ortasına her dokunuş bir sayar; oklarla zikri değiştir. Sayaç uygulamadaki Zikirmatik ile ortaktır, "
-                + "titreşimi oradan açıp kapatabilirsin.");
+                + "titreşimi oradan açıp kapatabilirsiniz.");
             return;
         }
         if (tefekkurType != null) {
@@ -230,12 +230,12 @@ public class PrayerWidgetConfigActivity extends Activity {
             hint.setVisibility(View.VISIBLE);
             if (offline) {
                 hint.setText(habitGroupId == null
-                    ? "Bağlantı yok; gruplar yüklenemedi. İnternete bağlanıp yeniden dene."
+                    ? "Bağlantı yok; gruplar yüklenemedi. İnternete bağlanıp yeniden deneyin."
                     : "Bağlantı yok; grup listesi yüklenemedi. Seçili grup: " + habitGroupName);
             } else {
                 hint.setText(groups == null
-                    ? "Aracı kullanmak için önce uygulamada hesabınla giriş yap."
-                    : "Henüz bir okuma grubuna üye değilsin.");
+                    ? "Aracı kullanmak için önce uygulamada hesabınızla giriş yapın."
+                    : "Henüz bir okuma grubuna üye değilsiniz.");
                 habitGroupId = null;
             }
             updateSaveButton();
@@ -368,7 +368,7 @@ public class PrayerWidgetConfigActivity extends Activity {
 
     private void confirm() {
         if (habit && habitGroupId == null) {
-            Toast.makeText(this, "Bir grup seç", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Bir grup seçin", Toast.LENGTH_SHORT).show();
             return;
         }
         PrayerWidgetTheme.save(this, appWidgetId, themeKey, PrayerWidgetTheme.hasOpacity(themeKey) ? opacity : 0);

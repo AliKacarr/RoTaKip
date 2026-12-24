@@ -26,7 +26,7 @@
     // Misafir hesaba bağlı bir sayfada kapıdan vazgeçerse buraya gider.
     const GUEST_HOME = '/tesbihat';
     const DEFAULT_LEAD = 'Günlük alışkanlıklarınızı takip edin. Tesbihat, Tefekkür, Videolar ve Kitaplık’a tek yerden erişin.';
-    const ACCOUNT_LEAD = 'Sayfam, gruplar ve okuma takibi hesabınla çalışır. Giriş yap ya da ücretsiz hesap oluştur.';
+    const ACCOUNT_LEAD = 'Sayfam, gruplar ve okuma takibi hesabınızla çalışır. Giriş yapın ya da ücretsiz hesap oluşturun.';
 
     let gate = null;
     let bar = null;
@@ -198,7 +198,7 @@
                     <img src="/images/favicon-crescent.webp" alt="" width="64" height="64">
                 </div>
                 <section class="auth-gate-step" data-step="main">
-                    <h2 id="authGateTitle" class="auth-gate-title">RoTaKip'e Hoş Geldin</h2>
+                    <h2 id="authGateTitle" class="auth-gate-title">RoTaKip'e Hoş Geldiniz</h2>
                     <p class="auth-gate-lead" data-gate-lead>${DEFAULT_LEAD}</p>
                     <div class="auth-gate-google-area">
                         <div class="auth-gate-google"></div>
@@ -224,7 +224,7 @@
                     </form>
                     <form class="auth-gate-form" data-form="register" novalidate hidden>
                         <label class="auth-gate-field">
-                            <span>Adın</span>
+                            <span>Adınız</span>
                             <input type="text" name="name" autocomplete="name" maxlength="40" required>
                         </label>
                         <label class="auth-gate-field">
@@ -258,7 +258,7 @@
                 </section>
                 <section class="auth-gate-step" data-step="username" hidden>
                     <h2 class="auth-gate-title">Kullanıcı adını belirle</h2>
-                    <p class="auth-gate-lead">Bu ad hesabına giriş yapmanı ve başkalarının seni davet için bulmasını sağlar. İstediğin zaman Sayfam'dan değiştirebilirsin.</p>
+                    <p class="auth-gate-lead">Bu ad hesabınıza giriş yapmanızı ve başkalarının sizi davet için bulmasını sağlar. İstediğiniz zaman Sayfam'dan değiştirebilirsiniz.</p>
                     <form class="auth-gate-form" data-form="username" novalidate>
                         <label class="auth-gate-field">
                             <span>Kullanıcı adı</span>
@@ -542,7 +542,7 @@
         if (!gate) gate = buildGate();
         returnTo = options.returnTo ? String(options.returnTo) : null;
         actionLead = options.action
-            ? `${options.action} için giriş yap ya da ücretsiz hesap oluştur. Kayıtların hesabında saklanır, her cihazda görünür.`
+            ? `${options.action} için giriş yapın ya da ücretsiz hesap oluşturun. Kayıtlarınız hesabınızda saklanır, her cihazda görünür.`
             : '';
         const wasClosing = closing;
         if (wasClosing) cancelClosing();
@@ -636,7 +636,7 @@
             bar = document.createElement('div');
             bar.className = 'auth-gate-bar';
             bar.innerHTML = `
-                <span class="auth-gate-bar-text">${escapeHtml('Kaydetmek ve daha fazlasını görmek için giriş yap')}</span>
+                <span class="auth-gate-bar-text">${escapeHtml('Kaydetmek ve daha fazlasını görmek için giriş yapın')}</span>
                 <button type="button" class="auth-gate-bar-button">Giriş yap</button>`;
             bar.querySelector('button').addEventListener('click', () => open());
             document.body.appendChild(bar);

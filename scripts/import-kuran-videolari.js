@@ -175,4 +175,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { assignNumbers, cleanTitle, leadingNumber, toTitleCaseTr };
+module.exports = { assignNumbers, cleanTitle, fetchPlaylistItems, fetchVideoDetails, leadingNumber, toTitleCaseTr };

@@ -1,0 +1,396 @@
+/* --- Zikirmatik ------------------------------------------------------------------------ */
+.tesbihat-tool-page .tesbihat-zikir-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0px 18px;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-presets::-webkit-scrollbar {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-presets button,
+.tesbihat-tool-page .tesbihat-zikir-targets button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 999px;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-presets button:hover,
+.tesbihat-tool-page .tesbihat-zikir-targets button:hover {
+    background: var(--section-tint);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-presets button.is-active,
+.tesbihat-tool-page .tesbihat-zikir-targets button.is-active {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    --zikir-text-height: 60px;
+    position: relative;
+    padding: 26px 20px 22px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 25%, #fff);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--section-tint) 0%, #fff 70%);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--section-color) 14%, transparent);
+    /* Telefonda kart alt menüye kadar uzar (tesbihat-zikirmatik.js `fitCard` min-height verir); içerik ortada durur. */
+    justify-content: center;
+    /* Kartın her yerine dokunmak sayar; çift dokunuşla yakınlaşma ve metin seçimi olmasın. */
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-arabic {
+    margin: 0;
+    color: var(--section-dark);
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+    font-size: 34px;
+    line-height: 1.6;
+    text-align: center;
+    /* Zikirler arasında geçişte kart yüksekliği değişmesin: yazı alanı hep en az iki satır yüksekliğinde. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--zikir-text-height);
+    padding: 0 30px;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-arabic[hidden] {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-arabic.is-latin {
+    font-family: inherit;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-edit {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 50%;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-edit.is-editing {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--zikir-text-height);
+    padding: 0 50px;
+    border: 1.5px dashed color-mix(in srgb, var(--section-color) 55%, #fff);
+    border-radius: 16px;
+    color: var(--section-dark);
+    background: #fff;
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+    font-size: 24px;
+    text-align: center;
+    /* Kart yazıyı seçilemez yapıyor; kutuda seçim ve imleç çalışmalı. */
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-input:focus {
+    outline: none;
+    border-style: solid;
+    border-color: var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-input[hidden],
+.tesbihat-tool-page .tesbihat-zikir-edit[hidden] {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 270px;
+    height: 270px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring-track,
+.tesbihat-tool-page .tesbihat-zikir-ring-progress {
+    fill: none;
+    stroke-width: 8;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring-track {
+    stroke: color-mix(in srgb, var(--section-color) 18%, #fff);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring-progress {
+    stroke: var(--section-color);
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 206px;
+    height: 206px;
+    border-radius: 50%;
+    color: var(--section-dark);
+    background: #fff;
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--section-color) 24%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--section-color) 30%, #fff);
+    transition: transform 0.12s ease;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring-inner strong {
+    font-size: 72px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring-inner small {
+    color: var(--tf-muted);
+    font-size: 19px;
+    font-weight: 600;
+}
+
+/* Düzenle düğmesine, yazı kutusuna ve "Ana ekrana ekle"ye basmak sayaç animasyonunu tetiklemesin. */
+.tesbihat-tool-page .tesbihat-zikir-card:active:not(:has(.tesbihat-zikir-edit:active, .tesbihat-zikir-input:active, .tesbihat-zikir-widget:active)) .tesbihat-zikir-ring-inner {
+    transform: scale(0.95);
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring.is-pulsing .tesbihat-zikir-ring-inner {
+    animation: tesbihat-zikir-pulse 0.22s ease-out;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring.is-lap .tesbihat-zikir-ring-inner {
+    animation: tesbihat-zikir-lap 0.6s ease-out;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-ring:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 6px;
+}
+
+@keyframes tesbihat-zikir-pulse {
+    0% { transform: scale(0.94); }
+    100% { transform: scale(1); }
+}
+
+@keyframes tesbihat-zikir-lap {
+    0% { transform: scale(0.92); background: var(--section-tint); }
+    60% { transform: scale(1.04); background: var(--section-tint); }
+    100% { transform: scale(1); background: #fff; }
+}
+
+.tesbihat-tool-page .tesbihat-zikir-hint {
+    margin: 0;
+    color: var(--tf-muted);
+    font-size: 16px;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: min(100%, 360px);
+    margin: 4px 0 0;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-stats div {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section-color) 22%, #fff);
+    text-align: center;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-stats dt {
+    color: var(--tf-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-stats dd {
+    margin: 2px 0 0;
+    color: var(--section-dark);
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Uygulamada, ana ekranda Zikirmatik aracı yokken: aracı ekler (sayaç araçla ortaktır). Kartın içinde olduğu için
+   tıklaması sayaca eklenmez (tesbihat-zikirmatik.js). */
+.tesbihat-tool-page .tesbihat-zikir-widget {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    margin-top: 2px;
+    padding: 0 16px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 999px;
+    color: var(--section-dark);
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-widget[hidden] {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-targets button {
+    min-width: 54px;
+    padding: 0 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+@media (max-width: 768px) {
+    /* Zikirler telefonda da satırlara sarılır: hepsi görünür, yana kaydırmak gerekmez. */
+
+    .tesbihat-tool-page .tesbihat-zikir-presets {
+        margin-bottom: 14px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-presets button,
+    .tesbihat-tool-page .tesbihat-zikir-targets button {
+        min-height: 38px;
+        padding: 0 13px;
+        font-size: 15px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-card {
+        gap: 15px;
+        padding: 20px 14px 18px;
+        border-radius: 20px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-card {
+        --zikir-text-height: 50px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-arabic {
+        font-size: 28px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-ring {
+        width: 236px;
+        height: 236px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-ring-inner {
+        width: 180px;
+        height: 180px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-ring-inner strong {
+        font-size: 60px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-targets {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-targets button {
+        min-width: 0;
+        padding: 0 4px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tesbihat-tool-page .tesbihat-zikir-ring {
+        width: 216px;
+        height: 216px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-ring-inner {
+        width: 164px;
+        height: 164px;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-ring-inner strong {
+        font-size: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-tool-page .tesbihat-zikir-ring-progress,
+    .tesbihat-tool-page .tesbihat-zikir-ring-inner {
+        transition: none;
+    }
+
+    .tesbihat-tool-page .tesbihat-zikir-ring.is-pulsing .tesbihat-zikir-ring-inner,
+    .tesbihat-tool-page .tesbihat-zikir-ring.is-lap .tesbihat-zikir-ring-inner {
+        animation: none;
+    }
+}

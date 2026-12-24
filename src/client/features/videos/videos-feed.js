@@ -138,7 +138,7 @@
             <div class="videos-listen-head">
                 <div>
                     <h2 id="videosListenTitle" class="videos-listen-heading">Gözlerini dinlendir</h2>
-                    <p class="videos-listen-lead">Ekrandan başını kaldır; Tefekkür'de ilahi ya da canlı radyo dinle.</p>
+                    <p class="videos-listen-lead">Ekrandan başınızı kaldırın; Tefekkür'de ilahi ya da canlı radyo dinleyin.</p>
                 </div>
                 <a class="videos-listen-all" href="/tefekkur" data-app-path="/tefekkur">Tefekkür<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
             </div>
@@ -781,14 +781,14 @@
             const ids = [...this.channelIds];
             let subject = `Akıştaki ${total} videonun`;
             if (ids.length === 1) subject = `${ns.escape(ns.channels.get(ids[0])?.name || 'Bu kanal')} kanalındaki ${total} videonun`;
-            else if (ids.length > 1) subject = `Seçtiğin ${ids.length} kanaldaki ${total} videonun`;
-            const title = ids.length > 1 ? 'Bu kanallarda hepsi bu kadar!' : ids.length ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördün!';
+            else if (ids.length > 1) subject = `Seçtiğiniz ${ids.length} kanaldaki ${total} videonun`;
+            const title = ids.length > 1 ? 'Bu kanallarda hepsi bu kadar!' : ids.length ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördünüz!';
             const allChannels = this.channelId
                 ? '<button type="button" class="videos-end-link" data-channel-filter=""><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Tüm kanallar</button>'
                 : '';
             return `<div class="videos-end">
                 <h3 class="videos-end-title">${title}</h3>
-                <p class="videos-end-text">${subject} sonuna geldin. Ekrana ara verip bir kitap aç ya da biraz tefekküre dal; yeni videolar yüklendikçe burada olacak.</p>
+                <p class="videos-end-text">${subject} sonuna geldiniz. Ekrana ara verip bir kitap açın ya da biraz tefekküre dalın; yeni videolar yüklendikçe burada olacak.</p>
                 <div class="videos-end-actions">
                     <a class="videos-pill" href="/tefekkur" data-app-path="/tefekkur"><i class="fa-solid fa-star" aria-hidden="true"></i> Tefekküre dal</a>
                     <a class="videos-pill" href="/kitaplik" data-app-path="/kitaplik"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Makale oku</a>
@@ -835,7 +835,7 @@
                 if (sequence !== this.sequence) return;
                 console.warn('Videolar yüklenemedi:', error);
                 this.hasMore = false;
-                this.setStatus(`<div class="videos-error"><p>Videolar yüklenemedi. Bağlantını kontrol edip tekrar dene.</p><button type="button" class="videos-pill" data-retry="feed"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button></div>`);
+                this.setStatus(`<div class="videos-error"><p>Videolar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</p><button type="button" class="videos-pill" data-retry="feed"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button></div>`);
             } finally {
                 if (this.loadingToken === token) {
                     this.loading = false;
@@ -859,7 +859,7 @@
 
         showEmpty() {
             const message = this.channelIds.size > 1
-                ? 'Seçtiğin kanallarda henüz video yok.'
+                ? 'Seçtiğiniz kanallarda henüz video yok.'
                 : this.channelId ? 'Bu kanalda henüz video yok.' : 'Burada henüz video yok.';
             this.setStatus(`<div class="videos-empty"><i class="fa-regular fa-circle-play" aria-hidden="true"></i><p>${message}</p><a class="videos-pill" href="${ns.TAB_PATH}?bolum=hesabim&amp;liste=kanallar" data-library-list="kanallar">Kanalları yönet</a></div>`);
         },

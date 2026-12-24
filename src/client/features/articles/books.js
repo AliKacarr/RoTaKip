@@ -362,11 +362,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         const saved = readPositions()[book.slug];
         if (!saved) return '';
         if (book.kind === 'kuran' && positiveInt(saved.sure)) {
-            return saved.ayet ? `Kaldığın yer: ${saved.sure}. sure, ${saved.ayet}. ayet` : `Kaldığın yer: ${saved.sure}. sure`;
+            return saved.ayet ? `Kaldığınız yer: ${saved.sure}. sure, ${saved.ayet}. ayet` : `Kaldığınız yer: ${saved.sure}. sure`;
         }
         if (!positiveInt(saved.page)) return '';
         const location = book.unit === 'sayfa' ? `s. ${saved.page}` : bookSectionLabel(book, saved.page);
-        return `Kaldığın yer: ${location}`;
+        return `Kaldığınız yer: ${location}`;
     }
 
     class LibraryBooks {
@@ -584,7 +584,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 const text = el('span', 'library-recent-text');
                 text.append(
                     el('span', 'library-recent-title', 'Henüz okunan yok'),
-                    el('span', 'library-recent-time', 'Bir kitap ya da makale açtığında kaldığın yer burada durur.')
+                    el('span', 'library-recent-time', 'Bir kitap ya da makale açtığınızda kaldığınız yer burada durur.')
                 );
                 empty.append(mark, text);
                 item.appendChild(empty);

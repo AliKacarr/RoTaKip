@@ -172,7 +172,7 @@
         function help(onDone, label) {
             const root = element('div', 'book-collect-help');
             root.append(element('p', 'book-collect-lead',
-                'Toplama, farklı kitaplardan seçtiğin metinleri bir konu altında biriktirir. Sonra hepsini bir arada, sırayla okursun.'));
+                'Toplama, farklı kitaplardan seçtiğiniz metinleri bir konu altında biriktirir. Sonra hepsini bir arada, sırayla okursunuz.'));
             const demo = element('div', 'book-collect-demo');
             demo.setAttribute('aria-hidden', 'true');
             for (const [text, source] of [['…cesaretin dahi menbaı, imandır…', 'Sözler 22'], ['…kader her şeye bakar…', 'Mektubat 45']]) {
@@ -187,16 +187,16 @@
             root.append(demo);
             const steps = element('ol', 'book-collect-steps');
             for (const [title, detail] of [
-                ['Metni seç', 'Toplamaya girecek parçayı kitapta seç, Tümü › Toplama’ya dokun.'],
-                ['Toplamayı seç ya da yenisini aç', 'Bir metin birden çok toplamaya girebilir.'],
-                ['İstersen not ekle ve kaydet', 'Not yalnız bu parçaya aittir.']
+                ['Metni seçin', 'Toplamaya girecek parçayı kitapta seçin, Tümü › Toplama’ya dokunun.'],
+                ['Toplamayı seçin ya da yenisini açın', 'Bir metin birden çok toplamaya girebilir.'],
+                ['İsterseniz not ekleyin ve kaydedin', 'Not yalnız bu parçaya aittir.']
             ]) {
                 const step = element('li');
                 step.append(element('strong', '', title), element('span', '', detail));
                 steps.append(step);
             }
             root.append(steps,
-                element('p', 'book-collect-foot', 'Toplamalarını kitap menüsünde Toplama sekmesinde bulursun.'),
+                element('p', 'book-collect-foot', 'Toplamalarınızı kitap menüsünde Toplama sekmesinde bulursunuz.'),
                 button('book-collect-primary', onDone, label));
             return root;
         }
@@ -214,7 +214,7 @@
             const note = element('textarea', 'book-collect-note-field');
             note.rows = 3;
             note.maxLength = 1000;
-            note.placeholder = 'Bu parçaya notun…';
+            note.placeholder = 'Bu parçaya notunuz…';
             note.setAttribute('aria-label', 'Parça notu');
             note.value = existing?.note || '';
             const sheet = api.openSheet({

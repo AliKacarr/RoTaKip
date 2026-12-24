@@ -1,4 +1,4 @@
-import { ROUTES, ROUTE_ASSETS, canonicalPath, resolveRoute } from './route-config.js';
+import { ROUTES, ROUTE_ASSETS, canonicalPath, legacyRedirectPath, resolveRoute } from './route-config.js';
 import { describeConnectionError, initializeConnectivityMonitor } from './connectivity.js';
 import { createFragmentView, mountFragment, preloadFragment } from './fragment-loader.js';
 import { loadAssetManifest, loadBundleScripts, loadBundleStyles, preloadBundle } from './asset-loader.js';
@@ -755,6 +755,12 @@ function schedulePrefetch(route) {
 }
 
 async function navigate(url, options = {}) {
+  const redirectedPath = legacyRedirectPath(url.pathname, url.search);
+  if (redirectedPath) {
+    url = new URL(redirectedPath, window.location.origin);
+    // Geçmişteki eski adrese dönüldüyse (popstate) adres çubuğu da yeni adrese çekilir.
+    if (options.fromPopState) history.replaceState(history.state, '', redirectedPath);
+  }
   // Girişsizken (paylaşılan tek içerik dışında) gezinme yerine giriş kapısı açılır (shared/auth-gate.js).
   if (activeView !== null && window.RoTaKipAuthGate && await window.RoTaKipAuthGate.blocksNavigation(url)) {
     const currentRoute = resolveRoute(window.location.pathname);
@@ -976,6 +982,8 @@ window.refreshRoTaKipRoute = () => navigate(new URL(window.location.href), { fro
 
 async function start() {
   initializeConnectivityMonitor();
+  const redirectedPath = legacyRedirectPath(window.location.pathname, window.location.search);
+  if (redirectedPath) history.replaceState(history.state, '', redirectedPath);
   const route = resolveRoute(window.location.pathname);
   if (!route) {
     window.location.assign('/');

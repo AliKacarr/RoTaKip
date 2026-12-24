@@ -42,7 +42,7 @@ import java.io.OutputStream;
 //   anahtarları silinir; uygulamada çetele kaydedilince araç tazelenir. pin({ size: 'aliskanlik', groupId?, groupName? })
 //   aracı sabitler (grup verilmezse ayar ekranında seçilir).
 // - zikirmatik / saveZikirmatik: Zikirmatik aracıyla uygulamadaki Zikirmatik'in ortak sayacı (ZikirmatikWidgetData).
-//   Site her değişiklikte kaydın tamamını yazar, ekran açılınca okur (tefekkur-zikirmatik.js).
+//   Site her değişiklikte kaydın tamamını yazar, ekran açılınca okur (tesbihat-zikirmatik.js).
 // Bunlar Tesbihat › Bildirim ayarları sayfasından (tesbihat-settings.js), Zikirmatik'ten ve grup sayfasından çağrılır.
 @CapacitorPlugin(
     name = "PrayerWidget",

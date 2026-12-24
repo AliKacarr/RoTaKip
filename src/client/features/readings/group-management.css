@@ -201,7 +201,7 @@
 }
 
 .user-container li.current-user .profil-image-user-name::after {
-  content: ' (sen)';
+  content: ' (siz)';
   color: var(--ok-accent);
   font-weight: 600;
 }

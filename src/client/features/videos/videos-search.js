@@ -1141,21 +1141,21 @@
             const state = this.state;
             if (state.loading) return skeletonHtml();
             if (state.error) {
-                return `<div class="videos-error"><p>Arama yapılamadı. Bağlantını kontrol edip tekrar dene.</p><button type="button" class="videos-pill" data-search-retry><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button></div>`;
+                return `<div class="videos-error"><p>Arama yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.</p><button type="button" class="videos-pill" data-search-retry><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tekrar dene</button></div>`;
             }
             const correction = this.correctionHtml();
             const channel = state.channel && (state.type === 'tumu' || state.type === 'video') ? channelCardHtml(state.channel, state.searchedQuery) : '';
             if (!state.videos.length && !state.shorts.length && !channel) {
                 const messages = {
                     shorts: `"${state.searchedQuery}" için Shorts bulunamadı.`,
-                    izlenen: `"${state.searchedQuery}" aramasında izlediğin video yok.`,
-                    izlenmeyen: `"${state.searchedQuery}" aramasındaki tüm videoları izlemişsin.`
+                    izlenen: `"${state.searchedQuery}" aramasında izlediğiniz video yok.`,
+                    izlenmeyen: `"${state.searchedQuery}" aramasındaki tüm videoları izlemişsiniz.`
                 };
                 const message = messages[state.type] || `"${state.searchedQuery}" için sonuç bulunamadı.`;
                 return `${correction}<div class="videos-empty videos-search-empty">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     <p>${ns.escape(message)}</p>
-                    <p class="videos-muted">Farklı ya da daha az kelimeyle aramayı dene.</p>
+                    <p class="videos-muted">Farklı ya da daha az kelimeyle aramayı deneyin.</p>
                 </div>`;
             }
             if (state.type === 'shorts') {

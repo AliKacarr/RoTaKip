@@ -7,6 +7,7 @@ const {
   parseLocationId,
   parseMonthRange
 } = require('./tesbihat.service');
+const { parsePlate } = require('./mosque.service');
 
 function sendServiceError(res, error, fallbackMessage) {
   if (error.statusCode === 503) {
@@ -26,6 +27,7 @@ function registerTesbihatRoutes(app, {
   istanbulDateKey,
   listPrayerLocations,
   listPrayerTimes,
+  listProvinceMosques,
   listTesbihat,
   locationLookupLimiter,
   resolvePrayerLocation,
@@ -60,6 +62,27 @@ function registerTesbihatRoutes(app, {
       return res.json({ success: true, location: result.location, exact: result.exact });
     } catch (error) {
       return sendServiceError(res, error, 'Konum servisine ulaşılamadı');
+    }
+  });
+
+  // Tesbihat › Araçlar › Camiler: `?il=` plaka kodudur (istemci önce /api/prayer-locations/resolve ile
+  // bulur). Koordinat bu isteğe hiç gönderilmez; mesafeler cihazda hesaplanır.
+  app.get('/api/mosques', async (req, res) => {
+    const plate = parsePlate(req.query.il);
+    if (!plate) {
+      return res.status(400).json({ success: false, message: 'Geçerli bir il seçin' });
+    }
+    try {
+      const result = await listProvinceMosques(plate);
+      if (result.pending) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(202).json({ success: true, pending: true, province: result.province, retryAfterMs: 4000 });
+      }
+      // Liste veritabanında kalıcıdır (scripts/import-mosques.js); kendiliğinden değişmez.
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      return sendServiceError(res, error, 'Camiler yüklenemedi');
     }
   });
 

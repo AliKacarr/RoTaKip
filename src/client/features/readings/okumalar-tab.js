@@ -598,7 +598,7 @@
           });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.message || data.error || 'Bildirim gönderilemedi');
-          window.showNotification?.('Bildirimin için teşekkürler', 'success');
+          window.showNotification?.('Bildiriminiz için teşekkürler', 'success');
           return true;
         } catch (error) {
           window.showNotification?.(error.message || 'Bildirim gönderilemedi', 'error');
@@ -640,7 +640,7 @@
       }
       LocalStorageManager.logoutUser();
       window.invalidateRoTaKipGroupCache?.(me.groupId || window.groupid);
-      window.showNotification?.(data.groupDeleted ? 'Gruptan ayrıldın, grup da silindi' : 'Gruptan ayrıldın', 'success');
+      window.showNotification?.(data.groupDeleted ? 'Gruptan ayrıldınız, grup da silindi' : 'Gruptan ayrıldınız', 'success');
       await window.RoTaKipAccount?.refresh?.().catch(() => {});
       window.dispatchEvent(new CustomEvent('rotakip:membership-changed'));
       window.navigateRoTaKip?.('/sayfam');
@@ -659,8 +659,8 @@
     const state = await adminLeaveState(me);
     if (state === 'only-admin') {
       openConfirmDialog({
-        title: 'Önce yönetici seç',
-        text: 'Grubun tek yöneticisi sensin. Ayrılmadan önce Yönetim\'deki üye listesinden başka bir üyeyi yönetici yap. Grubu tamamen kapatmak istiyorsan Grup bilgileri panelinin altındaki "Grubu sil"i kullanabilirsin.',
+        title: 'Önce yönetici seçin',
+        text: 'Grubun tek yöneticisi sizsiniz. Ayrılmadan önce Yönetim\'deki üye listesinden başka bir üyeyi yönetici yapın. Grubu tamamen kapatmak istiyorsanız Grup bilgileri panelinin altındaki "Grubu sil"i kullanabilirsin.',
         confirmLabel: 'Yönetime git',
         tone: 'neutral',
         onConfirm: () => open('yonetim')
@@ -670,7 +670,7 @@
     if (state === 'last-member') {
       openConfirmDialog({
         title: 'Gruptan ayrıl',
-        text: 'Grupta senden başka üye yok. Ayrılırsan grup ve tüm kayıtları kalıcı olarak silinir; hesabın ve diğer grupların kalır. Bu işlem geri alınamaz.',
+        text: 'Grupta sizden başka üye yok. Ayrılırsanız grup ve tüm kayıtları kalıcı olarak silinir; hesabınız ve diğer gruplarınız kalır. Bu işlem geri alınamaz.',
         confirmLabel: 'Grubu sil ve ayrıl',
         onConfirm: () => requestLeave(me)
       });
@@ -678,7 +678,7 @@
     }
     openConfirmDialog({
       title: 'Gruptan ayrıl',
-      text: 'Bu gruptaki okuma ve alışkanlık kayıtların silinir; hesabın ve diğer grupların kalır. Bu işlem geri alınamaz.',
+      text: 'Bu gruptaki okuma ve alışkanlık kayıtlarınız silinir; hesabınız ve diğer gruplarınız kalır. Bu işlem geri alınamaz.',
       confirmLabel: 'Gruptan ayrıl',
       onConfirm: () => requestLeave(me)
     });
@@ -703,7 +703,7 @@
       </button>
       ${guest ? '' : `<button type="button" class="ok-option is-danger" data-more="leave">
         <span class="ok-option-icon" aria-hidden="true"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-        <span class="ok-option-text"><strong>Gruptan ayrıl</strong><small>Üyeliğin ve bu gruptaki okuma kayıtların silinir; hesabın kalır.</small></span>
+        <span class="ok-option-text"><strong>Gruptan ayrıl</strong><small>Üyeliğiniz ve bu gruptaki okuma kayıtlarınız silinir; hesabınız kalır.</small></span>
       </button>`}`;
     const sheet = window.RoTaKipBottomSheet.open({ title: 'Seçenekler', className: 'ok-sheet', content });
     content.querySelector('[data-more="report"]').addEventListener('click', () => {
@@ -714,7 +714,7 @@
       sheet.close();
       const requested = await window.RoTaKipHabitWidget.pin(window.groupid, window.currentGroupData?.groupName);
       if (!requested) {
-        window.showNotification?.('Telefonun aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip › Alışkanlıklarım\'ı seç.', 'error');
+        window.showNotification?.('Telefonunuz aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip › Alışkanlıklarım\'ı seçin.', 'error');
       }
     });
     content.querySelector('[data-more="leave"]')?.addEventListener('click', () => {

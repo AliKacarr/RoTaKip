@@ -185,6 +185,7 @@ function createTesbihatService({
 }
 
 module.exports = {
+  PROVINCE_PLATES,
   createTesbihatService,
   isTesbihatSelection,
   normalizePlaceName,

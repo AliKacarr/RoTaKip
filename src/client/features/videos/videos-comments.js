@@ -324,7 +324,7 @@
             } else if (data.disabled) {
                 this.list.innerHTML = '<div class="videos-comments-empty"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><p>Bu videoda yorumlar kapalı.</p></div>';
             } else if (!data.comments.length) {
-                this.list.innerHTML = '<div class="videos-comments-empty"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><p>Henüz yorum yok. İlk yorumu sen yaz.</p></div>';
+                this.list.innerHTML = '<div class="videos-comments-empty"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><p>Henüz yorum yok. İlk yorumu siz yazın.</p></div>';
             } else {
                 const sorted = sortComments(data.comments, this.sort);
                 const limited = this.mode === 'inline' && sorted.length > this.shownCount && 'IntersectionObserver' in window;
@@ -805,7 +805,7 @@
             // Sunucu anahtarı tanımıyor: cihazdaki kimlik silinir, bir sonraki işlemde yenisi oluşur.
             ns.store.clearCommentAuthor();
             this.renderCompose();
-            ns.toast('Yorum kimliğin yenilendi, lütfen tekrar dene');
+            ns.toast('Yorum kimliğiniz yenilendi, lütfen tekrar deneyin');
             return true;
         }
 
@@ -854,7 +854,7 @@
                 found.comment.edited = true;
                 this.editing = null;
                 notify(this.videoId);
-                ns.toast('Yorumun güncellendi');
+                ns.toast('Yorumunuz güncellendi');
             } catch (error) {
                 if (!this.handleAuthError(error)) ns.toast(error.message || 'Yorum güncellenemedi');
             } finally {
@@ -867,7 +867,7 @@
             try {
                 await this.ensureAuthor();
                 await ns.api.reportComment(this.videoId, commentId, reason);
-                ns.toast('Bildirdin, teşekkürler');
+                ns.toast('Bildirdiniz, teşekkürler');
             } catch (error) {
                 if (!this.handleAuthError(error)) ns.toast(error.message || 'Bildirim gönderilemedi');
             }
@@ -904,7 +904,7 @@
                 // Yeni yorum/yanıt (yanıtsa açılan thread içinde) görünür alana getirilir.
                 const added = [...this.list.querySelectorAll('[data-comment-id]')].find(item => item.dataset.commentId === body.comment?.id);
                 added?.scrollIntoView({ block: 'nearest' });
-                ns.toast(reply ? 'Yanıtın eklendi' : 'Yorumun eklendi');
+                ns.toast(reply ? 'Yanıtınız eklendi' : 'Yorumun eklendi');
             } catch (error) {
                 if (!this.handleAuthError(error)) ns.toast(error.message || 'Yorum gönderilemedi');
                 setSubmitDisabled(form, false);

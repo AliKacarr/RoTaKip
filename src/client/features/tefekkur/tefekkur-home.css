@@ -2,7 +2,7 @@
     --ph-accent: var(--tf-accent);
 }
 
-/* Bölümler İlim / Dinle / Araçlar başlıkları altında iki sütunlu ızgarada; `is-wide` kartlar tam satır kaplar. */
+/* Bölümler Oku / Dinle / İzle başlıkları altında iki sütunlu ızgarada; `is-wide` kartlar tam satır kaplar. */
 .tefekkur-page .tefekkur-section-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -54,7 +54,7 @@
     width: 100%;
     min-height: 132px;
     padding: 14px;
-    /* Tesbihat vakit satırları gibi: tam renkli kenarlık ve dolgun renkli zemin. */
+    /* Tesbihat araç kutuları gibi: tam renkli kenarlık ve dolgun renkli zemin. */
     border: 1px solid var(--section-color, var(--tf-border));
     border-radius: 16px;
     color: var(--tf-text);
@@ -86,6 +86,18 @@
     color: #fff;
     background: var(--section-color, var(--tf-accent));
     font-size: 23px;
+}
+
+/* Nur Penceresi logosu (satır içi SVG). */
+.tefekkur-page .tefekkur-section-icon svg {
+    width: 28px;
+    height: 16px;
+}
+
+/* Kare çizimler (Kâinat Kitabı) yazı boyutuyla ölçeklenir. */
+.tefekkur-page .tefekkur-section-icon svg.is-square {
+    width: 1.3em;
+    height: 1.3em;
 }
 
 .tefekkur-page .tefekkur-section-name {
@@ -124,6 +136,11 @@
 
 .tefekkur-page .is-wide > .tefekkur-section-row .tefekkur-section-chevron {
     display: inline;
+}
+
+/* İçeriği henüz eklenmemiş bölümlerin "yakında" bildirimi (tefekkur-tab.js). */
+.share-toast.share-info {
+    background: #334155;
 }
 
 /* Radyo çalarken ana listenin üstünde görünen mini çalar. */

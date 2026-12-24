@@ -111,7 +111,7 @@ public class HabitWidgetInputActivity extends Activity {
             String limit = HabitWidgetData.formatNumber(max);
             Toast.makeText(this, step < 1
                 ? "0'dan büyük, en çok " + limit + " olan bir değer gir (" + HabitWidgetData.formatNumber(step) + " adımla)"
-                : "1 ile " + limit + " arasında bir sayı gir", Toast.LENGTH_SHORT).show();
+                : "1 ile " + limit + " arasında bir sayı girin", Toast.LENGTH_SHORT).show();
             return false;
         }
         save(number == Math.rint(number) ? (Object) (long) number : (Object) number);

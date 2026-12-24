@@ -103,10 +103,10 @@
     // "Sıradaki" listesi bittiğinde (ya da hiç video yokken) akıştaki bitiş kartının benzeri: Tefekkür / Okuma önerisi.
     function relatedEndHtml() {
         const channelCount = ns.feed.channelIds.size;
-        const title = channelCount > 1 ? 'Bu kanallarda hepsi bu kadar!' : channelCount ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördün!';
+        const title = channelCount > 1 ? 'Bu kanallarda hepsi bu kadar!' : channelCount ? 'Bu kanalda hepsi bu kadar!' : 'Hepsini gördünüz!';
         return `<div class="videos-end">
             <h3 class="videos-end-title">${title}</h3>
-            <p class="videos-end-text">Önerilen videoların sonuna geldin. Ekrana ara verip bir kitap aç ya da biraz tefekküre dal; yeni videolar yüklendikçe burada olacak.</p>
+            <p class="videos-end-text">Önerilen videoların sonuna geldiniz. Ekrana ara verip bir kitap açın ya da biraz tefekküre dalın; yeni videolar yüklendikçe burada olacak.</p>
             <div class="videos-end-actions">
                 <a class="videos-pill" href="/tefekkur" data-app-path="/tefekkur"><i class="fa-solid fa-star" aria-hidden="true"></i> Tefekküre dal</a>
                 <a class="videos-pill" href="/kitaplik" data-app-path="/kitaplik"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Makale oku</a>
@@ -117,7 +117,7 @@
         </div>`;
     }
 
-    // Tek ses kuralı: video oynarken Tefekkür'deki radyo susar, ilahi / Kur'an oynatıcıları kapanır
+    // Tek ses kuralı: video oynarken Tefekkür'deki radyo susar, ilahi / Kur'an / seri oynatıcıları kapanır
     // (mini oynatıcı diğer sekmelerde de sürdüğünden ikisi aynı anda açık olabilir).
     function stopTefekkurMedia() {
         const tefekkur = window.RoTaKipTefekkur;
@@ -125,6 +125,7 @@
         if (tefekkur.radio?.activeKey()) tefekkur.radio.stop();
         if (tefekkur.ilahiPlayer?.exists()) tefekkur.ilahi?.dispose();
         tefekkur.kuran?.dispose();
+        tefekkur.seri?.dispose();
     }
 
     const watch = {

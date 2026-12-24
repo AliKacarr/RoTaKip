@@ -114,7 +114,7 @@ async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
     const confirmed = await askManagementConfirm(isDeletingSelf
         ? {
             title: 'Gruptan ayrıl',
-            text: 'Bu gruptaki üyeliğin ve okuma, alışkanlık kayıtların silinir; hesabın ve diğer grupların kalır. Bu işlem geri alınamaz.',
+            text: 'Bu gruptaki üyeliğiniz ve okuma, alışkanlık kayıtlarınız silinir; hesabınız ve diğer gruplarınız kalır. Bu işlem geri alınamaz.',
             confirmLabel: 'Gruptan ayrıl'
         }
         : {
@@ -370,8 +370,8 @@ async function changeUserAuthority(userId, newAuthority) {
 
         // Kendi yetkisini değiştirmek istediğini onayla
         const confirmed = await askManagementConfirm({
-            title: 'Yetkini değiştir',
-            text: `Kendi yetkin "${currentAuthorityText}" yerine "${newAuthorityText}" olsun mu? Yönetim sekmesine artık erişemeyebilirsin.`,
+            title: 'Yetkinizi değiştirin',
+            text: `Kendi yetkiniz "${currentAuthorityText}" yerine "${newAuthorityText}" olsun mu? Yönetim sekmesine artık erişemeyebilirsiniz.`,
             confirmLabel: 'Değiştir'
         });
 

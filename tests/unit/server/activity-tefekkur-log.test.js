@@ -38,14 +38,18 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
     await logSiteActivity({ action: ACTION, req: request, view: 'slider', section: 'risale', mode: 'resim' });
     await logSiteActivity({ action: ACTION, req: request, view: 'radio', section: 'kuran-radyo', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'ilahi', section: 'ilahi', mode: null });
+    await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'siyer', mode: null });
+    await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'dort-halife', mode: null });
   });
-  assert.equal(saved.length, 3);
+  assert.equal(saved.length, 5);
   assert.deepEqual(
     saved.map(({ action, view, section, mode }) => ({ action, view, section, mode })),
     [
       { action: ACTION, view: 'slider', section: 'risale', mode: 'resim' },
       { action: ACTION, view: 'radio', section: 'kuran-radyo', mode: undefined },
-      { action: ACTION, view: 'ilahi', section: 'ilahi', mode: undefined }
+      { action: ACTION, view: 'ilahi', section: 'ilahi', mode: undefined },
+      { action: ACTION, view: 'seri', section: 'siyer', mode: undefined },
+      { action: ACTION, view: 'seri', section: 'dort-halife', mode: undefined }
     ]
   );
   assert.equal(saved[0].ipAddress, '203.0.113.7');

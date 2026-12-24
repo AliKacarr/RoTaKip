@@ -9,9 +9,9 @@ const FAILURES = {
   EMPTY: [400, 'Yorum boş olamaz'],
   TOO_LONG: [400, 'Yorum en fazla 1000 karakter olabilir'],
   INVALID_NAME: [400, 'Ad 2–30 karakter olmalı; harf, rakam, boşluk, nokta, alt çizgi ve tire içerebilir'],
-  UNAUTHORIZED: [401, 'Yorum kimliğin bulunamadı'],
-  FORBIDDEN: [403, 'Yalnız kendi yorumunu düzenleyebilir ya da silebilirsin'],
-  OWN_COMMENT: [400, 'Kendi yorumunu bildiremezsin'],
+  UNAUTHORIZED: [401, 'Yorum kimliğiniz bulunamadı'],
+  FORBIDDEN: [403, 'Yalnız kendi yorumunuzu düzenleyebilir ya da silebilirsiniz'],
+  OWN_COMMENT: [400, 'Kendi yorumunuzu bildiremezsiniz'],
   DISABLED: [403, 'Bu videoda yorumlar kapalı'],
   NOT_FOUND: [404, 'Yorum ya da video bulunamadı'],
   PARENT_NOT_FOUND: [404, 'Yanıt verilen yorum bulunamadı']

@@ -7,6 +7,9 @@
         month: 'long',
         year: 'numeric'
     });
+    // Diyanet (Din İşleri Yüksek Kurulu): kerahat güneş doğduktan sonra ve akşamdan önce 40-50 dk, öğleden önce ~10 dk sürer.
+    const KERAHAT_SUN_SECONDS = 45 * 60;
+    const KERAHAT_NOON_SECONDS = 10 * 60;
     let hijriFormatter = null;
     try {
         hijriFormatter = new Intl.DateTimeFormat('tr-TR-u-ca-islamic-umalqura-nu-latn', {
@@ -54,17 +57,20 @@
         return {
             view: document.querySelector('.tesbihat-view[data-view="home"]'),
             hero: document.getElementById('tesbihatHero'),
-            changeLocation: document.querySelector('.tesbihat-change-location'),
             notificationButton: document.getElementById('tesbihatNotificationButton'),
             currentName: document.getElementById('tesbihatHeroCurrent'),
             locationName: document.getElementById('tesbihatCurrentLocation'),
-            countdown: document.getElementById('tesbihatHeroCountdown'),
+            countdownLabel: document.getElementById('tesbihatCountdownLabel'),
             countdownMain: document.getElementById('tesbihatCountdownMain'),
             countdownSeconds: document.getElementById('tesbihatCountdownSeconds'),
             gregorianDate: document.getElementById('tesbihatGregorianDate'),
             hijriDate: document.getElementById('tesbihatHijriDate'),
             status: document.getElementById('tesbihatHomeStatus'),
-            list: document.getElementById('tesbihatPrayerList')
+            times: document.querySelectorAll('#tesbihatTimes [data-period]'),
+            timesPanel: document.getElementById('tesbihatTimesPanel'),
+            timesDrawer: document.getElementById('tesbihatTimesDrawer'),
+            extraTimes: document.querySelectorAll('#tesbihatTimesMore [data-extra-time]'),
+            timesToggle: document.getElementById('tesbihatTimesToggle')
         };
     }
 
@@ -95,7 +101,7 @@
 
     function renderCountdown(schedule) {
         if (!schedule?.next) {
-            elements.countdown.removeAttribute('aria-label');
+            elements.countdownLabel.textContent = '';
             elements.countdownMain.textContent = '--:--';
             elements.countdownSeconds.textContent = '';
             return;
@@ -104,7 +110,8 @@
         const hours = Math.floor(remaining / 3600);
         const minutes = Math.floor((remaining % 3600) / 60);
         const seconds = remaining % 60;
-        elements.countdown.setAttribute('aria-label', `${schedule.next.period.label} vaktine kalan süre`);
+        // Kartta şu anki vaktin adı yazar; sıradaki vaktin adı burada geçerse ikisi karışır.
+        elements.countdownLabel.textContent = 'Vaktin çıkmasına';
         elements.countdownMain.textContent = `${pad(hours)}:${pad(minutes)}`;
         elements.countdownSeconds.textContent = `:${pad(seconds)}`;
     }
@@ -115,43 +122,66 @@
         elements.hero.dataset.period = periodKey;
         // Başlık şu anki vakittir; geri sayım bu vaktin bitmesine (sıradaki vakte) kalan süreyi gösterir.
         elements.currentName.textContent = schedule ? schedule.current.label : 'Namaz Vakitleri';
-        const locationLabel = ns.formatLocation(location);
-        elements.locationName.textContent = locationLabel || 'Konum seçin';
-        elements.changeLocation.setAttribute('aria-label', `Konum: ${locationLabel || 'seçilmedi'}. Konumu değiştir`);
+        elements.locationName.textContent = ns.formatLocation(location) || 'Konum seçilmedi';
         elements.gregorianDate.textContent = gregorianFormatter.format(new Date());
         elements.hijriDate.textContent = formatHijriDate();
         renderCountdown(schedule);
     }
 
-    function renderList(snapshot) {
-        const { schedule } = snapshot;
-        const todayRow = schedule?.todayRow || null;
-        const currentTesbihat = schedule?.current.tesbihat || null;
+    // Yan yana altı vakit: saatler yazılır, içinde bulunulan vakit vurgulanır.
+    function renderTimes({ schedule }) {
+        elements.times.forEach(item => {
+            const period = item.dataset.period;
+            const isCurrent = period === schedule?.current.key;
+            item.querySelector('.tesbihat-times-value').textContent = schedule?.todayRow[period] || '--:--';
+            item.classList.toggle('is-current', isCurrent);
+            if (isCurrent) item.setAttribute('aria-current', 'time');
+            else item.removeAttribute('aria-current');
+        });
+    }
 
-        elements.list.replaceChildren(...ns.VAKITS.map(vakit => {
-            const item = document.createElement('li');
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'tesbihat-prayer-row';
-            button.dataset.vakit = vakit.key;
-            const isCurrent = vakit.key === currentTesbihat;
-            button.classList.toggle('is-current', isCurrent);
-            if (isCurrent) button.setAttribute('aria-current', 'time');
+    function formatClock(seconds) {
+        const minutes = Math.round(seconds / 60) % (24 * 60);
+        return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+    }
 
-            const time = todayRow ? todayRow[vakit.timeKey] : '';
-            button.innerHTML = `
-                <span class="tesbihat-prayer-icon"><i class="${vakit.icon}" aria-hidden="true"></i></span>
-                <span class="tesbihat-prayer-name">
-                    ${vakit.label} Namazı
-                    <small>sonrası tesbihatlar</small>
-                </span>
-                <span class="tesbihat-prayer-time">${window.escapeHtml(time || '--:--')}</span>
-                <i class="fa-solid fa-chevron-right tesbihat-prayer-chevron" aria-hidden="true"></i>
-            `;
-            button.setAttribute('aria-label', `${vakit.label} namazı tesbihatı${time ? `, vakit ${time}` : ''}`);
-            item.appendChild(button);
-            return item;
-        }));
+    // Günün vakitlerinden hesaplanan nafile, gece ve kerahat vakitleri. Tek saat başlangıçtır, kerahat aralık olarak yazılır.
+    function computeExtraTimes({ todayRow, tomorrowRow, currentIndex }) {
+        const [gunes, ogle, aksam] = ['gunes', 'ogle', 'aksam'].map(key => ns.timeToSeconds(todayRow[key]));
+        // Gece akşamdan imsaka kadardır: imsaktan önce bakılıyorsa içinde bulunulan gece, sonra bakılıyorsa gelecek gece.
+        const nextImsak = currentIndex < 0 ? null : ns.timeToSeconds(tomorrowRow?.imsak);
+        const imsak = (nextImsak ?? ns.timeToSeconds(todayRow.imsak)) + 24 * 3600;
+        const night = imsak - aksam;
+        const range = (start, end) => `${formatClock(start)}–${formatClock(end)}`;
+        return {
+            israk: formatClock(gunes + KERAHAT_SUN_SECONDS),
+            // Kuşluğun faziletli vakti: gündüzün dörtte biri geçince.
+            duha: formatClock(gunes + (aksam - gunes) / 4),
+            evvabin: formatClock(aksam),
+            gece1: formatClock(aksam + night / 3),
+            gece2: formatClock(aksam + night * 2 / 3),
+            // Seher: gecenin son altıda biri.
+            seher: formatClock(imsak - night / 6),
+            kerahatGunes: range(gunes, gunes + KERAHAT_SUN_SECONDS),
+            kerahatOgle: range(ogle - KERAHAT_NOON_SECONDS, ogle),
+            kerahatAksam: range(aksam - KERAHAT_SUN_SECONDS, aksam)
+        };
+    }
+
+    // Panelin altındaki çekmece; vakit verisi yoksa hiç görünmez.
+    function renderExtraTimes({ schedule }) {
+        elements.timesDrawer.hidden = !schedule;
+        if (!schedule) return;
+        const times = computeExtraTimes(schedule);
+        elements.extraTimes.forEach(item => {
+            item.textContent = times[item.dataset.extraTime];
+        });
+    }
+
+    function toggleExtraTimes() {
+        const open = elements.timesPanel.classList.toggle('is-open');
+        elements.timesToggle.setAttribute('aria-expanded', String(open));
+        elements.timesToggle.querySelector('span').textContent = open ? 'Namaz vakitlerini gör' : 'Tüm vakitleri gör';
     }
 
     function renderStatus(snapshot) {
@@ -168,12 +198,13 @@
     function render() {
         const snapshot = ns.schedule.snapshot();
         renderHero(snapshot);
-        renderList(snapshot);
+        renderTimes(snapshot);
+        renderExtraTimes(snapshot);
         renderStatus(snapshot);
     }
 
     // Android uygulamasında bildirimler cihazda zamanlanır (shared/native-notifications.js); eklentisi
-    // olmayan eski uygulama sürümlerinde null döner ve zil gizli kalır.
+    // olmayan eski uygulama sürümlerinde null döner ve paneldeki Bildirimler bölümü gizli kalır.
     function getLocalNotifications() {
         const local = window.RoTaKipLocalNotifications;
         return window.isNativeApp?.() && local?.isSupported() ? local : null;
@@ -216,6 +247,23 @@
         }
     }
 
+    // Bildirimler bölümü OneSignal içeriği hazır olana kadar gizlidir (SDK engellenirse hiç görünmez). SDK önce yazıyı,
+    // sonra düğmeyi eklediği için düğme beklenir. Panel o sırada açıksa bölüm yumuşakça açılarak eklenir.
+    function revealNotificationsWhenReady(panel) {
+        const section = panel.querySelector('[data-notification-section]');
+        const container = section.querySelector('.onesignal-customlink-container');
+        const observer = new MutationObserver(() => {
+            if (!container.querySelector('button')) return;
+            observer.disconnect();
+            section.classList.toggle('is-entering', !panel.hidden && !prefersReducedMotion());
+            section.hidden = false;
+        });
+        section.addEventListener('animationend', event => {
+            if (event.target === section) section.classList.remove('is-entering');
+        });
+        observer.observe(container, { childList: true, subtree: true });
+    }
+
     // Panel sekme görünümünün dışında (body) durur: sekme geçiş animasyonu `position: fixed`
     // öğelerin konumunu bozar. İçindeki kap, OneSignal Custom Link'inin yerleştiği yerdir ve
     // SDK yüklenmeden önce DOM'da hazır bulunması için başlangıçta (gizli) oluşturulur.
@@ -236,7 +284,18 @@
                     <button type="button" class="tesbihat-notification-close" data-notification-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <div class="tesbihat-notification-body">
-                    <div class="onesignal-customlink-container"></div>
+                    <h4>Konum</h4>
+                    <button type="button" class="tesbihat-panel-location" data-open-location>
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                        <span class="tesbihat-panel-location-text"><strong data-location-name></strong><small>Namaz vakitleri bu konuma göre gösterilir</small></span>
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                    <div class="tesbihat-panel-notifications" data-notification-section hidden>
+                        <div>
+                            <h4>Bildirimler</h4>
+                            <div class="onesignal-customlink-container"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         `;
@@ -245,9 +304,20 @@
                 closeNotificationPanel();
                 return;
             }
+            if (event.target.closest('[data-open-location]')) {
+                closeNotificationPanel();
+                ns.navigate({ view: 'location' });
+                return;
+            }
             if (event.target.closest('[data-local-notification-toggle]')) toggleLocalNotifications();
         });
-        if (getLocalNotifications()) renderLocalNotificationContent(notificationPanel.querySelector('.onesignal-customlink-container'));
+        // Uygulamada web push çalışmaz; yerel bildirim eklentisi olmayan eski sürümlerde panelde yalnız konum kalır.
+        if (getLocalNotifications()) {
+            renderLocalNotificationContent(notificationPanel.querySelector('.onesignal-customlink-container'));
+            notificationPanel.querySelector('[data-notification-section]').hidden = false;
+        } else if (!window.isNativeApp?.()) {
+            revealNotificationsWhenReady(notificationPanel);
+        }
         document.body.appendChild(notificationPanel);
         return notificationPanel;
     }
@@ -272,6 +342,7 @@
         panelCloseToken += 1;
         panel.classList.remove('is-closing');
         if (getLocalNotifications()) updateLocalNotificationToggle();
+        panel.querySelector('[data-location-name]').textContent = ns.formatLocation(ns.schedule.snapshot().location) || 'Konum seçin';
         panel.querySelector('.tesbihat-notification-body').scrollTop = 0;
         panel.hidden = false;
         document.addEventListener('keydown', onNotificationKeyDown, true);
@@ -300,7 +371,7 @@
         window.setTimeout(finish, PANEL_CLOSE_MS);
     }
 
-    // Vakit kutusu Kitaplık'taki Tesbihat kitabını o vaktin sayfasında açar; diğer vakitlere kitabın içinden
+    // Araçlardaki Tesbihat kutusu (tesbihat-tab.js) Kitaplık'taki Tesbihat kitabını o vaktin sayfasında açar; diğer vakitlere kitabın içinden
     // geçilir (tesbihat-utils.js). Kitap açılamıyorsa (internetsiz ve indirilmemiş) sekme okuyucusu açılır.
     async function openVakit(vakitKey) {
         if (!ns.findVakit(vakitKey)) return;
@@ -311,18 +382,17 @@
     function bindEvents() {
         elements.view.addEventListener('click', event => {
             if (event.target.closest('#tesbihatNotificationButton')) {
-                // Uygulamanın yeni sürümünde zil Bildirim ayarları sayfasını açar (tesbihat-settings.js);
-                // web sitesinde ve eski sürümlerde bildirim paneli açılır.
+                // Uygulamanın yeni sürümünde dişli Ayarlar sayfasını açar (tesbihat-settings.js);
+                // web sitesinde ve eski sürümlerde Ayarlar paneli açılır. Konum ikisinden de, üst karttaki addan da değiştirilir.
                 if (ns.settings?.isAvailable()) ns.navigate({ view: 'settings' });
                 else openNotificationPanel();
                 return;
             }
-            if (event.target.closest('[data-open-location]')) {
-                ns.navigate({ view: 'location' });
+            if (event.target.closest('#tesbihatTimesToggle')) {
+                toggleExtraTimes();
                 return;
             }
-            const row = event.target.closest('.tesbihat-prayer-row');
-            if (row) openVakit(row.dataset.vakit);
+            if (event.target.closest('[data-open-location]')) ns.navigate({ view: 'location', from: 'home' });
         });
 
         ns.schedule.subscribe((reason, detail) => {
@@ -337,8 +407,6 @@
     ns.home = {
         init() {
             elements = queryElements();
-            // Uygulamada web push çalışmaz; bildirimler yerel olarak zamanlanır. Eklentisi olmayan eski sürümlerde zil gizlenir.
-            if (window.isNativeApp?.() && !getLocalNotifications() && elements.notificationButton) elements.notificationButton.hidden = true;
             bindEvents();
             ensureNotificationPanel();
             renderNotificationIcon(readPushState());
@@ -352,6 +420,7 @@
             }
             if (typeof window.scheduleOneSignalLoad === 'function') window.scheduleOneSignalLoad();
         },
+        openVakit,
         render
     };
 })();

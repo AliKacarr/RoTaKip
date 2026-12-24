@@ -1,23 +1,75 @@
 .tesbihat-page .tesbihat-hero {
     --hero-gradient: linear-gradient(135deg, #2b67c4 0%, #4b87e4 100%);
     --hero-shadow: rgba(43, 103, 196, 0.16);
-    margin-top: 12px;
-    padding: 22px 26px 18px;
+    display: grid;
+    grid-template: repeat(3, auto) / minmax(0, 1fr) auto;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 3px 16px;
+    padding: 20px 26px 18px;
     border-radius: 20px;
     color: #fff;
     background: var(--hero-gradient);
     box-shadow: 0 4px 12px var(--hero-shadow);
 }
 
-.tesbihat-page .tesbihat-hero-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
+/* Solda vakit, konum, tarih; sağda etiket, kalan süre, Hicrî tarih. Öğeler doğrudan karttaki ızgaraya yerleşir;
+   böylece karşılıklı iki öğe her satırda dikeyde ortalanır. */
+.tesbihat-page .tesbihat-hero-current,
+.tesbihat-page .tesbihat-hero-side,
+.tesbihat-page .tesbihat-hero-countdown {
+    display: contents;
 }
 
-.tesbihat-page .tesbihat-hero-current {
-    min-width: 0;
+.tesbihat-page .tesbihat-hero-side {
+    text-align: right;
+}
+
+/* Seçili konum (dokununca konum seçimi açılır) ile kalan sürenin etiketi aynı satır düzeninde durur; uzun ilçe adı alta sarar. */
+.tesbihat-page .tesbihat-hero-location,
+.tesbihat-page .tesbihat-hero-countdown-label,
+.tesbihat-page .tesbihat-hero-date {
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.tesbihat-page .tesbihat-hero-location,
+.tesbihat-page .tesbihat-hero-countdown-label {
+    font-weight: 600;
+}
+
+.tesbihat-page .tesbihat-hero-location {
+    position: relative;
+    display: flex;
+    justify-self: start;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    color: inherit;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Görünümü değiştirmeden dokunma alanını büyütür. */
+.tesbihat-page .tesbihat-hero-location::after {
+    content: '';
+    position: absolute;
+    inset: -12px -12px -8px;
+}
+
+.tesbihat-page .tesbihat-hero-location:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+.tesbihat-page .tesbihat-hero-location i {
+    flex: 0 0 auto;
+    font-size: 0.9em;
+    /* Yazının satır yüksekliği (1.25em) kadar: simge ilk satırla ortalanır, ad iki satıra inse de kaymaz. */
+    line-height: calc(1.25em / 0.9);
 }
 
 .tesbihat-page .tesbihat-hero-current h4 {
@@ -27,18 +79,14 @@
     line-height: 1.15;
 }
 
-.tesbihat-page .tesbihat-hero-countdown {
-    flex: 0 0 auto;
-    padding-top: 6px;
-    text-align: right;
-}
-
 .tesbihat-page .tesbihat-hero-countdown strong {
     font-size: 50px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     letter-spacing: -0.02em;
+    /* Rakamların görsel ortası satır ortasının altındadır; konum adıyla aynı hizaya çekilir. */
+    transform: translateY(-0.05em);
 }
 
 .tesbihat-page .tesbihat-hero-countdown small {
@@ -48,220 +96,186 @@
     opacity: 0.75;
 }
 
-.tesbihat-page .tesbihat-hero-dates {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 20px;
-    margin-top: 14px;
-    font-size: 17px;
-}
-
 /* Başlık rozeti ve zil, ana sayfadaki mavi hero ile aynı tonu kullanır. */
 .tesbihat-page .app-page-header {
     --ph-accent: var(--tb-primary);
 }
 
-.tesbihat-page .tesbihat-location-bar {
-    display: flex;
-    align-items: stretch;
-    gap: 10px;
+/* Araçların üstündeki vakit paneli: altı vakit her genişlikte tek sırada durur (tesbihat-home.js renderTimes). */
+.tesbihat-page .tesbihat-times-panel {
+    --times-inset: 28px;
+    --times-radius: 20px;
+    isolation: isolate;
+    margin-top: 22px;
 }
 
-.tesbihat-page .tesbihat-change-location {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    min-height: 46px;
-    padding: 0 14px;
+.tesbihat-page .tesbihat-times {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 18px 14px;
     border: 1.5px solid #9dbbea;
-    border-radius: 12px;
-    color: var(--tb-primary-dark);
-    background: var(--tb-tint-soft);
-    font-size: 17px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.tesbihat-page .tesbihat-change-location:hover {
-    border-color: var(--tb-primary);
-    background: var(--tb-tint);
-}
-
-.tesbihat-page .tesbihat-change-location:focus-visible {
-    outline: 3px solid var(--tb-primary-light);
-    outline-offset: 2px;
-}
-
-.tesbihat-page .tesbihat-change-location-pin {
-    flex: 0 0 auto;
-    font-size: 19px;
-}
-
-.tesbihat-page .tesbihat-change-location-name {
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.tesbihat-page .tesbihat-change-location-action {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 8px;
-    color: var(--tb-primary);
-    font-size: 17px;
-    font-weight: 600;
-}
-
-.tesbihat-page .tesbihat-change-location-action i {
-    font-size: 12px;
-}
-
-.tesbihat-page .tesbihat-prayer-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 20px 0 0;
-    padding: 0;
+    border-radius: var(--times-radius);
+    background: #fff;
+    box-shadow: var(--tb-card-shadow);
     list-style: none;
 }
 
-.tesbihat-page .tesbihat-prayer-row {
+.tesbihat-page .tesbihat-times-item {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    width: 100%;
-    min-height: 84px;
-    padding: 12px 20px 12px 14px;
-    border: 1px solid var(--tb-border);
-    border-radius: 16px;
-    color: var(--tb-text);
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-    box-shadow: var(--tb-card-shadow);
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-}
-
-.tesbihat-page .tesbihat-prayer-row:hover {
-    border-color: #a9c4ee;
-    background: var(--tb-tint-soft);
-    transform: translateY(-2px);
-}
-
-.tesbihat-page .tesbihat-prayer-row:focus-visible {
-    outline: 3px solid var(--tb-primary-light);
-    outline-offset: 2px;
-}
-
-.tesbihat-page .tesbihat-prayer-row {
-    position: relative;
-    overflow: hidden;
-}
-
-.tesbihat-page .tesbihat-prayer-row.is-current {
-    border-color: var(--tb-primary);
-    background: var(--tb-tint);
-    border-left-width: 8px;
-    box-shadow: 0 8px 22px rgba(43, 103, 196, 0.18);
-}
-
-.tesbihat-page .tesbihat-prayer-row.is-current .tesbihat-prayer-time {
-    border-left-color: #8fb1e6;
-}
-
-.tesbihat-page .tesbihat-prayer-icon {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    color: var(--tb-primary);
-    background: var(--tb-tint);
-    font-size: 24px;
-}
-
-.tesbihat-page .tesbihat-prayer-row.is-current .tesbihat-prayer-icon {
-    color: #fff;
-    background: var(--tb-gradient);
-}
-
-/* Her vaktin kendi rengi vardır: ikon, zemin, kenarlık ve aktif satırın sol şeridi bu renkten beslenir. */
-.tesbihat-page .tesbihat-prayer-row[data-vakit="sabah"] { --vakit-color: #0095f6; --vakit-tint: #e5f3fe; }
-.tesbihat-page .tesbihat-prayer-row[data-vakit="ogle"] { --vakit-color: #d99200; --vakit-tint: #fff4d6; }
-.tesbihat-page .tesbihat-prayer-row[data-vakit="ikindi"] { --vakit-color: #e8702a; --vakit-tint: #ffeadb; }
-.tesbihat-page .tesbihat-prayer-row[data-vakit="aksam"] { --vakit-color: #d1426a; --vakit-tint: #fde6ed; }
-.tesbihat-page .tesbihat-prayer-row[data-vakit="yatsi"] { --vakit-color: #4a50b5; --vakit-tint: #e8e9fa; }
-
-.tesbihat-page .tesbihat-prayer-row[data-vakit] {
-    border-color: var(--vakit-color);
-    background: var(--vakit-tint);
-}
-
-.tesbihat-page .tesbihat-prayer-row[data-vakit]:hover {
-    border-color: var(--vakit-color);
-    background: var(--vakit-tint);
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--vakit-color) 28%, transparent);
-}
-
-.tesbihat-page .tesbihat-prayer-row[data-vakit] .tesbihat-prayer-icon {
-    color: #fff;
-    background: var(--vakit-color);
-}
-
-.tesbihat-page .tesbihat-prayer-row[data-vakit] .tesbihat-prayer-time {
-    border-left-color: var(--vakit-color);
-}
-
-.tesbihat-page .tesbihat-prayer-row[data-vakit].is-current {
-    border-color: var(--vakit-color);
-    box-shadow: 0 8px 22px color-mix(in srgb, var(--vakit-color) 35%, transparent);
-}
-
-.tesbihat-page .tesbihat-prayer-name {
-    display: flex;
-    flex: 1 1 auto;
     flex-direction: column;
+    align-items: center;
     min-width: 0;
+    white-space: nowrap;
+}
+
+.tesbihat-page .tesbihat-times-name {
+    color: var(--tb-muted);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.tesbihat-page .tesbihat-times-value {
+    margin-top: 5px;
     font-size: 21px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+/* İçinde bulunulan vakit zemin ya da çerçeveyle değil, yalnız koyu ve kalın yazıyla ayrılır. */
+.tesbihat-page .tesbihat-times-item.is-current > span {
+    color: var(--tb-text);
     font-weight: 700;
 }
 
-.tesbihat-page .tesbihat-prayer-name small {
-    margin-top: 2px;
+/* Kartın altından çıkan çekmece: kapalıyken yalnız düğmesi görünür, açılınca aşağı doğru uzar. */
+.tesbihat-page .tesbihat-times-drawer {
+    margin: calc(var(--times-radius) * -1) var(--times-inset) 0;
+    padding-top: var(--times-radius);
+    border: 1.5px solid #c9daf5;
+    border-top: 0;
+    border-radius: 0 0 var(--times-radius) var(--times-radius);
+    background: var(--tb-tint-soft);
+}
+
+.tesbihat-page .tesbihat-times-drawer[hidden] {
+    display: none;
+}
+
+.tesbihat-page .tesbihat-times-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.32s ease, visibility 0.32s;
+}
+
+.tesbihat-page .tesbihat-times-panel.is-open .tesbihat-times-more {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.tesbihat-page .tesbihat-times-more-body {
+    min-height: 0;
+    overflow: hidden;
+    text-align: center;
+}
+
+.tesbihat-page .tesbihat-times-extra {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 4px;
+    margin: 0;
+    padding: 14px 8px;
+    list-style: none;
+}
+
+.tesbihat-page .tesbihat-times-extra span,
+.tesbihat-page .tesbihat-times-extra strong {
+    display: block;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.tesbihat-page .tesbihat-times-extra span {
     color: var(--tb-muted);
     font-size: 15px;
     font-weight: 500;
 }
 
-.tesbihat-page .tesbihat-prayer-time {
-    flex: 0 0 auto;
-    padding-left: 20px;
-    border-left: 1px solid var(--tb-border);
-    font-size: 26px;
-    font-weight: 600;
+.tesbihat-page .tesbihat-times-extra strong {
+    margin-top: 3px;
+    font-size: 18px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
-.tesbihat-page .tesbihat-prayer-chevron {
-    flex: 0 0 auto;
+.tesbihat-page .tesbihat-times-extra-title {
+    margin: 0 14px;
+    padding-top: 12px;
+    border-top: 1px solid #dbe6f8;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.tesbihat-page .tesbihat-times-extra-title + .tesbihat-times-extra {
+    padding-top: 9px;
+}
+
+.tesbihat-page .tesbihat-times-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    gap: 6px;
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0 0 var(--times-radius) var(--times-radius);
     color: var(--tb-muted);
-    font-size: 18px;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Görünümü büyütmeden dokunma alanını aşağı doğru genişletir. */
+.tesbihat-page .tesbihat-times-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -12px;
+}
+
+.tesbihat-page .tesbihat-times-toggle i {
+    font-size: 0.8em;
+    transition: transform 0.32s ease;
+}
+
+.tesbihat-page .tesbihat-times-panel.is-open .tesbihat-times-toggle i {
+    transform: rotate(180deg);
+}
+
+.tesbihat-page .tesbihat-times-toggle:focus-visible {
+    outline: 2px solid var(--tb-primary);
+    outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-page .tesbihat-times-more,
+    .tesbihat-page .tesbihat-times-toggle i {
+        transition: none;
+    }
 }
 
 @media (max-width: 768px) {
     .tesbihat-page .tesbihat-hero {
-        margin-top: 10px;
-        padding: 18px 16px 14px;
+        padding: 16px 16px 14px;
         border-radius: 16px;
     }
 
@@ -269,8 +283,10 @@
         font-size: 30px;
     }
 
-    .tesbihat-page .tesbihat-hero-countdown {
-        padding-top: 4px;
+    .tesbihat-page .tesbihat-hero-location,
+    .tesbihat-page .tesbihat-hero-countdown-label,
+    .tesbihat-page .tesbihat-hero-date {
+        font-size: 14px;
     }
 
     .tesbihat-page .tesbihat-hero-countdown strong {
@@ -281,67 +297,48 @@
         font-size: 20px;
     }
 
-    .tesbihat-page .tesbihat-hero-dates {
-        margin-top: 15px;
+    .tesbihat-page .tesbihat-times-panel {
+        --times-inset: 14px;
+        --times-radius: 16px;
+        margin-top: 18px;
+    }
+
+    .tesbihat-page .tesbihat-times {
+        padding: 14px 10px;
+    }
+
+    .tesbihat-page .tesbihat-times-name {
         font-size: 14px;
     }
 
-    .tesbihat-page .tesbihat-location-bar {
-        gap: 8px;
+    .tesbihat-page .tesbihat-times-value {
+        font-size: min(17px, 4.8vw);
     }
 
-    .tesbihat-page .tesbihat-change-location {
-        min-height: 44px;
-        padding: 0 12px;
-        font-size: 16px;
+    .tesbihat-page .tesbihat-times-extra strong {
+        font-size: min(16px, 4.4vw);
     }
 
-    .tesbihat-page .tesbihat-change-location-pin {
-        font-size: 18px;
-    }
-
-    .tesbihat-page .tesbihat-change-location-action {
-        gap: 6px;
-        font-size: 15px;
-    }
-
-    .tesbihat-page .tesbihat-prayer-list {
-        margin-top: 15px;
-        gap: 10px;
-    }
-
-    .tesbihat-page .tesbihat-prayer-row {
-        gap: 12px;
-        min-height: 72px;
-        padding: 10px 14px 10px 14px;
-        border-radius: 14px;
-    }
-
-    .tesbihat-page .tesbihat-prayer-icon {
-        width: 46px;
-        height: 46px;
-        font-size: 20px;
-    }
-
-    .tesbihat-page .tesbihat-prayer-name {
-        font-size: 17px;
-    }
-
-    .tesbihat-page .tesbihat-prayer-name small {
+    .tesbihat-page .tesbihat-times-extra span,
+    .tesbihat-page .tesbihat-times-extra-title {
         font-size: 14px;
     }
 
-    .tesbihat-page .tesbihat-prayer-time {
-        padding-left: 12px;
-        font-size: 20px;
-    }
-
-    .tesbihat-page .tesbihat-prayer-chevron {
-        font-size: 15px;
+    .tesbihat-page .tesbihat-times-toggle {
+        height: 28px;
+        font-size: 13px;
     }
 }
 
 @media (max-width: 480px) {
+    .tesbihat-page .tesbihat-hero {
+        column-gap: 10px;
+    }
+
+    .tesbihat-page .tesbihat-hero-location {
+        gap: 5px;
+    }
+
     .tesbihat-page .tesbihat-hero-current h4 {
         font-size: 26px;
     }
@@ -352,15 +349,5 @@
 
     .tesbihat-page .tesbihat-hero-countdown small {
         font-size: 17px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tesbihat-page .tesbihat-prayer-row {
-        transition: none;
-    }
-
-    .tesbihat-page .tesbihat-prayer-row:hover {
-        transform: none;
     }
 }

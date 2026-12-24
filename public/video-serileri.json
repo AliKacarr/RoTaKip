@@ -1,0 +1,132 @@
+{
+  "guncelleme": "2026-12-24",
+  "seriler": {
+    "siyer": {
+      "baslik": "Siyer",
+      "kanalAdi": "Sözler Köşkü",
+      "oynatmaListesi": "PL-LCj5c6etGVqRf4LBS3tuZRjJc-kDBE6",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "9jO-19RhyCs",
+          "baslik": "İlk Vahiy ve İslam'ın Doğuşu",
+          "konu": "Peygamber Efendimiz'in (a.s.m.) kutlu yolculuğu ve Mekke'de ilk vahiy",
+          "sureSaniye": 2938
+        },
+        {
+          "no": 2,
+          "videoId": "84wbtzwrooE",
+          "baslik": "İslam'ın En Zor Günleri",
+          "konu": "Açıktan davet, ilk Müslümanlara yapılan zulümler ve Habeşistan'a hicret",
+          "sureSaniye": 3133
+        },
+        {
+          "no": 3,
+          "videoId": "-JDnzlgqIC0",
+          "baslik": "Hz. Hamza ve Hz. Ömer'in Müslüman Oluşu",
+          "konu": "İnançların açıkça ilan edilmesi ve müşriklerin ambargosu",
+          "sureSaniye": 2946
+        },
+        {
+          "no": 4,
+          "videoId": "c5f3p3H_FuI",
+          "baslik": "Resûlullah'ın En Zor Günü",
+          "konu": "Taif'te yaşananlar, Miraç mucizesi ve Akabe biatları",
+          "sureSaniye": 2918
+        },
+        {
+          "no": 5,
+          "videoId": "EJaXdI7wob4",
+          "baslik": "Ödül Avcıları Resûlullah'ın Peşinde",
+          "konu": "Medine'ye hicret, muhacir ve ensar kardeşliği",
+          "sureSaniye": 3184
+        },
+        {
+          "no": 6,
+          "videoId": "0-4STSwIL9U",
+          "baslik": "Ebu Cehil'in Son Sözü ve Bedir Savaşı",
+          "konu": "Bedir Savaşı ve Kaynukaoğullarının Medine'den sürülüşü",
+          "sureSaniye": 2925
+        },
+        {
+          "no": 7,
+          "videoId": "SsmjpWYuTZA",
+          "baslik": "Uhud Savaşı",
+          "konu": "Uhud'daki cesaret ve fedakârlık, Benî Nadîr'in Medine'den sürülüşü",
+          "sureSaniye": 3237
+        },
+        {
+          "no": 8,
+          "videoId": "FiXUZmp50ag",
+          "baslik": "Hendek Savaşı",
+          "konu": "İfk Hadisesi ve Hendek Savaşı",
+          "sureSaniye": 3555
+        },
+        {
+          "no": 9,
+          "videoId": "emK0ikw_8rE",
+          "baslik": "Peygamberimizden Dünya Liderlerine Mektup",
+          "konu": "Davet mektupları, Hudeybiye Antlaşması ve Hayber",
+          "sureSaniye": 3581
+        },
+        {
+          "no": 10,
+          "videoId": "0vCzJJyqSiY",
+          "baslik": "Mekke'nin Fethi ve Halid bin Velid'in Savaş Taktiği",
+          "konu": "Mute Savaşı, Mekke'nin fethi ve büyük af",
+          "sureSaniye": 3869
+        },
+        {
+          "no": 11,
+          "videoId": "U9W5x6lm--Y",
+          "baslik": "Medine'de Hüzün Vakti",
+          "konu": "Peygamber Efendimiz'in (a.s.m.) son günleri ve vefatı",
+          "sureSaniye": 2469
+        }
+      ]
+    },
+    "dort-halife": {
+      "baslik": "Dört Halife",
+      "kanalAdi": "Sözler Köşkü",
+      "oynatmaListesi": "PL-LCj5c6etGWMg3gREQmadRA-xFYct7EQ",
+      "items": [
+        {
+          "no": 0,
+          "videoId": "IKCuqBY4M8Y",
+          "baslik": "Dört Halife Serisi Fragmanı",
+          "konu": "Resûlullah'tan (a.s.m.) sonra ümmeti neler bekliyordu?",
+          "sureSaniye": 265,
+          "tanitim": true
+        },
+        {
+          "no": 1,
+          "videoId": "VV3941coVn0",
+          "baslik": "Hz. Ebu Bekir'in Hayatı",
+          "konu": "Resûlullah'ın (a.s.m.) ardından ümmeti ayakta tutan mücadelesi",
+          "sureSaniye": 2682
+        },
+        {
+          "no": 2,
+          "videoId": "TjM9wlLoitY",
+          "baslik": "Hz. Ömer'in Hayatı",
+          "konu": "Adaleti ve Kudüs'ün fethi",
+          "sureSaniye": 2319
+        },
+        {
+          "no": 3,
+          "videoId": "gv_NoVNx_8k",
+          "baslik": "Hz. Osman'ın Hayatı",
+          "konu": "Kuşatma altındaki son günleri ve şehadeti",
+          "sureSaniye": 2056
+        },
+        {
+          "no": 4,
+          "videoId": "7_WwduW2VEw",
+          "baslik": "Hz. Ali'nin Halifelik Döneminde Yaşananlar",
+          "konu": "Cemel ve Sıffin olayları, sahabelerin fedakârlığı",
+          "sureSaniye": 2319
+        }
+      ]
+    }
+  }
+}

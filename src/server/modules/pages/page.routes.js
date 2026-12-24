@@ -39,7 +39,7 @@ const SHELL_PAGE_META = Object.freeze({
   },
   '/sayfam': {
     title: 'RoTaKip · Sayfam',
-    description: 'RoTaKip Sayfam: hesabın, grupların ve kaydettiklerin tek yerde.'
+    description: 'RoTaKip Sayfam: hesabınız, gruplarınız ve kaydettikleriniz tek yerde.'
   },
   '/kitaplik': {
     title: 'RoTaKip · Kitaplık',
@@ -80,6 +80,8 @@ function registerProtectedPageRoutes(app, { publicPath, requireSiteActivityAdmin
     sendHtmlFile(res, publicPath, 'admin.html');
   });
 }
+
+const LEGACY_TEFEKKUR_TOOLS = new Set(['zikirmatik', 'kible', 'imsakiye', 'camiler']);
 
 function appendQueryString(pathname, query) {
   const params = new URLSearchParams();
@@ -249,6 +251,14 @@ function registerPublicPageRoutes(app, { publicPath, imageProxyLimiter }) {
   // Eski Makaleler adresi (paylaşılmış linkler): sorgu korunarak Kitaplık'a kalıcı yönlendirilir.
   app.get('/makaleler', (req, res) => {
     return res.redirect(301, appendQueryString('/kitaplik', req.query));
+  });
+
+  // Tesbihat › Araçlar eskiden Tefekkür'deydi: /tefekkur?bolum=zikirmatik → /tesbihat?arac=zikirmatik (ana ekran araçları,
+  // eski uygulama sürümleri). Kabuk da aynı yönlendirmeyi yapar (public/app/route-config.js legacyRedirectPath).
+  app.get('/tefekkur', (req, res, next) => {
+    const section = typeof req.query.bolum === 'string' ? req.query.bolum : '';
+    if (!LEGACY_TEFEKKUR_TOOLS.has(section)) return next();
+    return res.redirect(301, `/tesbihat?arac=${section}`);
   });
 
   app.get(['/tesbihat', '/videolar', '/tefekkur', '/kitaplik', '/sayfam'], (req, res) => {

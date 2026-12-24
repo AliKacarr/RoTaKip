@@ -589,7 +589,7 @@
         const plain = button.classList.contains('videos-subscribe-plain');
         button.classList.toggle('is-subscribed', subscribed);
         button.setAttribute('aria-pressed', subscribed ? 'true' : 'false');
-        button.setAttribute('aria-label', subscribed ? `${label} kanalına abonesin; abonelikten çıkmak için dokun` : `${label} kanalına abone ol`);
+        button.setAttribute('aria-label', subscribed ? `${label} kanalına abonesiniz; abonelikten çıkmak için dokunun` : `${label} kanalına abone ol`);
         button.innerHTML = subscribed ? subscribedContent(short, labeled, plain) : 'Abone ol';
     }
 
@@ -601,7 +601,7 @@
         const plain = className.includes('videos-subscribe-plain');
         const classes = `videos-subscribe${className ? ` ${className}` : ''}${subscribed ? ' is-subscribed' : ''}`;
         const label = ns.escape(ns.channelLabel(channelId));
-        const ariaLabel = subscribed ? `${label} kanalına abonesin; abonelikten çıkmak için dokun` : `${label} kanalına abone ol`;
+        const ariaLabel = subscribed ? `${label} kanalına abonesiniz; abonelikten çıkmak için dokunun` : `${label} kanalına abone ol`;
         return `<button type="button" class="${classes}" data-action="subscribe-toggle" data-channel-id="${ns.escape(channelId)}" aria-pressed="${subscribed ? 'true' : 'false'}" aria-label="${ariaLabel}"${short && subscribed ? ' hidden' : ''}>${subscribed ? subscribedContent(short, labeled, plain) : 'Abone ol'}</button>`;
     };
 

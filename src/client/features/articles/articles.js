@@ -556,7 +556,7 @@
         }
 
         showSavedEmpty() {
-            this.showStatus('Henüz kaydettiğin makale yok. Makale kartlarındaki yer imi simgesine dokunarak kaydedebilirsin.');
+            this.showStatus('Henüz kaydettiğiniz makale yok. Makale kartlarındaki yer imi simgesine dokunarak kaydedebilirsiniz.');
         }
 
         toggleSaved(article) {

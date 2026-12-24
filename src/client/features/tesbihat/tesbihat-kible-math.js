@@ -5,7 +5,7 @@
 // - Güneşin kıble yönünde / tam tersinde olduğu anlar (güneşle doğrulama)
 // - deviceorientation açılarından (alpha/beta/gamma) telefonun üst kenarının ve arka yüzünün baktığı yön
 (function () {
-    const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
+    const ns = window.RoTaKipTesbihat = window.RoTaKipTesbihat || {};
 
     const KAABA = Object.freeze({ latitude: 21.4225, longitude: 39.8262 });
     const EARTH_RADIUS_KM = 6371.0088;

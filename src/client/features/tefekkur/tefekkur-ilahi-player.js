@@ -2,7 +2,7 @@
     const ns = window.RoTaKipTefekkur;
     const edge = window.RoTaKipMiniEdge;
 
-    // YouTube sahnesi fabrikası (`ns.createYoutubeStage`): İlahiler ve Kur'an-ı Kerim bölümleri birer örnek kullanır.
+    // YouTube sahnesi fabrikası (`ns.createYoutubeStage`): İlahiler, Kur'an-ı Kerim ve video serileri (Siyer, Dört Halife) birer örnek kullanır.
     // Her örnek tek bir YouTube iframe'i, `document.body`'ye bağlı kalıcı bir "sahne" içinde yaşatır.
     // Sekme görünümü DOM'dan sökülünce iframe taşınmaz (taşınan iframe baştan yüklenir). Sahne iki durumdadır:
     //  - full: İlahi sayfasındaki yer tutucunun (slot) üstüne oturur (`absolute`, belge koordinatı); kaydırma
@@ -71,6 +71,7 @@
         let edgeTab = null;
         let handlers = {};
         let info = { title: '', channel: '' };
+        let color = '';
         let progressTimer = 0;
 
         // Mini oynatıcının altındaki başlık ve kanal satırı.
@@ -78,6 +79,11 @@
             if (!element) return;
             element.querySelector('.tefekkur-ilahi-mini-info strong').textContent = info.title;
             element.querySelector('.tefekkur-ilahi-mini-info span').textContent = info.channel;
+        }
+
+        // Mini oynatıcının ilerleme çizgisinin rengi (birden çok bölüme hizmet eden sahnede bölümle değişir).
+        function applyColor() {
+            if (stage && color) stage.style.setProperty('--ilahi-color', color);
         }
 
         // Mini oynatıcının alt kenarındaki ilerleme çizgisi; yalnız mini hâldeyken izlenir.
@@ -342,6 +348,7 @@
             currentStart = Math.max(0, Math.floor(Number(startSeconds) || 0));
             const initialStart = currentStart;
             stage = stage || createStage();
+            applyColor();
             const attempt = loadApi().then(YT => new Promise((resolve, reject) => {
                 const timer = window.setTimeout(() => reject(new Error('Oynatıcı hazırlanamadı')), API_TIMEOUT_MS);
                 player = new YT.Player(stage.querySelector('.tefekkur-ilahi-host'), {
@@ -504,6 +511,10 @@
             // Videoyu verilen saniyeye sarar (çalma/duraklatma durumu korunur).
             seekTo(seconds) {
                 if (ready) player.seekTo(Math.max(0, Number(seconds) || 0), true);
+            },
+            setColor(value) {
+                color = value || '';
+                applyColor();
             },
             setInfo(title, channel) {
                 info = { title: title || '', channel: channel || '' };

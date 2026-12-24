@@ -266,7 +266,7 @@
     }
 
     // Zikirmatik ana ekran aracı (ZikirmatikWidget*.java): sayaç uygulamadaki Zikirmatik ile ortaktır. Asıl kayıt
-    // uygulamadadır (ZikirmatikWidgetData); tefekkur-zikirmatik.js her değişiklikte kaydın tamamını yazar (save),
+    // uygulamadadır (ZikirmatikWidgetData); tesbihat-zikirmatik.js her değişiklikte kaydın tamamını yazar (save),
     // ekran açılınca ve uygulamaya dönülünce okur (read). Bu yöntemleri bilmeyen eski derlemelerde tanımlanmaz.
     if (PrayerWidget && typeof PrayerWidget.zikirmatik === 'function') {
         window.RoTaKipZikirmatikWidget = {

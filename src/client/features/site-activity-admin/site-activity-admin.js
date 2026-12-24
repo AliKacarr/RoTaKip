@@ -225,6 +225,16 @@ function createRefreshButton(button) {
             return (vakit || 'Bir namaz') + ' için tesbihat türleri açıldı';
           case 'reader':
             return (vakit || 'Bir namaz') + ' ' + (tur || 'tesbihatı') + ' açıldı';
+          case 'zikirmatik':
+            return 'Tesbihat: Zikirmatik açıldı';
+          case 'kible':
+            return 'Tesbihat: Kıble açıldı';
+          case 'imsakiye':
+            return 'Tesbihat: İmsakiye açıldı';
+          case 'camiler':
+            return 'Tesbihat: Camiler açıldı';
+          case 'dini-gunler':
+            return 'Tesbihat: Dini Günler açıldı';
           default:
             return 'Tesbihat sekmesi açıldı';
         }
@@ -243,9 +253,12 @@ function createRefreshButton(button) {
           'kuran-radyo': 'Diyanet Kur\'an Radyo',
           'risalet-radyo': 'Diyanet Risalet Radyo',
           kuran: 'Kur\'an-ı Kerim',
+          siyer: 'Siyer',
+          'dort-halife': 'Dört Halife',
           kaydedilenler: 'Kaydedilenler',
           kible: 'Kıble',
-          imsakiye: 'İmsakiye'
+          imsakiye: 'İmsakiye',
+          camiler: 'Camiler'
         };
         const modeLabels = { metin: 'metin', resim: 'resim' };
         const label = sectionLabels[log.section] || 'Bir bölüm';

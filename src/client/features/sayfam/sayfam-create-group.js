@@ -70,7 +70,7 @@
             </label>
             <label class="sayfam-field">
                 <span>Açıklama</span>
-                <textarea name="description" maxlength="200" rows="3" placeholder="İstersen kısa bir açıklama yaz"></textarea>
+                <textarea name="description" maxlength="200" rows="3" placeholder="İsterseniz kısa bir açıklama yazın"></textarea>
             </label>
             <label class="sayfam-field">
                 <span>Görünürlük</span>
@@ -186,7 +186,7 @@
                 navigate(`/grup/${encodeURIComponent(result.group.groupId)}/`);
             } catch (error) {
                 console.error('Grup oluşturma hatası:', error);
-                showMessage(form, 'Grup oluşturulurken bir hata oluştu. İnternet bağlantını kontrol et.');
+                showMessage(form, 'Grup oluşturulurken bir hata oluştu. İnternet bağlantınızı kontrol edin.');
                 setBusy(form, false);
             }
         });

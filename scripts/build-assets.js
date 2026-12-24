@@ -125,11 +125,12 @@ const bundles = {
   },
   tesbihat: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tesbihat'),
-    css: ['tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'location-picker.css', 'tesbihat-reader.css', 'tesbihat-settings.css', '../../shared/share-studio.css'],
+    css: ['../../shared/bottom-sheet.css', 'tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'tesbihat-tools.css', 'tesbihat-tool-page.css', 'tesbihat-zikirmatik.css', 'tesbihat-kible.css', 'tesbihat-imsakiye.css', 'tesbihat-camiler.css', 'tesbihat-dini-gunler.css', 'location-picker.css', 'tesbihat-reader.css', 'tesbihat-settings.css', '../../shared/share-studio.css'],
     // Günün Ayeti kartının paylaşım görseli ve penceresi Tefekkür ile ortaktır (shared/quote-card.js, share-studio.js).
     js: [
       '../../shared/quote-card.js',
       '../../shared/share-studio.js',
+      '../../shared/bottom-sheet.js',
       'tesbihat-utils.js',
       'tesbihat-store.js',
       'prayer-schedule.js',
@@ -139,6 +140,13 @@ const bundles = {
       'tesbihat-reader.js',
       'tesbihat-settings.js',
       'tesbihat-health.js',
+      'tesbihat-zikirmatik.js',
+      'tesbihat-kible-math.js',
+      'tesbihat-kible.js',
+      'tesbihat-imsakiye.js',
+      'tesbihat-camiler.js',
+      'tesbihat-dini-gunler-data.js',
+      'tesbihat-dini-gunler.js',
       'tesbihat-tab.js'
     ]
   },
@@ -164,14 +172,13 @@ const bundles = {
   },
   tefekkur: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tefekkur'),
-    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-tools.css', 'tefekkur-kible.css', 'tefekkur-imsakiye.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', '../../shared/share-studio.css'],
+    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-radio.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', 'tefekkur-seri.css', '../../shared/share-studio.css'],
     js: [
       'tefekkur-core.js',
       '../../shared/quote-card.js',
       '../../shared/share-studio.js',
       'tefekkur-share.js',
       'tefekkur-slider.js',
-      'tefekkur-zikirmatik.js',
       'tefekkur-radio.js',
       'tefekkur-favorites.js',
       'tefekkur-ilahi-queue.js',
@@ -180,9 +187,8 @@ const bundles = {
       'tefekkur-ilahi.js',
       'tefekkur-kuran-progress.js',
       'tefekkur-kuran.js',
-      'tefekkur-kible-math.js',
-      'tefekkur-kible.js',
-      'tefekkur-imsakiye.js',
+      'tefekkur-seri-progress.js',
+      'tefekkur-seri.js',
       'tefekkur-tab.js'
     ]
   },

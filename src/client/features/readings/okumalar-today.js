@@ -114,12 +114,12 @@
       const upcoming = metrics().leagueProgress(after.total);
       window.showOkumalarCelebration?.({
         kind: 'league',
-        title: `${nextLeague.name} ligine yükseldin!`,
-        message: `${formatNumber(after.total)} okuma gününe ulaştın. Böyle devam!`,
+        title: `${nextLeague.name} ligine yükseldiniz!`,
+        message: `${formatNumber(after.total)} okuma gününe ulaştınız. Böyle devam!`,
         league: {
           from: { name: previousLeague.name, image: `/images/${previousLeague.img}` },
           to: { name: nextLeague.name, image: `/images/${nextLeague.img}`, colors: [nextLeague.color1, nextLeague.color2] },
-          hint: upcoming?.next ? `Sıradaki lig ${upcoming.next.name}: ${formatNumber(upcoming.remaining)} gün kaldı` : 'En üst lige ulaştın!'
+          hint: upcoming?.next ? `Sıradaki lig ${upcoming.next.name}: ${formatNumber(upcoming.remaining)} gün kaldı` : 'En üst lige ulaştınız!'
         }
       });
     } else if (after.streak > before.streak && MILESTONES.includes(after.streak)) {
@@ -127,15 +127,15 @@
         kind: 'streak',
         icon: '🔥',
         title: `${after.streak} günlük seri!`,
-        message: 'Düzenli okumak en güzel alışkanlık. Zinciri kırma!'
+        message: 'Düzenli okumak en güzel alışkanlık. Zinciri kırmayın!'
       });
     } else if (date === metrics().todayKey()) {
       window.showOkumalarCelebration?.({
         kind: 'daily',
         icon: '✓',
-        title: 'Bugünkü okumanı tamamladın',
+        title: 'Bugünkü okumanızı tamamladınız',
         streak: after.streak,
-        message: 'günlük okuma serin oldu!',
+        message: 'günlük okuma seriniz oldu!',
         autoClose: 4000
       });
     }
@@ -254,7 +254,7 @@
     content.className = 'ok-goal';
     content.noValidate = true;
     content.innerHTML = `
-      <p class="ok-goal-intro">Her gün <strong>${esc(read.label || 'okuma')}</strong> için kendine bir hedef koy. Günlük okumanı tamamlayarak serini ve ligini artırabilirsin.</p>
+      <p class="ok-goal-intro">Her gün <strong>${esc(read.label || 'okuma')}</strong> için kendinize bir hedef koyun. Günlük okumanızı tamamlayarak serinizi ve liginizi artırabilirsiniz.</p>
       <div class="ok-goal-chips" role="group" aria-label="Hazır hedefler">
         ${presets.map(value => `<button type="button" class="ok-goal-chip${value === current ? ' is-selected' : ''}" data-goal="${value}" aria-pressed="${value === current}">${formatNumber(value)} ${esc(unitShort(unit))}</button>`).join('')}
       </div>
@@ -1226,7 +1226,7 @@
     const progress = metrics().leagueProgress(total);
     const caption = progress && progress.next
       ? `${esc(progress.next.name)} ligine <strong>${progress.remaining}</strong> gün kaldı`
-      : 'En üst ligdesin, maşallah!';
+      : 'En üst ligdesiniz, maşallah!';
     card.innerHTML = `
       <div class="ok-card-head">
         <h3 class="ok-card-title">İstatistiklerim</h3>
@@ -1290,7 +1290,7 @@
     const content = document.createElement('div');
     content.className = 'ok-ladder';
     content.innerHTML = `
-      <p class="ok-ladder-intro"><strong>${esc(read.label)}</strong> alışkanlığını tamamladıkça toplam okuma gününüz artar ve daha üst liglere yükselebilirsin.</p>
+      <p class="ok-ladder-intro"><strong>${esc(read.label)}</strong> alışkanlığını tamamladıkça toplam okuma gününüz artar ve daha üst liglere yükselebilirsiniz.</p>
       <ol class="ok-ladder-list">
         ${leagues.map((league, index) => {
           const isCurrent = current && league.name === current.name;

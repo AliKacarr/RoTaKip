@@ -408,9 +408,9 @@
 
         renderEnd() {
             if (this.scroller.querySelector('.videos-short-end')) return;
-            let message = this.items.length ? 'Tüm shorts\'ların sonuna geldin.' : 'Henüz short yok.';
-            if (this.channelIds.size > 1) message = this.items.length ? 'Seçtiğin kanallardaki shorts\'ların sonuna geldin.' : 'Seçtiğin kanallarda henüz short yok.';
-            else if (this.channelId) message = this.items.length ? 'Bu kanaldaki shorts\'ların sonuna geldin.' : 'Bu kanalda henüz short yok.';
+            let message = this.items.length ? 'Tüm shorts\'ların sonuna geldiniz.' : 'Henüz short yok.';
+            if (this.channelIds.size > 1) message = this.items.length ? 'Seçtiğiniz kanallardaki shorts\'ların sonuna geldiniz.' : 'Seçtiğiniz kanallarda henüz short yok.';
+            else if (this.channelId) message = this.items.length ? 'Bu kanaldaki shorts\'ların sonuna geldiniz.' : 'Bu kanalda henüz short yok.';
             this.scroller.insertAdjacentHTML('beforeend', `<div class="videos-short-end">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                 <p>${message}</p>

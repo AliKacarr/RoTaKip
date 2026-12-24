@@ -71,6 +71,16 @@ export const ROUTE_ASSETS = Object.freeze({
   library: { scripts: ['articles.min.js'], styles: ['articles.min.css'] }
 });
 
+// Tesbihat › Araçlar eskiden Tefekkür sekmesindeydi (/tefekkur?bolum=zikirmatik…); eski adresler (ana ekran araçları,
+// kısayollar, paylaşılan bağlantılar) yeni yerine gider: /tesbihat?arac=… Sunucu da aynı yönlendirmeyi yapar (page.routes.js).
+export const TESBIHAT_TOOLS = Object.freeze(['zikirmatik', 'kible', 'imsakiye', 'camiler']);
+
+export function legacyRedirectPath(pathname, search = '') {
+  if (String(pathname).replace(/\/+$/, '').toLowerCase() !== '/tefekkur') return null;
+  const section = new URLSearchParams(search).get('bolum');
+  return TESBIHAT_TOOLS.includes(section) ? `/tesbihat?arac=${section}` : null;
+}
+
 const GROUP_ROUTE_PATTERN = /^\/grup\/([^/]+)\/?$/i;
 
 export function decodeGroupId(value) {

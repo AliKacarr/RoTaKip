@@ -66,7 +66,7 @@
 
   function colorOptions() {
     const custom = `<button type="button" class="hero-theme-option is-custom" data-hero-custom role="radio" aria-checked="false"
-      aria-label="Renk seç" title="Kendi rengini seç"><span class="hero-theme-swatch"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><i class="fa-solid fa-check hero-theme-check" aria-hidden="true"></i></button>`;
+      aria-label="Renk seç" title="Kendi renginizi seçin"><span class="hero-theme-swatch"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><i class="fa-solid fa-check hero-theme-check" aria-hidden="true"></i></button>`;
     return custom + hero().COLORS.map(color => option(
       color.key,
       color.label,
@@ -76,12 +76,12 @@
 
   function ownImageOptions() {
     const upload = `<button type="button" class="hero-theme-option is-upload" data-hero-own data-hero-upload ${uploading ? 'disabled' : ''}
-      aria-label="Kapak resmi yükle" title="Cihazından kapak resmi yükle">
+      aria-label="Kapak resmi yükle" title="Cihazınızdan kapak resmi yükleyin">
       <span class="hero-theme-swatch"><i class="fa-solid ${uploading ? 'fa-spinner fa-spin' : 'fa-arrow-up-from-bracket'}" aria-hidden="true"></i><span>${uploading ? 'Yükleniyor' : 'Yükle'}</span></span>
     </button>`;
     const own = uploadedSrc()
-      ? `<span class="hero-theme-own" data-hero-own>${option('yuklenen', 'Yüklediğin kapak', imageInner(uploadedSrc(), false))}
-          <button type="button" class="hero-theme-remove" data-hero-remove aria-label="Yüklediğin kapağı kaldır" title="Kaldır"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>`
+      ? `<span class="hero-theme-own" data-hero-own>${option('yuklenen', 'Yüklediğiniz kapak', imageInner(uploadedSrc(), false))}
+          <button type="button" class="hero-theme-remove" data-hero-remove aria-label="Yüklediğiniz kapağı kaldır" title="Kaldır"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>`
       : '';
     const photo = hasGroupPhoto()
       ? option('gorsel', 'Grup resmi', `${imageInner(window.safeImageSrc(group().groupImage, ''), false)}<span class="hero-theme-badge">Grup resmi</span>`, 'data-hero-own')
@@ -324,7 +324,7 @@
   async function upload(file) {
     if (!file || uploading) return;
     if (!/^image\//i.test(file.type)) {
-      window.showNotification?.('Lütfen bir resim dosyası seç', 'error');
+      window.showNotification?.('Lütfen bir resim dosyası seçin', 'error');
       return;
     }
     uploading = true;
@@ -357,7 +357,7 @@
     if (saving || uploading) return;
     const confirmed = await window.okumalarAskConfirm?.({
       title: 'Kapak resmini kaldır',
-      text: 'Yüklediğin kapak resmi kaldırılsın mı?',
+      text: 'Yüklediğiniz kapak resmi kaldırılsın mı?',
       confirmLabel: 'Kaldır'
     });
     if (!confirmed || saving || uploading) return;

@@ -1,5 +1,7 @@
+// Tesbihat › Araçlar › Zikirmatik (`/tesbihat?arac=zikirmatik`; Android Zikirmatik aracı da bu adresi açar).
+// Kayıt anahtarları (`rotakip:tefekkur-zikirmatik…`) eski adlarıyla kalır: kullanıcıların sayaçları korunur.
 (function () {
-    const ns = window.RoTaKipTefekkur;
+    const ns = window.RoTaKipTesbihat;
     const STATE_STORAGE_KEY = 'rotakip:tefekkur-zikirmatik';
     const VIBRATION_STORAGE_KEY = 'rotakip:tefekkur-vibration';
     const TARGETS = Object.freeze([33, 99, 100, 500, 1000, 0]);
@@ -46,26 +48,26 @@
     }
 
     function queryElements() {
-        const view = document.querySelector('.tefekkur-view[data-view="zikirmatik"]');
+        const view = document.querySelector('.tesbihat-tool-view[data-view="zikirmatik"]');
         return {
             view,
-            subtitle: document.getElementById('tefekkurZikirSubtitle'),
-            presets: view.querySelector('.tefekkur-zikir-presets'),
-            arabic: document.getElementById('tefekkurZikirArabic'),
-            edit: document.getElementById('tefekkurZikirEdit'),
-            input: document.getElementById('tefekkurZikirInput'),
-            card: view.querySelector('.tefekkur-zikir-card'),
-            tap: document.getElementById('tefekkurZikirTap'),
-            progress: view.querySelector('.tefekkur-zikir-ring-progress'),
-            count: document.getElementById('tefekkurZikirCount'),
-            target: document.getElementById('tefekkurZikirTarget'),
-            laps: document.getElementById('tefekkurZikirLaps'),
-            total: document.getElementById('tefekkurZikirTotal'),
-            targets: Array.from(view.querySelectorAll('.tefekkur-zikir-targets [data-target]')),
-            reset: document.getElementById('tefekkurZikirReset'),
-            clear: document.getElementById('tefekkurZikirClear'),
-            vibration: document.getElementById('tefekkurZikirVibration'),
-            widget: document.getElementById('tefekkurZikirWidget')
+            subtitle: document.getElementById('tesbihatZikirSubtitle'),
+            presets: view.querySelector('.tesbihat-zikir-presets'),
+            arabic: document.getElementById('tesbihatZikirArabic'),
+            edit: document.getElementById('tesbihatZikirEdit'),
+            input: document.getElementById('tesbihatZikirInput'),
+            card: view.querySelector('.tesbihat-zikir-card'),
+            tap: document.getElementById('tesbihatZikirTap'),
+            progress: view.querySelector('.tesbihat-zikir-ring-progress'),
+            count: document.getElementById('tesbihatZikirCount'),
+            target: document.getElementById('tesbihatZikirTarget'),
+            laps: document.getElementById('tesbihatZikirLaps'),
+            total: document.getElementById('tesbihatZikirTotal'),
+            targets: Array.from(view.querySelectorAll('.tesbihat-zikir-targets [data-target]')),
+            reset: document.getElementById('tesbihatZikirReset'),
+            clear: document.getElementById('tesbihatZikirClear'),
+            vibration: document.getElementById('tesbihatZikirVibration'),
+            widget: document.getElementById('tesbihatZikirWidget')
         };
     }
 

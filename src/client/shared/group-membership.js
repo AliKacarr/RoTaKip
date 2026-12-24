@@ -115,19 +115,19 @@
         };
 
         if (status.member?.active) {
-            render('Bu grubun üyesisin.', '<button type="button" class="gm-button is-primary" data-go>Gruba git</button>');
+            render('Bu grubun üyesisiniz.', '<button type="button" class="gm-button is-primary" data-go>Gruba git</button>');
         } else if (status.member) {
-            render('Bu grupta pasif üyesin. Yeniden aktif olmak için grup yöneticinle iletişime geç.', '<button type="button" class="gm-button" data-close>Tamam</button>');
+            render('Bu grupta pasif üyesiniz. Yeniden aktif olmak için grup yöneticinizle iletişime geçin.', '<button type="button" class="gm-button" data-close>Tamam</button>');
         } else if (status.invitation) {
-            const inviter = status.invitation.invitedByName ? `<strong>${escapeHtml(status.invitation.invitedByName)}</strong> seni bu gruba davet etti.` : 'Bu gruba davet edildin.';
+            const inviter = status.invitation.invitedByName ? `<strong>${escapeHtml(status.invitation.invitedByName)}</strong> sizi bu gruba davet etti.` : 'Bu gruba davet edildiniz.';
             render(inviter, '<button type="button" class="gm-button" data-reject>Reddet</button><button type="button" class="gm-button is-primary" data-accept>Daveti kabul et</button>');
         } else if (status.request) {
-            render('Katılma isteğin yöneticinin onayını bekliyor. Onaylanınca grup Sayfam\'da görünür.', '<button type="button" class="gm-button" data-cancel-request>İsteği geri çek</button><button type="button" class="gm-button is-primary" data-close>Tamam</button>');
+            render('Katılma isteğiniz yöneticinin onayını bekliyor. Onaylanınca grup Sayfam\'da görünür.', '<button type="button" class="gm-button" data-cancel-request>İsteği geri çek</button><button type="button" class="gm-button is-primary" data-close>Tamam</button>');
         } else {
             render(
                 group.visibility === 'private'
-                    ? 'Bu grup gizli. Katılma isteği gönder; yönetici onaylayınca gruba girebilirsin.'
-                    : 'Katılma isteği gönder; yönetici onaylayınca grubun üyesi olursun.',
+                    ? 'Bu grup gizli. Katılma isteği gönderin; yönetici onaylayınca gruba girebilirsiniz.'
+                    : 'Katılma isteği gönderin; yönetici onaylayınca grubun üyesi olursunuz.',
                 '<button type="button" class="gm-button is-primary" data-request>Katılma isteği gönder</button>'
             );
         }
@@ -150,7 +150,7 @@
                         goToGroup(group.groupId);
                         return;
                     }
-                    render('İsteğin gönderildi. Yönetici onaylayınca grup Sayfam\'da görünür.', '<button type="button" class="gm-button is-primary" data-close>Tamam</button>');
+                    render('İsteğiniz gönderildi. Yönetici onaylayınca grup Sayfam\'da görünür.', '<button type="button" class="gm-button is-primary" data-close>Tamam</button>');
                     window.dispatchEvent(new CustomEvent('rotakip:membership-changed', { detail: { groupId: group.groupId } }));
                 } else if (button.matches('[data-cancel-request]')) {
                     busy(true);
@@ -189,7 +189,7 @@
         form.className = 'gm-body join-code-form';
         form.noValidate = true;
         form.innerHTML = `
-            <p class="join-code-intro">Grup yöneticisinin paylaştığı davet linkini yapıştır ya da linkin sonundaki <strong>8 karakterlik</strong> kodu yaz.</p>
+            <p class="join-code-intro">Grup yöneticisinin paylaştığı davet linkini yapıştırın ya da linkin sonundaki <strong>8 karakterlik</strong> kodu yazın.</p>
             <label class="join-code-field">
                 <span class="join-code-label">Davet linki ya da kodu</span>
                 <input type="text" class="join-code-input" name="code" placeholder="ABCD 2345" maxlength="80"
@@ -236,7 +236,7 @@
                 const isMember = (window.RoTaKipAccount?.current?.().groups || [])
                     .some(group => group.groupId === data.group.groupId && group.active);
                 submit.dataset.member = isMember ? 'true' : '';
-                submit.textContent = isMember ? 'Zaten üyesin · Gruba git' : 'Gruba katıl';
+                submit.textContent = isMember ? 'Zaten üyesiniz · Gruba git' : 'Gruba katıl';
                 message(form, '');
             } catch (error) {
                 if (sequence !== previewSequence) return;
@@ -300,7 +300,7 @@
         const content = document.createElement('div');
         content.className = 'gm-body';
         content.innerHTML = `
-            <p class="gm-text">RoTaKip hesabı olan birini kullanıcı adıyla bul ve davet et. Davet, kişinin Sayfam'ında görünür; kabul edince gruba katılır.</p>
+            <p class="gm-text">RoTaKip hesabı olan birini kullanıcı adıyla bulun ve davet edin. Davet, kişinin Sayfam'ında görünür; kabul edince gruba katılır.</p>
             <label class="gm-search">
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 <input type="search" name="q" placeholder="Kullanıcı adı (en az 3 harf)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" enterkeyhint="search">
@@ -404,7 +404,7 @@
 
     // Seçilen süreye göre linkin son geçerlilik anı (sunucu da oluşturma anından itibaren gün sayar).
     function durationExpiryText(days) {
-        if (!(days > 0)) return 'Süresiz: sen kapatana ya da yenileyene kadar geçerli.';
+        if (!(days > 0)) return 'Süresiz: siz kapatana ya da yenileyene kadar geçerli.';
         const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
         const day = date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
         const time = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -418,7 +418,7 @@
     }
 
     function shareText(groupName, link) {
-        return `*${groupName || 'Okuma grubumuza'}* davetlisin! RoTaKip'te gruba katılmak için linke dokun:\n${linkUrl(link)}\n\nUygulamada: Sayfam › Davet linkim var › ${link.code.slice(0, 4)} ${link.code.slice(4)}`;
+        return `*${groupName || 'Okuma grubumuza'}* davetlisiniz! RoTaKip'te gruba katılmak için linke dokunun:\n${linkUrl(link)}\n\nUygulamada: Sayfam › Davet linkim var › ${link.code.slice(0, 4)} ${link.code.slice(4)}`;
     }
 
     function openGroupLink(groupId, groupName) {
@@ -433,7 +433,7 @@
         function render(link) {
             if (!link) {
                 content.innerHTML = `
-                    <p class="gm-text">Linki alan, giriş yapmış herkes onay beklemeden gruba katılır. Linki yalnız grubuna katılmasını istediğin kişilerle paylaş.</p>
+                    <p class="gm-text">Linki alan, giriş yapmış herkes onay beklemeden gruba katılır. Linki yalnız grubunuza katılmasını istediğiniz kişilerle paylaşın.</p>
                     ${durationField('Geçerlilik süresi')}
                     <p class="gm-message" role="alert" hidden></p>
                     <div class="gm-actions"><button type="button" class="gm-button is-primary" data-create>Link oluştur</button></div>`;
@@ -451,7 +451,7 @@
                 <p class="gm-message" role="alert" hidden></p>
                 <details class="gm-more">
                     <summary>Linki yenile ya da kapat</summary>
-                    <p class="gm-muted">Yenilersen eski link çalışmaz.</p>
+                    <p class="gm-muted">Yenilerseniz eski link çalışmaz.</p>
                     ${durationField('Yeni linkin süresi')}
                     <div class="gm-actions">
                         <button type="button" class="gm-button" data-create>Linki yenile</button>

@@ -1,0 +1,256 @@
+/* Tesbihat › Araçlar görünümlerinin ortak parçaları (Zikirmatik, Kıble, İmsakiye, Camiler, Dini Günler):
+   renk değişkenleri, araç rengi, başlık, geri oku, başlık düğmeleri ve bilgi notu. Araçların alttan açılan
+   pencereleri uygulamanın ortak panelidir (shared/bottom-sheet.js, `ns.openSheet` → `.tesbihat-tool-sheet`).
+   Genişlik ve kenar boşluğunu dıştaki .tesbihat-page verir. */
+.tesbihat-tool-page,
+.tesbihat-tool-sheet {
+    --tf-text: #111;
+    --tf-muted: #5b6472;
+    --tf-border: #d4d8df;
+    --tf-card-shadow: 0 8px 24px rgba(36, 50, 70, 0.08);
+    --tf-accent: #ff6b33;
+    --tf-accent-dark: #d9531f;
+    --tf-accent-tint: #fff0e8;
+    /* Alt menü mobilde ekranın altında durur; yapışkan kontroller bunun üstünde kalır. */
+    --tf-bottom-offset: 0px;
+}
+
+.tesbihat-tool-page {
+    color: var(--tf-text);
+}
+
+.tesbihat-tool-page button {
+    font-family: inherit;
+}
+
+/* Her aracın kendi rengi vardır (Araçlar panelindeki kartla aynı ton); koyu ve açık tonlar ana renkten
+   türetilir. Pencereler gövdeye açıldığı için (`.tesbihat-page` dışında) aynı tonları orada da alır. */
+.tesbihat-tool-page [data-section],
+.tesbihat-tool-sheet {
+    --section-dark: color-mix(in srgb, var(--section-color) 72%, #000);
+    --section-tint: color-mix(in srgb, var(--section-color) 12%, #fff);
+}
+
+.tesbihat-tool-page [data-section="zikirmatik"] { --section-color: #c2512b; }
+.tesbihat-tool-page [data-section="kible"],
+.tesbihat-tool-sheet.is-kible { --section-color: #7446b0; }
+.tesbihat-tool-page [data-section="imsakiye"],
+.tesbihat-tool-sheet.is-imsakiye-place { --section-color: #0f7c74; }
+.tesbihat-tool-page [data-section="camiler"] { --section-color: #b7791f; }
+.tesbihat-tool-page [data-section="dini-gunler"] { --section-color: #a8325e; }
+
+.tesbihat-tool-page .tesbihat-tool-view[hidden] {
+    display: none !important;
+}
+
+/* Pencere başlığındaki araç simgesi aracın renginde. */
+.tesbihat-tool-sheet .rk-sheet-title i {
+    margin-right: 8px;
+    color: var(--section-color);
+}
+
+/* --- Başlık ------------------------------------------------------------------------------- */
+.tesbihat-tool-page .tesbihat-tool-back {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    color: var(--section-dark, var(--tf-accent-dark));
+    background: #fff;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    transition: background 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-tool-back:hover {
+    background: var(--section-tint, var(--tf-accent-tint));
+}
+
+.tesbihat-tool-page .tesbihat-tool-back:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.tesbihat-tool-page .tesbihat-tool-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 22px;
+    padding: 16px 20px;
+    border-radius: 20px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--section-dark, var(--tf-accent-dark)) 0%, var(--section-color, var(--tf-accent)) 100%);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--section-color, var(--tf-accent)) 30%, transparent);
+}
+
+.tesbihat-tool-page .tesbihat-tool-header-titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tesbihat-tool-page .tesbihat-tool-header h4 {
+    margin: 0;
+    overflow: hidden;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tesbihat-tool-page .tesbihat-tool-header p {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 17px;
+}
+
+.tesbihat-tool-page .tesbihat-tool-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.tesbihat-tool-page .tesbihat-tool-actions button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-tool-actions button:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.tesbihat-tool-page .tesbihat-tool-actions button[hidden] {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-tool-actions button.is-off {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.tesbihat-tool-page .tesbihat-tool-actions button.is-off::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* --- Bilgi notu ----------------------------------------------------------------------------- */
+.tesbihat-tool-page .tesbihat-tool-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color, var(--tf-accent)) 40%, #fff);
+    border-radius: 16px;
+    background: var(--section-tint, var(--tf-accent-tint));
+}
+
+.tesbihat-tool-page .tesbihat-tool-note-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--section-color, var(--tf-accent));
+    font-size: 12px;
+}
+
+.tesbihat-tool-page .tesbihat-tool-note p {
+    margin: 0;
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+/* Araçların ortak hareketleri. */
+@keyframes tesbihat-tool-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tesbihat-tool-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1023px) {
+    .tesbihat-tool-page,
+    .tesbihat-tool-sheet {
+        --tf-bottom-offset: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 768px) {
+    .tesbihat-tool-page,
+    .tesbihat-tool-sheet {
+        --tf-bottom-offset: calc(58px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-header {
+        gap: 12px;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        border-radius: 16px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-header h4 {
+        font-size: 22px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-header p {
+        font-size: 15px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-back {
+        width: 38px;
+        height: 38px;
+        border-width: 1px;
+        font-size: 15px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-actions button {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        font-size: 15px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-note {
+        gap: 12px;
+        margin-top: 18px;
+        padding: 14px 16px;
+    }
+
+    .tesbihat-tool-page .tesbihat-tool-note p {
+        font-size: 15px;
+    }
+}

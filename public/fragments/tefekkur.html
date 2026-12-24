@@ -26,10 +26,10 @@
     </div>
 
     <ul class="tefekkur-section-list">
-      <li class="tefekkur-section-heading"><h3>İlim</h3></li>
-      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="esma">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Esmaül Hüsna<small>Allah'ın (c.c.) 99 güzel ismi</small></span>
+      <li class="tefekkur-section-heading"><h3>Oku</h3></li>
+      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="kainat-kitabi">
+        <span class="tefekkur-section-icon"><svg class="is-square" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="10.5"/><path transform="translate(16 16) rotate(-45)" d="M10-3.19A17.4 3.9 0 0 1 17.4 0A17.4 3.9 0 0 1-17.4 0A17.4 3.9 0 0 1-10-3.19"/></g></svg></span>
+        <span class="tefekkur-section-name">Kâinat Kitabı<small>Varlıklardaki sanatı okuyun</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="ayet">
@@ -52,6 +52,11 @@
         <span class="tefekkur-section-name">Risale-i Nur<small>Risale-i Nur'dan vecizeler</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
+      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="kaydedilenler">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Kaydedilenler<small>Beğendikleriniz</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
       <li class="tefekkur-section-heading"><h3>Dinle</h3></li>
       <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="kuran">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-headphones" aria-hidden="true"></i></span>
@@ -68,30 +73,50 @@
         <span class="tefekkur-section-name">Risalet Radyo<small>Canlı yayın</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
-      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="ilahi">
+      <li><button type="button" class="tefekkur-section-row" data-section="podcast">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-podcast" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Podcast<small>Ateizm Fikrine Cevaplar</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
+      <li><button type="button" class="tefekkur-section-row" data-section="ilahi">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
         <span class="tefekkur-section-name">İlahiler<small>Huzur veren ilahiler</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
-      <li class="tefekkur-section-heading"><h3>Araçlar</h3></li>
-      <li><button type="button" class="tefekkur-section-row" data-section="zikirmatik">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Zikirmatik<small>Zikirlerini çek</small></span>
+      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="risale-dinle">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Risale-i Nur<small>Kitap seçip dinle</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
-      <li><button type="button" class="tefekkur-section-row" data-section="kible">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-kaaba" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Kıble<small>Kâbe yönünü bul</small></span>
+      <li class="tefekkur-section-heading"><h3>İzle</h3></li>
+      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="esma-izle" data-opens="esma">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Esmaül Hüsna<small>Allah'ın (c.c.) 99 güzel ismi</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
-      <li><button type="button" class="tefekkur-section-row" data-section="imsakiye">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">İmsakiye<small>Aylık namaz vakitleri</small></span>
+      <li><button type="button" class="tefekkur-section-row" data-section="siyer">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-mosque" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Siyer<small>Peygamberimizin (a.s.m.) hayatı</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
-      <li><button type="button" class="tefekkur-section-row" data-section="kaydedilenler">
-        <span class="tefekkur-section-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Kaydedilenler<small>Beğendiklerin</small></span>
+      <li><button type="button" class="tefekkur-section-row" data-section="dort-halife">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Dört Halife<small>Hulefa-i Râşidîn'in (r.anhüm) hayatı</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
+      <li><button type="button" class="tefekkur-section-row" data-section="kirmizi-asa">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Kırmızı Asa<small>Organik bilim</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
+      <li><button type="button" class="tefekkur-section-row" data-section="belgesel">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-mountain-sun" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">Belgeseller<small>Yaratılıştan deliller</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
+      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="nur-penceresi">
+        <span class="tefekkur-section-icon"><svg viewBox="0 0 28 16" fill="currentColor" aria-hidden="true"><g transform="translate(4 0) skewX(-14)"><rect x="0" y="0" width="11" height="7" rx="2"/><rect x="13" y="0" width="11" height="7" rx="2"/><rect x="0" y="9" width="11" height="7" rx="2"/><rect x="13" y="9" width="11" height="7" rx="2"/></g></svg></span>
+        <span class="tefekkur-section-name">Nur Penceresi<small>Akla ve kalbe hitap eden dersler</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
     </ul>
@@ -123,55 +148,6 @@
         <button type="button" id="tefekkurSliderCopy" class="tefekkur-slider-action is-outline"><i class="fa-regular fa-copy" aria-hidden="true"></i><span>Kopyala</span></button>
         <button type="button" id="tefekkurSliderShare" class="tefekkur-slider-action is-solid"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Paylaş</span></button>
       </div>
-    </div>
-  </section>
-
-  <section class="tefekkur-view" data-view="zikirmatik" aria-labelledby="tefekkurZikirTitle" hidden>
-    <header class="tefekkur-plain-header">
-      <button type="button" class="tefekkur-back" data-back aria-label="Tefekkür bölümlerine dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <div class="tefekkur-plain-header-titles">
-        <h4 id="tefekkurZikirTitle">Zikirmatik</h4>
-        <p id="tefekkurZikirSubtitle">Serbest zikir</p>
-      </div>
-      <div class="tefekkur-header-actions" role="group" aria-label="Zikirmatik ayarları">
-        <button type="button" id="tefekkurZikirVibration" aria-pressed="true" aria-label="Titreşim" title="Titreşim" hidden><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></button>
-        <button type="button" id="tefekkurZikirClear" aria-label="Tümünü sil" title="Tümünü sil"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-        <button type="button" id="tefekkurZikirReset" aria-label="Sayacı sıfırla" title="Sayacı sıfırla"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
-      </div>
-    </header>
-
-    <div class="tefekkur-zikir-presets" role="group" aria-label="Zikir seçimi"></div>
-
-    <div class="tefekkur-zikir-targets" role="group" aria-label="Tur hedefi">
-      <button type="button" data-target="33">33</button>
-      <button type="button" data-target="99">99</button>
-      <button type="button" data-target="100">100</button>
-      <button type="button" data-target="500">500</button>
-      <button type="button" data-target="1000">1000</button>
-      <button type="button" data-target="0" aria-label="Hedefsiz">∞</button>
-    </div>
-
-    <div class="tefekkur-zikir-card">
-      <p id="tefekkurZikirArabic" class="tefekkur-zikir-arabic" lang="ar" dir="rtl" hidden></p>
-      <input type="text" id="tefekkurZikirInput" class="tefekkur-zikir-input" maxlength="60" dir="auto" aria-label="Zikir yazısı" autocomplete="off" hidden>
-      <button type="button" id="tefekkurZikirEdit" class="tefekkur-zikir-edit" aria-label="Zikir yazısını düzenle" title="Zikir yazısını düzenle" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-      
-      <button type="button" id="tefekkurZikirTap" class="tefekkur-zikir-ring">
-        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <circle class="tefekkur-zikir-ring-track" cx="60" cy="60" r="54" />
-          <circle class="tefekkur-zikir-ring-progress" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="0 100" />
-        </svg>
-        <span class="tefekkur-zikir-ring-inner">
-          <strong id="tefekkurZikirCount">0</strong>
-          <small id="tefekkurZikirTarget">/ 33</small>
-        </span>
-      </button>
-      <p class="tefekkur-zikir-hint">Zikir için ekrana dokunun</p>
-      <dl class="tefekkur-zikir-stats">
-        <div><dt>Tur</dt><dd id="tefekkurZikirLaps">0</dd></div>
-        <div><dt>Toplam</dt><dd id="tefekkurZikirTotal">0</dd></div>
-      </dl>
-      <button type="button" id="tefekkurZikirWidget" class="tefekkur-zikir-widget" hidden><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><span>Ana ekrana ekle</span></button>
     </div>
   </section>
 
@@ -293,125 +269,33 @@
     <ul id="tefekkurKuranList" class="tefekkur-kuran-list"></ul>
   </section>
 
-  <section class="tefekkur-view" data-view="kible" aria-labelledby="tefekkurKibleTitle" hidden>
-    <header class="tefekkur-plain-header">
-      <button type="button" class="tefekkur-back" data-back aria-label="Tefekkür bölümlerine dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <div class="tefekkur-plain-header-titles">
-        <h4 id="tefekkurKibleTitle">Kıble</h4>
-        <p id="tefekkurKibleSubtitle">Kâbe yönünü bulun</p>
-      </div>
-      <div class="tefekkur-header-actions" role="group" aria-label="Kıble seçenekleri">
-        <button type="button" id="tefekkurKibleRefresh" aria-label="Konumu yenile" title="Konumu yenile" hidden><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></button>
-        <button type="button" id="tefekkurKibleInfo" aria-label="Kıble hakkında" title="Kıble hakkında" aria-haspopup="dialog"><i class="fa-solid fa-info" aria-hidden="true"></i></button>
-      </div>
+  <section class="tefekkur-view" data-view="seri" aria-labelledby="tefekkurSeriTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurSeriTitle">Video serisi</h4>
+      <button type="button" id="tefekkurSeriMenu" class="tefekkur-ilahi-menu-open" aria-label="Seçenekler" title="Seçenekler" aria-haspopup="dialog"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
     </header>
 
-    <div id="tefekkurKibleIntro" class="tefekkur-kible-intro" hidden>
-      <div class="tefekkur-kible-intro-art" aria-hidden="true">
-        <span class="tefekkur-kible-intro-ring"></span>
-        <i class="fa-solid fa-kaaba"></i>
+    <div class="tefekkur-ilahi-deck">
+      <div id="tefekkurSeriSlot" class="tefekkur-ilahi-slot"></div>
+      <div class="tefekkur-ilahi-info" aria-live="polite">
+        <h5 id="tefekkurSeriTrackTitle"></h5>
+        <p id="tefekkurSeriTrackMeta"></p>
+        <p id="tefekkurSeriTrackTopic" class="tefekkur-seri-topic"></p>
       </div>
-      <h5>Kıbleyi bulmadan önce</h5>
-      <ul class="tefekkur-kible-steps">
-        <li>
-          <span class="tefekkur-kible-step-icon" aria-hidden="true"><i class="fa-solid fa-location-crosshairs"></i></span>
-          <div><strong>Konumunuz kullanılır</strong><p>Kıble açısı bulunduğunuz yere göre hesaplanır. Konumunuz kaydedilmez.</p></div>
-        </li>
-        <li>
-          <span class="tefekkur-kible-step-icon" aria-hidden="true"><i class="fa-solid fa-arrows-rotate"></i></span>
-          <div>
-            <strong>Pusulayı kalibre edin</strong>
-            <p>Başlamadan önce telefonu havada birkaç kez “8” çizer gibi çevirin.</p>
-            <span class="tefekkur-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>
-          </div>
-        </li>
-        <li>
-          <span class="tefekkur-kible-step-icon" aria-hidden="true"><i class="fa-solid fa-magnet"></i></span>
-          <div><strong>Metalden uzak durun</strong><p>Mıknatıslı kılıf, hoparlör ve demir eşyalar pusulayı saptırır.</p></div>
-        </li>
-      </ul>
-      <button type="button" id="tefekkurKibleStart" class="tefekkur-kible-button"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Kıbleyi bul</span></button>
-    </div>
-
-    <div id="tefekkurKibleStatus" class="tefekkur-kible-status" data-tone="busy" role="status" aria-live="polite" hidden>
-      <span class="tefekkur-kible-status-icon" aria-hidden="true"><i class="fa-solid fa-location-crosshairs"></i></span>
-      <strong id="tefekkurKibleStatusTitle">Konumunuz bulunuyor</strong>
-      <p id="tefekkurKibleStatusText"></p>
-      <button type="button" id="tefekkurKibleRetry" class="tefekkur-kible-button" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>Tekrar dene</span></button>
-    </div>
-
-    <div id="tefekkurKibleLive" class="tefekkur-kible-live" data-hold="flat" data-compass="waiting" hidden>
-      <div class="tefekkur-kible-stage">
-        <div id="tefekkurKibleDial" class="tefekkur-kible-dial">
-          <span id="tefekkurKibleKaaba" class="tefekkur-kible-kaaba" aria-hidden="true"><i class="fa-solid fa-kaaba"></i></span>
-          <div class="tefekkur-kible-center">
-            <i class="fa-solid fa-kaaba tefekkur-kible-center-icon" aria-hidden="true"></i>
-            <strong id="tefekkurKibleAngle"></strong>
-            <small id="tefekkurKibleAngleLabel"></small>
-          </div>
+      <div class="tefekkur-ilahi-actions">
+        <div class="tefekkur-ilahi-reactions" role="group" aria-label="Video işlemleri">
+          <button type="button" id="tefekkurSeriShare" class="tefekkur-kuran-action" title="Paylaş"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Paylaş</span></button>
         </div>
-        <div class="tefekkur-kible-tape" aria-hidden="true">
-          <strong id="tefekkurKibleTapeAngle" class="tefekkur-kible-tape-angle"></strong>
-          <div class="tefekkur-kible-tape-window">
-            <div id="tefekkurKibleTapeStrip" class="tefekkur-kible-tape-strip"></div>
-            <span class="tefekkur-kible-tape-marker"></span>
-            <span id="tefekkurKibleTapeKaaba" class="tefekkur-kible-tape-kaaba"><i class="fa-solid fa-kaaba"></i></span>
-          </div>
+        <div class="tefekkur-ilahi-transport" role="group" aria-label="Oynatma kontrolleri">
+          <button type="button" id="tefekkurSeriPrev" aria-label="Önceki bölüm"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+          <button type="button" id="tefekkurSeriToggle" class="is-main" aria-label="Oynat"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+          <button type="button" id="tefekkurSeriNext" aria-label="Sonraki bölüm"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
         </div>
       </div>
-      <p id="tefekkurKibleTurn" class="tefekkur-kible-turn" aria-live="polite"></p>
-      <p id="tefekkurKibleHint" class="tefekkur-kible-hint"></p>
-      <button type="button" id="tefekkurKibleSummary" class="tefekkur-kible-summary" aria-haspopup="dialog" aria-label="Kıble ayrıntıları">
-        <span class="tefekkur-kible-summary-cell"><small>Kıble</small><strong id="tefekkurKibleBearing"></strong><em id="tefekkurKibleBearingName"></em></span>
-        <span class="tefekkur-kible-summary-cell"><small>Kâbe</small><strong id="tefekkurKibleDistance"></strong><em>kuş uçuşu</em></span>
-        <span id="tefekkurKibleSun" class="tefekkur-kible-summary-sun"></span>
-      </button>
-    </div>
-  </section>
-
-  <section class="tefekkur-view" data-view="imsakiye" aria-labelledby="tefekkurImsakiyeTitle" hidden>
-    <header class="tefekkur-plain-header">
-      <button type="button" class="tefekkur-back" data-back aria-label="Tefekkür bölümlerine dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <div class="tefekkur-plain-header-titles">
-        <h4 id="tefekkurImsakiyeTitle">İmsakiye</h4>
-      </div>
-      <div class="tefekkur-header-actions" role="group" aria-label="İmsakiye seçenekleri">
-        <button type="button" id="tefekkurImsakiyeToday" aria-label="Bugüne dön" title="Bugüne dön" hidden><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></button>
-        <span id="tefekkurImsakiyePlace" class="tefekkur-imsakiye-place"></span>
-        <button type="button" id="tefekkurImsakiyeLocation" aria-label="Konumu değiştir" title="Konumu değiştir" aria-haspopup="dialog"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></button>
-      </div>
-    </header>
-
-    <div class="tefekkur-imsakiye-month" role="group" aria-label="Ay seçimi">
-      <button type="button" id="tefekkurImsakiyePrev" class="tefekkur-imsakiye-step" aria-label="Önceki ay"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-      <div class="tefekkur-imsakiye-month-title">
-        <strong id="tefekkurImsakiyeMonth" aria-live="polite"></strong>
-        <small id="tefekkurImsakiyeHijri"></small>
-      </div>
-      <button type="button" id="tefekkurImsakiyeNext" class="tefekkur-imsakiye-step" aria-label="Sonraki ay"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
 
-    <div class="tefekkur-imsakiye-card">
-      <table class="tefekkur-imsakiye-table" aria-labelledby="tefekkurImsakiyeMonth">
-        <thead>
-          <tr>
-            <th scope="col">Gün</th>
-            <th scope="col" data-vakit="imsak">İmsak</th>
-            <th scope="col" data-vakit="gunes">Güneş</th>
-            <th scope="col" data-vakit="ogle">Öğle</th>
-            <th scope="col" data-vakit="ikindi">İkindi</th>
-            <th scope="col" data-vakit="aksam">Akşam</th>
-            <th scope="col" data-vakit="yatsi">Yatsı</th>
-          </tr>
-        </thead>
-        <tbody id="tefekkurImsakiyeBody"></tbody>
-      </table>
-      <div id="tefekkurImsakiyeStatus" class="tefekkur-imsakiye-status" role="status" hidden></div>
-    </div>
-
-    <aside class="tefekkur-info-note">
-      <span class="tefekkur-info-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span>
-      <p>Konum simgesinden başka bir il ya da ilçenin imsakiyesine bakabilirsiniz; Tesbihat'taki konumunuz değişmez.</p>
-    </aside>
+    <div id="tefekkurSeriProgress" class="tefekkur-kuran-progress" hidden></div>
+    <ul id="tefekkurSeriList" class="tefekkur-ilahi-list"></ul>
   </section>
 </div>

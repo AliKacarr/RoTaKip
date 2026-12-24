@@ -105,6 +105,28 @@
         return entries;
     }
 
+    // Bir listenin kayıtlı hâlini doğrular (video serileri de kullanır: tefekkur-seri-progress.js).
+    function normalizeList(list) {
+        const target = emptyList();
+        if (!list || typeof list !== 'object') return target;
+        if (typeof list.current === 'string') target.current = list.current;
+        if (list.saved && typeof list.saved === 'object') {
+            Object.entries(list.saved).forEach(([videoId, value]) => {
+                if (value === true) target.saved[videoId] = true;
+            });
+        }
+        if (!list.items || typeof list.items !== 'object') return target;
+        Object.entries(list.items).forEach(([videoId, entry]) => {
+            if (!entry || typeof entry !== 'object') return;
+            target.items[videoId] = {
+                t: Math.max(0, Math.floor(Number(entry.t) || 0)),
+                done: entry.done === true,
+                at: Number(entry.at) || 0
+            };
+        });
+        return target;
+    }
+
     // localStorage'dan gelen veriyi doğrular; bozuk ya da eski biçimdeki alanlar varsayılana döner.
     function normalizeStore(raw) {
         const store = emptyStore();
@@ -117,24 +139,7 @@
         });
         const rawLists = raw.lists && typeof raw.lists === 'object' ? raw.lists : {};
         Object.keys(rawLists).filter(isListKey).slice(0, MAX_LISTS).forEach(key => {
-            const list = rawLists[key];
-            if (!list || typeof list !== 'object') return;
-            const target = ensureList(store, key);
-            if (typeof list.current === 'string') target.current = list.current;
-            if (list.saved && typeof list.saved === 'object') {
-                Object.entries(list.saved).forEach(([videoId, value]) => {
-                    if (value === true) target.saved[videoId] = true;
-                });
-            }
-            if (!list.items || typeof list.items !== 'object') return;
-            Object.entries(list.items).forEach(([videoId, entry]) => {
-                if (!entry || typeof entry !== 'object') return;
-                target.items[videoId] = {
-                    t: Math.max(0, Math.floor(Number(entry.t) || 0)),
-                    done: entry.done === true,
-                    at: Number(entry.at) || 0
-                };
-            });
+            store.lists[key] = normalizeList(rawLists[key]);
         });
         return store;
     }
@@ -218,14 +223,22 @@
         return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
     }
 
+    // Yarıda kalan videonun konumu: "12:34 / 45:10 · %27". Yeni başlanan video %0 değil %1 görünür.
+    function formatPartial(seconds, durationSeconds) {
+        const percent = Math.max(1, Math.floor(partialRatio({ t: seconds }, durationSeconds) * 100));
+        return `${formatTime(seconds)} / ${formatTime(durationSeconds)} · %${percent}`;
+    }
+
     ns.kuranProgress = Object.freeze({
         END_MARGIN_SECONDS,
         KINDS,
         RESUME_MIN_SECONDS,
         completedCount,
+        emptyList,
         emptyStore,
         ensureList,
         foldTr,
+        formatPartial,
         formatTime,
         indexByNo,
         isKind,
@@ -234,6 +247,7 @@
         kindOf,
         markCompleted,
         matchesQuery,
+        normalizeList,
         normalizeStore,
         partialRatio,
         reciterOptions,

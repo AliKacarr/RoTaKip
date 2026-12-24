@@ -69,7 +69,7 @@ const ARTICLE_READER_FONTS = ['latin-400', 'latin-ext-400', 'latin-700', 'latin-
   .map(variant => `/fonts/share/lora-${variant}.woff2`);
 // prayer-schedule.js ile aynı adres biçimi; ay boyu vakitler internetsiz de kullanılabilsin diye 31 gün istenir.
 const prayerTimesUrl = locationId => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`;
-// Tefekkür › İmsakiye ile aynı adres biçimi (tefekkur-imsakiye.js `loadMonth`): bu ayın tablosu internetsiz de açılsın.
+// Tesbihat › İmsakiye ile aynı adres biçimi (tesbihat-imsakiye.js `loadMonth`): bu ayın tablosu internetsiz de açılsın.
 const prayerMonthUrl = (locationId, month) => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&month=${month}`;
 
 function istanbulMonthKey() {

@@ -3,7 +3,7 @@
 // ve ilahi kayıtları ile video yorumu kimliği sekmelerin kendi localStorage anahtarlarında durur;
 // bu dosya o anahtarları girişli hesaba eşitler (sunucu: /api/me/data, account-data.routes.js).
 //   - Yazma: localStorage.setItem/removeItem izlenir; izlenen anahtar değişince kısa bir gecikmeyle
-//     (video ve Kur'an kayıtları sık yazıldığı için 30 sn) hesaba gönderilir. Sayfa gizlenince bekleyenler gönderilir.
+//     (video, Kur'an ve seri kayıtları sık yazıldığı için 30 sn) hesaba gönderilir. Sayfa gizlenince bekleyenler gönderilir.
 //   - Okuma: girişte, hesap değişince ve sayfa yeniden görünür olunca (en çok dakikada bir) hesaptaki kayıt
 //     çekilir; yerelde gönderilmemiş değişiklik yoksa yerel kaydın yerine yazılır ve `storage` olayı
 //     yayınlanır (sekmeler kendini yeniler).
@@ -21,6 +21,8 @@
         'rotakip:articles:saved': { remote: 'articles-saved', delayMs: 2000 },
         'rotakip:tefekkur-kuran': { remote: 'tefekkur-kuran', delayMs: 30000 },
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
+        // Siyer ve Dört Halife serilerinde kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
+        'rotakip:tefekkur-seri': { remote: 'tefekkur-seri', delayMs: 30000 },
         // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.
         'rotakip:books:positions': { remote: 'books-positions', delayMs: 15000 },
         'rotakip:books:marks': { remote: 'books-marks', delayMs: 2000 },

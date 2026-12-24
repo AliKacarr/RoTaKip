@@ -13,32 +13,107 @@
       </div>
     </header>
 
-    <div class="tesbihat-location-bar">
-      <button type="button" class="tesbihat-change-location" data-open-location>
-        <i class="fa-solid fa-location-dot tesbihat-change-location-pin" aria-hidden="true"></i>
-        <span id="tesbihatCurrentLocation" class="tesbihat-change-location-name">Konum yükleniyor</span>
-        <span class="tesbihat-change-location-action">Değiştir <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
-      </button>
-    </div>
-
     <div id="tesbihatHero" class="tesbihat-hero" data-period="yatsi">
-      <div class="tesbihat-hero-top">
-        <div class="tesbihat-hero-current">
-          <h4 id="tesbihatHomeTitle"><span id="tesbihatHeroCurrent">Namaz Vakitleri</span></h4>
-        </div>
-        <div id="tesbihatHeroCountdown" class="tesbihat-hero-countdown" role="timer" aria-live="off">
+      <div class="tesbihat-hero-current">
+        <h4 id="tesbihatHomeTitle"><span id="tesbihatHeroCurrent">Namaz Vakitleri</span></h4>
+        <button type="button" class="tesbihat-hero-location" data-open-location title="Konumu değiştir"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="tesbihatCurrentLocation">Konum yükleniyor</span></button>
+        <span id="tesbihatGregorianDate" class="tesbihat-hero-date"></span>
+      </div>
+      <div class="tesbihat-hero-side">
+        <div id="tesbihatHeroCountdown" class="tesbihat-hero-countdown" role="timer" aria-live="off" aria-labelledby="tesbihatCountdownLabel">
+          <span id="tesbihatCountdownLabel" class="tesbihat-hero-countdown-label"></span>
           <strong><span id="tesbihatCountdownMain">--:--</span><small id="tesbihatCountdownSeconds"></small></strong>
         </div>
-      </div>
-      <div class="tesbihat-hero-dates">
-        <span id="tesbihatGregorianDate"></span>
-        <span id="tesbihatHijriDate"></span>
+        <span id="tesbihatHijriDate" class="tesbihat-hero-date"></span>
       </div>
     </div>
 
     <p id="tesbihatHomeStatus" class="tesbihat-status" role="status" hidden></p>
 
-    <ol id="tesbihatPrayerList" class="tesbihat-prayer-list"></ol>
+    <!-- Günün altı vakti yan yana; altındaki sekmeye basınca nafile, gece ve kerahat vakitleri aşağı doğru açılır.
+         Saatleri ve içinde bulunulan vakti tesbihat-home.js doldurur. -->
+    <div id="tesbihatTimesPanel" class="tesbihat-times-panel">
+      <ol id="tesbihatTimes" class="tesbihat-times" aria-label="Bugünün namaz vakitleri">
+        <li class="tesbihat-times-item" data-period="imsak">
+          <span class="tesbihat-times-name">İmsak</span>
+          <span class="tesbihat-times-value">--:--</span>
+        </li>
+        <li class="tesbihat-times-item" data-period="gunes">
+          <span class="tesbihat-times-name">Güneş</span>
+          <span class="tesbihat-times-value">--:--</span>
+        </li>
+        <li class="tesbihat-times-item" data-period="ogle">
+          <span class="tesbihat-times-name">Öğle</span>
+          <span class="tesbihat-times-value">--:--</span>
+        </li>
+        <li class="tesbihat-times-item" data-period="ikindi">
+          <span class="tesbihat-times-name">İkindi</span>
+          <span class="tesbihat-times-value">--:--</span>
+        </li>
+        <li class="tesbihat-times-item" data-period="aksam">
+          <span class="tesbihat-times-name">Akşam</span>
+          <span class="tesbihat-times-value">--:--</span>
+        </li>
+        <li class="tesbihat-times-item" data-period="yatsi">
+          <span class="tesbihat-times-name">Yatsı</span>
+          <span class="tesbihat-times-value">--:--</span>
+        </li>
+      </ol>
+      <div id="tesbihatTimesDrawer" class="tesbihat-times-drawer" hidden>
+        <div id="tesbihatTimesMore" class="tesbihat-times-more">
+          <div class="tesbihat-times-more-body">
+            <ul class="tesbihat-times-extra" aria-label="Nafile ve gece vakitleri">
+              <li><span>İşrak</span><strong data-extra-time="israk"></strong></li>
+              <li><span>Duha</span><strong data-extra-time="duha"></strong></li>
+              <li><span>Evvabin</span><strong data-extra-time="evvabin"></strong></li>
+              <li><span>Gece 1/3</span><strong data-extra-time="gece1"></strong></li>
+              <li><span>Gece 2/3</span><strong data-extra-time="gece2"></strong></li>
+              <li><span>Seher</span><strong data-extra-time="seher"></strong></li>
+            </ul>
+            <p id="tesbihatKerahatTitle" class="tesbihat-times-extra-title">Kerahat vakitleri</p>
+            <ul class="tesbihat-times-extra" aria-labelledby="tesbihatKerahatTitle">
+              <li><span>Güneş</span><strong data-extra-time="kerahatGunes"></strong></li>
+              <li><span>Öğle</span><strong data-extra-time="kerahatOgle"></strong></li>
+              <li><span>Akşam</span><strong data-extra-time="kerahatAksam"></strong></li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" id="tesbihatTimesToggle" class="tesbihat-times-toggle" aria-expanded="false" aria-controls="tesbihatTimesMore">
+          <span>Tüm vakitleri gör</span> <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Araçlar bu sekmenin araç görünümlerinde açılır (/tesbihat?arac=…; tesbihat-tab.js).
+         Tesbihat kutusu o anki vaktin tesbihatını açar. İkişerli dizilir: sıra, yan yana duracak çiftleri belirler. -->
+    <section class="tesbihat-tools" aria-label="Araçlar">
+      <ul class="tesbihat-tools-list">
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=zikirmatik" data-tesbihat-tool="zikirmatik" style="--tool-color: #c2512b;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
+          <span class="tesbihat-tool-name">Zikirmatik<small>Zikirlerinizi çekin</small></span>
+        </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?vakit=simdi" data-tesbihat-current style="--tool-color: #2b67c4;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+          <span class="tesbihat-tool-name">Tesbihat<small>Namaz tesbihatları</small></span>
+        </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=kible" data-tesbihat-tool="kible" style="--tool-color: #7446b0;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-kaaba"></i></span>
+          <span class="tesbihat-tool-name">Kıble<small>Kâbe yönünü bulun</small></span>
+        </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=camiler" data-tesbihat-tool="camiler" style="--tool-color: #b7791f;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-mosque"></i></span>
+          <span class="tesbihat-tool-name">Camiler<small>Yakınınızdaki camileri bulun</small></span>
+        </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=imsakiye" data-tesbihat-tool="imsakiye" style="--tool-color: #0f7c74;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+          <span class="tesbihat-tool-name">İmsakiye<small>Aylık namaz vakitleri</small></span>
+        </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=dini-gunler" data-tesbihat-tool="dini-gunler" style="--tool-color: #a8325e;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-star-and-crescent"></i></span>
+          <span class="tesbihat-tool-name">Dini Günler<small>Kandiller ve bayramlar</small></span>
+        </a></li>
+      </ul>
+    </section>
 
     <section id="tesbihatDaily" class="tesbihat-daily" aria-label="Günün içerikleri">
       <div class="tesbihat-daily-tabs" role="tablist" aria-label="Günün içerikleri">
@@ -151,4 +226,262 @@
 
     <div id="tesbihatReaderContent" class="tesbihat-reader-content" aria-live="polite"></div>
   </section>
+
+  <!-- Araçlar: ortak başlık, geri oku ve bilgi notu tesbihat-tool-page.css'tedir. -->
+  <div class="tesbihat-view tesbihat-tool-page" data-view="tool" hidden>
+    <section class="tesbihat-tool-view" data-view="zikirmatik" data-section="zikirmatik" aria-labelledby="tesbihatZikirTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Tesbihat'a dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatZikirTitle">Zikirmatik</h4>
+          <p id="tesbihatZikirSubtitle">Serbest zikir</p>
+        </div>
+        <div class="tesbihat-tool-actions" role="group" aria-label="Zikirmatik ayarları">
+          <button type="button" id="tesbihatZikirVibration" aria-pressed="true" aria-label="Titreşim" title="Titreşim" hidden><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></button>
+          <button type="button" id="tesbihatZikirClear" aria-label="Tümünü sil" title="Tümünü sil"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+          <button type="button" id="tesbihatZikirReset" aria-label="Sayacı sıfırla" title="Sayacı sıfırla"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+        </div>
+      </header>
+
+      <div class="tesbihat-zikir-presets" role="group" aria-label="Zikir seçimi"></div>
+
+      <div class="tesbihat-zikir-targets" role="group" aria-label="Tur hedefi">
+        <button type="button" data-target="33">33</button>
+        <button type="button" data-target="99">99</button>
+        <button type="button" data-target="100">100</button>
+        <button type="button" data-target="500">500</button>
+        <button type="button" data-target="1000">1000</button>
+        <button type="button" data-target="0" aria-label="Hedefsiz">∞</button>
+      </div>
+
+      <div class="tesbihat-zikir-card">
+        <p id="tesbihatZikirArabic" class="tesbihat-zikir-arabic" lang="ar" dir="rtl" hidden></p>
+        <input type="text" id="tesbihatZikirInput" class="tesbihat-zikir-input" maxlength="60" dir="auto" aria-label="Zikir yazısı" autocomplete="off" hidden>
+        <button type="button" id="tesbihatZikirEdit" class="tesbihat-zikir-edit" aria-label="Zikir yazısını düzenle" title="Zikir yazısını düzenle" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+        
+        <button type="button" id="tesbihatZikirTap" class="tesbihat-zikir-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="tesbihat-zikir-ring-track" cx="60" cy="60" r="54" />
+            <circle class="tesbihat-zikir-ring-progress" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="0 100" />
+          </svg>
+          <span class="tesbihat-zikir-ring-inner">
+            <strong id="tesbihatZikirCount">0</strong>
+            <small id="tesbihatZikirTarget">/ 33</small>
+          </span>
+        </button>
+        <p class="tesbihat-zikir-hint">Zikir için ekrana dokunun</p>
+        <dl class="tesbihat-zikir-stats">
+          <div><dt>Tur</dt><dd id="tesbihatZikirLaps">0</dd></div>
+          <div><dt>Toplam</dt><dd id="tesbihatZikirTotal">0</dd></div>
+        </dl>
+        <button type="button" id="tesbihatZikirWidget" class="tesbihat-zikir-widget" hidden><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><span>Ana ekrana ekle</span></button>
+      </div>
+    </section>
+
+    <section class="tesbihat-tool-view" data-view="kible" data-section="kible" aria-labelledby="tesbihatKibleTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Tesbihat'a dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatKibleTitle">Kıble</h4>
+          <p id="tesbihatKibleSubtitle">Kâbe yönünü bulun</p>
+        </div>
+        <div class="tesbihat-tool-actions" role="group" aria-label="Kıble seçenekleri">
+          <button type="button" id="tesbihatKibleRefresh" aria-label="Konumu yenile" title="Konumu yenile" hidden><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></button>
+          <button type="button" id="tesbihatKibleInfo" aria-label="Kıble hakkında" title="Kıble hakkında" aria-haspopup="dialog"><i class="fa-solid fa-info" aria-hidden="true"></i></button>
+        </div>
+      </header>
+
+      <div id="tesbihatKibleIntro" class="tesbihat-kible-intro" hidden>
+        <div class="tesbihat-kible-intro-art" aria-hidden="true">
+          <span class="tesbihat-kible-intro-ring"></span>
+          <i class="fa-solid fa-kaaba"></i>
+        </div>
+        <h5>Kıbleyi bulmadan önce</h5>
+        <ul class="tesbihat-kible-steps">
+          <li>
+            <span class="tesbihat-kible-step-icon" aria-hidden="true"><i class="fa-solid fa-location-crosshairs"></i></span>
+            <div><strong>Konumunuz kullanılır</strong><p>Kıble açısı bulunduğunuz yere göre hesaplanır. Konumunuz kaydedilmez.</p></div>
+          </li>
+          <li>
+            <span class="tesbihat-kible-step-icon" aria-hidden="true"><i class="fa-solid fa-arrows-rotate"></i></span>
+            <div>
+              <strong>Pusulayı kalibre edin</strong>
+              <p>Başlamadan önce telefonu havada birkaç kez “8” çizer gibi çevirin.</p>
+              <span class="tesbihat-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tesbihat-kible-eight-phone"></span></span>
+            </div>
+          </li>
+          <li>
+            <span class="tesbihat-kible-step-icon" aria-hidden="true"><i class="fa-solid fa-magnet"></i></span>
+            <div><strong>Metalden uzak durun</strong><p>Mıknatıslı kılıf, hoparlör ve demir eşyalar pusulayı saptırır.</p></div>
+          </li>
+        </ul>
+        <button type="button" id="tesbihatKibleStart" class="tesbihat-kible-button"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Kıbleyi bul</span></button>
+      </div>
+
+      <div id="tesbihatKibleStatus" class="tesbihat-kible-status" data-tone="busy" role="status" aria-live="polite" hidden>
+        <span class="tesbihat-kible-status-icon" aria-hidden="true"><i class="fa-solid fa-location-crosshairs"></i></span>
+        <strong id="tesbihatKibleStatusTitle">Konumunuz bulunuyor</strong>
+        <p id="tesbihatKibleStatusText"></p>
+        <button type="button" id="tesbihatKibleRetry" class="tesbihat-kible-button" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>Tekrar dene</span></button>
+      </div>
+
+      <div id="tesbihatKibleLive" class="tesbihat-kible-live" data-hold="flat" data-compass="waiting" hidden>
+        <div class="tesbihat-kible-stage">
+          <div id="tesbihatKibleDial" class="tesbihat-kible-dial">
+            <span id="tesbihatKibleKaaba" class="tesbihat-kible-kaaba" aria-hidden="true"><i class="fa-solid fa-kaaba"></i></span>
+            <div class="tesbihat-kible-center">
+              <i class="fa-solid fa-kaaba tesbihat-kible-center-icon" aria-hidden="true"></i>
+              <strong id="tesbihatKibleAngle"></strong>
+              <small id="tesbihatKibleAngleLabel"></small>
+            </div>
+          </div>
+          <div class="tesbihat-kible-tape" aria-hidden="true">
+            <strong id="tesbihatKibleTapeAngle" class="tesbihat-kible-tape-angle"></strong>
+            <div class="tesbihat-kible-tape-window">
+              <div id="tesbihatKibleTapeStrip" class="tesbihat-kible-tape-strip"></div>
+              <span class="tesbihat-kible-tape-marker"></span>
+              <span id="tesbihatKibleTapeKaaba" class="tesbihat-kible-tape-kaaba"><i class="fa-solid fa-kaaba"></i></span>
+            </div>
+          </div>
+        </div>
+        <p id="tesbihatKibleTurn" class="tesbihat-kible-turn" aria-live="polite"></p>
+        <p id="tesbihatKibleHint" class="tesbihat-kible-hint"></p>
+        <button type="button" id="tesbihatKibleSummary" class="tesbihat-kible-summary" aria-haspopup="dialog" aria-label="Kıble ayrıntıları">
+          <span class="tesbihat-kible-summary-cell"><small>Kıble</small><strong id="tesbihatKibleBearing"></strong><em id="tesbihatKibleBearingName"></em></span>
+          <span class="tesbihat-kible-summary-cell"><small>Kâbe</small><strong id="tesbihatKibleDistance"></strong><em>kuş uçuşu</em></span>
+          <span id="tesbihatKibleSun" class="tesbihat-kible-summary-sun"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="tesbihat-tool-view" data-view="imsakiye" data-section="imsakiye" aria-labelledby="tesbihatImsakiyeTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Tesbihat'a dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatImsakiyeTitle">İmsakiye</h4>
+        </div>
+        <div class="tesbihat-tool-actions" role="group" aria-label="İmsakiye seçenekleri">
+          <button type="button" id="tesbihatImsakiyeToday" aria-label="Bugüne dön" title="Bugüne dön" hidden><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></button>
+          <span id="tesbihatImsakiyePlace" class="tesbihat-imsakiye-place"></span>
+          <button type="button" id="tesbihatImsakiyeLocation" aria-label="Konumu değiştir" title="Konumu değiştir" aria-haspopup="dialog"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></button>
+        </div>
+      </header>
+
+      <div class="tesbihat-imsakiye-month" role="group" aria-label="Ay seçimi">
+        <button type="button" id="tesbihatImsakiyePrev" class="tesbihat-imsakiye-step" aria-label="Önceki ay"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-imsakiye-month-title">
+          <strong id="tesbihatImsakiyeMonth" aria-live="polite"></strong>
+          <small id="tesbihatImsakiyeHijri"></small>
+        </div>
+        <button type="button" id="tesbihatImsakiyeNext" class="tesbihat-imsakiye-step" aria-label="Sonraki ay"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+
+      <div class="tesbihat-imsakiye-card">
+        <table class="tesbihat-imsakiye-table" aria-labelledby="tesbihatImsakiyeMonth">
+          <thead>
+            <tr>
+              <th scope="col">Gün</th>
+              <th scope="col" data-vakit="imsak">İmsak</th>
+              <th scope="col" data-vakit="gunes">Güneş</th>
+              <th scope="col" data-vakit="ogle">Öğle</th>
+              <th scope="col" data-vakit="ikindi">İkindi</th>
+              <th scope="col" data-vakit="aksam">Akşam</th>
+              <th scope="col" data-vakit="yatsi">Yatsı</th>
+            </tr>
+          </thead>
+          <tbody id="tesbihatImsakiyeBody"></tbody>
+        </table>
+        <div id="tesbihatImsakiyeStatus" class="tesbihat-imsakiye-status" role="status" hidden></div>
+      </div>
+
+      <aside class="tesbihat-tool-note">
+        <span class="tesbihat-tool-note-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span>
+        <p>Konum simgesinden başka bir il ya da ilçenin imsakiyesine bakabilirsiniz; Tesbihat'taki konumunuz değişmez.</p>
+      </aside>
+    </section>
+
+    <section class="tesbihat-tool-view" data-view="camiler" data-section="camiler" aria-labelledby="tesbihatCamilerTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Tesbihat'a dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatCamilerTitle">Camiler</h4>
+          <p id="tesbihatCamilerSubtitle">Yakınınızdaki camileri bulun</p>
+        </div>
+        <div class="tesbihat-tool-actions" role="group" aria-label="Cami seçenekleri">
+          <button type="button" id="tesbihatCamilerRefresh" aria-label="Konumu yenile" title="Konumu yenile" hidden><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>
+        </div>
+      </header>
+
+      <div id="tesbihatCamilerIntro" class="tesbihat-camiler-panel tesbihat-camiler-intro" hidden>
+        <div class="tesbihat-camiler-intro-art" aria-hidden="true">
+          <span class="tesbihat-camiler-intro-pulse"></span>
+          <i class="fa-solid fa-mosque"></i>
+        </div>
+        <h5>Camileri bulmadan önce</h5>
+        <ul class="tesbihat-camiler-steps">
+          <li>
+            <span class="tesbihat-camiler-step-icon" aria-hidden="true"><i class="fa-solid fa-location-crosshairs"></i></span>
+            <div><strong>Konum izni istenir</strong><p>Bulunduğunuz il ve camilere uzaklığınız konumunuza göre hesaplanır. Konumunuz kaydedilmez.</p></div>
+          </li>
+          <li>
+            <span class="tesbihat-camiler-step-icon" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></span>
+            <div><strong>İlinizdeki camiler haritada</strong><p>Camiler haritada ve size en yakından başlayan bir listede gösterilir.</p></div>
+          </li>
+          <li>
+            <span class="tesbihat-camiler-step-icon" aria-hidden="true"><i class="fa-solid fa-diamond-turn-right"></i></span>
+            <div><strong>Google Haritalar'da açın</strong><p>"Yol tarifi" düğmesine dokunduğunuzda Google Haritalar açılır.</p></div>
+          </li>
+        </ul>
+        <button type="button" id="tesbihatCamilerStart" class="tesbihat-camiler-button"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Konumuma izin ver</span></button>
+      </div>
+
+      <div id="tesbihatCamilerStatus" class="tesbihat-camiler-panel tesbihat-camiler-status" data-tone="busy" role="status" aria-live="polite" hidden>
+        <span class="tesbihat-camiler-status-icon" aria-hidden="true"><i class="fa-solid fa-mosque"></i></span>
+        <strong id="tesbihatCamilerStatusTitle">Camiler yükleniyor</strong>
+        <p id="tesbihatCamilerStatusText"></p>
+        <button type="button" id="tesbihatCamilerRetry" class="tesbihat-camiler-button" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>Tekrar dene</span></button>
+      </div>
+
+      <div id="tesbihatCamilerLive" class="tesbihat-camiler-live" hidden>
+        <div class="tesbihat-camiler-map-card">
+          <div id="tesbihatCamilerMap" class="tesbihat-camiler-map" role="region" aria-label="Cami haritası"></div>
+          <div class="tesbihat-camiler-status tesbihat-camiler-map-loading" data-tone="busy" aria-hidden="true">
+            <span class="tesbihat-camiler-status-icon"><i class="fa-solid fa-mosque"></i></span>
+            <strong>Camiler yükleniyor</strong>
+            <p>Konumunuza göre yakınınızdaki camiler getiriliyor.</p>
+          </div>
+        </div>
+
+        <label class="tesbihat-camiler-search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="tesbihatCamilerSearch" inputmode="search" autocomplete="off" maxlength="60" placeholder="Cami ya da semt ara..." aria-label="Cami ara">
+        </label>
+        <div class="tesbihat-camiler-list-head">
+          <h5>Size en yakın camiler</h5>
+          <span id="tesbihatCamilerCount"></span>
+        </div>
+        <ul id="tesbihatCamilerList" class="tesbihat-camiler-list"></ul>
+        <button type="button" id="tesbihatCamilerMore" class="tesbihat-camiler-more" hidden></button>
+        <p id="tesbihatCamilerEmpty" class="tesbihat-camiler-empty" hidden></p>
+
+        <aside class="tesbihat-tool-note">
+          <span class="tesbihat-tool-note-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span>
+          <p>Cami bilgileri <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap katkıcıları</a> tarafından derlenir; eksik ya da hatalı olabilir. Mesafeler kuş uçuşudur.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="tesbihat-tool-view" data-view="dini-gunler" data-section="dini-gunler" aria-labelledby="tesbihatDiniGunlerTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Tesbihat'a dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatDiniGunlerTitle">Dini Günler</h4>
+          <p>Kandiller, bayramlar ve mübarek günler</p>
+        </div>
+      </header>
+
+      <div id="tesbihatDiniGunlerYears" class="tesbihat-dini-gunler-years" role="group" aria-label="Yıl seçimi"></div>
+      <ul id="tesbihatDiniGunlerList" class="tesbihat-dini-gunler-list"></ul>
+    </section>
+  </div>
 </div>

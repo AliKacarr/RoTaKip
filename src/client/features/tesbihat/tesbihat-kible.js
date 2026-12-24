@@ -1,11 +1,11 @@
-// Tefekkür › Araçlar › Kıble (`?bolum=kible`).
+// Tesbihat › Araçlar › Kıble (`/tesbihat?arac=kible`).
 // Akış: tanıtım (ilk kez ya da izin gerekiyorsa) → konum alınır → canlı pusula. Konum yalnızca bu cihazda
 // kullanılır; il/ilçe adı için yuvarlanmış koordinat (~1 km) Tesbihat'taki konum çözümleyicisine gider, saklanmaz.
 // Yön: Android/Chrome `deviceorientationabsolute`, iOS `webkitCompassHeading`; ikisi de manyetik kuzeye göredir,
-// WMM2025 manyetik sapması eklenerek gerçek kuzeye çevrilir (tefekkur-kible-math.js). Pusula yoksa (masaüstü)
+// WMM2025 manyetik sapması eklenerek gerçek kuzeye çevrilir (tesbihat-kible-math.js). Pusula yoksa (masaüstü)
 // kadran kuzey yukarıda sabit kalır, kıble açısı ve güneşle doğrulama saati gösterilir.
 (function () {
-    const ns = window.RoTaKipTefekkur;
+    const ns = window.RoTaKipTesbihat;
     const math = () => ns.kibleMath;
 
     const INTRO_SEEN_KEY = 'rotakip:tefekkur-kible-intro';
@@ -66,37 +66,37 @@
     };
 
     function queryElements() {
-        const view = document.querySelector('.tefekkur-view[data-view="kible"]');
+        const view = document.querySelector('.tesbihat-tool-view[data-view="kible"]');
         return {
             view,
-            subtitle: document.getElementById('tefekkurKibleSubtitle'),
-            refresh: document.getElementById('tefekkurKibleRefresh'),
-            info: document.getElementById('tefekkurKibleInfo'),
-            intro: document.getElementById('tefekkurKibleIntro'),
-            start: document.getElementById('tefekkurKibleStart'),
-            status: document.getElementById('tefekkurKibleStatus'),
-            statusIcon: document.querySelector('#tefekkurKibleStatus .tefekkur-kible-status-icon i'),
-            statusTitle: document.getElementById('tefekkurKibleStatusTitle'),
-            statusText: document.getElementById('tefekkurKibleStatusText'),
-            retry: document.getElementById('tefekkurKibleRetry'),
-            live: document.getElementById('tefekkurKibleLive'),
-            dial: document.getElementById('tefekkurKibleDial'),
+            subtitle: document.getElementById('tesbihatKibleSubtitle'),
+            refresh: document.getElementById('tesbihatKibleRefresh'),
+            info: document.getElementById('tesbihatKibleInfo'),
+            intro: document.getElementById('tesbihatKibleIntro'),
+            start: document.getElementById('tesbihatKibleStart'),
+            status: document.getElementById('tesbihatKibleStatus'),
+            statusIcon: document.querySelector('#tesbihatKibleStatus .tesbihat-kible-status-icon i'),
+            statusTitle: document.getElementById('tesbihatKibleStatusTitle'),
+            statusText: document.getElementById('tesbihatKibleStatusText'),
+            retry: document.getElementById('tesbihatKibleRetry'),
+            live: document.getElementById('tesbihatKibleLive'),
+            dial: document.getElementById('tesbihatKibleDial'),
             rose: null,
             arc: null,
-            kaaba: document.getElementById('tefekkurKibleKaaba'),
-            angle: document.getElementById('tefekkurKibleAngle'),
-            angleLabel: document.getElementById('tefekkurKibleAngleLabel'),
-            tapeAngle: document.getElementById('tefekkurKibleTapeAngle'),
-            tapeWindow: view.querySelector('.tefekkur-kible-tape-window'),
-            tapeStrip: document.getElementById('tefekkurKibleTapeStrip'),
-            tapeKaaba: document.getElementById('tefekkurKibleTapeKaaba'),
-            turn: document.getElementById('tefekkurKibleTurn'),
-            hint: document.getElementById('tefekkurKibleHint'),
-            summary: document.getElementById('tefekkurKibleSummary'),
-            bearing: document.getElementById('tefekkurKibleBearing'),
-            bearingName: document.getElementById('tefekkurKibleBearingName'),
-            distance: document.getElementById('tefekkurKibleDistance'),
-            sun: document.getElementById('tefekkurKibleSun')
+            kaaba: document.getElementById('tesbihatKibleKaaba'),
+            angle: document.getElementById('tesbihatKibleAngle'),
+            angleLabel: document.getElementById('tesbihatKibleAngleLabel'),
+            tapeAngle: document.getElementById('tesbihatKibleTapeAngle'),
+            tapeWindow: view.querySelector('.tesbihat-kible-tape-window'),
+            tapeStrip: document.getElementById('tesbihatKibleTapeStrip'),
+            tapeKaaba: document.getElementById('tesbihatKibleTapeKaaba'),
+            turn: document.getElementById('tesbihatKibleTurn'),
+            hint: document.getElementById('tesbihatKibleHint'),
+            summary: document.getElementById('tesbihatKibleSummary'),
+            bearing: document.getElementById('tesbihatKibleBearing'),
+            bearingName: document.getElementById('tesbihatKibleBearingName'),
+            distance: document.getElementById('tesbihatKibleDistance'),
+            sun: document.getElementById('tesbihatKibleSun')
         };
     }
 
@@ -118,29 +118,29 @@
         // Yön harfleri ve derece sayıları kadranla dönmez, yalnız yerleri değişir: hep dik okunurlar (renderDial).
         const labels = [];
         [['K', 0], ['D', 90], ['G', 180], ['B', 270]].forEach(([letter, degree]) => {
-            labels.push(`<text class="tefekkur-kible-cardinal${letter === 'K' ? ' is-north' : ''}" data-degree="${degree}" data-radius="100">${letter}</text>`);
+            labels.push(`<text class="tesbihat-kible-cardinal${letter === 'K' ? ' is-north' : ''}" data-degree="${degree}" data-radius="100">${letter}</text>`);
         });
         for (let degree = 30; degree < 360; degree += 30) {
-            if (degree % 90 !== 0) labels.push(`<text class="tefekkur-kible-degree" data-degree="${degree}" data-radius="104">${degree}</text>`);
+            if (degree % 90 !== 0) labels.push(`<text class="tesbihat-kible-degree" data-degree="${degree}" data-radius="104">${degree}</text>`);
         }
         const svg = `
-            <svg class="tefekkur-kible-svg" viewBox="0 0 ${DIAL_SIZE} ${DIAL_SIZE}" aria-hidden="true" focusable="false">
-                <circle class="tefekkur-kible-bezel" cx="${DIAL_CENTER}" cy="${DIAL_CENTER}" r="155"/>
-                <circle class="tefekkur-kible-face" cx="${DIAL_CENTER}" cy="${DIAL_CENTER}" r="139"/>
-                <path class="tefekkur-kible-arc" d=""/>
-                <g class="tefekkur-kible-rose">
+            <svg class="tesbihat-kible-svg" viewBox="0 0 ${DIAL_SIZE} ${DIAL_SIZE}" aria-hidden="true" focusable="false">
+                <circle class="tesbihat-kible-bezel" cx="${DIAL_CENTER}" cy="${DIAL_CENTER}" r="155"/>
+                <circle class="tesbihat-kible-face" cx="${DIAL_CENTER}" cy="${DIAL_CENTER}" r="139"/>
+                <path class="tesbihat-kible-arc" d=""/>
+                <g class="tesbihat-kible-rose">
                     ${parts.join('')}
                 </g>
-                <g class="tefekkur-kible-labels">${labels.join('')}</g>
-                <line class="tefekkur-kible-needle" x1="${DIAL_CENTER}" y1="${DIAL_CENTER - 66}" x2="${DIAL_CENTER}" y2="${DIAL_CENTER - 112}"/>
-                <path class="tefekkur-kible-pointer" d="M${DIAL_CENTER} 22 L${DIAL_CENTER - 10} 4 L${DIAL_CENTER + 10} 4 Z"/>
+                <g class="tesbihat-kible-labels">${labels.join('')}</g>
+                <line class="tesbihat-kible-needle" x1="${DIAL_CENTER}" y1="${DIAL_CENTER - 66}" x2="${DIAL_CENTER}" y2="${DIAL_CENTER - 112}"/>
+                <path class="tesbihat-kible-pointer" d="M${DIAL_CENTER} 22 L${DIAL_CENTER - 10} 4 L${DIAL_CENTER + 10} 4 Z"/>
             </svg>
         `;
         state.elements.dial.insertAdjacentHTML('afterbegin', svg);
-        state.elements.rose = state.elements.dial.querySelector('.tefekkur-kible-rose');
-        state.elements.arc = state.elements.dial.querySelector('.tefekkur-kible-arc');
-        state.elements.needle = state.elements.dial.querySelector('.tefekkur-kible-needle');
-        state.elements.labels = Array.from(state.elements.dial.querySelectorAll('.tefekkur-kible-labels text')).map(node => ({
+        state.elements.rose = state.elements.dial.querySelector('.tesbihat-kible-rose');
+        state.elements.arc = state.elements.dial.querySelector('.tesbihat-kible-arc');
+        state.elements.needle = state.elements.dial.querySelector('.tesbihat-kible-needle');
+        state.elements.labels = Array.from(state.elements.dial.querySelectorAll('.tesbihat-kible-labels text')).map(node => ({
             node,
             degree: Number(node.dataset.degree),
             radius: Number(node.dataset.radius)
@@ -154,9 +154,9 @@
             const left = (degree - TAPE_START_DEGREE) * TAPE_PX_PER_DEGREE;
             const letter = TAPE_LETTERS[normalized];
             const major = normalized % 15 === 0;
-            parts.push(`<span class="tefekkur-kible-tape-tick${major ? ' is-major' : ''}" style="left:${left}px"></span>`);
-            if (letter) parts.push(`<span class="tefekkur-kible-tape-label is-letter" style="left:${left}px">${letter}</span>`);
-            else if (major) parts.push(`<span class="tefekkur-kible-tape-label" style="left:${left}px">${normalized}</span>`);
+            parts.push(`<span class="tesbihat-kible-tape-tick${major ? ' is-major' : ''}" style="left:${left}px"></span>`);
+            if (letter) parts.push(`<span class="tesbihat-kible-tape-label is-letter" style="left:${left}px">${letter}</span>`);
+            else if (major) parts.push(`<span class="tesbihat-kible-tape-label" style="left:${left}px">${normalized}</span>`);
         }
         state.elements.tapeStrip.style.width = `${(TAPE_END_DEGREE - TAPE_START_DEGREE) * TAPE_PX_PER_DEGREE}px`;
         state.elements.tapeStrip.innerHTML = parts.join('');
@@ -548,14 +548,14 @@
         if (key === state.hintKey) return;
         state.hintKey = key;
         live.dataset.hint = key;
-        const eight = '<span class="tefekkur-kible-eight is-small" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>';
+        const eight = '<span class="tesbihat-kible-eight is-small" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tesbihat-kible-eight-phone"></span></span>';
         const content = {
             calibrate: ['fa-solid fa-arrows-rotate', 'Yön sapıyorsa telefonu havada “8” çizer gibi birkaç kez çevirin.', eight],
             'calibrate-now': ['fa-solid fa-triangle-exclamation', 'Pusula kalibrasyonu zayıf. Telefonu havada “8” çizer gibi çevirin.', eight],
             level: ['fa-solid fa-mobile-screen', 'Telefonu yere paralel tutun.', ''],
             upright: ['fa-solid fa-mobile-screen-button', 'Dik tutuşta telefonun arka yüzünün baktığı yön esas alınır.', ''],
             waiting: ['fa-solid fa-compass', 'Pusula verisi bekleniyor…', ''],
-            denied: ['fa-solid fa-compass', 'Pusulanın çalışması için hareket ve yön erişimine izin verin.', '<button type="button" class="tefekkur-kible-hint-action" data-kible-motion>Pusulayı aç</button>'],
+            denied: ['fa-solid fa-compass', 'Pusulanın çalışması için hareket ve yön erişimine izin verin.', '<button type="button" class="tesbihat-kible-hint-action" data-kible-motion>Pusulayı aç</button>'],
             none: ['fa-solid fa-circle-info', `Bu cihazda pusula bulunamadı. Kuzeyi bulup saat yönünde ${Math.round(state.qibla) % 360}° dönün ya da aşağıdaki güneş saatini kullanın.`, '']
         }[key];
         hint.innerHTML = `<i class="${content[0]}" aria-hidden="true"></i><span>${window.escapeHtml(content[1])}</span>${content[2]}`;
@@ -642,15 +642,15 @@
         const now = Date.now();
         const sunHtml = sunEvents().map(day => {
             const label = day.offset === 0 ? 'Bugün' : 'Yarın';
-            if (!day.events.length) return `<li class="is-empty"><span class="tefekkur-kible-sun-day">${label}</span><p>Bu gün için güneşle doğrulama anı yok.</p></li>`;
+            if (!day.events.length) return `<li class="is-empty"><span class="tesbihat-kible-sun-day">${label}</span><p>Bu gün için güneşle doğrulama anı yok.</p></li>`;
             return day.events.map(event => {
                 const info = SUN_EVENT_TEXT[event.type];
                 const past = event.at.getTime() <= now;
                 return `
                     <li class="${past ? 'is-past' : ''}">
-                        <span class="tefekkur-kible-sun-icon"><i class="${info.icon}" aria-hidden="true"></i></span>
+                        <span class="tesbihat-kible-sun-icon"><i class="${info.icon}" aria-hidden="true"></i></span>
                         <div><strong>${info.title}</strong><p>${info.text}</p></div>
-                        <span class="tefekkur-kible-sun-time"><b>${timeFormatter.format(event.at)}</b><small>${label}${past ? ' · geçti' : ''}</small></span>
+                        <span class="tesbihat-kible-sun-time"><b>${timeFormatter.format(event.at)}</b><small>${label}${past ? ' · geçti' : ''}</small></span>
                     </li>
                 `;
             }).join('');
@@ -658,17 +658,16 @@
 
         ns.openSheet({
             title: 'Ayrıntılar',
-            titleIcon: 'fa-solid fa-kaaba',
-            className: 'is-index is-kible',
-            labelId: 'tefekkurKibleDetailsTitle',
+            icon: 'fa-solid fa-kaaba',
+            className: 'is-kible',
             onClose: () => { state.detailsHeading = null; },
             render(body) {
                 body.innerHTML = `
-                    <dl class="tefekkur-kible-details">
+                    <dl class="tesbihat-kible-details">
                         ${rows.map(([label, value, key]) => `<div><dt>${label}</dt><dd${key ? ` data-detail="${key}"` : ''}>${window.escapeHtml(value)}</dd></div>`).join('')}
                     </dl>
-                    <h3 class="tefekkur-kible-sheet-heading">Güneşle doğrulama</h3>
-                    <ul class="tefekkur-kible-sun-list">${sunHtml}</ul>
+                    <h3 class="tesbihat-kible-sheet-heading">Güneşle doğrulama</h3>
+                    <ul class="tesbihat-kible-sun-list">${sunHtml}</ul>
                 `;
                 state.detailsHeading = body.querySelector('[data-detail="heading"]');
                 scheduleFrame();
@@ -678,7 +677,7 @@
     }
 
     function openInfo() {
-        const eight = '<span class="tefekkur-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tefekkur-kible-eight-phone"></span></span>';
+        const eight = '<span class="tesbihat-kible-eight" aria-hidden="true"><svg viewBox="0 0 120 44"><path d="M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z"/></svg><span class="tesbihat-kible-eight-phone"></span></span>';
         const sections = [
             ['fa-solid fa-earth-europe', 'Kıble nasıl hesaplanır', `
                 <p>Kâbe'nin konumu 21,4225° K, 39,8262° D olarak alınır. Kıble açısı, bulunduğunuz yerden Kâbe'ye uzanan en kısa yolun (yer küre üzerindeki büyük dairenin) başlangıç yönüdür; bu yüzden düz bir haritada çizilen çizgiden biraz farklı görünebilir.</p>
@@ -712,12 +711,11 @@
         ];
         ns.openSheet({
             title: 'Kıble hakkında',
-            titleIcon: 'fa-solid fa-kaaba',
-            className: 'is-index is-kible',
-            labelId: 'tefekkurKibleInfoTitle',
+            icon: 'fa-solid fa-kaaba',
+            className: 'is-kible',
             render(body) {
                 body.innerHTML = sections.map(([icon, title, html]) => `
-                    <section class="tefekkur-kible-info-section">
+                    <section class="tesbihat-kible-info-section">
                         <h3><i class="${icon}" aria-hidden="true"></i>${title}</h3>
                         ${html}
                     </section>

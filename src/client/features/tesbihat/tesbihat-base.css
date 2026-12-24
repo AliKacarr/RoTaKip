@@ -238,12 +238,10 @@
 }
 
 /* Bildirim paneli: içeriği (metin ve buton) OneSignal sitesindeki Custom Link ayarı üretir. */
-/* Sabit varsayılan yükseklik: içerik (OneSignal) geç gelse ya da boş kalsa da panel boyut değiştirmez. */
 /* Panel ekrana sığmazsa başlık sabit kalır, içerik (.tesbihat-notification-body) kendi içinde kayar. */
 .tesbihat-dialog.tesbihat-notification-dialog {
     display: flex;
     flex-direction: column;
-    min-height: 200px;
     max-height: calc(100vh - 40px);
     max-height: min(680px, calc(100dvh - 40px));
     padding-bottom: 0;
@@ -256,6 +254,96 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+}
+
+.tesbihat-notification-body h4 {
+    margin: 0 0 8px;
+    color: #5b6472;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tesbihat-panel-notifications:not([hidden]) {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-top: 20px;
+}
+
+.tesbihat-panel-notifications > div {
+    min-width: 0;
+    min-height: 0;
+}
+
+/* OneSignal içeriği panel açıkken hazır olursa bölüm yer açarak belirir (tesbihat-home.js revealNotificationsWhenReady). */
+.tesbihat-panel-notifications.is-entering {
+    animation: tesbihat-panel-section-in 0.32s ease-out both;
+}
+
+.tesbihat-panel-notifications.is-entering > div {
+    overflow: hidden;
+}
+
+@keyframes tesbihat-panel-section-in {
+    from { grid-template-rows: 0fr; margin-top: 0; opacity: 0; }
+    to { grid-template-rows: 1fr; margin-top: 20px; opacity: 1; }
+}
+
+/* Ayarlar panelindeki konum satırı; uygulamadaki Ayarlar sayfasının satırlarıyla aynı görünür (tesbihat-settings.css). */
+.tesbihat-panel-location {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 60px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+.tesbihat-panel-location:hover,
+.tesbihat-panel-location:active {
+    background: #f5f8ff;
+}
+
+.tesbihat-panel-location:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: -3px;
+}
+
+.tesbihat-panel-location > i {
+    flex: 0 0 auto;
+    color: #94a3b8;
+}
+
+.tesbihat-panel-location > .fa-location-dot {
+    color: #2b67c4;
+    font-size: 20px;
+}
+
+.tesbihat-panel-location-text {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tesbihat-panel-location-text strong {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.tesbihat-panel-location-text small {
+    color: #5b6472;
+    font-size: 14px;
+    line-height: 1.4;
 }
 
 .tesbihat-notification-dialog-header {
@@ -329,11 +417,6 @@
 .tesbihat-notification-dialog .tesbihat-local-notification-toggle:focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 2px;
-}
-
-.tesbihat-notification-dialog .onesignal-customlink-container:empty::before {
-    content: 'Bildirim ayarları yükleniyor…';
-    color: #475569;
 }
 
 @keyframes tesbihat-dialog-fade {

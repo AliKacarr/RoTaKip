@@ -112,7 +112,7 @@
         const unit = unitOf(group);
         return `
             <div class="sayfam-stats-tiles">
-                ${tile('fa-solid fa-fire', 'Güncel seri', `${formatNumber(me.streak)} gün`, me.status === 'okudum' ? 'Bugün okudun' : 'Bugün henüz kayıt yok', '#f97316')}
+                ${tile('fa-solid fa-fire', 'Güncel seri', `${formatNumber(me.streak)} gün`, me.status === 'okudum' ? 'Bugün okudunuzuz' : 'Bugün henüz kayıt yok', '#f97316')}
                 ${tile('fa-solid fa-trophy', 'En uzun seri', `${formatNumber(me.longestStreak)} gün`, '', '#eab308')}
                 ${tile('fa-regular fa-calendar', 'Bu ay', `${formatNumber(me.monthAmount)} ${unit}`, '', '#1a71ff')}
                 ${tile('fa-solid fa-book-open', 'Toplam', `${formatNumber(me.totalAmount)} ${unit}`, `${formatNumber(me.readDays)} günde`, '#16a34a')}
@@ -153,7 +153,7 @@
                     <span>Son 30 gün</span>
                     <strong>${readCount}/30 gün</strong>
                 </figcaption>
-                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readCount} gün okudun">${bars}</svg>
+                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readCount} gün okudunuz">${bars}</svg>
                 <div class="sayfam-stats-axis" aria-hidden="true">
                     <span>${escapeHtml(shortDate(days[0].date))}</span>
                     <span>Bugün</span>
@@ -181,14 +181,14 @@
         if (!summary) {
             setTitle(null);
             body.innerHTML = failed
-                ? '<p class="sayfam-stats-message">İstatistikler şu an alınamadı. Biraz sonra yeniden dene.</p>'
+                ? '<p class="sayfam-stats-message">İstatistikler şu an alınamadı. Biraz sonra yeniden deneyin.</p>'
                 : skeleton();
             return;
         }
         const group = selectedGroup();
         setTitle(group);
         if (!group) {
-            body.innerHTML = '<p class="sayfam-stats-message">Okuma kaydı girdikçe istatistiklerin burada görünecek.</p>';
+            body.innerHTML = '<p class="sayfam-stats-message">Okuma kaydı girdikçe istatistikleriniz burada görünecek.</p>';
             return;
         }
         // Seçim yeniden çizimle yapıldığından şeridin kaydırma konumu korunur (düğmeler yerinden oynamasın).

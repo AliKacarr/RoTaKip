@@ -392,7 +392,7 @@
         <button type="button" class="ok-ranking-hit" data-user-id="${esc(row.user._id)}" aria-label="${esc(row.user.name)} özetini aç"></button>
         <span class="ok-rank-pos">${position}</span>
         <span class="ok-rank-ring"><img class="ok-rank-avatar ${window.photoFadeClass(avatar)}" src="${esc(avatar)}" alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.src='/images/default.png'"></span>
-        <span class="ok-rank-name"><span class="ok-rank-label">${esc(row.user.name)}${isMe ? ' <em>(sen)</em>' : ''}</span>
+        <span class="ok-rank-name"><span class="ok-rank-label">${esc(row.user.name)}${isMe ? ' <em>(siz)</em>' : ''}</span>
           <small>${small}</small>
         </span>
         <span class="ok-rank-score">${valueMarkup(row)}</span>

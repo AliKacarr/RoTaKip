@@ -1,0 +1,141 @@
+/* Vakit panelinin altındaki araç kutuları: Zikirmatik, Tesbihat, Kıble, Camiler, İmsakiye, Dini Günler.
+   Her genişlikte ikişerli dizilir.
+   Her araç kendi rengini `--tool-color` ile alır (araç görünümünün başlığıyla aynı ton, tesbihat-tool-page.css). */
+.tesbihat-page .tesbihat-tools {
+    margin-top: 22px;
+}
+
+.tesbihat-page .tesbihat-tools-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-page .tesbihat-tools-list > li {
+    display: flex;
+    min-width: 0;
+}
+
+.tesbihat-page .tesbihat-tool {
+    --tool-dark: color-mix(in srgb, var(--tool-color) 72%, #000);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 82px;
+    padding: 14px;
+    border: 1px solid var(--tool-color);
+    border-radius: 16px;
+    color: var(--tb-text);
+    background: color-mix(in srgb, var(--tool-color) 16%, #fff);
+    box-shadow: var(--tb-card-shadow);
+    text-decoration: none;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tesbihat-page .tesbihat-tool:hover {
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--tool-color) 28%, transparent);
+    transform: translateY(-2px);
+}
+
+.tesbihat-page .tesbihat-tool:active {
+    transform: scale(0.98);
+}
+
+.tesbihat-page .tesbihat-tool:focus-visible {
+    outline: 3px solid var(--tool-color);
+    outline-offset: 2px;
+}
+
+.tesbihat-page .tesbihat-tool-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--tool-color);
+    font-size: 23px;
+}
+
+.tesbihat-page .tesbihat-tool-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.tesbihat-page .tesbihat-tool-name small {
+    margin-top: 3px;
+    color: var(--tb-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .tesbihat-page .tesbihat-tools {
+        margin-top: 18px;
+    }
+
+    .tesbihat-page .tesbihat-tools-list {
+        gap: 10px;
+    }
+
+    .tesbihat-page .tesbihat-tool {
+        gap: 12px;
+        min-height: 72px;
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    .tesbihat-page .tesbihat-tool-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+    }
+
+    .tesbihat-page .tesbihat-tool-name {
+        font-size: 16px;
+    }
+
+    .tesbihat-page .tesbihat-tool-name small {
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tesbihat-page .tesbihat-tool {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .tesbihat-page .tesbihat-tool-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
+    }
+
+    .tesbihat-page .tesbihat-tool-name {
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-page .tesbihat-tool {
+        transition: none;
+    }
+
+    .tesbihat-page .tesbihat-tool:hover,
+    .tesbihat-page .tesbihat-tool:active {
+        transform: none;
+    }
+}

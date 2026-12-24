@@ -73,17 +73,17 @@ function createJsonLimiter(windowMs, limit, message) {
 const videoCommentLimiter = createJsonLimiter(
   15 * 60 * 1000,
   20,
-  'Çok fazla yorum gönderdin. Lütfen biraz bekleyip tekrar dene.'
+  'Çok fazla yorum gönderdiniz. Lütfen biraz bekleyip tekrar deneyin.'
 );
 const videoCommentReactionLimiter = createJsonLimiter(
   60 * 1000,
   60,
-  'Çok hızlı beğeniyorsun. Lütfen biraz bekleyip tekrar dene.'
+  'Çok hızlı beğeniyorsunuz. Lütfen biraz bekleyip tekrar deneyin.'
 );
 const videoCommentAuthorLimiter = createJsonLimiter(
   60 * 60 * 1000,
   10,
-  'Çok fazla istek gönderdin. Lütfen daha sonra tekrar dene.'
+  'Çok fazla istek gönderdiniz. Lütfen daha sonra tekrar deneyin.'
 );
 
 module.exports = {

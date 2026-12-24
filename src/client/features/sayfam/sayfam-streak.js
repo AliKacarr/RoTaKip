@@ -131,12 +131,12 @@
 
     function statusHtml(countedToday) {
         return countedToday
-            ? '<p class="sayfam-streak-status is-done"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Bugün de geldin. Yarın görüşmek üzere.</span></p>'
+            ? '<p class="sayfam-streak-status is-done"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Bugün de geldiniz. Yarın görüşmek üzere.</span></p>'
             : '<p class="sayfam-streak-status is-waiting"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Bugün henüz sayılmadı. Zinciri kırma!</span></p>';
     }
 
     function contentHtml(data) {
-        if (!data) return '<p class="sayfam-streak-message">Giriş serin şu an alınamadı. Biraz sonra yeniden dene.</p>';
+        if (!data) return '<p class="sayfam-streak-message">Giriş seriniz şu an alınamadı. Biraz sonra yeniden deneyin.</p>';
         const streak = Math.max(0, Number(data.streak) || 0);
         const longest = Math.max(streak, Number(data.longest) || 0);
         const loginDays = new Set(Array.isArray(data.days) ? data.days : []);
@@ -147,8 +147,8 @@
                     <strong class="sayfam-streak-count">${number(streak)}</strong>
                     <span class="sayfam-streak-unit">gün</span>
                 </p>
-                <p class="sayfam-streak-lead">${streak > 0 ? 'aralıksız giriş yapıyorsun' : 'yeni bir seri başlat'}</p>
-                <p class="sayfam-streak-best">En uzun serin: ${number(longest)} gün</p>
+                <p class="sayfam-streak-lead">${streak > 0 ? 'aralıksız giriş yapıyorsunuz' : 'yeni bir seri başlatın'}</p>
+                <p class="sayfam-streak-best">En uzun seriniz: ${number(longest)} gün</p>
             </div>
             ${statusHtml(loginDays.has(data.today))}
             ${weekHtml(data.today, loginDays)}

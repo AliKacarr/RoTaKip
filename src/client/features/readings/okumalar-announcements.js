@@ -261,7 +261,7 @@
           </label>
         </div>
         <div class="ok-announce-form-row">
-          <small class="ok-announce-hint">Boş bırakırsan duyuru hemen yayımlanır ve süresiz kalır.</small>
+          <small class="ok-announce-hint">Boş bırakırsanız duyuru hemen yayımlanır ve süresiz kalır.</small>
           <span class="ok-announce-counter" aria-live="polite">0/${MAX_LENGTH}</span>
         </div>
         <div class="ok-announce-form-actions">
@@ -311,7 +311,7 @@
         <div class="ok-announce-empty">
           <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
           <p>Henüz duyuru yok.</p>
-          ${admin ? '<small>Yazdığın duyuru gruptaki herkese görünür; yeni duyuru megafon simgesinde işaretlenir.</small>' : ''}
+          ${admin ? '<small>Yazdığınız duyuru gruptaki herkese görünür; yeni duyuru megafon simgesinde işaretlenir.</small>' : ''}
         </div>`;
       return;
     }

@@ -26,26 +26,26 @@
         suggested: {
             icon: 'fa-solid fa-heart',
             title: 'Teşekkürler',
-            message: 'Önerdiğin ilahi bize ulaştı. Dinleyip uygun bulursak listeye ekleyeceğiz. Gönlünden geçeni paylaştığın için sağ ol.'
+            message: 'Önerdiğiniz ilahi bize ulaştı. Dinleyip uygun bulursak listeye ekleyeceğiz. Gönlünüzden geçeni paylaştığınız için sağ olun.'
         },
         existing: {
             icon: 'fa-solid fa-music',
             title: 'Bu ilahi zaten listemizde',
-            message: 'Güzel bir seçim, bu ilahi dinleyeceklerin arasında. Başka bir ilahi önermek istersen seni dinliyoruz.'
+            message: 'Güzel bir seçim, bu ilahi dinleyecekleriniz arasında. Başka bir ilahi önermek isterseniz sizi dinliyoruz.'
         },
         reported: {
             icon: 'fa-solid fa-circle-check',
-            title: 'Bildirimin alındı',
-            message: 'İlahiyi inceleyip gerekirse düzelteceğiz ya da listeden kaldıracağız. Yardımın için teşekkür ederiz.'
+            title: 'Bildiriminiz alındı',
+            message: 'İlahiyi inceleyip gerekirse düzelteceğiz ya da listeden kaldıracağız. Yardımınız için teşekkür ederiz.'
         }
     });
 
-    const NO_MATCH_MESSAGE = 'Aramana uygun ilahi bulunamadı.';
+    const NO_MATCH_MESSAGE = 'Aramanıza uygun ilahi bulunamadı.';
 
     const EMPTY_MESSAGES = Object.freeze({
         queue: 'Listede ilahi yok.',
-        liked: 'Henüz beğendiğin bir ilahi yok.',
-        disliked: 'Henüz beğenmediğin bir ilahi yok.'
+        liked: 'Henüz beğendiğiniz bir ilahi yok.',
+        disliked: 'Henüz beğenmediğiniz bir ilahi yok.'
     });
 
     const REMOVE_LABELS = Object.freeze({
@@ -591,9 +591,10 @@
                 state.trackStarted = true;
                 updateStats(ilahi.videoId, { last: Date.now() });
             }
-            // Tek ses kuralı: ilahi çalarken radyo susar, Kur'an ve Videolar'ın mini oynatıcısı kapanır.
+            // Tek ses kuralı: ilahi çalarken radyo susar; Kur'an, seri ve Videolar'ın mini oynatıcısı kapanır.
             if (ns.radio.activeKey()) ns.radio.stop();
             ns.kuran?.dispose();
+            ns.seri?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.ENDED) {
             finishTrack(true);

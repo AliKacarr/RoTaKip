@@ -51,10 +51,8 @@
         const section = ns.findSection(key);
         if (!section) return { view: 'home' };
         if (section.kind === 'radio') return { view: 'radio', bolum: key };
-        if (section.kind === 'zikirmatik') return { view: 'zikirmatik', bolum: key };
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
-        if (section.kind === 'kible') return { view: 'kible', bolum: key };
-        if (section.kind === 'imsakiye') return { view: 'imsakiye', bolum: key };
+        if (section.kind === 'seri') return { view: 'seri', bolum: key };
         // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
             const kind = ns.kuranProgress.isKind(requestedMode) ? requestedMode : ns.kuran.preferredList();
@@ -84,8 +82,8 @@
                 reload: true,
                 emptyIcon: 'fa-regular fa-star',
                 emptyMessage: filter === 'all'
-                    ? 'Henüz kaydettiğin bir tefekkür yok. Beğendiğin içerikleri kartlardaki yıldıza dokunarak buraya ekleyebilirsin.'
-                    : `${ns.favorites.filterInfo(filter).label} bölümünden kaydettiğin bir tefekkür yok.`
+                    ? 'Henüz kaydettiğiniz bir tefekkür yok. Beğendiğiniz içerikleri kartlardaki yıldıza dokunarak buraya ekleyebilirsiniz.'
+                    : `${ns.favorites.filterInfo(filter).label} bölümünden kaydettiğiniz bir tefekkür yok.`
             };
         }
         const mode = ns.findMode(section, route.mod);
@@ -166,9 +164,7 @@
         // İlahi sayfasından ayrılınca çalan ilahi köşede mini oynatıcıya dönüşür.
         if (route.view !== 'ilahi') ns.ilahi.hide();
         if (route.view !== 'kuran') ns.kuran.hide();
-        // Kıble görünümü kapanınca yön algılayıcısı dinlenmez (pil); imsakiyenin dakika sayacı durur.
-        if (route.view !== 'kible') ns.kible.hide();
-        if (route.view !== 'imsakiye') ns.imsakiye.hide();
+        if (route.view !== 'seri') ns.seri.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
         if (route.view !== 'home') logTefekkurView(route);
 
@@ -176,18 +172,14 @@
             ns.radio.render();
         } else if (route.view === 'slider') {
             await ns.slider.show(sliderSource(route));
-        } else if (route.view === 'zikirmatik') {
-            ns.zikirmatik.show();
         } else if (route.view === 'radio') {
             await ns.radio.show(route.bolum);
         } else if (route.view === 'ilahi') {
             await ns.ilahi.show();
         } else if (route.view === 'kuran') {
             await ns.kuran.show(route.mod);
-        } else if (route.view === 'kible') {
-            ns.kible.show();
-        } else if (route.view === 'imsakiye') {
-            await ns.imsakiye.show();
+        } else if (route.view === 'seri') {
+            await ns.seri.show(route.bolum);
         }
         return sequence === renderSequence;
     }
@@ -252,7 +244,14 @@
             }
             const row = event.target.closest('.tefekkur-section-row');
             if (row) {
-                ns.navigate(routeForSection(row.dataset.section));
+                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler (Podcast, Belgeseller…): ns.SECTIONS'a
+                // eklendiklerinde kendiliğinden açılır. `data-opens`: kart, kendi bölümü gelene kadar var olan bir bölümü açar.
+                const sectionKey = row.dataset.opens || row.dataset.section;
+                if (!ns.findSection(sectionKey)) {
+                    ns.toast('Bu bölüm yakında eklenecek.', 'info');
+                    return;
+                }
+                ns.navigate(routeForSection(sectionKey));
                 return;
             }
             // Kaydedilenlerde tür düğmesi: seçim penceresi açılır, seçilen tür geçmişe yeni kayıt eklemez.
@@ -295,6 +294,8 @@
             if (section.modes) Object.values(section.modes).forEach(mode => sources.push(mode.source));
             else sources.push(section.source);
         });
+        // Serilerin listesi sekmeyle birlikte istenmiştir; burada yalnız ilk küçük resimleri inmeye başlar, sıra beklemez.
+        await ns.seri.preload();
         for (const source of sources) await ns.slider.prefetch(source);
         await ns.radio.preload();
         await ns.ilahi.preload();
@@ -310,12 +311,10 @@
     async function initialize() {
         page = document.querySelector('.tefekkur-page');
         ns.slider.init();
-        ns.zikirmatik.init();
         ns.radio.init();
         ns.ilahi.init();
         ns.kuran.init();
-        ns.kible.init();
-        ns.imsakiye.init();
+        ns.seri.init();
         ns.favorites.init();
         bindEvents();
         await render(readRoute());
@@ -336,13 +335,12 @@
         async resume() {
             await render(readRoute());
         },
-        // Radyo bilerek durdurulmaz: kullanıcı başka sekmeye geçse de yayın sürer. Çalan ilahi ya da Kur'an
+        // Radyo bilerek durdurulmaz: kullanıcı başka sekmeye geçse de yayın sürer. Çalan ilahi, Kur'an ya da seri
         // köşede mini oynatıcı olarak sürer; yalnız hedef Videolar sekmesiyse yok edilir.
         destroy() {
             ns.ilahi.leaveTab();
             ns.kuran.leaveTab();
-            ns.kible.hide();
-            ns.imsakiye.hide();
+            ns.seri.leaveTab();
         }
     };
 })();

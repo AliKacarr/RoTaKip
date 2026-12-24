@@ -19,7 +19,10 @@ public class PrayerWidgetReceiver extends BroadcastReceiver {
             PrayerWidgetRenderer.redrawMinute(context.getApplicationContext());
             return;
         }
-        if (!PrayerWidgetRenderer.ACTION_TICK.equals(action)
+        // Bekçi: alarm zinciri kopmuş. Vakit geçişi gibi işlenir; araç, bildirim ve vakit uyarıları yeniden kurulur.
+        boolean ownAlarm = PrayerWidgetRenderer.ACTION_TICK.equals(action)
+            || PrayerWidgetRenderer.ACTION_WATCHDOG.equals(action);
+        if (!ownAlarm
             && !Intent.ACTION_BOOT_COMPLETED.equals(action)
             && !Intent.ACTION_TIME_CHANGED.equals(action)
             && !Intent.ACTION_TIMEZONE_CHANGED.equals(action)
@@ -31,7 +34,7 @@ public class PrayerWidgetReceiver extends BroadcastReceiver {
             PrayerAlerts.removeObsoleteSoundChannels(context);
         }
         // Sistem olaylarında Tefekkür ve alışkanlık araçları da yeniden çizilir ve saat başı alarmı yeniden kurulur (ağsız, hızlı).
-        if (!PrayerWidgetRenderer.ACTION_TICK.equals(action)) {
+        if (!ownAlarm) {
             TefekkurWidgetRenderer.updateAll(context.getApplicationContext());
             // Alışkanlık aracı: gün değişmiş olabilir (saat ayarı) ve gece yarısı alarmı açılışta silinir.
             HabitWidgetRenderer.updateAll(context.getApplicationContext());

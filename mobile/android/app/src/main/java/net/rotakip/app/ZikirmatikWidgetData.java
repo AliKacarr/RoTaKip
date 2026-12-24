@@ -5,12 +5,12 @@ import android.content.SharedPreferences;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
-// Zikirmatik'in cihazdaki ortak kaydı: uygulamadaki Zikirmatik ekranı (tefekkur-zikirmatik.js) ve ana ekrandaki
+// Zikirmatik'in cihazdaki ortak kaydı: uygulamadaki Zikirmatik ekranı (tesbihat-zikirmatik.js) ve ana ekrandaki
 // Zikirmatik aracı (ZikirmatikWidget*) aynı sayacı kullanır. Site her değişiklikte kaydın tamamını buraya yazar
 // (PrayerWidgetPlugin.saveZikirmatik), ekran açılınca ve uygulamaya dönülünce buradan okur. Biçim sitedeki
 // localStorage kaydıyla (rotakip:tefekkur-zikirmatik) aynıdır:
 //   { preset, counters: { <zikir>: { target, count, laps, total } }, customText }
-// Zikirler, varsayılan hedefleri ve hedef seçenekleri tefekkur-zikirmatik.js PRESETS / TARGETS ile aynı tutulmalıdır.
+// Zikirler, varsayılan hedefleri ve hedef seçenekleri tesbihat-zikirmatik.js PRESETS / TARGETS ile aynı tutulmalıdır.
 final class ZikirmatikWidgetData {
 
     static final String[] KEYS = {

@@ -9,12 +9,12 @@ const vm = require('node:vm');
 // İstemci dosyası klasik betik olduğundan Node'da sahte bir `window` ile yüklenir.
 function loadMath() {
   const source = fs.readFileSync(
-    path.join(__dirname, '../../../src/client/features/tefekkur/tefekkur-kible-math.js'),
+    path.join(__dirname, '../../../src/client/features/tesbihat/tesbihat-kible-math.js'),
     'utf8'
   );
   const window = {};
   vm.runInNewContext(source, { window });
-  return window.RoTaKipTefekkur.kibleMath;
+  return window.RoTaKipTesbihat.kibleMath;
 }
 
 const math = loadMath();

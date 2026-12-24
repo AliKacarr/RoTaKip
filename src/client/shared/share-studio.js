@@ -543,7 +543,7 @@
         function colorTiles({ removable = false } = {}) {
             const add = '<button type="button" class="share-studio-color is-add" data-studio-open="color" aria-label="Renk ekle" title="Renk ekle"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>';
             const customs = settings.colors.map(color => {
-                const button = tile({ 'data-background': `color:${color}`, style: `background: ${color}` }, 'share-studio-color', '', 'Eklediğin renk');
+                const button = tile({ 'data-background': `color:${color}`, style: `background: ${color}` }, 'share-studio-color', '', 'Eklediğiniz renk');
                 return removable ? `<span class="share-studio-removable">${button}<button type="button" class="share-studio-remove" data-studio-remove-color="${color}" aria-label="Rengi sil"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>` : button;
             }).join('');
             const themes = Object.entries(quote.THEMES).map(([key, theme]) => tile(
@@ -1030,7 +1030,7 @@
             const hsl = current.type === 'color' && current.key ? hexToHsl(current.key) : { h: 352, s: 60, l: 16 };
             openSheet('color', {
                 title: 'Renk Seç',
-                subtitle: 'Yazı rengi, seçtiğin tonun açık/koyu olmasına göre kendiliğinden uyarlanır.',
+                subtitle: 'Yazı rengi, seçtiğiniz tonun açık/koyu olmasına göre kendiliğinden uyarlanır.',
                 footer: '<button type="button" class="share-studio-done" data-studio-color-add>Ekle</button>',
                 render(body, element) {
                     body.innerHTML = `
@@ -1085,7 +1085,7 @@
                                 <input type="file" accept="image/*" data-studio-photo-input>
                                 <i class="fa-regular fa-image" aria-hidden="true"></i><span>Galeriden ekle</span>
                             </label>
-                            ${photos.length ? `<div class="share-studio-grid">${photoTiles(photos, { removable: true })}</div>` : '<p class="share-studio-empty">Eklediğin fotoğraflar burada saklanır; bir sonraki paylaşımda da kullanabilirsin.</p>'}
+                            ${photos.length ? `<div class="share-studio-grid">${photoTiles(photos, { removable: true })}</div>` : '<p class="share-studio-empty">Eklediğiniz fotoğraflar burada saklanır; bir sonraki paylaşımda da kullanabilirsiniz.</p>'}
                             ${allImageSections()}`;
                         body.classList.toggle('is-entering', entering);
                         if (entering) staggerTiles(body.querySelectorAll('.share-studio-grid'));

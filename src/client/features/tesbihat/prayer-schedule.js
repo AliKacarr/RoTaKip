@@ -64,7 +64,7 @@
 
         // İmsaktan önceki saatler bir önceki günün yatsı vaktine aittir.
         const current = currentIndex >= 0 ? PERIODS[currentIndex] : PERIODS[PERIODS.length - 1];
-        return { todayRow, currentIndex, current, next };
+        return { todayRow, tomorrowRow, currentIndex, current, next };
     }
 
     async function loadTimes(locationId, options = {}) {

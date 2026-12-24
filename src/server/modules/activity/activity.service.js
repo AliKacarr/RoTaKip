@@ -27,14 +27,14 @@ const ALLOWED_SITE_ACTIONS = new Set([
   BOOK_OPEN_ACTION,
   VIDEO_SECTION_ACTION
 ]);
-const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader']);
+const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler']);
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
-const TEFEKKUR_VIEWS = new Set(['slider', 'zikirmatik', 'radio', 'ilahi', 'kuran', 'kible', 'imsakiye']);
+const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri']);
 const TEFEKKUR_SECTIONS = new Set([
-  'ayet', 'hadis', 'dua', 'risale', 'esma', 'zikirmatik', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'kaydedilenler',
-  'kible', 'imsakiye'
+  'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'siyer', 'dort-halife',
+  'kaydedilenler'
 ]);
 /** Risale-i Nur Metin/Resim ve Kur'an-ı Kerim Sureler/Cüzler seçimi */
 const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz']);
@@ -184,6 +184,7 @@ function createActivityService({ getSessionAccount, getBook }) {
 module.exports = {
   ARTICLE_CATEGORY_ACTION,
   ARTICLE_CATEGORY_SLUGS,
+  TEFEKKUR_SECTIONS,
   VIDEO_SECTION_ACTION,
   VIDEO_SECTIONS,
   createActivityService

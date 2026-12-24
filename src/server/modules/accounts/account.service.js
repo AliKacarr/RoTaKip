@@ -207,7 +207,7 @@ function createAccountService({ Account, getGroupCollections }) {
       const nextChangeAt = legacyUsername ? null : usernameNextChangeAt(account);
       if (nextChangeAt) {
         const when = nextChangeAt.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
-        throw new AccountError('USERNAME_COOLDOWN', `Kullanıcı adını 3 günde bir değiştirebilirsin. ${when} tarihinden sonra tekrar deneyebilirsin.`, 429);
+        throw new AccountError('USERNAME_COOLDOWN', `Kullanıcı adınızı 3 günde bir değiştirebilirsiniz. ${when} tarihinden sonra tekrar deneyebilirsiniz.`, 429);
       }
       update.username = username.trim();
       update.usernameLower = usernameKey(username);

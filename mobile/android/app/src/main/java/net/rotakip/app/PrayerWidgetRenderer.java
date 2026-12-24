@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
@@ -31,6 +32,9 @@ final class PrayerWidgetRenderer {
     static final String ACTION_OPEN_TESBIHAT = "net.rotakip.app.OPEN_TESBIHAT";
     // Kalan dakika değişince araç ve bildirim çubuğu yeniden çizilir; PrayerWidgetReceiver karşılar.
     static final String ACTION_MINUTE = "net.rotakip.app.PRAYER_STATUS_BAR_MINUTE";
+    // Kopan alarm zincirini yeniden kuran bekçi (scheduleWatchdog).
+    static final String ACTION_WATCHDOG = "net.rotakip.app.PRAYER_WIDGET_WATCHDOG";
+    private static final long WATCHDOG_DELAY_MS = 30_000L;
 
     private static final int[] LABEL_IDS = {
         R.id.widget_label_0, R.id.widget_label_1, R.id.widget_label_2,
@@ -133,10 +137,12 @@ final class PrayerWidgetRenderer {
                 scheduleMinuteTick(context, Math.max(0L, snapshot.nextAtMillis - System.currentTimeMillis()));
             } else {
                 cancelMinuteTick(context);
+                cancelWatchdog(context);
             }
         } else {
             cancelAlarm(context);
             cancelMinuteTick(context);
+            cancelWatchdog(context);
         }
     }
 
@@ -323,21 +329,60 @@ final class PrayerWidgetRenderer {
     }
 
     // Kalan dakikanın değiştiği an için uyandırmayan (RTC) alarm: ekran kapalıyken çalışmaz, açılınca hemen gelir.
+    // AllowWhileIdle şarttır: pil tasarrufu açıkken setExact/set alarmları ekran açık olsa da süresiz ertelenir ve az
+    // kullanılan uygulamada saatte 10 (ya da 2) alarmla sınırlanır; kalan süre donar, bildirimdeki sayaç eksiye düşer.
+    // Kota (saatte 72) vakit uyarılarıyla (PrayerAlerts) ortaktır; dakikada bir alarm onlara yer bırakır.
     private static void scheduleMinuteTick(Context context, long remaining) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
-        long untilChange = remaining % 60_000L;
-        long at = System.currentTimeMillis() + (untilChange == 0 ? 60_000L : untilChange) + 300L;
+        long now = System.currentTimeMillis();
+        scheduleWatchdog(context, alarms, now + minuteDelay(remaining, false));
         PendingIntent intent = minuteIntent(context);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            // Android 11 ve öncesinde AllowWhileIdle alarmları arasında 9 dk beklenir: dakika alarmı vakit uyarısını
+            // geciktirmesin diye burada kullanılmaz.
+            alarms.setExact(AlarmManager.RTC, now + minuteDelay(remaining, false), intent);
+            return;
+        }
         try {
             if (canScheduleExact(context)) {
-                alarms.setExact(AlarmManager.RTC, at, intent);
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC, now + minuteDelay(remaining, false), intent);
                 return;
             }
         } catch (SecurityException error) {
             // İzin geri alındı: kesin olmayan alarma düşülür.
         }
-        alarms.set(AlarmManager.RTC, at, intent);
+        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        boolean limited = power != null && power.isPowerSaveMode();
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, now + minuteDelay(remaining, limited), intent);
+    }
+
+    // Bir sonraki çizime kalan süre: kalan dakikanın değiştiği an. `limited`: kesin alarm izni yokken pil tasarrufunda
+    // saatte yalnız 7 alarm hakkı vardır; hak vakit geçişine de kalsın diye 10 dakikada bir çizilir (vakti aşmadan).
+    static long minuteDelay(long remaining, boolean limited) {
+        long untilChange = remaining % 60_000L;
+        if (untilChange == 0) untilChange = 60_000L;
+        if (limited) untilChange = Math.max(untilChange, Math.min(remaining, untilChange + 9 * 60_000L));
+        return untilChange + 300L;
+    }
+
+    private static PendingIntent watchdogIntent(Context context) {
+        Intent intent = new Intent(context, PrayerWidgetReceiver.class).setAction(ACTION_WATCHDOG);
+        return PendingIntent.getBroadcast(context, 4, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    // Dakika ve vakit alarmları tek seferliktir, sıradakini uygulama kurar. Uygulama bellekten atılmışken Xiaomi gibi
+    // markalar ("Otomatik başlatma" kapalıysa) alarmla açılmasını engelleyebilir: alarm harcanır, zincir kopar, araç ve
+    // bildirim uygulama açılana kadar donar. Tekrarlayan alarmı ise sistem kendisi yeniler: engellenen denemeden sonra
+    // dakikada bir yeniden dener. Engeli aşmaz (otomatik başlatma kapalı kaldıkça denemeler de reddedilebilir); engel
+    // kalkınca uygulama açılmadan toparlanmayı sağlar. Her başarılı çizim onu ileri iter; zincir sağlamken (ekran açıkken) hiç çalışmaz.
+    private static void scheduleWatchdog(Context context, AlarmManager alarms, long nextDrawAt) {
+        alarms.setRepeating(AlarmManager.RTC, nextDrawAt + WATCHDOG_DELAY_MS, 60_000L, watchdogIntent(context));
+    }
+
+    private static void cancelWatchdog(Context context) {
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms != null) alarms.cancel(watchdogIntent(context));
     }
 
     private static void cancelMinuteTick(Context context) {
@@ -352,7 +397,8 @@ final class PrayerWidgetRenderer {
     }
 
     // Uyandırmayan (RTC) alarm: ekran kapalıyken cihaz uyandırılmaz, ekran açılınca gecikmiş alarm hemen gelir.
-    // Kesin saat izni yoksa (Android 12+, ayar ekranından istenebilir) alarm en çok 10 dk gecikebilir.
+    // Pil tasarrufunda da gelsin diye AllowWhileIdle (bkz. scheduleMinuteTick). Kesin saat izni yoksa (Android 12+,
+    // ayar ekranından istenebilir) alarm gecikebilir; vakit sıfırı geçince dakika alarmı da sıradaki vakti çizer.
     private static void scheduleNext(Context context, PrayerWidgetData.Snapshot snapshot) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
@@ -362,13 +408,13 @@ final class PrayerWidgetRenderer {
         PendingIntent intent = tickIntent(context);
         try {
             if (canScheduleExact(context)) {
-                alarms.setExact(AlarmManager.RTC, at, intent);
-            } else {
-                alarms.setWindow(AlarmManager.RTC, at, 10 * 60 * 1000L, intent);
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC, at, intent);
+                return;
             }
         } catch (SecurityException error) {
-            alarms.setWindow(AlarmManager.RTC, at, 10 * 60 * 1000L, intent);
+            // İzin geri alındı: kesin olmayan alarma düşülür.
         }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, intent);
     }
 
     static boolean canScheduleExact(Context context) {

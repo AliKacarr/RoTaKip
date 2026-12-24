@@ -196,9 +196,10 @@
             return;
         }
         const audio = ensureAudio();
-        // Tek ses kuralı: radyo başlayınca çalan ilahi / Kur'an / video (ve köşedeki mini oynatıcıları) kapatılır.
+        // Tek ses kuralı: radyo başlayınca çalan ilahi / Kur'an / seri / video (ve köşedeki mini oynatıcıları) kapatılır.
         ns.ilahi?.dispose();
         ns.kuran?.dispose();
+        ns.seri?.dispose();
         window.RoTaKipVideoMini?.close();
         state.activeKey = key;
         setStatus('loading');

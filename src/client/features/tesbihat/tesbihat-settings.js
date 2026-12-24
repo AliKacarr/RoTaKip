@@ -1,5 +1,5 @@
 // Tesbihat › Bildirim ayarları (/tesbihat?bildirimler): yalnız Android uygulamasında.
-// Sorun giderme, bildirim çubuğu, günlük içerikler (günün hadisi / ayeti / vecizesi; shared/native-notifications.js),
+// Konum, sorun giderme, bildirim çubuğu, günlük içerikler (günün hadisi / ayeti / vecizesi; shared/native-notifications.js),
 // vakitten önce ve vakit girince uyarılar (dakika + ses) ve ana ekran aracı. Yerel taraf mobile/…/PrayerAlerts.java,
 // PrayerStatusBar.java ve PrayerWidget*.java; köprü native-app.js window.RoTaKipPrayerWidget.
 // Uygulamada zil bu sayfayı açar (tesbihat-home.js); web sitesinde ve eski uygulama sürümlerinde zil paneli kalır.
@@ -62,6 +62,26 @@
             ns.health?.summary().catch(() => null) ?? null
         ]);
         state = { alerts, statusBar, pin, health };
+    }
+
+    // Namaz vakitlerinin konumu: satır il/ilçe seçimini açar (location-picker.js), seçimden sonra bu sayfaya dönülür.
+    function locationHtml() {
+        const name = ns.formatLocation(ns.schedule.snapshot().location) || 'Konum seçin';
+        return `
+            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsLocationTitle">
+                <h5 id="tesbihatSettingsLocationTitle">Konum</h5>
+                <div class="tesbihat-settings-card">
+                    <button type="button" class="tesbihat-settings-row tesbihat-settings-slot tesbihat-health-link" data-action="location">
+                        <i class="fa-solid fa-location-dot tesbihat-health-link-icon" aria-hidden="true"></i>
+                        <span class="tesbihat-settings-text">
+                            <span class="tesbihat-settings-name">${escapeHtml(name)}</span>
+                            <span class="tesbihat-settings-sub">Namaz vakitleri bu konuma göre gösterilir</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
+        `;
     }
 
     // Sorun giderme sayfasına giden satır (tesbihat-health.js); yalnız onu bilen uygulama sürümlerinde.
@@ -327,6 +347,7 @@
             ? FOCUS_KEYS.map(key => focused.dataset[key] || '').join('|')
             : null;
         root.innerHTML = `
+            ${locationHtml()}
             ${healthHtml()}
             ${statusBarHtml()}
             ${dailyHtml()}
@@ -713,6 +734,7 @@
         const { action, kind, theme, size } = control.dataset;
         const vakit = VAKITS.find(item => item.key === control.dataset.vakit);
         if (action === 'daily') toggleDaily(control.dataset.content, flipSwitch(control));
+        else if (action === 'location') ns.navigate({ view: 'location' });
         else if (action === 'health') ns.navigate({ view: 'health' });
         else if (action === 'alert' && vakit) {
             saveAlert({ kind, vakit: vakit.key, enabled: flipSwitch(control) });

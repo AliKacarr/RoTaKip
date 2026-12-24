@@ -17,7 +17,7 @@
     };
     const TITLES = {
         marks: ['İşaretlerim', 'İşaret · Not · Vurgu'],
-        collections: ['Toplamalarım', 'Kitaplardan biriktirdiğin alıntılar']
+        collections: ['Toplamalarım', 'Kitaplardan biriktirdiğiniz alıntılar']
     };
 
     function node(tag, className, text) {
@@ -137,7 +137,7 @@
             }
             results = [];
             if (!value) {
-                list.append(node('p', 'book-drawer-empty', 'Anlamını öğrenmek istediğin kelimeyi yaz. Şapkalı ve noktalı harfleri yazman gerekmez.'));
+                list.append(node('p', 'book-drawer-empty', 'Anlamını öğrenmek istediğiniz kelimeyi yazın. Şapkalı ve noktalı harfleri yazmanız gerekmez.'));
                 return;
             }
             const exact = dictionary.find(value);

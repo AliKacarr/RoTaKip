@@ -149,7 +149,7 @@ function registerInspirationRoutes(app, dependencies) {
 
       // Eğer hiç hatırlatma yoksa, varsayılan bir mesaj döndür
       if (count === 0) {
-        return res.json({ sentence: "Her gün küçük adımlarla büyük hedeflere ulaşabilirsin. Bugün de bir adım at!" });
+        return res.json({ sentence: "Her gün küçük adımlarla büyük hedeflere ulaşabilirsiniz. Bugün de bir adım atın!" });
       }
 
       // Rastgele bir indeks oluştur

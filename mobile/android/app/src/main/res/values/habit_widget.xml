@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="habit_widget_label">Alışkanlıklarım</string>
-    <string name="habit_widget_description">Okuma grubundaki günlük alışkanlıklarını ana ekrandan tek dokunuşla işaretle</string>
+    <string name="habit_widget_description">Okuma grubundaki günlük alışkanlıklarınızı ana ekrandan tek dokunuşla işaretleyin</string>
 
     <!-- Hap ölçüleri HabitWidgetRenderer'daki genişlik hesabıyla (CHIP_PADDING_DP, CHIP_GAP_DP, CHIP_TEXT_SP) aynıdır. -->
     <style name="HabitWidgetChip">

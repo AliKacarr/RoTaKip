@@ -123,6 +123,15 @@
 /* Profil kartının orta boşluğu: üç küçük özet (grup, okunan gün, güncel seri). */
 .sayfam-profile-text { order: 1; }
 
+/* Fotoğraf ve ad alanı da kalem düğmesi gibi profil düzenleme panelini açar. */
+.sayfam-profile [data-sayfam-edit-profile] { cursor: pointer; }
+
+/* Tıklanabilir alan yalnız ad ve kullanıcı adı kadardır; sağdaki boşluk paneli açmaz. */
+.sayfam-profile-identity {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .sayfam-profile-stats {
   order: 2;
   display: flex;

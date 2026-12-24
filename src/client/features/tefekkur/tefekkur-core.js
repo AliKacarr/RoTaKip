@@ -1,9 +1,12 @@
+// Tefekkür sekmesinin ad alanı ve ortak arayüz yardımcıları (fetchJson, depolama, toast, alttan açılan sayfa, onay
+// penceresi). Tesbihat › Araçlar modülleri de bunları kullanır; dosya `tesbihat` paketinde de yer alır (build-assets.js).
 (function () {
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
 
     // Ana listedeki bölümler. `kind` hangi görünümün açılacağını belirler:
     //  - slides: kaydırmalı okuyucu (`modes` varsa başlıkta Metin / Resim anahtarı çıkar)
-    //  - zikirmatik / radio / ilahi / kuran / kible / imsakiye: kendi araç görünümleri
+    //  - radio / ilahi / kuran: kendi görünümleri
+    //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır
     //  - saved: okuyucuda yıldızla kaydedilenlerin listesi (tefekkur-favorites.js)
     ns.SECTIONS = Object.freeze({
         ayet: {
@@ -40,13 +43,12 @@
             chip: 'index',
             emptyMessage: 'Esmaül Hüsna listesi yüklenemedi.'
         },
-        zikirmatik: { label: 'Zikirmatik', kind: 'zikirmatik' },
         kuran: { label: 'Kur\'an-ı Kerim', kind: 'kuran' },
         ilahi: { label: 'İlahiler', kind: 'ilahi' },
         'kuran-radyo': { label: 'Diyanet Kur\'an Radyo', kind: 'radio', icon: 'fa-solid fa-tower-broadcast' },
         'risalet-radyo': { label: 'Diyanet Risalet Radyo', kind: 'radio', icon: 'fa-solid fa-radio' },
-        kible: { label: 'Kıble', kind: 'kible' },
-        imsakiye: { label: 'İmsakiye', kind: 'imsakiye' },
+        siyer: { label: 'Siyer', kind: 'seri' },
+        'dort-halife': { label: 'Dört Halife', kind: 'seri' },
         kaydedilenler: { label: 'Kaydedilenler', kind: 'saved' }
     });
 

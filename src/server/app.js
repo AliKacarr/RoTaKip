@@ -65,8 +65,10 @@ const { registerReadingRoutes } = require('./modules/readings/reading.routes');
 const { createReadingSummaryService } = require('./modules/readings/reading-summary.service');
 const { registerHealthRoutes } = require('./modules/system/health.routes');
 const { createReverseGeocoder } = require('./integrations/geocoding/reverse-geocoder');
+const { createMosqueFinder } = require('./integrations/overpass/mosque-finder');
 const { registerTesbihatRoutes } =require('./modules/tesbihat/tesbihat.routes');
 const { createTesbihatService } = require('./modules/tesbihat/tesbihat.service');
+const { createMosqueService } = require('./modules/tesbihat/mosque.service');
 const { registerProfileRoutes } = require('./modules/users/profile.routes');
 const userService = require('./modules/users/user.service');
 const userVisibility = require('./modules/users/user-visibility');
@@ -103,6 +105,7 @@ const authMiddleware = createAuthMiddleware({
 const bookService = createBookService({ getCollection: getContentCollection });
 const activityService = createActivityService({ getSessionAccount: authMiddleware.getSessionAccount, getBook: bookService.getBook });
 const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeocoder() });
+const mosqueService = createMosqueService({ findProvinceMosques: createMosqueFinder() });
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
 const videoService = createVideoService({ getCollection: getContentCollection });
@@ -154,6 +157,7 @@ const routeDependencies = {
   ...groupSettings,
   ...habitWidgetService,
   ...ilahiService,
+  ...mosqueService,
   ...inactiveMemberPolicy,
   ...invitationService,
   ...invitationModel,

@@ -1,22 +1,22 @@
 /* --- Kıble ------------------------------------------------------------------------------- */
 /* Kâbe işareti: siyah örtü ve altın kuşak (kadranda, şeritte ve tanıtımda aynı). */
-.tefekkur-page .tefekkur-kible-intro,
-.tefekkur-page .tefekkur-kible-live {
+.tesbihat-tool-page .tesbihat-kible-intro,
+.tesbihat-tool-page .tesbihat-kible-live {
     --kible-kaaba-bg: #1d2130;
     --kible-kaaba-fg: #e2b84f;
     --kible-ink: #1f2937;
 }
 
-.tefekkur-page .tefekkur-kible-intro[hidden],
-.tefekkur-page .tefekkur-kible-status[hidden],
-.tefekkur-page .tefekkur-kible-live[hidden],
-.tefekkur-page .tefekkur-kible-button[hidden] {
+.tesbihat-tool-page .tesbihat-kible-intro[hidden],
+.tesbihat-tool-page .tesbihat-kible-status[hidden],
+.tesbihat-tool-page .tesbihat-kible-live[hidden],
+.tesbihat-tool-page .tesbihat-kible-button[hidden] {
     display: none;
 }
 
 /* Tanıtım */
-.tefekkur-page .tefekkur-kible-intro,
-.tefekkur-page .tefekkur-kible-status {
+.tesbihat-tool-page .tesbihat-kible-intro,
+.tesbihat-tool-page .tesbihat-kible-status {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -28,7 +28,7 @@
     box-shadow: 0 8px 24px color-mix(in srgb, var(--section-color) 14%, transparent);
 }
 
-.tefekkur-page .tefekkur-kible-intro-art {
+.tesbihat-tool-page .tesbihat-kible-intro-art {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -43,22 +43,22 @@
     font-size: 46px;
 }
 
-.tefekkur-page .tefekkur-kible-intro-ring {
+.tesbihat-tool-page .tesbihat-kible-intro-ring {
     position: absolute;
     inset: -12px;
     border: 2px dashed color-mix(in srgb, var(--section-color) 45%, #fff);
     border-radius: 50%;
-    animation: tefekkur-spin 40s linear infinite;
+    animation: tesbihat-tool-spin 40s linear infinite;
 }
 
-.tefekkur-page .tefekkur-kible-intro h5 {
+.tesbihat-tool-page .tesbihat-kible-intro h5 {
     margin: 0;
     color: var(--tf-text);
     font-size: 24px;
     font-weight: 800;
 }
 
-.tefekkur-page .tefekkur-kible-steps {
+.tesbihat-tool-page .tesbihat-kible-steps {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -68,14 +68,14 @@
     list-style: none;
 }
 
-.tefekkur-page .tefekkur-kible-steps li {
+.tesbihat-tool-page .tesbihat-kible-steps li {
     display: grid;
     grid-template-columns: 46px minmax(0, 1fr);
     align-items: start;
     gap: 14px;
 }
 
-.tefekkur-page .tefekkur-kible-step-icon {
+.tesbihat-tool-page .tesbihat-kible-step-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -88,7 +88,7 @@
     font-size: 19px;
 }
 
-.tefekkur-page .tefekkur-kible-steps strong {
+.tesbihat-tool-page .tesbihat-kible-steps strong {
     display: block;
     color: var(--tf-text);
     font-size: 18px;
@@ -96,14 +96,14 @@
     line-height: 1.3;
 }
 
-.tefekkur-page .tefekkur-kible-steps p {
+.tesbihat-tool-page .tesbihat-kible-steps p {
     margin: 3px 0 0;
     color: var(--tf-muted);
     font-size: 15px;
     line-height: 1.5;
 }
 
-.tefekkur-page .tefekkur-kible-button {
+.tesbihat-tool-page .tesbihat-kible-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -123,21 +123,21 @@
     transition: background 0.2s ease, transform 0.15s ease;
 }
 
-.tefekkur-page .tefekkur-kible-button:hover {
+.tesbihat-tool-page .tesbihat-kible-button:hover {
     background: var(--section-dark);
 }
 
-.tefekkur-page .tefekkur-kible-button:active {
+.tesbihat-tool-page .tesbihat-kible-button:active {
     transform: scale(0.98);
 }
 
-.tefekkur-page .tefekkur-kible-button:focus-visible {
+.tesbihat-tool-page .tesbihat-kible-button:focus-visible {
     outline: 3px solid var(--section-color);
     outline-offset: 3px;
 }
 
 /* "8" çizerek kalibrasyon: telefon simgesi yol boyunca döner. */
-.tefekkur-kible-eight {
+.tesbihat-kible-eight {
     position: relative;
     display: block;
     width: 120px;
@@ -145,7 +145,7 @@
     margin-top: 10px;
 }
 
-.tefekkur-kible-eight svg {
+.tesbihat-kible-eight svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -153,7 +153,7 @@
     overflow: visible;
 }
 
-.tefekkur-kible-eight path {
+.tesbihat-kible-eight path {
     fill: none;
     stroke: #c9ccd6;
     stroke-width: 4;
@@ -161,7 +161,7 @@
 }
 
 /* CSS animasyonu görünür olduğu anda başlar (SMIL sayfa yüklenene kadar bekleyebiliyordu). */
-.tefekkur-kible-eight .tefekkur-kible-eight-phone {
+.tesbihat-kible-eight .tesbihat-kible-eight-phone {
     position: absolute;
     top: 0;
     left: 0;
@@ -174,15 +174,15 @@
     offset-path: path("M60 22C75 4 110 4 110 22S75 40 60 22 10 4 10 22 45 40 60 22Z");
     offset-rotate: auto;
     offset-anchor: 50% 50%;
-    animation: tefekkur-kible-eight-move 3.2s linear infinite;
+    animation: tesbihat-kible-eight-move 3.2s linear infinite;
 }
 
-@keyframes tefekkur-kible-eight-move {
+@keyframes tesbihat-kible-eight-move {
     from { offset-distance: 0%; }
     to { offset-distance: 100%; }
 }
 
-.tefekkur-kible-eight.is-small {
+.tesbihat-kible-eight.is-small {
     flex: 0 0 auto;
     margin: -10px 0 -10px -54px;
     transform: scale(0.55);
@@ -190,13 +190,13 @@
 }
 
 /* Durum (konum bekleniyor / hata) */
-.tefekkur-page .tefekkur-kible-status {
+.tesbihat-tool-page .tesbihat-kible-status {
     gap: 10px;
     padding: 44px 22px 30px;
     text-align: center;
 }
 
-.tefekkur-page .tefekkur-kible-status-icon {
+.tesbihat-tool-page .tesbihat-kible-status-icon {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -211,33 +211,33 @@
     font-size: 34px;
 }
 
-.tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::before,
-.tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::after {
+.tesbihat-tool-page .tesbihat-kible-status[data-tone="busy"] .tesbihat-kible-status-icon::before,
+.tesbihat-tool-page .tesbihat-kible-status[data-tone="busy"] .tesbihat-kible-status-icon::after {
     content: "";
     position: absolute;
     inset: 0;
     border: 2px solid color-mix(in srgb, var(--section-color) 50%, #fff);
     border-radius: 50%;
-    animation: tefekkur-kible-ping 2.2s ease-out infinite;
+    animation: tesbihat-kible-ping 2.2s ease-out infinite;
 }
 
-.tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::after {
+.tesbihat-tool-page .tesbihat-kible-status[data-tone="busy"] .tesbihat-kible-status-icon::after {
     animation-delay: 1.1s;
 }
 
-.tefekkur-page .tefekkur-kible-status[data-tone="error"] .tefekkur-kible-status-icon {
+.tesbihat-tool-page .tesbihat-kible-status[data-tone="error"] .tesbihat-kible-status-icon {
     color: #b3261e;
     box-shadow: inset 0 0 0 1px #f3c4c0;
     background: #fdeeed;
 }
 
-.tefekkur-page .tefekkur-kible-status strong {
+.tesbihat-tool-page .tesbihat-kible-status strong {
     color: var(--tf-text);
     font-size: 22px;
     font-weight: 800;
 }
 
-.tefekkur-page .tefekkur-kible-status p {
+.tesbihat-tool-page .tesbihat-kible-status p {
     max-width: 380px;
     margin: 0 0 6px;
     color: var(--tf-muted);
@@ -245,38 +245,38 @@
     line-height: 1.55;
 }
 
-@keyframes tefekkur-kible-ping {
+@keyframes tesbihat-kible-ping {
     from { opacity: 0.9; transform: scale(1); }
     to { opacity: 0; transform: scale(1.7); }
 }
 
 /* Canlı görünüm */
-.tefekkur-page .tefekkur-kible-live {
+.tesbihat-tool-page .tesbihat-kible-live {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
 }
 
-.tefekkur-page .tefekkur-kible-stage {
+.tesbihat-tool-page .tesbihat-kible-stage {
     display: flex;
     justify-content: center;
     width: 100%;
 }
 
-.tefekkur-page .tefekkur-kible-dial {
+.tesbihat-tool-page .tesbihat-kible-dial {
     position: relative;
     width: min(100%, 340px);
     aspect-ratio: 1;
     transition: opacity 0.3s ease;
 }
 
-.tefekkur-page .tefekkur-kible-live[data-compass="waiting"] .tefekkur-kible-dial {
+.tesbihat-tool-page .tesbihat-kible-live[data-compass="waiting"] .tesbihat-kible-dial {
     opacity: 0.45;
 }
 
 /* Hizalanınca kadranın çevresi bölüm rengiyle parlar. */
-.tefekkur-page .tefekkur-kible-dial::before {
+.tesbihat-tool-page .tesbihat-kible-dial::before {
     content: "";
     position: absolute;
     inset: 1%;
@@ -286,47 +286,47 @@
     pointer-events: none;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-dial::before {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-dial::before {
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--section-color) 30%, transparent), 0 0 34px color-mix(in srgb, var(--section-color) 45%, transparent);
 }
 
-.tefekkur-page .tefekkur-kible-svg {
+.tesbihat-tool-page .tesbihat-kible-svg {
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
 }
 
-.tefekkur-page .tefekkur-kible-bezel {
+.tesbihat-tool-page .tesbihat-kible-bezel {
     fill: color-mix(in srgb, var(--section-color) 9%, #fff);
     stroke: color-mix(in srgb, var(--section-color) 22%, #fff);
     stroke-width: 1.5;
     transition: fill 0.3s ease;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-bezel {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-bezel {
     fill: color-mix(in srgb, var(--section-color) 22%, #fff);
 }
 
-.tefekkur-page .tefekkur-kible-face {
+.tesbihat-tool-page .tesbihat-kible-face {
     fill: #fff;
     stroke: color-mix(in srgb, var(--section-color) 16%, #fff);
     stroke-width: 1;
 }
 
-.tefekkur-page .tefekkur-kible-rose .is-minor {
+.tesbihat-tool-page .tesbihat-kible-rose .is-minor {
     stroke: #c3c7d1;
     stroke-width: 1.5;
     stroke-linecap: round;
 }
 
-.tefekkur-page .tefekkur-kible-rose .is-major {
+.tesbihat-tool-page .tesbihat-kible-rose .is-major {
     stroke: #4b5563;
     stroke-width: 2.6;
     stroke-linecap: round;
 }
 
-.tefekkur-page .tefekkur-kible-cardinal {
+.tesbihat-tool-page .tesbihat-kible-cardinal {
     fill: var(--kible-ink);
     font-size: 22px;
     font-weight: 800;
@@ -334,11 +334,11 @@
     dominant-baseline: central;
 }
 
-.tefekkur-page .tefekkur-kible-cardinal.is-north {
+.tesbihat-tool-page .tesbihat-kible-cardinal.is-north {
     fill: #e0353b;
 }
 
-.tefekkur-page .tefekkur-kible-degree {
+.tesbihat-tool-page .tesbihat-kible-degree {
     fill: #9aa1ab;
     font-size: 11px;
     font-weight: 700;
@@ -346,14 +346,14 @@
     dominant-baseline: central;
 }
 
-.tefekkur-page .tefekkur-kible-needle {
+.tesbihat-tool-page .tesbihat-kible-needle {
     stroke: var(--section-color);
     stroke-width: 4;
     stroke-linecap: round;
     opacity: 0.55;
 }
 
-.tefekkur-page .tefekkur-kible-arc {
+.tesbihat-tool-page .tesbihat-kible-arc {
     fill: none;
     stroke: var(--section-color);
     stroke-width: 11;
@@ -361,17 +361,17 @@
     opacity: 0.85;
 }
 
-.tefekkur-page .tefekkur-kible-pointer {
+.tesbihat-tool-page .tesbihat-kible-pointer {
     fill: var(--kible-ink);
     transition: fill 0.3s ease;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-pointer {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-pointer {
     fill: var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-kaaba,
-.tefekkur-page .tefekkur-kible-tape-kaaba {
+.tesbihat-tool-page .tesbihat-kible-kaaba,
+.tesbihat-tool-page .tesbihat-kible-tape-kaaba {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -391,7 +391,7 @@
     will-change: transform;
 }
 
-.tefekkur-page .tefekkur-kible-center {
+.tesbihat-tool-page .tesbihat-kible-center {
     position: absolute;
     inset: 31%;
     z-index: 1;
@@ -407,7 +407,7 @@
     transition: background 0.3s ease, color 0.3s ease;
 }
 
-.tefekkur-page .tefekkur-kible-center strong {
+.tesbihat-tool-page .tesbihat-kible-center strong {
     font-size: 46px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -415,7 +415,7 @@
     letter-spacing: -0.02em;
 }
 
-.tefekkur-page .tefekkur-kible-center small {
+.tesbihat-tool-page .tesbihat-kible-center small {
     color: var(--tf-muted);
     font-size: 14px;
     font-weight: 700;
@@ -423,32 +423,32 @@
     text-transform: uppercase;
 }
 
-.tefekkur-page .tefekkur-kible-center-icon {
+.tesbihat-tool-page .tesbihat-kible-center-icon {
     display: none;
     font-size: 34px;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-center {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-center {
     color: #fff;
     background: var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-center-icon {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-center-icon {
     display: block;
     color: var(--kible-kaaba-fg);
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-center small {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-center small {
     color: #fff;
     font-size: 16px;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-center strong:empty {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-center strong:empty {
     display: none;
 }
 
 /* Dik tutuş: kadran yerine yön şeridi */
-.tefekkur-page .tefekkur-kible-tape {
+.tesbihat-tool-page .tesbihat-kible-tape {
     display: none;
     flex-direction: column;
     align-items: center;
@@ -466,20 +466,20 @@
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.tefekkur-page .tefekkur-kible-live[data-hold="upright"] .tefekkur-kible-dial {
+.tesbihat-tool-page .tesbihat-kible-live[data-hold="upright"] .tesbihat-kible-dial {
     display: none;
 }
 
-.tefekkur-page .tefekkur-kible-live[data-hold="upright"] .tefekkur-kible-tape {
+.tesbihat-tool-page .tesbihat-kible-live[data-hold="upright"] .tesbihat-kible-tape {
     display: flex;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-tape {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-tape {
     border-color: var(--section-color);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--section-color) 25%, transparent), 0 8px 24px color-mix(in srgb, var(--section-color) 24%, transparent);
 }
 
-.tefekkur-page .tefekkur-kible-tape-angle {
+.tesbihat-tool-page .tesbihat-kible-tape-angle {
     color: var(--kible-ink);
     font-size: 54px;
     font-weight: 800;
@@ -487,11 +487,11 @@
     line-height: 1;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-tape-angle {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-tape-angle {
     color: var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-tape-window {
+.tesbihat-tool-page .tesbihat-kible-tape-window {
     position: relative;
     width: 100%;
     height: 104px;
@@ -499,8 +499,8 @@
 }
 
 /* Şeridin uçları kartın zeminine doğru solar; Kâbe işareti ve oku bu solmanın üstünde kalır. */
-.tefekkur-page .tefekkur-kible-tape-window::before,
-.tefekkur-page .tefekkur-kible-tape-window::after {
+.tesbihat-tool-page .tesbihat-kible-tape-window::before,
+.tesbihat-tool-page .tesbihat-kible-tape-window::after {
     content: "";
     position: absolute;
     top: 0;
@@ -510,17 +510,17 @@
     pointer-events: none;
 }
 
-.tefekkur-page .tefekkur-kible-tape-window::before {
+.tesbihat-tool-page .tesbihat-kible-tape-window::before {
     left: 0;
     background: linear-gradient(90deg, #fff 10%, rgba(255, 255, 255, 0));
 }
 
-.tefekkur-page .tefekkur-kible-tape-window::after {
+.tesbihat-tool-page .tesbihat-kible-tape-window::after {
     right: 0;
     background: linear-gradient(270deg, #fff 10%, rgba(255, 255, 255, 0));
 }
 
-.tefekkur-page .tefekkur-kible-tape-strip {
+.tesbihat-tool-page .tesbihat-kible-tape-strip {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -528,7 +528,7 @@
     will-change: transform;
 }
 
-.tefekkur-page .tefekkur-kible-tape-tick {
+.tesbihat-tool-page .tesbihat-kible-tape-tick {
     position: absolute;
     bottom: 30px;
     width: 2px;
@@ -538,12 +538,12 @@
     transform: translateX(-1px);
 }
 
-.tefekkur-page .tefekkur-kible-tape-tick.is-major {
+.tesbihat-tool-page .tesbihat-kible-tape-tick.is-major {
     height: 18px;
     background: #4b5563;
 }
 
-.tefekkur-page .tefekkur-kible-tape-label {
+.tesbihat-tool-page .tesbihat-kible-tape-label {
     position: absolute;
     bottom: 4px;
     color: #8a919c;
@@ -553,13 +553,13 @@
     transform: translateX(-50%);
 }
 
-.tefekkur-page .tefekkur-kible-tape-label.is-letter {
+.tesbihat-tool-page .tesbihat-kible-tape-label.is-letter {
     color: var(--kible-ink);
     font-size: 16px;
     font-weight: 800;
 }
 
-.tefekkur-page .tefekkur-kible-tape-marker {
+.tesbihat-tool-page .tesbihat-kible-tape-marker {
     position: absolute;
     top: 8px;
     bottom: 26px;
@@ -571,7 +571,7 @@
     transform: translateX(-50%);
 }
 
-.tefekkur-page .tefekkur-kible-tape-marker::before {
+.tesbihat-tool-page .tesbihat-kible-tape-marker::before {
     content: "";
     position: absolute;
     top: -8px;
@@ -581,21 +581,21 @@
     transform: translateX(-50%);
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-tape-marker {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-tape-marker {
     background: var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-tape-marker::before {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-tape-marker::before {
     border-top-color: var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-tape-kaaba {
+.tesbihat-tool-page .tesbihat-kible-tape-kaaba {
     top: 38px;
 }
 
 /* Kâbe şeridin dışında kalınca kenarda bekler ve ok o yönü gösterir. */
 
-.tefekkur-page .tefekkur-kible-tape-kaaba[data-edge]:not([data-edge=""])::after {
+.tesbihat-tool-page .tesbihat-kible-tape-kaaba[data-edge]:not([data-edge=""])::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -605,17 +605,17 @@
     border-left: 3px solid var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-tape-kaaba[data-edge="left"]::after {
+.tesbihat-tool-page .tesbihat-kible-tape-kaaba[data-edge="left"]::after {
     left: -16px;
     transform: translateY(-50%) rotate(45deg);
 }
 
-.tefekkur-page .tefekkur-kible-tape-kaaba[data-edge="right"]::after {
+.tesbihat-tool-page .tesbihat-kible-tape-kaaba[data-edge="right"]::after {
     right: -16px;
     transform: translateY(-50%) rotate(-135deg);
 }
 
-.tefekkur-page .tefekkur-kible-turn {
+.tesbihat-tool-page .tesbihat-kible-turn {
     min-height: 1.3em;
     margin: 4px 0 0;
     color: var(--kible-ink);
@@ -625,17 +625,17 @@
     transition: color 0.3s ease;
 }
 
-.tefekkur-page .tefekkur-kible-live.is-aligned .tefekkur-kible-turn {
+.tesbihat-tool-page .tesbihat-kible-live.is-aligned .tesbihat-kible-turn {
     color: var(--section-color);
 }
 
-.tefekkur-page .tefekkur-kible-live:not([data-compass="live"]) .tefekkur-kible-turn {
+.tesbihat-tool-page .tesbihat-kible-live:not([data-compass="live"]) .tesbihat-kible-turn {
     color: var(--tf-muted);
     font-size: 18px;
     font-weight: 700;
 }
 
-.tefekkur-page .tefekkur-kible-hint {
+.tesbihat-tool-page .tesbihat-kible-hint {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -652,11 +652,11 @@
     line-height: 1.45;
 }
 
-.tefekkur-page .tefekkur-kible-hint:empty {
+.tesbihat-tool-page .tesbihat-kible-hint:empty {
     display: none;
 }
 
-.tefekkur-page .tefekkur-kible-hint > i {
+.tesbihat-tool-page .tesbihat-kible-hint > i {
     flex: 0 0 auto;
     width: 20px;
     color: var(--section-color);
@@ -664,12 +664,12 @@
     text-align: center;
 }
 
-.tefekkur-page .tefekkur-kible-hint > span {
+.tesbihat-tool-page .tesbihat-kible-hint > span {
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.tefekkur-page .tefekkur-kible-hint-action {
+.tesbihat-tool-page .tesbihat-kible-hint-action {
     flex: 0 0 auto;
     min-height: 38px;
     padding: 0 14px;
@@ -682,17 +682,17 @@
     cursor: pointer;
 }
 
-.tefekkur-page .tefekkur-kible-live:is([data-hint="calibrate-now"], [data-hint="level"]) .tefekkur-kible-hint {
+.tesbihat-tool-page .tesbihat-kible-live:is([data-hint="calibrate-now"], [data-hint="level"]) .tesbihat-kible-hint {
     color: #7a4300;
     background: #fff3df;
 }
 
-.tefekkur-page .tefekkur-kible-live:is([data-hint="calibrate-now"], [data-hint="level"]) .tefekkur-kible-hint > i {
+.tesbihat-tool-page .tesbihat-kible-live:is([data-hint="calibrate-now"], [data-hint="level"]) .tesbihat-kible-hint > i {
     color: #d97706;
 }
 
 /* Özet kartı: kıble açısı, Kâbe uzaklığı ve sıradaki güneş anı; dokununca Ayrıntılar açılır. */
-.tefekkur-page .tefekkur-kible-summary {
+.tesbihat-tool-page .tesbihat-kible-summary {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
@@ -710,16 +710,16 @@
     transition: box-shadow 0.2s ease;
 }
 
-.tefekkur-page .tefekkur-kible-summary:hover {
+.tesbihat-tool-page .tesbihat-kible-summary:hover {
     box-shadow: 0 10px 26px color-mix(in srgb, var(--section-color) 20%, transparent);
 }
 
-.tefekkur-page .tefekkur-kible-summary:focus-visible {
+.tesbihat-tool-page .tesbihat-kible-summary:focus-visible {
     outline: 3px solid var(--section-color);
     outline-offset: 3px;
 }
 
-.tefekkur-page .tefekkur-kible-summary-cell {
+.tesbihat-tool-page .tesbihat-kible-summary-cell {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -727,11 +727,11 @@
     padding: 16px 8px 14px;
 }
 
-.tefekkur-page .tefekkur-kible-summary-cell + .tefekkur-kible-summary-cell {
+.tesbihat-tool-page .tesbihat-kible-summary-cell + .tesbihat-kible-summary-cell {
     border-left: 1px solid #eceef2;
 }
 
-.tefekkur-page .tefekkur-kible-summary-cell small {
+.tesbihat-tool-page .tesbihat-kible-summary-cell small {
     color: var(--tf-muted);
     font-size: 13px;
     font-weight: 800;
@@ -739,20 +739,20 @@
     text-transform: uppercase;
 }
 
-.tefekkur-page .tefekkur-kible-summary-cell strong {
+.tesbihat-tool-page .tesbihat-kible-summary-cell strong {
     font-size: 28px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
 }
 
-.tefekkur-page .tefekkur-kible-summary-cell em {
+.tesbihat-tool-page .tesbihat-kible-summary-cell em {
     color: var(--tf-muted);
     font-size: 14px;
     font-style: normal;
 }
 
-.tefekkur-page .tefekkur-kible-summary-sun {
+.tesbihat-tool-page .tesbihat-kible-summary-sun {
     display: flex;
     grid-column: 1 / -1;
     align-items: center;
@@ -766,7 +766,7 @@
     text-align: left;
 }
 
-.tefekkur-page .tefekkur-kible-summary-sun > i:first-child {
+.tesbihat-tool-page .tesbihat-kible-summary-sun > i:first-child {
     flex: 0 0 auto;
     width: 22px;
     color: #e0a100;
@@ -774,29 +774,25 @@
     text-align: center;
 }
 
-.tefekkur-page .tefekkur-kible-summary-sun > span {
+.tesbihat-tool-page .tesbihat-kible-summary-sun > span {
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.tefekkur-page .tefekkur-kible-summary-sun > i:last-child {
+.tesbihat-tool-page .tesbihat-kible-summary-sun > i:last-child {
     flex: 0 0 auto;
     color: var(--tf-muted);
     font-size: 13px;
 }
 
-/* --- Kıble pencereleri (Ayrıntılar, Hakkında) --------------------------------------------- */
-.tefekkur-sheet:is(.is-kible, .is-imsakiye-place) .tefekkur-sheet-header h2 i {
-    color: var(--section-color);
-}
-
-.tefekkur-kible-details {
+/* --- Kıble pencereleri (Ayrıntılar, Hakkında; başlık simgesinin rengi tesbihat-tool-page.css'te) -------- */
+.tesbihat-kible-details {
     display: flex;
     flex-direction: column;
     margin: 0;
 }
 
-.tefekkur-kible-details > div {
+.tesbihat-kible-details > div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -805,12 +801,12 @@
     border-bottom: 1px solid #eef0f3;
 }
 
-.tefekkur-kible-details dt {
+.tesbihat-kible-details dt {
     color: #475569;
     font-size: 16px;
 }
 
-.tefekkur-kible-details dd {
+.tesbihat-kible-details dd {
     margin: 0;
     color: #111;
     font-size: 16px;
@@ -819,21 +815,21 @@
     text-align: right;
 }
 
-.tefekkur-kible-sheet-heading,
-.tefekkur-kible-info-section h3 {
+.tesbihat-kible-sheet-heading,
+.tesbihat-kible-info-section h3 {
     width: auto;
     padding: 0;
     border: 0;
     color: #111;
 }
 
-.tefekkur-kible-sheet-heading {
+.tesbihat-kible-sheet-heading {
     margin: 22px 8px 10px;
     font-size: 19px;
     font-weight: 800;
 }
 
-.tefekkur-kible-sun-list {
+.tesbihat-kible-sun-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -842,7 +838,7 @@
     list-style: none;
 }
 
-.tefekkur-kible-sun-list li {
+.tesbihat-kible-sun-list li {
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr) auto;
     align-items: center;
@@ -852,29 +848,29 @@
     background: var(--section-tint);
 }
 
-.tefekkur-kible-sun-list li.is-past {
+.tesbihat-kible-sun-list li.is-past {
     opacity: 0.55;
 }
 
-.tefekkur-kible-sun-list li.is-empty {
+.tesbihat-kible-sun-list li.is-empty {
     grid-template-columns: auto minmax(0, 1fr);
     background: #f5f6f8;
 }
 
-.tefekkur-kible-sun-list strong {
+.tesbihat-kible-sun-list strong {
     display: block;
     font-size: 16px;
     font-weight: 700;
 }
 
-.tefekkur-kible-sun-list p {
+.tesbihat-kible-sun-list p {
     margin: 2px 0 0;
     color: #5b6472;
     font-size: 14px;
     line-height: 1.45;
 }
 
-.tefekkur-kible-sun-icon {
+.tesbihat-kible-sun-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -886,34 +882,34 @@
     font-size: 18px;
 }
 
-.tefekkur-kible-sun-time {
+.tesbihat-kible-sun-time {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
 }
 
-.tefekkur-kible-sun-time b {
+.tesbihat-kible-sun-time b {
     font-size: 22px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
 
-.tefekkur-kible-sun-time small,
-.tefekkur-kible-sun-day {
+.tesbihat-kible-sun-time small,
+.tesbihat-kible-sun-day {
     color: #6b7280;
     font-size: 13px;
     font-weight: 700;
 }
 
-.tefekkur-kible-info-section {
+.tesbihat-kible-info-section {
     padding: 4px 8px 12px;
 }
 
-.tefekkur-kible-info-section + .tefekkur-kible-info-section {
+.tesbihat-kible-info-section + .tesbihat-kible-info-section {
     border-top: 1px solid #eef0f3;
 }
 
-.tefekkur-kible-info-section h3 {
+.tesbihat-kible-info-section h3 {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -922,93 +918,93 @@
     font-weight: 800;
 }
 
-.tefekkur-kible-info-section h3 i {
+.tesbihat-kible-info-section h3 i {
     width: 22px;
     color: var(--section-color);
     text-align: center;
 }
 
-.tefekkur-kible-info-section p {
+.tesbihat-kible-info-section p {
     margin: 0 0 10px;
     color: #334155;
     font-size: 16px;
     line-height: 1.6;
 }
 
-.tefekkur-kible-info-section .tefekkur-kible-eight {
+.tesbihat-kible-info-section .tesbihat-kible-eight {
     margin: 12px auto 16px;
 }
 
 @media (max-width: 768px) {
-    .tefekkur-page .tefekkur-kible-intro {
+    .tesbihat-tool-page .tesbihat-kible-intro {
         gap: 14px;
         padding: 26px 16px 18px;
         border-radius: 20px;
     }
 
-    .tefekkur-page .tefekkur-kible-intro h5 {
+    .tesbihat-tool-page .tesbihat-kible-intro h5 {
         font-size: 21px;
     }
 
-    .tefekkur-page .tefekkur-kible-steps strong {
+    .tesbihat-tool-page .tesbihat-kible-steps strong {
         font-size: 17px;
     }
 
-    .tefekkur-page .tefekkur-kible-status {
+    .tesbihat-tool-page .tesbihat-kible-status {
         padding: 36px 16px 24px;
         border-radius: 20px;
     }
 
-    .tefekkur-page .tefekkur-kible-dial {
+    .tesbihat-tool-page .tesbihat-kible-dial {
         width: min(100%, 320px);
     }
 
-    .tefekkur-page .tefekkur-kible-tape {
+    .tesbihat-tool-page .tesbihat-kible-tape {
         border-radius: 20px;
     }
 
-    .tefekkur-page .tefekkur-kible-turn {
+    .tesbihat-tool-page .tesbihat-kible-turn {
         font-size: 21px;
     }
 }
 
 @media (max-width: 480px) {
-    .tefekkur-page .tefekkur-kible-center strong {
+    .tesbihat-tool-page .tesbihat-kible-center strong {
         font-size: 40px;
     }
 
-    .tefekkur-page .tefekkur-kible-center small {
+    .tesbihat-tool-page .tesbihat-kible-center small {
         font-size: 12px;
     }
 
-    .tefekkur-page .tefekkur-kible-kaaba,
-    .tefekkur-page .tefekkur-kible-tape-kaaba {
+    .tesbihat-tool-page .tesbihat-kible-kaaba,
+    .tesbihat-tool-page .tesbihat-kible-tape-kaaba {
         width: 38px;
         height: 38px;
         font-size: 17px;
     }
 
-    .tefekkur-page .tefekkur-kible-tape-angle {
+    .tesbihat-tool-page .tesbihat-kible-tape-angle {
         font-size: 46px;
     }
 
-    .tefekkur-page .tefekkur-kible-summary-cell strong {
+    .tesbihat-tool-page .tesbihat-kible-summary-cell strong {
         font-size: 25px;
     }
 
-    .tefekkur-page .tefekkur-kible-hint {
+    .tesbihat-tool-page .tesbihat-kible-hint {
         font-size: 14px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tefekkur-page .tefekkur-kible-intro-ring,
-    .tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::before,
-    .tefekkur-page .tefekkur-kible-status[data-tone="busy"] .tefekkur-kible-status-icon::after {
+    .tesbihat-tool-page .tesbihat-kible-intro-ring,
+    .tesbihat-tool-page .tesbihat-kible-status[data-tone="busy"] .tesbihat-kible-status-icon::before,
+    .tesbihat-tool-page .tesbihat-kible-status[data-tone="busy"] .tesbihat-kible-status-icon::after {
         animation: none;
     }
 
-    .tefekkur-kible-eight .tefekkur-kible-eight-phone {
+    .tesbihat-kible-eight .tesbihat-kible-eight-phone {
         display: none;
     }
 }

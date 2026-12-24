@@ -114,7 +114,7 @@ function registerUserRoutes(app, dependencies) {
 
       // Başka üyeler varken grup yönetilemez durumda kalmasın: en az bir aktif yönetici korunur.
       if (user.authority === 'admin' && isActiveUser(user) && activeAdminCount <= 1) {
-        return res.status(409).json({ error: 'Grupta en az bir aktif yönetici bulunmalıdır. Ayrılmadan önce başka bir üyeyi yönetici yap.' });
+        return res.status(409).json({ error: 'Grupta en az bir aktif yönetici bulunmalıdır. Ayrılmadan önce başka bir üyeyi yönetici yapın.' });
       }
 
       const deletionResult = await deleteUserWithRelatedData({

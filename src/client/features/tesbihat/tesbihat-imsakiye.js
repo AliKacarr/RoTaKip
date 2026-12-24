@@ -1,9 +1,9 @@
-// Tefekkür › Araçlar › İmsakiye (`?bolum=imsakiye`): seçilen konumun aylık namaz vakitleri tablosu.
+// Tesbihat › Araçlar › İmsakiye (`/tesbihat?arac=imsakiye`): seçilen konumun aylık namaz vakitleri tablosu.
 // Konum varsayılan olarak Tesbihat'taki namaz vakti konumunu (`rotakip:prayer-location`) izler; burada başka bir
 // il/ilçe seçilirse yalnız imsakiye için saklanır (`rotakip:imsakiye-location`), Tesbihat ve bildirimler etkilenmez.
 // Ay verisi `GET /api/prayer-times?locationId=&month=YYYY-MM` ile gelir (uygulamada offline-worker saklar).
 (function () {
-    const ns = window.RoTaKipTefekkur;
+    const ns = window.RoTaKipTesbihat;
 
     const OWN_LOCATION_KEY = 'rotakip:imsakiye-location';
     const PRAYER_LOCATION_KEY = 'rotakip:prayer-location';
@@ -46,19 +46,19 @@
     };
 
     function queryElements() {
-        const view = document.querySelector('.tefekkur-view[data-view="imsakiye"]');
+        const view = document.querySelector('.tesbihat-tool-view[data-view="imsakiye"]');
         return {
             view,
-            place: document.getElementById('tefekkurImsakiyePlace'),
-            locationButton: document.getElementById('tefekkurImsakiyeLocation'),
-            prev: document.getElementById('tefekkurImsakiyePrev'),
-            next: document.getElementById('tefekkurImsakiyeNext'),
-            month: document.getElementById('tefekkurImsakiyeMonth'),
-            hijri: document.getElementById('tefekkurImsakiyeHijri'),
-            todayButton: document.getElementById('tefekkurImsakiyeToday'),
-            card: view?.querySelector('.tefekkur-imsakiye-card'),
-            body: document.getElementById('tefekkurImsakiyeBody'),
-            status: document.getElementById('tefekkurImsakiyeStatus')
+            place: document.getElementById('tesbihatImsakiyePlace'),
+            locationButton: document.getElementById('tesbihatImsakiyeLocation'),
+            prev: document.getElementById('tesbihatImsakiyePrev'),
+            next: document.getElementById('tesbihatImsakiyeNext'),
+            month: document.getElementById('tesbihatImsakiyeMonth'),
+            hijri: document.getElementById('tesbihatImsakiyeHijri'),
+            todayButton: document.getElementById('tesbihatImsakiyeToday'),
+            card: view?.querySelector('.tesbihat-imsakiye-card'),
+            body: document.getElementById('tesbihatImsakiyeBody'),
+            status: document.getElementById('tesbihatImsakiyeStatus')
         };
     }
 
@@ -224,7 +224,7 @@
         // Bugün tablonun altlarındaysa sayfa satırı, yapışkan başlığın hemen altında kalacak biçimde kaydırılır.
         const rect = row.getBoundingClientRect();
         if (rect.top >= 0 && rect.bottom <= window.innerHeight * 0.7) return;
-        const header = state.elements.view.querySelector('.tefekkur-imsakiye-table thead');
+        const header = state.elements.view.querySelector('.tesbihat-imsakiye-table thead');
         const offset = (header?.offsetHeight || 0) + 2 * row.offsetHeight;
         window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - offset), behavior: ns.prefersReducedMotion() ? 'auto' : 'smooth' });
     }
@@ -325,20 +325,19 @@
     function openLocationSheet() {
         ns.openSheet({
             title: 'İmsakiye konumu',
-            titleIcon: 'fa-solid fa-location-dot',
-            className: 'is-index is-imsakiye-place',
-            labelId: 'tefekkurImsakiyePlaceTitle',
+            icon: 'fa-solid fa-location-dot',
+            className: 'is-imsakiye-place',
             render(body, close) {
                 body.innerHTML = `
-                    <div class="tefekkur-place-tools">
-                        <button type="button" class="tefekkur-place-action" data-place-geo><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i><span>Konumumu kullan</span></button>
-                        <button type="button" class="tefekkur-place-action is-follow" data-place-follow hidden><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span></span></button>
-                        <label class="tefekkur-place-search">
+                    <div class="tesbihat-place-tools">
+                        <button type="button" class="tesbihat-place-action" data-place-geo><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i><span>Konumumu kullan</span></button>
+                        <button type="button" class="tesbihat-place-action is-follow" data-place-follow hidden><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span></span></button>
+                        <label class="tesbihat-place-search">
                             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                             <input type="search" inputmode="search" autocomplete="off" maxlength="40" placeholder="İl, ilçe ya da plaka ara" aria-label="İl ya da ilçe ara" data-place-search>
                         </label>
                     </div>
-                    <ul class="tefekkur-place-list" data-place-list><li class="tefekkur-place-empty">Konumlar yükleniyor…</li></ul>
+                    <ul class="tesbihat-place-list" data-place-list><li class="tesbihat-place-empty">Konumlar yükleniyor…</li></ul>
                 `;
                 const list = body.querySelector('[data-place-list]');
                 const search = body.querySelector('[data-place-search]');
@@ -350,8 +349,8 @@
 
                 function districtItem(district, withProvince) {
                     const selected = district.locationId === selectedId;
-                    return `<li><button type="button" class="tefekkur-place-row${selected ? ' is-selected' : ''}" data-location-id="${district.locationId}"${selected ? ' aria-current="true"' : ''}>
-                        <span class="tefekkur-place-name">${window.escapeHtml(districtName(district))}${withProvince ? `<small>${window.escapeHtml(district.il)}</small>` : ''}</span>
+                    return `<li><button type="button" class="tesbihat-place-row${selected ? ' is-selected' : ''}" data-location-id="${district.locationId}"${selected ? ' aria-current="true"' : ''}>
+                        <span class="tesbihat-place-name">${window.escapeHtml(districtName(district))}${withProvince ? `<small>${window.escapeHtml(district.il)}</small>` : ''}</span>
                         ${selected ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : ''}
                     </button></li>`;
                 }
@@ -369,18 +368,18 @@
                         });
                         list.innerHTML = results.length
                             ? results.slice(0, MAX_SEARCH_RESULTS).map(district => districtItem(district, true)).join('')
-                            : '<li class="tefekkur-place-empty">Aramanızla eşleşen il ya da ilçe bulunamadı.</li>';
+                            : '<li class="tesbihat-place-empty">Aramanızla eşleşen il ya da ilçe bulunamadı.</li>';
                         return;
                     }
                     if (openProvince) {
-                        list.innerHTML = `<li><button type="button" class="tefekkur-place-row is-back" data-place-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="tefekkur-place-name">Tüm iller</span></button></li>
-                            <li class="tefekkur-place-group">${window.escapeHtml(openProvince.name)}</li>
+                        list.innerHTML = `<li><button type="button" class="tesbihat-place-row is-back" data-place-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="tesbihat-place-name">Tüm iller</span></button></li>
+                            <li class="tesbihat-place-group">${window.escapeHtml(openProvince.name)}</li>
                             ${openProvince.districts.map(district => districtItem(district, false)).join('')}`;
                         return;
                     }
-                    list.innerHTML = provinces.map(province => `<li><button type="button" class="tefekkur-place-row" data-province="${window.escapeHtml(province.name)}">
-                        <span class="tefekkur-place-plate">${window.escapeHtml(province.plaka)}</span>
-                        <span class="tefekkur-place-name">${window.escapeHtml(province.name)}<small>${province.districts.length} ilçe</small></span>
+                    list.innerHTML = provinces.map(province => `<li><button type="button" class="tesbihat-place-row" data-province="${window.escapeHtml(province.name)}">
+                        <span class="tesbihat-place-plate">${window.escapeHtml(province.plaka)}</span>
+                        <span class="tesbihat-place-name">${window.escapeHtml(province.name)}<small>${province.districts.length} ilçe</small></span>
                         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                     </button></li>`).join('');
                 }
@@ -399,7 +398,7 @@
                     renderList();
                 }).catch(error => {
                     console.warn('Konum listesi yüklenemedi:', error);
-                    list.innerHTML = '<li class="tefekkur-place-empty">Konum listesi yüklenemedi. Lütfen daha sonra tekrar deneyin.</li>';
+                    list.innerHTML = '<li class="tesbihat-place-empty">Konum listesi yüklenemedi. Lütfen daha sonra tekrar deneyin.</li>';
                 });
 
                 search.addEventListener('input', () => {
@@ -407,7 +406,7 @@
                     renderList();
                 });
                 list.addEventListener('click', event => {
-                    const row = event.target.closest('.tefekkur-place-row');
+                    const row = event.target.closest('.tesbihat-place-row');
                     if (!row) return;
                     if (row.hasAttribute('data-place-back')) {
                         openProvince = null;

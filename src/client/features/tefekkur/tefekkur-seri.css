@@ -1,0 +1,90 @@
+/* --- Video serileri (Siyer, Dört Halife): sahne, kontroller ve liste satırları İlahiler'in, ilerleme kartı
+   Kur'an-ı Kerim'in sınıflarını paylaşır; burada yalnız farklar vardır. ------------------------------- */
+.tefekkur-page .tefekkur-ilahi-info .tefekkur-seri-topic {
+    margin-top: 8px;
+    color: #374151;
+    line-height: 1.45;
+    white-space: normal;
+}
+
+.tefekkur-page .tefekkur-seri-topic:empty {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-transport button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-transport button:disabled:hover {
+    background: #ececec;
+}
+
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-transport .is-main:disabled:hover {
+    background: var(--section-color, var(--tf-accent));
+}
+
+/* Yarıda kalan bölüm: küçük resmin altında ilerleme çizgisi (süre etiketi çizginin üstünde kalır). */
+.tefekkur-page .tefekkur-seri-row-bar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.tefekkur-page .tefekkur-seri-row-bar[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-seri-row-bar span {
+    display: block;
+    height: 100%;
+    background: var(--section-color, var(--tf-accent));
+}
+
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-thumb em {
+    bottom: 8px;
+}
+
+/* Süre ve yüzde kesilmesin: sığmazsa alt satıra iner. */
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-row-text small {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+/* İzlenen bölümün onay işareti. */
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-row-text small i {
+    margin-right: 6px;
+    color: var(--section-color, var(--tf-accent));
+}
+
+/* "Yükleniyor…" yalnız bağlantı yavaşsa, bir saniye sonra belirir. */
+.tefekkur-page .tefekkur-seri-loading {
+    animation: tefekkur-seri-loading 0s 1s both;
+}
+
+@keyframes tefekkur-seri-loading {
+    from { visibility: hidden; }
+}
+
+.tefekkur-page .tefekkur-seri-retry {
+    display: block;
+    min-height: 44px;
+    margin: 14px auto 0;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 22px;
+    color: #fff;
+    background: var(--section-color, var(--tf-accent));
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-seri-retry:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}

@@ -208,7 +208,7 @@ final class ZikirmatikWidgetRenderer {
     }
 
     private static PendingIntent openIntent(Context context, int appWidgetId) {
-        Uri uri = Uri.parse(PrayerWidgetData.BASE_URL + "/tefekkur?bolum=zikirmatik");
+        Uri uri = Uri.parse(PrayerWidgetData.BASE_URL + "/tesbihat?arac=zikirmatik");
         Intent intent = new Intent(Intent.ACTION_VIEW, uri, context, MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(context, 50000 + appWidgetId, intent,

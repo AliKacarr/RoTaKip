@@ -1,0 +1,143 @@
+/* --- Dini Günler -------------------------------------------------------------------------- */
+.tesbihat-tool-page .tesbihat-dini-gunler-years {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-years button {
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--section-color) 28%, #fff);
+    border-radius: 12px;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-years button[aria-pressed="true"] {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-years button:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 2px;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px 9px 9px;
+    border: 1px solid var(--tf-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-row.is-next {
+    border-color: var(--section-color);
+    box-shadow: 0 0 0 1px var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-date {
+    display: flex;
+    flex: 0 0 60px;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    justify-content: center;
+    border-radius: 9px;
+    color: var(--section-dark);
+    background: var(--section-tint);
+    line-height: 1.15;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-date strong {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-date small {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-head h5 {
+    min-width: 0;
+    margin: 0;
+    color: var(--tf-text);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-left {
+    flex: 0 0 auto;
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-when,
+.tesbihat-tool-page .tesbihat-dini-gunler-about {
+    margin: 1px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-when {
+    color: #334155;
+    font-weight: 600;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-about {
+    color: var(--tf-muted);
+}
+
+/* Bugün: rozet dolu; geçmiş günler nötr tonda. */
+.tesbihat-tool-page .tesbihat-dini-gunler-row[data-phase="today"] .tesbihat-dini-gunler-left {
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-row[data-phase="past"] {
+    background: #f6f7f9;
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-row[data-phase="past"] h5 {
+    color: var(--tf-muted);
+}
+
+.tesbihat-tool-page .tesbihat-dini-gunler-row[data-phase="past"] :is(.tesbihat-dini-gunler-date, .tesbihat-dini-gunler-left) {
+    color: var(--tf-muted);
+    background: #e9ecf0;
+}

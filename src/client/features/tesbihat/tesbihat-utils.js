@@ -15,11 +15,11 @@
     ns.TIME_ZONE = TIME_ZONE;
 
     ns.VAKITS = Object.freeze([
-        { key: 'sabah', label: 'Sabah', timeKey: 'imsak', icon: 'fa-regular fa-sun' },
-        { key: 'ogle', label: 'Öğle', timeKey: 'ogle', icon: 'fa-solid fa-sun' },
-        { key: 'ikindi', label: 'İkindi', timeKey: 'ikindi', icon: 'fa-solid fa-cloud-sun' },
-        { key: 'aksam', label: 'Akşam', timeKey: 'aksam', icon: 'fa-regular fa-moon' },
-        { key: 'yatsi', label: 'Yatsı', timeKey: 'yatsi', icon: 'fa-solid fa-moon' }
+        { key: 'sabah', label: 'Sabah' },
+        { key: 'ogle', label: 'Öğle' },
+        { key: 'ikindi', label: 'İkindi' },
+        { key: 'aksam', label: 'Akşam' },
+        { key: 'yatsi', label: 'Yatsı' }
     ]);
 
     ns.TUR_LABELS = Object.freeze({
@@ -29,11 +29,11 @@
         'arapca-uzun': 'Arapça Uzun Tesbihat'
     });
 
-    // Vakit kutusuna dokununca tür seçimi olmadan doğrudan bu tesbihat açılır.
+    // Tesbihat kutusuna dokununca tür seçimi olmadan doğrudan bu tesbihat açılır.
     ns.DEFAULT_TUR = 'kisa';
 
     // Okuyucudaki dil ve kısa/uzun düğmeleriyle yapılan son seçim hatırlanır; sonraki açılışlarda
-    // (vakit kutusu ya da tür belirtmeyen bağlantı) o dildeki ve uzunluktaki tesbihat açılır;
+    // (Tesbihat kutusu ya da tür belirtmeyen bağlantı) o dildeki ve uzunluktaki tesbihat açılır;
     // seçim yapılmamışsa Türkçe kısa tesbihat açılır.
     const LANGUAGE_STORAGE_KEY = 'rotakip:tesbihat-language';
     const LENGTH_STORAGE_KEY = 'rotakip:tesbihat-length';
@@ -159,6 +159,28 @@
             document.body.appendChild(backdrop);
             cancelButton.focus({ preventScroll: true });
         });
+    };
+
+    // Titreşim API'si yalnızca Android tarayıcılarında etkilidir (iOS Safari desteklemez).
+    ns.canVibrate = function canVibrate() {
+        return typeof navigator.vibrate === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    };
+
+    ns.prefersReducedMotion = function prefersReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+
+    // Araç pencereleri uygulamanın ortak alttan açılan panelidir (shared/bottom-sheet.js). `render(body, close)`
+    // içeriği çizer; `icon` başlığın önüne aracın renginde konur (tesbihat-tool-page.css). Kapatma işlevini döndürür.
+    ns.openSheet = function openSheet({ title, icon = '', className = '', render, onClose }) {
+        const sheet = window.RoTaKipBottomSheet.open({
+            title,
+            className: `tesbihat-tool-sheet ${className}`.trim(),
+            onClose
+        });
+        if (icon) sheet.element.querySelector('.rk-sheet-title')?.insertAdjacentHTML('afterbegin', `<i class="${icon}" aria-hidden="true"></i>`);
+        render(sheet.body, sheet.close);
+        return sheet.close;
     };
 
     ns.readStorage = function readStorage(key) {

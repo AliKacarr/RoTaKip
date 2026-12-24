@@ -137,13 +137,13 @@
         toast.setAttribute('role', 'status');
         toast.setAttribute('aria-live', 'polite');
         const text = value > 1
-            ? `Giriş serin <strong>${value.toLocaleString('tr-TR')} gün</strong> oldu.`
+            ? `Giriş seriniz <strong>${value.toLocaleString('tr-TR')} gün</strong> oldu.`
             : 'Bugün yeni bir giriş serisi başladı.';
         toast.innerHTML = `
             <div class="toast-streak-row">
                 <div class="toast-streak-icon"><img src="/images/fire.webp" alt="" width="34" height="34"></div>
                 <div>
-                    <div class="toast-streak-title">Hoş geldin ${escapeHtml(name)}!</div>
+                    <div class="toast-streak-title">Hoş geldiniz ${escapeHtml(name)}!</div>
                     <div class="toast-streak-text">${text}</div>
                 </div>
             </div>`;
@@ -197,29 +197,31 @@
         if (!user) {
             container.innerHTML = `
                 <div class="sayfam-signed-out">
-                    <p>Hesabına giriş yaparak gruplarını ve kaydettiklerini burada gör.</p>
+                    <p>Hesabınıza giriş yaparak gruplarınızı ve kaydettiklerinizi burada görün.</p>
                     <button type="button" class="sayfam-action-button is-primary" data-sayfam-login>Giriş yap</button>
                 </div>`;
             return;
         }
         container.innerHTML = `
-            <span class="sayfam-avatar-ring">
+            <span class="sayfam-avatar-ring" data-sayfam-edit-profile>
                 <img class="sayfam-avatar" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
             </span>
             <div class="sayfam-profile-text">
-                <div class="sayfam-name-row">
-                    <p class="sayfam-name">${escapeHtml(user.name || user.username)}</p>
-                    <button type="button" class="sayfam-edit-button" data-sayfam-edit-profile aria-label="Profili düzenle" title="Profili düzenle">
-                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                    </button>
+                <div class="sayfam-profile-identity" data-sayfam-edit-profile>
+                    <div class="sayfam-name-row">
+                        <p class="sayfam-name">${escapeHtml(user.name || user.username)}</p>
+                        <button type="button" class="sayfam-edit-button" data-sayfam-edit-profile aria-label="Profili düzenle" title="Profili düzenle">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="sayfam-username">@${escapeHtml(user.username)}</p>
                 </div>
-                <p class="sayfam-username">@${escapeHtml(user.username)}</p>
             </div>
             ${profileStreakBadgeHtml(user)}
             ${profileStatsHtml(current)}
             ${user.usernamePending ? `
             <div class="sayfam-notice">
-                <span>Kullanıcı adın otomatik oluşturuldu. İstersen değiştir.</span>
+                <span>Kullanıcı adınız otomatik oluşturuldu. İsterseniz değiştirin.</span>
                 <button type="button" data-sayfam-username>Kullanıcı adını belirle</button>
             </div>` : ''}`;
     }
@@ -280,10 +282,10 @@
         if (!groups.length) {
             // Bekleyen davet ya da istek varsa boş durum onu anlatır.
             const emptyText = (pending.invitations || []).length
-                ? 'Davetin onayını bekliyor. Yukarıdan katılabilirsin.'
+                ? 'Davetiniz onayınızı bekliyor. Yukarıdan katılabilirsiniz.'
                 : (pending.requests || []).length
-                    ? 'Katılma isteğin onay bekliyor. Onaylanınca grubun burada görünür.'
-                    : 'Henüz bir grupta değilsin. Gruplara göz at, davet linkiyle katıl ya da grup kur.';
+                    ? 'Katılma isteğiniz onay bekliyor. Onaylanınca grubunuz burada görünür.'
+                    : 'Henüz bir grupta değilsiniz. Gruplara göz atın, davet linkiyle katılın ya da grup kurun.';
             list.innerHTML = `
                 <div class="sayfam-empty">
                     <i class="fa-solid fa-users" aria-hidden="true"></i>
@@ -335,7 +337,7 @@
                     ${groupImageHtml(item.groupName, item.groupImage)}
                     <span class="sayfam-row-text">
                         <strong>${escapeHtml(item.groupName)}</strong>
-                        <small>${item.invitedByName ? `${escapeHtml(item.invitedByName)} seni davet etti` : 'Gruba davet edildin'}</small>
+                        <small>${item.invitedByName ? `${escapeHtml(item.invitedByName)} sizi davet etti` : 'Gruba davet edildiniz'}</small>
                     </span>
                     <span class="sayfam-pending-actions">
                         <button type="button" class="sayfam-mini-button" data-invitation-reject="${escapeHtml(item._id)}" aria-label="Daveti reddet"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -347,7 +349,7 @@
                     ${groupImageHtml(item.groupName, item.groupImage)}
                     <span class="sayfam-row-text">
                         <strong>${escapeHtml(item.groupName)}</strong>
-                        <small>Katılma isteğin onay bekliyor</small>
+                        <small>Katılma isteğiniz onay bekliyor</small>
                     </span>
                     <button type="button" class="sayfam-mini-button" data-request-cancel="${escapeHtml(item.groupId)}">Geri çek</button>
                 </div>`)
@@ -471,7 +473,7 @@
                 </button>
                 <button type="button" class="sayfam-settings-row" data-action="google">
                     <i class="fa-brands fa-google" aria-hidden="true"></i>
-                    <span><strong>Google hesabı</strong><small>${user.hasGoogle ? escapeHtml(user.email || 'Bağlı') : 'Bağlı değil · şifreni unutursan Google ile girebilirsin'}</small></span>
+                    <span><strong>Google hesabı</strong><small>${user.hasGoogle ? escapeHtml(user.email || 'Bağlı') : 'Bağlı değil · şifrenizi unutursanız Google ile girebilirsiniz'}</small></span>
                     <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                 </button>
             </div>
@@ -482,7 +484,7 @@
                 </button>
                 <button type="button" class="sayfam-settings-row is-danger" data-action="delete">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                    <span><strong>Hesabımı sil</strong><small>Hesabın ve tüm kayıtların kalıcı olarak silinir</small></span>
+                    <span><strong>Hesabımı sil</strong><small>Hesabınız ve tüm kayıtlarınız kalıcı olarak silinir</small></span>
                 </button>
             </div>
             <a class="sayfam-settings-help" href="/politikalar/hesap-silme.html" target="_blank" rel="noopener">Hesap silme nasıl çalışır?</a>`;
@@ -535,7 +537,7 @@
                 </div>
             </div>
             <label class="sayfam-field">
-                <span>Adın</span>
+                <span>Adınız</span>
                 <input type="text" name="name" maxlength="40" autocomplete="name" value="${escapeHtml(user.name || '')}">
             </label>
             <p class="sayfam-form-label">Hazır avatarlar</p>
@@ -620,7 +622,7 @@
         const next = user?.usernameNextChangeAt ? new Date(user.usernameNextChangeAt) : null;
         if (!next || Number.isNaN(next.getTime()) || next.getTime() <= Date.now()) return null;
         const when = next.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-        return `Kullanıcı adını 3 günde bir değiştirebilirsin. ${when} tarihinden sonra tekrar değiştirebilirsin.`;
+        return `Kullanıcı adını 3 günde bir değiştirebilirsiniz. ${when} tarihinden sonra tekrar değiştirebilirsiniz.`;
     }
 
     // Kullanıcı adı alanına yazarken uygunluğu denetler (durum metni .is-ok / .is-error).
@@ -721,7 +723,7 @@
             try {
                 await account().changePassword(form.elements.currentPassword?.value || '', newPassword);
                 await account().refresh();
-                formMessage(form, 'Şifren güncellendi.', 'success');
+                formMessage(form, 'Şifreniz güncellendi.', 'success');
                 window.setTimeout(() => sheet.close(), 900);
             } catch (error) {
                 formMessage(form, error.message);
@@ -737,12 +739,12 @@
         content.className = 'sayfam-form';
         if (user.hasGoogle) {
             content.innerHTML = `
-                <p class="sayfam-text">Hesabın <strong>${escapeHtml(user.email || 'Google hesabına')}</strong> bağlı. Bu Google hesabıyla her cihazda giriş yapabilirsin.</p>`;
+                <p class="sayfam-text">Hesabın <strong>${escapeHtml(user.email || 'Google hesabına')}</strong> bağlı. Bu Google hesabıyla her cihazda giriş yapabilirsiniz.</p>`;
             openSheet({ title: 'Google hesabı', content });
             return;
         }
         content.innerHTML = `
-            <p class="sayfam-text">Google hesabını bağlarsan şifreni hatırlamadan da giriş yapabilirsin.</p>
+            <p class="sayfam-text">Google hesabınızı bağlarsanız şifrenizi hatırlamadan da giriş yapabilirsiniz.</p>
             <div class="sayfam-google-button"></div>
             <p class="sayfam-form-message" role="alert" hidden></p>`;
         const sheet = openSheet({ title: 'Google hesabını bağla', content });
@@ -754,7 +756,7 @@
                 showMessage('');
                 try {
                     await account().googleLogin(credential, 'link');
-                    formMessage(content, 'Google hesabın bağlandı.', 'success');
+                    formMessage(content, 'Google hesabınız bağlandı.', 'success');
                     window.setTimeout(() => sheet.close(), 900);
                 } catch (error) {
                     showMessage(error.message);
@@ -771,7 +773,7 @@
         const content = document.createElement('div');
         content.className = 'sayfam-form';
         content.innerHTML = `
-            <p class="sayfam-text">Bu cihazdan çıkış yapılsın mı? Kayıtların hesabında kalır; tekrar giriş yapınca geri gelir.</p>
+            <p class="sayfam-text">Bu cihazdan çıkış yapılsın mı? Kayıtlarınız hesabınızda kalır; tekrar giriş yapınca geri gelir.</p>
             <div class="sayfam-button-row">
                 <button type="button" class="sayfam-action-button" data-cancel>Vazgeç</button>
                 <button type="button" class="sayfam-submit" data-confirm>Çıkış yap</button>
@@ -809,7 +811,7 @@
         }
         if (check.blockers?.length) {
             content.innerHTML = `
-                <p class="sayfam-text">Şu grupların tek yöneticisisin. Hesabını silmeden önce bu gruplarda başka bir üyeyi yönetici yap:</p>
+                <p class="sayfam-text">Şu grupların tek yöneticisisiniz. Hesabınızı silmeden önce bu gruplarda başka bir üyeyi yönetici yapın:</p>
                 <ul class="sayfam-list">${check.blockers.map(group => `<li>${escapeHtml(group.groupName)}</li>`).join('')}</ul>
                 <button type="button" class="sayfam-action-button" data-close-sheet>Tamam</button>`;
             content.querySelector('[data-close-sheet]').addEventListener('click', () => sheet.close());
@@ -817,11 +819,11 @@
         }
         const deletedGroups = check.groupsToDelete || [];
         content.innerHTML = `
-            <p class="sayfam-text">Hesabın; adın, kullanıcı adın, profil resmin, tüm gruplardaki okuma ve alışkanlık kayıtların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
-            ${deletedGroups.length ? `<p class="sayfam-text">Tek üyesi olduğun şu gruplar da silinecek:</p>
+            <p class="sayfam-text">Hesabınız; adınız, kullanıcı adınız, profil resminiz, tüm gruplardaki okuma ve alışkanlık kayıtlarınız kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+            ${deletedGroups.length ? `<p class="sayfam-text">Tek üyesi olduğunuz şu gruplar da silinecek:</p>
             <ul class="sayfam-list">${deletedGroups.map(group => `<li>${escapeHtml(group.groupName)}</li>`).join('')}</ul>` : ''}
             <label class="sayfam-field">
-                <span>${user.hasPassword ? 'Onaylamak için şifreni yaz' : `Onaylamak için kullanıcı adını yaz (${escapeHtml(user.username)})`}</span>
+                <span>${user.hasPassword ? 'Onaylamak için şifrenizi yazın' : `Onaylamak için kullanıcı adınızı yazın (${escapeHtml(user.username)})`}</span>
                 <input type="${user.hasPassword ? 'password' : 'text'}" name="confirmation" autocomplete="${user.hasPassword ? 'current-password' : 'off'}" autocapitalize="none" maxlength="72">
             </label>
             <p class="sayfam-form-message" role="alert" hidden></p>

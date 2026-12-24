@@ -117,6 +117,8 @@ test('kuran-progress: kaydedilenler', () => {
 test('kuran-progress: süre biçimi', () => {
   assert.equal(progress.formatTime(57), '0:57');
   assert.equal(progress.formatTime(7460), '2:04:20');
+  assert.equal(progress.formatPartial(754, 2710), '12:34 / 45:10 · %27');
+  assert.equal(progress.formatPartial(5, 2710), '0:05 / 45:10 · %1');
   assert.equal(progress.partialRatio({ t: 150 }, 600), 0.25);
   assert.equal(progress.partialRatio({ t: 0, done: true }, 600), 0);
 });
