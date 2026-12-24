@@ -643,8 +643,24 @@
         if (!busy && root && !root.closest('[hidden]')) draw();
     }
 
+    // Anahtara basılınca daire hemen kayar; kurulum, izin ve kayıt işleri animasyon bittikten sonra başlar.
+    // İşlem başarısız olursa draw() anahtarı gerçek durumuna geri getirir.
+    const SWITCH_ANIMATION_MS = 220;
+
+    function flipSwitch(control) {
+        const next = control.getAttribute('aria-checked') !== 'true';
+        control.setAttribute('aria-checked', String(next));
+        control.closest('.tesbihat-alert-row')?.classList.toggle('is-on', next);
+        return next;
+    }
+
+    function switchSettled() {
+        return new Promise(resolve => setTimeout(resolve, SWITCH_ANIMATION_MS));
+    }
+
     function saveAlert(options) {
         return guarded(async () => {
+            if (options.enabled !== undefined) await switchSettled();
             const result = await bridge().setAlert(options);
             if (!result) {
                 ns.toast('Ayar kaydedilemedi. Lütfen tekrar deneyin.', 'error');
@@ -659,6 +675,7 @@
 
     function setStatusBar(options) {
         return guarded(async () => {
+            if (options.enabled !== undefined) await switchSettled();
             const result = await bridge().setStatusBar(options);
             if (!result) {
                 ns.toast('Ayar kaydedilemedi. Lütfen tekrar deneyin.', 'error');
@@ -674,6 +691,7 @@
         const notifications = local();
         if (!notifications) return Promise.resolve();
         return guarded(async () => {
+            await switchSettled();
             const result = await notifications.setContent(key, enabled);
             draw();
             if (result.reason === 'permission') ns.toast(PERMISSION_MESSAGE, 'error');
@@ -694,13 +712,13 @@
         if (!control || !root.contains(control) || busy) return;
         const { action, kind, theme, size } = control.dataset;
         const vakit = VAKITS.find(item => item.key === control.dataset.vakit);
-        if (action === 'daily') toggleDaily(control.dataset.content, control.getAttribute('aria-checked') !== 'true');
+        if (action === 'daily') toggleDaily(control.dataset.content, flipSwitch(control));
         else if (action === 'health') ns.navigate({ view: 'health' });
         else if (action === 'alert' && vakit) {
-            saveAlert({ kind, vakit: vakit.key, enabled: control.getAttribute('aria-checked') !== 'true' });
+            saveAlert({ kind, vakit: vakit.key, enabled: flipSwitch(control) });
         } else if (action === 'minutes' && vakit) openMinutes(vakit);
         else if (action === 'sound' && vakit) openSound(kind, vakit);
-        else if (action === 'statusbar') setStatusBar({ enabled: control.getAttribute('aria-checked') !== 'true' });
+        else if (action === 'statusbar') setStatusBar({ enabled: flipSwitch(control) });
         else if (action === 'statusbar-theme' && control.getAttribute('aria-checked') !== 'true') setStatusBar({ theme });
         else if (action === 'pin') pin(size);
     }

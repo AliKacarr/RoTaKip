@@ -11,19 +11,14 @@
     const PREF_KEY = 'rotakip:local-notifications';
     // Açık içeriklerin anahtarları (['ayet', 'hadis', 'soz'] gibi). Anahtarlar sunucudaki DAILY_NOTIFICATION_TYPES'tır.
     const CONTENTS_KEY = 'rotakip:local-notifications-contents';
-    // Önceki sürümlerin seçimleri (saat + tür kümesi hatırlatmaları ve daha eski tek tür seçimi): içerik seçimi hiç
-    // kaydedilmediyse bunlarda geçen türler açık sayılır.
-    const SLOTS_KEY = 'rotakip:local-notifications-slots';
-    const LEGACY_TYPES_KEY = 'rotakip:local-notifications-types';
-    // index bildirim kimliğinin son iki hanesidir (notificationId); değişirse eski bildirimler yine iptal edilir.
+    // source: sunucunun döndürdüğü kaynak adı (inspiration.service.js DAILY_NOTIFICATION_SOURCES). index bildirim
+    // kimliğinin son iki hanesidir (notificationId). fallback: ilk açılışta internet yoksa kullanılan yedek metin.
     const ITEMS = Object.freeze([
-        Object.freeze({ key: 'ayet', index: 1, hour: 12, minute: 30, title: 'Günün Ayeti', description: "Her gün 12:30'da bir ayet meali" }),
-        Object.freeze({ key: 'hadis', index: 0, hour: 8, minute: 30, title: 'Günün Hadisi', description: "Her gün 08:30'da bir hadis-i şerif" }),
-        Object.freeze({ key: 'soz', index: 2, hour: 20, minute: 0, title: 'Günün Vecizesi', description: "Her gün 20:00'de bir Risale-i Nur vecizesi" })
+        Object.freeze({ key: 'ayet', index: 1, hour: 12, minute: 30, title: 'Günün Ayeti', description: "Her gün 12:30'da bir ayet meali", source: 'ayet', fallback: "Andolsun ki, Resûlullah, sizin için, Allah'a ve Ahiret gününe kavuşmayı umanlar ve Allah'ı çok zikredenler için güzel bir örnektir. (Ahzâb sûresi, 33/21)" }),
+        Object.freeze({ key: 'hadis', index: 0, hour: 8, minute: 30, title: 'Günün Hadisi', description: "Her gün 08:30'da bir hadis-i şerif", source: 'hadis', fallback: "İlmin tâlibi (talebesi), Rahman'ın tâlibidir. İlmin talipçisi, İslâm'ın rüknüdür. Onun ser-ü mükâfatı, Peygamberlerle beraber verilir. (Hadis-i Şerif)" }),
+        Object.freeze({ key: 'soz', index: 2, hour: 20, minute: 0, title: 'Günün Vecizesi', description: "Her gün 20:00'de bir Risale-i Nur vecizesi", source: 'vecize', fallback: 'Güzel gören, güzel düşünür. Güzel düşünen, hayatından lezzet alır. (Risale-i Nur)' })
     ]);
     const TYPES = Object.freeze(ITEMS.map(item => item.key));
-    // Zamanlama biçimi değişince (saatler, başlıklar) kurulu bildirimler ilk açılışta yeniden kurulsun.
-    const SIGNATURE_VERSION = 'v2';
     const STATE_KEY = 'rotakip:local-notifications-state';
     const PUSH_CACHE_KEY = 'rotakip:push-enabled'; // tesbihat-home.js zil simgesi
     const CHANNEL_ID = 'gunluk-hatirlatmalar';
@@ -35,16 +30,6 @@
     // Kalan bildirim bu sayının altına düşerse (ör. uygulama uzun süre açılmadıysa) süre beklenmeden yenilenir.
     const MIN_PENDING = 20;
     const FETCH_TIMEOUT_MS = 10000;
-    // İlk açılışta internet yoksa ve daha önce hiç liste indirilmediyse kullanılır (yalnız içeriğin türüne uyanlar).
-    const FALLBACK_ITEMS = Object.freeze([
-        { source: 'ayet', heading: 'Bir Ayet', message: "Andolsun ki, Resûlullah, sizin için, Allah'a ve Ahiret gününe kavuşmayı umanlar ve Allah'ı çok zikredenler için güzel bir örnektir. (Ahzâb sûresi, 33/21)" },
-        { source: 'hadis', heading: 'Bir Hadis', message: "İlmin tâlibi (talebesi), Rahman'ın tâlibidir. İlmin talipçisi, İslâm'ın rüknüdür. Onun ser-ü mükâfatı, Peygamberlerle beraber verilir. (Hadis-i Şerif)" },
-        { source: 'vecize', heading: 'Bir Söz', message: 'Güzel gören, güzel düşünür. Güzel düşünen, hayatından lezzet alır. (Risale-i Nur)' }
-    ]);
-    // Tür → sunucunun döndürdüğü `source` (inspiration.service.js DAILY_NOTIFICATION_SOURCES); `source`u olmayan
-    // eski kayıtlar başlıktan tanınır.
-    const SOURCE_OF_TYPE = Object.freeze({ ayet: 'ayet', hadis: 'hadis', dua: 'dua', soz: 'vecize' });
-    const SOURCE_OF_HEADING = Object.freeze({ 'Bir Ayet': 'ayet', 'Bir Hadis': 'hadis', 'Bir Dua': 'dua', 'Bir Söz': 'vecize' });
     // Saati bu kadar yakın olan bildirim de bugüne kurulur (ör. 17.25'te 17.26'ya kurulan hatırlatma).
     const MIN_LEAD_MS = 5 * 1000;
 
@@ -106,37 +91,18 @@
         return TYPES.filter(type => Array.isArray(value) && value.includes(type));
     }
 
-    // Önceki sürümün hatırlatmalarında ya da tek tür seçiminde geçen türler; hiçbiri yoksa (ör. yalnız "dua"
-    // seçilmişti) üç içeriğin hepsi.
-    function migratedTypes() {
-        const slots = readJson(SLOTS_KEY);
-        const fromSlots = Array.isArray(slots) ? slots.flatMap(slot => (Array.isArray(slot?.types) ? slot.types : [])) : [];
-        const legacy = readJson(LEGACY_TYPES_KEY);
-        const types = validTypes(fromSlots.length ? fromSlots : legacy);
-        return types.length ? types : TYPES.slice();
-    }
-
     // Seçili içerikler (sırası ITEMS'teki gibi). Bildirimler kapalıyken de son seçim saklanır.
-    function selectedTypes() {
-        const saved = readJson(CONTENTS_KEY);
-        return Array.isArray(saved) ? validTypes(saved) : migratedTypes();
+    function selectedItems() {
+        const types = validTypes(readJson(CONTENTS_KEY));
+        return ITEMS.filter(item => types.includes(item.key));
     }
 
-    function selectedSlots() {
-        const types = selectedTypes();
-        return ITEMS.filter(item => types.includes(item.key)).map(item => ({ ...item, types: [item.key] }));
+    function itemsSignature(items) {
+        return items.map(item => `${item.key}@${item.hour}:${item.minute}`).join('|');
     }
 
-    function typesKey(types) {
-        return TYPES.filter(type => types.includes(type)).join(',');
-    }
-
-    function slotsSignature(slots) {
-        return [SIGNATURE_VERSION, ...slots.map(slot => `${slot.hour}:${slot.minute}=${typesKey(slot.types)}`)].join('|');
-    }
-
-    function dayCount(slots) {
-        return Math.min(MAX_DAYS, Math.floor(MAX_SCHEDULED / Math.max(1, slots.length)));
+    function dayCount(items) {
+        return Math.min(MAX_DAYS, Math.floor(MAX_SCHEDULED / Math.max(1, items.length)));
     }
 
     function shuffled(items) {
@@ -148,22 +114,22 @@
         return copy;
     }
 
-    // Sunucu seçilen türlerin bütün metinleri arasından tekrar etmeden, eşit şansla seçer.
-    async function fetchItems(types, count) {
+    // Sunucu bu türün bütün metinleri arasından tekrar etmeden, eşit şansla seçer.
+    async function fetchTexts(type, count) {
         const controller = new AbortController();
         const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
         try {
-            const response = await fetch(`/api/notifications/daily?count=${count}&types=${encodeURIComponent(types.join(','))}`, {
+            const response = await fetch(`/api/notifications/daily?count=${count}&types=${type}`, {
                 cache: 'no-store',
                 signal: controller.signal
             });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const { notifications } = await response.json();
-            const items = Array.isArray(notifications)
-                ? notifications.filter(item => item && typeof item.message === 'string' && item.message.trim())
+            const texts = Array.isArray(notifications)
+                ? notifications.filter(text => text && typeof text.message === 'string' && text.message.trim())
                 : [];
-            if (!items.length) throw new Error('Boş bildirim listesi');
-            return items;
+            if (!texts.length) throw new Error('Boş bildirim listesi');
+            return texts;
         } finally {
             window.clearTimeout(timer);
         }
@@ -178,33 +144,32 @@
         return Number(`${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}${pad(slotIndex + 1)}`);
     }
 
-    // itemsByKey: tür kümesi → metinler. Her içerik kendi türünün kuyruğundan alır.
-    function buildNotifications(slots, itemsByKey, exact) {
+    // textsByKey: içerik anahtarı → metinler. Her içerik kendi türünün kuyruğundan alır.
+    function buildNotifications(items, textsByKey, exact) {
         const now = Date.now();
         const today = new Date();
-        const days = dayCount(slots);
+        const days = dayCount(items);
         const notifications = [];
-        // Metin, gün sayısından azsa (seçilen türlerde az metin var) liste biter bitmez yeniden karıştırılarak
-        // eklenir: aynı sıra tekrar etmez.
+        // Metin, gün sayısından azsa liste biter bitmez yeniden karıştırılarak eklenir: aynı sıra tekrar etmez.
         const queues = new Map();
-        const nextItem = key => {
-            const pool = itemsByKey.get(key) || [];
+        const nextText = key => {
+            const pool = textsByKey.get(key) || [];
             if (!pool.length) return null;
             if (!queues.get(key)?.length) queues.set(key, shuffled(pool));
             return queues.get(key).shift();
         };
-        const limit = days * slots.length;
+        const limit = days * items.length;
         for (let day = 0; day < days + 1 && notifications.length < limit; day += 1) {
-            slots.forEach(slot => {
-                const at = new Date(today.getFullYear(), today.getMonth(), today.getDate() + day, slot.hour, slot.minute, 0, 0);
+            items.forEach(item => {
+                const at = new Date(today.getFullYear(), today.getMonth(), today.getDate() + day, item.hour, item.minute, 0, 0);
                 if (notifications.length >= limit || at.getTime() <= now + MIN_LEAD_MS) return;
-                // Bu türde hiç metin yoksa (ör. çevrimdışı ilk kurulum) başka türden metin gönderilmez.
-                const item = nextItem(typesKey(slot.types));
-                if (!item) return;
-                const message = item.message.trim();
+                // Bu içeriğin hiç metni yoksa (ör. çevrimdışı ilk kurulum) başka içerikten metin gönderilmez.
+                const text = nextText(item.key);
+                if (!text) return;
+                const message = text.message.trim();
                 notifications.push({
-                    id: notificationId(at, slot.index),
-                    title: slot.title || item.heading || 'RoTaKip',
+                    id: notificationId(at, item.index),
+                    title: item.title,
                     body: message,
                     largeBody: message,
                     channelId: CHANNEL_ID,
@@ -212,8 +177,8 @@
                     // Kesin saat izni yoksa false gönderilir; yoksa eklenti her zamanlamada izin ekranını açar.
                     isExactNotification: exact,
                     schedule: { at, allowWhileIdle: true },
-                    // Dokununca açılacak kart (cardUrl); `id`si olmayan eski/yedek metinlerde bölüm açılır.
-                    extra: { kind: 'daily', source: itemSource(item), id: typeof item.id === 'string' ? item.id : '' }
+                    // Dokununca açılacak kart (cardUrl); `id`si olmayan yedek metinlerde bölüm açılır.
+                    extra: { kind: 'daily', source: item.source, id: typeof text.id === 'string' ? text.id : '' }
                 });
             });
         }
@@ -253,32 +218,25 @@
     // Her açık içerik için bir istek atılır.
     async function refill() {
         const previous = readJson(STATE_KEY);
-        const previousItems = previous?.itemsByKey && typeof previous.itemsByKey === 'object' ? previous.itemsByKey : {};
-        const slots = selectedSlots();
-        const days = dayCount(slots);
-        const groups = new Map();
-        slots.forEach(slot => {
-            const key = typesKey(slot.types);
-            groups.set(key, (groups.get(key) || 0) + 1);
-        });
+        const previousTexts = previous?.itemsByKey && typeof previous.itemsByKey === 'object' ? previous.itemsByKey : {};
+        const items = selectedItems();
+        const days = dayCount(items);
 
         let fetched = true;
-        const itemsByKey = new Map();
-        await Promise.all(Array.from(groups, async ([key, slotCount]) => {
+        const textsByKey = new Map();
+        await Promise.all(items.map(async item => {
             try {
-                itemsByKey.set(key, await fetchItems(key.split(','), days * slotCount));
+                textsByKey.set(item.key, await fetchTexts(item.key, days));
             } catch (error) {
                 console.warn('Bildirim metinleri indirilemedi:', error);
                 fetched = false;
-                const saved = Array.isArray(previousItems[key]) && previousItems[key].length ? previousItems[key] : null;
-                // Bu tür kümesi için kayıtlı liste yoksa diğer listelerden, önceki sürümün tek listesinden
-                // (`items`) ve yedek metinlerden yalnız seçilen türlere uyanlar alınır.
-                itemsByKey.set(key, saved || fallbackItems(key.split(','), previousItems, previous?.items));
+                const saved = Array.isArray(previousTexts[item.key]) && previousTexts[item.key].length ? previousTexts[item.key] : null;
+                textsByKey.set(item.key, saved || [{ message: item.fallback }]);
             }
         }));
 
         const exact = await canScheduleExact();
-        const notifications = buildNotifications(slots, itemsByKey, exact);
+        const notifications = buildNotifications(items, textsByKey, exact);
         await ensureChannel();
         await cancelScheduled();
         await LocalNotifications.schedule({ notifications });
@@ -286,32 +244,10 @@
             // İndirilemediyse süre ilerletilmez ve imza yazılmaz: internet gelince ilk açılışta yeniden denenir.
             refilledAt: fetched ? Date.now() : Number(previous?.refilledAt) || 0,
             ids: notifications.map(notification => notification.id),
-            itemsByKey: Object.fromEntries(itemsByKey),
-            signature: fetched ? slotsSignature(slots) : previous?.signature || null,
-            exact,
-            // Bildirimler dokununca açılacak kartın kimliğini taşır; bu işaret yoksa (önceki sürümde kurulmuş
-            // liste) ilk açılışta yeniden kurulur (syncOnLaunch).
-            cards: fetched || previous?.cards === true
+            itemsByKey: Object.fromEntries(textsByKey),
+            signature: fetched ? itemsSignature(items) : previous?.signature || null,
+            exact
         });
-    }
-
-    function itemSource(item) {
-        return item?.source || SOURCE_OF_HEADING[item?.heading] || '';
-    }
-
-    function fallbackItems(types, previousItems, legacyItems) {
-        const sources = new Set(types.map(type => SOURCE_OF_TYPE[type]));
-        const candidates = [
-            ...Object.values(previousItems).filter(Array.isArray).flat(),
-            ...(Array.isArray(legacyItems) ? legacyItems : []),
-            ...FALLBACK_ITEMS
-        ];
-        const byMessage = new Map();
-        candidates.forEach(item => {
-            const message = typeof item?.message === 'string' ? item.message.trim() : '';
-            if (message && sources.has(itemSource(item)) && !byMessage.has(message)) byMessage.set(message, item);
-        });
-        return Array.from(byMessage.values());
     }
 
     function runExclusive(task) {
@@ -324,7 +260,7 @@
     // bildirimler zamanlanır. Seçili içerik yoksa üçü de açılır. Sonuç: { enabled, reason? }.
     function enable() {
         return runExclusive(async () => {
-            if (!selectedTypes().length) writeStorage(CONTENTS_KEY, TYPES.slice());
+            if (!selectedItems().length) writeStorage(CONTENTS_KEY, TYPES.slice());
             let granted = await hasDisplayPermission();
             if (!granted) {
                 try {
@@ -358,7 +294,7 @@
             } catch (error) {
                 console.warn('Bildirimler iptal edilemedi:', error);
             }
-            writeStorage(STATE_KEY, { refilledAt: 0, ids: [], items: readJson(STATE_KEY)?.items || [] });
+            writeStorage(STATE_KEY, { refilledAt: 0, ids: [], itemsByKey: readJson(STATE_KEY)?.itemsByKey || {} });
             publishState(false);
             return { enabled: false };
         });
@@ -376,8 +312,7 @@
             publishState(true);
             const state = readJson(STATE_KEY);
             const stale = Date.now() - (Number(state?.refilledAt) || 0) >= REFILL_INTERVAL_MS
-                || state?.signature !== slotsSignature(selectedSlots())
-                || state?.cards !== true
+                || state?.signature !== itemsSignature(selectedItems())
                 // Kesin alarm izni sonradan verildiyse bildirimler tam saatinde gelsin diye yeniden kurulur.
                 || (state?.exact === false && await canScheduleExact());
             let pendingCount = 0;
@@ -400,8 +335,8 @@
     // (izin kaldırılmış olsa da) hepsi kapalı görünür.
     function contents() {
         const on = window.rotakipPushEnabled === true;
-        const types = selectedTypes();
-        return ITEMS.map(item => ({ ...item, enabled: on && types.includes(item.key) }));
+        const selected = selectedItems();
+        return ITEMS.map(item => ({ ...item, enabled: on && selected.includes(item) }));
     }
 
     // Bir içeriği açar ya da kapatır. Bildirimler kapalıyken açılan içerik tek başına açılır (izin istenir);
@@ -417,7 +352,7 @@
             if (!result.enabled) writeStorage(CONTENTS_KEY, Array.isArray(previous) ? previous : []);
             return result;
         }
-        const current = selectedTypes();
+        const current = selectedItems().map(item => item.key);
         const next = enabled ? validTypes([...current, key]) : current.filter(type => type !== key);
         if (!next.length) {
             writeStorage(CONTENTS_KEY, []);
