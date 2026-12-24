@@ -60,7 +60,7 @@
       <li class="tefekkur-section-heading"><h3>Dinle</h3></li>
       <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="kuran">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-headphones" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Kur'an-ı Kerim<small>Sure veya cüz dinle</small></span>
+        <span class="tefekkur-section-name">Kur'an-ı Kerim<small>Sure veya cüz dinleyin</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="kuran-radyo">
@@ -85,7 +85,7 @@
       </button></li>
       <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="risale-dinle">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></span>
-        <span class="tefekkur-section-name">Risale-i Nur<small>Kitap seçip dinle</small></span>
+        <span class="tefekkur-section-name">Risale-i Nur<small>Kitap seçip dinleyin</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li class="tefekkur-section-heading"><h3>İzle</h3></li>
@@ -269,6 +269,17 @@
     <ul id="tefekkurKuranList" class="tefekkur-kuran-list"></ul>
   </section>
 
+  <section class="tefekkur-view" data-view="risale" aria-labelledby="tefekkurRisaleTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurRisaleTitle">Risale-i Nur</h4>
+    </header>
+
+    <button type="button" id="tefekkurRisaleResume" class="tefekkur-kuran-resume"></button>
+    <ul id="tefekkurRisaleBooks" class="tefekkur-risale-books"></ul>
+    <p class="tefekkur-risale-source">Okuyan: Abdullah Köseoğlu (Muhakemat ve Lemaat: M. Akçay)<br>Kaynak: Rnk Neşriyat YouTube kanalı</p>
+  </section>
+
   <section class="tefekkur-view" data-view="seri" aria-labelledby="tefekkurSeriTitle" hidden>
     <header class="tefekkur-slider-bar">
       <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
@@ -296,6 +307,11 @@
     </div>
 
     <div id="tefekkurSeriProgress" class="tefekkur-kuran-progress" hidden></div>
+    <label id="tefekkurSeriSearchWrap" class="tefekkur-kuran-search" hidden>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="tefekkurSeriSearch" inputmode="search" autocomplete="off" maxlength="40" placeholder="Bölüm ara (ad ya da numara)" aria-label="Bölüm ara">
+    </label>
     <ul id="tefekkurSeriList" class="tefekkur-ilahi-list"></ul>
+    <p id="tefekkurSeriNoResult" class="tefekkur-ilahi-empty" role="status" hidden>Aradığınız bölüm bulunamadı.</p>
   </section>
 </div>

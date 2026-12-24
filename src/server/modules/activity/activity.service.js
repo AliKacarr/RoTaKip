@@ -31,13 +31,19 @@ const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader', 'zikirmat
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
-const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri']);
+const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale']);
 const TEFEKKUR_SECTIONS = new Set([
   'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'siyer', 'dort-halife',
-  'kaydedilenler'
+  'risale-dinle', 'kaydedilenler'
 ]);
-/** Risale-i Nur Metin/Resim ve Kur'an-ı Kerim Sureler/Cüzler seçimi */
-const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz']);
+/** Dinle › Risale-i Nur kitapları (tefekkur-core.js 'risale-dinle' kitaplar anahtarlarıyla aynı kalmalıdır) */
+const TEFEKKUR_BOOKS = [
+  'sozler', 'mektubat', 'lemalar', 'sualar', 'tarihce-i-hayat', 'mesnevi-i-nuriye', 'isaratul-icaz', 'asa-yi-musa',
+  'sikke-i-tasdik-i-gaybi', 'barla-lahikasi', 'kastamonu-lahikasi', 'emirdag-lahikasi-1', 'emirdag-lahikasi-2',
+  'muhakemat', 'iman-ve-kufur-muvazeneleri'
+];
+/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler ve dinlenen Risale-i Nur kitabının seçimi */
+const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', ...TEFEKKUR_BOOKS]);
 /** Kitaplık sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
 const ARTICLE_VIEWS = new Set(['category']);
 /** public/fragments/library.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */
@@ -184,6 +190,7 @@ function createActivityService({ getSessionAccount, getBook }) {
 module.exports = {
   ARTICLE_CATEGORY_ACTION,
   ARTICLE_CATEGORY_SLUGS,
+  TEFEKKUR_BOOKS,
   TEFEKKUR_SECTIONS,
   VIDEO_SECTION_ACTION,
   VIDEO_SECTIONS,

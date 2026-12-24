@@ -21,7 +21,7 @@
         'rotakip:articles:saved': { remote: 'articles-saved', delayMs: 2000 },
         'rotakip:tefekkur-kuran': { remote: 'tefekkur-kuran', delayMs: 30000 },
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
-        // Siyer ve Dört Halife serilerinde kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
+        // Siyer, Dört Halife ve Risale-i Nur kitaplarında (Dinle) kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
         'rotakip:tefekkur-seri': { remote: 'tefekkur-seri', delayMs: 30000 },
         // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.
         'rotakip:books:positions': { remote: 'books-positions', delayMs: 15000 },

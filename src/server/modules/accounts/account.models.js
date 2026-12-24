@@ -68,7 +68,8 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'articles-saved': 400 * 1024,
   'tefekkur-kuran': 64 * 1024,
   'tefekkur-ilahi': 256 * 1024,
-  'tefekkur-seri': 32 * 1024,
+  // Siyer, Dört Halife ve Risale-i Nur kitapları: 800 kadar bölümün hepsi dinlenirse 45 KB tutar.
+  'tefekkur-seri': 96 * 1024,
   'books-positions': 32 * 1024,
   'books-marks': 512 * 1024,
   'books-collections': 64 * 1024,

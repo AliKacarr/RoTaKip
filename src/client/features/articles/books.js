@@ -32,6 +32,8 @@
     const appearance = window.RoTaKipBookAppearance;
     const kuranPages = window.RoTaKipBookKuran;
     const evrad = window.RoTaKipBookEvrad;
+    // Yazılı kitap kapağı (shared/book-cover.js; Tefekkür › Dinle › Risale-i Nur da kullanır).
+    const bookCover = window.RoTaKipBookCover;
     const KURAN_VIEWS = kuranPages.VIEWS;
     const MUSHAF_PAGE_COUNT = 604;
     // Bir okuma akışında (önceki ve sonraki sayfalarla) birlikte tutulan sure sayısı.
@@ -308,41 +310,6 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         return { slug: book.slug, page, step: book.unit === 'vakit' ? positiveInt(saved.step) : null };
     }
 
-    // Kapak başlığı: tamlama ekindeki kısa çizgiden (Risale-i, Kur'an-ı, Asâ-yı) satır kırılmaz (araya
-    // kelime birleştirici konur); "İşaratü'l-İ'caz" gibi uzun parçalar çizgiden sonra alt satıra geçebilir.
-    const WORD_JOINER = String.fromCharCode(0x2060);
-    function coverTitle(title) {
-        const text = String(title || '').replace(/-(?=\p{L}{1,2}(?:\s|$))/gu, `-${WORD_JOINER}`);
-        const parts = text.split(/\s+/).flatMap(word => word.split(new RegExp(`(?<=-)(?!${WORD_JOINER})`, 'u')))
-            .map(part => part.replaceAll(WORD_JOINER, ''));
-        const longest = Math.max(1, ...parts.map(part => part.length));
-        return { text, longest, widest: Math.max(1, ...parts.map(capsWidth)) };
-    }
-
-    // Kapak yazı tipinde (Playfair, küçük büyük harf) bir parçanın yaklaşık eni, em cinsinden.
-    function capsWidth(part) {
-        let width = 0;
-        for (const char of part) {
-            const upper = char.toLocaleUpperCase('tr');
-            let glyph = 0.64;
-            if (/[MWĞ]/u.test(upper)) glyph = 0.95;
-            else if (/[IİJ'’.,-]/u.test(upper)) glyph = 0.36;
-            width += glyph * (/\p{Ll}/u.test(char) ? 0.8 : 1) + 0.02;
-        }
-        return width;
-    }
-
-    // Küçük büyük harf (small caps) elle kurulur: yazı tipinin kendi küçük büyük harfleri Türkçe i'yi
-    // noktasız I yapar. Küçük harf koşuları Türkçe büyütülüp biraz küçük puntoyla yazılır.
-    function smallCaps(target, text) {
-        String(text).split(/(\p{Ll}+)/u).forEach((part, index) => {
-            if (!part) return;
-            if (index % 2) target.appendChild(el('span', 'library-cover-sc', part.toLocaleUpperCase('tr')));
-            else target.appendChild(document.createTextNode(part));
-        });
-        return target;
-    }
-
     // Son okunanlar kartındaki zaman: "Az önce", "8 dk önce", "3 saat önce", "Dün", "4 gün önce", "12 Mart".
     function timeAgo(at) {
         const time = Number(at);
@@ -534,33 +501,6 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             return [...(this.manager?.cards?.keys() || [])].filter(category => category !== SAVED_ARTICLES);
         }
 
-        // Kapak: görsel yok; serif, küçük büyük harfli (small-caps) yazılı cilt kapağı. Yüz 200×320'lik sabit
-        // bir alanda çizilip CSS'te --cover-scale ile küçültülür: Android WebView'in en küçük yazı sınırı
-        // (8px) küçük kapaktaki yazıları büyütüp taşırmasın, her boyutta aynı görünsün.
-        createCover(book, size = 'tile') {
-            const cover = el('span', `library-cover is-${size}`);
-            cover.setAttribute('aria-hidden', 'true');
-            cover.lang = 'tr';
-            cover.dataset.kind = book.kind || 'kitap';
-            const face = el('span', 'library-cover-face');
-            const top = el('span', 'library-cover-group');
-            const kicker = { risale: "Risale-i Nur Külliyatı'ndan", makale: 'Ateizm Fikrine Cevaplar', tesbihat: 'Beş Vakit' }[book.kind]
-                || (book.kind === 'kuran' ? (book.contentOf ? 'Türkçe Meal' : 'Mushaf-ı Şerif') : '');
-            if (kicker) top.appendChild(smallCaps(el('span', 'library-cover-kicker'), kicker));
-            top.appendChild(el('span', 'library-cover-ornament'));
-            const bottom = el('span', 'library-cover-group');
-            bottom.appendChild(el('span', 'library-cover-ornament'));
-            if (book.author) bottom.appendChild(smallCaps(el('span', 'library-cover-author'), book.author));
-            const { text, widest } = coverTitle(book.title);
-            face.append(top, smallCaps(el('span', 'library-cover-title'), text), bottom);
-            // Başlık, en uzun parçası kapağın enine sığacak kadar büyük yazılır (kelime ortadan bölünmez).
-            // Çok kelimeli başlıklar alt alta dizildiğinden yükseklik de sınırlar (üst/alt yazılar sığmayı daraltır).
-            const words = String(book.title).split(/\s+/).filter(Boolean).length;
-            cover.style.setProperty('--cover-title-size', `${Math.min(56, Math.floor(172 / widest), Math.floor(126 / (Math.max(1, words) * 1.06)))}px`);
-            cover.appendChild(face);
-            return cover;
-        }
-
         // Son okunanlar: kitapların kaldığı yeri ile son açılan makaleler tek listede, en son okunan başta; yatay kaydırılır.
         renderRecent() {
             if (!this.recentList) return;
@@ -600,9 +540,9 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 const when = timeAgo(at);
                 if (book) {
                     card.dataset.bookOpen = book.slug;
-                    card.style.setProperty('--title-word', String(coverTitle(book.title).longest));
+                    card.style.setProperty('--title-word', String(bookCover.titleParts(book.title).longest));
                     text.append(el('span', 'library-recent-title', book.title), el('span', 'library-recent-time', when));
-                    card.append(this.createCover(book, 'recent'), text);
+                    card.append(bookCover.create(book, 'recent'), text);
                     card.setAttribute('aria-label', [book.title, positionLabel(book), when].filter(Boolean).join('. '));
                 } else {
                     // Makale: kapakta kategori, yanında makalenin adı; yarım kaldıysa altında ilerleme çizgisi.
@@ -617,7 +557,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                         bar.firstChild.style.width = `${percent}%`;
                         text.appendChild(bar);
                     }
-                    card.append(this.createCover({ title: article.category || 'Makale', kind: 'makale' }, 'recent'), text);
+                    card.append(bookCover.create({ title: article.category || 'Makale', kind: 'makale' }, 'recent'), text);
                     card.setAttribute('aria-label', [article.title, percent > 0 && percent < 97 ? `%${percent} okundu` : '', when].filter(Boolean).join('. '));
                 }
                 item.appendChild(card);
@@ -672,7 +612,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
 
                 const stack = el('span', 'library-collection-stack');
                 stack.setAttribute('aria-hidden', 'true');
-                items.slice(0, 3).reverse().forEach(item => stack.appendChild(this.createCover(item, 'mini')));
+                items.slice(0, 3).reverse().forEach(item => stack.appendChild(bookCover.create(item, 'mini')));
                 stack.style.setProperty('--stack-count', String(Math.min(3, items.length)));
 
                 card.append(watermark, text, stack);
@@ -870,8 +810,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.articlesPanel?.querySelectorAll('.articles-category-card:not([data-library-tile])').forEach(card => {
                 const title = card.dataset.category || 'Kaydedilenler';
                 card.dataset.libraryTile = '';
-                card.style.setProperty('--title-word', String(coverTitle(title).longest));
-                card.prepend(this.createCover({ title, kind: 'makale' }, 'tile'));
+                card.style.setProperty('--title-word', String(bookCover.titleParts(title).longest));
+                card.prepend(bookCover.create({ title, kind: 'makale' }, 'tile'));
             });
         }
 
@@ -883,13 +823,13 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             tile.dataset.bookSlug = book.slug;
             const text = el('span', 'library-tile-text');
             // Ad, en uzun kelimesi satıra sığacak puntoyla yazılır (books.css); kelime ortadan bölünmez.
-            const { text: titleText, longest } = coverTitle(book.title);
+            const { text: titleText, longest } = bookCover.titleParts(book.title);
             const title = el('span', 'library-tile-title', titleText);
             title.lang = 'tr';
             tile.style.setProperty('--title-word', String(longest));
             text.append(title);
             const label = positionLabel(book);
-            const cover = this.createCover(book, 'tile');
+            const cover = bookCover.create(book, 'tile');
             tile.append(cover, text);
             tile.setAttribute('aria-label', `${book.title}. ${label || bookMetaLine(book)}${this.downloads.books[book.slug] ? '. İndirildi' : ''}`);
             item.appendChild(tile);

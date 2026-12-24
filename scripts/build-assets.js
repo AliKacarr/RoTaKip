@@ -172,7 +172,7 @@ const bundles = {
   },
   tefekkur: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tefekkur'),
-    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-radio.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', 'tefekkur-seri.css', '../../shared/share-studio.css'],
+    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-radio.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', 'tefekkur-seri.css', '../../shared/book-cover.css', 'tefekkur-risale.css', '../../shared/share-studio.css'],
     js: [
       'tefekkur-core.js',
       '../../shared/quote-card.js',
@@ -188,19 +188,22 @@ const bundles = {
       'tefekkur-kuran-progress.js',
       'tefekkur-kuran.js',
       'tefekkur-seri-progress.js',
+      'tefekkur-seri-rows.js',
       'tefekkur-seri.js',
+      '../../shared/book-cover.js',
+      'tefekkur-risale.js',
       'tefekkur-tab.js'
     ]
   },
   articles: {
     sourceRoot: clientSourcePath,
     css: [
-      'shared/bottom-sheet.css', 'features/articles/articles.css', 'features/articles/books.css', 'features/articles/book-kuran.css',
+      'shared/bottom-sheet.css', 'shared/book-cover.css', 'features/articles/articles.css', 'features/articles/books.css', 'features/articles/book-kuran.css',
       'features/articles/book-tools.css', 'features/articles/book-autoscroll.css', 'features/articles/book-icons.css', 'features/articles/book-drawer.css',
       'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css'
     ],
     js: [
-      'shared/bottom-sheet.js', 'features/articles/book-downloads.js',
+      'shared/bottom-sheet.js', 'shared/book-cover.js', 'features/articles/book-downloads.js',
       'features/articles/book-glossary-data.js', 'features/articles/book-ibare.js', 'features/articles/book-glossary.js',
       'features/articles/book-collections.js', 'features/articles/book-drawer.js', 'features/articles/book-selection.js',
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-pinch.js', 'features/articles/book-search-sheet.js',

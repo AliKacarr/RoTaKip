@@ -255,12 +255,31 @@ function createRefreshButton(button) {
           kuran: 'Kur\'an-ı Kerim',
           siyer: 'Siyer',
           'dort-halife': 'Dört Halife',
+          'risale-dinle': 'Risale-i Nur (dinle)',
           kaydedilenler: 'Kaydedilenler',
           kible: 'Kıble',
           imsakiye: 'İmsakiye',
           camiler: 'Camiler'
         };
-        const modeLabels = { metin: 'metin', resim: 'resim' };
+        const modeLabels = {
+          metin: 'metin',
+          resim: 'resim',
+          sozler: 'Sözler',
+          mektubat: 'Mektubat',
+          lemalar: 'Lem\'alar',
+          sualar: 'Şualar',
+          'tarihce-i-hayat': 'Tarihçe-i Hayat',
+          'mesnevi-i-nuriye': 'Mesnevî-i Nuriye',
+          'isaratul-icaz': 'İşaratü\'l-İ\'caz',
+          'asa-yi-musa': 'Asâ-yı Mûsa',
+          'sikke-i-tasdik-i-gaybi': 'Sikke-i Tasdik-i Gaybî',
+          'barla-lahikasi': 'Barla Lâhikası',
+          'kastamonu-lahikasi': 'Kastamonu Lâhikası',
+          'emirdag-lahikasi-1': 'Emirdağ Lâhikası 1',
+          'emirdag-lahikasi-2': 'Emirdağ Lâhikası 2',
+          muhakemat: 'Muhakemat',
+          'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri'
+        };
         const label = sectionLabels[log.section] || 'Bir bölüm';
         const mode = modeLabels[log.mode] ? ' (' + modeLabels[log.mode] + ')' : '';
         return 'Tefekkür: ' + label + mode + ' açıldı';

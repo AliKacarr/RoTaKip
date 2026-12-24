@@ -7,6 +7,8 @@
     //  - slides: kaydırmalı okuyucu (`modes` varsa başlıkta Metin / Resim anahtarı çıkar)
     //  - radio / ilahi / kuran: kendi görünümleri
     //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır
+    //  - risale: sesli kitaplar; `?mod=` yoksa kitap listesi (tefekkur-risale.js), varsa o kitap seri sayfasında açılır.
+    //    Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
     //  - saved: okuyucuda yıldızla kaydedilenlerin listesi (tefekkur-favorites.js)
     ns.SECTIONS = Object.freeze({
         ayet: {
@@ -47,6 +49,27 @@
         ilahi: { label: 'İlahiler', kind: 'ilahi' },
         'kuran-radyo': { label: 'Diyanet Kur\'an Radyo', kind: 'radio', icon: 'fa-solid fa-tower-broadcast' },
         'risalet-radyo': { label: 'Diyanet Risalet Radyo', kind: 'radio', icon: 'fa-solid fa-radio' },
+        'risale-dinle': {
+            label: 'Risale-i Nur',
+            kind: 'risale',
+            kitaplar: Object.freeze({
+                sozler: 'Sözler',
+                mektubat: 'Mektubat',
+                lemalar: 'Lem\'alar',
+                sualar: 'Şualar',
+                'tarihce-i-hayat': 'Tarihçe-i Hayat',
+                'mesnevi-i-nuriye': 'Mesnevî-i Nuriye',
+                'isaratul-icaz': 'İşaratü\'l-İ\'caz',
+                'asa-yi-musa': 'Asâ-yı Mûsa',
+                'sikke-i-tasdik-i-gaybi': 'Sikke-i Tasdik-i Gaybî',
+                'barla-lahikasi': 'Barla Lâhikası',
+                'kastamonu-lahikasi': 'Kastamonu Lâhikası',
+                'emirdag-lahikasi-1': 'Emirdağ Lâhikası 1',
+                'emirdag-lahikasi-2': 'Emirdağ Lâhikası 2',
+                muhakemat: 'Muhakemat',
+                'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri'
+            })
+        },
         siyer: { label: 'Siyer', kind: 'seri' },
         'dort-halife': { label: 'Dört Halife', kind: 'seri' },
         kaydedilenler: { label: 'Kaydedilenler', kind: 'saved' }

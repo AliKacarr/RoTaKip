@@ -257,7 +257,7 @@
         `;
     }
 
-    // "Kaldığınız yerden devam et" kartı: gösterilen listede en son dinlenen video oynatıcıdakinden farklıysa çıkar.
+    // "Kaldığınız yerden devam edin" kartı: gösterilen listede en son dinlenen video oynatıcıdakinden farklıysa çıkar.
     function renderResume() {
         const { resume } = state.elements;
         const items = itemsOf(state.listView);
@@ -275,7 +275,7 @@
         resume.innerHTML = `
             <span class="tefekkur-kuran-resume-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
             <span class="tefekkur-kuran-resume-text">
-                <small>Kaldığınız yerden devam et</small>
+                <small>Kaldığınız yerden devam edin</small>
                 <strong>${window.escapeHtml(item.baslik)}</strong>
             </span>
             <span class="tefekkur-kuran-resume-time">${start > 0 ? P.formatTime(start) : 'Baştan'}</span>

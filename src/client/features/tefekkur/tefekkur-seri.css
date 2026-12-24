@@ -1,5 +1,6 @@
-/* --- Video serileri (Siyer, Dört Halife): sahne, kontroller ve liste satırları İlahiler'in, ilerleme kartı
-   Kur'an-ı Kerim'in sınıflarını paylaşır; burada yalnız farklar vardır. ------------------------------- */
+/* --- Seri sayfası (Siyer, Dört Halife, Risale-i Nur kitapları): sahne ve kontroller İlahiler'in, ilerleme kartı
+   Kur'an-ı Kerim'in sınıflarını paylaşır. Satırlar videolarda İlahiler'inki, kitaplarda Kur'an'ınkidir. Burada
+   yalnız farklar vardır. ----------------------------------------------------------------------------- */
 .tefekkur-page .tefekkur-ilahi-info .tefekkur-seri-topic {
     margin-top: 8px;
     color: #374151;
@@ -59,6 +60,13 @@
 .tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-row-text small i {
     margin-right: 6px;
     color: var(--section-color, var(--tf-accent));
+}
+
+/* Kitap bölümlerinin adı ve konusu uzun olabilir; kesilmez, alt satıra iner. */
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-kuran-row-text strong,
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-kuran-row-text small {
+    line-height: 1.35;
+    white-space: normal;
 }
 
 /* "Yükleniyor…" yalnız bağlantı yavaşsa, bir saniye sonra belirir. */

@@ -18,7 +18,8 @@
     // Tefekkür ana ekran aracının (Android, TefekkurWidgetRenderer) gösterdiği metnin kart kimliği (Mongo _id).
     const CARD_ID_PATTERN = /^[a-f0-9]{24}$/i;
 
-    // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim, /tefekkur?bolum=kuran&mod=sure|cuz
+    // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim, /tefekkur?bolum=kuran&mod=sure|cuz,
+    // /tefekkur?bolum=risale-dinle (kitap listesi), /tefekkur?bolum=risale-dinle&mod=<kitap>
     // `&kart=<id>` (ana ekran aracına dokununca): okuyucu kaldığı yerden değil o karttan açılır. Kart anahtarı okuyucuya
     // bir kez verilir (Tesbihat › Günün Ayeti ile aynı yol, slider focusNext) ve adresten silinir.
     function readRoute() {
@@ -44,6 +45,8 @@
     }
 
     function parentRoute() {
+        // Risale-i Nur kitabından bir üst görünüm kitap listesidir.
+        if (currentRoute.view === 'seri' && currentRoute.mod) return { view: 'risale', bolum: currentRoute.bolum };
         return { view: 'home' };
     }
 
@@ -53,6 +56,9 @@
         if (section.kind === 'radio') return { view: 'radio', bolum: key };
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
         if (section.kind === 'seri') return { view: 'seri', bolum: key };
+        if (section.kind === 'risale') {
+            return ns.seriProgress.isBook(requestedMode) ? { view: 'seri', bolum: key, mod: requestedMode } : { view: 'risale', bolum: key };
+        }
         // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
             const kind = ns.kuranProgress.isKind(requestedMode) ? requestedMode : ns.kuran.preferredList();
@@ -165,6 +171,7 @@
         if (route.view !== 'ilahi') ns.ilahi.hide();
         if (route.view !== 'kuran') ns.kuran.hide();
         if (route.view !== 'seri') ns.seri.hide();
+        if (route.view !== 'risale') ns.risale.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
         if (route.view !== 'home') logTefekkurView(route);
 
@@ -179,7 +186,9 @@
         } else if (route.view === 'kuran') {
             await ns.kuran.show(route.mod);
         } else if (route.view === 'seri') {
-            await ns.seri.show(route.bolum);
+            await ns.seri.show(ns.seriProgress.seriesOfRoute(route));
+        } else if (route.view === 'risale') {
+            ns.risale.show();
         }
         return sequence === renderSequence;
     }
@@ -300,6 +309,7 @@
         await ns.radio.preload();
         await ns.ilahi.preload();
         await ns.kuran.preload();
+        await ns.seri.loadBooks().catch(() => null);
     }
 
     function schedulePreparation() {
@@ -315,6 +325,7 @@
         ns.ilahi.init();
         ns.kuran.init();
         ns.seri.init();
+        ns.risale.init();
         ns.favorites.init();
         bindEvents();
         await render(readRoute());
