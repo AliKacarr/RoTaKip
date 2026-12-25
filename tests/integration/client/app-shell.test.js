@@ -567,7 +567,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.doesNotMatch(tefekkur, /tefekkur-home-hero|tefekkur-list-heading|data-section="vecize"/);
   assert.deepEqual(
     Array.from(tefekkur.matchAll(/class="tefekkur-view" data-view="([^"]+)"/g), match => match[1]),
-    ['home', 'slider', 'radio', 'ilahi', 'kuran', 'risale', 'seri', 'nur', 'nur-liste']
+    ['home', 'slider', 'radio', 'ilahi', 'kuran', 'risale', 'belgesel', 'seri', 'nur', 'nur-liste']
   );
   // Kıble: tanıtım → durum → canlı pusula (kadran + dik tutuş şeridi + özet kartı); İmsakiye: ay çubuğu + yapışkan başlıklı tablo.
   assert.match(tesbihatTools, /id="tesbihatKibleIntro"[\s\S]*?id="tesbihatKibleStart"[\s\S]*?id="tesbihatKibleStatus"[\s\S]*?id="tesbihatKibleRetry"[\s\S]*?id="tesbihatKibleLive"[\s\S]*?id="tesbihatKibleDial"[\s\S]*?id="tesbihatKibleTapeStrip"[\s\S]*?id="tesbihatKibleSummary"/);
@@ -610,11 +610,21 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
   // Siyer, Dört Halife ve Kırmızı Asa: tek "seri" görünümü; oynatıcı, konu, kontroller ve ilerleme bölüm listesinden önce gelir.
   assert.match(tefekkur, /id="tefekkurSeriTitle"[\s\S]*?id="tefekkurSeriMenu"[\s\S]*?id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriTrackTitle"[\s\S]*?id="tefekkurSeriTrackTopic"[\s\S]*?id="tefekkurSeriShare"[\s\S]*?id="tefekkurSeriPrev"[\s\S]*?id="tefekkurSeriToggle"[\s\S]*?id="tefekkurSeriNext"[\s\S]*?id="tefekkurSeriProgress"[\s\S]*?id="tefekkurSeriSearch"[\s\S]*?id="tefekkurSeriList"[\s\S]*?id="tefekkurSeriNoResult"/);
+  // İzle › Esmaül Hüsna aynı seri sayfasında açılır; okuma kartları (`esma`) ⋯ menüsündedir.
+  assert.match(readClient('features/tefekkur/tefekkur-core.js'), /'esma-izle': \{ label: 'Esmaül Hüsna', kind: 'seri', tur: 'esma' \}/);
+  assert.doesNotMatch(tefekkur, /data-opens=/);
+  assert.match(readClient('features/tefekkur/tefekkur-seri.js'), /data-action="cards"[\s\S]*?İsimleri kartlardan oku/);
   // Podcast: aynı görünümde sarma çubuğu kontrollerden önce gelir ve yalnız podcast'te açılır.
   assert.match(tefekkur, /id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriSeek"[^>]* hidden>[\s\S]*?type="range"[\s\S]*?id="tefekkurSeriShare"/);
   // Dinle › Risale-i Nur: kitap listesi; kitabın bölümleri "seri" görünümünde açılır.
-  assert.match(tefekkur, /data-view="risale"[\s\S]*?data-back[\s\S]*?id="tefekkurRisaleTitle">Risale-i Nur<[\s\S]*?id="tefekkurRisaleResume"[\s\S]*?id="tefekkurRisaleBooks"[\s\S]*?Rnk Neşriyat/);
+  assert.match(tefekkur, /data-view="risale"[\s\S]*?data-back[\s\S]*?id="tefekkurRisaleTitle">Risale-i Nur<[\s\S]*?id="tefekkurRisaleResume"[\s\S]*?id="tefekkurRisaleBooks"/);
   assert.match(readClient('features/tefekkur/tefekkur-core.js'), /siyer: \{ label: 'Siyer', kind: 'seri' \},\s*'dort-halife': \{ label: 'Dört Halife', kind: 'seri' \},\s*'kirmizi-asa': \{ label: 'Kırmızı Asa', kind: 'seri' \}/);
+  // İzle › Belgeseller: konu düğmeleri ve grup listesi; grubun videoları "seri" görünümünde açılır.
+  assert.match(tefekkur, /data-view="belgesel"[\s\S]*?data-back[\s\S]*?id="tefekkurBelgeselTitle">Belgeseller<[\s\S]*?id="tefekkurBelgeselResume"[^>]* hidden>[\s\S]*?id="tefekkurBelgeselFilters"[^>]*role="group"[\s\S]*?<ul id="tefekkurBelgeselGroups"/);
+  // İzle › Nur Penceresi: sağ üstteki düğme kaynak siteye götürür.
+  assert.match(tefekkur, /id="tefekkurNurTitle">Nur Penceresi<\/h4>\s*<a id="tefekkurNurSite"[^>]*href="https:\/\/sorularlarisale\.com\/nurpenceresi" target="_blank" rel="noopener" data-header-hint="tefekkur-nur-site"[\s\S]*?class="app-page-header-action-label" aria-hidden="true">SorularlaRisale<\/span>/);
+  // Nur Penceresi'nin listesi: bölüm kartları, altında bütün videolar.
+  assert.match(tefekkur, /id="tefekkurNurSubsToggle"[^>]*aria-controls="tefekkurNurSubs"[\s\S]*?id="tefekkurNurFilter"[\s\S]*?<ul id="tefekkurNurSubs"[\s\S]*?id="tefekkurNurVideosTitle"[^>]*>Videolar<[\s\S]*?id="tefekkurNurList"/);
   // İlahi çaları: YouTube sahnesi kalıcı bir yer tutucuya oturur; kontroller sade ve sıralı kalır.
   assert.match(tefekkur, /id="tefekkurIlahiMenu"[\s\S]*?id="tefekkurIlahiSlot"[\s\S]*?id="tefekkurIlahiLike"[\s\S]*?id="tefekkurIlahiDislike"[\s\S]*?id="tefekkurIlahiShare"[\s\S]*?id="tefekkurIlahiPrev"[\s\S]*?id="tefekkurIlahiToggle"[\s\S]*?id="tefekkurIlahiNext"[\s\S]*?id="tefekkurIlahiList"/);
   const ilahiCss = readClient('features/tefekkur/tefekkur-ilahi.css');
@@ -625,7 +635,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   const playerSource = readClient('features/tefekkur/tefekkur-ilahi-player.js');
   assert.deepEqual(Array.from(playerSource.matchAll(/<button[^>]*data-mini="([^"]+)"/g), match => match[1]), ['close', 'toggle']);
   // Kaydet yıldızı Metin / Resim anahtarının, o da Rastgele/Liste düğmesinin solunda durur.
-  assert.match(tefekkur, /id="tefekkurSliderTitle"[\s\S]*?id="tefekkurSliderSave"[\s\S]*?id="tefekkurSliderModes"[\s\S]*?id="tefekkurSliderChip"/);
+  assert.match(tefekkur, /id="tefekkurSliderTitle"[\s\S]*?id="tefekkurSliderSave"[\s\S]*?id="tefekkurSliderList"[\s\S]*?id="tefekkurSliderModes"[\s\S]*?id="tefekkurSliderChip"/);
   assert.match(tefekkur, /id="tefekkurSliderPrev"[\s\S]*?id="tefekkurSliderCounter"[\s\S]*?id="tefekkurSliderNext"[\s\S]*?id="tefekkurSliderCopy"[\s\S]*?Kopyala[\s\S]*?id="tefekkurSliderShare"[\s\S]*?Paylaş/);
   assert.doesNotMatch(tefekkur, /quote-section|home-tefekkur-window|scroll-fade-in/);
   assert.match(readClient('features/tefekkur/tefekkur-slider.css'), /\.tefekkur-slider-stage\s*\{[^}]*touch-action:\s*pan-y;/);
@@ -1695,7 +1705,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
   assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['\.\.\/\.\.\/shared\/bottom-sheet\.css', 'tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'tesbihat-tools\.css', 'tesbihat-tool-page\.css', 'tesbihat-zikirmatik\.css', 'tesbihat-kible\.css', 'tesbihat-imsakiye\.css', 'tesbihat-camiler\.css', 'tesbihat-dini-gunler\.css', 'tesbihat-kazalar\.css', 'tesbihat-asri-serifler\.css', 'location-picker\.css', 'tesbihat-reader\.css', 'tesbihat-settings\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'\.\.\/\.\.\/shared\/bottom-sheet\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-settings\.js',\s*'tesbihat-health\.js',\s*'tesbihat-zikirmatik\.js',\s*'tesbihat-kible-math\.js',\s*'tesbihat-kible\.js',\s*'tesbihat-imsakiye\.js',\s*'tesbihat-camiler\.js',\s*'tesbihat-dini-gunler-data\.js',\s*'tesbihat-dini-gunler\.js',\s*'tesbihat-kazalar-data\.js',\s*'tesbihat-kazalar\.js',\s*'tesbihat-asri-serifler\.js',\s*'tesbihat-tab\.js'/);
   assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
-  assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', 'tefekkur-seri\.css', 'tefekkur-podcast\.css', '\.\.\/\.\.\/shared\/book-cover\.css', 'tefekkur-risale\.css', 'tefekkur-nur\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
+  assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', 'tefekkur-seri\.css', 'tefekkur-podcast\.css', '\.\.\/\.\.\/shared\/book-cover\.css', 'tefekkur-risale\.css', 'tefekkur-belgesel\.css', 'tefekkur-nur\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
   // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.
   assert.match(readClient('features/tefekkur/tefekkur-share.js'), /RoTaKipShareStudio\.open\(/);
   assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /RoTaKipShareStudio\.open\(/);
@@ -2187,6 +2197,13 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(gate, /path === '\/sayfam' \|\| path === '\/gruplar' \|\| \/\^\\\/grup\\\/\/\.test/);
   assert.match(gate, /return isSharedContentUrl\(url\) \|\| \(isGuest\(\) && !isAccountUrl\(url\)\)/);
   assert.match(readPublic('app-shell.html'), /localStorage\.getItem\('rotakip:guest'\) === '1' && !accountPage/);
+  // Çerez izni açılışta sorulmaz: kapıda isteğe bağlı, boş gelen tik vardır; kutu yalnız menüden açılır.
+  assert.match(gate, /class="auth-gate-legal">[\s\S]*?\$\{COOKIE_POLICY_URL\}[^>]*>Çerez Politikası<\/a>/);
+  assert.match(gate, /<input type="checkbox" data-gate-cookies>\s*<span>[^<]*\(İsteğe bağlı\)<\/span>/);
+  const cookieConsent = readClient('shared/cookies.js');
+  assert.match(cookieConsent, /'rotakip:auth-gate-entered', event => \{\s*if \(!event\.detail\?\.cookiesAccepted\) return;/);
+  assert.doesNotMatch(cookieConsent, /style\.display = 'block'/);
+  assert.match(readClient('shared/app-menu.js'), /function showCookiePreferences\(\)[\s\S]*?style\.display = 'block'/);
   // Kayıt bırakan işlemler misafirde giriş kapısını açar.
   assert.match(gate, /function requireAccount\(action\) \{\s*if \(!isSignedOut\(\)\) return true;/);
   assert.match(readClient('features/articles/articles.js'), /requireAccount\?\.\('Makale kaydetmek'\) === false\) return;/);

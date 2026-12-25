@@ -122,7 +122,10 @@ function createNurPenceresiService({ getCollection, listLecturerPhotos = readLec
       video.aranan = ` ${foldText([video.baslik, ...video.kategoriler.map(key => nameOf(names, key))].join(' '))}`;
       video.kategoriler.forEach(key => counts.set(key, (counts.get(key) || 0) + 1));
     });
-    return { videos, names, counts, photos: new Set(photos) };
+    const childCounts = new Map();
+    [...counts.keys()].filter(key => !isTopLevel(key))
+      .forEach(key => childCounts.set(parentOf(key), (childCounts.get(parentOf(key)) || 0) + 1));
+    return { videos, names, counts, childCounts, photos: new Set(photos) };
   }
 
   function loadCatalog() {
@@ -135,8 +138,10 @@ function createNurPenceresiService({ getCollection, listLecturerPhotos = readLec
     return entry.promise;
   }
 
+  // `altSayi`: bölüm sayısı (yalnız bölümü varsa); istemci liste inerken o kadar kartın yerini ayırır.
   function category(catalog, key, count = catalog.counts.get(key)) {
-    return { anahtar: key, ad: nameOf(catalog.names, key), sayi: count };
+    const altSayi = catalog.childCounts.get(key);
+    return { anahtar: key, ad: nameOf(catalog.names, key), sayi: count, ...(altSayi ? { altSayi } : {}) };
   }
 
   function lecturer(catalog, key) {
@@ -177,19 +182,16 @@ function createNurPenceresiService({ getCollection, listLecturerPhotos = readLec
     };
   }
 
-  // Kategorinin alt başlıkları; kendisi en alttaysa kardeşleri (Birinci Söz'de öteki Sözler). Sitedeki sırayla gelir,
-  // sırası bilinmeyenler sonda ada göre. Sayılar ve liste seçili süzgece göredir; açık kategori hep listede kalır.
+  // Kategorinin alt başlıkları; kendisi en alttaysa (Birinci Söz) boştur. Sitedeki sırayla gelir, sırası bilinmeyenler
+  // sonda ada göre. Seçili süzgeçte videosu kalmayan başlık gelmez.
   function subcategories(catalog, key, suz) {
-    const childrenOf = parent => [...catalog.counts.keys()].filter(other => parentOf(other) === parent);
-    const children = childrenOf(key);
-    if (children.length === 0 && isTopLevel(key)) return [];
     const counts = new Map();
     catalog.videos.filter(video => !suz || video.kategoriler.includes(suz))
-      .forEach(video => video.kategoriler.forEach(other => counts.set(other, (counts.get(other) || 0) + 1)));
+      .forEach(video => video.kategoriler.filter(other => parentOf(other) === key)
+        .forEach(other => counts.set(other, (counts.get(other) || 0) + 1)));
     const order = other => catalog.names.get(other)?.sira ?? Infinity;
-    return (children.length ? children : childrenOf(parentOf(key)))
-      .filter(other => counts.has(other) || other === key)
-      .map(other => category(catalog, other, counts.get(other) || 0))
+    return [...counts]
+      .map(([other, count]) => category(catalog, other, count))
       .sort((left, right) => (order(left.anahtar) === order(right.anahtar)
         ? compareTr(left.ad, right.ad)
         : order(left.anahtar) - order(right.anahtar)));

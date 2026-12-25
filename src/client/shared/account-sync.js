@@ -21,7 +21,7 @@
         'rotakip:articles:saved': { remote: 'articles-saved', delayMs: 2000 },
         'rotakip:tefekkur-kuran': { remote: 'tefekkur-kuran', delayMs: 30000 },
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
-        // Siyer, Dört Halife, Kırmızı Asa, Podcast ve Risale-i Nur kitaplarında (Dinle) kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
+        // Esmaül Hüsna (izle), Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları (Dinle) ve Belgeseller'de kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
         'rotakip:tefekkur-seri': { remote: 'tefekkur-seri', delayMs: 30000 },
         // Nur Penceresi videolarında kalınan yer; features/tefekkur/tefekkur-nur-liste.js yazar.
         'rotakip:tefekkur-nur': { remote: 'tefekkur-nur', delayMs: 30000 },
@@ -55,7 +55,7 @@
     let syncedAccountId = null;
     let syncPromise = null;
     let lastPullAt = 0;
-    // Hesabın kayıtları bu oturumda en az bir kez cihaza indirilen hesap (çerez kutusu bunu bekler).
+    // Hesabın kayıtları bu oturumda en az bir kez cihaza indirilen hesap (cookies.js çerez kabulünü yazmak için bunu bekler).
     let pulledAccountId = null;
     const timers = new Map();
 

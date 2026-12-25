@@ -137,6 +137,8 @@ test('kategoriler sayılarıyla ve düzenli gelir', async () => {
   const overview = await setup().service.getNurOverview();
   assert.equal(overview.toplam, 4);
   assert.deepEqual(overview.kitaplar.map(({ anahtar, ad, sayi }) => [anahtar, ad, sayi]), [['kitap.sozler', 'Sözler', 3], ['kitap.mektubat', 'Mektubat', 1]]);
+  // Bölüm sayısı yalnız bölümü olanda gelir.
+  assert.deepEqual(overview.kitaplar.map(({ altSayi }) => altSayi), [2, undefined]);
   // Gruplanmamış konu "Diğer konular"a düşer; adı bilinmeyen kategori gösterilmez.
   assert.deepEqual(overview.konular.map(group => [group.ad, group.konular.map(({ ad }) => ad)]), [
     ['Ahlak ve nefis terbiyesi', ['Sabır']],
@@ -159,7 +161,7 @@ test('numaralı dersler bir arada ve sırayla, ötekiler en yeni üstte durur', 
   assert.equal(lessonOf('Derslerin en güzeli'), null);
 });
 
-test('dört kademeli kategori: alt başlıklar, en altta kardeşler, üstlerin yolu', async () => {
+test('dört kademeli kategori: alt başlıklar, en altta yalnız videolar, üstlerin yolu', async () => {
   const keys = key => withParents(key);
   const { service } = setup([
     video('a', 'Bir', '2026-12-03', [...keys('bizden.soru-cevap.sorularla-sozler.birinci-soz'), 'hoca.halil-dulgar']),
@@ -176,12 +178,10 @@ test('dört kademeli kategori: alt başlıklar, en altta kardeşler, üstlerin y
   const leaf = await service.listNurVideos({ kategori: 'bizden.soru-cevap.sorularla-sozler.ikinci-soz' });
   assert.equal(leaf.ad, 'İkinci Söz');
   assert.deepEqual(leaf.yol.map(({ ad }) => ad), ['Soru - Cevap', 'Sorularla Sözler']);
-  assert.deepEqual(leaf.altlar.map(({ ad }) => ad), ['Birinci Söz', 'İkinci Söz']);
-  // Süzgeç seçiliyken videosu kalmayan başlık gizlenir, açık olan listede kalır.
+  assert.deepEqual(leaf.altlar, []);
+  // Süzgeç seçiliyken videosu kalmayan başlık gizlenir.
   const filtered = await service.listNurVideos({ kategori: 'bizden.soru-cevap', suz: 'hoca.halil-dulgar' });
   assert.deepEqual(filtered.altlar.map(({ ad, sayi }) => [ad, sayi]), [['Sorularla Sözler', 1]]);
-  const empty = await service.listNurVideos({ kategori: 'bizden.soru-cevap.sorularla-sozler.ikinci-soz', suz: 'hoca.halil-dulgar' });
-  assert.deepEqual(empty.altlar.map(({ sayi }) => sayi), [1, 0]);
 });
 
 test('süzgeç ve arama', async () => {

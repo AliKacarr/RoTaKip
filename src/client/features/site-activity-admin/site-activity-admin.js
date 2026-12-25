@@ -258,9 +258,11 @@ function createRefreshButton(button) {
           'risalet-radyo': 'Diyanet Risalet Radyo',
           podcast: 'Podcast',
           kuran: 'Kur\'an-ı Kerim',
+          'esma-izle': 'Esmaül Hüsna (izle)',
           siyer: 'Siyer',
           'dort-halife': 'Dört Halife',
           'kirmizi-asa': 'Kırmızı Asa',
+          belgesel: 'Belgeseller',
           'nur-penceresi': 'Nur Penceresi',
           'risale-dinle': 'Risale-i Nur (dinle)',
           kaydedilenler: 'Kaydedilenler',
@@ -285,7 +287,22 @@ function createRefreshButton(button) {
           'emirdag-lahikasi-1': 'Emirdağ Lâhikası 1',
           'emirdag-lahikasi-2': 'Emirdağ Lâhikası 2',
           muhakemat: 'Muhakemat',
-          'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri'
+          'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri',
+          uzay: 'Uzayın Bilinmeyenleri',
+          'evren-ve-dunya': 'Evren ve Dünya',
+          'yok-olmadan-kesfet': 'Yok Olmadan Keşfet',
+          leylekler: 'Leylekler',
+          afrika: 'Afrika\'nın Canlıları',
+          'yaban-hayvanlari': 'Anadolu\'nun Yaban Hayvanları',
+          bukalemun: 'Bukalemun',
+          sincaplar: 'Sincaplar',
+          'karda-hayat': 'Karda Hayat',
+          'suyun-izinde': 'Suyun İzinde',
+          'kucuk-akbaba': 'Küçük Akbaba',
+          'ari-orkideleri': 'Arı Orkideleri',
+          deniz: 'Denizin Derinlikleri',
+          'turlerin-izinde': 'Türlerin İzinde',
+          antarktika: 'Antarktika'
         };
         const label = sectionLabels[log.section] || 'Bir bölüm';
         const mode = modeLabels[log.mode] ? ' (' + modeLabels[log.mode] + ')' : '';

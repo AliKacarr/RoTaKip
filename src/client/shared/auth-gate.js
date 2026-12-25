@@ -22,6 +22,7 @@
 
     const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
     const PRIVACY_URL = '/politikalar/gizlilik-politikasi.html';
+    const COOKIE_POLICY_URL = '/politikalar/cerez-politikasi.html';
     const GUEST_KEY = 'rotakip:guest';
     // Misafir hesaba bağlı bir sayfada kapıdan vazgeçerse buraya gider.
     const GUEST_HOME = '/tesbihat';
@@ -57,6 +58,14 @@
     function isGuest() {
         try {
             return window.localStorage.getItem(GUEST_KEY) === '1';
+        } catch (_error) {
+            return false;
+        }
+    }
+
+    function hasAcceptedCookies() {
+        try {
+            return window.localStorage.getItem('cookieConsent') === 'accepted';
         } catch (_error) {
             return false;
         }
@@ -119,6 +128,7 @@
         showError('');
         try {
             const data = await accountApi.googleLogin(credential);
+            notifyEntered();
             if (data.account?.usernamePending) {
                 showUsernameStep(data.account.username);
                 return;
@@ -250,8 +260,14 @@
                         </label>
                         <button type="submit" class="auth-gate-submit">Hesap oluştur</button>
                     </form>
+                    <label class="auth-gate-consent auth-gate-cookies">
+                        <input type="checkbox" data-gate-cookies>
+                        <span>Analiz çerezlerinin kullanılmasına izin veriyorum. (İsteğe bağlı)</span>
+                    </label>
                     <p class="auth-gate-legal">
                         <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Gizlilik Politikası</a>
+                        <span aria-hidden="true">·</span>
+                        <a href="${COOKIE_POLICY_URL}" target="_blank" rel="noopener">Çerez Politikası</a>
                         <span aria-hidden="true">·</span>
                         <a href="/politikalar/hakkimizda.html" target="_blank" rel="noopener">Hakkımızda</a>
                     </p>
@@ -497,6 +513,10 @@
         gate.querySelector('[data-step="main"]').hidden = false;
         gate.querySelector('[data-step="username"]').hidden = true;
         gate.querySelector('.auth-gate-dismiss').hidden = false;
+        // Tik her açılışta boş gelir; bu cihazda zaten kabul edilmişse yeniden sorulmaz.
+        const cookies = gate.querySelector('[data-gate-cookies]');
+        cookies.checked = false;
+        cookies.closest('.auth-gate-cookies').hidden = hasAcceptedCookies();
         selectTab('login');
     }
 
@@ -510,6 +530,8 @@
         }
         const target = returnTo;
         const current = new URL(window.location.href);
+        // Zaten misafir olan burada "Vazgeç"e basmıştır; bu kapıdan geçmek sayılmaz.
+        if (!isGuest()) notifyEntered();
         setGuest(true);
         close();
         if (target && !isAccountUrl(new URL(target, window.location.origin))) {
@@ -568,7 +590,7 @@
     }
 
     // Kapı anında yok olmaz: sekmelerin girişindeki gibi opaklıkla solar, alttaki sayfa böylece belirir.
-    // Çerez kutusu da bu süre bitince gelir (`rotakip:auth-gate-closed`).
+    // Konum sorusu (location-prompt.js) bu süre bitince gelir (`rotakip:auth-gate-closed`).
     function cancelClosing() {
         window.clearTimeout(closeTimer);
         closing = false;
@@ -601,8 +623,15 @@
         return Boolean(gate && !gate.hidden && !closing);
     }
 
+    // Kapıdan geçildi (giriş, kayıt ya da misafir): isteğe bağlı çerez tiki işaretliyse cookies.js kabulü yazar.
+    function notifyEntered() {
+        const cookiesAccepted = Boolean(gate?.querySelector('[data-gate-cookies]').checked);
+        window.dispatchEvent(new CustomEvent('rotakip:auth-gate-entered', { detail: { cookiesAccepted } }));
+    }
+
     // Giriş yapıldı: kapı kapanır, bekleyen adrese gidilir; açık sayfa grup verisine bağlıysa yenilenir.
     function onSignedIn() {
+        notifyEntered();
         const target = returnTo;
         returnTo = null;
         close();

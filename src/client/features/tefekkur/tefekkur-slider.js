@@ -39,6 +39,7 @@
             view: document.querySelector('.tefekkur-view[data-view="slider"]'),
             title: document.getElementById('tefekkurSliderTitle'),
             save: document.getElementById('tefekkurSliderSave'),
+            list: document.getElementById('tefekkurSliderList'),
             modes: document.getElementById('tefekkurSliderModes'),
             chip: document.getElementById('tefekkurSliderChip'),
             stage: document.getElementById('tefekkurSliderStage'),
@@ -272,11 +273,11 @@
         const total = state.items.length;
         const text = `${index + 1} / ${total}`;
         if (counter.textContent !== text) counter.textContent = text;
-        counter.setAttribute('aria-label', `${total} içerikten ${index + 1}.`);
+        counter.setAttribute('aria-label', `${total} içerikten ${index + 1}. Numara yazarak geçmek için dokunun`);
     }
 
     function renderControls() {
-        const { prev, next, counter, copy, share, chip } = state.elements;
+        const { prev, next, counter, copy, share, chip, list } = state.elements;
         const total = state.items.length;
         const ready = state.status === 'ready' && total > 0;
         prev.disabled = !ready || state.index <= 0;
@@ -284,6 +285,8 @@
         copy.disabled = !ready;
         share.disabled = !ready;
         chip.disabled = !ready || total < 2;
+        list.disabled = chip.disabled;
+        counter.disabled = chip.disabled;
         // Yüklenirken, hata ve boş durumlarında sayaç boş kalır; mesaj zaten kartta gösterilir.
         if (ready) renderCounter(state.index);
         else {
@@ -582,52 +585,21 @@
         goTo(index);
     }
 
+    function listTitle() {
+        if (state.chip === 'index') return 'İsim Seç';
+        if (!state.section) return state.label;
+        if (state.mode) return state.mode === 'resim' ? 'Görsel Seç' : 'Metin Seç';
+        return `${state.label} Seç`;
+    }
+
     function openIndexSheet() {
-        ns.openSheet({
-            title: state.items.some(item => item.title) ? 'İsim Seç' : state.label,
-            titleIcon: 'fa-solid fa-list-ol',
-            className: 'is-index',
-            labelId: 'tefekkurIndexTitle',
-            render(body, close) {
-                const list = createElement('ol', 'tefekkur-index-list');
-                state.items.forEach((item, index) => {
-                    const entry = document.createElement('li');
-                    const button = createElement('button', 'tefekkur-index-item');
-                    button.type = 'button';
-                    button.dataset.index = String(index);
-                    if (index === state.index) {
-                        button.classList.add('is-current');
-                        button.setAttribute('aria-current', 'true');
-                        button.dataset.autofocus = '';
-                    }
-                    const text = createElement('span', 'tefekkur-index-text');
-                    text.appendChild(createElement('span', 'tefekkur-index-name', item.title || `${index + 1}`));
-                    if (item.title && item.text) text.appendChild(createElement('span', 'tefekkur-index-desc', item.text));
-                    button.append(createElement('span', 'tefekkur-index-number', String(index + 1)), text);
-                    if (item.arabic) {
-                        const arabic = createElement('span', 'tefekkur-index-arabic', item.arabic);
-                        arabic.lang = 'ar';
-                        arabic.dir = 'rtl';
-                        button.appendChild(arabic);
-                    }
-                    const check = createElement('i', 'fa-solid fa-check tefekkur-index-check');
-                    check.setAttribute('aria-hidden', 'true');
-                    button.appendChild(check);
-                    entry.appendChild(button);
-                    list.appendChild(entry);
-                });
-                list.addEventListener('click', event => {
-                    const button = event.target.closest('.tefekkur-index-item');
-                    if (!button) return;
-                    close();
-                    goTo(Number(button.dataset.index));
-                });
-                body.appendChild(list);
-                window.requestAnimationFrame(() => {
-                    list.querySelector('.is-current')?.scrollIntoView({ block: 'center' });
-                });
-            }
-        });
+        if (state.status !== 'ready' || state.items.length < 2) return;
+        ns.sliderListe.openList({ items: state.items, index: state.index, title: listTitle(), onSelect: goTo });
+    }
+
+    function openGotoSheet() {
+        if (state.status !== 'ready' || state.items.length < 2) return;
+        ns.sliderListe.openGoto({ index: state.index, total: state.items.length, onSelect: goTo });
     }
 
     async function copyCurrent() {
@@ -705,7 +677,7 @@
     }
 
     function bindEvents() {
-        const { stage, prev, next, copy, share, chip, save } = state.elements;
+        const { stage, prev, next, copy, share, chip, save, list, counter } = state.elements;
         save.addEventListener('click', toggleSaved);
         // Kaydedilenler sayfasından çıkarılan kart okuyucuda açıksa yıldız da söner.
         ns.favorites.onChange(() => {
@@ -713,6 +685,8 @@
         });
         prev.addEventListener('click', () => step(-1));
         next.addEventListener('click', () => step(1));
+        list.addEventListener('click', openIndexSheet);
+        counter.addEventListener('click', openGotoSheet);
         copy.addEventListener('click', copyCurrent);
         share.addEventListener('click', () => {
             const item = currentItem();
@@ -786,7 +760,7 @@
         const key = sourceKeyOf(source.source);
         const sequence = ++state.sequence;
         finishTransition();
-        const { title, chip } = state.elements;
+        const { title, chip, list } = state.elements;
         if (source.filter) renderFilterButton(source.filter);
         else renderModes(source.modes, source.activeMode);
         state.currentSource = source;
@@ -798,6 +772,8 @@
         state.chip = source.chip || 'random';
         title.textContent = source.title || source.label;
         chip.hidden = false;
+        // Esmaül Hüsna'da liste zaten sağdaki "99 İsim" düğmesindedir.
+        list.hidden = state.chip === 'index';
         chip.querySelector('i').className = state.chip === 'index' ? 'fa-solid fa-list-ol' : 'fa-solid fa-shuffle';
         chip.querySelector('span').textContent = state.chip === 'index' ? 'Liste' : 'Rastgele';
         chip.setAttribute('aria-label', state.chip === 'index' ? `${source.label} listesini aç` : 'Rastgele bir içeriğe geç');

@@ -68,16 +68,6 @@
   border-radius: 50%;
 }
 
-.location-prompt.is-done .location-prompt-icon {
-  color: #1e8e5a;
-  background: #e3f6ec;
-}
-
-.location-prompt.is-failed .location-prompt-icon {
-  color: #b86b1d;
-  background: #fff1df;
-}
-
 .location-prompt-title {
   margin: 0 0 8px;
   padding: 0;
@@ -112,17 +102,12 @@
   transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.location-prompt-button:disabled {
-  cursor: default;
-  opacity: 0.7;
-}
-
 .location-prompt-button.is-primary {
   color: #fff;
   background: #3b6fe0;
 }
 
-.location-prompt-button.is-primary:hover:not(:disabled) {
+.location-prompt-button.is-primary:hover {
   background: #2f5fc9;
 }
 
@@ -132,12 +117,8 @@
   border-color: #dde2ec;
 }
 
-.location-prompt-button.is-secondary:hover:not(:disabled) {
+.location-prompt-button.is-secondary:hover {
   background: #e3e8f0;
-}
-
-.location-prompt-button[hidden] {
-  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -89,7 +89,7 @@
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li class="tefekkur-section-heading"><h3>İzle</h3></li>
-      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="esma-izle" data-opens="esma">
+      <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="esma-izle">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></span>
         <span class="tefekkur-section-name">Esmaül Hüsna<small>Allah'ın (c.c.) 99 güzel ismi</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
@@ -127,6 +127,7 @@
       <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <h4 id="tefekkurSliderTitle">Tefekkür</h4>
       <button type="button" id="tefekkurSliderSave" class="tefekkur-slider-save" aria-pressed="false" aria-label="Kaydet" title="Kaydet" disabled><i class="fa-regular fa-star is-base" aria-hidden="true"></i><i class="fa-solid fa-star is-fill" aria-hidden="true"></i></button>
+      <button type="button" id="tefekkurSliderList" class="tefekkur-slider-list" aria-label="Listeden seç" title="Listeden seç" aria-haspopup="dialog" disabled><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
       <div id="tefekkurSliderModes" class="tefekkur-slider-modes" role="group" aria-label="Okuma biçimi" hidden></div>
       <button type="button" id="tefekkurSliderChip" class="tefekkur-slider-chip" hidden>
         <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
@@ -141,7 +142,7 @@
     <div class="tefekkur-slider-controls">
       <div class="tefekkur-slider-nav">
         <button type="button" id="tefekkurSliderPrev" class="tefekkur-slider-step" aria-label="Önceki"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-        <span id="tefekkurSliderCounter" class="tefekkur-slider-counter" aria-live="polite"></span>
+        <button type="button" id="tefekkurSliderCounter" class="tefekkur-slider-counter" title="Numaraya git" aria-haspopup="dialog" aria-live="polite" disabled></button>
         <button type="button" id="tefekkurSliderNext" class="tefekkur-slider-step" aria-label="Sonraki"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
       </div>
       <div class="tefekkur-slider-actions">
@@ -277,7 +278,17 @@
 
     <button type="button" id="tefekkurRisaleResume" class="tefekkur-kuran-resume"></button>
     <ul id="tefekkurRisaleBooks" class="tefekkur-risale-books"></ul>
-    <p class="tefekkur-risale-source">Okuyan: Abdullah Köseoğlu (Muhakemat ve Lemaat: M. Akçay)<br>Kaynak: Rnk Neşriyat YouTube kanalı</p>
+  </section>
+
+  <section class="tefekkur-view" data-view="belgesel" aria-labelledby="tefekkurBelgeselTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurBelgeselTitle">Belgeseller</h4>
+    </header>
+
+    <button type="button" id="tefekkurBelgeselResume" class="tefekkur-kuran-resume" hidden></button>
+    <div id="tefekkurBelgeselFilters" class="tefekkur-belgesel-filters" role="group" aria-label="Konuya göre süz"></div>
+    <ul id="tefekkurBelgeselGroups" class="tefekkur-belgesel-groups"></ul>
   </section>
 
   <section class="tefekkur-view" data-view="seri" aria-labelledby="tefekkurSeriTitle" hidden>
@@ -324,6 +335,10 @@
     <header class="tefekkur-slider-bar">
       <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <h4 id="tefekkurNurTitle">Nur Penceresi</h4>
+      <a id="tefekkurNurSite" class="app-page-header-action tefekkur-nur-site" href="https://sorularlarisale.com/nurpenceresi" target="_blank" rel="noopener" data-header-hint="tefekkur-nur-site" aria-label="SorularlaRisale sitesinde Nur Penceresi'ni aç" title="SorularlaRisale">
+        <i aria-hidden="true"><img src="/images/sorularlarisale.webp" alt="" width="60" height="59"></i>
+        <span class="app-page-header-action-label" aria-hidden="true">SorularlaRisale</span>
+      </a>
     </header>
 
     <label class="tefekkur-kuran-search tefekkur-ilahi-search">
@@ -339,7 +354,6 @@
       <button type="button" data-nur-tab="bizden" aria-pressed="false">Bizden</button>
     </div>
     <div id="tefekkurNurContent"></div>
-    <p class="tefekkur-risale-source">Kaynak: sorularlarisale.com · Nur Penceresi</p>
   </section>
 
   <section class="tefekkur-view" data-view="nur-liste" aria-labelledby="tefekkurNurListeTitle" hidden>
@@ -369,15 +383,14 @@
     </div>
 
     <nav id="tefekkurNurPath" class="tefekkur-nur-path" aria-label="Kategori yolu" hidden></nav>
-    <div id="tefekkurNurSubsRow" class="tefekkur-nur-subs-row" hidden>
-      <div id="tefekkurNurSubs" class="tefekkur-nur-subs" role="group" aria-label="Alt başlıklar"></div>
-      <button type="button" class="tefekkur-nur-arrow is-prev" data-nur-scroll="-1" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></button>
-      <button type="button" class="tefekkur-nur-arrow is-next" data-nur-scroll="1" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></button>
-    </div>
     <div class="tefekkur-nur-bar">
+      <button type="button" id="tefekkurNurSubsToggle" class="tefekkur-nur-fold" aria-expanded="true" aria-controls="tefekkurNurSubs" hidden>Bölümler<small></small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
       <p id="tefekkurNurCount" class="tefekkur-nur-count" role="status"></p>
+      <span id="tefekkurNurFilterBone" class="tefekkur-nur-skeleton" aria-hidden="true" hidden><span class="tefekkur-nur-bone is-chip" style="width:140px"></span></span>
       <button type="button" id="tefekkurNurFilter" class="tefekkur-nur-filter" aria-haspopup="dialog" hidden><span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
     </div>
+    <ul id="tefekkurNurSubs" class="tefekkur-nur-subs" aria-label="Bölümler" hidden></ul>
+    <h5 id="tefekkurNurVideosTitle" class="tefekkur-nur-videos-title" hidden>Videolar<small role="status"></small></h5>
     <ul id="tefekkurNurList" class="tefekkur-ilahi-list"></ul>
   </section>
 </div>

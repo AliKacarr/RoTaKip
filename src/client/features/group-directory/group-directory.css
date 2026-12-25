@@ -809,10 +809,10 @@
     visibility: hidden;
 }
 
-/* Dar ekranda çerez izni kutusu düğmenin üstüne biniyor: kullanıcı yanıtlayana kadar düğme gizlenir
-   (kutu gelmeden önce `data-consent-pending` durur, görünürken cookies betiği ona satır içi display:block verir). */
+/* Dar ekranda çerez izni kutusu düğmenin üstüne biniyor: kutu açıkken düğme gizlenir
+   (☰ › "Çerez tercihlerim" kutuyu açarken ona satır içi display:block verir). */
 @media (max-width: 768px) {
-    body:has(.cookie-consent-banner[data-consent-pending], .cookie-consent-banner[style*="display: block"]) .create-group-fab {
+    body:has(.cookie-consent-banner[style*="display: block"]) .create-group-fab {
         visibility: hidden;
     }
 }

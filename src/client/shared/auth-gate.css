@@ -295,9 +295,19 @@ body.auth-gate-open .app-navigation {
   color: #1a71ff;
 }
 
+.auth-gate-cookies {
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.auth-gate-cookies[hidden] {
+  display: none;
+}
+
 .auth-gate-legal {
   margin: 4px 0 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   color: #8a91a0;

@@ -1,11 +1,36 @@
-/* --- Seri sayfası (Siyer, Dört Halife, Kırmızı Asa, Risale-i Nur kitapları): sahne ve kontroller İlahiler'in, ilerleme kartı
+/* --- Seri sayfası (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Risale-i Nur kitapları): sahne ve kontroller İlahiler'in, ilerleme kartı
    Kur'an-ı Kerim'in sınıflarını paylaşır. Satırlar videolarda İlahiler'inki, kitaplarda Kur'an'ınkidir. Burada
    yalnız farklar vardır. ----------------------------------------------------------------------------- */
 .tefekkur-page .tefekkur-ilahi-info .tefekkur-seri-topic {
     margin-top: 8px;
     color: #374151;
     line-height: 1.45;
-    white-space: normal;
+    /* Birkaç ismi anlatan Esmaül Hüsna videosunda her ismin anlamı ayrı satırdadır. */
+    white-space: pre-line;
+}
+
+/* Esmaül Hüsna başlığı: Türkçesinin hemen yanında Arapçası; birkaç isimde Arapçalar alt alta hizalanır. */
+.tefekkur-page .tefekkur-ilahi-info h5.is-bilingual {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    align-items: center;
+    justify-content: start;
+    column-gap: 16px;
+    overflow: visible;
+}
+
+.tefekkur-page .tefekkur-seri-name {
+    display: contents;
+}
+
+.tefekkur-page .tefekkur-seri-arabic {
+    justify-self: start;
+    color: var(--section-color, var(--tf-accent));
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+    font-size: 1.5em;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: nowrap;
 }
 
 .tefekkur-page .tefekkur-seri-topic:empty {
@@ -23,6 +48,11 @@
 
 .tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-transport .is-main:disabled:hover {
     background: var(--section-color, var(--tf-accent));
+}
+
+/* Aramaya uymayan resimli satır (Esmaül Hüsna). */
+.tefekkur-page .tefekkur-ilahi-list > [hidden] {
+    display: none;
 }
 
 /* Yarıda kalan bölüm: küçük resmin altında ilerleme çizgisi (süre etiketi çizginin üstünde kalır). */

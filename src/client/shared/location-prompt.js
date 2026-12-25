@@ -2,7 +2,8 @@
 //
 // - `window.RoTaKipDeviceLocation.detect()` Tesbihat'taki "Konumumu kullan" düğmesiyle ortaktır.
 // - Soru, site/uygulama ilk açıldığında yalnızca bir kez sorulur (`ASKED_KEY`); cevap ne olursa olsun
-//   bir daha sorulmaz. Konum yalnızca namaz vakitleri için il/ilçe bulmakta kullanılır ve cihazda
+//   bir daha sorulmaz. "İzin ver" paneli hemen kapatır, konum arka planda bulunur ve sonuç kısa bir
+//   bildirimle söylenir. Konum yalnızca namaz vakitleri için il/ilçe bulmakta kullanılır ve cihazda
 //   (`rotakip:prayer-location`) tutulur; sunucuya yalnızca ~1 km'ye yuvarlanmış koordinat gider, saklanmaz.
 (function () {
     const RESOLVE_LOCATION_URL = '/api/prayer-locations/resolve';
@@ -10,7 +11,6 @@
     const LOCATION_CHANGED_EVENT = 'rotakip:prayer-location-changed';
     const ASKED_KEY = 'rotakip:location-asked';
     const SHOW_DELAY_MS = 1500;
-    const SUCCESS_CLOSE_MS = 1800;
 
     function readStorage(key) {
         try {
@@ -101,16 +101,32 @@
         return location.ilce && location.ilce !== location.il ? `${location.ilce}, ${location.il}` : location.il;
     }
 
-    function failureMessage(error) {
-        if (error?.name === 'OutsideTurkeyError') return 'Şimdilik yalnızca Türkiye\'deki konumlar destekleniyor.';
-        if (error?.code === 1) return 'Konum izni verilmedi.';
-        return 'Konumunuz şu an belirlenemedi.';
+    function toast(message, tone) {
+        window.RoTaKipTesbihat?.toast?.(message, tone);
+    }
+
+    // Panel kapandıktan sonra arka planda çalışır; bu sırada sayfa eldeki konumun vakitlerini gösterir.
+    async function detectInBackground() {
+        try {
+            const { location } = await detect();
+            // Konum aranırken kişi listeden kendisi seçtiyse onun seçimi geçerlidir.
+            if (readStorage(PRAYER_LOCATION_KEY)) return;
+            saveLocation(location);
+            toast(`Konumunuz: ${formatLocation(location)}`);
+        } catch (error) {
+            console.warn('İlk açılış konumu alınamadı:', error);
+            // İzni bilerek reddeden ya da konumu kendisi seçen kişiye bir şey söylenmez.
+            if (error?.code === 1 || readStorage(PRAYER_LOCATION_KEY)) return;
+            const reason = error?.name === 'OutsideTurkeyError'
+                ? 'Şimdilik yalnızca Türkiye\'deki konumlar destekleniyor.'
+                : 'Konumunuz belirlenemedi.';
+            toast(`${reason} İl ve ilçenizi Tesbihat sayfasının üstünden seçebilirsiniz.`, 'error');
+        }
     }
 
     function whenCookieBannerClosed() {
         const banner = document.getElementById('cookieConsentBanner');
-        // Çerez kutusu henüz gelmediyse de (cookies.js `data-consent-pending`) açık sayılır.
-        const isOpen = () => window.getComputedStyle(banner).display !== 'none' || banner.dataset.consentPending === 'true';
+        const isOpen = () => window.getComputedStyle(banner).display !== 'none';
         if (!banner || !isOpen()) return Promise.resolve();
         return new Promise(resolve => {
             const observer = new MutationObserver(() => {
@@ -119,7 +135,22 @@
                     resolve();
                 }
             });
-            observer.observe(banner, { attributes: true, attributeFilter: ['style', 'class', 'data-consent-pending'] });
+            observer.observe(banner, { attributes: true, attributeFilter: ['style', 'class'] });
+        });
+    }
+
+    // Giriş kapısı açıkken (ya da solarak kapanırken) soru kapının altında kalmasın.
+    function gateVisible() {
+        const gate = window.RoTaKipAuthGate;
+        return Boolean(gate && (gate.isOpen() || gate.isClosing()));
+    }
+
+    async function whenGateClosed() {
+        // Kapının açılıp açılmayacağı hesap bilgisi gelince belli olur.
+        await window.RoTaKipAccount?.ready;
+        if (!gateVisible()) return;
+        await new Promise(resolve => {
+            window.addEventListener('rotakip:auth-gate-closed', resolve, { once: true });
         });
     }
 
@@ -157,7 +188,7 @@
             <div class="location-prompt-card">
                 <div class="location-prompt-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>
                 <h2 id="locationPromptTitle" class="location-prompt-title">Konumunuzu kullanalım mı?</h2>
-                <p class="location-prompt-text" data-location-prompt-text>Bulunduğunuz konumun namaz vakitlerini görmek için konum servisini etkinleştirin.</p>
+                <p class="location-prompt-text">Bulunduğunuz konumun namaz vakitlerini görmek için konum servisini etkinleştirin.</p>
                 <div class="location-prompt-actions">
                     <button type="button" class="location-prompt-button is-secondary" data-location-prompt-close>Şimdi değil</button>
                     <button type="button" class="location-prompt-button is-primary" data-location-prompt-allow>İzin ver</button>
@@ -166,17 +197,10 @@
         `;
 
         const previousFocus = document.activeElement;
-        const title = dialog.querySelector('#locationPromptTitle');
-        const text = dialog.querySelector('[data-location-prompt-text]');
         const allowButton = dialog.querySelector('[data-location-prompt-allow]');
-        const closeButton = dialog.querySelector('.location-prompt-button.is-secondary');
-        let closeTimer = null;
         let busy = false;
-        // Konum servisi kapalıyken ayarlara yönlendirilen kullanıcı geri dönünce "İzin ver"e yeniden basabilsin.
-        let needsRetry = false;
 
         function close() {
-            window.clearTimeout(closeTimer);
             document.removeEventListener('keydown', onKeydown);
             dialog.classList.remove('is-visible');
             window.setTimeout(() => dialog.remove(), 300);
@@ -184,52 +208,23 @@
         }
 
         function onKeydown(event) {
-            if (event.key === 'Escape' && !busy) close();
+            if (event.key === 'Escape') close();
         }
 
         async function allow() {
             if (busy) return;
             busy = true;
-            allowButton.disabled = true;
-            closeButton.disabled = true;
-            allowButton.classList.add('is-loading');
-            allowButton.textContent = 'Konum alınıyor...';
-            needsRetry = false;
-            try {
-                if (!await ensureServiceEnabled()) {
-                    needsRetry = true;
-                    return;
-                }
-                const { location } = await detect();
-                saveLocation(location);
-                title.textContent = 'Konum belirlendi';
-                text.textContent = `Konumunuz: ${formatLocation(location)}`;
-                dialog.classList.add('is-done');
-                closeTimer = window.setTimeout(close, SUCCESS_CLOSE_MS);
-            } catch (error) {
-                console.warn('İlk açılış konumu alınamadı:', error);
-                title.textContent = 'Konum alınamadı';
-                text.textContent = `${failureMessage(error)} Sayfanın üstündeki konum bölümüne dokunarak il ve ilçenizi listeden seçebilirsiniz.`;
-                dialog.classList.add('is-failed');
-            } finally {
-                busy = false;
-                allowButton.classList.remove('is-loading');
-                allowButton.disabled = false;
-                closeButton.disabled = false;
-                if (needsRetry) {
-                    allowButton.textContent = 'İzin ver';
-                } else {
-                    allowButton.textContent = 'Tamam';
-                    allowButton.removeAttribute('data-location-prompt-allow');
-                    allowButton.setAttribute('data-location-prompt-close', '');
-                    closeButton.hidden = true;
-                }
-            }
+            const serviceEnabled = await ensureServiceEnabled();
+            busy = false;
+            // Android'de konum servisi kapalıysa panel açık kalır: ayarlardan dönen kişi "İzin ver"e yeniden basabilsin.
+            if (!serviceEnabled || !dialog.classList.contains('is-visible')) return;
+            close();
+            detectInBackground();
         }
 
         dialog.addEventListener('click', event => {
             if (event.target.closest('[data-location-prompt-allow]')) allow();
-            else if (!busy && event.target.closest('[data-location-prompt-close]')) close();
+            else if (event.target.closest('[data-location-prompt-close]')) close();
         });
         document.addEventListener('keydown', onKeydown);
 
@@ -264,11 +259,13 @@
         }
 
         await whenPrimaryContentReady();
-        await whenTesbihatVisible();
-        await new Promise(resolve => window.setTimeout(resolve, SHOW_DELAY_MS));
-        await whenCookieBannerClosed();
-        // Çerez kutusu beklenirken kullanıcı başka sekmeye geçmiş olabilir.
-        await whenTesbihatVisible();
+        // Beklenirken kapı yeniden açılmış ya da başka sekmeye geçilmiş olabilir; o zaman baştan beklenir.
+        do {
+            await whenGateClosed();
+            await whenTesbihatVisible();
+            await new Promise(resolve => window.setTimeout(resolve, SHOW_DELAY_MS));
+            await whenCookieBannerClosed();
+        } while (gateVisible() || !tesbihatVisible());
         // Bekleme sırasında başka bir sekmede soru cevaplanmış ya da konum seçilmiş olabilir.
         if (readStorage(ASKED_KEY) || readStorage(PRAYER_LOCATION_KEY)) return;
         writeStorage(ASKED_KEY, String(Date.now()));

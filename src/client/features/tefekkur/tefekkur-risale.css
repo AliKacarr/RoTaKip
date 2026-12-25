@@ -95,15 +95,6 @@
     font-size: 14px;
 }
 
-.tefekkur-page .tefekkur-risale-source {
-    margin: 18px 4px 0;
-    color: #6b7280;
-    font-size: 14.5px;
-    line-height: 1.5;
-    text-align: center;
-    text-wrap: balance;
-}
-
 /* Devam kartı tek satırdır; bölüm adı ve süre sonradan gelse de boyu değişmez. */
 .tefekkur-page .tefekkur-view[data-view="risale"] .tefekkur-kuran-resume-text strong {
     line-height: 1.3;

@@ -253,25 +253,25 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 18px 18px 10px 22px;
+    padding: 12px 14px 8px 20px;
 }
 
 .tefekkur-sheet-header h2 {
     margin: 0;
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 700;
     line-height: 1.25;
 }
 
 .tefekkur-sheet-close {
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border: 0;
     border-radius: 50%;
     color: #475569;
     background: #f1f3f6;
-    font-size: 18px;
+    font-size: 16px;
     cursor: pointer;
 }
 
@@ -447,6 +447,180 @@
     visibility: visible;
 }
 
+/* Ayet, hadis ve metinlerde başlık kaynaktır; metnin ilk iki satırı görünür. */
+.tefekkur-index-item,
+.tefekkur-goto button {
+    font-family: inherit;
+}
+
+.tefekkur-index-item.is-passage .tefekkur-index-name {
+    font-size: 17px;
+}
+
+.tefekkur-index-item.is-passage :is(.tefekkur-index-name, .tefekkur-index-desc) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+}
+
+.tefekkur-index-item:is(.is-passage, .is-image) {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+}
+
+/* Uzun listelerde (1500+ satır) ekranda olmayan satırlar çizilmez. */
+.tefekkur-index-list > li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 88px;
+}
+
+.tefekkur-index-item.is-image img {
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    background: #eef0f3;
+    object-fit: cover;
+}
+
+/* Yalnız görsellerden oluşan liste küçük resim ızgarasıdır. */
+.tefekkur-index-list.is-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tefekkur-index-list.is-grid > li {
+    contain-intrinsic-size: auto 160px;
+}
+
+.tefekkur-index-list.is-grid .tefekkur-index-item {
+    position: relative;
+    display: block;
+    padding: 4px;
+    border-radius: 14px;
+}
+
+.tefekkur-index-list.is-grid .tefekkur-index-item.is-current {
+    background: var(--section-color, #ff6b33);
+}
+
+.tefekkur-index-list.is-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.tefekkur-index-list.is-grid .tefekkur-index-number {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.72);
+    font-size: 14px;
+}
+
+.tefekkur-index-list.is-grid .tefekkur-index-check {
+    display: none;
+}
+
+.tefekkur-index-search {
+    position: sticky;
+    z-index: 1;
+    top: -4px;
+    margin: 0 -4px;
+    padding: 4px 4px 10px;
+    background: #fff;
+}
+
+.tefekkur-index-search i {
+    position: absolute;
+    top: 19px;
+    left: 20px;
+    color: #8a93a0;
+    font-size: 17px;
+    pointer-events: none;
+}
+
+.tefekkur-index-search input,
+.tefekkur-goto input {
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid #d4d8df;
+    border-radius: 14px;
+    color: #111;
+    background: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    box-sizing: border-box;
+}
+
+.tefekkur-index-search input {
+    padding-left: 44px;
+}
+
+.tefekkur-index-search input:focus,
+.tefekkur-goto input:focus {
+    border-color: #4b87e4;
+    outline: 2px solid rgba(75, 135, 228, 0.3);
+}
+
+.tefekkur-index-empty {
+    margin: 24px 0;
+    color: #6b7280;
+    font-size: 17px;
+    text-align: center;
+}
+
+.tefekkur-goto label {
+    display: block;
+    margin-bottom: 12px;
+    color: #475569;
+    font-size: 17px;
+}
+
+.tefekkur-goto-row {
+    display: flex;
+    gap: 10px;
+}
+
+.tefekkur-goto input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.tefekkur-goto input::placeholder {
+    color: #a3aab5;
+    font-weight: 600;
+}
+
+.tefekkur-goto button {
+    flex: 0 0 auto;
+    min-width: 92px;
+    height: 48px;
+    border: 0;
+    border-radius: 14px;
+    color: #fff;
+    background: #111;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tefekkur-goto-error {
+    min-height: 22px;
+    margin: 8px 0 0;
+    color: #b91c1c;
+    font-size: 15px;
+}
+
 .tefekkur-sheet-handle {
     position: relative;
     display: none;
@@ -468,19 +642,11 @@
 .tefekkur-sheet.is-index .tefekkur-sheet-header h2 {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
 }
 
 .tefekkur-sheet.is-index .tefekkur-sheet-header h2 i {
-    font-size: 24px;
-}
-
-.tefekkur-sheet.is-index .tefekkur-sheet-close {
-    width: 44px;
-    height: 44px;
-    color: #111;
-    background: transparent;
-    font-size: 26px;
+    font-size: 18px;
 }
 
 .tefekkur-sheet.is-index .tefekkur-sheet-body {
@@ -599,8 +765,16 @@
         column-gap: 10px;
     }
 
+    .tefekkur-index-item:is(.is-passage, .is-image) {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+    }
+
     .tefekkur-index-name {
         font-size: 18px;
+    }
+
+    .tefekkur-index-item.is-passage .tefekkur-index-name {
+        font-size: 16px;
     }
 
     .tefekkur-index-desc {

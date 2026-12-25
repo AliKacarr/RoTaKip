@@ -20,6 +20,7 @@
 
     // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim, /tefekkur?bolum=kuran&mod=sure|cuz,
     // /tefekkur?bolum=risale-dinle (kitap listesi), /tefekkur?bolum=risale-dinle&mod=<kitap>
+    // /tefekkur?bolum=belgesel (grup listesi), /tefekkur?bolum=belgesel&mod=<grup>
     // /tefekkur?bolum=nur-penceresi (kategoriler; `&mod=`, `&ara=` için bkz. tefekkur-nur-progress.js)
     // `&kart=<id>` (ana ekran aracına dokununca): okuyucu kaldığı yerden değil o karttan açılır. Kart anahtarı okuyucuya
     // bir kez verilir (Tesbihat › Günün Ayeti ile aynı yol, slider focusNext) ve adresten silinir.
@@ -47,8 +48,8 @@
     }
 
     function parentRoute() {
-        // Risale-i Nur kitabından bir üst görünüm kitap listesidir.
-        if (currentRoute.view === 'seri' && currentRoute.mod) return { view: 'risale', bolum: currentRoute.bolum };
+        // Risale-i Nur kitabından bir üst görünüm kitap listesi, belgesel grubundan grup listesidir.
+        if (currentRoute.view === 'seri' && currentRoute.mod) return routeForSection(currentRoute.bolum);
         // Nur Penceresi'nde video listesinden bir üst görünüm kategorilerdir.
         if (currentRoute.view === 'nur-liste') return ns.nurProgress.parentOf(currentRoute);
         return { view: 'home' };
@@ -63,6 +64,9 @@
         if (section.kind === 'nur') return ns.nurProgress.routeFor(requestedMode, query);
         if (section.kind === 'risale') {
             return ns.seriProgress.isBook(requestedMode) ? { view: 'seri', bolum: key, mod: requestedMode } : { view: 'risale', bolum: key };
+        }
+        if (section.kind === 'belgesel') {
+            return ns.seriProgress.isMember(key, requestedMode) ? { view: 'seri', bolum: key, mod: requestedMode } : { view: 'belgesel', bolum: key };
         }
         // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
@@ -177,6 +181,7 @@
         if (route.view !== 'kuran') ns.kuran.hide();
         if (route.view !== 'seri') ns.seri.hide();
         if (route.view !== 'risale') ns.risale.hide();
+        if (route.view !== 'belgesel') ns.belgesel.hide();
         if (route.view !== 'nur') ns.nur.hide();
         if (route.view !== 'nur-liste') ns.nurListe.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
@@ -198,6 +203,8 @@
             await ns.seri.show(ns.seriProgress.seriesOfRoute(route));
         } else if (route.view === 'risale') {
             ns.risale.show();
+        } else if (route.view === 'belgesel') {
+            ns.belgesel.show();
         } else if (route.view === 'nur') {
             await ns.nur.show(route.mod);
         } else if (route.view === 'nur-liste') {
@@ -266,9 +273,9 @@
             }
             const row = event.target.closest('.tefekkur-section-row');
             if (row) {
-                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler (Kâinat Kitabı, Belgeseller…): ns.SECTIONS'a
-                // eklendiklerinde kendiliğinden açılır. `data-opens`: kart, kendi bölümü gelene kadar var olan bir bölümü açar.
-                const sectionKey = row.dataset.opens || row.dataset.section;
+                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler (Kâinat Kitabı): ns.SECTIONS'a
+                // eklendiklerinde kendiliğinden açılır.
+                const sectionKey = row.dataset.section;
                 if (!ns.findSection(sectionKey)) {
                     ns.toast('Bu bölüm yakında eklenecek.', 'info');
                     return;
@@ -323,6 +330,7 @@
         await ns.ilahi.preload();
         await ns.kuran.preload();
         await ns.seri.loadBooks().catch(() => null);
+        await ns.seri.loadGroups().catch(() => null);
         await ns.nur.preload();
     }
 
@@ -340,6 +348,7 @@
         ns.kuran.init();
         ns.seri.init();
         ns.risale.init();
+        ns.belgesel.init();
         ns.nurListe.init();
         ns.nur.init();
         ns.favorites.init();

@@ -2,19 +2,26 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
     const P = ns.kuranProgress;
 
-    // Sıralı serilerin (Siyer, Dört Halife, Kırmızı Asa, Podcast ve Risale-i Nur kitapları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
+    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları ve Belgeseller) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
     // Konum, tamamlanma ve "kaldığın yer" kuralları Kur'an bölümüyle aynıdır (tefekkur-kuran-progress.js); burada
     // yalnız seri başına kayıt ve bölüm sayımı vardır.
-    //   - Seri anahtarı `?bolum=` değeridir (siyer, dort-halife, kirmizi-asa, podcast), Risale kitaplarında `risale-<kitap>`; kayıt
+    //   - Seri anahtarı `?bolum=` değeridir (esma-izle, siyer, dort-halife, kirmizi-asa, podcast), Risale kitaplarında `risale-<kitap>`,
+    //     Belgeseller'in gruplarında `belgesel-<grup>`; kayıt
     //     `lists[<seri>]` altında durur.
     //   - Tanıtım videosu (`tanitim`) listede yer alır ama bölüm sayılmaz: numarası ve ilerlemeye katkısı yoktur.
-    //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım").
+    //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım";
+    //     Belgeseller'de belgeselin adı ya da "3. Video", Esmaül Hüsna'da "3. İsim").
+    //   - Esmaül Hüsna'da birkaç ismi birlikte anlatan videonun isim numaraları `isimler` alanındadır ([69, 70]).
     const STORE_VERSION = 1;
     const SERIES_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
     const MAX_SERIES_KEY_LENGTH = 40;
     const MAX_SERIES = 40;
     const BOOK_SECTION = 'risale-dinle';
-    const BOOK_PREFIX = 'risale-';
+    // Alt listeleri olan bölümler: adreste `?bolum=<bölüm>&mod=<alt>`, kayıtta `<prefix><alt>`; adları SECTIONS'taki `field` alanındadır.
+    const PARENTS = Object.freeze({
+        [BOOK_SECTION]: { prefix: 'risale-', field: 'kitaplar' },
+        belgesel: { prefix: 'belgesel-', field: 'gruplar' }
+    });
 
     function isSeriesKey(value) {
         return typeof value === 'string' && value.length <= MAX_SERIES_KEY_LENGTH && SERIES_KEY_PATTERN.test(value);
@@ -53,7 +60,20 @@
     }
 
     function episodeLabel(item) {
-        return item.tanitim === true ? item.etiket || 'Fragman' : `${item.no}. Bölüm`;
+        return item.etiket || (item.tanitim === true ? 'Fragman' : `${item.no}. Bölüm`);
+    }
+
+    // İlerleme kartındaki sayım: video bir bölümdür, Esmaül Hüsna'da ise anlattığı isim kadar sayılır.
+    function unitCount(items) {
+        return items.reduce((total, item) => total + (item.isimler?.length || 1), 0);
+    }
+
+    // Birkaç ismi anlatan videonun başlığını Türkçe–Arapça çiftlere ayırır; sayıları tutmazsa tek çift kalır.
+    function namePairs(item) {
+        const names = item.baslik.split(/, | ve /);
+        const arabic = item.arapca.split(' · ');
+        if (names.length !== arabic.length) return [{ name: item.baslik, arabic: item.arapca }];
+        return names.map((name, index) => ({ name, arabic: arabic[index] }));
     }
 
     function thumbUrl(item) {
@@ -77,36 +97,52 @@
         return seconds >= 3600 ? `${Math.round(seconds / 3600)} saat` : `${Math.max(1, Math.round(seconds / 60))} dk`;
     }
 
-    // --- Risale-i Nur kitapları ---------------------------------------------------------------
+    // --- Alt listeler: Risale-i Nur kitapları ve Belgeseller'in grupları ----------------------
 
-    function books() {
-        return ns.SECTIONS[BOOK_SECTION].kitaplar;
+    // Bölümün alt listelerinin adları ({ sozler: 'Sözler', … }).
+    function membersOf(section) {
+        return ns.SECTIONS[section][PARENTS[section].field];
+    }
+
+    function isMember(section, slug) {
+        return Object.hasOwn(PARENTS, section) && typeof slug === 'string' && Object.hasOwn(membersOf(section), slug);
+    }
+
+    function memberSeries(section, slug) {
+        return `${PARENTS[section].prefix}${slug}`;
+    }
+
+    // Serinin bağlı olduğu bölüm; alt liste değilse null ("belgesel-deniz" → { section: 'belgesel', slug: 'deniz' }).
+    function parentOf(series) {
+        const key = String(series || '');
+        const section = Object.keys(PARENTS).find(name => key.startsWith(PARENTS[name].prefix) && isMember(name, key.slice(PARENTS[name].prefix.length)));
+        return section ? { section, slug: key.slice(PARENTS[section].prefix.length) } : null;
     }
 
     function isBook(slug) {
-        return typeof slug === 'string' && Object.hasOwn(books(), slug);
+        return isMember(BOOK_SECTION, slug);
     }
 
     function bookSeries(slug) {
-        return `${BOOK_PREFIX}${slug}`;
+        return memberSeries(BOOK_SECTION, slug);
     }
 
     // Serinin kitabı; kitap değilse boş ("risale-sozler" → "sozler", "siyer" → "").
     function bookOf(series) {
-        const slug = String(series || '').startsWith(BOOK_PREFIX) ? series.slice(BOOK_PREFIX.length) : '';
-        return isBook(slug) ? slug : '';
+        const parent = parentOf(series);
+        return parent?.section === BOOK_SECTION ? parent.slug : '';
     }
 
     function seriesOfRoute(route) {
-        return route.mod ? bookSeries(route.mod) : route.bolum;
+        return route.mod ? memberSeries(route.bolum, route.mod) : route.bolum;
     }
 
     function routeOf(series) {
-        const slug = bookOf(series);
-        return slug ? { view: 'seri', bolum: BOOK_SECTION, mod: slug } : { view: 'seri', bolum: series };
+        const parent = parentOf(series);
+        return parent ? { view: 'seri', bolum: parent.section, mod: parent.slug } : { view: 'seri', bolum: series };
     }
 
-    // Kitabın ilerlemesi süreye göre hesaplanır; yarıda kalan bölümün dinlenen kısmı da sayılır.
+    // Kitabın ya da belgesel grubunun ilerlemesi süreye göre hesaplanır; yarıda kalan bölümün dinlenen kısmı da sayılır.
     function summary(items, seriesState) {
         const result = { count: items.length, done: 0, totalSeconds: 0, ratio: 0 };
         let listened = 0;
@@ -182,26 +218,46 @@
         });
     }
 
+    // Esmaül Hüsna araması: sayı ismin sırasıdır ("70", "70. isim"), sözcükler isimlerde aranır ("rahman", "er rahman").
+    // Uyan isim yoksa anlamlara bakılır ("merhamet").
+    function searchNames(items, query) {
+        const tokens = P.foldTr(query).split(/[\s.,]+/).filter(token => token && token !== 'isim');
+        const find = textOf => items.flatMap((item, index) => {
+            const text = P.foldTr(textOf(item));
+            const numbers = item.isimler || [item.no];
+            return tokens.every(token => (/^\d+$/.test(token) ? numbers.includes(Number(token)) : text.includes(token))) ? [index] : [];
+        });
+        const byName = find(item => item.baslik);
+        return byName.length > 0 ? byName : find(item => `${item.baslik} ${item.konu}`);
+    }
+
     ns.seriProgress = Object.freeze({
         bookOf,
         bookSeries,
         emptyStore,
         ensureSeries,
         episodeLabel,
+        namePairs,
         episodes,
         formatHours,
         hasProgress,
         isBook,
+        isMember,
         isSeriesKey,
         itemUrl,
         latestSeries,
+        memberSeries,
+        membersOf,
         normalizeStore,
+        parentOf,
         routeOf,
         searchEpisodes,
         searchItems,
+        searchNames,
         seriesOfRoute,
         summary,
         thumbUrl,
-        topicOf
+        topicOf,
+        unitCount
     });
 })();

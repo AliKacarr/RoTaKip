@@ -78,7 +78,7 @@
 
     function lecturerVisual({ ad, resim }) {
         return resim
-            ? `<img class="tefekkur-nur-avatar" src="${window.escapeHtml(resim)}" alt="" width="56" height="56" loading="lazy" decoding="async">`
+            ? `<span class="tefekkur-nur-avatar"><img src="${window.escapeHtml(resim)}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
             : `<span class="tefekkur-nur-avatar" aria-hidden="true">${window.escapeHtml(initials(ad))}</span>`;
     }
 
@@ -97,13 +97,13 @@
         return `<p class="tefekkur-ilahi-empty">${message}${retry ? '<button type="button" class="tefekkur-seri-retry" data-nur-retry>Tekrar dene</button>' : ''}</p>`;
     }
 
-    // Yer tutucular gelecek içeriğin biçimindedir: konularda etiketler, ötekilerde kartlar.
+    // Yer tutucular gelecek içeriğin biçimindedir: konularda etiketler, kitaplarda kapaklı, ötekilerde resimli kartlar.
     function skeletonHtml() {
         if (state.tab === 'konular') {
             const chips = SKELETON_CHIP_WIDTHS.map(width => `<span class="tefekkur-nur-bone is-chip" style="width:${width}px"></span>`).join('');
             return `<div class="tefekkur-nur-group tefekkur-nur-skeleton" aria-hidden="true"><span class="tefekkur-nur-bone is-line is-short"></span><div class="tefekkur-nur-chips">${chips}</div></div>`.repeat(2);
         }
-        const card = `<li><span class="tefekkur-risale-book"><span class="tefekkur-nur-bone is-avatar"></span>
+        const card = `<li><span class="tefekkur-risale-book"><span class="tefekkur-nur-bone ${state.tab === 'kitaplar' ? 'is-cover' : 'is-avatar'}"></span>
             <span class="tefekkur-risale-text"><span class="tefekkur-nur-bone is-line"></span><span class="tefekkur-nur-bone is-line is-short"></span></span></span></li>`;
         return `<ul class="tefekkur-risale-books tefekkur-nur-skeleton" aria-hidden="true">${card.repeat(SKELETON_CARDS)}</ul>`;
     }
@@ -131,7 +131,7 @@
         const chips = matched.length ? `<div class="tefekkur-nur-chips">${matched.map(chipHtml).join('')}</div>` : '';
         if (state.searchFailed) return chips + messageHtml(LOAD_ERROR, true);
         if (!state.results || (state.searching && state.results.items.length === 0)) {
-            return `${chips}<ul class="tefekkur-ilahi-list">${ns.nurListe.skeletonRows()}</ul>`;
+            return `${chips}<div class="tefekkur-nur-results"><p class="tefekkur-nur-count">${ns.nurListe.textBone(80)}</p><ul class="tefekkur-ilahi-list">${ns.nurListe.skeletonRows()}</ul></div>`;
         }
         const { items, total } = state.results;
         if (items.length === 0) return chips + (chips ? '' : messageHtml('Aramanıza uygun video bulunamadı.', false));

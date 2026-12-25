@@ -20,10 +20,9 @@
     const LOAD_MORE_MARGIN = '800px 0px';
     // Geri dönülünce yeniden inmesin diye en son açılan listeler bellekte tutulur.
     const MAX_CACHED_LISTS = 8;
-    // Alt başlıklar bu sayıyı epey aşarsa ilk açılışta yalnız bu kadarı görünür (Sözler'de 35 başlık var).
-    const COLLAPSED_SUBS = 8;
     const SKELETON_ROWS = 6;
     const SKELETON_MORE_ROWS = 2;
+    const TAG_BONES = [130, 100].map(width => `<span class="tefekkur-nur-skeleton" aria-hidden="true"><span class="tefekkur-nur-bone is-chip" style="width:${width}px"></span></span>`).join('');
     const LOAD_ERROR = 'Videolar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.';
 
     const player = ns.createStage({
@@ -39,11 +38,14 @@
         lists: new Map(),
         // Bilinen kategori adları: liste inmeden başlık ve yol yerinde durur.
         names: new Map(),
+        // Kategorinin kaç bölümü olduğu: liste inerken o kadar kartın yeri ayrılır.
+        subCounts: new Map(),
         // Ekrandaki liste ve ikinci süzgeci (hocada kitap, ötekilerde hoca).
         list: null,
         filter: '',
-        // Bütün alt başlıkları açılmış kategori ve açık alt başlığın hangi kategoriden seçildiği.
-        expanded: '',
+        // Bölüm kartları açık mı (listeden video açılınca kapanır ki liste oynatıcının altında kalsın) ve açık alt
+        // başlığın hangi kategoriden seçildiği.
+        subsOpen: true,
         enteredFrom: '',
         // Ekrana çizilmiş liste ve satır sayısı; yeni sayfa gelince yalnız yeni satırlar eklenir.
         drawn: { list: null, count: 0 },
@@ -81,9 +83,11 @@
             next: byId('tefekkurNurNext'),
             path: byId('tefekkurNurPath'),
             subs: byId('tefekkurNurSubs'),
-            subsRow: byId('tefekkurNurSubsRow'),
+            subsToggle: byId('tefekkurNurSubsToggle'),
+            videosTitle: byId('tefekkurNurVideosTitle'),
             count: byId('tefekkurNurCount'),
             filter: byId('tefekkurNurFilter'),
+            filterBone: byId('tefekkurNurFilterBone'),
             list: byId('tefekkurNurList')
         };
     }
@@ -126,10 +130,13 @@
     }
 
     function learnNames(categories) {
-        categories.forEach(({ anahtar, ad }) => state.names.set(anahtar, ad));
+        categories.forEach(({ anahtar, ad, altSayi }) => {
+            state.names.set(anahtar, ad);
+            if (altSayi) state.subCounts.set(anahtar, altSayi);
+        });
     }
 
-    // İnmemiş listenin başlığı, yolu ve (kardeşler arasında gezerken ya da süzerken) alt başlıkları eldekilerle dolar;
+    // İnmemiş listenin başlığı, yolu ve (süzerken) bölümleri eldekilerle dolar;
     // liste inince sunucudan gelenler geçerlidir.
     function seedList(list, previous) {
         const { mod } = list.route;
@@ -137,11 +144,9 @@
         const parents = parts.slice(2).map((_part, index) => parts.slice(0, index + 2).join('.'));
         list.name = state.names.get(mod) || '';
         if (parents.every(key => state.names.has(key))) list.path = parents.map(anahtar => ({ anahtar, ad: state.names.get(anahtar) }));
-        if (!previous) return;
-        const has = key => previous.subs.some(({ anahtar }) => anahtar === key);
-        const sameCategory = previous.route.mod === mod;
-        if (sameCategory || (has(mod) && has(previous.route.mod))) list.subs = previous.subs;
-        if (sameCategory) list.filters = previous.filters;
+        if (previous?.route.mod !== mod) return;
+        list.subs = previous.subs;
+        list.filters = previous.filters;
     }
 
     function loadPage(list) {
@@ -194,13 +199,24 @@
         </span></li>`.repeat(count);
     }
 
+    // Yazının yer tutucusu; yüksekliği gelecek yazınınkiyle aynıdır (içindeki boşluk karakteri satırı kurar).
+    function textBone(width) {
+        return `<span class="tefekkur-nur-skeleton" aria-hidden="true"><span class="tefekkur-nur-bone is-text" style="width:${width}px">&nbsp;</span></span>`;
+    }
+
+    function isLoading(list) {
+        return list.next === 0 && !list.failed;
+    }
+
     function fadeIn(element) {
         if (ns.prefersReducedMotion() || typeof element.animate !== 'function') return;
         element.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
     }
 
-    // Küçük resimler indikçe yumuşakça belirir (`load` olayı kabarcıklanmaz, yakalama aşamasında dinlenir).
+    // Resimler indikçe yumuşakça belirir (`load` ve `error` kabarcıklanmaz, yakalama aşamasında dinlenir). İnmeyen
+    // resmin yeri parıldamayı bırakır, düz zemin olarak kalır.
     function revealImages(container) {
+        container.addEventListener('error', event => event.target.classList.add('is-failed'), true);
         container.addEventListener('load', event => event.target.classList.add('is-loaded'), true);
     }
 
@@ -259,7 +275,8 @@
         const index = indexOf(list, item);
         title.textContent = item.baslik;
         meta.textContent = item.hoca;
-        tags.innerHTML = (item.etiketler || [])
+        // Kaldığınız yerden açılan videonun etiketleri listeyle birlikte gelir.
+        tags.innerHTML = !item.etiketler && list && isLoading(list) ? TAG_BONES : (item.etiketler || [])
             .filter(tag => tag.anahtar !== state.list?.route.mod)
             .map(tag => `<button type="button" class="tefekkur-nur-chip" data-category="${window.escapeHtml(tag.anahtar)}">${window.escapeHtml(tag.ad)}</button>`)
             .join('');
@@ -277,51 +294,46 @@
         updateRow(state.playing.item, player.isReady() && state.trackStarted ? player.currentTime() : undefined);
     }
 
-    // Alt başlığı olan kategoride alt başlıklar sayılarıyla alt alta, en alttaki başlıkta kardeşleri tek satırda durur.
-    function renderSubs() {
-        const { subs, subsRow } = state.elements;
-        const { subs: items, route } = state.list;
-        const { escapeHtml } = window;
-        const siblings = items.some(({ anahtar }) => anahtar === route.mod);
-        subsRow.hidden = items.length === 0;
-        subs.className = siblings ? 'tefekkur-ilahi-tabs tefekkur-nur-subs' : 'tefekkur-nur-chips tefekkur-nur-subs';
-        if (siblings) {
-            subs.innerHTML = items
-                .map(({ anahtar, ad }) => `<button type="button" data-category="${escapeHtml(anahtar)}" aria-pressed="${anahtar === route.mod}"${anahtar === route.mod ? ' class="is-active"' : ''}>${escapeHtml(ad)}</button>`)
-                .join('');
-            const active = subs.querySelector('.is-active');
-            subs.scrollLeft = active.offsetLeft - subs.offsetLeft - (subs.clientWidth - active.offsetWidth) / 2;
-            updateSubsEdges();
-            return;
-        }
-        const collapsed = items.length > COLLAPSED_SUBS + 2 && state.expanded !== route.mod;
-        subs.innerHTML = (collapsed ? items.slice(0, COLLAPSED_SUBS) : items)
-            .map(({ anahtar, ad, sayi }) => `<button type="button" class="tefekkur-nur-chip" data-category="${escapeHtml(anahtar)}">${escapeHtml(ad)}<small>${sayi}</small></button>`)
-            .join('') + (collapsed ? `<button type="button" class="tefekkur-nur-chip is-more" data-nur-expand>Tümünü göster<small>${items.length}</small></button>` : '');
-        updateSubsEdges();
+    // Alt başlığı olan kategoride (Sözler, hocanın dersleri) önce bölüm kartları, altında "Videolar" başlığıyla bütün
+    // videolar durur; en alttaki başlıkta (Birinci Söz) yalnız videolar vardır.
+    function subCount() {
+        const { list } = state;
+        return list.subs.length || (isLoading(list) ? state.subCounts.get(list.route.mod) || 0 : 0);
     }
 
-    // Tek satıra sığmayan başlıkların devamı olduğu kenarlarda belli olur; fareyle oklardan kaydırılır.
-    function updateSubsEdges() {
-        const { subs, subsRow } = state.elements;
-        subsRow.classList.toggle('has-prev', subs.scrollLeft > 2);
-        subsRow.classList.toggle('has-next', subs.scrollLeft < subs.scrollWidth - subs.clientWidth - 2);
+    function renderSubs() {
+        const { subs, subsToggle } = state.elements;
+        const { subs: items } = state.list;
+        const { escapeHtml } = window;
+        const total = subCount();
+        subsToggle.hidden = total === 0;
+        subsToggle.setAttribute('aria-expanded', String(state.subsOpen));
+        subsToggle.querySelector('small').textContent = total;
+        subs.hidden = total === 0 || !state.subsOpen;
+        subs.innerHTML = items.length === 0 ? `<li><span class="tefekkur-nur-sub"><strong>${textBone(96)}</strong><small>${textBone(60)}</small></span></li>`.repeat(total) : items
+            .map(({ anahtar, ad, sayi }) => `<li><button type="button" class="tefekkur-nur-sub" data-category="${escapeHtml(anahtar)}"><strong>${escapeHtml(ad)}</strong><small>${sayi} video</small></button></li>`)
+            .join('');
     }
 
     function renderHead() {
-        const { heading, path, count, filter } = state.elements;
+        const { heading, path, count, videosTitle, filter, filterBone } = state.elements;
         const { list } = state;
         const { route } = list;
-        const loaded = list.items.length > 0 || list.next === null;
+        const loading = isLoading(list);
         heading.textContent = route.ara ? `“${route.ara}”` : list.name || 'Nur Penceresi';
         path.hidden = list.path.length === 0;
         path.innerHTML = list.path
             .map(({ anahtar, ad }) => `<button type="button" data-category="${window.escapeHtml(anahtar)}">${window.escapeHtml(ad)}</button>`)
             .join('<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>');
         renderSubs();
-        count.textContent = loaded ? `${list.total.toLocaleString('tr')} video` : '';
+        const total = loading ? textBone(80) : list.failed && list.items.length === 0 ? '' : `${list.total.toLocaleString('tr')} video`;
+        const grouped = subCount() > 0;
+        count.innerHTML = grouped ? '' : total;
+        videosTitle.hidden = !grouped;
+        videosTitle.querySelector('small').innerHTML = total;
         // Tek seçenek süzmeye yaramaz.
         filter.hidden = !list.filter && list.filters.length < 2;
+        filterBone.hidden = !loading || !filter.hidden || Boolean(route.ara);
         const selected = list.filters.find(({ anahtar }) => anahtar === list.filter);
         filter.querySelector('span').textContent = selected?.ad || (N.tabOf(route.mod) === 'hocalar' ? 'Bütün kitaplar' : 'Bütün hocalar');
         filter.classList.toggle('is-active', Boolean(selected));
@@ -436,6 +448,10 @@
         adoptListedItem(list);
         state.trackStarted = false;
         updateRow(previous);
+        if (state.list === list && state.subsOpen) {
+            state.subsOpen = false;
+            renderSubs();
+        }
         const startSeconds = P.resumeSeconds(entryOf(item.videoId), item.sureSaniye);
         player.setColor(window.getComputedStyle(state.elements.view).getPropertyValue('--section-color').trim());
         if (player.exists()) {
@@ -581,11 +597,12 @@
         const previous = state.visible ? state.list : null;
         state.visible = true;
         state.list = listFor(route, state.filter, target);
+        if (previous?.route.mod !== route.mod) state.subsOpen = state.playing.list !== state.list;
         if (state.list.next === 0) seedList(state.list, previous);
         render();
         if (previous && previous !== state.list && state.list.items.length > 0) {
             fadeIn(state.elements.list);
-            if (previous.subs !== state.list.subs && !state.list.subs.some(({ anahtar }) => anahtar === previous.route.mod)) fadeIn(state.elements.subs);
+            fadeIn(state.elements.subs);
         }
         if (player.exists()) player.attach(state.elements.slot);
         return state.list.items.length === 0 && state.list.next !== null ? loadVisible() : Promise.resolve();
@@ -679,14 +696,12 @@
     }
 
     function bindEvents() {
-        const { prev, toggle, next, share, menu, tags, path, subs, subsRow, filter, list } = state.elements;
+        const { prev, toggle, next, share, menu, tags, path, subs, subsToggle, filter, list } = state.elements;
         revealImages(list);
-        subs.addEventListener('scroll', updateSubsEdges, { passive: true });
-        new ResizeObserver(updateSubsEdges).observe(subs);
-        subsRow.addEventListener('click', event => {
-            const arrow = event.target.closest('[data-nur-scroll]');
-            if (!arrow) return;
-            subs.scrollBy({ left: Number(arrow.dataset.nurScroll) * subs.clientWidth * 0.75, behavior: ns.prefersReducedMotion() ? 'auto' : 'smooth' });
+        subsToggle.addEventListener('click', () => {
+            state.subsOpen = !state.subsOpen;
+            renderSubs();
+            if (state.subsOpen) fadeIn(subs);
         });
         prev.addEventListener('click', guarded(() => step(-1)));
         next.addEventListener('click', guarded(() => step(1)));
@@ -712,19 +727,12 @@
             state.enteredFrom = '';
             ns.navigate(N.routeFor(parent));
         });
-        // Alt başlığa inmek geçmişe eklenir (geri tuşu bir üst kademeye döner), kardeşler arasında gezinmek eklenmez.
+        // Bölüme inmek geçmişe eklenir (geri tuşu bir üst kademeye döner).
         subs.addEventListener('click', event => {
-            const { mod } = state.list.route;
-            if (event.target.closest('[data-nur-expand]')) {
-                state.expanded = mod;
-                renderSubs();
-                return;
-            }
             const category = event.target.closest('[data-category]')?.dataset.category;
-            if (!category || category === mod) return;
-            const deeper = category.startsWith(`${mod}.`);
-            if (deeper) state.enteredFrom = mod;
-            ns.navigate(N.routeFor(category), { replace: !deeper });
+            if (!category) return;
+            state.enteredFrom = state.list.route.mod;
+            ns.navigate(N.routeFor(category));
         });
         window.addEventListener('rotakip:primary-content-ready', () => {
             if (currentPath() === VIDEOS_PATH) dispose();
@@ -761,6 +769,7 @@
         open,
         rowHtml,
         skeletonRows,
+        textBone,
         fadeIn,
         revealImages,
         learnNames,

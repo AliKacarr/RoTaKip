@@ -7,9 +7,12 @@
     //  - slides: kaydırmalı okuyucu (`modes` varsa başlıkta Metin / Resim anahtarı çıkar)
     //  - radio / ilahi / kuran: kendi görünümleri
     //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır.
-    //    `tur: 'podcast'` aynı sayfada Spotify'dan dinlenir; bölümleri /api/tefekkur/podcast adresinden gelir
+    //    `tur: 'podcast'` aynı sayfada Spotify'dan dinlenir; bölümleri /api/tefekkur/podcast adresinden gelir.
+    //    `tur: 'esma'` Esmaül Hüsna videolarıdır; public/esma-videolari.json dosyasındadır (kartları `esma` bölümünde okunur)
     //  - risale: sesli kitaplar; `?mod=` yoksa kitap listesi (tefekkur-risale.js), varsa o kitap seri sayfasında açılır.
     //    Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
+    //  - belgesel: konularına göre video grupları; `?mod=` yoksa grup listesi (tefekkur-belgesel.js), varsa o grup seri
+    //    sayfasında açılır. Videoları public/belgeseller.json dosyasında `belgesel-<grup>` anahtarındadır
     //  - saved: okuyucuda yıldızla kaydedilenlerin listesi (tefekkur-favorites.js)
     ns.SECTIONS = Object.freeze({
         ayet: {
@@ -72,9 +75,38 @@
                 'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri'
             })
         },
+        'esma-izle': { label: 'Esmaül Hüsna', kind: 'seri', tur: 'esma' },
         siyer: { label: 'Siyer', kind: 'seri' },
         'dort-halife': { label: 'Dört Halife', kind: 'seri' },
         'kirmizi-asa': { label: 'Kırmızı Asa', kind: 'seri' },
+        belgesel: {
+            label: 'Belgeseller',
+            kind: 'belgesel',
+            // Grup listesinin üstündeki süzme düğmeleri ("Tümü"den sonra); grupların sırası `gruplar` ile aynıdır.
+            basliklar: Object.freeze([
+                { baslik: 'Kâinat', gruplar: ['uzay', 'evren-ve-dunya'] },
+                { baslik: 'Yaban hayatı', gruplar: ['yok-olmadan-kesfet', 'leylekler', 'afrika', 'yaban-hayvanlari', 'bukalemun', 'sincaplar', 'karda-hayat', 'suyun-izinde', 'kucuk-akbaba'] },
+                { baslik: 'Bitkiler', gruplar: ['ari-orkideleri'] },
+                { baslik: 'Denizler ve kutup', gruplar: ['deniz', 'turlerin-izinde', 'antarktika'] }
+            ]),
+            gruplar: Object.freeze({
+                uzay: 'Uzayın Bilinmeyenleri',
+                'evren-ve-dunya': 'Evren ve Dünya',
+                'yok-olmadan-kesfet': 'Yok Olmadan Keşfet',
+                leylekler: 'Leylekler',
+                afrika: 'Afrika\'nın Canlıları',
+                'yaban-hayvanlari': 'Anadolu\'nun Yaban Hayvanları',
+                bukalemun: 'Bukalemun',
+                sincaplar: 'Sincaplar',
+                'karda-hayat': 'Karda Hayat',
+                'suyun-izinde': 'Suyun İzinde',
+                'kucuk-akbaba': 'Küçük Akbaba',
+                'ari-orkideleri': 'Arı Orkideleri',
+                deniz: 'Denizin Derinlikleri',
+                'turlerin-izinde': 'Türlerin İzinde',
+                antarktika: 'Antarktika'
+            })
+        },
         'nur-penceresi': { label: 'Nur Penceresi', kind: 'nur' },
         kaydedilenler: { label: 'Kaydedilenler', kind: 'saved' }
     });

@@ -16,6 +16,22 @@
     padding: 0 4px;
 }
 
+/* Sağ üstteki SorularlaRisale düğmesi, ana sayfadaki "Günün tefekkürü" düğmesidir (shared/page-header.*): yazısı
+   oturumda bir kez görünür, simgenin içine toplanır. */
+.tefekkur-page .tefekkur-nur-site {
+    --ph-accent: var(--section-color);
+    flex: 0 0 auto;
+    color: #111;
+    text-decoration: none;
+}
+
+.tefekkur-page .tefekkur-nur-site img {
+    display: block;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
 /* Hoca ve Bizden kartlarında kapağın yerine hocanın resmi (yoksa baş harfleri) ya da simge durur. */
 .tefekkur-page .tefekkur-nur-avatar {
     display: inline-flex;
@@ -24,11 +40,17 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    object-fit: cover;
+    overflow: hidden;
     color: var(--section-dark);
     background: var(--section-tint);
     font-size: 18px;
     font-weight: 700;
+}
+
+.tefekkur-page .tefekkur-nur-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .tefekkur-page .tefekkur-nur-group {
@@ -97,7 +119,8 @@
 .tefekkur-page .tefekkur-nur-tags:empty,
 .tefekkur-page .tefekkur-nur-deck[hidden],
 .tefekkur-page .tefekkur-nur-path[hidden],
-.tefekkur-page .tefekkur-nur-subs-row[hidden] {
+.tefekkur-page .tefekkur-nur-fold[hidden],
+.tefekkur-page .tefekkur-nur-subs[hidden] {
     display: none;
 }
 
@@ -137,88 +160,107 @@
     font-size: 11px;
 }
 
-.tefekkur-page .tefekkur-nur-subs-row {
-    position: relative;
-    margin-top: 14px;
+/* Bölümler: Sözler'de Söz'ler, hocada ders dizileri. Başlığına dokununca kartlar kapanır. */
+.tefekkur-page .tefekkur-nur-fold {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 4px 0 2px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--tf-text);
+    background: none;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 44px;
+    cursor: pointer;
 }
 
-.tefekkur-page .tefekkur-nur-path:not([hidden]) + .tefekkur-nur-subs-row {
-    margin-top: 6px;
+.tefekkur-page .tefekkur-nur-fold i {
+    font-size: 13px;
+    transition: transform 0.2s ease;
+}
+
+.tefekkur-page .tefekkur-nur-fold[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+.tefekkur-page :is(.tefekkur-nur-fold, .tefekkur-nur-videos-title) small {
+    color: #6b7280;
+    font-size: 16px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-page .tefekkur-nur-videos-title {
+    margin: 22px 2px 4px;
+    color: var(--tf-text);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tefekkur-page .tefekkur-nur-videos-title .tefekkur-nur-skeleton {
+    display: inline-block;
+}
+
+.tefekkur-page .tefekkur-nur-videos-title small {
+    margin-left: 8px;
 }
 
 .tefekkur-page .tefekkur-nur-subs {
-    margin-top: 0;
-}
-
-/* Kardeş başlıklar tek satırda kayar: devamı olan kenar solar, fareyle kullanılan ekranda o kenarda ok durur. */
-.tefekkur-page .tefekkur-nur-subs-row {
-    --nur-fade: 36px;
-    --nur-fade-prev: 0px;
-    --nur-fade-next: 0px;
-}
-
-.tefekkur-page .tefekkur-nur-subs-row.has-prev {
-    --nur-fade-prev: var(--nur-fade);
-}
-
-.tefekkur-page .tefekkur-nur-subs-row.has-next {
-    --nur-fade-next: var(--nur-fade);
-}
-
-.tefekkur-page .tefekkur-ilahi-tabs.tefekkur-nur-subs {
-    scroll-padding-inline: var(--nur-fade);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--nur-fade-prev), #000 calc(100% - var(--nur-fade-next)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 var(--nur-fade-prev), #000 calc(100% - var(--nur-fade-next)), transparent);
-}
-
-.tefekkur-page .tefekkur-nur-arrow {
-    position: absolute;
-    top: 0;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 6px 0 0;
     padding: 0;
-    border: 1px solid var(--tf-border);
-    border-radius: 50%;
+    list-style: none;
+}
+
+.tefekkur-page .tefekkur-nur-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 11px 14px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 20%, #fff);
+    border-radius: 14px;
     color: #111;
     background: #fff;
-    font-size: 15px;
+    font: inherit;
+    text-align: left;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tefekkur-page button.tefekkur-nur-sub {
     cursor: pointer;
-    transition: background 0.2s ease;
 }
 
-.tefekkur-page .tefekkur-nur-arrow:hover {
-    background: #ececec;
-}
-
-.tefekkur-page .tefekkur-nur-arrow.is-prev {
-    left: 0;
-}
-
-.tefekkur-page .tefekkur-nur-arrow.is-next {
-    right: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .tefekkur-page .tefekkur-nur-subs-row {
-        --nur-fade: 96px;
-    }
-
-    .tefekkur-page .tefekkur-nur-subs-row.has-prev .tefekkur-ilahi-tabs ~ .is-prev,
-    .tefekkur-page .tefekkur-nur-subs-row.has-next .tefekkur-ilahi-tabs ~ .is-next {
-        display: inline-flex;
-    }
-}
-
-.tefekkur-page .tefekkur-nur-chip.is-more {
-    border-color: transparent;
+.tefekkur-page button.tefekkur-nur-sub:hover {
+    border-color: var(--section-color);
     background: var(--section-tint);
-    font-weight: 600;
 }
 
-/* Video sayısı solda, hoca / kitap süzgeci sağda. */
+.tefekkur-page .tefekkur-nur-subs strong {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.tefekkur-page .tefekkur-nur-subs small {
+    color: #6b7280;
+    font-size: 15px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Bölümler başlığı (yoksa video sayısı) solda, hoca / kitap süzgeci sağda. */
 .tefekkur-page .tefekkur-nur-bar {
     display: flex;
     align-items: center;
@@ -303,7 +345,7 @@
     background: #e0e0e0;
 }
 
-.tefekkur-page :is(.tefekkur-nur-chip, .tefekkur-nur-filter, .tefekkur-nur-all, .tefekkur-nur-path button):focus-visible {
+.tefekkur-page :is(.tefekkur-nur-chip, .tefekkur-nur-fold, .tefekkur-nur-sub, .tefekkur-nur-filter, .tefekkur-nur-all, .tefekkur-nur-path button):focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 2px;
 }
@@ -335,12 +377,18 @@
 
 /* --- Yükleme ve geçişler ---
    Yer tutucular ancak bağlantı yavaşsa görünür: 0,15 saniyeden kısa sürede gelen içerikte hiç belirmez. */
+.tefekkur-page .tefekkur-nur-skeleton[hidden] {
+    display: none;
+}
+
 .tefekkur-page .tefekkur-nur-skeleton {
     pointer-events: none;
     animation: tefekkur-nur-appear 0.2s 0.15s ease-out both;
 }
 
-.tefekkur-page .tefekkur-nur-bone {
+/* İnmemiş küçük resmin yeri de aynı parıltıyla bekler. */
+.tefekkur-page .tefekkur-nur-bone,
+.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) .tefekkur-ilahi-thumb:has(> img:not(.is-loaded, .is-failed)) {
     display: block;
     background: linear-gradient(90deg, #eceef2 25%, #f7f8fa 50%, #eceef2 75%);
     background-size: 200% 100%;
@@ -364,6 +412,22 @@
     border-radius: 50%;
 }
 
+.tefekkur-page .tefekkur-nur-bone.is-cover {
+    width: 56px;
+    height: 90px;
+    border-radius: 7px;
+}
+
+.tefekkur-page .tefekkur-nur-bone.is-text {
+    max-width: 100%;
+    border-radius: 8px;
+    transform: scaleY(0.75);
+}
+
+.tefekkur-page .tefekkur-nur-tags .tefekkur-nur-bone.is-chip {
+    height: 36px;
+}
+
 .tefekkur-page .tefekkur-nur-bone.is-chip {
     height: 40px;
     border-radius: 20px;
@@ -379,12 +443,12 @@
     animation: tefekkur-nur-stale 0.2s 0.5s ease-out both;
 }
 
-.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) .tefekkur-ilahi-thumb img {
+.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) :is(.tefekkur-ilahi-thumb, .tefekkur-nur-avatar) img {
     opacity: 0;
     transition: opacity 0.25s ease;
 }
 
-.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) .tefekkur-ilahi-thumb img.is-loaded {
+.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) :is(.tefekkur-ilahi-thumb, .tefekkur-nur-avatar) img.is-loaded {
     opacity: 1;
 }
 
@@ -402,17 +466,48 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) .tefekkur-ilahi-thumb,
     .tefekkur-page :is(.tefekkur-nur-skeleton, .tefekkur-nur-bone, .tefekkur-nur-results.is-stale) {
         animation: none;
     }
 
     .tefekkur-page .tefekkur-nur-chip,
-    .tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) .tefekkur-ilahi-thumb img {
+    .tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) :is(.tefekkur-ilahi-thumb, .tefekkur-nur-avatar) img {
         transition: none;
     }
 }
 
+@media (max-width: 768px) {
+    .tefekkur-page .tefekkur-nur-bone.is-cover {
+        width: 48px;
+        height: 77px;
+    }
+
+    .tefekkur-page .tefekkur-nur-subs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .tefekkur-page .tefekkur-nur-sub {
+        padding: 10px 12px;
+    }
+}
+
 @media (max-width: 480px) {
+    /* Dar telefonda yazı açıkken de başlık kesilmez. */
+    .tefekkur-page .tefekkur-slider-bar:has(.tefekkur-nur-site) {
+        gap: 3px;
+    }
+
+    .tefekkur-page .tefekkur-nur-site.is-labeled:not(.is-collapsing) {
+        padding-right: 9px;
+    }
+
+    .tefekkur-page .tefekkur-nur-site .app-page-header-action-label {
+        right: 9px;
+        font-size: 13px;
+    }
+
     .tefekkur-page .tefekkur-nur-tabs {
         gap: 6px;
     }

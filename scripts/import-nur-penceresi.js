@@ -8,6 +8,7 @@
 //   node scripts/import-nur-penceresi.js --tumu                           # bütün kitaplar, Bizden, hocalar ve konular
 //   node scripts/import-nur-penceresi.js --limit=50                       # en çok 50 yeni video (--tumu ile: kategori başına)
 //   node scripts/import-nur-penceresi.js --yenile                         # kayıtlı videoları da yeniden okur
+//   node scripts/import-nur-penceresi.js --tumu --bekleme=5               # istekler arası 5 sn (yalnız site sahibinin izniyle)
 //   node scripts/import-nur-penceresi.js --dry-run --limit=3              # yalnız rapor verir, veritabanına yazmaz
 //
 // Gerekli ortam değişkenleri: MONGO_URI, DB_NAME, YOUTUBE_API_KEY (.env). Site robots.txt'te istekler arasında 10 saniye
@@ -26,6 +27,10 @@ const SITE = 'https://sorularlarisale.com';
 const DEFAULT_CATEGORY = 'risale-i-nura-gore/sozler';
 const USER_AGENT = 'Mozilla/5.0 (compatible; video-list-importer/1.0)';
 const PAUSE_MS = 10 * 1000;
+// Site sahibi Aralık 2026'da iki cihazın yükü kadar isteğe izin verdi; `--bekleme` bunun altına inemez.
+const MIN_PAUSE_MS = 5 * 1000;
+// Site "yavaşla" ya da "yasak" derse izinli hız bırakılır, robots.txt'teki süreye dönülür.
+const SLOW_DOWN_STATUSES = new Set([403, 429, 503]);
 const REQUEST_TIMEOUT_MS = 30 * 1000;
 const RETRY_DELAYS_MS = [30 * 1000, 120 * 1000];
 const WRITE_BATCH = 10;
@@ -146,12 +151,13 @@ function buildDocument(slug, page, video) {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-// Siteye giden bütün istekler buradan geçer; önceki isteğin üstünden PAUSE_MS geçmeden yenisi yapılmaz.
-function createFetcher() {
+// Siteye giden bütün istekler buradan geçer; önceki isteğin üstünden `pauseMs` geçmeden yenisi yapılmaz.
+function createFetcher({ pauseMs = PAUSE_MS } = {}) {
+  let pause = Math.max(MIN_PAUSE_MS, pauseMs);
   let lastAt = 0;
   return async function fetchPage(path, { binary = false } = {}) {
     for (let attempt = 0; ; attempt += 1) {
-      await sleep(Math.max(0, lastAt + PAUSE_MS - Date.now()));
+      await sleep(Math.max(0, lastAt + pause - Date.now()));
       lastAt = Date.now();
       try {
         const response = await fetch(`${SITE}/${path}`, {
@@ -159,6 +165,7 @@ function createFetcher() {
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
         });
         if (response.status === 404) return '';
+        if (SLOW_DOWN_STATUSES.has(response.status)) pause = Math.max(pause, PAUSE_MS);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return binary ? Buffer.from(await response.arrayBuffer()) : await response.text();
       } catch (error) {
@@ -175,6 +182,7 @@ function parseArgs(argv) {
   return {
     category: value('kategori').replace(/^\/|\/$/g, '') || DEFAULT_CATEGORY,
     limit: Number(value('limit')) || Infinity,
+    pauseMs: Number(value('bekleme')) * 1000 || PAUSE_MS,
     all: argv.includes('--tumu'),
     refresh: argv.includes('--yenile'),
     dryRun: argv.includes('--dry-run')
@@ -191,7 +199,7 @@ async function main() {
   await client.connect();
   const videos = client.db(DB_NAME).collection(NUR_VIDEO_COLLECTION);
   const categories = client.db(DB_NAME).collection(NUR_CATEGORY_COLLECTION);
-  const fetchPage = createFetcher();
+  const fetchPage = createFetcher({ pauseMs: options.pauseMs });
   const known = new Set(options.refresh ? [] : (await videos.find({}, { projection: { _id: 1 } }).toArray()).map(({ _id }) => _id));
   // Alt başlıklarının adı ve sırası okunmuş kategoriler.
   const opened = new Set(options.refresh ? [] : (await categories.find({ sira: { $exists: true } }, { projection: { _id: 1 } }).toArray())
