@@ -595,6 +595,7 @@
             if (ns.radio.activeKey()) ns.radio.stop();
             ns.kuran?.dispose();
             ns.seri?.dispose();
+            ns.nurListe?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.ENDED) {
             finishTrack(true);

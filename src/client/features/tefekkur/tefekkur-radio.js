@@ -200,6 +200,7 @@
         ns.ilahi?.dispose();
         ns.kuran?.dispose();
         ns.seri?.dispose();
+        ns.nurListe?.dispose();
         window.RoTaKipVideoMini?.close();
         state.activeKey = key;
         setStatus('loading');

@@ -319,4 +319,65 @@
     <ul id="tefekkurSeriList" class="tefekkur-ilahi-list"></ul>
     <p id="tefekkurSeriNoResult" class="tefekkur-ilahi-empty" role="status" hidden>Aradığınız bölüm bulunamadı.</p>
   </section>
+
+  <section class="tefekkur-view" data-view="nur" aria-labelledby="tefekkurNurTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurNurTitle">Nur Penceresi</h4>
+    </header>
+
+    <label class="tefekkur-kuran-search tefekkur-ilahi-search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="tefekkurNurSearch" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" placeholder="Video, konu ya da hoca ara" aria-label="Video, konu ya da hoca ara">
+      <button type="button" id="tefekkurNurSearchClear" class="tefekkur-ilahi-search-clear" aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </label>
+    <button type="button" id="tefekkurNurResume" class="tefekkur-kuran-resume" hidden></button>
+    <div id="tefekkurNurTabs" class="tefekkur-ilahi-tabs tefekkur-nur-tabs" role="group" aria-label="Kategoriler">
+      <button type="button" data-nur-tab="kitaplar" aria-pressed="true">Kitaplar</button>
+      <button type="button" data-nur-tab="konular" aria-pressed="false">Konular</button>
+      <button type="button" data-nur-tab="hocalar" aria-pressed="false">Hocalar</button>
+      <button type="button" data-nur-tab="bizden" aria-pressed="false">Bizden</button>
+    </div>
+    <div id="tefekkurNurContent"></div>
+    <p class="tefekkur-risale-source">Kaynak: sorularlarisale.com · Nur Penceresi</p>
+  </section>
+
+  <section class="tefekkur-view" data-view="nur-liste" aria-labelledby="tefekkurNurListeTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurNurListeTitle">Nur Penceresi</h4>
+      <button type="button" id="tefekkurNurMenu" class="tefekkur-ilahi-menu-open" aria-label="Seçenekler" title="Seçenekler" aria-haspopup="dialog"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+    </header>
+
+    <div id="tefekkurNurDeck" class="tefekkur-ilahi-deck tefekkur-nur-deck" hidden>
+      <div id="tefekkurNurSlot" class="tefekkur-ilahi-slot"></div>
+      <div class="tefekkur-ilahi-info" aria-live="polite">
+        <h5 id="tefekkurNurTrackTitle"></h5>
+        <p id="tefekkurNurTrackMeta"></p>
+      </div>
+      <div id="tefekkurNurTags" class="tefekkur-nur-tags" role="group" aria-label="Videonun kategorileri"></div>
+      <div class="tefekkur-ilahi-actions">
+        <div class="tefekkur-ilahi-reactions" role="group" aria-label="Video işlemleri">
+          <button type="button" id="tefekkurNurShare" class="tefekkur-kuran-action" title="Paylaş"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Paylaş</span></button>
+        </div>
+        <div class="tefekkur-ilahi-transport" role="group" aria-label="Oynatma kontrolleri">
+          <button type="button" id="tefekkurNurPrev" aria-label="Önceki video"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+          <button type="button" id="tefekkurNurToggle" class="is-main" aria-label="Oynat"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+          <button type="button" id="tefekkurNurNext" aria-label="Sonraki video"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <nav id="tefekkurNurPath" class="tefekkur-nur-path" aria-label="Kategori yolu" hidden></nav>
+    <div id="tefekkurNurSubsRow" class="tefekkur-nur-subs-row" hidden>
+      <div id="tefekkurNurSubs" class="tefekkur-nur-subs" role="group" aria-label="Alt başlıklar"></div>
+      <button type="button" class="tefekkur-nur-arrow is-prev" data-nur-scroll="-1" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></button>
+      <button type="button" class="tefekkur-nur-arrow is-next" data-nur-scroll="1" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="tefekkur-nur-bar">
+      <p id="tefekkurNurCount" class="tefekkur-nur-count" role="status"></p>
+      <button type="button" id="tefekkurNurFilter" class="tefekkur-nur-filter" aria-haspopup="dialog" hidden><span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+    </div>
+    <ul id="tefekkurNurList" class="tefekkur-ilahi-list"></ul>
+  </section>
 </div>

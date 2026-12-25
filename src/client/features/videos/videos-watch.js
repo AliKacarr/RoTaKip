@@ -126,6 +126,7 @@
         if (tefekkur.ilahiPlayer?.exists()) tefekkur.ilahi?.dispose();
         tefekkur.kuran?.dispose();
         tefekkur.seri?.dispose();
+        tefekkur.nurListe?.dispose();
     }
 
     const watch = {

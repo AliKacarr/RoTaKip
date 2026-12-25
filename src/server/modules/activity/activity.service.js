@@ -31,10 +31,10 @@ const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader', 'zikirmat
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
-const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale']);
+const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale', 'nur', 'nur-liste']);
 const TEFEKKUR_SECTIONS = new Set([
   'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'podcast', 'siyer', 'dort-halife',
-  'kirmizi-asa', 'risale-dinle', 'kaydedilenler'
+  'kirmizi-asa', 'nur-penceresi', 'risale-dinle', 'kaydedilenler'
 ]);
 /** Dinle › Risale-i Nur kitapları (tefekkur-core.js 'risale-dinle' kitaplar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_BOOKS = [

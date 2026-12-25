@@ -23,6 +23,8 @@
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
         // Siyer, Dört Halife, Kırmızı Asa, Podcast ve Risale-i Nur kitaplarında (Dinle) kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
         'rotakip:tefekkur-seri': { remote: 'tefekkur-seri', delayMs: 30000 },
+        // Nur Penceresi videolarında kalınan yer; features/tefekkur/tefekkur-nur-liste.js yazar.
+        'rotakip:tefekkur-nur': { remote: 'tefekkur-nur', delayMs: 30000 },
         // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.
         'rotakip:books:positions': { remote: 'books-positions', delayMs: 15000 },
         'rotakip:books:marks': { remote: 'books-marks', delayMs: 2000 },

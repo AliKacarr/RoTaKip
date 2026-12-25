@@ -6,9 +6,11 @@ const {
 } = require('./tefekkur.service');
 
 function registerTefekkurRoutes(app, {
+  getNurOverview,
   getTefekkurPodcast,
   ilahiReportLimiter,
   ilahiSuggestionLimiter,
+  listNurVideos,
   listTefekkurIlahiler,
   listTefekkurImages,
   listTefekkurRadios,
@@ -71,6 +73,37 @@ function registerTefekkurRoutes(app, {
     } catch (error) {
       console.error('Podcast bölümleri yüklenemedi:', error);
       return res.status(500).json({ success: false, message: 'Bölümler yüklenemedi' });
+    }
+  });
+
+  // Nur Penceresi: kategoriler ve bir kategorinin ya da aramanın videoları.
+  app.get('/api/tefekkur/nur-penceresi', async (req, res) => {
+    try {
+      const overview = await getNurOverview();
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.json({ success: true, ...overview });
+    } catch (error) {
+      console.error('Nur Penceresi kategorileri yüklenemedi:', error);
+      return res.status(500).json({ success: false, message: 'Videolar yüklenemedi' });
+    }
+  });
+
+  app.get('/api/tefekkur/nur-penceresi/videolar', async (req, res) => {
+    const text = name => (typeof req.query[name] === 'string' ? req.query[name] : '');
+    try {
+      const result = await listNurVideos({
+        kategori: text('kategori'),
+        suz: text('suz'),
+        ara: text('ara'),
+        video: text('video'),
+        offset: text('offset')
+      });
+      if (!result) return res.status(400).json({ success: false, message: 'Kategori ya da arama geçersiz' });
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      console.error('Nur Penceresi videoları yüklenemedi:', error);
+      return res.status(500).json({ success: false, message: 'Videolar yüklenemedi' });
     }
   });
 

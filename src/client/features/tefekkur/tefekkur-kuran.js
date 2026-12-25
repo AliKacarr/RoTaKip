@@ -522,6 +522,7 @@
             if (ns.radio.activeKey()) ns.radio.stop();
             if (ns.ilahiPlayer.exists()) ns.ilahi?.dispose();
             ns.seri?.dispose();
+            ns.nurListe?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();

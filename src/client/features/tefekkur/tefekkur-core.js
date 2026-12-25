@@ -75,6 +75,7 @@
         siyer: { label: 'Siyer', kind: 'seri' },
         'dort-halife': { label: 'Dört Halife', kind: 'seri' },
         'kirmizi-asa': { label: 'Kırmızı Asa', kind: 'seri' },
+        'nur-penceresi': { label: 'Nur Penceresi', kind: 'nur' },
         kaydedilenler: { label: 'Kaydedilenler', kind: 'saved' }
     });
 

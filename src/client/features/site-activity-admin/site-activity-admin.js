@@ -261,6 +261,7 @@ function createRefreshButton(button) {
           siyer: 'Siyer',
           'dort-halife': 'Dört Halife',
           'kirmizi-asa': 'Kırmızı Asa',
+          'nur-penceresi': 'Nur Penceresi',
           'risale-dinle': 'Risale-i Nur (dinle)',
           kaydedilenler: 'Kaydedilenler',
           kible: 'Kıble',

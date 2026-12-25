@@ -56,6 +56,7 @@ const inspirationModels = require('./modules/inspiration/inspiration.models');
 const inspirationService = require('./modules/inspiration/inspiration.service');
 const { registerInspirationRoutes } = require('./modules/inspiration/inspiration.routes');
 const { createIlahiService } = require('./modules/inspiration/ilahi.service');
+const { createNurPenceresiService } = require('./modules/inspiration/nur-penceresi.service');
 const { createPodcastService } = require('./modules/inspiration/podcast.service');
 const { registerTefekkurRoutes } = require('./modules/inspiration/tefekkur.routes');
 const { createTefekkurService } = require('./modules/inspiration/tefekkur.service');
@@ -111,6 +112,7 @@ const mosqueService = createMosqueService({ findProvinceMosques: createMosqueFin
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
 const podcastService = createPodcastService({ ...createPodcastReader(), getCollection: getContentCollection, publicPath });
+const nurPenceresiService = createNurPenceresiService({ getCollection: getContentCollection });
 const videoService = createVideoService({ getCollection: getContentCollection });
 const videoSearchService = createVideoSearchService({ getCollection: getContentCollection });
 const videoCommentService = createVideoCommentService({ getCollection: getContentCollection });
@@ -161,6 +163,7 @@ const routeDependencies = {
   ...habitWidgetService,
   ...ilahiService,
   ...podcastService,
+  ...nurPenceresiService,
   ...mosqueService,
   ...inactiveMemberPolicy,
   ...invitationService,
