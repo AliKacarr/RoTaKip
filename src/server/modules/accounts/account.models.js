@@ -75,6 +75,8 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'books-collections': 64 * 1024,
   'books-time': 4096,
   'articles-recent': 16 * 1024,
+  // Tesbihat › Kazalar: sayılar, aylık toplamlar ve en çok 400 geçmiş kaydı.
+  kazalar: 128 * 1024,
   'cookie-consent': 1024
 });
 

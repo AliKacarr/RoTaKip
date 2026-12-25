@@ -235,6 +235,10 @@ function createRefreshButton(button) {
             return 'Tesbihat: Camiler açıldı';
           case 'dini-gunler':
             return 'Tesbihat: Dini Günler açıldı';
+          case 'kazalar':
+            return 'Tesbihat: Kazalar açıldı';
+          case 'asri-serifler':
+            return 'Tesbihat: Aşr-ı Şerifler açıldı';
           default:
             return 'Tesbihat sekmesi açıldı';
         }

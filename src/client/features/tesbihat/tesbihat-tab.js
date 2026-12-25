@@ -13,11 +13,13 @@
     const CURRENT_VAKIT = 'simdi';
     // Bildirim ayarları › Sorun giderme: /tesbihat?bildirimler=sorun-giderme (tesbihat-health.js).
     const HEALTH_PARAM = 'sorun-giderme';
-    // Araçlar: /tesbihat?arac=zikirmatik|kible|imsakiye|camiler|dini-gunler. Görünümler `.tesbihat-tool-page` içindedir (ortak stiller
-    // tesbihat-tool-page.css); modüller (tesbihat-zikirmatik.js, -kible.js, -imsakiye.js, -camiler.js, -dini-gunler.js) bu
+    // Araçlar: /tesbihat?arac=zikirmatik|kible|imsakiye|camiler|dini-gunler|kazalar|asri-serifler.
+    // Görünümler `.tesbihat-tool-page` içindedir (ortak stiller
+    // tesbihat-tool-page.css); modüller (tesbihat-zikirmatik.js, -kible.js, -imsakiye.js, -camiler.js, -dini-gunler.js, -kazalar.js, -asri-serifler.js) bu
     // ad alanına kayıtlıdır ve tesbihat-utils.js'in yardımcılarını (toast, onay, ortak alttan açılan panel) kullanır. Eski /tefekkur?bolum=<araç>
     // adresleri buraya yönlendirilir (sunucu: pages/page.routes.js, kabuk: route-config.js legacyRedirectPath).
-    const TOOLS = Object.freeze(['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler']);
+    // Aracın kendi alt sayfası olabilir: Aşr-ı Şerifler'de `&asir=<aşır>` o aşrın okuma görünümüdür (`item`); geri oku araca döner.
+    const TOOLS = Object.freeze(['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']);
 
     function currentVakitKey() {
         const schedule = ns.schedule.snapshot().schedule;
@@ -36,7 +38,11 @@
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
         const params = new URLSearchParams(window.location.search);
         if (params.has('konum')) return { view: 'location' };
-        if (TOOLS.includes(params.get('arac'))) return { view: 'tool', tool: params.get('arac') };
+        const tool = params.get('arac');
+        if (TOOLS.includes(tool)) {
+            const item = params.get('asir');
+            return ns[tool]?.hasItem?.(item) ? { view: 'tool', tool, item } : { view: 'tool', tool };
+        }
         if (params.has('bildirimler')) {
             return params.get('bildirimler') === HEALTH_PARAM && ns.health?.isAvailable() ? { view: 'health' } : { view: 'settings' };
         }
@@ -50,7 +56,10 @@
 
     function routeUrl(route) {
         if (route.view === 'location') return `${TAB_PATH}?konum`;
-        if (route.view === 'tool') return `${TAB_PATH}?arac=${encodeURIComponent(route.tool)}`;
+        if (route.view === 'tool') {
+            const item = route.item ? `&asir=${encodeURIComponent(route.item)}` : '';
+            return `${TAB_PATH}?arac=${encodeURIComponent(route.tool)}${item}`;
+        }
         if (route.view === 'settings') return `${TAB_PATH}?bildirimler`;
         if (route.view === 'health') return `${TAB_PATH}?bildirimler=${HEALTH_PARAM}`;
         if (route.view === 'reader') {
@@ -63,6 +72,7 @@
         // Ana ekrandaki konum adından açılan seçim ana ekrana döner. Bunun dışında uygulamada Ayarlar sayfasından,
         // web sitesinde ana ekrandaki Ayarlar panelinden açılır.
         if (route?.from) return { view: route.from };
+        if (route?.item) return { view: 'tool', tool: route.tool };
         const fromSettings = route?.view === 'health' || (route?.view === 'location' && ns.settings.isAvailable());
         return { view: fromSettings ? 'settings' : 'home' };
     }
@@ -115,8 +125,8 @@
         page.querySelectorAll(':scope > .tesbihat-tool-view').forEach(view => {
             view.hidden = view.dataset.view !== route.tool;
         });
-        TOOLS.filter(tool => tool !== route.tool).forEach(tool => ns[tool].hide?.());
-        if (route.view === 'tool') await ns[route.tool].show();
+        TOOLS.filter(tool => tool !== route.tool).forEach(tool => ns[tool]?.hide?.());
+        if (route.view === 'tool') await ns[route.tool]?.show(route.item);
     }
 
     function isNotificationTransition(route) {
@@ -204,7 +214,7 @@
         ns.daily.init();
         ns.locationPicker.init();
         ns.reader.init();
-        TOOLS.forEach(tool => ns[tool].init());
+        TOOLS.forEach(tool => ns[tool]?.init());
         document.querySelector('.tesbihat-page').addEventListener('click', event => {
             if (event.target.closest('[data-back]')) {
                 ns.back();
@@ -255,7 +265,7 @@
         },
         destroy() {
             ns.reader.leave();
-            TOOLS.forEach(tool => ns[tool].hide?.());
+            TOOLS.forEach(tool => ns[tool]?.hide?.());
             ns.schedule.stop();
         }
     };

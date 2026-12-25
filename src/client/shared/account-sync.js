@@ -31,6 +31,8 @@
         'rotakip:books:time': { remote: 'books-time', delayMs: 30000 },
         // Son açılan makaleler ([{ key, title, category, progress, at }]); features/articles/articles.js yazar.
         'rotakip:articles:recent': { remote: 'articles-recent', delayMs: 15000 },
+        // Kaza sayıları, geçmişi ve istatistikleri; features/tesbihat/tesbihat-kazalar.js yazar (biçim: tesbihat-kazalar-data.js).
+        'rotakip:kazalar': { remote: 'kazalar', delayMs: 3000 },
         // Çerez onayı kararı ({ consent, date }); shared/cookies.js yazar ve dinler.
         'rotakip:cookie-consent': { remote: 'cookie-consent', delayMs: 500 }
     });

@@ -125,7 +125,7 @@ const bundles = {
   },
   tesbihat: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tesbihat'),
-    css: ['../../shared/bottom-sheet.css', 'tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'tesbihat-tools.css', 'tesbihat-tool-page.css', 'tesbihat-zikirmatik.css', 'tesbihat-kible.css', 'tesbihat-imsakiye.css', 'tesbihat-camiler.css', 'tesbihat-dini-gunler.css', 'location-picker.css', 'tesbihat-reader.css', 'tesbihat-settings.css', '../../shared/share-studio.css'],
+    css: ['../../shared/bottom-sheet.css', 'tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'tesbihat-tools.css', 'tesbihat-tool-page.css', 'tesbihat-zikirmatik.css', 'tesbihat-kible.css', 'tesbihat-imsakiye.css', 'tesbihat-camiler.css', 'tesbihat-dini-gunler.css', 'tesbihat-kazalar.css', 'tesbihat-asri-serifler.css', 'location-picker.css', 'tesbihat-reader.css', 'tesbihat-settings.css', '../../shared/share-studio.css'],
     // Günün Ayeti kartının paylaşım görseli ve penceresi Tefekkür ile ortaktır (shared/quote-card.js, share-studio.js).
     js: [
       '../../shared/quote-card.js',
@@ -147,6 +147,9 @@ const bundles = {
       'tesbihat-camiler.js',
       'tesbihat-dini-gunler-data.js',
       'tesbihat-dini-gunler.js',
+      'tesbihat-kazalar-data.js',
+      'tesbihat-kazalar.js',
+      'tesbihat-asri-serifler.js',
       'tesbihat-tab.js'
     ]
   },

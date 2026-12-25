@@ -1,0 +1,679 @@
+/* --- Kazalar ------------------------------------------------------------------------------ */
+.tesbihat-kazalar-bar {
+    display: block;
+    flex: 1 1 auto;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--section-color) 16%, #fff);
+}
+
+.tesbihat-kazalar-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--section-color);
+    transition: width 0.25s ease;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-actions button,
+.tesbihat-tool-page .tesbihat-kazalar-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 14px;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-actions button:hover,
+.tesbihat-tool-page .tesbihat-kazalar-add:hover {
+    background: var(--section-tint);
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-add {
+    width: 100%;
+    margin-top: 8px;
+    border-style: dashed;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-heading {
+    margin: 18px 4px 8px;
+    color: var(--section-dark);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* --- Kaza satırları --- */
+.tesbihat-tool-page .tesbihat-kazalar-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 10px 8px 0;
+    border: 1px solid var(--tf-border);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-open {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 0 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-open :is(strong, small) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-open strong {
+    color: var(--tf-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-open small {
+    color: var(--tf-muted);
+    font-size: 13px;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-count {
+    flex: 0 0 auto;
+    min-width: 72px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-kazalar-row.is-clear .tesbihat-kazalar-count {
+    color: var(--tf-muted);
+    background: #f1f3f6;
+}
+
+.tesbihat-kazalar-step {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 50%;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    /* Art arda dokunurken sayfa yakınlaşmasın. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s ease, transform 0.12s ease;
+}
+
+/* Asıl iş kılınan kazayı işlemek: − düğmesi dolu. */
+.tesbihat-kazalar-step[data-kaza-step="-1"] {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tesbihat-kazalar-step:active {
+    transform: scale(0.92);
+}
+
+.tesbihat-kazalar-step:disabled {
+    border-color: #e2e5ea;
+    color: #9aa1ab;
+    background: #f1f3f6;
+    cursor: default;
+    transform: none;
+}
+
+.tesbihat-tool-page [data-section="kazalar"] :is(.tesbihat-kazalar-actions, .tesbihat-kazalar-list, .tesbihat-kazalar-add) :is(button):focus-visible,
+.tesbihat-tool-page .tesbihat-kazalar-add:focus-visible,
+.tesbihat-tool-sheet.is-kazalar .rk-sheet-body button:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 2px;
+}
+
+/* --- Paneller: sayaç, geçmiş, hesaplama, istatistikler --- */
+.tesbihat-tool-sheet.is-kazalar .rk-sheet-body button {
+    font-family: inherit;
+}
+
+/* Sitenin genel h3 kuralı alt çizgi ve büyük punto verir (shell/base.css). */
+.tesbihat-tool-sheet.is-kazalar .tesbihat-kazalar-subtitle {
+    margin: 20px 0 8px;
+    padding: 0;
+    border: 0;
+    color: #111;
+    font-size: 17px !important;
+    font-weight: 700;
+}
+
+.tesbihat-tool-sheet.is-kazalar .rk-sheet-body > .tesbihat-kazalar-subtitle:first-child {
+    margin-top: 6px;
+}
+
+.tesbihat-kazalar-empty,
+.tesbihat-kazalar-help {
+    margin: 0;
+    color: #5b6472;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.tesbihat-kazalar-counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--section-tint);
+}
+
+.tesbihat-kazalar-counter .tesbihat-kazalar-step {
+    width: 64px;
+    height: 64px;
+    font-size: 22px;
+}
+
+.tesbihat-kazalar-counter label {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.tesbihat-kazalar-counter input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px dashed color-mix(in srgb, var(--section-color) 45%, #fff);
+    color: var(--section-dark);
+    background: transparent;
+    font: inherit;
+    font-size: 44px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.tesbihat-kazalar-counter input:focus {
+    outline: none;
+    border-bottom: 2px solid var(--section-color);
+}
+
+.tesbihat-kazalar-counter small {
+    margin-top: 6px;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-counter-hint {
+    margin: 8px 0 0;
+    color: #5b6472;
+    font-size: 14px;
+    text-align: center;
+}
+
+.tesbihat-kazalar-history,
+.tesbihat-kazalar-others {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-kazalar-history li,
+.tesbihat-kazalar-others li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e8eaee;
+}
+
+.tesbihat-kazalar-history li:last-child,
+.tesbihat-kazalar-others li:last-child {
+    border-bottom: 0;
+}
+
+.tesbihat-kazalar-history li > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tesbihat-kazalar-history strong {
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-history [data-type="done"] strong {
+    color: var(--section-dark);
+}
+
+.tesbihat-kazalar-history small {
+    color: #5b6472;
+    font-size: 14px;
+}
+
+.tesbihat-kazalar-history button,
+.tesbihat-kazalar-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    color: #475569;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tesbihat-kazalar-history button:hover {
+    background: #f1f3f6;
+}
+
+.tesbihat-kazalar-link.is-danger {
+    margin-top: 14px;
+    color: #b91c1c;
+    font-size: 16px;
+}
+
+.tesbihat-kazalar-link.is-danger:hover {
+    background: #fdeceb;
+}
+
+/* --- Formlar --- */
+.tesbihat-kazalar-privacy {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 4px 0 0;
+    color: #5b6472;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.tesbihat-kazalar-privacy i {
+    margin-top: 4px;
+    color: var(--section-color);
+}
+
+.tesbihat-kazalar-choice {
+    min-width: 0;
+    margin: 18px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.tesbihat-kazalar-choice legend {
+    padding: 0;
+    color: #111;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.tesbihat-kazalar-choice p {
+    margin: 2px 0 0;
+    color: #5b6472;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tesbihat-kazalar-choice > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.tesbihat-kazalar-choice label {
+    position: relative;
+    cursor: pointer;
+}
+
+.tesbihat-kazalar-choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.tesbihat-kazalar-choice label span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 6px 8px;
+    border: 1.5px solid #d4d8df;
+    border-radius: 12px;
+    color: #334155;
+    background: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.tesbihat-kazalar-choice input:checked + span {
+    border-color: var(--section-color);
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-weight: 700;
+}
+
+.tesbihat-kazalar-choice input:focus-visible + span {
+    outline: 3px solid var(--section-color);
+    outline-offset: 2px;
+}
+
+.tesbihat-kazalar-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.tesbihat-kazalar-form [hidden] {
+    display: none;
+}
+
+.tesbihat-kazalar-fields > :only-child {
+    grid-column: 1 / -1;
+}
+
+.tesbihat-kazalar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1.5px solid #d4d8df;
+    border-radius: 12px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.tesbihat-kazalar-field input:focus {
+    border-color: var(--section-color);
+    outline: none;
+}
+
+.tesbihat-kazalar-number {
+    position: relative;
+    display: block;
+}
+
+.tesbihat-kazalar-number input {
+    padding-right: 48px;
+}
+
+.tesbihat-kazalar-number small {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: #5b6472;
+    font-size: 15px;
+    font-weight: 500;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tesbihat-kazalar-form > .tesbihat-kazalar-help {
+    margin: 18px 0;
+}
+
+.tesbihat-kazalar-error {
+    margin: 8px 0 0;
+    color: #b91c1c;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-primary {
+    min-height: 48px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 14px;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-kazalar-primary:hover {
+    background: var(--section-dark);
+}
+
+.tesbihat-kazalar-primary:disabled {
+    color: #6b7280;
+    background: #e5e7eb;
+    cursor: default;
+}
+
+.tesbihat-kazalar-form > .tesbihat-kazalar-primary {
+    width: 100%;
+    margin-top: 14px;
+}
+
+/* Sonuç, form kayarken panelin altında görünür kalır. */
+.tesbihat-tool-sheet.is-kazalar .rk-sheet-body:has(.tesbihat-kazalar-result) {
+    /* Odaklanan alan sonuç çubuğunun altında kalmasın. */
+    scroll-padding-bottom: 110px;
+}
+
+.tesbihat-kazalar-result {
+    position: sticky;
+    bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 -20px calc(-20px - env(safe-area-inset-bottom, 0px));
+    padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #e3e6eb;
+    border-radius: 0 0 22px 22px;
+    background: #fff;
+}
+
+.tesbihat-kazalar-result > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tesbihat-kazalar-result strong {
+    color: var(--section-dark);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.tesbihat-kazalar-result small {
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.tesbihat-kazalar-result[data-tone="error"] :is(strong, small) {
+    color: #b91c1c;
+}
+
+.tesbihat-kazalar-result .tesbihat-kazalar-primary {
+    flex: 0 0 auto;
+}
+
+/* --- İstatistikler --- */
+.tesbihat-kazalar-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.tesbihat-kazalar-tiles div {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--section-tint);
+}
+
+.tesbihat-kazalar-tiles dt {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-tiles dd {
+    margin: 0;
+    color: var(--section-dark);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.tesbihat-kazalar-tiles dd small {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-bars {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.tesbihat-kazalar-bars div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tesbihat-kazalar-bars dt {
+    flex: 0 0 56px;
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tesbihat-kazalar-bars dd {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.tesbihat-kazalar-bars strong {
+    flex: 0 0 52px;
+    color: #111;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.tesbihat-kazalar-bars .is-zero strong {
+    color: #5b6472;
+    font-weight: 500;
+}
+
+.tesbihat-kazalar-others li {
+    color: #334155;
+    font-size: 16px;
+}
+
+@media (max-width: 480px) {
+    .tesbihat-tool-page .tesbihat-kazalar-row {
+        gap: 6px;
+        padding-right: 8px;
+    }
+
+    .tesbihat-tool-page .tesbihat-kazalar-open {
+        padding-left: 14px;
+    }
+
+    .tesbihat-tool-page .tesbihat-kazalar-count {
+        min-width: 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-kazalar-bar i,
+    .tesbihat-kazalar-step {
+        transition: none;
+    }
+}

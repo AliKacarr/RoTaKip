@@ -1,0 +1,327 @@
+/* --- Aşr-ı Şerifler: liste ve okuma ---------------------------------------------------------- */
+.tesbihat-tool-page .tesbihat-asir-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tesbihat-tool-page .tesbihat-asir-list[hidden],
+.tesbihat-tool-page .tesbihat-asir-reader[hidden] {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-asir-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+    padding: 10px 16px;
+    border: 1px solid var(--tf-border);
+    border-left: 6px solid var(--section-color);
+    border-radius: 14px;
+    color: var(--tf-text);
+    background: #fff;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-asir-row:hover {
+    border-color: var(--section-color);
+    background: var(--section-tint);
+}
+
+.tesbihat-tool-page .tesbihat-asir-row > i {
+    flex: 0 0 auto;
+    color: var(--section-color);
+    font-size: 15px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tesbihat-tool-page .tesbihat-asir-name small {
+    display: block;
+    margin-top: 2px;
+    color: var(--tf-muted);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Metin seçimi ve yazı boyutu uzun surelerde de elin altında kalsın. */
+.tesbihat-tool-page .tesbihat-asir-bar {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 8px;
+    border: 1px solid var(--tf-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(36, 50, 70, 0.08);
+}
+
+.tesbihat-tool-page .tesbihat-asir-parts,
+.tesbihat-tool-page .tesbihat-asir-font {
+    display: flex;
+    gap: 6px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-parts {
+    flex: 1 1 auto;
+}
+
+.tesbihat-tool-page .tesbihat-asir-bar button {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 10px;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-asir-parts button {
+    flex: 1 1 0;
+}
+
+.tesbihat-tool-page .tesbihat-asir-parts button[aria-pressed="true"] {
+    border-color: var(--section-color);
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tesbihat-tool-page .tesbihat-asir-bar button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tesbihat-tool-page [data-section="asri-serifler"] :is(a[data-asir], .tesbihat-asir-reader button):focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 2px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-content {
+    --asir-font-scale: 1;
+    padding: 8px 20px;
+    border: 1px solid var(--tf-border);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.tesbihat-tool-page .tesbihat-asir-content p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.tesbihat-tool-page .tesbihat-asir-opening {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--tf-border);
+}
+
+.tesbihat-tool-page .tesbihat-asir-opening p {
+    color: var(--section-dark);
+    text-align: center;
+}
+
+.tesbihat-tool-page .tesbihat-asir-verse {
+    padding: 16px 0;
+}
+
+.tesbihat-tool-page .tesbihat-asir-verse + .tesbihat-asir-verse {
+    border-top: 1px dashed color-mix(in srgb, var(--section-color) 40%, #fff);
+}
+
+/* Yazı tipi tesbihat-reader.css'te tanımlıdır. */
+.tesbihat-tool-page .tesbihat-asir-ar {
+    color: var(--tf-text);
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+    font-size: calc(31px * var(--asir-font-scale));
+    line-height: 2;
+}
+
+.tesbihat-tool-page .tesbihat-asir-okunus {
+    color: var(--section-dark);
+    font-size: calc(19px * var(--asir-font-scale));
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.tesbihat-tool-page .tesbihat-asir-meal {
+    color: #334155;
+    font-size: calc(18px * var(--asir-font-scale));
+    line-height: 1.6;
+}
+
+.tesbihat-tool-page .tesbihat-asir-verse p + p {
+    margin-top: 8px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-no {
+    color: var(--section-color);
+    font-size: 0.8em;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.tesbihat-tool-page .tesbihat-asir-content.is-without-ar .tesbihat-asir-ar,
+.tesbihat-tool-page .tesbihat-asir-content.is-without-okunus .tesbihat-asir-okunus,
+.tesbihat-tool-page .tesbihat-asir-content.is-without-meal .tesbihat-asir-meal {
+    display: none;
+}
+
+/* Yalnız meal açıkken eûzü-besmele satırı ve ortak mealin diğer ayetleri boş kalmasın. */
+.tesbihat-tool-page .tesbihat-asir-content.is-without-ar.is-without-okunus :is(.tesbihat-asir-opening, .tesbihat-asir-verse.is-meal-linked) {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-asir-content.is-flow .tesbihat-asir-verses {
+    padding: 14px 0;
+}
+
+.tesbihat-tool-page .tesbihat-asir-content.is-flow.is-without-okunus .tesbihat-asir-verses {
+    direction: rtl;
+    text-align: justify;
+}
+
+.tesbihat-tool-page .tesbihat-asir-content.is-flow .tesbihat-asir-verse,
+.tesbihat-tool-page .tesbihat-asir-content.is-flow.is-without-okunus .tesbihat-asir-verse .tesbihat-asir-ar,
+.tesbihat-tool-page .tesbihat-asir-content.is-flow.is-without-ar .tesbihat-asir-verse .tesbihat-asir-okunus {
+    display: inline;
+    padding: 0;
+    border: 0;
+}
+
+.tesbihat-tool-page .tesbihat-asir-status {
+    padding: 28px 12px;
+    color: var(--tf-muted);
+    font-size: 17px;
+    text-align: center;
+}
+
+.tesbihat-tool-page .tesbihat-asir-status strong {
+    color: var(--tf-text);
+    font-size: 19px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-status button {
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 12px;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 100px;
+    min-height: 60px;
+    padding: 8px 14px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 35%, #fff);
+    border-radius: 14px;
+    color: var(--section-dark);
+    background: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav a:hover {
+    border-color: var(--section-color);
+    background: var(--section-tint);
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav small {
+    color: var(--tf-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav small i {
+    margin: 0 4px 0 0;
+    color: var(--section-color);
+    font-size: 12px;
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav .is-next {
+    margin-left: auto;
+    text-align: right;
+}
+
+.tesbihat-tool-page .tesbihat-asir-nav .is-next small i {
+    margin: 0 0 0 4px;
+}
+
+@media (max-width: 768px) {
+    .tesbihat-tool-page .tesbihat-asir-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-content {
+        padding: 4px 14px;
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-ar {
+        font-size: calc(28px * var(--asir-font-scale));
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-okunus {
+        font-size: calc(18px * var(--asir-font-scale));
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-meal {
+        font-size: calc(17px * var(--asir-font-scale));
+    }
+}
+
+@media (max-width: 480px) {
+    .tesbihat-tool-page .tesbihat-asir-bar {
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-parts,
+    .tesbihat-tool-page .tesbihat-asir-font {
+        gap: 4px;
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-bar button {
+        min-width: 40px;
+        padding: 0 4px;
+        font-size: 15px;
+    }
+
+    .tesbihat-tool-page .tesbihat-asir-nav a {
+        padding: 8px 10px;
+        font-size: 16px;
+    }
+}

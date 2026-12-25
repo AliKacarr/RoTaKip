@@ -112,6 +112,14 @@
           <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-star-and-crescent"></i></span>
           <span class="tesbihat-tool-name">Dini Günler<small>Kandiller ve bayramlar</small></span>
         </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=kazalar" data-tesbihat-tool="kazalar" style="--tool-color: #a8359c;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+          <span class="tesbihat-tool-name">Kazalar<small>Namaz ve oruç kazaları</small></span>
+        </a></li>
+        <li><a class="tesbihat-tool" href="/tesbihat?arac=asri-serifler" data-tesbihat-tool="asri-serifler" style="--tool-color: #3a7d44;">
+          <span class="tesbihat-tool-icon" aria-hidden="true"><i class="fa-solid fa-book-quran"></i></span>
+          <span class="tesbihat-tool-name">Aşr-ı Şerifler<small>Kur'an'dan seçme ayetler</small></span>
+        </a></li>
       </ul>
     </section>
 
@@ -482,6 +490,111 @@
 
       <div id="tesbihatDiniGunlerYears" class="tesbihat-dini-gunler-years" role="group" aria-label="Yıl seçimi"></div>
       <ul id="tesbihatDiniGunlerList" class="tesbihat-dini-gunler-list"></ul>
+    </section>
+
+    <section class="tesbihat-tool-view" data-view="kazalar" data-section="kazalar" aria-labelledby="tesbihatKazalarTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Tesbihat'a dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatKazalarTitle">Kazalar</h4>
+          <p>Namaz ve oruç kazaları</p>
+        </div>
+        <div class="tesbihat-tool-actions" role="group" aria-label="Kaza seçenekleri">
+          <button type="button" data-kaza-action="clear" aria-label="Tümünü sil" title="Tümünü sil"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+        </div>
+      </header>
+
+      <div class="tesbihat-kazalar-actions">
+        <button type="button" data-kaza-action="calculate" aria-haspopup="dialog"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>Hesapla</span></button>
+        <button type="button" data-kaza-action="stats" aria-haspopup="dialog"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>İstatistikler</span></button>
+      </div>
+
+      <h5 id="tesbihatKazalarPrayersTitle" class="tesbihat-kazalar-heading">Namaz kazaları</h5>
+      <ul id="tesbihatKazalarPrayers" class="tesbihat-kazalar-list" aria-labelledby="tesbihatKazalarPrayersTitle"></ul>
+      <h5 id="tesbihatKazalarFastTitle" class="tesbihat-kazalar-heading">Oruç kazaları</h5>
+      <ul id="tesbihatKazalarFast" class="tesbihat-kazalar-list" aria-labelledby="tesbihatKazalarFastTitle"></ul>
+      <h5 id="tesbihatKazalarOthersTitle" class="tesbihat-kazalar-heading">Diğer kazalar</h5>
+      <ul id="tesbihatKazalarOthers" class="tesbihat-kazalar-list" aria-labelledby="tesbihatKazalarOthersTitle"></ul>
+      <button type="button" class="tesbihat-kazalar-add" data-kaza-action="add" aria-haspopup="dialog"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Kaza ekle</span></button>
+
+      <aside class="tesbihat-tool-note">
+        <span class="tesbihat-tool-note-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span>
+        <p>Bir kaza kıldığınızda − düğmesine, borcunuza yeni bir kaza eklerken + düğmesine dokunun. Vaktin adına ya da sayısına dokunarak elle düzenleyebilir, geçmişi görebilirsiniz. Kayıtlarınızı diğer kullanıcılar göremez.</p>
+      </aside>
+    </section>
+
+    <!-- Liste sabittir; ayetler /asri-serifler.json'dan gelir (scripts/import-asri-serifler.js). -->
+    <section class="tesbihat-tool-view" data-view="asri-serifler" data-section="asri-serifler" aria-labelledby="tesbihatAsriSeriflerTitle" hidden>
+      <header class="tesbihat-tool-header">
+        <button type="button" class="tesbihat-tool-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="tesbihat-tool-header-titles">
+          <h4 id="tesbihatAsriSeriflerTitle">Aşr-ı Şerifler</h4>
+          <p id="tesbihatAsriSeriflerSubtitle">Kur'an'dan seçme ayetler</p>
+        </div>
+      </header>
+
+      <ul id="tesbihatAsirList" class="tesbihat-asir-list" aria-label="Aşr-ı şerifler">
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=layestevi" data-asir="layestevi">
+          <span class="tesbihat-asir-name">Layestevî<small>Haşr suresi, 20–24. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=lekad-sadakallahu" data-asir="lekad-sadakallahu">
+          <span class="tesbihat-asir-name">Lekad Sadakallâhu<small>Fetih suresi, 27–28. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=levenzelna" data-asir="levenzelna">
+          <span class="tesbihat-asir-name">Levenzelnâ<small>Haşr suresi, 21–24. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=ayetel-kursi" data-asir="ayetel-kursi">
+          <span class="tesbihat-asir-name">Âyetel Kürsî<small>Bakara suresi, 255. ayet</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=amenerrasulu" data-asir="amenerrasulu">
+          <span class="tesbihat-asir-name">Âmenerrasûlü<small>Bakara suresi, 285–286. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=yasin" data-asir="yasin">
+          <span class="tesbihat-asir-name">Yâsîn<small>Yâsîn suresi, 83 ayet</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=isra" data-asir="isra">
+          <span class="tesbihat-asir-name">İsrâ<small>İsrâ suresi, 1–7. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=bakara" data-asir="bakara">
+          <span class="tesbihat-asir-name">Bakara<small>Bakara suresi, 183–186. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=al-i-imran" data-asir="al-i-imran">
+          <span class="tesbihat-asir-name">Âl-i İmrân<small>Âl-i İmrân suresi, 190–194. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=hucurat" data-asir="hucurat">
+          <span class="tesbihat-asir-name">Hucurât<small>Hucurât suresi, 13–18. ayetler</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+        <li><a class="tesbihat-asir-row" href="/tesbihat?arac=asri-serifler&amp;asir=amme" data-asir="amme">
+          <span class="tesbihat-asir-name">Amme (Nebe)<small>Nebe suresi, 40 ayet</small></span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a></li>
+      </ul>
+
+      <div id="tesbihatAsirReader" class="tesbihat-asir-reader" hidden>
+        <div class="tesbihat-asir-bar">
+          <div class="tesbihat-asir-parts" role="group" aria-label="Gösterilecek metinler">
+            <button type="button" data-asir-part="ar" aria-pressed="true">Arapça</button>
+            <button type="button" data-asir-part="okunus" aria-pressed="true">Okunuş</button>
+            <button type="button" data-asir-part="meal" aria-pressed="true">Meal</button>
+          </div>
+          <div class="tesbihat-asir-font" role="group" aria-label="Yazı boyutu">
+            <button type="button" data-asir-font="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A−</button>
+            <button type="button" data-asir-font="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A+</button>
+          </div>
+        </div>
+        <div id="tesbihatAsirContent" class="tesbihat-asir-content" aria-live="polite"></div>
+        <nav id="tesbihatAsirNav" class="tesbihat-asir-nav" aria-label="Diğer aşr-ı şerifler"></nav>
+      </div>
     </section>
   </div>
 </div>

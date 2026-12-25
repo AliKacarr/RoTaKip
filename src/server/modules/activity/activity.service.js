@@ -27,7 +27,7 @@ const ALLOWED_SITE_ACTIONS = new Set([
   BOOK_OPEN_ACTION,
   VIDEO_SECTION_ACTION
 ]);
-const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler']);
+const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']);
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */

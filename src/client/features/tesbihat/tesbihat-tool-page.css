@@ -1,4 +1,4 @@
-/* Tesbihat › Araçlar görünümlerinin ortak parçaları (Zikirmatik, Kıble, İmsakiye, Camiler, Dini Günler):
+/* Tesbihat › Araçlar görünümlerinin ortak parçaları (Zikirmatik, Kıble, İmsakiye, Camiler, Dini Günler, Kazalar, Aşr-ı Şerifler):
    renk değişkenleri, araç rengi, başlık, geri oku, başlık düğmeleri ve bilgi notu. Araçların alttan açılan
    pencereleri uygulamanın ortak panelidir (shared/bottom-sheet.js, `ns.openSheet` → `.tesbihat-tool-sheet`).
    Genişlik ve kenar boşluğunu dıştaki .tesbihat-page verir. */
@@ -38,6 +38,9 @@
 .tesbihat-tool-sheet.is-imsakiye-place { --section-color: #0f7c74; }
 .tesbihat-tool-page [data-section="camiler"] { --section-color: #b7791f; }
 .tesbihat-tool-page [data-section="dini-gunler"] { --section-color: #a8325e; }
+.tesbihat-tool-page [data-section="kazalar"],
+.tesbihat-tool-sheet.is-kazalar { --section-color: #a8359c; }
+.tesbihat-tool-page [data-section="asri-serifler"] { --section-color: #3a7d44; }
 
 .tesbihat-tool-page .tesbihat-tool-view[hidden] {
     display: none !important;

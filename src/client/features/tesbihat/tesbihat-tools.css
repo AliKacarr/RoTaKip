@@ -1,4 +1,5 @@
-/* Vakit panelinin altındaki araç kutuları: Zikirmatik, Tesbihat, Kıble, Camiler, İmsakiye, Dini Günler.
+/* Vakit panelinin altındaki araç kutuları: Zikirmatik, Tesbihat, Kıble, Camiler, İmsakiye, Dini Günler,
+   Kazalar, Aşr-ı Şerifler.
    Her genişlikte ikişerli dizilir.
    Her araç kendi rengini `--tool-color` ile alır (araç görünümünün başlığıyla aynı ton, tesbihat-tool-page.css). */
 .tesbihat-page .tesbihat-tools {

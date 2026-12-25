@@ -59,6 +59,7 @@ const ARTICLE_DETAIL_PATTERN = /^\/api\/articles\/(?!(?:preview|search|offline)$
 const ARTICLE_LIST_MAX_LIMIT = 12;
 const OFFLINE_DATA_URLS = [
   '/esmaulhusna.json',
+  '/asri-serifler.json',
   '/api/prayer-locations',
   ...TEFEKKUR_TEXT_CATEGORIES.map(category => `/api/tefekkur/texts/${category}`)
 ];
@@ -67,6 +68,8 @@ const ARTICLE_FALLBACK_IMAGE = '/images/default-article.png';
 // Okuma sayfasının serif yazı tipi (articles.css `RoTaKip Reader`); internetsiz okurken de aynı görünsün.
 const ARTICLE_READER_FONTS = ['latin-400', 'latin-ext-400', 'latin-700', 'latin-ext-700']
   .map(variant => `/fonts/share/lora-${variant}.woff2`);
+// Arapça metinlerin mushaf hattı (Aşr-ı Şerifler, Tesbihat, Tefekkür, Kitaplık); hiç açılmamış sayfada da hazır olsun.
+const ARABIC_FONT = '/fonts/uthman-taha-naskh-regular.ttf';
 // prayer-schedule.js ile aynı adres biçimi; ay boyu vakitler internetsiz de kullanılabilsin diye 31 gün istenir.
 const prayerTimesUrl = locationId => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`;
 // Tesbihat › İmsakiye ile aynı adres biçimi (tesbihat-imsakiye.js `loadMonth`): bu ayın tablosu internetsiz de açılsın.
@@ -85,6 +88,7 @@ const NETWORK_FIRST_PATTERNS = [
   /^\/fragments\/[\w-]+\.html$/,
   /^\/assets-manifest\.json$/,
   /^\/esmaulhusna\.json$/,
+  /^\/asri-serifler\.json$/,
   /^\/api\/prayer-locations$/,
   /^\/api\/prayer-times$/,
   /^\/api\/tefekkur\/(?:texts|images)\/[\w-]+$/,
@@ -931,6 +935,7 @@ async function warmOfflineContent({ prayerLocationId } = {}) {
     ...OFFLINE_DATA_URLS.map(refresh),
     cacheIfMissing(ARTICLE_FALLBACK_IMAGE),
     ...ARTICLE_READER_FONTS.map(url => cacheIfMissing(url)),
+    cacheIfMissing(ARABIC_FONT),
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerTimesUrl(locationId)) : null,
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerMonthUrl(locationId, istanbulMonthKey())) : null,
     cacheFonts()

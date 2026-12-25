@@ -523,7 +523,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   const tesbihatTools = readPublic('fragments/tesbihat.html');
   assert.deepEqual(
     Array.from(tesbihatTools.matchAll(/class="tesbihat-tool" href="\/tesbihat\?arac=([^"]+)" data-tesbihat-tool="([^"]+)"/g), match => match[1] === match[2] && match[1]),
-    ['zikirmatik', 'kible', 'camiler', 'imsakiye', 'dini-gunler']
+    ['zikirmatik', 'kible', 'camiler', 'imsakiye', 'dini-gunler', 'kazalar', 'asri-serifler']
   );
   // Tesbihat kutusu vaktin tesbihatını açar ve Zikirmatik'in yanındadır.
   assert.match(tesbihatTools, /data-tesbihat-tool="zikirmatik"[\s\S]*?<\/li>\s*<li><a class="tesbihat-tool" href="\/tesbihat\?vakit=simdi" data-tesbihat-current [\s\S]*?data-tesbihat-tool="kible"/);
@@ -540,19 +540,19 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(tesbihatTools, /<div class="tesbihat-view tesbihat-tool-page" data-view="tool" hidden>/);
   assert.deepEqual(
     Array.from(tesbihatTools.matchAll(/class="tesbihat-tool-view" data-view="([^"]+)" data-section="\1"/g), match => match[1]),
-    ['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler']
+    ['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']
   );
   // Tefekkür'ün sınıfları ve ad alanı araçlarda geçmez (yalnız kullanıcı verisi korunsun diye eski kayıt anahtarları).
-  ['zikirmatik', 'kible-math', 'kible', 'imsakiye', 'camiler', 'dini-gunler-data', 'dini-gunler'].forEach(tool => {
+  ['zikirmatik', 'kible-math', 'kible', 'imsakiye', 'camiler', 'dini-gunler-data', 'dini-gunler', 'kazalar-data', 'kazalar', 'asri-serifler'].forEach(tool => {
     assert.doesNotMatch(readClient(`features/tesbihat/tesbihat-${tool}.js`).replace(/rotakip:tefekkur-[a-z-]+/g, ''), /tefekkur|RoTaKipTefekkur/);
   });
-  ['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'tool-page'].forEach(tool => {
+  ['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler', 'tool-page'].forEach(tool => {
     assert.doesNotMatch(readClient(`features/tesbihat/tesbihat-${tool}.css`), /\.tefekkur-/);
   });
   assert.doesNotMatch(tesbihatTools, /class="[^"]*tefekkur-/);
   assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.openSheet = function openSheet[\s\S]*?window\.RoTaKipBottomSheet\.open\(/);
   assert.doesNotMatch(readClient('features/tefekkur/tefekkur-base.css'), /zikirmatik|kible|imsakiye|camiler|dini-gunler/);
-  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /const TOOLS = Object\.freeze\(\['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler'\]\)/);
+  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /const TOOLS = Object\.freeze\(\['zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler'\]\)/);
   // Eski /tefekkur?bolum=<araç> adresleri (ana ekran araçları, eski uygulama) hem kabukta hem sunucuda yönlendirilir.
   assert.match(readPublic('app/route-config.js'), /TESBIHAT_TOOLS = Object\.freeze\(\['zikirmatik', 'kible', 'imsakiye', 'camiler'\]\)[\s\S]*?export function legacyRedirectPath/);
   assert.match(readServer('modules/pages/page.routes.js'), /app\.get\('\/tefekkur'[\s\S]*?res\.redirect\(301, `\/tesbihat\?arac=\$\{section\}`\)/);
@@ -577,8 +577,34 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/tesbihat/tesbihat-imsakiye.css'), /thead th\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/);
   assert.match(readClient('features/tesbihat/tesbihat-imsakiye.js'), /\/api\/prayer-times\?locationId=\$\{encodeURIComponent\(locationId\)\}&month=\$\{monthKey\}/);
   assert.match(readPublic('offline-worker.js'), /prayerMonthUrl = \(locationId, month\) => `\/api\/prayer-times\?locationId=\$\{encodeURIComponent\(locationId\)\}&month=\$\{month\}`/);
+  // Kazalar: vakitler, oruç ve eklenen kazalar ayrı başlıklarda; kayıt girişli hesaba eşitlenir.
+  assert.match(tesbihatTools, /data-kaza-action="calculate"[\s\S]*?data-kaza-action="stats"[\s\S]*?id="tesbihatKazalarPrayers"[\s\S]*?id="tesbihatKazalarFast"[\s\S]*?id="tesbihatKazalarOthers"[\s\S]*?data-kaza-action="add"/);
+  assert.match(readClient('shared/account-sync.js'), /'rotakip:kazalar': \{ remote: 'kazalar'/);
+  assert.match(readServer('modules/accounts/account.models.js'), /\bkazalar: \d+ \* 1024/);
+  // Aşr-ı Şerifler: sabit liste veriyle birebir aynı aşırları gösterir; ayet aralıkları eksiksiz ve sıralıdır.
+  const asirData = JSON.parse(readPublic('asri-serifler.json'));
+  assert.deepEqual(
+    Array.from(tesbihatTools.matchAll(/href="\/tesbihat\?arac=asri-serifler&amp;asir=([^"]+)" data-asir="\1">\s*<span class="tesbihat-asir-name">([^<]+)<small>([^<]+)</g), match => match.slice(1)),
+    asirData.passages.map(({ key, name, sureName, from, to }) => {
+      const whole = ['yasin', 'amme'].includes(key);
+      const range = whole ? `${to} ayet` : from === to ? `${from}. ayet` : `${from}–${to}. ayetler`;
+      return [key, name, `${sureName} suresi, ${range}`];
+    })
+  );
+  asirData.passages.forEach(({ key, from, to, ayat }) => {
+    assert.deepEqual(ayat.map(ayah => ayah.n), Array.from({ length: to - from + 1 }, (_, index) => from + index), key);
+    let linkedTo = 0;
+    ayat.forEach(ayah => {
+      assert.ok(ayah.ar && ayah.okunus, `${key} ${ayah.n}`);
+      assert.ok(ayah.meal || ayah.n <= linkedTo, `${key} ${ayah.n} meal`);
+      if (ayah.mealTo) linkedTo = ayah.mealTo;
+    });
+  });
+  assert.match(tesbihatTools, /id="tesbihatAsirReader"[\s\S]*?data-asir-part="ar"[\s\S]*?data-asir-part="okunus"[\s\S]*?data-asir-part="meal"[\s\S]*?id="tesbihatAsirContent"/);
+  assert.match(readPublic('offline-worker.js'), /'\/asri-serifler\.json'/);
+  assert.match(readPublic('offline-worker.js'), /cacheIfMissing\(ARABIC_FONT\)/);
   // Kıble görünümünden çıkınca yön algılayıcısı bırakılır.
-  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /TOOLS\.filter\(tool => tool !== route\.tool\)\.forEach\(tool => ns\[tool\]\.hide\?\.\(\)\)/);
+  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /TOOLS\.filter\(tool => tool !== route\.tool\)\.forEach\(tool => ns\[tool\]\?\.hide\?\.\(\)\)/);
   assert.match(readClient('features/tesbihat/tesbihat-kible.js'), /removeEventListener\(state\.sensor\.type, state\.sensor\.handler\)/);
   // Kur'an-ı Kerim: aynı sahne düzeni; Sureler/Cüzler sekmeleri, ilerleme, devam kartı ve arama listeden önce gelir.
   assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
@@ -1667,7 +1693,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(routeConfig, /tesbihat:\s*\{ scripts:\s*\['tesbihat\.min\.js'\], styles:\s*\['tesbihat\.min\.css'\] \}/);
   assert.match(router, /tesbihat:\s*window\.RoTaKipTesbihatTab/);
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
-  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['\.\.\/\.\.\/shared\/bottom-sheet\.css', 'tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'tesbihat-tools\.css', 'tesbihat-tool-page\.css', 'tesbihat-zikirmatik\.css', 'tesbihat-kible\.css', 'tesbihat-imsakiye\.css', 'tesbihat-camiler\.css', 'tesbihat-dini-gunler\.css', 'location-picker\.css', 'tesbihat-reader\.css', 'tesbihat-settings\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'\.\.\/\.\.\/shared\/bottom-sheet\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-settings\.js',\s*'tesbihat-health\.js',\s*'tesbihat-zikirmatik\.js',\s*'tesbihat-kible-math\.js',\s*'tesbihat-kible\.js',\s*'tesbihat-imsakiye\.js',\s*'tesbihat-camiler\.js',\s*'tesbihat-dini-gunler-data\.js',\s*'tesbihat-dini-gunler\.js',\s*'tesbihat-tab\.js'/);
+  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['\.\.\/\.\.\/shared\/bottom-sheet\.css', 'tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'tesbihat-tools\.css', 'tesbihat-tool-page\.css', 'tesbihat-zikirmatik\.css', 'tesbihat-kible\.css', 'tesbihat-imsakiye\.css', 'tesbihat-camiler\.css', 'tesbihat-dini-gunler\.css', 'tesbihat-kazalar\.css', 'tesbihat-asri-serifler\.css', 'location-picker\.css', 'tesbihat-reader\.css', 'tesbihat-settings\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'\.\.\/\.\.\/shared\/bottom-sheet\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-settings\.js',\s*'tesbihat-health\.js',\s*'tesbihat-zikirmatik\.js',\s*'tesbihat-kible-math\.js',\s*'tesbihat-kible\.js',\s*'tesbihat-imsakiye\.js',\s*'tesbihat-camiler\.js',\s*'tesbihat-dini-gunler-data\.js',\s*'tesbihat-dini-gunler\.js',\s*'tesbihat-kazalar-data\.js',\s*'tesbihat-kazalar\.js',\s*'tesbihat-asri-serifler\.js',\s*'tesbihat-tab\.js'/);
   assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
   assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', 'tefekkur-seri\.css', 'tefekkur-podcast\.css', '\.\.\/\.\.\/shared\/book-cover\.css', 'tefekkur-risale\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
   // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.
