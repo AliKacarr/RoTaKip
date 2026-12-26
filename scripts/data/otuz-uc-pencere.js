@@ -23,7 +23,7 @@ const PENCERELER = Object.freeze([
   { ad: 'Marifetullah\'a Giden 4 Yol', dersler: [{ id: 'w6vz6NUc1XQ' }] },
   { ad: 'Enbiya, Evliya, Asfiya', dersler: [{ id: 'Fh7bo0drgTg' }] },
   { ad: 'İbadet', dersler: [{ id: 'oomThC6iowY' }] },
-  { ad: 'Yardımlaşma', dersler: [{ id: 'gHDiRd1sJSs' }] },
+  { ad: 'Yardımlaşma', dersler: [{ id: 'gHDiRd1sJSs' }, { id: '6gHJ6_w6p80', ad: 'Allah\'ın Yardımını Hissetmek' }] },
   { ad: 'Vahdetteki Kolaylık', dersler: [{ id: '3KayFHl6Iqw' }] },
   { ad: 'Kalıp', dersler: [{ id: 'eY4CxpBNUbI' }] },
   { ad: 'Tesbih', dersler: [{ id: 'gFvxx1_UVlQ' }] },
@@ -51,8 +51,7 @@ const PENCERELER = Object.freeze([
 
 // Listede olup bir pencerenin dersi olmayan videolar.
 const HARIC_DERSLER = Object.freeze({
-  'G_Jlm8jX-X0': 'pencere dersi değil (Sebepler Perdedir)',
-  '6gHJ6_w6p80': '10. pencerenin (Yardımlaşma) ikinci kaydı'
+  'G_Jlm8jX-X0': 'pencere dersi değil (Sebepler Perdedir)'
 });
 
 module.exports = { DERS_LISTESI, HARIC_DERSLER, PENCERELER, SAYFALAR };

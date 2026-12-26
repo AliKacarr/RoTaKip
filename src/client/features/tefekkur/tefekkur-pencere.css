@@ -1,5 +1,5 @@
 /* --- Oku › Kâinat Kitabı: Otuz Üç Pencere ------------------------------------------------------
-   Pencereler kemerlidir; okunan pencerenin ışığı yanar. İlerleme ve devam kartları Kur'an-ı Kerim'inkidir. */
+   Pencereler kemerlidir; okunan pencerenin ışığı yanar. İlerleme kartı Kur'an-ı Kerim'inkidir. */
 .tefekkur-page .tefekkur-pencere-grid {
     display: flex;
     flex-wrap: wrap;
@@ -8,6 +8,110 @@
     margin: 22px 0;
     padding: 0;
     list-style: none;
+}
+
+/* Pencerelerin üstündeki ayetler: kapalıyken tek satırdır, dokununca aşağı doğru açılır. */
+.tefekkur-page .tefekkur-pencere-ayat {
+    margin: 10px 0 14px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 25%, #fff);
+    border-radius: 14px;
+    background: #fff;
+    interpolate-size: allow-keywords;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    padding: 8px 16px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    color: #111;
+    list-style: none;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat summary::-webkit-details-marker {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat summary > span {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat strong {
+    font-size: 17px;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat small {
+    color: var(--tf-muted);
+    font-size: 15px;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat summary i {
+    color: var(--section-dark);
+    font-size: 15px;
+    transition: transform 0.25s ease;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat[open] summary i {
+    transform: rotate(180deg);
+}
+
+.tefekkur-page .tefekkur-pencere-ayat::details-content {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.25s ease, content-visibility 0.25s allow-discrete;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat[open]::details-content {
+    height: auto;
+}
+
+.tefekkur-page .tefekkur-pencere-ayat .tefekkur-pencere-quote {
+    margin: 0 auto;
+    padding: 4px 16px 18px;
+}
+
+/* Ayetlerin ve pencerelerin altındaki vecizenin yazısı. */
+.tefekkur-page .tefekkur-pencere-quote {
+    max-width: 560px;
+    margin: 26px auto;
+    color: #111;
+    text-align: center;
+}
+
+.tefekkur-page .tefekkur-pencere-quote :is(blockquote, p) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tefekkur-page .tefekkur-pencere-quote p {
+    font-size: 17px;
+    line-height: 1.6;
+    text-wrap: pretty;
+}
+
+.tefekkur-page .tefekkur-pencere-quote p.is-arabic {
+    margin-bottom: 10px;
+    color: var(--section-dark);
+    font-size: 27px;
+    line-height: 1.9;
+    text-wrap: balance;
+}
+
+.tefekkur-page .tefekkur-pencere-quote figcaption {
+    margin-top: 8px;
+    color: var(--tf-muted);
+    font-size: 15px;
+    font-weight: 600;
 }
 
 /* Giriş en üstte, bitiş penceresi en altta tek başına durur. Otuz üç pencere geniş ekranda altışar (son üçü ortada), telefonda üçer sıralanır. */
@@ -367,7 +471,7 @@
     font-weight: 700;
 }
 
-.tefekkur-page .tefekkur-pencere-text p.is-arabic,
+.tefekkur-page :is(.tefekkur-pencere-text, .tefekkur-pencere-quote) p.is-arabic,
 .tefekkur-pencere-inline-ar {
     font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
 }
@@ -601,7 +705,7 @@
     line-height: 1.25;
 }
 
-.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-done, .tefekkur-pencere-note):focus-visible,
+.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-ayat summary, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-done, .tefekkur-pencere-note):focus-visible,
 .tefekkur-page :is(.tefekkur-pencere-sizes, .tefekkur-pencere-steps) button:focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 3px;
@@ -615,7 +719,11 @@
         animation: none !important;
     }
 
-    .tefekkur-page :is(.tefekkur-pencere-glass, .tefekkur-pencere-lesson, .tefekkur-pencere-lesson-thumb img, .tefekkur-pencere-steps button) {
+    .tefekkur-page :is(.tefekkur-pencere-glass, .tefekkur-pencere-lesson, .tefekkur-pencere-lesson-thumb img, .tefekkur-pencere-steps button, .tefekkur-pencere-ayat summary i) {
+        transition: none;
+    }
+
+    .tefekkur-page .tefekkur-pencere-ayat::details-content {
         transition: none;
     }
 }

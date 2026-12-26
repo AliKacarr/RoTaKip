@@ -21,6 +21,16 @@
         [INTRO]: picture([0, 60, 120].map(angle => `<ellipse cx="16" cy="16" rx="14.5" ry="5.6" transform="rotate(${angle + 30} 16 16)"/>`).join('') + '<circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>'),
         [ENDING]: picture('<circle cx="16" cy="16" r="10.5"/><path transform="translate(16 16) rotate(-45)" d="M10-3.19A17.4 3.9 0 0 1 17.4 0A17.4 3.9 0 0 1-17.4 0A17.4 3.9 0 0 1-10-3.19"/>')
     });
+    // Listenin başındaki ayetler (Alak, 1-5) ve sonundaki vecize: ikisi de kâinat kitabını okumaya çağırır.
+    const AYAT = Object.freeze([
+        'ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ',
+        'خَلَقَ ٱلْإِنسَٰنَ مِنْ عَلَقٍ',
+        'ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ',
+        'ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ',
+        'عَلَّمَ ٱلْإِنسَٰنَ مَا لَمْ يَعْلَمْ'
+    ]);
+    const MEAL = 'Yaratan rabbinin adıyla oku! O, insanı alaktan (asılıp tutunan zigottan) yaratmıştır. Oku! Kalemle (yazmayı) öğreten, (böylece) insana bilmediğini bildiren rabbin sonsuz kerem sahibidir.';
+    const VECIZE = 'Başını kaldır, gözünü aç, şu kâinat kitab-ı kebirine bir bak; göreceksin ki o kâinatın heyet-i mecmuası üstünde, büyüklüğü nisbetinde bir vuzuh ile hâtem-i vahdet okunuyor.';
     const SIZES = Object.freeze([17, 19, 21, 24, 27, 31]);
     const DEFAULT_SIZE = 2;
     // Metnin sonundaki düğme görülünce pencere kendiliğinden okunmuş sayılır; ama göz atıp sona kaydırılan sayılmasın diye
@@ -45,7 +55,7 @@
     // --- Kurallar (birim testlerle doğrulanır) ----------------------------------------------
 
     function emptyStore() {
-        return { v: STORE_VERSION, okunan: {}, son: null };
+        return { v: STORE_VERSION, okunan: {} };
     }
 
     function isChapter(key) {
@@ -57,7 +67,7 @@
         return key !== INTRO && key !== ENDING;
     }
 
-    // Kayıt: `okunan` = { <no>: { at } }, `son` = en son açılan pencere ({ no, at }).
+    // Kayıt: `okunan` = { <no>: { at } }.
     function normalizeStore(raw) {
         const store = emptyStore();
         if (!raw || typeof raw !== 'object' || raw.v !== STORE_VERSION) return store;
@@ -65,20 +75,11 @@
         Object.keys(read).filter(isChapter).forEach(key => {
             store.okunan[key] = { at: Number(read[key]?.at) || 0 };
         });
-        if (isChapter(raw.son?.no)) store.son = { no: raw.son.no, at: Number(raw.son.at) || 0 };
         return store;
     }
 
     function readCount(store) {
         return Object.keys(store.okunan).filter(isNumbered).length;
-    }
-
-    // Devam edilecek pencere: en son açılan okunmadıysa o, okunduysa ondan sonraki ilk okunmamış (sona gelince başa döner).
-    // Hiç açılmadıysa ya da hepsi okunduysa null.
-    function resumeKey(store) {
-        if (!store.son || readCount(store) === WINDOW_COUNT) return null;
-        const start = KEYS.indexOf(store.son.no);
-        return [...KEYS.slice(start), ...KEYS.slice(0, start)].find(key => !store.okunan[key]) || null;
     }
 
     function neighbor(key, offset) {
@@ -178,20 +179,6 @@
         </button></li>`;
     }
 
-    function resumeHtml() {
-        const key = resumeKey(state.store);
-        if (!key) return '';
-        const chapter = chapterOf(key);
-        return `<button type="button" class="tefekkur-kuran-resume" data-pencere="${key}">
-            <span class="tefekkur-kuran-resume-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
-            <span class="tefekkur-kuran-resume-text">
-                <small>Kaldığınız yerden devam edin</small>
-                <strong>${window.escapeHtml(chapterLabels(key).join(' · '))}</strong>
-            </span>
-            <span class="tefekkur-kuran-resume-time${chapter ? '' : ' is-waiting'}">${readingMinutes(chapter?.kelime || 0)} dk</span>
-        </button>`;
-    }
-
     // Çubuk `from` sayısından bugünkü sayıya uzar.
     function progressHtml(from) {
         const count = readCount(state.store);
@@ -204,6 +191,19 @@
         </div>`;
     }
 
+    // Pencereleri aşağı itmesin diye kapalı durur; dokununca ayetlerin tamamı açılır.
+    function ayatHtml() {
+        const arabic = AYAT.join(' <span class="tefekkur-pencere-ayah">\u06DD</span> ');
+        return `<details class="tefekkur-pencere-ayat">
+            <summary><span><strong>Yaratan rabbinin adıyla oku!</strong> <small>Alak, 1-5</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            <blockquote class="tefekkur-pencere-quote"><p class="is-arabic" lang="ar" dir="rtl">${arabic}</p><p>${MEAL}</p></blockquote>
+        </details>`;
+    }
+
+    function vecizeHtml() {
+        return `<figure class="tefekkur-pencere-quote"><blockquote><p>${VECIZE}</p></blockquote><figcaption>Sözler, Yirmi İkinci Söz</figcaption></figure>`;
+    }
+
     // Son çizimden beri okunan pencerenin ışığı liste açılınca yanar; otuz üçü tamamlanınca bütün pencereler sırayla parlar.
     function renderList({ arrived = false } = {}) {
         const { list } = state.elements;
@@ -214,9 +214,10 @@
         const completed = readCount(state.store) === WINDOW_COUNT && KEYS.some(key => isNumbered(key) && isChanged(key));
         const changed = KEYS.filter(key => (completed ? lit.has(key) : isChanged(key)));
         list.innerHTML = `
-            ${resumeHtml()}
+            ${ayatHtml()}
             ${progressHtml([...before].filter(isNumbered).length)}
             <ul class="tefekkur-pencere-grid${arrived ? ' is-arriving' : ''}">${KEYS.map(key => windowHtml(key, changed.indexOf(key))).join('')}</ul>
+            ${vecizeHtml()}
         `;
         const bar = list.querySelector('[data-width]');
         if (bar) {
@@ -528,10 +529,6 @@
         state.elements.title.textContent = chapterTitle(key);
         return withChapters(state.elements.reader, key, ({ waiting, arrived }) => {
             if (waiting) return void renderWaitingChapter(key);
-            if (state.store.son?.no !== key) {
-                state.store.son = { no: key, at: Date.now() };
-                saveStore();
-            }
             renderChapter(key, arrived ? 'arrive' : step > 0 ? 'next' : step < 0 ? 'prev' : '');
         });
     }
@@ -550,7 +547,6 @@
         neighbor,
         normalizeStore,
         readingMinutes,
-        resumeKey,
         init() {
             state.elements = {
                 view: document.querySelector('.tefekkur-view[data-view="pencere"]'),

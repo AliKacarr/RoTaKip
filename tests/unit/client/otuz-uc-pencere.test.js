@@ -65,20 +65,10 @@ test('pencere: adres anahtarı, komşular ve okuma süresi', () => {
   assert.equal(pencere.readingMinutes(1000), 8);
 });
 
-test('pencere: kayıt doğrulanır, devam yeri okunmamış pencereyi gösterir', () => {
-  const store = read => ({ v: 1, okunan: Object.fromEntries(read.map(no => [no, { at: 5 }])), son: null });
-  assert.deepEqual(plain(pencere.normalizeStore(null)), { v: 1, okunan: {}, son: null });
-  assert.deepEqual(plain(pencere.normalizeStore({ v: 1, okunan: { 3: { at: 7 }, 99: { at: 1 }, giris: {} }, son: { no: '<x>' } })), { v: 1, okunan: { 3: { at: 7 } }, son: null });
-  assert.equal(pencere.resumeKey(store([])), null);
-  assert.equal(pencere.resumeKey({ ...store([]), son: { no: '0', at: 1 } }), '0');
-  assert.equal(pencere.resumeKey({ ...store(['0']), son: { no: '0', at: 1 } }), '1');
-  assert.equal(pencere.resumeKey({ ...store([]), son: { no: '12', at: 1 } }), '12');
-  assert.equal(pencere.resumeKey({ ...store(['12', '13']), son: { no: '12', at: 1 } }), '14');
-  // Son pencereden sonra baştaki okunmamışa dönülür; hepsi okunduysa devam kartı kalkar.
-  assert.equal(pencere.resumeKey({ ...store(['0', '33', 'ihtar']), son: { no: '33', at: 1 } }), '1');
-  const all = pencere.KEYS.filter(key => key !== '0' && key !== 'ihtar');
-  assert.equal(pencere.resumeKey({ ...store(all), son: { no: '33', at: 1 } }), null);
-  const full = { v: 1, okunan: Object.fromEntries(pencere.KEYS.map(no => [no, { at: 1798000000000 }])), son: { no: '33', at: 1798000000000 } };
+test('pencere: kayıt doğrulanır ve hesap sınırına sığar', () => {
+  assert.deepEqual(plain(pencere.normalizeStore(null)), { v: 1, okunan: {} });
+  assert.deepEqual(plain(pencere.normalizeStore({ v: 1, okunan: { 3: { at: 7 }, 99: { at: 1 }, giris: {} }, son: { no: '3', at: 7 } })), { v: 1, okunan: { 3: { at: 7 } } });
+  const full = { v: 1, okunan: Object.fromEntries(pencere.KEYS.map(no => [no, { at: 1798000000000 }])) };
   assert.ok(JSON.stringify(full).length < ACCOUNT_DATA_LIMITS['tefekkur-pencere'] / 2);
 });
 
