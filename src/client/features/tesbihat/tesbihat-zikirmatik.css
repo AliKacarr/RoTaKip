@@ -210,7 +210,7 @@
     font-weight: 600;
 }
 
-/* Düzenle düğmesine, yazı kutusuna ve "Ana ekrana ekle"ye basmak sayaç animasyonunu tetiklemesin. */
+/* Düzenle düğmesine, yazı kutusuna ve ana ekrana ekleme önerisine basmak sayaç animasyonunu tetiklemesin. */
 .tesbihat-tool-page .tesbihat-zikir-card:active:not(:has(.tesbihat-zikir-edit:active, .tesbihat-zikir-input:active, .tesbihat-zikir-widget:active)) .tesbihat-zikir-ring-inner {
     transform: scale(0.95);
 }
@@ -275,22 +275,59 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Uygulamada, ana ekranda Zikirmatik aracı yokken: aracı ekler (sayaç araçla ortaktır). Kartın içinde olduğu için
-   tıklaması sayaca eklenmez (tesbihat-zikirmatik.js). */
+/* Uygulamada, ana ekranda Zikirmatik aracı yokken: aracı eklemeyi önerir, çarpıyla kapatılır (sayaç araçla ortaktır).
+   Kartın içinde olduğu için tıklaması sayaca eklenmez (tesbihat-zikirmatik.js). */
 .tesbihat-tool-page .tesbihat-zikir-widget {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 38px;
-    margin-top: 2px;
-    padding: 0 16px;
-    border: 1.5px solid color-mix(in srgb, var(--section-color) 35%, #fff);
-    border-radius: 999px;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(100%, 360px);
+    padding: 6px 4px 6px 14px;
+    border-radius: 14px;
     color: var(--section-dark);
     background: #fff;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section-color) 22%, #fff);
+    cursor: default;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-widget p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-widget-add {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--section-color);
     font: inherit;
     font-size: 15px;
     font-weight: 700;
+    cursor: pointer;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-widget-dismiss {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--tf-muted);
+    background: transparent;
+    font-size: 16px;
     cursor: pointer;
 }
 

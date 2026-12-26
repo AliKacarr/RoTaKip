@@ -38,6 +38,12 @@
     font-weight: 600;
 }
 
+/* Kalan sürenin etiketi vakit adıyla aynı taban çizgisine oturur; rakamlar etikete ve hicri tarihe eşit uzaklıkta kalır. */
+.tesbihat-page .tesbihat-hero-current h4,
+.tesbihat-page .tesbihat-hero-countdown-label {
+    align-self: baseline;
+}
+
 .tesbihat-page .tesbihat-hero-location {
     position: relative;
     display: flex;

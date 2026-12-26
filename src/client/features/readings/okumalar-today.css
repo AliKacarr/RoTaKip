@@ -88,7 +88,7 @@
   box-sizing: border-box;
   border: 0;
   border-radius: 50%;
-  background: url('/images/daire.webp') center / contain no-repeat;
+  background: url('/images/daire.webp?v=2') center / contain no-repeat;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.15s ease;
@@ -1003,7 +1003,7 @@
   font-size: 12px;
 }
 
-/* Günün hediyesi ve videosu */
+/* Günün zikri ve esması; Grup'ta günün videosu ve makalesi */
 .ok-daily-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));

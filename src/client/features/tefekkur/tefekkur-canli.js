@@ -155,7 +155,7 @@
             ns.kuran?.dispose();
             ns.seri?.dispose();
             ns.nurListe?.dispose();
-            ns.gunun?.dispose();
+            ns.anlik?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.ENDED) {
             showError(MESSAGES.offline);

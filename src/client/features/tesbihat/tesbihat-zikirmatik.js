@@ -4,6 +4,8 @@
     const ns = window.RoTaKipTesbihat;
     const STATE_STORAGE_KEY = 'rotakip:tefekkur-zikirmatik';
     const VIBRATION_STORAGE_KEY = 'rotakip:tefekkur-vibration';
+    // Ana ekrana ekleme önerisi kapatıldıysa '1'; öneri bu cihazda bir daha gösterilmez.
+    const WIDGET_OFFER_DISMISSED_KEY = 'rotakip:zikirmatik-widget-offer-dismissed';
     const TARGETS = Object.freeze([33, 99, 100, 500, 1000, 0]);
     const CUSTOM_TEXT_MAX = 60;
     // Serbest modda kullanıcı bir yazı girmediyse gösterilen hazır yazı.
@@ -19,6 +21,9 @@
         { key: 'yabaki', label: 'Yâ Bâkî, Entel Bâkî', arabic: 'يَا بَاقِي اَنْتَ الْبَاقِي', target: 100 },
         { key: 'istigfar', label: 'Estağfirullah', arabic: 'اَسْتَغْفِرُ اللّٰهَ', target: 100 }
     ]);
+    // Günün zikri (grup sayfasındaki düğme, `&zikir=gunun`): hazır zikirlerden biri; her gün sıradakine geçer, herkeste aynıdır.
+    const DAILY_PRESETS = Object.freeze(PRESETS.filter(preset => preset.key !== 'serbest'));
+    const DAY_MS = 24 * 60 * 60 * 1000;
 
     const state = {
         elements: null,
@@ -37,7 +42,9 @@
         // okunan kayıt uygulanmaz. Okuma sürerken gelen dokunuşlar bekletilir, okunan kaydın üstüne sayılır.
         revision: 0,
         syncing: false,
-        queuedTaps: 0
+        queuedTaps: 0,
+        // Günün zikriyle açılırken ortak kayıt okunuyorsa seçim, okunan kaydın üstüne yapılır.
+        pendingPreset: ''
     };
 
     // Uygulamada sayaç ana ekrandaki Zikirmatik aracıyla ortaktır (native-app.js RoTaKipZikirmatikWidget). Asıl kayıt
@@ -67,12 +74,18 @@
             reset: document.getElementById('tesbihatZikirReset'),
             clear: document.getElementById('tesbihatZikirClear'),
             vibration: document.getElementById('tesbihatZikirVibration'),
-            widget: document.getElementById('tesbihatZikirWidget')
+            widget: document.getElementById('tesbihatZikirWidget'),
+            widgetAdd: document.getElementById('tesbihatZikirWidgetAdd'),
+            widgetDismiss: document.getElementById('tesbihatZikirWidgetDismiss')
         };
     }
 
     function findPreset(key) {
         return PRESETS.find(preset => preset.key === key) || PRESETS[0];
+    }
+
+    function dailyPresetKey(dateKey = ns.istanbulNow().dateKey) {
+        return DAILY_PRESETS[Math.floor(Date.parse(dateKey) / DAY_MS) % DAILY_PRESETS.length].key;
     }
 
     function toCount(value) {
@@ -206,18 +219,32 @@
                 bridge.save(serializeState(), state.vibrationEnabled);
             }
         }
+        if (state.pendingPreset) selectPreset(state.pendingPreset);
         const queued = state.queuedTaps;
         state.queuedTaps = 0;
         if (state.elements) render();
         for (let tap = 0; tap < queued; tap += 1) increment();
     }
 
-    // "Ana ekrana ekle" düğmesi yalnız uygulamada, başlatıcı destekliyorsa ve henüz bir Zikirmatik aracı yoksa görünür.
+    function isWidgetOfferDismissed() {
+        return ns.readStorage(WIDGET_OFFER_DISMISSED_KEY) === '1';
+    }
+
+    // Ana ekrana ekleme önerisi yalnız uygulamada, başlatıcı destekliyorsa, henüz bir Zikirmatik aracı yoksa ve kişi
+    // öneriyi kapatmadıysa görünür.
     async function refreshWidgetOffer() {
         const bridge = widgetBridge();
-        const button = state.elements?.widget;
-        if (!button) return;
-        button.hidden = !(bridge && await bridge.canOffer());
+        const panel = state.elements?.widget;
+        if (!panel) return;
+        const canOffer = Boolean(bridge) && !isWidgetOfferDismissed() && await bridge.canOffer();
+        // Yanıt beklenirken kapatılmış olabilir.
+        panel.hidden = !canOffer || isWidgetOfferDismissed();
+    }
+
+    function dismissWidgetOffer() {
+        ns.writeStorage(WIDGET_OFFER_DISMISSED_KEY, '1');
+        state.elements.widget.hidden = true;
+        ns.toast('Dilediğinizde Tesbihat › Ayarlar bölümünden ekleyebilirsiniz.');
     }
 
     async function pinWidget() {
@@ -245,7 +272,9 @@
     function render() {
         const elements = state.elements;
         const preset = findPreset(state.preset);
-        elements.subtitle.textContent = preset.key === 'serbest' ? 'Serbest zikir' : preset.label;
+        elements.subtitle.textContent = preset.key === 'serbest'
+            ? 'Serbest zikir'
+            : `${preset.key === dailyPresetKey() ? 'Günün zikri: ' : ''}${preset.label}`;
         const isFree = preset.key === 'serbest';
         const text = isFree ? (state.customText || DEFAULT_CUSTOM_TEXT) : preset.arabic;
         const isArabicText = !isFree || /[\u0600-\u06FF]/.test(text);
@@ -395,6 +424,7 @@
     }
 
     function selectPreset(key) {
+        state.pendingPreset = '';
         const preset = findPreset(key);
         if (preset.key === state.preset) return;
         finishEdit(true);
@@ -417,7 +447,7 @@
     }
 
     function bindEvents() {
-        const { card, presets, targets, reset: resetButton, clear: clearButton, vibration, edit, input } = state.elements;
+        const { card, presets, targets, reset: resetButton, clear: clearButton, vibration, edit, input, widget, widgetAdd, widgetDismiss } = state.elements;
         // Kartın her yeri sayar; halka düğmesinin tıklaması (klavye dahil) karta kabarcıklanır, tek sayılır.
         card.addEventListener('click', increment);
         // Düzenleme düğmesi ve yazı kutusu kartın içinde; tıklamaları sayaca eklenmemeli.
@@ -429,10 +459,10 @@
             else startEdit();
         });
         input.addEventListener('click', event => event.stopPropagation());
-        state.elements.widget?.addEventListener('click', event => {
-            event.stopPropagation();
-            pinWidget();
-        });
+        // Öneri paneli de kartın içinde; hiçbir yerine dokunmak saymaz.
+        widget?.addEventListener('click', event => event.stopPropagation());
+        widgetAdd?.addEventListener('click', pinWidget);
+        widgetDismiss?.addEventListener('click', dismissWidgetOffer);
         input.addEventListener('blur', () => finishEdit(true));
         input.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
@@ -460,7 +490,7 @@
             render();
             vibrate(20);
         });
-        // Ana ekrandan uygulamaya dönülünce araçta sayılanlar ekrana gelir; araç eklendiyse düğme gizlenir.
+        // Ana ekrandan uygulamaya dönülünce araçta sayılanlar ekrana gelir; araç eklendiyse öneri gizlenir.
         if (widgetBridge()) {
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState !== 'visible') return;
@@ -482,7 +512,12 @@
             syncWithWidget();
             refreshWidgetOffer();
         },
-        show() {
+        dailyPresetKey,
+        show(_item, { daily = false } = {}) {
+            if (daily) {
+                if (widgetBridge()) state.pendingPreset = dailyPresetKey();
+                else selectPreset(dailyPresetKey());
+            }
             render();
             // Görünüm açılırken yerleşim oturduktan sonra ölçülür.
             fitCard();

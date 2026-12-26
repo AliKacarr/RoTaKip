@@ -24,7 +24,7 @@
     // /tefekkur?bolum=iman-sartlari (altı şarttan seçim), /tefekkur?bolum=iman-sartlari&mod=<şart>
     // /tefekkur?bolum=kainat-kitabi (Otuz Üç Pencere), &mod=0…33|ihtar (metin; 0 giriştir), &mod=dersler (ders videoları)
     // /tefekkur?bolum=mekke-medine&mod=mekke|medine
-    // /tefekkur?bolum=gunun-tefekkuru (günün videosu ve ayeti), &mod=<key> (paylaşılan tefekkür)
+    // /tefekkur?bolum=anlik-tefekkur (Anlık Tefekkür: günün videosu ve ayeti), &mod=<key> (paylaşılan ya da Hediyelerim'den açılan tefekkür)
     // /tefekkur?bolum=nur-penceresi (kategoriler; `&mod=`, `&ara=` için bkz. tefekkur-nur-progress.js)
     // `&kart=<id>` (ana ekran aracına dokununca): okuyucu kaldığı yerden değil o karttan açılır. Kart anahtarı okuyucuya
     // bir kez verilir (Tesbihat › Günün Ayeti ile aynı yol, slider focusNext) ve adresten silinir.
@@ -67,7 +67,7 @@
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
         if (section.kind === 'seri') return { view: 'seri', bolum: key };
         if (section.kind === 'canli') return { view: 'canli', bolum: key, mod: ns.canli.placeOf(requestedMode) };
-        if (section.kind === 'gunun') return { view: 'gunun', bolum: key, ...(ns.gunun.isKey(requestedMode) && { mod: requestedMode }) };
+        if (section.kind === 'anlik') return { view: 'anlik', bolum: key, ...(ns.anlik.isKey(requestedMode) && { mod: requestedMode }) };
         if (section.kind === 'nur') return ns.nurProgress.routeFor(requestedMode, query);
         if (section.kind === 'risale') {
             return ns.seriProgress.isBook(requestedMode) ? { view: 'seri', bolum: key, mod: requestedMode } : { view: 'risale', bolum: key };
@@ -196,7 +196,7 @@
         if (route.view !== 'iman') ns.iman.hide();
         if (route.view !== 'pencereler' && route.view !== 'pencere') ns.pencere.hide();
         if (route.view !== 'canli') ns.canli.hide();
-        if (route.view !== 'gunun') ns.gunun.hide();
+        if (route.view !== 'anlik') ns.anlik.hide();
         if (route.view !== 'nur') ns.nur.hide();
         if (route.view !== 'nur-liste') ns.nurListe.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
@@ -233,8 +233,8 @@
             ns.pencere.showChapter(route.mod);
         } else if (route.view === 'canli') {
             await ns.canli.show(route.mod);
-        } else if (route.view === 'gunun') {
-            await ns.gunun.show(route.mod);
+        } else if (route.view === 'anlik') {
+            await ns.anlik.show(route.mod);
         } else if (route.view === 'nur') {
             await ns.nur.show(route.mod);
         } else if (route.view === 'nur-liste') {
@@ -270,8 +270,8 @@
                 ns.back();
                 return;
             }
-            if (event.target.closest('[data-gunun-tefekkuru]')) {
-                ns.gunun.open();
+            if (event.target.closest('[data-anlik-tefekkur]')) {
+                ns.anlik.open();
                 return;
             }
             const row = event.target.closest('.tefekkur-section-row');
@@ -328,7 +328,7 @@
         });
         // Serilerin listesi sekmeyle birlikte istenmiştir; burada yalnız ilk küçük resimleri inmeye başlar, sıra beklemez.
         await ns.seri.preload();
-        await ns.gunun.preload();
+        await ns.anlik.preload();
         for (const source of sources) await ns.slider.prefetch(source);
         await ns.radio.preload();
         await ns.ilahi.preload();
@@ -359,7 +359,7 @@
         ns.iman.init();
         ns.pencere.init();
         ns.canli.init();
-        ns.gunun.init();
+        ns.anlik.init();
         ns.nurListe.init();
         ns.nur.init();
         ns.favorites.init();
@@ -390,7 +390,7 @@
             ns.seri.leaveTab();
             ns.nurListe.leaveTab();
             ns.canli.leaveTab();
-            ns.gunun.hide();
+            ns.anlik.hide();
         }
     };
 })();

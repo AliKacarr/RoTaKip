@@ -267,6 +267,7 @@ class GroupsPage {
         if (reset && mineIds.length) params.set('groups', mineIds.join(','));
 
         this.isLoading = true;
+        if (reset) window.retryFailedImages(document.getElementById('groupsList'));
         // Liste daha önce yüklendiyse eski satırlar yerinde (soluk) kalır; yeni veri gelmeden DOM yeniden kurulmaz,
         // böylece süzgeç değişirken satırlar/görseller iki kez yanıp sönmez.
         if (this.hasLoaded) this.syncChrome();
@@ -349,11 +350,11 @@ class GroupsPage {
         if (!list) return;
 
         if (this.isSearching()) {
-            list.innerHTML = this.searchHtml();
+            window.setHtmlKeepingImages(list, this.searchHtml());
         } else {
             // Dakika/Sayfa düğmesi en üstteki panelde durur: "Gruplarım" varsa orada, yoksa sıralamanın bandında.
             const mine = this.mineHtml();
-            list.innerHTML = `${mine}${this.rankingHtml({ withUnitSwitch: !mine })}`;
+            window.setHtmlKeepingImages(list, `${mine}${this.rankingHtml({ withUnitSwitch: !mine })}`);
         }
         this.syncChrome();
     }

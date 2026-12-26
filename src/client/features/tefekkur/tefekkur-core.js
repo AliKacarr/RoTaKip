@@ -18,7 +18,7 @@
     //    sayfasında açılır. Videoları public/belgeseller.json dosyasında `belgesel-<grup>` anahtarındadır
     //  - pencereler: Kâinat Kitabı; Otuz Üç Pencere. `?mod=` yoksa pencerelerin listesi, varsa o pencerenin metni (tefekkur-pencere.js,
     //    public/otuz-uc-pencere.json). `mod=dersler` ders videolarını seri sayfasında açar (`pencere-dersler`)
-    //  - gunun: üst çubuktaki Günün tefekkürü (tefekkur-gunun.js, public/gunun-tefekkuru.json); ana listede kutusu yoktur
+    //  - anlik: üst çubuktaki Anlık Tefekkür (tefekkur-anlik.js, public/anlik-tefekkur.json); ana listede kutusu yoktur
     //  - saved: okuyucuda yıldızla kaydedilenlerin listesi (tefekkur-favorites.js)
     ns.SECTIONS = Object.freeze({
         'kainat-kitabi': {
@@ -143,7 +143,7 @@
             })
         },
         'nur-penceresi': { label: 'Nur Penceresi', kind: 'nur' },
-        'gunun-tefekkuru': { label: 'Günün Tefekkürü', kind: 'gunun' },
+        'anlik-tefekkur': { label: 'Anlık Tefekkür', kind: 'anlik' },
         kaydedilenler: { label: 'Kaydedilenler', kind: 'saved' }
     });
 

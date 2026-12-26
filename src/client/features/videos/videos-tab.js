@@ -483,7 +483,7 @@
         refreshHomeForChannelLists();
     }
 
-    // Okumalar sekmesindeki "Günün Videosu" (daily-gift.js) akıştaki ilk videoyu kullanır.
+    // Okumalar sekmesindeki "Günün Videosu" (okumalar-stats.js) akıştaki ilk videoyu kullanır.
     ns.publishDailyVideo = function publishDailyVideo(video) {
         if (!video) return;
         window.currentVideoData = {

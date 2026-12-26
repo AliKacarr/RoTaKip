@@ -6,9 +6,9 @@
       </button>
       <h2 class="app-page-header-title">Tefekkür</h2>
       <div class="app-page-header-actions">
-        <button type="button" id="tefekkurDailyButton" class="app-page-header-action" data-gunun-tefekkuru data-header-hint="tefekkur-gunun" aria-label="Günün tefekkürü: kısa bir video ve ayet" title="Günün tefekkürü">
-          <i class="fa-solid fa-gem" aria-hidden="true"></i>
-          <span class="app-page-header-action-label" aria-hidden="true">Günün tefekkürü</span>
+        <button type="button" id="tefekkurDailyButton" class="app-page-header-action" data-anlik-tefekkur data-header-hint="tefekkur-anlik" aria-label="Anlık tefekkür: kısa bir video ve ayet hediyesi" title="Anlık tefekkür">
+          <i class="fa-solid fa-gift" aria-hidden="true"></i>
+          <span class="app-page-header-action-label" aria-hidden="true">Anlık tefekkür</span>
         </button>
       </div>
     </header>
@@ -311,30 +311,61 @@
     <ul id="tefekkurImanTenets" class="tefekkur-risale-books"></ul>
   </section>
 
-  <section class="tefekkur-view" data-view="gunun" aria-labelledby="tefekkurGununTitle" hidden>
+  <section class="tefekkur-view" data-view="anlik" aria-labelledby="tefekkurAnlikTitle" hidden>
     <header class="tefekkur-slider-bar">
       <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <h4 id="tefekkurGununTitle">Günün Tefekkürü</h4>
+      <h4 id="tefekkurAnlikTitle">Anlık Tefekkür</h4>
     </header>
 
-    <div class="tefekkur-ilahi-slot tefekkur-gunun-slot" data-gunun="slot">
-      <button type="button" class="tefekkur-gunun-poster" data-gunun="poster" aria-label="Oynat"><img alt=""><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+    <div class="tefekkur-ilahi-slot tefekkur-anlik-slot" data-anlik="slot">
+      <button type="button" class="tefekkur-anlik-poster" data-anlik="poster" aria-label="Oynat"><img alt=""><i class="fa-solid fa-play" aria-hidden="true"></i></button>
     </div>
-    <div class="tefekkur-gunun-body" data-gunun="body" hidden>
-      <div class="tefekkur-ilahi-info tefekkur-gunun-info">
+    <div class="tefekkur-anlik-body" data-anlik="body" hidden>
+      <div class="tefekkur-ilahi-info tefekkur-anlik-info">
         <div aria-live="polite">
-          <h5 data-gunun="title"></h5>
-          <p data-gunun="meta"></p>
+          <h5 data-anlik="title"></h5>
+          <p data-anlik="meta"></p>
         </div>
-        <button type="button" class="tefekkur-gunun-share" data-gunun="share"><i class="fa-solid fa-share" aria-hidden="true"></i>Paylaş</button>
+        <button type="button" class="tefekkur-anlik-share" data-anlik="share"><i class="fa-solid fa-share" aria-hidden="true"></i>Paylaş</button>
       </div>
-      <div class="tefekkur-gunun-verse" data-gunun="verse">
-        <p class="tefekkur-gunun-arabic" data-gunun="arabic" lang="ar" dir="rtl"></p>
-        <p class="tefekkur-gunun-meal" data-gunun="meal"></p>
-        <p class="tefekkur-gunun-source" data-gunun="source"></p>
+      <div class="tefekkur-anlik-verse" data-anlik="verse">
+        <button type="button" class="tefekkur-anlik-box" data-anlik="box">
+          <span class="tefekkur-anlik-box-stage" aria-hidden="true">
+            <span class="tefekkur-anlik-box-glow"></span>
+            <svg viewBox="0 0 160 160" focusable="false">
+              <ellipse class="is-shadow" cx="80" cy="147" rx="54" ry="6"/>
+              <g class="is-base">
+                <rect class="is-paper" x="28" y="72" width="104" height="72" rx="9"/>
+                <path class="is-fold" d="M28 78h104v10H28z"/>
+                <path class="is-ribbon" d="M70 72h20v72H70z"/>
+              </g>
+              <g class="is-lid">
+                <path class="is-bow" d="M80 50C66 52 44 46 45 31c1-14 24-13 35 19Z"/>
+                <path class="is-bow" d="M80 50c14 2 36-4 35-19-1-14-24-13-35 19Z"/>
+                <path class="is-bow-inner" d="M75 46c-8 0-20-4-20-13 0-7 13-6 20 13ZM85 46c8 0 20-4 20-13 0-7-13-6-20 13Z"/>
+                <rect class="is-cover" x="20" y="50" width="120" height="28" rx="8"/>
+                <path class="is-ribbon" d="M70 50h20v28H70z"/>
+                <rect class="is-knot" x="70" y="40" width="20" height="16" rx="7"/>
+              </g>
+            </svg>
+            <span class="tefekkur-anlik-box-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </span>
+          <strong>Hediyeniz hazır</strong>
+          <span class="tefekkur-anlik-box-hint">Açmak için dokunun</span>
+        </button>
+        <div class="tefekkur-anlik-ayah" data-anlik="ayah" tabindex="-1" hidden>
+          <p class="tefekkur-anlik-arabic" data-anlik="arabic" lang="ar" dir="rtl"></p>
+          <p class="tefekkur-anlik-meal" data-anlik="meal"></p>
+          <p class="tefekkur-anlik-source" data-anlik="source"></p>
+        </div>
       </div>
+      <button type="button" class="tefekkur-kuran-resume tefekkur-anlik-shelf" data-anlik="shelf" hidden>
+        <span class="tefekkur-kuran-resume-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+        <span class="tefekkur-kuran-resume-text"><strong>Hediyelerim</strong><small data-anlik="shelfText"></small></span>
+        <span class="tefekkur-kuran-resume-time" data-anlik="shelfCount"></span>
+      </button>
     </div>
-    <div class="tefekkur-canli-error" data-gunun="error" role="alert" hidden><span>Günün tefekkürü yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</span><button type="button">Tekrar dene</button></div>
+    <div class="tefekkur-canli-error" data-anlik="error" role="alert" hidden><span>Anlık tefekkür yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</span><button type="button">Tekrar dene</button></div>
   </section>
 
   <section class="tefekkur-view" data-view="pencereler" aria-labelledby="tefekkurPencerelerTitle" hidden>

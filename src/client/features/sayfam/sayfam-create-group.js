@@ -81,7 +81,7 @@
                 <small class="sayfam-hint" data-visibility-hint></small>
             </label>
             <p class="sayfam-form-label">Hazır grup resimleri</p>
-            <div class="sayfam-avatar-grid" aria-label="Hazır grup resimleri"><span class="sayfam-avatar-loading">Yükleniyor…</span></div>
+            <div class="sayfam-avatar-grid" aria-label="Hazır grup resimleri" aria-busy="true">${'<span class="sayfam-avatar-option is-group sayfam-skeleton" aria-hidden="true"></span>'.repeat(12)}</div>
             <p class="sayfam-form-message" role="alert" hidden></p>
             <button type="submit" class="sayfam-submit">Grubu kur</button>`;
         const sheet = window.RoTaKipBottomSheet.open({ className: 'sayfam-sheet', title: 'Yeni grup kur', content: form });
@@ -100,7 +100,14 @@
         };
         const renderPreview = () => {
             const src = (imageDraft?.type === 'avatar' ? imageDraft.path : previewUrl) || DEFAULT_GROUP_IMAGE;
-            preview.innerHTML = `<img src="${escapeHtml(src)}" alt="">`;
+            // Aynı <img> kullanılır ve yalnız resim değişince güncellenir; yoksa önizleme her çizimde yanıp söner.
+            let image = preview.querySelector('img');
+            if (!image) {
+                image = document.createElement('img');
+                image.alt = '';
+                preview.append(image);
+            }
+            if (image.getAttribute('src') !== src) image.src = src;
             removeButton.hidden = !imageDraft;
             form.querySelectorAll('.sayfam-avatar-option').forEach(option => {
                 option.classList.toggle('is-selected', imageDraft?.type === 'avatar' && option.dataset.avatar === imageDraft.path);
@@ -116,13 +123,14 @@
 
         loadGroupAvatars().then(list => {
             const grid = form.querySelector('.sayfam-avatar-grid');
+            grid.removeAttribute('aria-busy');
             if (!list.length) {
                 grid.innerHTML = '<span class="sayfam-avatar-loading">Hazır resim bulunamadı.</span>';
                 return;
             }
             grid.innerHTML = list.map(item => `
                 <button type="button" class="sayfam-avatar-option is-group" data-avatar="${escapeHtml(item.path)}" aria-label="Resmi seç">
-                    <img src="${escapeHtml(item.path)}" alt="" loading="lazy" width="56" height="56">
+                    <img class="sayfam-photo ${window.photoFadeClass(item.path)}" src="${escapeHtml(item.path)}" alt="" loading="lazy" width="56" height="56">
                 </button>`).join('');
             renderPreview();
         });

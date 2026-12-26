@@ -282,7 +282,12 @@
           <div><dt>Tur</dt><dd id="tesbihatZikirLaps">0</dd></div>
           <div><dt>Toplam</dt><dd id="tesbihatZikirTotal">0</dd></div>
         </dl>
-        <button type="button" id="tesbihatZikirWidget" class="tesbihat-zikir-widget" hidden><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><span>Ana ekrana ekle</span></button>
+        <div id="tesbihatZikirWidget" class="tesbihat-zikir-widget" role="group" aria-labelledby="tesbihatZikirWidgetText" hidden>
+          <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
+          <p id="tesbihatZikirWidgetText">Zikirmatik'i ana ekranınıza ekleyin</p>
+          <button type="button" id="tesbihatZikirWidgetAdd" class="tesbihat-zikir-widget-add" aria-label="Ana ekrana ekle">Ekle</button>
+          <button type="button" id="tesbihatZikirWidgetDismiss" class="tesbihat-zikir-widget-dismiss" aria-label="Öneriyi kapat" title="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
       </div>
     </section>
 

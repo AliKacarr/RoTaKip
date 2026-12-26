@@ -296,7 +296,6 @@ body.auth-gate-open .app-navigation {
 }
 
 .auth-gate-cookies {
-  margin-top: 4px;
   cursor: pointer;
 }
 
@@ -305,7 +304,7 @@ body.auth-gate-open .app-navigation {
 }
 
 .auth-gate-legal {
-  margin: 4px 0 0;
+  margin: 14px 0 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -349,7 +348,7 @@ body.auth-gate-open .app-navigation {
   background: transparent;
   color: #5b6472;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;

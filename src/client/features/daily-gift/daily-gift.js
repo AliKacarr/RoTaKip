@@ -1,7 +1,6 @@
-// Günün görevleri (okuma / hediye / video) ve Günün Hediyesi (Esmaül Hüsna) paneli.
+// Günün görevleri (okuma / zikir / esma / video / makale) ve Günün Esması (Esmaül Hüsna) paneli. Esmanın görev anahtarı eski adıyla 'gift'tir.
 // Görev durumu bu cihazda, gün bazında localStorage 'dailyTasks' altında tutulur.
-let dailyGiftData = null;
-let lastGiftDate = null;
+let esmaListPromise = null;
 const DAILY_TASKS_KEY = 'dailyTasks';
 
 function readDailyTasksStore() {
@@ -17,14 +16,14 @@ window.RoTaKipDailyTasks = Object.freeze({
     get() {
         const today = new Date().toDateString();
         const stored = readDailyTasksStore()[today] || {};
-        return { reading: stored.reading === true, gift: stored.gift === true, video: stored.video === true };
+        return { reading: stored.reading === true, zikir: stored.zikir === true, gift: stored.gift === true, video: stored.video === true, article: stored.article === true };
     },
     set(taskType, isCompleted) {
-        if (!['reading', 'gift', 'video'].includes(taskType)) return;
+        if (!['reading', 'zikir', 'gift', 'video', 'article'].includes(taskType)) return;
         const today = new Date().toDateString();
         const tasksData = readDailyTasksStore();
         // Yalnızca bugünün kaydı tutulur; eski günler birikmez.
-        const todayTasks = { reading: false, gift: false, video: false, ...(tasksData[today] || {}) };
+        const todayTasks = { reading: false, zikir: false, gift: false, video: false, article: false, ...(tasksData[today] || {}) };
         if (todayTasks[taskType] === isCompleted) return;
         todayTasks[taskType] = isCompleted === true;
         try {
@@ -39,15 +38,23 @@ window.RoTaKipDailyTasks = Object.freeze({
 // Shell her okumalar açılışında çağırır; eski sürümle uyumluluk için korunur.
 window.initializeDailyGift = function initializeDailyGift() {};
 
-async function loadDailyGift() {
-    const today = new Date().toDateString();
-    if (lastGiftDate === today && dailyGiftData) return dailyGiftData;
+async function fetchEsmaList() {
     const response = await fetch('/esmaulhusna.json');
     if (!response.ok) throw new Error('Esmaül Hüsna listesi yüklenemedi');
-    const list = await response.json();
-    dailyGiftData = list[Math.floor(Math.random() * list.length)];
-    lastGiftDate = today;
-    return dailyGiftData;
+    return response.json();
+}
+
+// Günün esması tarihten seçilir: gün boyunca ve herkeste aynıdır, ertesi gün listedeki sıradaki isme geçer.
+async function loadDailyGift() {
+    if (!esmaListPromise) {
+        esmaListPromise = fetchEsmaList().catch(error => {
+            esmaListPromise = null;
+            throw error;
+        });
+    }
+    const list = await esmaListPromise;
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+    return list[Math.floor(Date.parse(today) / (24 * 60 * 60 * 1000)) % list.length];
 }
 
 function getYouTubeThumbnail(videoUrl) {
@@ -79,8 +86,8 @@ window.openDailyGift = async function openDailyGift() {
     try {
         esma = await loadDailyGift();
     } catch (error) {
-        console.error('Günün hediyesi yüklenemedi:', error);
-        showNotification('Günün hediyesi yüklenemedi. Lütfen tekrar deneyin.', 'error');
+        console.error('Günün esması yüklenemedi:', error);
+        showNotification('Günün esması yüklenemedi. Lütfen tekrar deneyin.', 'error');
         return;
     }
     window.RoTaKipDailyTasks.set('gift', true);
@@ -135,7 +142,7 @@ window.openDailyGift = async function openDailyGift() {
 
     sheet = window.RoTaKipBottomSheet.open({
         title: esma.esmaulhusna_name || 'Esmaül Hüsna',
-        subtitle: 'Günün hediyesi',
+        subtitle: 'Günün esması',
         className: 'daily-gift-panel',
         content
     });

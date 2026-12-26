@@ -150,7 +150,7 @@
   height: 46px;
   padding: 5px;
   box-sizing: border-box;
-  background: url('/images/daire.webp') center / contain no-repeat;
+  background: url('/images/daire.webp?v=2') center / contain no-repeat;
 }
 
 .ok-ranking-row .ok-rank-avatar {
@@ -549,7 +549,7 @@
   height: 46px;
   padding: 5px;
   box-sizing: border-box;
-  background: url('/images/daire.webp') center / contain no-repeat;
+  background: url('/images/daire.webp?v=2') center / contain no-repeat;
 }
 
 .ok-guest-admin-ring img {

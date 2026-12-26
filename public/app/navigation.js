@@ -2,6 +2,11 @@ import { groupRoutePath, resolveRoute } from './route-config.js';
 
 const LAST_READING_PATH_KEY = 'rotakip:last-okumalar-path';
 const LAST_TAB_PATH_KEY = 'rotakip:last-tab-path';
+const SAYFAM_TAB_PATH_KEY = 'rotakip:sayfam-tab-path';
+// Açılışta ikonların belirme süresi (shell.css'teki .icons-visible geçişiyle aynı olmalı).
+const ICON_REVEAL_MS = 200;
+// Yazı tipi bu sürede gelmezse ikonlar beklenmeden görünür yapılır.
+const ICON_FONT_TIMEOUT_MS = 1500;
 
 function persistentGet(key) {
   try { return localStorage.getItem(key); } catch (_error) { return null; }
@@ -22,6 +27,19 @@ function normalizeReadingPath(pathname) {
   return route?.requiresGroup && route.groupId ? groupRoutePath(route.groupId) : null;
 }
 
+// Açılışta regular ikonları yumuşakça belirtir; geçiş bitince çözülür.
+function revealOutlineIcons(nav) {
+  return new Promise(resolve => {
+    window.requestAnimationFrame(() => {
+      // Gizli başlangıç hâli hesaplanmadan sınıf eklenirse geçiş oynamaz.
+      void nav.offsetWidth;
+      nav.classList.add('icons-visible');
+      window.setTimeout(resolve, ICON_REVEAL_MS);
+    });
+  });
+}
+
+// Önce regular ikonlar belirir, ardından aktif sekmenin ikonu solid hâline geçer.
 export function initializeNavigationIcons(nav = document.getElementById('appNavigation')) {
   if (!nav || nav.dataset.iconLayers === 'true') return;
   nav.dataset.iconLayers = 'true';
@@ -44,12 +62,17 @@ export function initializeNavigationIcons(nav = document.getElementById('appNavi
   });
 
   if (!document.fonts || typeof document.fonts.load !== 'function') {
-    nav.classList.add('icons-ready');
+    nav.classList.add('icons-visible', 'icons-ready');
     return;
   }
 
+  const outlineRevealed = Promise.race([
+    document.fonts.load('400 1em "Font Awesome 7 Free"').catch(() => {}),
+    new Promise(resolve => { window.setTimeout(resolve, ICON_FONT_TIMEOUT_MS); })
+  ]).then(() => revealOutlineIcons(nav));
+
   Promise.all([
-    document.fonts.load('400 1em "Font Awesome 7 Free"'),
+    outlineRevealed,
     document.fonts.load('900 1em "Font Awesome 7 Free"')
   ]).then(() => {
     window.requestAnimationFrame(() => nav.classList.add('icons-ready'));
@@ -70,6 +93,19 @@ export function rememberLastTabPath(pathname) {
 
 export function getRememberedReadingPath() {
   return normalizeReadingPath(persistentGet(LAST_READING_PATH_KEY)) || '/gruplar';
+}
+
+// Sayfam sekmesinde en son açık kalan sayfa. Grup sayfasıysa başka sekmeden Sayfam'a dönünce o grup, bırakılan
+// bölümüyle açılır; grup sayfasındayken Sayfam'a dokunmak her zaman /sayfam'a gider.
+export function rememberSayfamTabPath(pathname) {
+  persistentSet(SAYFAM_TAB_PATH_KEY, pathname);
+}
+
+function sayfamTabPath() {
+  const route = resolveRoute(persistentGet(SAYFAM_TAB_PATH_KEY));
+  if (!route?.requiresGroup || !route.groupId) return '/sayfam';
+  const section = window.RoTaKipOkumalarSections?.active;
+  return `${groupRoutePath(route.groupId)}${section && section !== 'ben' ? `?bolum=${section}` : ''}`;
 }
 
 function setNavigationSelection(nav, selectedRoute) {
@@ -101,7 +137,8 @@ export function configureNavigation(route, onNavigate) {
     void link.offsetWidth;
     link.classList.add('is-tap-feedback');
     tapFeedbackTimer = window.setTimeout(() => link.classList.remove('is-tap-feedback'), 600);
-    const url = new URL(link.href, window.location.origin);
+    const returnsToSayfam = link.dataset.route === 'sayfam' && nav.dataset.activeRoute !== 'sayfam';
+    const url = new URL(returnsToSayfam ? sayfamTabPath() : link.href, window.location.origin);
     if (url.origin !== window.location.origin) return;
     event.preventDefault();
     if (`${url.pathname}${url.search}${url.hash}` === `${window.location.pathname}${window.location.search}${window.location.hash}`) {

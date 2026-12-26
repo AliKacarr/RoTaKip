@@ -52,7 +52,7 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'iman-sartlari', mode: 'ahiret' });
     await logSiteActivity({ action: ACTION, req: request, view: 'canli', section: 'mekke-medine', mode: 'medine' });
     await logSiteActivity({ action: ACTION, req: request, view: 'nur-liste', section: 'nur-penceresi', mode: 'kitap.sozler' });
-    await logSiteActivity({ action: ACTION, req: request, view: 'gunun', section: 'gunun-tefekkuru', mode: null });
+    await logSiteActivity({ action: ACTION, req: request, view: 'anlik', section: 'anlik-tefekkur', mode: null });
   });
   assert.equal(saved.length, 18);
   assert.deepEqual(
@@ -75,7 +75,7 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
       { action: ACTION, view: 'seri', section: 'iman-sartlari', mode: 'ahiret' },
       { action: ACTION, view: 'canli', section: 'mekke-medine', mode: 'medine' },
       { action: ACTION, view: 'nur-liste', section: 'nur-penceresi', mode: undefined },
-      { action: ACTION, view: 'gunun', section: 'gunun-tefekkuru', mode: undefined }
+      { action: ACTION, view: 'anlik', section: 'anlik-tefekkur', mode: undefined }
     ]
   );
   assert.equal(saved[0].ipAddress, '203.0.113.7');

@@ -524,7 +524,7 @@
             ns.seri?.dispose();
             ns.nurListe?.dispose();
             ns.canli?.dispose();
-            ns.gunun?.dispose();
+            ns.anlik?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();

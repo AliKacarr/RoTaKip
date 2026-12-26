@@ -40,22 +40,6 @@
         return `<img class="sayfam-group-image${loading}" src="${escapeHtml(src)}" data-src="${escapeHtml(src)}" alt="" width="48" height="48" loading="lazy" ${GROUP_IMAGE_EVENTS}>`;
     }
 
-    // İçeriği yeniden yazar; aynı görselin (data-src) ekrandaki öğesi yeni yerine taşınır, böylece görsel yanıp sönmez.
-    function setHtmlKeepingImages(container, html) {
-        const previous = new Map();
-        container.querySelectorAll('img[data-src]').forEach(image => {
-            const same = previous.get(image.dataset.src) || [];
-            same.push(image);
-            previous.set(image.dataset.src, same);
-        });
-        container.innerHTML = html;
-        if (!previous.size) return;
-        container.querySelectorAll('img[data-src]').forEach(image => {
-            const existing = previous.get(image.dataset.src)?.shift();
-            if (existing) image.replaceWith(existing);
-        });
-    }
-
     function imageUrl(value) {
         return typeof value === 'string' && value ? value : DEFAULT_IMAGE;
     }
@@ -206,15 +190,6 @@
         return loginStreakPromise;
     }
 
-    // Yüklenemeyip varsayılana düşen profil ve grup görselleri, sekme yeniden açılınca bir kez daha denenir.
-    function retryFailedImages() {
-        const ring = document.querySelector('#sayfamProfile > .sayfam-avatar-ring');
-        if (ring && ring.querySelector('img').getAttribute('src') !== ring.dataset.src) delete ring.dataset.src;
-        page()?.querySelectorAll('img[data-src]').forEach(image => {
-            if (image.getAttribute('src') !== image.dataset.src) delete image.dataset.src;
-        });
-    }
-
     // Sayfam açılırken kart birkaç kez çizilir (hesap, seri, istatistik yanıtları); resim aynıysa öğesi
     // yerinde kalır, yalnız yanındaki bilgiler yenilenir. Yoksa resim her çizimde yanıp söner.
     function renderProfile(current) {
@@ -234,7 +209,7 @@
         if (ring?.dataset.src !== avatarSrc) {
             container.innerHTML = `
             <span class="sayfam-avatar-ring" data-src="${escapeHtml(avatarSrc)}" data-sayfam-edit-profile>
-                <img class="sayfam-avatar" src="${escapeHtml(avatarSrc)}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
+                <img class="sayfam-avatar sayfam-photo ${window.photoFadeClass(avatarSrc)}" src="${escapeHtml(avatarSrc)}" data-src="${escapeHtml(avatarSrc)}" alt="" width="56" height="56" decoding="sync" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
             </span>`;
             ring = container.querySelector(':scope > .sayfam-avatar-ring');
         }
@@ -327,7 +302,7 @@
                 </div>`;
             return;
         }
-        setHtmlKeepingImages(list, groups.map(group => {
+        window.setHtmlKeepingImages(list, groups.map(group => {
             const detail = groupDetails.get(group.groupId);
             const role = group.authority === 'admin' ? '<span class="sayfam-badge">Yönetici</span>' : '';
             return `
@@ -365,7 +340,7 @@
         const invitations = pending.invitations || [];
         const requests = pending.requests || [];
         section.hidden = !account()?.isSignedIn() || (!invitations.length && !requests.length);
-        setHtmlKeepingImages(list, [
+        window.setHtmlKeepingImages(list, [
             ...invitations.map(item => `
                 <div class="sayfam-row sayfam-pending-row">
                     ${groupImageHtml(item.groupName, item.groupImage)}
@@ -439,7 +414,7 @@
         renderProfile(current);
         renderPending();
         renderGroups(current);
-        stats()?.render(current, setHtmlKeepingImages);
+        stats()?.render(current);
     }
 
     function stats() {
@@ -448,7 +423,7 @@
 
     async function refresh() {
         if (!account()) return;
-        retryFailedImages();
+        window.retryFailedImages(page());
         render();
         await account().refresh();
         openJoinLinkFromUrl();
@@ -562,7 +537,7 @@
         form.noValidate = true;
         form.innerHTML = `
             <div class="sayfam-profile-image-editor">
-                <span class="sayfam-avatar-ring is-large"><img class="sayfam-avatar is-large" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="88" height="88"></span>
+                <span class="sayfam-avatar-ring is-large"><img class="sayfam-avatar is-large sayfam-photo ${window.photoFadeClass(imageUrl(user.profileImage))}" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="88" height="88" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'"></span>
                 <div class="sayfam-profile-image-actions">
                     <label class="sayfam-action-button">
                         <i class="fa-solid fa-camera" aria-hidden="true"></i> Fotoğraf yükle
@@ -576,7 +551,7 @@
                 <input type="text" name="name" maxlength="40" autocomplete="name" value="${escapeHtml(user.name || '')}">
             </label>
             <p class="sayfam-form-label">Hazır avatarlar</p>
-            <div class="sayfam-avatar-grid" aria-label="Hazır avatarlar"><span class="sayfam-avatar-loading">Yükleniyor…</span></div>
+            <div class="sayfam-avatar-grid" aria-label="Hazır avatarlar" aria-busy="true">${'<span class="sayfam-avatar-option sayfam-skeleton" aria-hidden="true"></span>'.repeat(12)}</div>
             <p class="sayfam-form-message" role="alert" hidden></p>
             <button type="submit" class="sayfam-submit">Kaydet</button>`;
         const sheet = openSheet({ title: 'Profili düzenle', content: form });
@@ -594,13 +569,14 @@
 
         loadAvatarList().then(list => {
             const grid = form.querySelector('.sayfam-avatar-grid');
+            grid.removeAttribute('aria-busy');
             if (!list.length) {
                 grid.innerHTML = '<span class="sayfam-avatar-loading">Avatarlar yüklenemedi.</span>';
                 return;
             }
             grid.innerHTML = list.map(name => `
                 <button type="button" class="sayfam-avatar-option" data-avatar="/userAvatars/${escapeHtml(name)}" aria-label="Avatarı seç">
-                    <img src="/userAvatars/${escapeHtml(name)}" alt="" loading="lazy" width="56" height="56">
+                    <img class="sayfam-photo ${window.photoFadeClass(`/userAvatars/${name}`)}" src="/userAvatars/${escapeHtml(name)}" alt="" loading="lazy" width="56" height="56">
                 </button>`).join('');
         });
 

@@ -131,7 +131,7 @@
       card.id = 'okumalarGuestAdmins';
       root.appendChild(card);
     }
-    card.innerHTML = `
+    window.setHtmlKeepingImages(card, `
       <h3 class="ok-guest-admins-title">Yöneticiler <span>· ${admins.length}</span></h3>
       <ul class="ok-guest-admin-list">${admins.map((user, index) => {
         const avatar = avatarSrc(user);
@@ -139,7 +139,7 @@
           <span class="ok-guest-admin-ring"><img class="${window.photoFadeClass(avatar)}" src="${esc(avatar)}" alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.src='/images/default.png'"></span>
           <span class="ok-guest-admin-text"><strong>${esc(user.name)}</strong>${index === 0 ? '<em class="is-owner">Sahip</em>' : '<em>Yönetici</em>'}</span>
         </li>`;
-      }).join('')}</ul>`;
+      }).join('')}</ul>`);
   }
 
   const DEFAULT_MODE = 'today'; // Sıralama her grup açılışında "Bugün" ile başlar; seçim saklanmaz.
@@ -572,10 +572,12 @@
         ? guestListMarkup(rows)
         : rows.map(row => rowMarkup(row, me && String(me.userId) === String(row.user._id))).join('');
     // Aynı içerik yeniden gelirse (çetele/oturum olayları art arda çizim tetikler) liste yeniden kurulmaz;
-    // yoksa profil resimleri her seferinde yeniden yüklenip parlıyordu.
-    if (list._markup !== markup) {
-      list.innerHTML = markup;
-      list._markup = markup;
+    // resimlerin "yüklendi" sınıfı içerik farkı sayılmaz. İçerik değişince de aynı profil resimleri ve madalyalar
+    // yerinde kalır; yoksa her seferinde yeniden yüklenip parlıyordu.
+    const signature = markup.replaceAll('rk-fade is-loaded', 'rk-fade');
+    if (list._markup !== signature) {
+      window.setHtmlKeepingImages(list, markup);
+      list._markup = signature;
     }
     renderGuestCta(guest, rows);
     renderGuestAdmins(root, guest);

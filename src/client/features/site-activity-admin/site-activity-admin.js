@@ -270,7 +270,7 @@ function createRefreshButton(button) {
           'mekke-medine': 'Mekke ve Medine',
           'nur-penceresi': 'Nur Penceresi',
           'risale-dinle': 'Risale-i Nur (dinle)',
-          'gunun-tefekkuru': 'Günün tefekkürü',
+          'anlik-tefekkur': 'Anlık tefekkür',
           kaydedilenler: 'Kaydedilenler',
           kible: 'Kıble',
           imsakiye: 'İmsakiye',

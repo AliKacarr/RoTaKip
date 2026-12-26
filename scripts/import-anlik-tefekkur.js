@@ -1,12 +1,12 @@
 'use strict';
 
-// Tefekkür › Günün tefekkürü'nün (`?bolum=gunun-tefekkuru`) videolarını ve ayetlerini hazırlar.
+// Tefekkür › Anlık Tefekkür'ün (`?bolum=anlik-tefekkur`) videolarını ve ayetlerini hazırlar.
 //
-//   node scripts/import-gunun-tefekkuru.js            # public/gunun-tefekkuru.json yazar
-//   node scripts/import-gunun-tefekkuru.js --dry-run  # yalnız rapor verir, dosyaya yazmaz
+//   node scripts/import-anlik-tefekkur.js            # public/anlik-tefekkur.json yazar
+//   node scripts/import-anlik-tefekkur.js --dry-run  # yalnız rapor verir, dosyaya yazmaz
 //
 // Gerekli ortam değişkenleri: YOUTUBE_API_KEY, MONGO_URI, DB_NAME (.env). Videolar ve ayet numaraları
-// scripts/data/gunun-tefekkuru.js dosyasındadır. Arapça metin ve meal Kitaplık'taki Kur'an-ı Kerim'den (book_sections;
+// scripts/data/anlik-tefekkur.js dosyasındadır. Arapça metin ve meal Kitaplık'taki Kur'an-ı Kerim'den (book_sections;
 // yalnız okunur) olduğu gibi alınır. Oynatılamayan video atlanır; oynatma listesine sonradan eklenenler bildirilir.
 
 require('dotenv').config({ quiet: true });
@@ -15,11 +15,11 @@ const fs = require('fs');
 const path = require('path');
 
 const { parseIsoDurationSeconds } = require('../src/server/shared/youtube-links');
-const { OYNATMA_LISTESI, TEFEKKURLER } = require('./data/gunun-tefekkuru');
+const { OYNATMA_LISTESI, TEFEKKURLER } = require('./data/anlik-tefekkur');
 const { isPlayable } = require('./import-belgeseller');
 const { fetchPlaylistItems, fetchVideoDetails } = require('./import-kuran-videolari');
 
-const OUTPUT_FILE = path.join(__dirname, '..', 'public', 'gunun-tefekkuru.json');
+const OUTPUT_FILE = path.join(__dirname, '..', 'public', 'anlik-tefekkur.json');
 const QURAN_SLUG = 'kuran-i-kerim';
 // Kapak resminin en büyüğü; her videoda bulunmaz.
 const COVERS = [['maxres', 'maxresdefault'], ['standard', 'sddefault'], ['high', 'hqdefault']];

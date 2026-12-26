@@ -25,8 +25,9 @@
         'rotakip:tefekkur-seri': { remote: 'tefekkur-seri', delayMs: 30000 },
         // Kâinat Kitabı'nda okunan pencereler; features/tefekkur/tefekkur-pencere.js yazar.
         'rotakip:tefekkur-pencere': { remote: 'tefekkur-pencere', delayMs: 5000 },
-        // Günün Tefekkürü'nde son gösterilen ({ key, gun, at }); features/tefekkur/tefekkur-gunun.js yazar.
-        'rotakip:tefekkur-gunun': { remote: 'tefekkur-gunun', delayMs: 1000 },
+        // Anlık Tefekkür'de son gösterilen ({ key, gun, at }) ve biriken hediyeler; features/tefekkur/tefekkur-anlik.js yazar.
+        'rotakip:tefekkur-anlik': { remote: 'tefekkur-anlik', delayMs: 1000 },
+        'rotakip:tefekkur-hediyeler': { remote: 'tefekkur-hediyeler', delayMs: 1000 },
         // Nur Penceresi videolarında kalınan yer; features/tefekkur/tefekkur-nur-liste.js yazar.
         'rotakip:tefekkur-nur': { remote: 'tefekkur-nur', delayMs: 30000 },
         // Kitaplık'ta kitapların kaldığı yer ({ <slug>: { page | sure, ayet, at } }); features/articles/books.js yazar.

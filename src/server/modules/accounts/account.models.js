@@ -72,8 +72,9 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'tefekkur-seri': 128 * 1024,
   // Kâinat Kitabı: okunan pencereler (en çok 35 kayıt).
   'tefekkur-pencere': 8 * 1024,
-  // Günün Tefekkürü: son gösterilen tefekkür ve günü.
-  'tefekkur-gunun': 512,
+  // Anlık Tefekkür: son gösterilen tefekkür ve günü; biriken hediyeler (video başına bir kayıt).
+  'tefekkur-anlik': 512,
+  'tefekkur-hediyeler': 16 * 1024,
   // Nur Penceresi: en son izlenen 400 videonun kaldığı yer (istemcide sınırlıdır).
   'tefekkur-nur': 64 * 1024,
   'books-positions': 32 * 1024,

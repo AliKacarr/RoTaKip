@@ -40,6 +40,8 @@
         if (params.has('konum')) return { view: 'location' };
         const tool = params.get('arac');
         if (TOOLS.includes(tool)) {
+            // Grup sayfasındaki "Günün zikri": seçim yapılınca işaret adresten silinir; yenileyince ya da dönünce yeniden seçilmez.
+            if (tool === 'zikirmatik' && params.get('zikir') === 'gunun') return { view: 'tool', tool, daily: true, resolved: true };
             const item = params.get('asir');
             return ns[tool]?.hasItem?.(item) ? { view: 'tool', tool, item } : { view: 'tool', tool };
         }
@@ -127,7 +129,7 @@
             view.hidden = view.dataset.view !== route.tool;
         });
         TOOLS.filter(tool => tool !== route.tool).forEach(tool => ns[tool]?.hide?.());
-        if (route.view === 'tool') await ns[route.tool]?.show(route.item);
+        if (route.view === 'tool') await ns[route.tool]?.show(route.item, { daily: route.daily });
     }
 
     function isNotificationTransition(route) {
@@ -204,6 +206,8 @@
             const leavingSequence = renderSequence;
             window.history.back();
             window.setTimeout(() => {
+                // Grup sayfasından açılan araçta geri, sekmeden çıkar; o zaman yapılacak bir şey yoktur.
+                if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return;
                 if (renderSequence === leavingSequence && currentRoute === leavingRoute && leavingRoute.view !== 'home') {
                     ns.navigate(parentRoute(leavingRoute), { replace: true });
                 }

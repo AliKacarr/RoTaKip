@@ -16,7 +16,7 @@
         code: 23,
         name: '1.5.8',
         title: 'Tefekkür sekmesi yenilendi',
-        text: 'Kâinat Kitabı, Günün Tefekkürü, Nur Penceresi gibi bir çok bölüm kullanımınıza hazır.'
+        text: 'Kâinat Kitabı, Anlık Tefekkür, Nur Penceresi gibi bir çok bölüm kullanımınıza hazır.'
     });
 
     const native = window.isNativeApp?.();

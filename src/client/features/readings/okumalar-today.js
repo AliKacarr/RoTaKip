@@ -826,14 +826,14 @@
     // Düğme ilk çizimde gerçek durumuyla gelir; gün değişince "Kaydet"ten "Kaydedildi"ye geçiş görünmesin.
     const saveState = saveButtonState(form);
     const secondaryState = secondaryButtonState(form, values);
-    form.root.innerHTML = `
+    window.setHtmlKeepingImages(form.root, `
       ${name ? profileHeaderMarkup(form, name) : ''}
       ${daysMarkup(form)}
       <div class="ok-extras">${fieldsMarkup}</div>
       <div class="ok-entry-actions">
         <button type="button" class="ok-btn ok-btn-ghost ok-secondary-btn" data-action="${secondaryState.action}"${secondaryState.disabled ? ' disabled' : ''}>${secondaryButtonMarkup(secondaryState)}</button>
         <button type="button" class="ok-btn ok-btn-primary ok-save-btn" data-action="${saveState.action}" data-state="${saveState.key}" aria-live="polite"${saveState.disabled ? ' disabled' : ''}>${saveButtonMarkup(saveState)}</button>
-      </div>`;
+      </div>`);
     form.signature = signature;
     form.staticSignature = staticSignature;
     // Gün değiştiğinde form baştan kurulur; içerik hafifçe belirerek gelir (ilk çizimde animasyon yok).
@@ -1227,7 +1227,7 @@
     const caption = progress && progress.next
       ? `${esc(progress.next.name)} ligine <strong>${progress.remaining}</strong> gün kaldı`
       : 'En üst ligdesiniz, maşallah!';
-    card.innerHTML = `
+    window.setHtmlKeepingImages(card, `
       <div class="ok-card-head">
         <h3 class="ok-card-title">İstatistiklerim</h3>
       </div>
@@ -1248,13 +1248,13 @@
         <div class="ok-stat"><span class="ok-stat-label">Günlük ort.</span><strong class="ok-stat-value">${statValue(month.amount / elapsed)}</strong></div>
       </div>
       ${chartMarkup(user.userId, read.unit)}
-      ${dailyExtrasMarkup()}`;
+      ${dailyExtrasMarkup()}`);
     card.querySelector('[data-action="ladder"]')?.addEventListener('click', () => openLadderSheet(total));
+    card.querySelector('[data-daily="zikir"]')?.addEventListener('click', openDailyZikir);
     card.querySelector('[data-daily="gift"]')?.addEventListener('click', () => window.openDailyGift?.());
-    card.querySelector('[data-daily="video"]')?.addEventListener('click', openDailyVideo);
   }
 
-  // Günün hediyesi (Esmaül Hüsna) ve Günün videosu: Özetim'in altında iki küçük düğme.
+  // Günün zikri ve Günün esması (Esmaül Hüsna): Özetim'in altında iki küçük düğme.
   function dailyExtrasMarkup() {
     const tasks = window.RoTaKipDailyTasks ? window.RoTaKipDailyTasks.get() : {};
     const button = (key, icon, label, done) => `
@@ -1263,22 +1263,15 @@
       </button>`;
     return `
       <div class="ok-daily-row">
-        ${typeof window.openDailyGift === 'function' ? button('gift', 'fa-solid fa-gift', 'Günün hediyesi', tasks.gift) : ''}
-        ${button('video', 'fa-solid fa-circle-play', 'Günün videosu', tasks.video)}
+        ${button('zikir', 'fa-solid fa-bullseye', 'Günün zikri', tasks.zikir)}
+        ${typeof window.openDailyGift === 'function' ? button('gift', 'fa-solid fa-star-and-crescent', 'Günün esması', tasks.gift) : ''}
       </div>`;
   }
 
-  function openDailyVideo() {
-    window.RoTaKipDailyTasks?.set('video', true);
-    const target = window.currentVideoData && window.currentVideoData.url;
-    let path = '/videolar';
-    try {
-      if (target) {
-        const url = new URL(target, window.location.origin);
-        if (url.origin === window.location.origin) path = `${url.pathname}${url.search}`;
-      }
-    } catch (_error) { /* geçersiz adres: Videolar ana sayfası */ }
-    window.navigateRoTaKip?.(path);
+  // Zikirmatik günün zikri seçili açılır (tesbihat-zikirmatik.js). Geçmiş kaydındaki işaretle geri oku gruba döner.
+  function openDailyZikir() {
+    window.RoTaKipDailyTasks?.set('zikir', true);
+    window.navigateRoTaKip?.('/tesbihat?arac=zikirmatik&zikir=gunun', { historyState: { rotakipTesbihat: true } });
   }
 
   // total === null: giriş yapmamış ziyaretçi; hiçbir kademe "şu an" ya da geçilmiş sayılmaz.

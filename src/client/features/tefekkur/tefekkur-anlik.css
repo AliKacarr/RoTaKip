@@ -1,0 +1,533 @@
+/* --- Anlık tefekkür: kısa video ve altında, hediye kutusundan çıkan, konusuna uyan ayet. Sahne ve başlık satırları İlahiler'inkidir. --- */
+.tefekkur-page .tefekkur-anlik-slot {
+    position: relative;
+    overflow: hidden;
+}
+
+.tefekkur-page .tefekkur-anlik-poster {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: #111;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-anlik-slot.is-waiting .tefekkur-anlik-poster {
+    visibility: hidden;
+}
+
+/* Kapaklar 4:3 olabilir; üst ve alttaki siyah şeritler kırpılır. */
+.tefekkur-page .tefekkur-anlik-poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+.tefekkur-page .tefekkur-anlik-poster i {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 28px;
+    transition: transform 0.2s ease;
+}
+
+.tefekkur-page .tefekkur-anlik-poster:hover i {
+    transform: scale(1.06);
+}
+
+.tefekkur-page .tefekkur-anlik-poster.is-loading i {
+    visibility: hidden;
+}
+
+.tefekkur-page .tefekkur-anlik-poster:focus-visible,
+.tefekkur-page .tefekkur-anlik-share:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+.tefekkur-page .tefekkur-anlik-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 0;
+}
+
+.tefekkur-page .tefekkur-anlik-info > div {
+    min-width: 0;
+}
+
+/* Başlıklar uzun olabilir; bu sayfada kesilmez. */
+.tefekkur-page .tefekkur-anlik-info h5 {
+    display: block;
+}
+
+.tefekkur-page .tefekkur-anlik-share {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.tefekkur-page .tefekkur-anlik-share:hover {
+    background: var(--section-track);
+}
+
+.tefekkur-page .tefekkur-anlik-share:active {
+    transform: scale(0.97);
+}
+
+.tefekkur-page .tefekkur-anlik-verse {
+    margin: 20px 0 0;
+    padding: 24px 22px;
+    scroll-margin: 20px 0 calc(20px + var(--tf-bottom-offset));
+    border-radius: 18px;
+    background: var(--section-tint);
+    text-align: center;
+}
+
+.tefekkur-page .tefekkur-anlik-arabic {
+    margin: 0;
+    color: #111;
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+    font-size: 32px;
+    line-height: 1.9;
+}
+
+.tefekkur-page .tefekkur-anlik-arabic span {
+    color: var(--section-color);
+    font-size: 0.6em;
+}
+
+.tefekkur-page .tefekkur-anlik-meal {
+    margin: 14px 0 0;
+    color: #1c1c1c;
+    font-size: 21px;
+    line-height: 1.6;
+}
+
+.tefekkur-page .tefekkur-anlik-source {
+    margin: 12px 0 0;
+    color: var(--section-dark);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.tefekkur-page .tefekkur-anlik-body.is-changing {
+    animation: tefekkur-anlik-appear 0.35s ease-out;
+}
+
+/* Video bitince ayet bir kez parlar. */
+.tefekkur-page .tefekkur-anlik-verse.is-called {
+    animation: tefekkur-anlik-call 1.6s ease-in-out;
+}
+
+/* --- Hediye kutusu: ayetin yerinde durur, dokununca kapağı uçar (süre: tefekkur-anlik.js OPENING_MS). --- */
+.tefekkur-page .tefekkur-anlik-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    color: #111;
+    background: none;
+    cursor: pointer;
+}
+
+.tefekkur-page :is(.tefekkur-anlik-box, .tefekkur-anlik-ayah)[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-anlik-box:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 6px;
+}
+
+.tefekkur-page .tefekkur-anlik-ayah:focus {
+    outline: none;
+}
+
+.tefekkur-page .tefekkur-anlik-box strong {
+    margin-top: 10px;
+    font-size: 21px;
+    line-height: 1.3;
+}
+
+.tefekkur-page .tefekkur-anlik-box-hint {
+    margin-top: 2px;
+    color: var(--section-dark);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.tefekkur-page .tefekkur-anlik-box :is(strong, .tefekkur-anlik-box-hint) {
+    transition: opacity 0.2s ease;
+}
+
+.tefekkur-page .tefekkur-anlik-box.is-opening :is(strong, .tefekkur-anlik-box-hint) {
+    opacity: 0;
+}
+
+.tefekkur-page .tefekkur-anlik-box-stage {
+    position: relative;
+    display: block;
+    width: 160px;
+    height: 160px;
+    transition: transform 0.2s ease;
+}
+
+.tefekkur-page .tefekkur-anlik-box:hover .tefekkur-anlik-box-stage {
+    transform: scale(1.04);
+}
+
+.tefekkur-page .tefekkur-anlik-box svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.tefekkur-page .tefekkur-anlik-box .is-shadow { fill: rgba(80, 30, 10, 0.14); }
+.tefekkur-page .tefekkur-anlik-box .is-paper { fill: var(--section-color); }
+.tefekkur-page .tefekkur-anlik-box .is-fold { fill: rgba(80, 20, 0, 0.18); }
+.tefekkur-page .tefekkur-anlik-box .is-cover { fill: color-mix(in srgb, var(--section-color) 86%, #fff); }
+.tefekkur-page .tefekkur-anlik-box :is(.is-ribbon, .is-bow) { fill: #ffd27a; }
+.tefekkur-page .tefekkur-anlik-box .is-bow-inner { fill: #e0a33c; }
+.tefekkur-page .tefekkur-anlik-box .is-knot { fill: #f5bd55; }
+
+.tefekkur-page .tefekkur-anlik-box :is(.is-base, .is-lid) {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+/* Beklerken arada bir kıpırdar. */
+.tefekkur-page .tefekkur-anlik-box .is-lid {
+    animation: tefekkur-anlik-peek 3.6s ease-in-out 1s infinite;
+}
+
+.tefekkur-page .tefekkur-anlik-box.is-opening .is-base {
+    animation: tefekkur-anlik-squash 0.95s ease-out both;
+}
+
+.tefekkur-page .tefekkur-anlik-box.is-opening .is-lid {
+    animation: tefekkur-anlik-lid 0.95s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+.tefekkur-page .tefekkur-anlik-box-glow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 210, 122, 0.95) 0%, rgba(255, 210, 122, 0.35) 40%, rgba(255, 210, 122, 0) 68%);
+    opacity: 0;
+}
+
+.tefekkur-page .tefekkur-anlik-box.is-opening .tefekkur-anlik-box-glow {
+    animation: tefekkur-anlik-glow 0.95s ease-out both;
+}
+
+.tefekkur-page .tefekkur-anlik-box-sparks i {
+    --spark-angle: 0deg;
+    position: absolute;
+    top: 72px;
+    left: 75px;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #f5bd55;
+    opacity: 0;
+}
+
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(even) {
+    border-radius: 50%;
+    background: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(1) { --spark-angle: -84deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(2) { --spark-angle: -60deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(3) { --spark-angle: -36deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(4) { --spark-angle: -12deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(5) { --spark-angle: 12deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(6) { --spark-angle: 36deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(7) { --spark-angle: 60deg; }
+.tefekkur-page .tefekkur-anlik-box-sparks i:nth-child(8) { --spark-angle: 84deg; }
+
+.tefekkur-page .tefekkur-anlik-box.is-opening .tefekkur-anlik-box-sparks i {
+    animation: tefekkur-anlik-spark 0.65s ease-out 0.3s both;
+}
+
+/* Kutudan çıkan ayet: önce Arapçası, sonra meali ve kaynağı. */
+.tefekkur-page .tefekkur-anlik-ayah.is-revealed > p {
+    animation: tefekkur-anlik-reveal 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tefekkur-page .tefekkur-anlik-ayah.is-revealed > .tefekkur-anlik-meal { animation-delay: 0.25s; }
+.tefekkur-page .tefekkur-anlik-ayah.is-revealed > .tefekkur-anlik-source { animation-delay: 0.45s; }
+
+/* --- Hediyelerim: sayfadaki satır ve açılan pencere --- */
+.tefekkur-page .tefekkur-anlik-shelf {
+    margin-top: 16px;
+}
+
+.tefekkur-page .tefekkur-anlik-shelf:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+.tefekkur-page .tefekkur-anlik-shelf.is-bumped .tefekkur-kuran-resume-icon {
+    animation: tefekkur-anlik-bump 0.5s ease-out;
+}
+
+.tefekkur-anlik-gifts .tefekkur-sheet-header h2 i {
+    color: #d9531f;
+}
+
+.tefekkur-anlik-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 6px 14px;
+    color: #3b4252;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.tefekkur-anlik-progress strong {
+    color: #9c3c16;
+}
+
+.tefekkur-anlik-progress-bar {
+    display: block;
+    overflow: hidden;
+    height: 8px;
+    border-radius: 999px;
+    background: #f6ddd2;
+}
+
+.tefekkur-anlik-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #d9531f;
+}
+
+.tefekkur-anlik-gifts ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tefekkur-anlik-gift {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 6px 6px 10px;
+    border: 0;
+    border-radius: 16px;
+    color: #111;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.tefekkur-anlik-gift:hover,
+.tefekkur-anlik-gift[aria-current] {
+    background: #fdeee7;
+}
+
+.tefekkur-anlik-gift-cover {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #eef0f5;
+    aspect-ratio: 16 / 9;
+}
+
+.tefekkur-anlik-gift-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tefekkur-anlik-gift.is-wrapped .tefekkur-anlik-gift-cover::after {
+    position: absolute;
+    inset: 0;
+    background: rgba(217, 83, 31, 0.72);
+    content: "";
+}
+
+.tefekkur-anlik-gift-cover i {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 34px;
+}
+
+.tefekkur-anlik-gift strong {
+    margin-top: 8px;
+    padding: 0 4px;
+    font-size: 16px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.tefekkur-anlik-gift small {
+    margin-top: 2px;
+    padding: 0 4px;
+    color: #5b6472;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.tefekkur-anlik-gift.is-wrapped small {
+    color: #9c3c16;
+    font-weight: 600;
+}
+
+/* Yarının hediyesi: kapağı seçilemeyecek kadar bulanıktır; dokununca soru işareti sallanır. */
+.tefekkur-anlik-gift.is-tomorrow .tefekkur-anlik-gift-cover img {
+    filter: blur(12px) saturate(1.3);
+    transform: scale(1.25);
+}
+
+.tefekkur-anlik-gift.is-tomorrow .tefekkur-anlik-gift-cover::after {
+    position: absolute;
+    inset: 0;
+    border: 2px dashed rgba(255, 255, 255, 0.7);
+    border-radius: inherit;
+    background: rgba(24, 28, 48, 0.42);
+    content: "";
+}
+
+.tefekkur-anlik-gift.is-tomorrow.is-teased .tefekkur-anlik-gift-cover i {
+    animation: tefekkur-anlik-tease 0.5s ease-in-out;
+}
+
+.tefekkur-anlik-gifts .tefekkur-sheet-body > p {
+    margin: 16px 6px 0;
+    color: #5b6472;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+@keyframes tefekkur-anlik-appear {
+    from { opacity: 0; }
+}
+
+@keyframes tefekkur-anlik-peek {
+    0%, 76%, 100% { transform: none; }
+    81% { transform: translateY(-5px) rotate(-4deg); }
+    87% { transform: translateY(-5px) rotate(4deg); }
+    93% { transform: translateY(-2px) rotate(-2deg); }
+}
+
+@keyframes tefekkur-anlik-squash {
+    0%, 100% { transform: none; }
+    22% { transform: scale(1.07, 0.88); }
+    40% { transform: scale(0.96, 1.05); }
+    58% { transform: none; }
+}
+
+@keyframes tefekkur-anlik-lid {
+    0% { opacity: 1; transform: none; }
+    22% { opacity: 1; transform: translateY(8px); }
+    65% { opacity: 1; }
+    100% { opacity: 0; transform: translate(34px, -78px) rotate(32deg); }
+}
+
+@keyframes tefekkur-anlik-glow {
+    0%, 22% { opacity: 0; transform: scale(0.4); }
+    60% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0.6; transform: scale(1.25); }
+}
+
+@keyframes tefekkur-anlik-spark {
+    0% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(0) scale(0.4); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(-105px) scale(1); }
+}
+
+@keyframes tefekkur-anlik-reveal {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+}
+
+@keyframes tefekkur-anlik-tease {
+    20%, 60% { transform: rotate(-14deg) scale(1.15); }
+    40%, 80% { transform: rotate(14deg) scale(1.15); }
+}
+
+@keyframes tefekkur-anlik-bump {
+    45% { transform: scale(1.22) rotate(-8deg); }
+}
+
+@keyframes tefekkur-anlik-call {
+    40% { background: var(--section-track); }
+}
+
+@media (max-width: 480px) {
+    .tefekkur-page .tefekkur-anlik-verse {
+        margin-top: 16px;
+        padding: 18px 16px;
+    }
+
+    .tefekkur-page .tefekkur-anlik-arabic {
+        font-size: 27px;
+    }
+
+    .tefekkur-page .tefekkur-anlik-meal {
+        font-size: 19px;
+    }
+
+    .tefekkur-page .tefekkur-anlik-share {
+        padding: 0 14px;
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tefekkur-page .tefekkur-anlik-box .is-lid,
+    .tefekkur-anlik-gift.is-tomorrow.is-teased .tefekkur-anlik-gift-cover i,
+    .tefekkur-page .tefekkur-anlik-verse.is-called {
+        animation: none;
+    }
+}

@@ -661,6 +661,7 @@ function performRenderUserList() {
         .then(data => {
             const users = Array.isArray(data.users) ? data.users : [];
 
+            const restoreImages = window.keepImages(userList, passiveUserList);
             userList.innerHTML = '';
             passiveUserList.innerHTML = '';
 
@@ -741,6 +742,7 @@ function performRenderUserList() {
                 (visibility === 'pasif' ? passiveUserList : userList).appendChild(userContainer);
             });
 
+            restoreImages();
             userList.scrollTop = prevScrollTop; // scroll pozisyonunu geri yükle
             passiveUserList.scrollTop = prevPassiveScrollTop;
             const hasPassiveUsers = passiveUserList.children.length > 0;
@@ -1759,7 +1761,7 @@ function displayJoinRequests(requests) {
         return;
     }
 
-    joinRequestsList.innerHTML = requests.map(request => {
+    window.setHtmlKeepingImages(joinRequestsList, requests.map(request => {
         const requestDate = new Date(request.createdAt).toLocaleDateString('tr-TR', {
             day: '2-digit',
             month: '2-digit',
@@ -1792,7 +1794,7 @@ function displayJoinRequests(requests) {
                 </div>
             </div>
         `;
-    }).join('');
+    }).join(''));
 }
 
 // Katılma isteğini kabul et

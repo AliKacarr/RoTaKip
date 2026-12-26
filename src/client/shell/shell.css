@@ -80,6 +80,13 @@ body.app-shell-body { padding-left: 100px; }
 .app-navigation-icon .app-navigation-icon-filled {
   opacity: 0;
 }
+/* Açılış: regular ikonlar yazı tipi hazır olunca belirir (navigation.js, ICON_REVEAL_MS). */
+.app-navigation:not(.icons-visible) .app-navigation-icon-outline {
+  opacity: 0;
+}
+.app-navigation.icons-visible:not(.icons-ready) .app-navigation-icon-outline {
+  transition-duration: 200ms;
+}
 .app-navigation.icons-ready .app-navigation-item.is-active .app-navigation-icon-outline {
   opacity: 0;
 }

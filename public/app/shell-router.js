@@ -12,8 +12,10 @@ import {
 import {
   configureNavigation,
   getRememberedReadingPath,
+  initializeNavigationIcons,
   rememberLastTabPath,
-  rememberReadingPath
+  rememberReadingPath,
+  rememberSayfamTabPath
 } from './navigation.js';
 import {
   initializeScrollManager,
@@ -803,6 +805,8 @@ async function navigate(url, options = {}) {
   if (route.name === 'okumalar' && previousRouteName && previousRouteName !== 'okumalar') groupOriginRouteName = previousRouteName;
   if (!options.fromPopState) history.pushState(options.historyState || {}, '', `${url.pathname}${url.search}${url.hash}`);
   if (route.name === 'groups') rememberReadingPath(canonicalPath(route));
+  // Yükleme bitmeden başka sekmeye geçilse de Sayfam'a dönüş doğru sayfayı açsın; grup, okunabildiği anlaşılınca yazılır.
+  if (route.name === 'sayfam' || route.name === 'groups') rememberSayfamTabPath(route.path);
   const targetWasReady = hasReadyCachedView(route);
   const useFullScreenLoader = routeUsesFullScreenLoader(route)
     && !targetWasReady;
@@ -880,6 +884,7 @@ async function navigate(url, options = {}) {
       }
 
       rememberReadingPath(canonicalPath(route));
+      rememberSayfamTabPath(canonicalPath(route));
 
       const data = await loadGroupData(groupContext);
       if (sequence !== navigationSequence) return;
@@ -1005,6 +1010,8 @@ async function start() {
     window.location.assign('/');
     return;
   }
+  // Alt menü ikonları ortak betikleri beklemeden belirir.
+  initializeNavigationIcons();
   // Grup istekleri ve sekme parçaları shell hazırlığını beklemeden başlar.
   warmGroupRoute(route);
   await Promise.all([
@@ -1030,6 +1037,10 @@ async function start() {
       return;
     }
     navigate(url, { fromPopState: true });
+  });
+  // Çıkış yapılınca ya da başka hesaba geçilince önceki kişinin açık grubu hatırlanmaz.
+  window.addEventListener('rotakip:account-changed', event => {
+    if (event.detail?.switched && event.detail.previousId) rememberSayfamTabPath('/sayfam');
   });
   // Oturum yoksa giriş kapısı sayfa arkada hazırlanırken açılır.
   window.RoTaKipAuthGate?.checkCurrentPage();

@@ -57,7 +57,7 @@
   width: 72px;
   height: 72px;
   padding: 8px;
-  background: url('/images/daire.webp') center / contain no-repeat;
+  background: url('/images/daire.webp?v=2') center / contain no-repeat;
 }
 
 .sayfam-avatar-ring.is-large {
@@ -277,6 +277,38 @@ button.sayfam-profile-stat:hover {
 @keyframes sayfam-shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
+}
+
+/* Profil fotoğrafı ve hazır resimler: inene kadar kayan ışıklı yer tutucu (resim parça parça çizilmez), inince
+   yumuşakça açılır. `rk-fade` / `is-loaded` / `is-revealing` sınıflarını shared/third-party.js yönetir. */
+.sayfam-photo.rk-fade:not(.is-loaded),
+.sayfam-avatar-ring .sayfam-avatar.sayfam-skeleton,
+.sayfam-avatar-option.sayfam-skeleton {
+  background: linear-gradient(90deg, #e6ebf2 25%, #f6f8fb 50%, #e6ebf2 75%);
+  background-size: 200% 100%;
+  animation: sayfam-shimmer 1.2s ease-in-out infinite;
+}
+
+.sayfam-photo.rk-fade:not(.is-loaded) {
+  object-position: -9999px 0;
+}
+
+.sayfam-photo.rk-fade.is-loaded {
+  background: transparent;
+  object-position: center;
+}
+
+.sayfam-photo.rk-fade.is-revealing {
+  animation: sayfam-photo-reveal 0.35s ease-out both;
+}
+
+.sayfam-avatar-option.sayfam-skeleton {
+  pointer-events: none;
+}
+
+@keyframes sayfam-photo-reveal {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ---------- Kartlar ve satırlar ---------- */
@@ -1213,7 +1245,11 @@ a.sayfam-row:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .sayfam-skeleton,
   .sayfam-skeleton-line,
-  .sayfam-skeleton-row {
+  .sayfam-skeleton-row,
+  .sayfam-photo.rk-fade:not(.is-loaded),
+  .sayfam-photo.rk-fade.is-revealing,
+  .sayfam-avatar-ring .sayfam-avatar.sayfam-skeleton,
+  .sayfam-avatar-option.sayfam-skeleton {
     animation: none;
   }
 }

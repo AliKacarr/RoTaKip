@@ -230,6 +230,10 @@
                                 <button type="button" class="auth-gate-reveal" aria-label="Şifreyi göster"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                             </span>
                         </label>
+                        <label class="auth-gate-consent auth-gate-cookies">
+                            <input type="checkbox" data-gate-cookies>
+                            <span>Analiz çerezlerinin kullanılmasına izin veriyorum. (İsteğe bağlı)</span>
+                        </label>
                         <button type="submit" class="auth-gate-submit">Giriş yap</button>
                     </form>
                     <form class="auth-gate-form" data-form="register" novalidate hidden>
@@ -260,10 +264,6 @@
                         </label>
                         <button type="submit" class="auth-gate-submit">Hesap oluştur</button>
                     </form>
-                    <label class="auth-gate-consent auth-gate-cookies">
-                        <input type="checkbox" data-gate-cookies>
-                        <span>Analiz çerezlerinin kullanılmasına izin veriyorum. (İsteğe bağlı)</span>
-                    </label>
                     <p class="auth-gate-legal">
                         <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Gizlilik Politikası</a>
                         <span aria-hidden="true">·</span>
@@ -344,6 +344,8 @@
         });
         gate.querySelector('[data-form="login"]').hidden = name !== 'login';
         gate.querySelector('[data-form="register"]').hidden = name !== 'register';
+        // Çerez tiki iki formda ortaktır: görünen formun gönder düğmesinin hemen üstüne taşınır.
+        gate.querySelector(`[data-form="${name}"] .auth-gate-submit`)?.before(gate.querySelector('.auth-gate-cookies'));
         showError('');
     }
 

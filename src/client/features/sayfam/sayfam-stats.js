@@ -169,8 +169,7 @@
             </div>`;
     }
 
-    // setHtml(container, html): içeriği grup resimlerini yerinde tutarak yazar (sayfam.js setHtmlKeepingImages).
-    function render(current, setHtml) {
+    function render(current) {
         const section = document.getElementById('sayfamStats');
         const body = document.getElementById('sayfamStatsBody');
         if (!section || !body) return;
@@ -195,7 +194,7 @@
         }
         // Seçim yeniden çizimle yapıldığından şeridin kaydırma konumu korunur (düğmeler yerinden oynamasın).
         const previousLeft = body.querySelector('.sayfam-stats-groups')?.scrollLeft;
-        setHtml(body, `
+        window.setHtmlKeepingImages(body, `
             ${groupPicker(summary.groups, group)}
             ${tiles(group)}
             ${recentChart(group)}

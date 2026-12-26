@@ -1526,9 +1526,10 @@
       const barHeight = Math.max(4, (readers / list.length) * (height - 6));
       return `<rect class="ok-spark-bar is-read" x="${x}" y="${(height - barHeight).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${barHeight.toFixed(2)}" rx="2"><title>${title}</title></rect>`;
     }).join('');
+    const tasks = dailyTasks();
     const button = (action, icon, label) => `
-      <button type="button" class="ok-daily" data-group-action="${action}">
-        <i class="${icon}" aria-hidden="true"></i><span>${label}</span>
+      <button type="button" class="ok-daily${tasks[action] ? ' is-done' : ''}" data-group-action="${action}" data-icon="${icon}">
+        <i class="${tasks[action] ? DONE_ICON : icon}" aria-hidden="true"></i><span>${label}</span>
       </button>`;
     return `
       <figure class="ok-spark">
@@ -1540,15 +1541,39 @@
         <div class="ok-spark-axis" aria-hidden="true"><span>${esc(shortDate(dates[0]))}</span><span>Bugün</span></div>
       </figure>
       <div class="ok-daily-row">
-        ${button('tefekkur', 'fa-solid fa-gem', 'Günün tefekkürü')}
+        ${button('video', 'fa-solid fa-circle-play', 'Günün videosu')}
         ${button('article', 'fa-solid fa-feather', 'Günün makalesi')}
       </div>`;
   }
 
-  // Günün tefekkürü: Tefekkür'ün üst çubuğundaki düğmeyle aynı sayfa (tefekkur-gunun.js). Geçmiş kaydındaki işaretlerle
-  // video kendiliğinden başlar ve sayfanın geri oku gruba döner.
-  function openDailyTefekkur() {
-    window.navigateRoTaKip?.('/tefekkur?bolum=gunun-tefekkuru', { historyState: { rotakipTefekkur: true, rotakipGununPlay: true } });
+  // Bugün açılan içeriğin düğmesi yeşil tik alır (daily-gift.js; Ben'deki düğmelerle aynı).
+  const DONE_ICON = 'fa-solid fa-check';
+
+  function dailyTasks() {
+    return window.RoTaKipDailyTasks?.get() || {};
+  }
+
+  window.addEventListener('rotakip:daily-tasks-changed', () => {
+    const tasks = dailyTasks();
+    document.querySelectorAll('[data-group-action]').forEach(button => {
+      const done = tasks[button.dataset.groupAction] === true;
+      button.classList.toggle('is-done', done);
+      button.querySelector('i').className = done ? DONE_ICON : button.dataset.icon;
+    });
+  });
+
+  // Günün videosu: Videolar akışındaki ilk video (videos-tab.js publishDailyVideo); akış henüz açılmadıysa Videolar.
+  function openDailyVideo() {
+    window.RoTaKipDailyTasks?.set('video', true);
+    const target = window.currentVideoData && window.currentVideoData.url;
+    let path = '/videolar';
+    try {
+      if (target) {
+        const url = new URL(target, window.location.origin);
+        if (url.origin === window.location.origin) path = `${url.pathname}${url.search}`;
+      }
+    } catch (_error) { /* geçersiz adres: Videolar ana sayfası */ }
+    window.navigateRoTaKip?.(path);
   }
 
   // Günün makalesi: Kitaplık'taki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makaleyi
@@ -1576,13 +1601,14 @@
       window.showNotification?.('Şu an önerilecek makale bulunamadı.', 'info');
       return;
     }
+    window.RoTaKipDailyTasks?.set('article', true);
     const pick = pool[Math.floor(Math.random() * pool.length)];
     if (pick.route && typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(pick.route);
     else if (pick.link) window.open(pick.link, '_blank', 'noopener');
     else window.location.assign(pick.route);
   }
 
-  const GROUP_ACTIONS = { tefekkur: openDailyTefekkur, article: openDailyArticle };
+  const GROUP_ACTIONS = { video: openDailyVideo, article: openDailyArticle };
 
   function renderGroup(panel) {
     const list = users();

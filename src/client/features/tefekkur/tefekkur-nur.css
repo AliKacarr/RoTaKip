@@ -16,7 +16,7 @@
     padding: 0 4px;
 }
 
-/* Sağ üstteki SorularlaRisale düğmesi, ana sayfadaki "Günün tefekkürü" düğmesidir (shared/page-header.*): yazısı
+/* Sağ üstteki SorularlaRisale düğmesi, ana sayfadaki "Anlık tefekkür" düğmesidir (shared/page-header.*): yazısı
    oturumda bir kez görünür, simgenin içine toplanır. */
 .tefekkur-page .tefekkur-nur-site {
     --ph-accent: var(--section-color);

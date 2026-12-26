@@ -106,12 +106,12 @@
         try {
             status = await request('GET', `/api/groups/${encodeURIComponent(group.groupId)}/my-membership`);
         } catch (error) {
-            content.innerHTML = `${groupHeaderHtml(group)}<p class="gm-message">${escapeHtml(error.message)}</p>`;
+            window.setHtmlKeepingImages(content, `${groupHeaderHtml(group)}<p class="gm-message">${escapeHtml(error.message)}</p>`);
             return;
         }
 
         const render = (text, actionsHtml) => {
-            content.innerHTML = `${groupHeaderHtml(group)}<p class="gm-text">${text}</p><p class="gm-message" role="alert" hidden></p><div class="gm-actions">${actionsHtml}</div>`;
+            window.setHtmlKeepingImages(content, `${groupHeaderHtml(group)}<p class="gm-text">${text}</p><p class="gm-message" role="alert" hidden></p><div class="gm-actions">${actionsHtml}</div>`);
         };
 
         if (status.member?.active) {
@@ -330,9 +330,9 @@
         async function loadPending() {
             try {
                 const data = await request('GET', `${base}/invitations`);
-                pending.innerHTML = data.invitations.length
+                window.setHtmlKeepingImages(pending, data.invitations.length
                     ? data.invitations.map(item => personRow(item, `<button type="button" class="gm-button is-small" data-revoke="${escapeHtml(item._id)}">Geri çek</button>`)).join('')
-                    : '<p class="gm-muted">Bekleyen davet yok.</p>';
+                    : '<p class="gm-muted">Bekleyen davet yok.</p>');
             } catch (error) {
                 pending.innerHTML = `<p class="gm-muted">${escapeHtml(error.message)}</p>`;
             }
@@ -348,11 +348,11 @@
             try {
                 const data = await request('GET', `/api/account/search?groupId=${encodeURIComponent(groupId)}&q=${encodeURIComponent(query)}`);
                 if (current !== sequence) return;
-                results.innerHTML = data.results.length
+                window.setHtmlKeepingImages(results, data.results.length
                     ? data.results.map(person => personRow(person, person.state
                         ? `<span class="gm-state">${STATE_LABELS[person.state] || ''}</span>`
                         : `<button type="button" class="gm-button is-small is-primary" data-invite="${escapeHtml(person._id)}">Davet et</button>`)).join('')
-                    : '<p class="gm-muted">Bu kullanıcı adıyla bir hesap bulunamadı.</p>';
+                    : '<p class="gm-muted">Bu kullanıcı adıyla bir hesap bulunamadı.</p>');
             } catch (error) {
                 if (current === sequence) message(content, error.message);
             }
