@@ -228,9 +228,9 @@
     transform-origin: 50% 100%;
 }
 
-/* Beklerken arada bir kıpırdar. */
+/* Beklerken arada bir kıpırdar. Eksi gecikme döngüyü ileriden başlatır: ilk kıpırtı kutu göründükten ~0,4 sn sonradır. */
 .tefekkur-page .tefekkur-anlik-box .is-lid {
-    animation: tefekkur-anlik-peek 3.6s ease-in-out 1s infinite;
+    animation: tefekkur-anlik-peek 3.6s ease-in-out -2s infinite;
 }
 
 .tefekkur-page .tefekkur-anlik-box.is-opening .is-base {
