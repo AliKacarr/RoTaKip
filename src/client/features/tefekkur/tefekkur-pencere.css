@@ -227,7 +227,7 @@
     from { text-decoration-color: transparent; }
 }
 
-/* Pencerenin ders videosu. */
+/* Pencerenin ders videosu; Kitaplık bağlantısı da aynı kartı kullanır. */
 .tefekkur-page .tefekkur-pencere-lesson {
     display: flex;
     align-items: center;
@@ -537,20 +537,23 @@
     font-size: 20px;
 }
 
+/* Metnin Kitaplık'taki yeri: ders kartının biçimindedir, küçük resmin yerinde kitabın kapağı (shared/book-cover.css) durur. */
 .tefekkur-page .tefekkur-pencere-source {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin: 18px 0;
-    color: var(--section-dark);
-    font-size: 16px;
-    font-weight: 600;
+    margin-bottom: 18px;
     text-decoration: none;
 }
 
-.tefekkur-page .tefekkur-pencere-source:hover {
-    text-decoration: underline;
+.tefekkur-page .tefekkur-pencere-source .tefekkur-pencere-lesson-thumb {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0;
+    box-sizing: border-box;
+    aspect-ratio: auto;
+    background: var(--section-tint);
+}
+
+.tefekkur-page .tefekkur-pencere-source .library-cover {
+    --cover-scale: 0.23;
 }
 
 .tefekkur-page .tefekkur-pencere-steps {
@@ -598,7 +601,7 @@
     line-height: 1.25;
 }
 
-.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-done, .tefekkur-pencere-source, .tefekkur-pencere-note):focus-visible,
+.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-done, .tefekkur-pencere-note):focus-visible,
 .tefekkur-page :is(.tefekkur-pencere-sizes, .tefekkur-pencere-steps) button:focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 3px;

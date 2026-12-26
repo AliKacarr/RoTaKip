@@ -327,7 +327,7 @@
         const lessons = state.lessons.filter(item => String(item.pencere) === key);
         return lessons.map((item, index) => `<button type="button" class="tefekkur-pencere-lesson" data-pencere-lesson="${item.videoId}">
             <span class="tefekkur-pencere-lesson-thumb"><img src="${S.thumbUrl(item)}" alt="" loading="lazy"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
-            <span class="tefekkur-pencere-lesson-text"><strong>${lessons.length > 1 ? `${index + 1}. ders: ${window.escapeHtml(item.baslik)}` : 'Bu pencerenin dersi'}</strong><small>Mehmed Yıldız · ${Math.round(item.sureSaniye / 60)} dk</small></span>
+            <span class="tefekkur-pencere-lesson-text"><strong>${lessons.length > 1 ? `${index + 1}. ders: ${window.escapeHtml(item.baslik)}` : `${key}. pencerenin dersi`}</strong><small>Mehmed Yıldız · ${Math.round(item.sureSaniye / 60)} dk</small></span>
         </button>`).join('');
     }
 
@@ -379,7 +379,10 @@
             <div class="tefekkur-pencere-text"></div>
             <div class="tefekkur-pencere-end" data-pencere-end>${doneHtml(read, chapter.kelime)}</div>
             ${lessonsHtml(key)}
-            <a class="tefekkur-pencere-source" href="/kitaplik?kitap=sozler&amp;sayfa=${chapter.sayfa}" data-pencere-book><i class="fa-solid fa-book" aria-hidden="true"></i>Kitaplık'ta aç: Sözler, sayfa ${chapter.sayfa}</a>
+            <a class="tefekkur-pencere-lesson tefekkur-pencere-source" href="/kitaplik?kitap=sozler&amp;sayfa=${chapter.sayfa}" data-pencere-book>
+                <span class="tefekkur-pencere-lesson-thumb">${window.RoTaKipBookCover.create({ title: 'Sözler', author: 'Bediüzzaman Said Nursi', kind: 'risale' }).outerHTML}</span>
+                <span class="tefekkur-pencere-lesson-text"><strong>Kitaplık'ta aç</strong><small>Sözler · sayfa ${chapter.sayfa}</small></span>
+            </a>
             <nav class="tefekkur-pencere-steps" aria-label="Pencereler arasında geçiş">${stepHtml(key, 'prev')}${stepHtml(key, 'next')}</nav>
         `;
         if (chapter.hasiye) reader.querySelector('h5').append(' ', footnoteButton(chapter.hasiye));
