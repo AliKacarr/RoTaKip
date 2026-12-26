@@ -23,9 +23,9 @@
     });
     const SIZES = Object.freeze([17, 19, 21, 24, 27, 31]);
     const DEFAULT_SIZE = 2;
-    // Metnin sonu görülünce pencere okunmuş sayılır; ama hızla sona kaydırılan sayılmasın diye kelime başına en az bu kadar durulur.
-    const READ_MS_PER_WORD = 60;
-    const READ_MIN_MS = 4000;
+    // Metnin sonundaki düğme görülünce pencere kendiliğinden okunmuş sayılır; ama göz atıp sona kaydırılan sayılmasın diye
+    // kelime başına en az bu kadar (dakikada 300 kelime, hızlı bir okuma) durulur. Beklemek istemeyen düğmeye basar.
+    const READ_MS_PER_WORD = 200;
     const WORDS_PER_MINUTE = 130;
     const ARABIC_RUN = /[\p{Script_Extensions=Arabic}](?:[\p{Script_Extensions=Arabic}\p{M}\s\u06DD]*[\p{Script_Extensions=Arabic}\p{M}\u06DD])?/gu;
 
@@ -111,6 +111,8 @@
         if (mark && state.shown === key) {
             mark.hidden = false;
             mark.classList.add('is-new');
+            stopWatching();
+            state.elements.reader.querySelector('[data-pencere-end]').innerHTML = doneHtml(true);
         }
         if (isNumbered(key) && readCount(state.store) === WINDOW_COUNT) ns.toast('Otuz üç pencerenin hepsini okudunuz.');
     }
@@ -343,6 +345,14 @@
         return `<button type="button" class="is-${side}" data-pencere-step="${target}" aria-label="${side === 'prev' ? 'Önceki' : 'Sonraki'}: ${window.escapeHtml(labels.join(', '))}">${side === 'prev' ? icon + text : text + icon}</button>`;
     }
 
+    // Metnin sonundaki "Okudum" düğmesi: halkası asgari okuma süresince dolar; süre dolunca ya da basılınca "Okundu" yazısına döner.
+    function doneHtml(read, words) {
+        if (read) return '<p class="tefekkur-pencere-done is-read" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Okundu</p>';
+        return `<button type="button" class="tefekkur-pencere-done" style="--read-ms:${words * READ_MS_PER_WORD}ms" data-pencere-done>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="is-filling" cx="12" cy="12" r="10" pathLength="1"/></svg>Okudum
+        </button>`;
+    }
+
     function renderWaitingChapter(key) {
         const { textBone } = ns.nurListe;
         const paragraph = '<span class="tefekkur-nur-bone is-line"></span>'.repeat(4) + '<span class="tefekkur-nur-bone is-line is-short"></span>';
@@ -367,7 +377,7 @@
                 <p>${readingMinutes(chapter.kelime)} dakikalık okuma<span data-read-mark${read ? '' : ' hidden'}> · <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Okundu</span></p>
             </header>
             <div class="tefekkur-pencere-text"></div>
-            <div class="tefekkur-pencere-end" data-pencere-end></div>
+            <div class="tefekkur-pencere-end" data-pencere-end>${doneHtml(read, chapter.kelime)}</div>
             ${lessonsHtml(key)}
             <a class="tefekkur-pencere-source" href="/kitaplik?kitap=sozler&amp;sayfa=${chapter.sayfa}" data-pencere-book><i class="fa-solid fa-book" aria-hidden="true"></i>Kitaplık'ta aç: Sözler, sayfa ${chapter.sayfa}</a>
             <nav class="tefekkur-pencere-steps" aria-label="Pencereler arasında geçiş">${stepHtml(key, 'prev')}${stepHtml(key, 'next')}</nav>
@@ -398,15 +408,12 @@
     function watchReading({ key, kelime }) {
         stopWatching();
         if (state.store.okunan[key]) return;
-        const readyAt = Date.now() + Math.max(READ_MIN_MS, kelime * READ_MS_PER_WORD);
+        const readyAt = Date.now() + kelime * READ_MS_PER_WORD;
         state.observer = new IntersectionObserver(entries => {
             window.clearTimeout(state.readTimer);
             if (!entries.at(-1).isIntersecting) return;
-            state.readTimer = window.setTimeout(() => {
-                stopWatching();
-                markRead(key);
-            }, Math.max(0, readyAt - Date.now()));
-        });
+            state.readTimer = window.setTimeout(() => markRead(key), Math.max(0, readyAt - Date.now()));
+        }, { rootMargin: '0px 0px -80px' });
         state.observer.observe(state.elements.reader.querySelector('[data-pencere-end]'));
     }
 
@@ -476,6 +483,7 @@
             open(step.dataset.pencereStep, { replace: true });
             return;
         }
+        if (target.closest('[data-pencere-done]')) return void markRead(state.shown);
         if (target.closest('[data-pencere-finish]')) {
             markRead(state.shown);
             ns.back();

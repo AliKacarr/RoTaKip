@@ -446,9 +446,61 @@
     padding-top: calc(14px + env(safe-area-inset-top, 0px));
 }
 
+/* Metnin sonundaki "Okudum" düğmesi; halkası okuma süresince dolar, okununca yerini "Okundu" yazısı alır. */
 .tefekkur-page .tefekkur-pencere-end {
-    height: 1px;
-    margin-bottom: 14px;
+    display: flex;
+    justify-content: center;
+    margin: 22px 0;
+}
+
+.tefekkur-page .tefekkur-pencere-done {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 22px 0 16px;
+    border: 1.5px solid var(--section-color);
+    border-radius: 24px;
+    color: var(--section-dark);
+    background: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-pencere-done.is-read {
+    border-color: transparent;
+    background: var(--section-tint);
+    cursor: default;
+    animation: tefekkur-pencere-appear 0.3s ease-out;
+}
+
+.tefekkur-page .tefekkur-pencere-done i {
+    font-size: 22px;
+}
+
+.tefekkur-page .tefekkur-pencere-done svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: color-mix(in srgb, var(--section-color) 25%, #fff);
+    stroke-width: 3;
+    transform: rotate(-90deg);
+}
+
+.tefekkur-page .tefekkur-pencere-done .is-filling {
+    stroke: var(--section-color);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tefekkur-pencere-fill var(--read-ms) linear forwards;
+}
+
+@keyframes tefekkur-pencere-fill {
+    to { stroke-dashoffset: 0; }
 }
 
 .tefekkur-page .tefekkur-pencere-lesson-thumb {
@@ -546,7 +598,7 @@
     line-height: 1.25;
 }
 
-.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-source, .tefekkur-pencere-note):focus-visible,
+.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-done, .tefekkur-pencere-source, .tefekkur-pencere-note):focus-visible,
 .tefekkur-page :is(.tefekkur-pencere-sizes, .tefekkur-pencere-steps) button:focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 3px;
@@ -554,7 +606,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-reader, .tefekkur-pencere-reader > *, .tefekkur-pencere-text .book-word, .tefekkur-pencere-name, .tefekkur-pencere-head p, .tefekkur-pencere-head h5, [data-read-mark]),
+    .tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-reader, .tefekkur-pencere-reader > *, .tefekkur-pencere-text .book-word, .tefekkur-pencere-name, .tefekkur-pencere-head p, .tefekkur-pencere-head h5, .tefekkur-pencere-done, .tefekkur-pencere-done .is-filling, [data-read-mark]),
     .tefekkur-page .tefekkur-pencere-glass,
     .tefekkur-page .tefekkur-pencere-glass::before {
         animation: none !important;
