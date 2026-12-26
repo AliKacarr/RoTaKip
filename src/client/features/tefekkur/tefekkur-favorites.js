@@ -231,7 +231,6 @@
         normalizeFilter,
         filterInfo,
         itemsFor,
-        countFor,
         openFilterSheet,
         onChange(listener) {
             listeners.add(listener);

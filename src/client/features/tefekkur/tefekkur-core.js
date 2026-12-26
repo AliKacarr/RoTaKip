@@ -1,5 +1,5 @@
 // Tefekkür sekmesinin ad alanı ve ortak arayüz yardımcıları (fetchJson, depolama, toast, alttan açılan sayfa, onay
-// penceresi). Tesbihat › Araçlar modülleri de bunları kullanır; dosya `tesbihat` paketinde de yer alır (build-assets.js).
+// penceresi).
 (function () {
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
 
@@ -250,21 +250,6 @@
         const copied = document.execCommand('copy');
         textarea.remove();
         if (!copied) throw new Error('Kopyalama desteklenmiyor');
-    };
-
-    ns.downloadBlob = function downloadBlob(blob, fileName) {
-        if (typeof window.rotakipSaveBlob === 'function') {
-            window.rotakipSaveBlob(blob, fileName);
-            return;
-        }
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     const SHEET_MOBILE_QUERY = '(max-width: 768px)';

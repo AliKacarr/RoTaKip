@@ -132,55 +132,6 @@
     font-size: 17px;
 }
 
-.tefekkur-page .tefekkur-header-actions {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 6px;
-}
-
-.tefekkur-page .tefekkur-header-actions button {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 12px;
-    color: #fff;
-    background: rgba(255, 255, 255, 0.16);
-    font-size: 16px;
-    cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.tefekkur-page .tefekkur-header-actions button:hover {
-    border-color: rgba(255, 255, 255, 0.6);
-    background: rgba(255, 255, 255, 0.28);
-}
-
-.tefekkur-page .tefekkur-header-actions button[hidden] {
-    display: none;
-}
-
-.tefekkur-page .tefekkur-header-actions button.is-off {
-    color: rgba(255, 255, 255, 0.6);
-}
-
-.tefekkur-page .tefekkur-header-actions button.is-off::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 24px;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-    transform: translate(-50%, -50%) rotate(-45deg);
-}
-
 .tefekkur-page .tefekkur-info-note {
     display: flex;
     align-items: flex-start;
@@ -696,13 +647,6 @@
         width: 38px;
         height: 38px;
         border-width: 1px;
-        font-size: 15px;
-    }
-
-    .tefekkur-page .tefekkur-header-actions button {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
         font-size: 15px;
     }
 

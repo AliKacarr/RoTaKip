@@ -113,7 +113,6 @@
     }
 
     ns.share = {
-        composeText,
         copyItem,
         shareItem,
         shareLink

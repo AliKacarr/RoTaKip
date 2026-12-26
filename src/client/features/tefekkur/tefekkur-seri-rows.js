@@ -9,6 +9,8 @@
     // `row`: { item, index, seconds, ratio, done, current, playing }
 
     const NBSP = '\u00a0';
+    // İlk ekrana sığan satırların resmi beklemeden, ötekilerinki listede yaklaşınca iner (Esmaül Hüsna'da 91 video var).
+    const EAGER_THUMBS = 8;
 
     function barWidth(ratio) {
         return `${Math.max(2, Math.round(ratio * 100))}%`;
@@ -44,7 +46,7 @@
             const text = izle.status(row);
             return `<li class="tefekkur-ilahi-item"><button type="button" class="tefekkur-ilahi-row${row.current ? ' is-current' : ''}" data-index="${row.index}"${currentAttribute(row)} aria-label="${window.escapeHtml(`${item.baslik}, ${text}`)}">
                 <span class="tefekkur-ilahi-thumb">
-                    <img src="${S.thumbUrl(item)}" alt="">
+                    <img src="${S.thumbUrl(item)}" alt=""${row.index < EAGER_THUMBS ? '' : ' loading="lazy"'} decoding="async">
                     <i class="fa-solid ${row.playing ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i>
                     <em>${P.formatTime(item.sureSaniye)}</em>
                     <span class="tefekkur-seri-row-bar" data-row-bar aria-hidden="true"${row.ratio > 0 ? '' : ' hidden'}><span style="width:${barWidth(row.ratio)}"></span></span>

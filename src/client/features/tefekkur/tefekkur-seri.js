@@ -615,13 +615,14 @@
     }
 
     // Oynatılamayan video (kaldırılmış, gömmeye kapalı) bildirilir. Otomatik geçiş açıksa sıradakine geçilir; art arda
-    // hatada durulur. Zamanında başlamayan bölüm (`timeout`: bağlantı ya da tarayıcı izni) atlanmaz, yerinde bekler.
-    function handlePlayerError(code) {
+    // hatada durulur. Zamanında başlamayan bölüm (`timeout`: bağlantı ya da tarayıcı izni) ve henüz Oynat'a basılmamış
+    // olan (`requested`) atlanmaz, yerinde bekler; yoksa sıradaki kendiliğinden çalmaya başlardı.
+    function handlePlayerError(code, requested) {
         stopSaving();
         state.trackStarted = false;
         state.errorStreak += 1;
         ns.toast(TYPES[typeOf(state.playing.series)].playError, 'error');
-        if (code !== 'timeout' && state.store.autoNext && state.errorStreak < MAX_ERROR_STREAK) scheduleAdvance(ERROR_NEXT_DELAY_MS);
+        if (requested && code !== 'timeout' && state.store.autoNext && state.errorStreak < MAX_ERROR_STREAK) scheduleAdvance(ERROR_NEXT_DELAY_MS);
     }
 
     // --- Yaşam döngüsü ------------------------------------------------------------------------

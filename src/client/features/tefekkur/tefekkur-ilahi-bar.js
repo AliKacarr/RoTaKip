@@ -238,7 +238,6 @@
                 seekTarget = null;
                 updateProgress();
             }
-        },
-        isShown: () => shown
+        }
     };
 })();

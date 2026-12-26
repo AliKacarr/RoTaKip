@@ -386,13 +386,14 @@
     animation: tefekkur-nur-appear 0.2s 0.15s ease-out both;
 }
 
-/* İnmemiş küçük resmin yeri de aynı parıltıyla bekler. */
+/* İnmemiş küçük resmin yeri de aynı parıltıyla bekler. Sayılı döner: ekran dışında kaydırılmayı bekleyenler (alttaki
+   resimler ve listenin devamı) arka planda durmadan işlemciyi yormasın. */
 .tefekkur-page .tefekkur-nur-bone,
 .tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) .tefekkur-ilahi-thumb:has(> img:not(.is-loaded, .is-failed)) {
     display: block;
     background: linear-gradient(90deg, #eceef2 25%, #f7f8fa 50%, #eceef2 75%);
     background-size: 200% 100%;
-    animation: tefekkur-nur-shimmer 1.2s linear infinite;
+    animation: tefekkur-nur-shimmer 1.2s linear 8;
 }
 
 .tefekkur-page .tefekkur-nur-bone.is-line {

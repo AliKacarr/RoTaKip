@@ -403,7 +403,8 @@
         updateStats(ilahi.videoId, { short: next.short });
     }
 
-    function playIndex(index) {
+    // `autoplay: false` ilahiyi yalnız hazır bekletir.
+    function playIndex(index, { autoplay = true } = {}) {
         clearAdvanceTimer();
         if (state.queue.length === 0) return;
         if (index >= state.queue.length) {
@@ -416,12 +417,12 @@
         const ilahi = current();
         if (!ilahi) return;
         state.trackStarted = false;
-        ns.ilahiPlayer.load(ilahi.videoId, { autoplay: true });
+        ns.ilahiPlayer.load(ilahi.videoId, { autoplay });
         // Alt çalar çubuğu hemen "yükleniyor" gösterir; ses başlayınca oynatıcı olayı durumu "çalıyor"a çevirir.
-        ns.ilahiBar.engage();
+        if (autoplay) ns.ilahiBar.engage();
         ensureQueueRendered();
         renderCurrent();
-        syncBar('loading');
+        if (autoplay) syncBar('loading');
     }
 
     // Kullanıcı kaynaklı geçişler mevcut ilahinin dinlenme süresini değerlendirir; otomatik geçişler etmez.
@@ -430,13 +431,9 @@
         playIndex(index);
     }
 
-    function advanceAutomatically() {
-        playIndex(state.index + 1);
-    }
-
-    function scheduleAdvance(delay) {
+    function scheduleAdvance(delay, options) {
         clearAdvanceTimer();
-        state.advanceTimer = window.setTimeout(advanceAutomatically, delay);
+        state.advanceTimer = window.setTimeout(() => playIndex(state.index + 1, options), delay);
     }
 
     function togglePlayback() {
@@ -605,15 +602,16 @@
         }
     }
 
-    // Oynatılamayan ilahi (gömmeye kapalı, kaldırılmış) sessizce atlanır; hepsi bozuksa durulur.
-    function handlePlayerError() {
+    // Oynatılamayan ilahi (gömmeye kapalı, kaldırılmış) sessizce atlanır; hepsi bozuksa durulur. Henüz Oynat'a
+    // basılmadıysa (`requested`) sıradaki çalmaz, yalnız hazır bekler.
+    function handlePlayerError(_code, requested) {
         state.trackStarted = false;
         state.errorStreak += 1;
         if (state.errorStreak > Math.min(state.queue.length, MAX_ERROR_STREAK)) {
             syncBar('paused');
             return;
         }
-        scheduleAdvance(ERROR_NEXT_DELAY_MS);
+        scheduleAdvance(ERROR_NEXT_DELAY_MS, { autoplay: requested });
     }
 
     // --- Oynatıcının yaşam döngüsü ------------------------------------------------------------

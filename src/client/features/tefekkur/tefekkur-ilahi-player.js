@@ -86,6 +86,11 @@
         let ready = false;
         // Oynatıcı hazır olmadan Oynat'a basıldıysa istek hatırlanır, hazır olunca uygulanır.
         let pendingPlay = false;
+        // Çalması istendi (Oynat, satır, otomatik geçiş); yalnız hazır bekletilende false. Hata olayıyla birlikte bildirilir.
+        let playRequested = false;
+        // Yüklü video hata verdi: YouTube artık Oynat'a yanıt vermez, video yeniden yüklenir. (Zamanında başlamayan podcast
+        // bölümünü, `timeout`, Spotify motoru kendisi yeniden dener.)
+        let failed = false;
         let currentVideoId = '';
         let currentStart = 0;
         let mode = 'hidden';
@@ -408,10 +413,12 @@
                         },
                         onStateChange(event) {
                             setToggleIcon(event.data === STATES.PLAYING || event.data === STATES.BUFFERING);
+                            if (event.data === STATES.PLAYING) playRequested = true;
                             handlers.onState?.(event.data);
                         },
                         onError(event) {
-                            handlers.onError?.(event.data);
+                            failed = event.data !== 'timeout';
+                            handlers.onError?.(event.data, playRequested);
                         }
                     }
                 });
@@ -483,6 +490,8 @@
             playerPromise = null;
             ready = false;
             pendingPlay = false;
+            playRequested = false;
+            failed = false;
             currentVideoId = '';
             currentStart = 0;
             mode = 'hidden';
@@ -511,6 +520,8 @@
             load(videoId, { autoplay = true, startSeconds = 0 } = {}) {
                 currentVideoId = videoId;
                 currentStart = Math.max(0, Math.floor(Number(startSeconds) || 0));
+                playRequested = Boolean(autoplay);
+                failed = false;
                 if (!ready) {
                     pendingPlay = Boolean(autoplay);
                     return;
@@ -520,9 +531,15 @@
             },
             pause() {
                 pendingPlay = false;
+                playRequested = false;
                 if (ready) player.pauseVideo();
             },
             play() {
+                if (ready && failed) {
+                    api.load(currentVideoId, { startSeconds: api.currentTime() || currentStart });
+                    return;
+                }
+                playRequested = true;
                 if (ready) player.playVideo();
                 else pendingPlay = true;
             },

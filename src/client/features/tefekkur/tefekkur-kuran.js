@@ -535,12 +535,13 @@
     }
 
     // Oynatılamayan video (kaldırılmış, gömmeye kapalı) bildirilir ve sıradakine geçilir; art arda hatada durulur.
-    function handlePlayerError() {
+    // Henüz Oynat'a basılmadıysa (`requested`) geçilmez, yoksa sıradaki kendiliğinden çalmaya başlardı.
+    function handlePlayerError(_code, requested) {
         stopSaving();
         state.trackStarted = false;
         state.errorStreak += 1;
         ns.toast('Bu video şu an oynatılamıyor.', 'error');
-        if (state.errorStreak >= MAX_ERROR_STREAK) return;
+        if (!requested || state.errorStreak >= MAX_ERROR_STREAK) return;
         scheduleAdvance(ERROR_NEXT_DELAY_MS);
     }
 

@@ -276,7 +276,7 @@
             }
             const row = event.target.closest('.tefekkur-section-row');
             if (row) {
-                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler : ns.SECTIONS'a
+                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler: ns.SECTIONS'a
                 // eklendiklerinde kendiliğinden açılır.
                 const sectionKey = row.dataset.section;
                 if (!ns.findSection(sectionKey)) {

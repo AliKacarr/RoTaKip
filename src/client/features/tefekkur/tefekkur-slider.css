@@ -760,6 +760,13 @@
         font-size: 22px;
     }
 
+    /* Uzun grup adı ("Anadolu'nun Yaban Hayvanları") kesilmez, iki satıra iner. */
+    .tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-slider-bar h4 {
+        line-height: 1.1;
+        text-wrap: balance;
+        white-space: normal;
+    }
+
     .tefekkur-page .tefekkur-slider-save {
         width: 40px;
         height: 40px;
@@ -788,6 +795,19 @@
         min-height: 40px;
         padding: 0 14px;
         font-size: 15px;
+    }
+
+    /* Esmaül Hüsna: başlık sığsın diye "99 İsim" düğmesinde yalnız yazı kalır. */
+    .tefekkur-page .tefekkur-view[data-section="esma"] .tefekkur-slider-bar {
+        gap: 6px;
+    }
+
+    .tefekkur-page .tefekkur-view[data-section="esma"] .tefekkur-slider-bar h4 {
+        font-size: 20px;
+    }
+
+    .tefekkur-page .tefekkur-view[data-section="esma"] .tefekkur-slider-chip i {
+        display: none;
     }
 
     /* Dar ekranda anahtar varken başlık sığsın diye düğmelerde yalnız ikon kalır. */
