@@ -15,6 +15,12 @@
     const INTRO = '0';
     const ENDING = 'ihtar';
     const KEYS = Object.freeze([...Array.from({ length: WINDOW_COUNT + 1 }, (_value, index) => String(index)), ENDING]);
+    // Bu ikisinde numara yerine resim durur: girişte atom, bitişte Kâinat Kitabı'nın ana sayfadaki Satürn'ü.
+    const picture = shapes => `<svg class="tefekkur-pencere-picture" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${shapes}</g></svg>`;
+    const PICTURES = Object.freeze({
+        [INTRO]: picture([0, 60, 120].map(angle => `<ellipse cx="16" cy="16" rx="14.5" ry="5.6" transform="rotate(${angle + 30} 16 16)"/>`).join('') + '<circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>'),
+        [ENDING]: picture('<circle cx="16" cy="16" r="10.5"/><path transform="translate(16 16) rotate(-45)" d="M10-3.19A17.4 3.9 0 0 1 17.4 0A17.4 3.9 0 0 1-17.4 0A17.4 3.9 0 0 1-10-3.19"/>')
+    });
     const SIZES = Object.freeze([17, 19, 21, 24, 27, 31]);
     const DEFAULT_SIZE = 2;
     // Metnin sonu görülünce pencere okunmuş sayılır; ama hızla sona kaydırılan sayılmasın diye kelime başına en az bu kadar durulur.
@@ -116,12 +122,17 @@
     }
 
     function chapterTitle(key) {
+        if (key === INTRO) return 'Giriş';
         return key === ENDING ? 'Bitiş' : `${key}. Pencere`;
     }
 
+    // Başlık ve ad birlikte; metin inmemişse ad yoktur, girişte ikisi aynı olduğundan bir kez yazılır.
+    function chapterLabels(key) {
+        return [...new Set([chapterTitle(key), chapterOf(key)?.ad])].filter(Boolean);
+    }
+
     function glassHtml(key) {
-        const mark = key === ENDING ? '<i class="fa-solid fa-feather-pointed"></i>' : key;
-        return `<span class="tefekkur-pencere-glass" aria-hidden="true"><b>${mark}</b></span>`;
+        return `<span class="tefekkur-pencere-glass" aria-hidden="true"><b>${PICTURES[key] || key}</b></span>`;
     }
 
     function open(key, options) {
@@ -157,7 +168,7 @@
     function windowHtml(key, change) {
         const read = Boolean(state.store.okunan[key]);
         const name = chapterOf(key)?.ad;
-        const label = [chapterTitle(key), name, read && 'okundu'].filter(Boolean).join(', ');
+        const label = [...chapterLabels(key), read && 'okundu'].filter(Boolean).join(', ');
         const classes = ['tefekkur-pencere', read && 'is-lit', change >= 0 && (read ? 'is-lighting' : 'is-dimming')].filter(Boolean).join(' ');
         return `<li><button type="button" class="${classes}"${change > 0 ? ` style="--turn:${change}"` : ''} data-pencere="${key}" aria-label="${window.escapeHtml(label)}">
             ${glassHtml(key)}
@@ -173,7 +184,7 @@
             <span class="tefekkur-kuran-resume-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
             <span class="tefekkur-kuran-resume-text">
                 <small>Kaldığınız yerden devam edin</small>
-                <strong>${window.escapeHtml([chapterTitle(key), chapter?.ad].filter(Boolean).join(' · '))}</strong>
+                <strong>${window.escapeHtml(chapterLabels(key).join(' · '))}</strong>
             </span>
             <span class="tefekkur-kuran-resume-time${chapter ? '' : ' is-waiting'}">${readingMinutes(chapter?.kelime || 0)} dk</span>
         </button>`;
@@ -325,11 +336,11 @@
             return '<button type="button" class="is-next" data-pencere-finish aria-label="Bitir ve pencerelere dön"><span><small>Bitir</small><strong>Pencerelere dön</strong></span><i class="fa-solid fa-check" aria-hidden="true"></i></button>';
         }
         if (!target) return '<span></span>';
-        const label = chapterTitle(target);
-        const name = chapterOf(target).ad;
+        const labels = chapterLabels(target);
+        const name = labels.at(-1);
         const icon = `<i class="fa-solid ${side === 'prev' ? 'fa-arrow-left' : 'fa-arrow-right'}" aria-hidden="true"></i>`;
-        const text = `<span><small>${label}</small><strong>${window.escapeHtml(name)}</strong></span>`;
-        return `<button type="button" class="is-${side}" data-pencere-step="${target}" aria-label="${side === 'prev' ? 'Önceki' : 'Sonraki'}: ${window.escapeHtml(`${label}, ${name}`)}">${side === 'prev' ? icon + text : text + icon}</button>`;
+        const text = `<span>${labels.length > 1 ? `<small>${labels[0]}</small>` : ''}<strong>${window.escapeHtml(name)}</strong></span>`;
+        return `<button type="button" class="is-${side}" data-pencere-step="${target}" aria-label="${side === 'prev' ? 'Önceki' : 'Sonraki'}: ${window.escapeHtml(labels.join(', '))}">${side === 'prev' ? icon + text : text + icon}</button>`;
     }
 
     function renderWaitingChapter(key) {

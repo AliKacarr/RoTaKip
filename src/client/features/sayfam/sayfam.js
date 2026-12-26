@@ -40,6 +40,22 @@
         return `<img class="sayfam-group-image${loading}" src="${escapeHtml(src)}" data-src="${escapeHtml(src)}" alt="" width="48" height="48" loading="lazy" ${GROUP_IMAGE_EVENTS}>`;
     }
 
+    // İçeriği yeniden yazar; aynı görselin (data-src) ekrandaki öğesi yeni yerine taşınır, böylece görsel yanıp sönmez.
+    function setHtmlKeepingImages(container, html) {
+        const previous = new Map();
+        container.querySelectorAll('img[data-src]').forEach(image => {
+            const same = previous.get(image.dataset.src) || [];
+            same.push(image);
+            previous.set(image.dataset.src, same);
+        });
+        container.innerHTML = html;
+        if (!previous.size) return;
+        container.querySelectorAll('img[data-src]').forEach(image => {
+            const existing = previous.get(image.dataset.src)?.shift();
+            if (existing) image.replaceWith(existing);
+        });
+    }
+
     function imageUrl(value) {
         return typeof value === 'string' && value ? value : DEFAULT_IMAGE;
     }
@@ -190,6 +206,17 @@
         return loginStreakPromise;
     }
 
+    // Yüklenemeyip varsayılana düşen profil ve grup görselleri, sekme yeniden açılınca bir kez daha denenir.
+    function retryFailedImages() {
+        const ring = document.querySelector('#sayfamProfile > .sayfam-avatar-ring');
+        if (ring && ring.querySelector('img').getAttribute('src') !== ring.dataset.src) delete ring.dataset.src;
+        page()?.querySelectorAll('img[data-src]').forEach(image => {
+            if (image.getAttribute('src') !== image.dataset.src) delete image.dataset.src;
+        });
+    }
+
+    // Sayfam açılırken kart birkaç kez çizilir (hesap, seri, istatistik yanıtları); resim aynıysa öğesi
+    // yerinde kalır, yalnız yanındaki bilgiler yenilenir. Yoksa resim her çizimde yanıp söner.
     function renderProfile(current) {
         const container = document.getElementById('sayfamProfile');
         if (!container) return;
@@ -202,10 +229,17 @@
                 </div>`;
             return;
         }
-        container.innerHTML = `
-            <span class="sayfam-avatar-ring" data-sayfam-edit-profile>
-                <img class="sayfam-avatar" src="${escapeHtml(imageUrl(user.profileImage))}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
-            </span>
+        const avatarSrc = imageUrl(user.profileImage);
+        let ring = container.querySelector(':scope > .sayfam-avatar-ring');
+        if (ring?.dataset.src !== avatarSrc) {
+            container.innerHTML = `
+            <span class="sayfam-avatar-ring" data-src="${escapeHtml(avatarSrc)}" data-sayfam-edit-profile>
+                <img class="sayfam-avatar" src="${escapeHtml(avatarSrc)}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
+            </span>`;
+            ring = container.querySelector(':scope > .sayfam-avatar-ring');
+        }
+        while (ring.nextSibling) ring.nextSibling.remove();
+        ring.insertAdjacentHTML('afterend', `
             <div class="sayfam-profile-text">
                 <div class="sayfam-profile-identity" data-sayfam-edit-profile>
                     <div class="sayfam-name-row">
@@ -223,7 +257,7 @@
             <div class="sayfam-notice">
                 <span>Kullanıcı adınız otomatik oluşturuldu. İsterseniz değiştirin.</span>
                 <button type="button" data-sayfam-username>Kullanıcı adını belirle</button>
-            </div>` : ''}`;
+            </div>` : ''}`);
     }
 
     // ---------- Gruplarım ----------
@@ -293,7 +327,7 @@
                 </div>`;
             return;
         }
-        list.innerHTML = groups.map(group => {
+        setHtmlKeepingImages(list, groups.map(group => {
             const detail = groupDetails.get(group.groupId);
             const role = group.authority === 'admin' ? '<span class="sayfam-badge">Yönetici</span>' : '';
             return `
@@ -305,7 +339,7 @@
                     </span>
                     <i class="fa-solid fa-chevron-right sayfam-row-chevron" aria-hidden="true"></i>
                 </a>`;
-        }).join('');
+        }).join(''));
     }
 
     // ---------- Bekleyenler: gelen davetler ve gönderilen katılma istekleri ----------
@@ -331,7 +365,7 @@
         const invitations = pending.invitations || [];
         const requests = pending.requests || [];
         section.hidden = !account()?.isSignedIn() || (!invitations.length && !requests.length);
-        list.innerHTML = [
+        setHtmlKeepingImages(list, [
             ...invitations.map(item => `
                 <div class="sayfam-row sayfam-pending-row">
                     ${groupImageHtml(item.groupName, item.groupImage)}
@@ -353,7 +387,7 @@
                     </span>
                     <button type="button" class="sayfam-mini-button" data-request-cancel="${escapeHtml(item.groupId)}">Geri çek</button>
                 </div>`)
-        ].join('');
+        ].join(''));
     }
 
     async function handlePendingAction(button) {
@@ -405,7 +439,7 @@
         renderProfile(current);
         renderPending();
         renderGroups(current);
-        stats()?.render(current);
+        stats()?.render(current, setHtmlKeepingImages);
     }
 
     function stats() {
@@ -414,6 +448,7 @@
 
     async function refresh() {
         if (!account()) return;
+        retryFailedImages();
         render();
         await account().refresh();
         openJoinLinkFromUrl();

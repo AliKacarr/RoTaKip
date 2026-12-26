@@ -81,11 +81,12 @@
     // ---------- Parçalar ----------
     function groupPicker(groups, current) {
         if (!groups.length) return '';
+        const imageOf = group => escapeHtml(group.groupImage || DEFAULT_GROUP_IMAGE);
         return `
             <div class="sayfam-stats-groups" role="group" aria-label="Grup seç">
                 ${groups.map(group => `
                     <button type="button" class="sayfam-stats-group" data-stats-group="${escapeHtml(group.groupId)}" aria-pressed="${group.groupId === current.groupId}">
-                        <img src="${escapeHtml(group.groupImage || DEFAULT_GROUP_IMAGE)}" alt="" width="24" height="24" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">
+                        <img src="${imageOf(group)}" data-src="${imageOf(group)}" alt="" width="24" height="24" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">
                         <span>${escapeHtml(group.groupName)}</span>
                     </button>`).join('')}
             </div>`;
@@ -112,7 +113,7 @@
         const unit = unitOf(group);
         return `
             <div class="sayfam-stats-tiles">
-                ${tile('fa-solid fa-fire', 'Güncel seri', `${formatNumber(me.streak)} gün`, me.status === 'okudum' ? 'Bugün okudunuzuz' : 'Bugün henüz kayıt yok', '#f97316')}
+                ${tile('fa-solid fa-fire', 'Güncel seri', `${formatNumber(me.streak)} gün`, me.status === 'okudum' ? 'Bugün okudunuz' : 'Bugün henüz kayıt yok', '#f97316')}
                 ${tile('fa-solid fa-trophy', 'En uzun seri', `${formatNumber(me.longestStreak)} gün`, '', '#eab308')}
                 ${tile('fa-regular fa-calendar', 'Bu ay', `${formatNumber(me.monthAmount)} ${unit}`, '', '#1a71ff')}
                 ${tile('fa-solid fa-book-open', 'Toplam', `${formatNumber(me.totalAmount)} ${unit}`, `${formatNumber(me.readDays)} günde`, '#16a34a')}
@@ -168,7 +169,8 @@
             </div>`;
     }
 
-    function render(current) {
+    // setHtml(container, html): içeriği grup resimlerini yerinde tutarak yazar (sayfam.js setHtmlKeepingImages).
+    function render(current, setHtml) {
         const section = document.getElementById('sayfamStats');
         const body = document.getElementById('sayfamStatsBody');
         if (!section || !body) return;
@@ -193,14 +195,14 @@
         }
         // Seçim yeniden çizimle yapıldığından şeridin kaydırma konumu korunur (düğmeler yerinden oynamasın).
         const previousLeft = body.querySelector('.sayfam-stats-groups')?.scrollLeft;
-        body.innerHTML = `
+        setHtml(body, `
             ${groupPicker(summary.groups, group)}
             ${tiles(group)}
             ${recentChart(group)}
             <a class="sayfam-card-link sayfam-stats-more" href="/grup/${encodeURIComponent(group.groupId)}/?bolum=ben" data-sayfam-route>
                 ${escapeHtml(group.groupName)} grubundaki tüm istatistiklerim
                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-            </a>`;
+            </a>`);
         const row = body.querySelector('.sayfam-stats-groups');
         const selected = row?.querySelector('[aria-pressed="true"]');
         if (!row || !selected) return;

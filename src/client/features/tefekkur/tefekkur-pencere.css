@@ -81,6 +81,11 @@
     font-variant-numeric: tabular-nums;
 }
 
+.tefekkur-page .tefekkur-pencere-picture {
+    width: 28px;
+    height: 28px;
+}
+
 .tefekkur-page .is-lit .tefekkur-pencere-glass {
     background-color: #ffd873;
     box-shadow: 0 0 18px rgba(255, 190, 60, 0.6);
