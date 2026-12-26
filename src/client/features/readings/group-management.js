@@ -76,12 +76,9 @@ function processMessageQueue() {
 }
 
 async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
-    if (typeof window.logActionForAudit === 'function') {
-        window.logActionForAudit('gruptan_kullanıcı_silme');
-    }
     // Check if user is authenticated and has admin rights
     if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı silme');
+        logUnauthorizedAccess('Üye silme denemesi');
         return;
     }
 
@@ -143,6 +140,8 @@ async function deleteUser(id) {     //Kullanıcıyı silme fonksiyonu
                 showErrorMessage(result.error || 'Kullanıcı silinemedi.');
                 return;
             }
+            // Kendi üyeliğini silen kişinin oturum bilgisi aşağıda temizlendiği için önce kaydedilir.
+            logUnauthorizedAccess(isDeletingSelf ? 'Gruptan ayrılma' : 'Üye silme');
 
             // Eğer grup silindi ise ana sayfaya yönlendir
             if (result.groupDeleted) {
@@ -223,7 +222,7 @@ function showErrorMessage(message) {
 function toggleDeleteButton(userId) {     //Kullanıcı silme butonunu açma fonksiyonu
     // Check if user is authenticated and has admin rights
     if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı silme butonu açma');
+        logUnauthorizedAccess('Üye silme denemesi');
         return;
     }
 
@@ -260,7 +259,6 @@ function toggleDeleteButton(userId) {     //Kullanıcı silme butonunu açma fon
 function cancelSettings(userId) {     //Ayarlar iptal fonksiyonu
     // Check if user is authenticated and has admin rights
     if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Ayarlar iptal');
         return;
     }
 
@@ -331,7 +329,7 @@ async function getActiveAdminCount() {
 async function changeUserAuthority(userId, newAuthority) {
     // Check if user is authenticated and has admin rights
     if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı yetkisi değiştirme denemesi');
+        logUnauthorizedAccess('Üye yetkisi değiştirme denemesi');
         return;
     }
 
@@ -399,6 +397,7 @@ async function changeUserAuthority(userId, newAuthority) {
 
         const result = await response.json();
         if (response.ok) {
+            logUnauthorizedAccess(newAuthority === 'admin' ? 'Üyeyi yönetici yapma' : 'Yöneticiyi üye yapma');
             showSuccessMessage(`Kullanıcı yetkisi başarıyla ${newAuthority === 'admin' ? 'Yönetici' : 'Üye'} olarak güncellendi!`);
 
             // GlobalDataStore'u güncelle
@@ -456,7 +455,7 @@ async function changeUserAuthority(userId, newAuthority) {
 // Görünürlük seçimi değişir değişmez kaydet; ad düzenleme butonlarına bağlı değildir.
 async function changeUserVisibility(userId, newVisibility, selectElement) {
     if (!LocalStorageManager.isAdmin()) {
-        logUnauthorizedAccess('Kullanıcı görünürlüğü değiştirme denemesi');
+        logUnauthorizedAccess('Üye görünürlüğü değiştirme denemesi');
         return;
     }
 
@@ -488,6 +487,7 @@ async function changeUserVisibility(userId, newVisibility, selectElement) {
             select.value = newVisibility;
         }
         hasSavedVisibilityChange = true;
+        logUnauthorizedAccess(newVisibility === 'aktif' ? 'Üyeyi aktif yapma' : 'Üyeyi pasife alma');
         showSuccessMessage(
             `Kullanıcı ${newVisibility === 'aktif' ? 'aktif' : 'pasif'} olarak kaydedildi.`
         );
@@ -798,6 +798,7 @@ async function saveGroupAmountType(amountType, previousAmountType) {
                 amountType: normalizedType
             };
         }
+        logUnauthorizedAccess('Okuma birimini değiştirme');
         showSuccessMessage(`Okuma birimi ${normalizedType} olarak güncellendi.`);
     } catch (error) {
         console.error('Okuma birimi güncelleme hatası:', error);
@@ -865,6 +866,7 @@ async function saveReadingEditPolicy(policy, previousPolicy) {
                 readingEditPolicy: normalizedPolicy
             };
         }
+        logUnauthorizedAccess('Okuma düzenleme aralığını değiştirme');
         showSuccessMessage('Düzenleme aralığı güncellendi.');
     } catch (error) {
         console.error('Düzenleme aralığı güncelleme hatası:', error);
@@ -1078,9 +1080,7 @@ async function saveAutomationSettings(settings, successMessage) {
             throw new Error(errorData.error || 'Ayarlar kaydedilemedi');
         }
 
-        if (typeof window.logActionForAudit === 'function') {
-            window.logActionForAudit('grup_ayarlarindan_zamanlanmis_ayarlari_degistirme');
-        }
+        logUnauthorizedAccess('Otomatik işlem ayarlarını değiştirme');
         showSuccessMessage(successMessage);
     } catch (error) {
         console.error('Zamanlanmış grup ayarları kaydetme hatası:', error);
@@ -1109,11 +1109,6 @@ function scheduleAutomationSettingsSave(changedSetting) {
 
 // Hazır görseller modal'ını aç/kapat
 async function toggleReadyImagesModal() {
-    // Hazır görseller modal açma işlemini logla
-    if (typeof logUnauthorizedAccess === 'function') {
-        logUnauthorizedAccess('Hazır görseller modal açma');
-    }
-
     const modal = document.getElementById('readyImagesModal');
     if (modal.classList.contains('show')) {
         modal.classList.remove('show');
@@ -1216,6 +1211,7 @@ async function updateGroupImageFromAvatar(avatarPath) {
         if (response.ok) {
             const result = await response.json();
 
+            logUnauthorizedAccess('Grup resmini değiştirme');
             // Kapak arka planını güncelle (hazır avatar kapakta kullanılmaz; renk teması görünür)
             window.setGroupHeroImage?.(result.imageUrl);
 
@@ -1270,17 +1266,9 @@ function updateGroupSettingsDirtyState() {
 
 // Grup ayarlarını kaydet
 async function saveGroupSettings() {
-    if (typeof window.logActionForAudit === 'function') {
-        window.logActionForAudit('grup_ayarlarindan_diger_ayarlari_degistirme');
-    }
     if (!LocalStorageManager.isAdmin()) {
         showErrorMessage('Bu işlem için admin yetkisi gereklidir!');
         return;
-    }
-
-    // Grup bilgilerini kaydetme işlemini logla
-    if (typeof logUnauthorizedAccess === 'function') {
-        logUnauthorizedAccess('Grup bilgilerini kaydetme');
     }
 
     const groupName = document.getElementById('groupName').value.trim();
@@ -1345,6 +1333,7 @@ async function saveGroupSettings() {
                 visibility: groupVisibility
             };
             updateGroupSettingsDirtyState();
+            logUnauthorizedAccess('Grup bilgilerini değiştirme');
             showSuccessMessage('Grup ayarları başarıyla kaydedildi!');
             // Sayfa başlığını güncelle
             if (typeof updatePageTitle === 'function') {
@@ -1364,9 +1353,6 @@ async function saveGroupSettings() {
 
 // Grup resmini değiştir
 async function changeGroupImage() {
-    if (typeof window.logActionForAudit === 'function') {
-        window.logActionForAudit('grup_ayarlarindan_grup_resmi_guncelleme');
-    }
     if (!LocalStorageManager.isAdmin()) {
         showErrorMessage('Bu işlem için admin yetkisi gereklidir!');
         return;
@@ -1398,6 +1384,7 @@ async function changeGroupImage() {
             groupImage.src = data.imageUrl;
             document.querySelector('.group-image-remove-btn').style.display = 'flex';
 
+            logUnauthorizedAccess('Grup resmini değiştirme');
             // Cihazdan yüklenen resim kapağın arka planı olur
             window.setGroupHeroImage?.(data.imageUrl);
 
@@ -1417,9 +1404,6 @@ async function changeGroupImage() {
 
 // Grup resmini kaldır
 async function removeGroupImage() {
-    if (typeof window.logActionForAudit === 'function') {
-        window.logActionForAudit('grup_ayarlarindan_grup_resmi_guncelleme');
-    }
     if (!LocalStorageManager.isAdmin()) {
         showErrorMessage('Bu işlem için admin yetkisi gereklidir!');
         return;
@@ -1448,6 +1432,7 @@ async function removeGroupImage() {
 
             window.setGroupHeroImage?.(null);
 
+            logUnauthorizedAccess('Grup resmini kaldırma');
             showSuccessMessage('Grup resmi başarıyla kaldırıldı!');
         } else {
             throw new Error('Grup resmi kaldırılamadı');
@@ -1812,11 +1797,6 @@ function displayJoinRequests(requests) {
 
 // Katılma isteğini kabul et
 async function acceptJoinRequest(requestId) {
-    // Katılma isteği kabul etme işlemini logla
-    if (typeof logUnauthorizedAccess === 'function') {
-        logUnauthorizedAccess('Katılma isteği kabul etme');
-    }
-
     try {
         const response = await fetch(`/api/accept-join-request/${requestId}`, {
             method: 'POST',
@@ -1828,6 +1808,7 @@ async function acceptJoinRequest(requestId) {
         if (!response.ok) {
             throw new Error('Katılma isteği kabul edilemedi');
         }
+        logUnauthorizedAccess('Katılma isteğini kabul etme');
 
         const data = await response.json();
 
@@ -1880,11 +1861,6 @@ async function rejectJoinRequest(requestId) {
     });
     if (!confirmed) return;
 
-    // Katılma isteği reddetme işlemini logla
-    if (typeof logUnauthorizedAccess === 'function') {
-        logUnauthorizedAccess('Katılma isteği reddetme');
-    }
-
     try {
         const response = await fetch(`/api/reject-join-request/${requestId}`, {
             method: 'POST',
@@ -1896,6 +1872,7 @@ async function rejectJoinRequest(requestId) {
         if (!response.ok) {
             throw new Error('Katılma isteği reddedilemedi');
         }
+        logUnauthorizedAccess('Katılma isteğini reddetme');
 
         const data = await response.json();
 

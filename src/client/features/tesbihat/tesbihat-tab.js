@@ -91,10 +91,11 @@
     }
 
     // Yalnızca yönetici panelindeki (admin.html) etkinlik kayıtlarında görünür.
+    // Sekmenin kendi açılışını kabuk (shell-router.js) kaydeder; ana ekran burada kaydedilmez.
     // Çerez onayından bağımsızdır; hata sessizce yutulur, sekmenin çalışmasını etkilemez.
     async function logTesbihatView(route) {
         const payload = JSON.stringify({
-            action: 'tesbihat_görüntüleme',
+            action: 'tesbihat_bölüm_görüntüleme',
             view: route.view === 'tool' ? route.tool : route.view,
             vakit: route.vakit || null,
             tur: route.tur || null,
@@ -160,6 +161,7 @@
         }
         const switchingNotifications = isNotificationTransition(route);
         if (route.view === 'health') settingsScroll = switchingNotifications ? window.scrollY : 0;
+        const previousRoute = currentRoute;
         currentRoute = route;
         document.querySelectorAll('.tesbihat-page > .tesbihat-view').forEach(view => {
             view.hidden = view.dataset.view !== route.view;
@@ -175,7 +177,9 @@
             ns.home.render();
             ns.daily.render();
         } else if (route.view === 'reader') await ns.reader.showReader(route.vakit, route.tur);
-        if (sequence === renderSequence) logTesbihatView(route);
+        // Aşr-ı Şerifler'de liste ile aşır arasında gezinmek aracı yeniden açmak sayılmaz.
+        const sameTool = route.view === 'tool' && previousRoute.tool === route.tool && previousRoute.item !== route.item;
+        if (sequence === renderSequence && route.view !== 'home' && !sameTool) logTesbihatView(route);
     }
 
     ns.navigate = function navigate(route, options = {}) {

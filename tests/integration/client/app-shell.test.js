@@ -417,7 +417,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   // Araçlardaki Tesbihat kutusu Kitaplık'taki Tesbihat kitabını o vaktin sayfasında açar; okuyucudaki geri oku Tesbihat'a döner.
   assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /ns\.home\.openVakit\(vakit \|\| 'sabah'\)/);
   assert.match(readClient('features/tesbihat/tesbihat-home.js'), /if \(await ns\.tesbihatBookAvailable\(\)\) ns\.openTesbihatBook\(vakitKey\);\s*else ns\.navigate\(\{ view: 'reader', vakit: vakitKey, tur: ns\.preferredTur\(\) \}\);/);
-  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /`\/kitaplik\?kitap=tesbihat&sayfa=\$\{page\}`[\s\S]*?window\.navigateRoTaKip\(path, \{ historyState: \{ rotakipArticles: true \} \}\)/);
+  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /`\/kitaplik\?kitap=tesbihat&sayfa=\$\{page\}`[\s\S]*?window\.navigateRoTaKip\(path, \{ historyState: \{ rotakipArticles: true, rotakipTesbihatVakit: vakitKey \} \}\)/);
   // Bildirim, kısayol ve araçtan gelen /tesbihat?vakit= de kitabı açar; adres /tesbihat olur, kitap gezinme bitince açılır.
   assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /if \(route\.view === 'reader' && route\.fromUrl && await ns\.tesbihatBookAvailable\(\)\)[\s\S]*?openBookAfterNavigation\(route\.vakit, sequence\);\s*route = \{ view: 'home' \};\s*window\.history\.replaceState\(window\.history\.state, '', TAB_PATH\);/);
   assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /addEventListener\('rotakip:primary-content-ready'[\s\S]*?ns\.openTesbihatBook\(vakit\);[\s\S]*?\{ once: true \}/);
@@ -514,7 +514,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
     [
       'kainat-kitabi', 'ayet', 'hadis', 'dua', 'risale', 'kaydedilenler',
       'kuran', 'kuran-radyo', 'risalet-radyo', 'podcast', 'ilahi', 'risale-dinle',
-      'esma-izle', 'siyer', 'dort-halife', 'kirmizi-asa', 'belgesel', 'nur-penceresi'
+      'esma-izle', 'siyer', 'dort-halife', 'kirmizi-asa', 'iman-sartlari', 'belgesel', 'mekke-medine', 'nur-penceresi'
     ]
   );
   assert.doesNotMatch(tefekkur, /<h3>Araçlar<\/h3>/);
@@ -567,7 +567,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.doesNotMatch(tefekkur, /tefekkur-home-hero|tefekkur-list-heading|data-section="vecize"/);
   assert.deepEqual(
     Array.from(tefekkur.matchAll(/class="tefekkur-view" data-view="([^"]+)"/g), match => match[1]),
-    ['home', 'slider', 'radio', 'ilahi', 'kuran', 'risale', 'belgesel', 'seri', 'nur', 'nur-liste']
+    ['home', 'slider', 'radio', 'ilahi', 'kuran', 'risale', 'belgesel', 'iman', 'seri', 'canli', 'nur', 'nur-liste']
   );
   // Kıble: tanıtım → durum → canlı pusula (kadran + dik tutuş şeridi + özet kartı); İmsakiye: ay çubuğu + yapışkan başlıklı tablo.
   assert.match(tesbihatTools, /id="tesbihatKibleIntro"[\s\S]*?id="tesbihatKibleStart"[\s\S]*?id="tesbihatKibleStatus"[\s\S]*?id="tesbihatKibleRetry"[\s\S]*?id="tesbihatKibleLive"[\s\S]*?id="tesbihatKibleDial"[\s\S]*?id="tesbihatKibleTapeStrip"[\s\S]*?id="tesbihatKibleSummary"/);
@@ -621,6 +621,13 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/tefekkur/tefekkur-core.js'), /siyer: \{ label: 'Siyer', kind: 'seri' \},\s*'dort-halife': \{ label: 'Dört Halife', kind: 'seri' \},\s*'kirmizi-asa': \{ label: 'Kırmızı Asa', kind: 'seri' \}/);
   // İzle › Belgeseller: konu düğmeleri ve grup listesi; grubun videoları "seri" görünümünde açılır.
   assert.match(tefekkur, /data-view="belgesel"[\s\S]*?data-back[\s\S]*?id="tefekkurBelgeselTitle">Belgeseller<[\s\S]*?id="tefekkurBelgeselResume"[^>]* hidden>[\s\S]*?id="tefekkurBelgeselFilters"[^>]*role="group"[\s\S]*?<ul id="tefekkurBelgeselGroups"/);
+  // İzle › İmanın Şartları: önce şart seçilir; seçilen şartın videoları "seri" görünümünde açılır.
+  assert.match(tefekkur, /data-view="iman"[\s\S]*?data-back[\s\S]*?id="tefekkurImanTitle">İmanın Şartları<[\s\S]*?id="tefekkurImanResume"[^>]* hidden><\/button>\s*<ul id="tefekkurImanTenets" class="tefekkur-risale-books"/);
+  // İzle › Mekke ve Medine: oynatıcı, kontroller, hata satırı ve iki yayının listesi. Başka bir ses başlayınca yayın kapanır.
+  assert.match(tefekkur, /id="tefekkurCanliTitle">Mekke ve Medine<[\s\S]*?id="tefekkurCanliSlot"[\s\S]*?id="tefekkurCanliShare"[\s\S]*?id="tefekkurCanliToggle"[\s\S]*?id="tefekkurCanliError"[^>]* hidden>[\s\S]*?<ul id="tefekkurCanliList"/);
+  ['tefekkur/tefekkur-ilahi', 'tefekkur/tefekkur-kuran', 'tefekkur/tefekkur-radio', 'tefekkur/tefekkur-seri', 'tefekkur/tefekkur-nur-liste', 'videos/videos-watch'].forEach(file => {
+    assert.match(readClient(`features/${file}.js`), /canli\?\.dispose\(\)/, file);
+  });
   // İzle › Nur Penceresi: sağ üstteki düğme kaynak siteye götürür.
   assert.match(tefekkur, /id="tefekkurNurTitle">Nur Penceresi<\/h4>\s*<a id="tefekkurNurSite"[^>]*href="https:\/\/sorularlarisale\.com\/nurpenceresi" target="_blank" rel="noopener" data-header-hint="tefekkur-nur-site"[\s\S]*?class="app-page-header-action-label" aria-hidden="true">SorularlaRisale<\/span>/);
   // Nur Penceresi'nin listesi: bölüm kartları, altında bütün videolar.
@@ -1579,7 +1586,7 @@ test('Tefekkür bölümleri sekme içi URL ile açılır ve kaydırmalı okuyucu
   assert.match(tab, /async function prepareContent\(\)[\s\S]*?connectionAllowsPreparation\(\)[\s\S]*?ns\.slider\.prefetch\(source\)[\s\S]*?ns\.radio\.preload\(\)/);
   assert.match(tab, /await render\(readRoute\(\)\);\s*schedulePreparation\(\);/);
   assert.match(tab, /action:\s*'tefekkur_bölüm_görüntüleme'[\s\S]*?section:\s*route\.bolum[\s\S]*?mode:\s*route\.mod/);
-  assert.match(tab, /if \(route\.view !== 'home' && !sameNur\) logTefekkurView\(route\);/);
+  assert.match(tab, /if \(route\.view !== 'home' && !sameNur && !backToList\) logTefekkurView\(route\);/);
   assert.match(readClient('features/site-activity-admin/site-activity-admin.js'), /case 'tefekkur_bölüm_görüntüleme':[\s\S]*?formatTefekkurBolumEylem\(log\)/);
   assert.match(core, /esma:\s*\{[\s\S]*?source:\s*\{\s*type:\s*'esma'\s*\}[\s\S]*?chip:\s*'index'/);
   assert.match(slider, /addEventListener\('pointerdown'[\s\S]*?addEventListener\('pointermove'[\s\S]*?addEventListener\('pointerup'[\s\S]*?addEventListener\('pointercancel'/);
@@ -1705,7 +1712,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
   assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['\.\.\/\.\.\/shared\/bottom-sheet\.css', 'tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'tesbihat-tools\.css', 'tesbihat-tool-page\.css', 'tesbihat-zikirmatik\.css', 'tesbihat-kible\.css', 'tesbihat-imsakiye\.css', 'tesbihat-camiler\.css', 'tesbihat-dini-gunler\.css', 'tesbihat-kazalar\.css', 'tesbihat-asri-serifler\.css', 'location-picker\.css', 'tesbihat-reader\.css', 'tesbihat-settings\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'\.\.\/\.\.\/shared\/bottom-sheet\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-settings\.js',\s*'tesbihat-health\.js',\s*'tesbihat-zikirmatik\.js',\s*'tesbihat-kible-math\.js',\s*'tesbihat-kible\.js',\s*'tesbihat-imsakiye\.js',\s*'tesbihat-camiler\.js',\s*'tesbihat-dini-gunler-data\.js',\s*'tesbihat-dini-gunler\.js',\s*'tesbihat-kazalar-data\.js',\s*'tesbihat-kazalar\.js',\s*'tesbihat-asri-serifler\.js',\s*'tesbihat-tab\.js'/);
   assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
-  assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', 'tefekkur-seri\.css', 'tefekkur-podcast\.css', '\.\.\/\.\.\/shared\/book-cover\.css', 'tefekkur-risale\.css', 'tefekkur-belgesel\.css', 'tefekkur-nur\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
+  assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', 'tefekkur-seri\.css', 'tefekkur-podcast\.css', '\.\.\/\.\.\/shared\/book-cover\.css', 'tefekkur-risale\.css', 'tefekkur-belgesel\.css', 'tefekkur-iman\.css', 'tefekkur-canli\.css', 'tefekkur-nur\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
   // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.
   assert.match(readClient('features/tefekkur/tefekkur-share.js'), /RoTaKipShareStudio\.open\(/);
   assert.match(readClient('features/tesbihat/tesbihat-daily.js'), /RoTaKipShareStudio\.open\(/);
@@ -2042,6 +2049,12 @@ test('yönetim sayfaları bağımsız paketlenir ve shell tarafından ön yükle
   assert.match(adminHtml, /<option value="kitaplik_kitap_açma">Kitaplıkta kitap açma<\/option>/);
   assert.match(activityAdmin, /window\.SITE_ACTIVITY_ADMIN_GROUP_ID/);
   assert.match(activityAdmin, /case 'makaleler_görüntüleme':\s*return 'Kitaplık sekmesi açıldı'/);
+  // Sekme açılışını kabuk kaydeder (arka planda hazırlanan sekme sayılmaz); Tesbihat'tan açılan kitap sekme değiştirmez.
+  assert.match(activityAdmin, /default:\s*return 'Tesbihat sekmesi açıldı'/);
+  assert.match(router, /tesbihat: 'tesbihat_görüntüleme'/);
+  assert.match(router, /route\.name === 'library' && history\.state\?\.rotakipTesbihatVakit \? 'tesbihat' : route\.name/);
+  assert.match(router, /if \(tabName === loggedTabName\) return;/);
+  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /route\.view !== 'home' && !sameTool\) logTesbihatView\(route\)/);
   assert.match(activityAdmin, /case 'kitaplik_kitap_açma':\s*return escapeHtml\('Kitaplık: ' \+ \(log\.bookTitle/);
   assert.match(activityAdmin, /if \(log\.section === 'kaydedilenler'\) return 'Kitaplık: Kaydedilen makaleler açıldı';\s*return 'Kitaplık: '/);
 

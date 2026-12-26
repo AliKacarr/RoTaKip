@@ -638,6 +638,8 @@
         window.showNotification?.(data.error || 'Gruptan ayrılınamadı', 'error');
         return false;
       }
+      // Oturum bilgisi temizlenmeden önce kaydedilir.
+      window.logUnauthorizedAccess?.('Gruptan ayrılma');
       LocalStorageManager.logoutUser();
       window.invalidateRoTaKipGroupCache?.(me.groupId || window.groupid);
       window.showNotification?.(data.groupDeleted ? 'Gruptan ayrıldınız, grup da silindi' : 'Gruptan ayrıldınız', 'success');

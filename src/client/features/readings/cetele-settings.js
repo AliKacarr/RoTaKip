@@ -471,6 +471,7 @@
       window.invalidateRoTaKipGroupCache?.(window.groupid);
       window.dispatchEvent(new CustomEvent('rotakip:cetele-config-changed', { detail: { config: data.config } }));
       window.RoTaKipCetele.load({ force: true }).catch(() => {});
+      window.logUnauthorizedAccess?.('Alışkanlık ayarlarını değiştirme');
       if (!options.silent) window.showNotification?.('Alışkanlık kaydedildi', 'success');
       return { ok: true };
     } catch (error) {

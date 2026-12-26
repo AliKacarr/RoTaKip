@@ -127,6 +127,7 @@
         tefekkur.kuran?.dispose();
         tefekkur.seri?.dispose();
         tefekkur.nurListe?.dispose();
+        tefekkur.canli?.dispose();
     }
 
     const watch = {

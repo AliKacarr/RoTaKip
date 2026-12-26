@@ -1,0 +1,40 @@
+/* --- İzle › İmanın Şartları: şart listesi ---------------------------------------------------------
+   Satırlar Dinle › Risale-i Nur'un (tefekkur-risale.css), devam kartı Kur'an-ı Kerim'in sınıflarını paylaşır; şartın
+   sayfası seri görünümüdür (tefekkur-seri.css). Burada yalnız kapağın yerindeki Âmentü ibaresi vardır. */
+.tefekkur-page .tefekkur-iman-arabic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 68px;
+    border-radius: 10px;
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+    font-size: 26px;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+/* Sağda yüzde yazmaz, yalnız ok vardır. */
+.tefekkur-page .tefekkur-view[data-view="iman"] .tefekkur-risale-state {
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    /* "Peygamberlere İman" dar telefonda da tek satıra sığar. */
+    .tefekkur-page .tefekkur-view[data-view="iman"] .tefekkur-risale-book {
+        column-gap: 12px;
+        padding-right: 12px;
+    }
+
+    .tefekkur-page .tefekkur-view[data-view="iman"] .tefekkur-risale-text strong {
+        font-size: 17px;
+    }
+
+    .tefekkur-page .tefekkur-iman-arabic {
+        width: 96px;
+        height: 64px;
+        font-size: 24px;
+    }
+}

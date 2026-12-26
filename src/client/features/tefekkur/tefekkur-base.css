@@ -45,7 +45,9 @@
 .tefekkur-page [data-section="siyer"] { --section-color: #23803a; }
 .tefekkur-page [data-section="dort-halife"] { --section-color: #9d3c8c; }
 .tefekkur-page [data-section="kirmizi-asa"] { --section-color: #c8323c; }
+.tefekkur-page [data-section="iman-sartlari"] { --section-color: #b57a00; }
 .tefekkur-page [data-section="belgesel"] { --section-color: #2c62b0; }
+.tefekkur-page [data-section="mekke-medine"] { --section-color: #0a7a64; }
 .tefekkur-page [data-section="nur-penceresi"] { --section-color: #e8710a; }
 .tefekkur-page [data-section="kaydedilenler"] { --section-color: #ff6b33; --section-row-tint: 25%; }
 

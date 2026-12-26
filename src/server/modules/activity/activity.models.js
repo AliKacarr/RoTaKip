@@ -25,15 +25,16 @@ const siteActivityLogSchema = new mongoose.Schema({
   deviceInfo: Object,
   ipAddress: String,
   groupId: String,
-  // tesbihat_görüntüleme ve tefekkur_bölüm_görüntüleme eylemlerinde: açılan sekme içi görünüm (data-view)
+  // tesbihat_bölüm_görüntüleme ve tefekkur_bölüm_görüntüleme eylemlerinde: açılan sekme içi görünüm (data-view)
   view: String,
   // Tesbihat görünümünde seçili vakit (sabah, ogle…) ve tür (kisa, uzun, arapca-kisa, arapca-uzun)
   vakit: String,
   tur: String,
   // tefekkur_bölüm_görüntüleme eyleminde: açılan bölüm (ayet, esma…) ve okuma biçimi (metin, resim);
-  // Kitaplık eylemlerinde açılan makale kategorisinin veya kitabın slug'ı.
+  // Kitaplık eylemlerinde açılan makale kategorisinin, makalenin veya kitabın slug'ı.
   section: String,
   bookTitle: String,
+  articleTitle: String,
   mode: String
 });
 

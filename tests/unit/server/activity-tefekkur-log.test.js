@@ -46,9 +46,12 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'risale-dinle', mode: 'sozler' });
     await logSiteActivity({ action: ACTION, req: request, view: 'belgesel', section: 'belgesel', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'belgesel', mode: 'deniz' });
+    await logSiteActivity({ action: ACTION, req: request, view: 'iman', section: 'iman-sartlari', mode: null });
+    await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'iman-sartlari', mode: 'ahiret' });
+    await logSiteActivity({ action: ACTION, req: request, view: 'canli', section: 'mekke-medine', mode: 'medine' });
     await logSiteActivity({ action: ACTION, req: request, view: 'nur-liste', section: 'nur-penceresi', mode: 'kitap.sozler' });
   });
-  assert.equal(saved.length, 12);
+  assert.equal(saved.length, 15);
   assert.deepEqual(
     saved.map(({ action, view, section, mode }) => ({ action, view, section, mode })),
     [
@@ -63,6 +66,9 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
       { action: ACTION, view: 'seri', section: 'risale-dinle', mode: 'sozler' },
       { action: ACTION, view: 'belgesel', section: 'belgesel', mode: undefined },
       { action: ACTION, view: 'seri', section: 'belgesel', mode: 'deniz' },
+      { action: ACTION, view: 'iman', section: 'iman-sartlari', mode: undefined },
+      { action: ACTION, view: 'seri', section: 'iman-sartlari', mode: 'ahiret' },
+      { action: ACTION, view: 'canli', section: 'mekke-medine', mode: 'medine' },
       { action: ACTION, view: 'nur-liste', section: 'nur-penceresi', mode: undefined }
     ]
   );
@@ -97,7 +103,7 @@ test('aynı dakikadaki aynı bölüm kaydı tekrarlanmaz ve sorgu bölümü içe
   assert.equal(queries[0].view, 'slider');
 });
 
-test('tefekkür alanları tesbihat ve diğer eylem kayıtlarına karışmaz', async () => {
+test('sekme açılışı kayıtları bölüm ayrıntısı taşımaz', async () => {
   const { saved } = await withFakeLog(false, async logSiteActivity => {
     await logSiteActivity({ action: 'tesbihat_görüntüleme', req: request, view: 'home', section: 'ayet', mode: 'metin' });
     await logSiteActivity({ action: 'tefekkur_görüntüleme', req: request, view: 'slider', section: 'ayet' });
@@ -107,8 +113,49 @@ test('tefekkür alanları tesbihat ve diğer eylem kayıtlarına karışmaz', as
     assert.equal(entry.section, undefined);
     assert.equal(entry.mode, undefined);
   });
-  assert.equal(saved[0].view, 'home');
+  assert.equal(saved[0].view, undefined);
   assert.equal(saved[1].view, undefined);
+});
+
+const TESBIHAT_ACTION = 'tesbihat_bölüm_görüntüleme';
+
+test('tesbihat bölüm kaydı aracı, ayarları ve vakti saklar; ana ekranı ve bilinmeyen görünümü kaydetmez', async () => {
+  const { saved } = await withFakeLog(false, async logSiteActivity => {
+    await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view: 'kible' });
+    await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view: 'settings' });
+    await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view: 'reader', vakit: 'sabah', tur: 'kisa' });
+    await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view: 'home' });
+    await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view: '<script>' });
+    await logSiteActivity({ action: TESBIHAT_ACTION, req: request });
+  });
+  assert.deepEqual(saved.map(({ view, vakit, tur }) => [view, vakit, tur]), [
+    ['kible', undefined, undefined], ['settings', undefined, undefined], ['reader', 'sabah', 'kisa']
+  ]);
+});
+
+test('Tesbihat fragmentindeki her görünüm kaydedilebilir ve panelde okunur adı vardır', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = file => fs.readFileSync(path.join(__dirname, '../../..', file), 'utf8');
+  const admin = read('src/client/features/site-activity-admin/site-activity-admin.js');
+  const views = Array.from(read('public/fragments/tesbihat.html').matchAll(/data-view="([^"]+)"/g), match => match[1])
+    .filter(view => view !== 'home' && view !== 'tool');
+  const { saved } = await withFakeLog(false, async logSiteActivity => {
+    for (const view of views) await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view });
+  });
+  assert.deepEqual(saved.map(entry => entry.view), views);
+  views.forEach(view => assert.ok(admin.includes(`case '${view}':`), view));
+});
+
+test('izinli her eylemin yönetici panelinde süzgeci ve okunur metni vardır', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { ALLOWED_SITE_ACTIONS } = require('../../../src/server/modules/activity/activity.service');
+  const read = file => fs.readFileSync(path.join(__dirname, '../../..', file), 'utf8');
+  const admin = read('src/client/features/site-activity-admin/site-activity-admin.js');
+  const options = Array.from(read('public/admin.html').matchAll(/<option value="([^"]+)"/g), match => match[1]);
+  assert.deepEqual([...options].sort(), [...ALLOWED_SITE_ACTIONS].sort());
+  ALLOWED_SITE_ACTIONS.forEach(action => assert.ok(admin.includes(`case '${action}':`), action));
 });
 
 const ARTICLE_ACTION = 'makaleler_kategori_görüntüleme';
@@ -181,6 +228,17 @@ test('aynı dakikadaki aynı kitap açma kaydı tekrarlanmaz', async () => {
   assert.equal(saved.length, 0);
   assert.equal(queries[0].action, BOOK_ACTION);
   assert.equal(queries[0].section, 'sozler');
+});
+
+test('makale açma kaydı makalenin kısa adını ve sunucudaki başlığını saklar', async () => {
+  const action = 'kitaplik_makale_açma';
+  const { saved, queries } = await withFakeLog(false, async logSiteActivity => {
+    await logSiteActivity({ action, req: request, section: 'kader-nedir' });
+    await logSiteActivity({ action, req: request, section: 'bulunmayan' });
+    await logSiteActivity({ action, req: request });
+  }, { getArticle: async key => (key === 'kader-nedir' ? { id: '1', slug: key, title: 'Kader Nedir?' } : null) });
+  assert.deepEqual(saved.map(({ section, articleTitle }) => [section, articleTitle]), [['kader-nedir', 'Kader Nedir?']]);
+  assert.ok(queries.every(query => !Object.hasOwn(query, 'articleTitle')));
 });
 
 const VIDEO_ACTION = 'videolar_bölüm_görüntüleme';

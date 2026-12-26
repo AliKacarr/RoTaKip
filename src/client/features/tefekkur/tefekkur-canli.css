@@ -1,0 +1,55 @@
+/* --- İzle › Mekke ve Medine: sahne, kontroller ve satırlar İlahiler'inkidir; burada yalnız farklar vardır. --- */
+.tefekkur-page .tefekkur-canli-list {
+    margin-top: 14px;
+}
+
+.tefekkur-page .tefekkur-ilahi-thumb .tefekkur-canli-badge {
+    background: #d01f1f;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.tefekkur-page .tefekkur-ilahi-thumb .tefekkur-canli-badge[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-canli-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: #111;
+    background: var(--section-tint);
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.tefekkur-page .tefekkur-canli-error[hidden] {
+    display: none;
+}
+
+.tefekkur-page .tefekkur-canli-error button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 20px;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-canli-error button:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 2px;
+}
+
+/* Canlı yayının ilerlemesi yoktur. */
+.tefekkur-ilahi-stage.is-canli .tefekkur-ilahi-mini-progress {
+    display: none;
+}

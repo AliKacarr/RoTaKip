@@ -2,25 +2,26 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
     const P = ns.kuranProgress;
 
-    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları ve Belgeseller) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
+    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları, Belgeseller ve İmanın Şartları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
     // Konum, tamamlanma ve "kaldığın yer" kuralları Kur'an bölümüyle aynıdır (tefekkur-kuran-progress.js); burada
     // yalnız seri başına kayıt ve bölüm sayımı vardır.
     //   - Seri anahtarı `?bolum=` değeridir (esma-izle, siyer, dort-halife, kirmizi-asa, podcast), Risale kitaplarında `risale-<kitap>`,
-    //     Belgeseller'in gruplarında `belgesel-<grup>`; kayıt
+    //     Belgeseller'in gruplarında `belgesel-<grup>`, İmanın Şartları'nda `iman-<şart>`; kayıt
     //     `lists[<seri>]` altında durur.
     //   - Tanıtım videosu (`tanitim`) listede yer alır ama bölüm sayılmaz: numarası ve ilerlemeye katkısı yoktur.
-    //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım";
+    //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım"; İmanın Şartları: "3. Video";
     //     Belgeseller'de belgeselin adı ya da "3. Video", Esmaül Hüsna'da "3. İsim").
     //   - Esmaül Hüsna'da birkaç ismi birlikte anlatan videonun isim numaraları `isimler` alanındadır ([69, 70]).
     const STORE_VERSION = 1;
     const SERIES_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
     const MAX_SERIES_KEY_LENGTH = 40;
-    const MAX_SERIES = 40;
+    const MAX_SERIES = 60;
     const BOOK_SECTION = 'risale-dinle';
     // Alt listeleri olan bölümler: adreste `?bolum=<bölüm>&mod=<alt>`, kayıtta `<prefix><alt>`; adları SECTIONS'taki `field` alanındadır.
     const PARENTS = Object.freeze({
         [BOOK_SECTION]: { prefix: 'risale-', field: 'kitaplar' },
-        belgesel: { prefix: 'belgesel-', field: 'gruplar' }
+        belgesel: { prefix: 'belgesel-', field: 'gruplar' },
+        'iman-sartlari': { prefix: 'iman-', field: 'sartlar' }
     });
 
     function isSeriesKey(value) {
@@ -92,12 +93,14 @@
         return [item.konu, item.baslik === pages ? '' : pages].filter(Boolean).join(' · ');
     }
 
-    // "35 saat", bir saatten kısaysa "42 dk".
-    function formatHours(seconds) {
-        return seconds >= 3600 ? `${Math.round(seconds / 3600)} saat` : `${Math.max(1, Math.round(seconds / 60))} dk`;
+    // Alt listenin satırındaki sayı: "34 video", başlandıysa "3 / 34 video izlendi"; liste inmediyse boş. Toplam süre
+    // bilerek yazılmaz ("35 saat" göz korkutur).
+    function countText({ count, done, ratio }, unit, verb) {
+        if (!(count > 0)) return '';
+        return ratio > 0 ? `${done} / ${count} ${unit} ${verb}` : `${count} ${unit}`;
     }
 
-    // --- Alt listeler: Risale-i Nur kitapları ve Belgeseller'in grupları ----------------------
+    // --- Alt listeler: Risale-i Nur kitapları, Belgeseller'in grupları, İmanın Şartları ----------------------
 
     // Bölümün alt listelerinin adları ({ sozler: 'Sözler', … }).
     function membersOf(section) {
@@ -142,7 +145,7 @@
         return parent ? { view: 'seri', bolum: parent.section, mod: parent.slug } : { view: 'seri', bolum: series };
     }
 
-    // Kitabın ya da belgesel grubunun ilerlemesi süreye göre hesaplanır; yarıda kalan bölümün dinlenen kısmı da sayılır.
+    // Alt listenin (kitap, belgesel grubu, iman şartı) ilerlemesi süreye göre hesaplanır; yarıda kalan bölümün dinlenen kısmı da sayılır.
     function summary(items, seriesState) {
         const result = { count: items.length, done: 0, totalSeconds: 0, ratio: 0 };
         let listened = 0;
@@ -239,7 +242,7 @@
         episodeLabel,
         namePairs,
         episodes,
-        formatHours,
+        countText,
         hasProgress,
         isBook,
         isMember,

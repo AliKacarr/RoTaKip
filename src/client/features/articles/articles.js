@@ -182,17 +182,13 @@
         return !connection.saveData && !['slow-2g', '2g'].includes(connection.effectiveType);
     }
 
-    function logArticleAction(label) {
-        if (typeof window.logUnauthorizedAccess === 'function') window.logUnauthorizedAccess(label);
-    }
-
     // Kitaplık'taki içerik açılışları yönetim paneli için kaydedilir.
-    async function logLibraryActivity({ action, view, section }) {
-        if (!section) return;
+    async function logLibraryActivity({ action, view, section, vakit }) {
         const payload = JSON.stringify({
             action,
             view,
             section,
+            vakit,
             deviceInfo: {
                 userAgent: navigator.userAgent,
                 screenWidth: window.screen.width,
@@ -215,6 +211,7 @@
     }
 
     function logCategoryView(slug) {
+        if (!slug) return undefined;
         return logLibraryActivity({
             action: 'makaleler_kategori_görüntüleme',
             view: 'category',
@@ -351,7 +348,6 @@
             const route = { view: 'article', key, summary: article };
             window.history.pushState({ [HISTORY_MARKER]: true }, '', this.routeUrl(route));
             window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-            logArticleAction('Makale okuma');
             this.render(route, { animate: true });
         }
 
@@ -470,7 +466,18 @@
         }
 
         logBookOpen(slug) {
+            // Tesbihat sekmesinden açılan kitap (tesbihat-utils.js `openTesbihatBook`) Tesbihat'ın içeriği olarak kaydedilir.
+            const vakit = window.history.state?.rotakipTesbihatVakit;
+            if (vakit) return logLibraryActivity({ action: 'tesbihat_bölüm_görüntüleme', view: 'reader', vakit });
             return logLibraryActivity({ action: 'kitaplik_kitap_açma', section: slug });
+        }
+
+        // Metni açılan makale, her okumada bir kez kaydedilir (sekmeye dönüşte tekrarlanmaz).
+        logArticleOpen() {
+            const reader = this.reader;
+            if (reader.logged) return;
+            reader.logged = true;
+            logLibraryActivity({ action: 'kitaplik_makale_açma', section: reader.key });
         }
 
         // Sayfadaki tıklamalar. Makale kategorileri Kitaplık'ın Makaleler panelinde (body'ye taşınan
@@ -488,7 +495,6 @@
             const card = event.target.closest('.articles-category-card');
             if (card) {
                 const category = this.categoryOfCard(card);
-                logArticleAction(category === SAVED_CATEGORY ? 'Kaydedilen makaleleri açma' : 'Makale kategori değiştirme');
                 this.openCategory(category);
             }
         }
@@ -573,7 +579,6 @@
                 return;
             }
             this.saved = next.slice(0, SAVED_MAX);
-            logArticleAction(wasSaved ? 'Makaleyi kaydedilenlerden çıkarma' : 'Makale kaydetme');
             showShareToast(wasSaved ? 'Kaydedilenlerden çıkarıldı' : 'Makale kaydedildi');
             this.refreshSavedState();
         }
@@ -1021,7 +1026,6 @@
                     window.scrollTo({ top: 0, left: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
                     return;
                 }
-                logArticleAction('Makale kategori değiştirme');
                 this.openCategory(category);
                 return;
             }
@@ -1117,6 +1121,7 @@
                 reader.resumeProgress = resume;
                 reader.lastProgress = resume;
                 reader.noted = false;
+                reader.logged = false;
                 window.clearTimeout(reader.saveTimer);
                 reader.saveTimer = null;
             }
@@ -1136,6 +1141,7 @@
 
             if (cached) {
                 this.fillReaderBody(cached);
+                this.logArticleOpen();
                 return Promise.resolve(true);
             }
             return this.loadReaderArticle(route.key, sequence);
@@ -1160,6 +1166,7 @@
             if (!this.reader.noted && this.noteReading(this.reader.resumeProgress || 0)) this.reader.noted = true;
             this.fillReaderHead(article);
             this.fillReaderBody(article);
+            this.logArticleOpen();
             return true;
         }
 
@@ -1451,7 +1458,6 @@
             card.addEventListener('click', event => {
                 // Kategori, kaydet ve paylaş düğmeleri kendi işlemlerini yapar.
                 if (event.target.closest('.article-category, .article-save, .article-share')) return;
-                logArticleAction('Makale kartına tıklama');
                 open();
             });
 

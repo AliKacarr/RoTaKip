@@ -25,8 +25,8 @@
     // Menü ve bölüm sekmeleri yukarı kaydırır kaydırmaz değil, bu kadar piksel kesintisiz yukarı kayınca geri gelir.
     const CHROME_SHOW_AFTER_UP_PX = 140;
     const CHROME_SUPPRESS_MS = 600;
-    // Etkinlik kaydındaki bölüm adları (sunucuda activity.service.js VIDEO_SECTIONS ile aynı olmalıdır).
-    const LOG_SECTIONS = { feed: 'videolar', watch: 'izle', shorts: 'shorts', library: 'hesabim', search: 'arama' };
+    // Etkinlik kaydındaki bölüm adları (sunucuda activity.service.js VIDEO_SECTIONS ile aynı olmalıdır). Akış yoktur.
+    const LOG_SECTIONS = { watch: 'izle', shorts: 'shorts', library: 'hesabim', search: 'arama' };
 
     const sections = { feed: ns.feed, watch: ns.watch, shorts: ns.shorts, library: ns.library, search: ns.search };
 
@@ -352,15 +352,13 @@
         window.requestAnimationFrame(() => window.scrollTo({ top: target, left: 0, behavior: 'auto' }));
     }
 
-    // Akış sekmenin varsayılan görünümüdür; sekme açılışı zaten kaydedildiği için yalnızca
-    // sekme içinde akışa geri dönüldüğünde kaydedilir.
+    // Akış sekmenin ana ekranıdır: açılışını kabuk "sekme açıldı" olarak kaydeder, sekme içinde akışa dönüş kaydedilmez.
     function logRoute(route) {
         if (!isActive()) return;
         const key = routeKey(route);
         if (key === lastLoggedKey) return;
-        const isLanding = !lastLoggedKey && route.view === 'feed';
         lastLoggedKey = key;
-        if (!isLanding) ns.logSection(LOG_SECTIONS[route.view]);
+        ns.logSection(LOG_SECTIONS[route.view]);
     }
 
     // ---------- Ana akış verisi ----------

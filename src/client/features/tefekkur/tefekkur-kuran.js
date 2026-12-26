@@ -523,6 +523,7 @@
             if (ns.ilahiPlayer.exists()) ns.ilahi?.dispose();
             ns.seri?.dispose();
             ns.nurListe?.dispose();
+            ns.canli?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();

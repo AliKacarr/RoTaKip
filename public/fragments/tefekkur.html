@@ -109,9 +109,19 @@
         <span class="tefekkur-section-name">Kırmızı Asa<small>Organik bilim</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
+      <li><button type="button" class="tefekkur-section-row" data-section="iman-sartlari">
+        <span class="tefekkur-section-icon"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i></span>
+        <span class="tefekkur-section-name">İmanın Şartları<small>Altı esasın delilleri</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
       <li><button type="button" class="tefekkur-section-row" data-section="belgesel">
         <span class="tefekkur-section-icon"><i class="fa-solid fa-mountain-sun" aria-hidden="true"></i></span>
         <span class="tefekkur-section-name">Belgeseller<small>Yaratılıştan deliller</small></span>
+        <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
+      </button></li>
+      <li><button type="button" class="tefekkur-section-row" data-section="mekke-medine">
+        <span class="tefekkur-section-icon"><svg class="is-square" viewBox="2 3 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 9.5 19 6v21.5L3 25zM3 13.2v2.2l16-2.2V11zM9 17.5v5.5l4 .4v-6z"/><path d="M20.8 6 29 9.2v2l-8.2-2zM20.8 13.5l8.2 1.7V25l-8.2 2.5z"/></svg></span>
+        <span class="tefekkur-section-name">Mekke ve Medine<small>Canlı yayın</small></span>
         <i class="fa-solid fa-chevron-right tefekkur-section-chevron" aria-hidden="true"></i>
       </button></li>
       <li class="is-wide"><button type="button" class="tefekkur-section-row" data-section="nur-penceresi">
@@ -291,6 +301,16 @@
     <ul id="tefekkurBelgeselGroups" class="tefekkur-belgesel-groups"></ul>
   </section>
 
+  <section class="tefekkur-view" data-view="iman" aria-labelledby="tefekkurImanTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurImanTitle">İmanın Şartları</h4>
+    </header>
+
+    <button type="button" id="tefekkurImanResume" class="tefekkur-kuran-resume" hidden></button>
+    <ul id="tefekkurImanTenets" class="tefekkur-risale-books"></ul>
+  </section>
+
   <section class="tefekkur-view" data-view="seri" aria-labelledby="tefekkurSeriTitle" hidden>
     <header class="tefekkur-slider-bar">
       <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
@@ -329,6 +349,32 @@
     </label>
     <ul id="tefekkurSeriList" class="tefekkur-ilahi-list"></ul>
     <p id="tefekkurSeriNoResult" class="tefekkur-ilahi-empty" role="status" hidden>Aradığınız bölüm bulunamadı.</p>
+  </section>
+
+  <section class="tefekkur-view" data-view="canli" aria-labelledby="tefekkurCanliTitle" hidden>
+    <header class="tefekkur-slider-bar">
+      <button type="button" class="tefekkur-slider-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h4 id="tefekkurCanliTitle">Mekke ve Medine</h4>
+    </header>
+
+    <div class="tefekkur-ilahi-deck">
+      <div id="tefekkurCanliSlot" class="tefekkur-ilahi-slot"></div>
+      <div class="tefekkur-ilahi-info" aria-live="polite">
+        <h5 id="tefekkurCanliTrackTitle"></h5>
+        <p id="tefekkurCanliChannel"></p>
+      </div>
+      <div class="tefekkur-ilahi-actions">
+        <div class="tefekkur-ilahi-reactions" role="group" aria-label="Yayın işlemleri">
+          <button type="button" id="tefekkurCanliShare" class="tefekkur-kuran-action" title="Paylaş"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Paylaş</span></button>
+        </div>
+        <div class="tefekkur-ilahi-transport" role="group" aria-label="Oynatma kontrolleri">
+          <button type="button" id="tefekkurCanliToggle" class="is-main" aria-label="Oynat"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tefekkurCanliError" class="tefekkur-canli-error" role="alert" hidden><span></span><button type="button">Tekrar dene</button></div>
+    <ul id="tefekkurCanliList" class="tefekkur-ilahi-list tefekkur-canli-list"></ul>
   </section>
 
   <section class="tefekkur-view" data-view="nur" aria-labelledby="tefekkurNurTitle" hidden>

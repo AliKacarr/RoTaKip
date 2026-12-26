@@ -75,7 +75,7 @@ test('belgeseller: grubun adresi ile kayıt anahtarı birbirine çevrilir', () =
 
 test('belgeseller: bütün serilerin kaydı doğrulamadan geçer, hesaba eşitlenen boyutu aşmaz', () => {
   const store = seriProgress.emptyStore();
-  const all = ['belgeseller.json', 'risale-dinle.json', 'podcast.json', 'video-serileri.json', 'esma-videolari.json'].flatMap(file => Object.entries(readJson(file).seriler));
+  const all = ['belgeseller.json', 'risale-dinle.json', 'podcast.json', 'video-serileri.json', 'esma-videolari.json', 'iman-sartlari.json'].flatMap(file => Object.entries(readJson(file).seriler));
   all.forEach(([key, { items }]) => {
     const list = seriProgress.ensureSeries(store, key);
     items.forEach(item => { list.items[item.videoId] = { t: 1234, done: true, at: 1798000000000 }; });

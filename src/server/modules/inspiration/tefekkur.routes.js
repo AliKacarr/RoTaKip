@@ -11,6 +11,7 @@ function registerTefekkurRoutes(app, {
   ilahiReportLimiter,
   ilahiSuggestionLimiter,
   listNurVideos,
+  listTefekkurBroadcasts,
   listTefekkurIlahiler,
   listTefekkurImages,
   listTefekkurRadios,
@@ -73,6 +74,18 @@ function registerTefekkurRoutes(app, {
     } catch (error) {
       console.error('Podcast bölümleri yüklenemedi:', error);
       return res.status(500).json({ success: false, message: 'Bölümler yüklenemedi' });
+    }
+  });
+
+  // Mekke ve Medine'nin canlı yayınları; kimlikler yayın yenilenince değişir.
+  app.get('/api/tefekkur/canli', async (req, res) => {
+    try {
+      const yayinlar = await listTefekkurBroadcasts();
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      return res.json({ success: true, yayinlar });
+    } catch (error) {
+      console.error('Canlı yayınlar yüklenemedi:', error);
+      return res.status(500).json({ success: false, message: 'Yayınlar yüklenemedi' });
     }
   });
 

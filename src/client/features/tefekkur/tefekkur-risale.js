@@ -16,12 +16,11 @@
     function bookHtml(book) {
         const started = book.ratio > 0;
         const percent = Math.max(1, Math.floor(book.ratio * 100));
-        const episodes = book.done > 0 ? `${book.done} / ${book.count} bölüm` : `${book.count} bölüm`;
-        // Liste inmeden önce kitap adları görünür; bölüm sayısı ve süre gelince yerine oturur.
-        const meta = book.count > 0 ? `${episodes} · ${S.formatHours(book.totalSeconds)}` : '';
+        // Liste inmeden önce kitap adları görünür; bölüm sayısı gelince yerine oturur.
+        const meta = S.countText(book, 'bölüm', 'dinlendi');
         // Çubuğun yeri de baştan ayrılır; dolusu liste inince gelir.
         const hasBar = started || (book.count === 0 && book.begun);
-        const label = [book.baslik, meta, started ? `yüzde ${percent} dinlendi` : ''].filter(Boolean).join(', ');
+        const label = [book.baslik, meta, started ? `yüzde ${percent}` : ''].filter(Boolean).join(', ');
         return `<li><button type="button" class="tefekkur-risale-book" data-book="${book.slug}" aria-label="${window.escapeHtml(label)}">
             ${coverHtml(book)}
             <span class="tefekkur-risale-text">

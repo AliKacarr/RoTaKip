@@ -4,37 +4,47 @@ const moment = require('moment');
 const { SiteActivityLog } = require('./activity.models');
 const { isSafeGroupId } = require('../../shared/group-id');
 
-const TESBIHAT_VIEW_ACTION = 'tesbihat_görüntüleme';
+// Ortak kural: `<sekme>_görüntüleme` sekmeye dışarıdan girildiğinde kabuk (shell-router.js) tarafından, ayrıntılı eylemler
+// ise sekme içinde bir bölüm/içerik açıldığında o sekme tarafından kaydedilir. Yeni eylem eklenince admin.html'deki
+// süzgece ve site-activity-admin.js'teki okunur metinlere de eklenir (bir test bunu doğrular).
+
+/** Tesbihat sekmesinde bir araç, ayar sayfası ya da vakit tesbihatı açıldığında (sekmenin kendi açılışı 'tesbihat_görüntüleme') */
+const TESBIHAT_SECTION_ACTION = 'tesbihat_bölüm_görüntüleme';
 /** Tefekkür sekmesinde ana listeden bir bölüm açıldığında (sekmenin kendi açılışı 'tefekkur_görüntüleme') */
 const TEFEKKUR_SECTION_ACTION = 'tefekkur_bölüm_görüntüleme';
 /** Kitaplık sekmesinde bir makale kategorisi sayfası açıldığında (sekmenin kendi açılışı 'makaleler_görüntüleme') */
 const ARTICLE_CATEGORY_ACTION = 'makaleler_kategori_görüntüleme';
 const BOOK_OPEN_ACTION = 'kitaplik_kitap_açma';
-/** Videolar sekmesinde bir bölüm (akış, izleme, shorts, kitaplık) açıldığında (sekmenin kendi açılışı 'videolar_görüntüleme') */
+const ARTICLE_OPEN_ACTION = 'kitaplik_makale_açma';
+/** Videolar sekmesinde bir bölüm (izleme, shorts, hesabım, arama) açıldığında (sekmenin kendi açılışı 'videolar_görüntüleme') */
 const VIDEO_SECTION_ACTION = 'videolar_bölüm_görüntüleme';
-/** Tesbihat sekmesindeki .tesbihat-view[data-view] değerleri */
 const ALLOWED_SITE_ACTIONS = new Set([
   'grup_görüntüleme',
+  // Gruplar sayfası (/gruplar); adı eski kayıtlarla aynı kalsın diye değişmedi.
   'ana_sayfa_görüntüleme',
+  'sayfam_görüntüleme',
   'grup_oluşturma',
   'grup_silme',
-  TESBIHAT_VIEW_ACTION,
+  'tesbihat_görüntüleme',
+  TESBIHAT_SECTION_ACTION,
   'videolar_görüntüleme',
   'tefekkur_görüntüleme',
   TEFEKKUR_SECTION_ACTION,
   'makaleler_görüntüleme',
   ARTICLE_CATEGORY_ACTION,
   BOOK_OPEN_ACTION,
+  ARTICLE_OPEN_ACTION,
   VIDEO_SECTION_ACTION
 ]);
-const TESBIHAT_VIEWS = new Set(['home', 'location', 'types', 'reader', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']);
+/** Tesbihat sekmesindeki .tesbihat-view / .tesbihat-tool-view[data-view] değerleri (ana ekran 'home' kaydedilmez) */
+const TESBIHAT_VIEWS = new Set(['location', 'settings', 'health', 'reader', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']);
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
-const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale', 'belgesel', 'nur', 'nur-liste']);
+const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale', 'belgesel', 'iman', 'canli', 'nur', 'nur-liste']);
 const TEFEKKUR_SECTIONS = new Set([
   'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'podcast', 'esma-izle', 'siyer', 'dort-halife',
-  'kirmizi-asa', 'belgesel', 'nur-penceresi', 'risale-dinle', 'kaydedilenler'
+  'kirmizi-asa', 'iman-sartlari', 'belgesel', 'mekke-medine', 'nur-penceresi', 'risale-dinle', 'kaydedilenler'
 ]);
 /** Dinle › Risale-i Nur kitapları (tefekkur-core.js 'risale-dinle' kitaplar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_BOOKS = [
@@ -47,8 +57,10 @@ const TEFEKKUR_DOCUMENTARIES = [
   'uzay', 'evren-ve-dunya', 'yok-olmadan-kesfet', 'leylekler', 'afrika', 'yaban-hayvanlari', 'bukalemun', 'sincaplar',
   'karda-hayat', 'suyun-izinde', 'kucuk-akbaba', 'ari-orkideleri', 'deniz', 'turlerin-izinde', 'antarktika'
 ];
-/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler, dinlenen Risale-i Nur kitabı ve açılan belgesel grubu */
-const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', ...TEFEKKUR_BOOKS, ...TEFEKKUR_DOCUMENTARIES]);
+/** İzle › İmanın Şartları (tefekkur-core.js 'iman-sartlari' sartlar anahtarlarıyla aynı kalmalıdır) */
+const TEFEKKUR_TENETS = ['allah', 'melekler', 'kitaplar', 'peygamberler', 'ahiret', 'kader'];
+/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler, dinlenen Risale-i Nur kitabı, açılan belgesel grubu, iman şartı ve canlı yayın */
+const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', 'mekke', 'medine', ...TEFEKKUR_BOOKS, ...TEFEKKUR_DOCUMENTARIES, ...TEFEKKUR_TENETS]);
 /** Kitaplık sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
 const ARTICLE_VIEWS = new Set(['category']);
 /** public/fragments/library.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */
@@ -58,10 +70,10 @@ const ARTICLE_CATEGORY_SLUGS = new Set([
   'ozgurluk-dini', 'kaydedilenler'
 ]);
 
-/** Videolar sekmesindeki bölüm değerleri (src/client/features/videos/videos-tab.js ile aynı kalmalıdır) */
-const VIDEO_SECTIONS = new Set(['videolar', 'izle', 'shorts', 'hesabim', 'arama']);
+/** Videolar sekmesindeki bölüm değerleri; ana akış kaydedilmez (src/client/features/videos/videos-tab.js ile aynı kalmalıdır) */
+const VIDEO_SECTIONS = new Set(['izle', 'shorts', 'hesabim', 'arama']);
 
-function createActivityService({ getSessionAccount, getBook }) {
+function createActivityService({ getSessionAccount, getArticle, getBook }) {
   function getTurkeyMinuteBounds(at = new Date()) {
     const m = moment(at).utcOffset(3);
     const start = m.clone().startOf('minute').toDate();
@@ -126,8 +138,8 @@ function createActivityService({ getSessionAccount, getBook }) {
       const storedActor = actor || await resolveLogActor(req);
       // Ayrıntılar yalnızca ait oldukları eylemde, doğrulanmış değerlerle saklanır.
       const activityDetails = {};
-      let bookTitle;
-      if (normalizedAction === TESBIHAT_VIEW_ACTION && TESBIHAT_VIEWS.has(view)) {
+      const contentTitle = {};
+      if (normalizedAction === TESBIHAT_SECTION_ACTION && TESBIHAT_VIEWS.has(view)) {
         activityDetails.view = view;
         if (TESBIHAT_VAKITS.has(vakit)) activityDetails.vakit = vakit;
         if (TESBIHAT_TURS.has(tur)) activityDetails.tur = tur;
@@ -145,7 +157,13 @@ function createActivityService({ getSessionAccount, getBook }) {
         const book = await getBook(section);
         if (!book) return;
         activityDetails.section = book.slug;
-        bookTitle = book.title;
+        contentTitle.bookTitle = book.title;
+      }
+      if (normalizedAction === ARTICLE_OPEN_ACTION) {
+        const article = await getArticle(section);
+        if (!article) return;
+        activityDetails.section = article.slug || article.id;
+        contentTitle.articleTitle = article.title;
       }
       if (normalizedAction === VIDEO_SECTION_ACTION && VIDEO_SECTIONS.has(section)) {
         activityDetails.section = section;
@@ -155,6 +173,7 @@ function createActivityService({ getSessionAccount, getBook }) {
         || normalizedAction === ARTICLE_CATEGORY_ACTION
         || normalizedAction === VIDEO_SECTION_ACTION)
         && !activityDetails.section) return;
+      if (normalizedAction === TESBIHAT_SECTION_ACTION && !activityDetails.view) return;
 
       if (await hasLogInSameTurkeyMinute(SiteActivityLog, {
         groupId: storedGroupId,
@@ -171,7 +190,7 @@ function createActivityService({ getSessionAccount, getBook }) {
         deviceInfo: buildDeviceInfo(req, deviceInfo),
         ipAddress: storedActor,
         groupId: storedGroupId,
-        bookTitle,
+        ...contentTitle,
         ...activityDetails
       });
 
@@ -193,11 +212,13 @@ function createActivityService({ getSessionAccount, getBook }) {
 }
 
 module.exports = {
+  ALLOWED_SITE_ACTIONS,
   ARTICLE_CATEGORY_ACTION,
   ARTICLE_CATEGORY_SLUGS,
   TEFEKKUR_BOOKS,
   TEFEKKUR_DOCUMENTARIES,
   TEFEKKUR_SECTIONS,
+  TEFEKKUR_TENETS,
   VIDEO_SECTION_ACTION,
   VIDEO_SECTIONS,
   createActivityService

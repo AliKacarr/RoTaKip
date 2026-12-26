@@ -87,8 +87,10 @@ test('risale-dinle: kitabın ilerlemesi süreye göre hesaplanır', () => {
   // Bitirilmiş bölüm yeniden dinlenirken ilerleme düşmez.
   assert.equal(seriProgress.summary(items, { items: { a: { t: 10, done: true } } }).ratio, 0.25);
   assert.equal(seriProgress.summary([], null).ratio, 0);
-  assert.equal(seriProgress.formatHours(127100), '35 saat');
-  assert.equal(seriProgress.formatHours(2500), '42 dk');
+  // Satırda toplam süre yazmaz; dinlenen bölüm yalnız başlanan kitapta yazar.
+  assert.equal(seriProgress.countText({ count: 0, done: 0, ratio: 0 }, 'bölüm', 'dinlendi'), '');
+  assert.equal(seriProgress.countText({ count: 121, done: 0, ratio: 0 }, 'bölüm', 'dinlendi'), '121 bölüm');
+  assert.equal(seriProgress.countText({ count: 121, done: 5, ratio: 0.03 }, 'bölüm', 'dinlendi'), '5 / 121 bölüm dinlendi');
 });
 
 test('risale-dinle: en son dinlenen kitap bulunur', () => {

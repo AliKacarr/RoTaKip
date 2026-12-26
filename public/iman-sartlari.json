@@ -1,0 +1,926 @@
+{
+  "guncelleme": "2026-12-26",
+  "seriler": {
+    "iman-allah": {
+      "baslik": "Allah'a İman",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "NZMoh16XAxw",
+          "baslik": "Ölmeden Önce Son 10 Saniye: Allah'ın İspatı",
+          "konu": "Evrendeki düzen, yaratılıştaki hikmet ve insanın fıtratı üzerinden Allah'ın varlığının delilleri",
+          "sureSaniye": 1017,
+          "etiket": "1. Video",
+          "kanalAdi": "Sözler Köşkü"
+        },
+        {
+          "no": 2,
+          "videoId": "eXNcpvQ7PPg",
+          "baslik": "İntizam Delili",
+          "konu": "",
+          "sureSaniye": 879,
+          "etiket": "2. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 3,
+          "videoId": "PsksdsFFDZ4",
+          "baslik": "Hâkimiyet Delili",
+          "konu": "",
+          "sureSaniye": 493,
+          "etiket": "3. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 4,
+          "videoId": "YZyZTgAGD00",
+          "baslik": "Azamet ve Kibriya Delili",
+          "konu": "",
+          "sureSaniye": 440,
+          "etiket": "4. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 5,
+          "videoId": "6JtK978xW20",
+          "baslik": "Suretlerin Farklılığı",
+          "konu": "",
+          "sureSaniye": 389,
+          "etiket": "5. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 6,
+          "videoId": "nNsX8pekryA",
+          "baslik": "Yardımlaşma Delili",
+          "konu": "",
+          "sureSaniye": 716,
+          "etiket": "6. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 7,
+          "videoId": "i80EkdqPkr4",
+          "baslik": "Âlemdeki Tasarruf Delili",
+          "konu": "",
+          "sureSaniye": 510,
+          "etiket": "7. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 8,
+          "videoId": "uMO9NayEYFw",
+          "baslik": "Yaratılıştaki Benzerlikler",
+          "konu": "",
+          "sureSaniye": 637,
+          "etiket": "8. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 9,
+          "videoId": "aajWN7cwl74",
+          "baslik": "Rızıktaki Tevhid Mühürleri",
+          "konu": "",
+          "sureSaniye": 856,
+          "etiket": "9. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 10,
+          "videoId": "7o2GCkv8CAI",
+          "baslik": "Âlemdeki Denge",
+          "konu": "",
+          "sureSaniye": 995,
+          "etiket": "10. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 11,
+          "videoId": "RiTLdITzRy4",
+          "baslik": "Kâinatın Muhteşem Düzeni",
+          "konu": "",
+          "sureSaniye": 781,
+          "etiket": "11. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 12,
+          "videoId": "P7zWNLFU-SY",
+          "baslik": "Tevhid Aklın Yoludur",
+          "konu": "",
+          "sureSaniye": 564,
+          "etiket": "12. Video",
+          "kanalAdi": "Feyyaz Tv"
+        }
+      ]
+    },
+    "iman-melekler": {
+      "baslik": "Meleklere İman",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "n4nhMQRdIEA",
+          "baslik": "İslam'a Göre Uzaylılar Var mı? Meleklerin İspatı",
+          "konu": "İslam'ın melekler hakkındaki açıklamaları ve aklî deliller",
+          "sureSaniye": 1304,
+          "etiket": "1. Video",
+          "kanalAdi": "Sözler Köşkü"
+        },
+        {
+          "no": 2,
+          "videoId": "mBFFi43gMJo",
+          "baslik": "Semavat Hayat Sahibi Mahluklarla Doludur",
+          "konu": "",
+          "sureSaniye": 711,
+          "etiket": "2. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 3,
+          "videoId": "UjaJx8fObFk",
+          "baslik": "Kâinat Kitabı Okunmak İçin Yazılmıştır",
+          "konu": "",
+          "sureSaniye": 940,
+          "etiket": "3. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 4,
+          "videoId": "acRAGQ4NdmU",
+          "baslik": "Hayatın Mahiyeti ve Meleklerin Varlığı",
+          "konu": "",
+          "sureSaniye": 336,
+          "etiket": "4. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 5,
+          "videoId": "s87Sz8CEqDo",
+          "baslik": "Bütün Dinler Melekleri Kabul Eder",
+          "konu": "",
+          "sureSaniye": 359,
+          "etiket": "5. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 6,
+          "videoId": "_eKrn4BJGvs",
+          "baslik": "İspata Karşı İnkârın Kıymeti Yoktur",
+          "konu": "",
+          "sureSaniye": 556,
+          "etiket": "6. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 7,
+          "videoId": "R-zYuomxliU",
+          "baslik": "Bir Meleğin Varlığı Bütün Meleklere İşaret Eder",
+          "konu": "",
+          "sureSaniye": 355,
+          "etiket": "7. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 8,
+          "videoId": "jWowMWByFF0",
+          "baslik": "Allah'ı İspat Eden Deliller Melekleri de İspat Eder",
+          "konu": "",
+          "sureSaniye": 936,
+          "etiket": "8. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 9,
+          "videoId": "GQxyhEnSloM",
+          "baslik": "Melekler Tesbih Eden Varlıkların Temsilcileridir",
+          "konu": "",
+          "sureSaniye": 919,
+          "etiket": "9. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 10,
+          "videoId": "DftvRcZ650Q",
+          "baslik": "Görmemek Olmamaya Delil Değildir",
+          "konu": "",
+          "sureSaniye": 396,
+          "etiket": "10. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 11,
+          "videoId": "ITyD9TXvCNg",
+          "baslik": "Peygamberliğin Delilleri Melekleri de İspat Eder",
+          "konu": "",
+          "sureSaniye": 385,
+          "etiket": "11. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 12,
+          "videoId": "4MDq0SN4vjs",
+          "baslik": "Kur'an'ın Delilleri Melekleri de İspat Eder",
+          "konu": "",
+          "sureSaniye": 524,
+          "etiket": "12. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 13,
+          "videoId": "Eq8FNl2Ep0c",
+          "baslik": "Her Ölenin Ruhunu Azrail mi Alıyor?",
+          "konu": "",
+          "sureSaniye": 499,
+          "etiket": "13. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 14,
+          "videoId": "IU06-ZC3uqg",
+          "baslik": "Meleklerin Tesir Gücü Var mı?",
+          "konu": "",
+          "sureSaniye": 314,
+          "etiket": "14. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 15,
+          "videoId": "i3FX2fXLt1s",
+          "baslik": "Melekler Kaç Gruba Ayrılır? Büyük Melekler Hangileridir?",
+          "konu": "",
+          "sureSaniye": 545,
+          "etiket": "15. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 16,
+          "videoId": "5K7jLCZBVZg",
+          "baslik": "Allah Melekleri Niçin Yaratmıştır?",
+          "konu": "Meleklerin görevleri",
+          "sureSaniye": 274,
+          "etiket": "16. Video",
+          "kanalAdi": "Feyyaz Tv"
+        }
+      ]
+    },
+    "iman-kitaplar": {
+      "baslik": "Kitaplara İman",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "jyoCC5XcBiE",
+          "baslik": "Kur'an'ın 29 Ayrı Mucizesi",
+          "konu": "Bilimsel gerçekler, tarihî keşifler, geleceğe dair haberler ve matematiksel uyum",
+          "sureSaniye": 1315,
+          "etiket": "1. Video",
+          "kanalAdi": "Sözler Köşkü"
+        },
+        {
+          "no": 2,
+          "videoId": "DcR7NEo53D8",
+          "baslik": "Kur'an'ın Ezberlenmesi Mucizedir",
+          "konu": "",
+          "sureSaniye": 206,
+          "etiket": "2. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 3,
+          "videoId": "WDlZkJwcqBg",
+          "baslik": "Kur'an Sürekli Okunduğu Hâlde Usandırmaz",
+          "konu": "",
+          "sureSaniye": 183,
+          "etiket": "3. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 4,
+          "videoId": "xqymhuFgDk0",
+          "baslik": "Ünlü Arap Edebiyatçılarının Kur'an Hakkındaki Görüşleri",
+          "konu": "",
+          "sureSaniye": 278,
+          "etiket": "4. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 5,
+          "videoId": "cNC7WdVa70U",
+          "baslik": "Kur'an İnsanlık Tarihinde Eşsiz Bir İnkılap Yapmıştır",
+          "konu": "",
+          "sureSaniye": 331,
+          "etiket": "5. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 6,
+          "videoId": "SENOC3GItUc",
+          "baslik": "Dünyaca Ünlü İsimlerin Kur'an Hakkındaki Görüşleri",
+          "konu": "İlim, fikir ve siyaset adamlarının sözleri",
+          "sureSaniye": 1079,
+          "etiket": "6. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 7,
+          "videoId": "kqE95hT6Bb8",
+          "baslik": "Kur'an'ın Benzeri Yazılabilir mi?",
+          "konu": "",
+          "sureSaniye": 790,
+          "etiket": "7. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 8,
+          "videoId": "MVP3bo9L5-U",
+          "baslik": "Kur'an'da Hata ve Çelişki Yoktur",
+          "konu": "",
+          "sureSaniye": 191,
+          "etiket": "8. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 9,
+          "videoId": "3e7FB2yJ870",
+          "baslik": "Kur'an Hz. Muhammed'in (a.s.m.) Sözleri Olamaz",
+          "konu": "",
+          "sureSaniye": 148,
+          "etiket": "9. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 10,
+          "videoId": "4HXAq0NeNdI",
+          "baslik": "Kur'an Hiçbir İnsanın Sözüne Benzemez",
+          "konu": "",
+          "sureSaniye": 157,
+          "etiket": "10. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 11,
+          "videoId": "8Y2tyCm1TCA",
+          "baslik": "Dünya'nın En Alçak Yeri ve Bizans'ın Zaferi",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 867,
+          "etiket": "11. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 12,
+          "videoId": "1SJqRNyYg9A",
+          "baslik": "Haman ve Eski Mısır Yazıtları",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 471,
+          "etiket": "12. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 13,
+          "videoId": "tdKTO-ip3cY",
+          "baslik": "Firavun'un Boğulması",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 433,
+          "etiket": "13. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 14,
+          "videoId": "nAYm7imth0U",
+          "baslik": "Firavun'a Gelen Musibetler",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 630,
+          "etiket": "14. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 15,
+          "videoId": "bxSAzTAiBf0",
+          "baslik": "Nuh Tufanı",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 729,
+          "etiket": "15. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 16,
+          "videoId": "ZjlGJHvyyVY",
+          "baslik": "Âd Kavmi'nin Şehri İrem ve Kalıntıları",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 495,
+          "etiket": "16. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 17,
+          "videoId": "VM_4HEwCu4s",
+          "baslik": "Mekke'nin Fethi",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 248,
+          "etiket": "17. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 18,
+          "videoId": "I5QzIJ06cFc",
+          "baslik": "Sebe Halkı ve Arim Seli",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 534,
+          "etiket": "18. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 19,
+          "videoId": "IMdi2lK1nvk",
+          "baslik": "Ebu Leheb'in Küfür Üzere Ölmesi",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 530,
+          "etiket": "19. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 20,
+          "videoId": "fvUPSxzwBy8",
+          "baslik": "Peygamberimizin (a.s.m.) Korunacağının Bildirilmesi",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 157,
+          "etiket": "20. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 21,
+          "videoId": "Rymoe4jFSGs",
+          "baslik": "Kur'an'ın Korunması",
+          "konu": "Kur'an'ın gaybî haberleri",
+          "sureSaniye": 192,
+          "etiket": "21. Video",
+          "kanalAdi": "Feyyaz Tv"
+        }
+      ]
+    },
+    "iman-peygamberler": {
+      "baslik": "Peygamberlere İman",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "FSlvCqRU5y0",
+          "baslik": "Tarihin En Etkili 100 İnsanı",
+          "konu": "Peygamberimizin (a.s.m.) gelecekten haberleri, Tevrat ve İncil'deki müjdeler",
+          "sureSaniye": 1114,
+          "etiket": "1. Video",
+          "kanalAdi": "Sözler Köşkü"
+        },
+        {
+          "no": 2,
+          "videoId": "RvNi8a66SvU",
+          "baslik": "Bu Videoyu İzleyen Deist Olamaz",
+          "konu": "Allah'ı kabul edip peygamberleri inkâr etmek mümkün mü?",
+          "sureSaniye": 1835,
+          "etiket": "2. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 3,
+          "videoId": "NzyA8JtohuQ",
+          "baslik": "Peygamber Olmayan Kimse Peygamberi Taklit Edebilir mi?",
+          "konu": "",
+          "sureSaniye": 668,
+          "etiket": "3. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 4,
+          "videoId": "TlH_QsX5JJ8",
+          "baslik": "Yabancı Filozofların Hz. Muhammed (a.s.m.) Hakkındaki Sözleri",
+          "konu": "",
+          "sureSaniye": 832,
+          "etiket": "4. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 5,
+          "videoId": "kQ-psvpzhQA",
+          "baslik": "İnanç ve Âdetleri Değiştirmesi",
+          "konu": "",
+          "sureSaniye": 931,
+          "etiket": "5. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 6,
+          "videoId": "1FWxdd8U5XE",
+          "baslik": "Güzel Ahlakının Kaynağı Doğruluktur",
+          "konu": "",
+          "sureSaniye": 277,
+          "etiket": "6. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 7,
+          "videoId": "RtKN7NL9EFw",
+          "baslik": "Güzel Sıfatların Tamamında Zirvededir",
+          "konu": "",
+          "sureSaniye": 519,
+          "etiket": "7. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 8,
+          "videoId": "bR7LyJDIFpM",
+          "baslik": "Güzel Ahlak ile Kötü Ahlak Bir Arada Bulunmaz",
+          "konu": "",
+          "sureSaniye": 222,
+          "etiket": "8. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 9,
+          "videoId": "TBbT07nQXSg",
+          "baslik": "Davasındaki Metanet ve Sebat",
+          "konu": "",
+          "sureSaniye": 284,
+          "etiket": "9. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 10,
+          "videoId": "EaLmoYrnBh0",
+          "baslik": "İlminin İlahî Bir İhsan Olması",
+          "konu": "",
+          "sureSaniye": 207,
+          "etiket": "10. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 11,
+          "videoId": "mJ0nFwLlmC8",
+          "baslik": "Getirdiği Hukuk Sisteminin Mükemmelliği",
+          "konu": "",
+          "sureSaniye": 802,
+          "etiket": "11. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 12,
+          "videoId": "LzMEwWqZ5RU",
+          "baslik": "Kur'an'ın Delilleri Peygamberliğini de Tasdik Eder",
+          "konu": "",
+          "sureSaniye": 466,
+          "etiket": "12. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 13,
+          "videoId": "J9MfCFB92eA",
+          "baslik": "Ölü Bir Ağacın Dallarında Meyve Olur mu?",
+          "konu": "",
+          "sureSaniye": 759,
+          "etiket": "13. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 14,
+          "videoId": "JHswOU0EFcw",
+          "baslik": "Mucizeleri Peygamberliğine Delildir",
+          "konu": "",
+          "sureSaniye": 775,
+          "etiket": "14. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 15,
+          "videoId": "sPLOSD9cutk",
+          "baslik": "Kısa Zamanda Büyük Bir Devlet Kurması",
+          "konu": "",
+          "sureSaniye": 876,
+          "etiket": "15. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 16,
+          "videoId": "GdjYa2vv3vQ",
+          "baslik": "Gönüllerde Yaptığı Fetih",
+          "konu": "",
+          "sureSaniye": 924,
+          "etiket": "16. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 17,
+          "videoId": "IUqS-FU6Y6M",
+          "baslik": "Dinin Bütün Emir ve Yasaklarına Uyması",
+          "konu": "",
+          "sureSaniye": 762,
+          "etiket": "17. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 18,
+          "videoId": "p_ZzMxGBCNo",
+          "baslik": "Sözlerinin Hâlâ Akıllarda ve Ruhlarda Hükmetmesi",
+          "konu": "",
+          "sureSaniye": 309,
+          "etiket": "18. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 19,
+          "videoId": "hK-qpNca0AY",
+          "baslik": "Ay'ın Yarılması Mucizesi",
+          "konu": "",
+          "sureSaniye": 1147,
+          "etiket": "19. Video",
+          "kanalAdi": "Feyyaz Tv"
+        }
+      ]
+    },
+    "iman-ahiret": {
+      "baslik": "Ahirete İman",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "YdP4PLog-bA",
+          "baslik": "Ölümden Sonra Dirilişin Aklen İspatı",
+          "konu": "Yaratılışın sırlarından Allah'ın sonsuz kudretine, şefkatine ve adaletine uzanan deliller",
+          "sureSaniye": 1027,
+          "etiket": "1. Video",
+          "kanalAdi": "Sözler Köşkü"
+        },
+        {
+          "no": 2,
+          "videoId": "_CP0qlfmj1s",
+          "baslik": "Saltanat Delili",
+          "konu": "",
+          "sureSaniye": 952,
+          "etiket": "2. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 3,
+          "videoId": "RPVHGnKRjl4",
+          "baslik": "Merhamet Delili",
+          "konu": "",
+          "sureSaniye": 1079,
+          "etiket": "3. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 4,
+          "videoId": "Hu128MdxmNg",
+          "baslik": "İzzet Delili",
+          "konu": "",
+          "sureSaniye": 477,
+          "etiket": "4. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 5,
+          "videoId": "49GfPxNaUww",
+          "baslik": "Hikmet Delili",
+          "konu": "",
+          "sureSaniye": 1095,
+          "etiket": "5. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 6,
+          "videoId": "hCkh_vgA0As",
+          "baslik": "Adalet Delili",
+          "konu": "",
+          "sureSaniye": 755,
+          "etiket": "6. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 7,
+          "videoId": "WemutKE_qdU",
+          "baslik": "Cömertlik Delili",
+          "konu": "",
+          "sureSaniye": 547,
+          "etiket": "7. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 8,
+          "videoId": "HdSeLR3sWfs",
+          "baslik": "Güzellik ve Kemal Delili",
+          "konu": "",
+          "sureSaniye": 798,
+          "etiket": "8. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 9,
+          "videoId": "pUmnwSHMB7A",
+          "baslik": "Dualara İcabet Delili",
+          "konu": "",
+          "sureSaniye": 802,
+          "etiket": "9. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 10,
+          "videoId": "L9P8qmJ5jQs",
+          "baslik": "Haşmet ve Celal Delili",
+          "konu": "",
+          "sureSaniye": 693,
+          "etiket": "10. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 11,
+          "videoId": "wtKQpsHdbe8",
+          "baslik": "Muhafaza Delili",
+          "konu": "",
+          "sureSaniye": 814,
+          "etiket": "11. Video",
+          "kanalAdi": "Feyyaz Tv"
+        }
+      ]
+    },
+    "iman-kader": {
+      "baslik": "Kadere İman",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "tzZ3tzjHM2k",
+          "baslik": "Kader Hakkında En Çok Sorulan Sorular",
+          "konu": "İlahî ilim, insan iradesi ve sorumluluk arasındaki ilişki",
+          "sureSaniye": 1210,
+          "etiket": "1. Video",
+          "kanalAdi": "Sözler Köşkü"
+        },
+        {
+          "no": 2,
+          "videoId": "J4ihO7FQB9s",
+          "baslik": "Kadere İmanın Önemi",
+          "konu": "",
+          "sureSaniye": 222,
+          "etiket": "2. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 3,
+          "videoId": "rCUtd1p1Lrw",
+          "baslik": "Kader Hakkında Konuşmak Doğru mu?",
+          "konu": "",
+          "sureSaniye": 163,
+          "etiket": "3. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 4,
+          "videoId": "qXOEb5K9mGM",
+          "baslik": "Kader, Kaza ve Cüz-i İrade Nedir?",
+          "konu": "",
+          "sureSaniye": 201,
+          "etiket": "4. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 5,
+          "videoId": "YQn9hGXq39E",
+          "baslik": "Kadere İman, İmanın Şartı mıdır?",
+          "konu": "",
+          "sureSaniye": 262,
+          "etiket": "5. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 6,
+          "videoId": "3OCiTa_I6_s",
+          "baslik": "Kaderi Neden Anlayamıyoruz?",
+          "konu": "Allah'ın ezelî oluşu",
+          "sureSaniye": 969,
+          "etiket": "6. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 7,
+          "videoId": "ifut6JzRzmk",
+          "baslik": "İnsan Kaderin Mahkûmu mudur? 1. Bölüm",
+          "konu": "",
+          "sureSaniye": 405,
+          "etiket": "7. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 8,
+          "videoId": "NJuXi0h_2X0",
+          "baslik": "İnsan Kaderin Mahkûmu mudur? 2. Bölüm",
+          "konu": "",
+          "sureSaniye": 291,
+          "etiket": "8. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 9,
+          "videoId": "8cKvPJvZD9I",
+          "baslik": "İnsan Kaderin Mahkûmu mudur? 3. Bölüm",
+          "konu": "",
+          "sureSaniye": 236,
+          "etiket": "9. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 10,
+          "videoId": "EfisfR3ySfE",
+          "baslik": "İnsan Kaderin Mahkûmu mudur? 4. Bölüm",
+          "konu": "",
+          "sureSaniye": 347,
+          "etiket": "10. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 11,
+          "videoId": "O5NGj7WORJE",
+          "baslik": "İnsan Kaderin Mahkûmu mudur? 5. Bölüm",
+          "konu": "",
+          "sureSaniye": 263,
+          "etiket": "11. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 12,
+          "videoId": "B_db_hsqhhk",
+          "baslik": "İnsan Kaderin Mahkûmu mudur? 6. Bölüm",
+          "konu": "",
+          "sureSaniye": 360,
+          "etiket": "12. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 13,
+          "videoId": "Gp6XKa6zVg4",
+          "baslik": "İnsan Kaderin Mahkûmu mudur?",
+          "konu": "",
+          "sureSaniye": 387,
+          "etiket": "13. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 14,
+          "videoId": "Q8SE8qKBB3c",
+          "baslik": "Cüz-i İrade Nedir?",
+          "konu": "",
+          "sureSaniye": 1025,
+          "etiket": "14. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 15,
+          "videoId": "HUI2Lbx4tSw",
+          "baslik": "İyiliğin Allah'tan, Kötülüğün Kuldan Olması Ne Demektir?",
+          "konu": "",
+          "sureSaniye": 488,
+          "etiket": "15. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 16,
+          "videoId": "kOjTmw2W2hc",
+          "baslik": "Kader Değişir mi?",
+          "konu": "",
+          "sureSaniye": 495,
+          "etiket": "16. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 17,
+          "videoId": "2FcPKXiFZeE",
+          "baslik": "Evlilik Kader midir?",
+          "konu": "",
+          "sureSaniye": 244,
+          "etiket": "17. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 18,
+          "videoId": "buF1hwgxfis",
+          "baslik": "Katil Öldürmeseydi Yine Ölecek miydi?",
+          "konu": "",
+          "sureSaniye": 373,
+          "etiket": "18. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 19,
+          "videoId": "lVSmdlp1UWo",
+          "baslik": "Sonumuz Belliyse Neden Dünyaya Geliyoruz?",
+          "konu": "",
+          "sureSaniye": 753,
+          "etiket": "19. Video",
+          "kanalAdi": "Feyyaz Tv"
+        },
+        {
+          "no": 20,
+          "videoId": "xfgPNk6s3NY",
+          "baslik": "Kalplerin Mühürlenmesi Ne Demektir?",
+          "konu": "",
+          "sureSaniye": 567,
+          "etiket": "20. Video",
+          "kanalAdi": "Feyyaz Tv"
+        }
+      ]
+    }
+  }
+}

@@ -960,7 +960,8 @@ window.addEventListener('popstate', function() {
 // YARDIMCI FONKSİYONLAR
 // ============================================================================
 
-// Yetkisiz erişim kontrolü
+// Grup yönetimindeki işlemleri ve yetkisiz denemeleri Yönetim › Son işlemler (access-logs.html) kayıtlarına yazar.
+// `action` listede olduğu gibi göründüğünden okunur Türkçe yazılır; işlemler yalnız başarıyla tamamlanınca kaydedilir.
 async function logUnauthorizedAccess(action) {
   if (localStorage.getItem('cookieConsent') !== 'accepted') {
     return;
@@ -1008,54 +1009,7 @@ async function logUnauthorizedAccess(action) {
   }
 }
 
-// Site activity log'u (çerez onayına bağlı değildir)
-async function logSiteActivityEvent(action, options = {}) {
-  if (!action || typeof fetch === 'undefined') {
-    return;
-  }
-
-  const payload = {
-    action,
-    groupId: options.groupId || getGroupIdFromUrl() || null,
-    userName: Object.prototype.hasOwnProperty.call(options, 'userName')
-      ? options.userName
-      : (LocalStorageManager.getCurrentUserInfo()?.userName || null),
-    deviceInfo: {
-      userAgent: navigator.userAgent,
-      screenWidth: window.screen.width,
-      screenHeight: window.screen.height
-    }
-  };
-
-  const endpoints = ['/api/visit-event', '/api/log-visit'];
-  for (const endpoint of endpoints) {
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (response.ok) {
-        return;
-      }
-    } catch (error) {
-      if (!(error.name === 'TypeError' && error.message.includes('Failed to fetch'))) {
-        console.error('Error logging site activity event:', error);
-      }
-    }
-  }
-}
-
-window.logSiteActivityEvent = logSiteActivityEvent;
-
-window.logActionForAudit = function logActionForAudit(action, options = {}) {
-  if (typeof logUnauthorizedAccess === 'function') {
-    logUnauthorizedAccess(action);
-  }
-  if (typeof logSiteActivityEvent === 'function') {
-    logSiteActivityEvent(action, options);
-  }
-};
+window.logUnauthorizedAccess = logUnauthorizedAccess;
 
 // Sayfa ziyaretleri kontrolü
 async function logPageVisit() {

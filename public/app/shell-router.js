@@ -502,17 +502,32 @@ function runOkumalarBackgroundWork(options = {}) {
   };
 }
 
-// Sekme açılışları yalnızca site yöneticisinin etkinlik kayıtlarında görünür.
-// Tesbihat kendi görünümlerini (vakit/tür) tesbihat-tab.js içinde ayrıca kaydeder.
+// Sekme açılışları yalnızca site yöneticisinin etkinlik kayıtlarında görünür. Sekmelerin kendileri yalnız içlerinde
+// açılan bölümleri kaydeder; böylece arka planda hazırlanan sekme "açıldı" sayılmaz. Grup sayfasını group-bootstrap.js kaydeder.
 const TAB_VIEW_ACTIONS = Object.freeze({
+  sayfam: 'sayfam_görüntüleme',
+  // Eylem adı eski kayıtlarla aynı kalsın diye değişmedi (Gruplar sayfası).
+  groups: 'ana_sayfa_görüntüleme',
+  tesbihat: 'tesbihat_görüntüleme',
   videos: 'videolar_görüntüleme',
   tefekkur: 'tefekkur_görüntüleme',
   // Eylem adı eski kayıtlarla aynı kalsın diye değişmedi (Kitaplık sekmesi açılışı).
   library: 'makaleler_görüntüleme'
 });
 
+let loggedTabName = null;
+
+// Tesbihat'tan açılan Tesbihat kitabı Kitaplık okuyucusunda durur ama Tesbihat'ın içeriğidir (tesbihat-utils.js
+// `openTesbihatBook`): gidiş gelişte sekme değişmiş sayılmaz.
+function activityTabName(route) {
+  return route.name === 'library' && history.state?.rotakipTesbihatVakit ? 'tesbihat' : route.name;
+}
+
 function logTabView(route) {
-  const action = TAB_VIEW_ACTIONS[route.name];
+  const tabName = activityTabName(route);
+  if (tabName === loggedTabName) return;
+  loggedTabName = tabName;
+  const action = TAB_VIEW_ACTIONS[tabName];
   if (!action) return;
   const payload = JSON.stringify({
     action,
@@ -889,6 +904,8 @@ async function navigate(url, options = {}) {
       activeView.classList.toggle('is-initial-route-reveal', isInitialNavigation);
       setOkumalarStylesEnabled(false);
     }
+    // Sekmenin içindeki bölüm kaydından önce yazılsın diye içerik hazırlanmadan kaydedilir.
+    logTabView(route);
     const hasCachedLifecycle = lifecycleCache.has(activeView);
     if (hasCachedLifecycle) activeLifecycle = lifecycleCache.get(activeView);
     const isFirstWarmActivation = warmedViews.delete(activeView) && warmedUrls.get(activeView) === currentUrlKey();
@@ -927,7 +944,6 @@ async function navigate(url, options = {}) {
     if (route.name === 'groups') activeView.classList.remove('is-preparing-return');
     await hideStatus();
     if (sequence !== navigationSequence) return;
-    if (previousRouteName !== route.name) logTabView(route);
     activeRouteName = route.name;
     rememberLastTabPath(canonicalPath(route));
     if (revealAfterLifecycle) {

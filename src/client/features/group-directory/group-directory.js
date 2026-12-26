@@ -598,28 +598,9 @@ class GroupsPage {
 /* ==================== Yaşam döngüsü ==================== */
 let groupsPageInstance = null;
 
-async function logHomePageVisit(userName) {
-    try {
-        const deviceInfo = {
-            userAgent: navigator.userAgent,
-            screenWidth: window.screen.width,
-            screenHeight: window.screen.height
-        };
-
-        await fetch('/api/log-home-visit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userName: userName || null, deviceInfo })
-        });
-    } catch (error) {
-        console.error('Ana sayfa ziyaret logu gönderilemedi:', error);
-    }
-}
-
 async function runGroupDirectoryInitialization() {
     MembershipStore.clearLegacyKeys();
     await MembershipStore.refresh();
-    logHomePageVisit(null);
 
     groupsPageInstance = new GroupsPage();
     await groupsPageInstance.ready;

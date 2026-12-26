@@ -11,6 +11,7 @@ const dropboxService = require('./integrations/dropbox/dropbox.service');
 const { registerDropboxRoutes } = require('./integrations/dropbox/dropbox.routes');
 const oneSignalService = require('./integrations/onesignal/onesignal.service');
 const { createPodcastReader } = require('./integrations/spotify/podcast-reader');
+const { createLiveStreamFinder } = require('./integrations/youtube/live-stream-finder');
 const {
   configureCoreMiddleware,
   configureStaticFiles
@@ -36,6 +37,7 @@ const { createCeteleService, getCeteleConfig } = require('./modules/cetele/cetel
 const { registerHabitWidgetRoutes } = require('./modules/habit-widget/habit-widget.routes');
 const { createHabitWidgetService } = require('./modules/habit-widget/habit-widget.service');
 const { recordGroupVisit } = require('./modules/auth/group-visit.service');
+const { createArticleService } = require('./modules/content/article.service');
 const { registerContentRoutes } = require('./modules/content/content.routes');
 const { getContentCollection } = require('./modules/content/content-db');
 const { registerVideoCommentRoutes } = require('./modules/content/video-comment.routes');
@@ -56,6 +58,7 @@ const inspirationModels = require('./modules/inspiration/inspiration.models');
 const inspirationService = require('./modules/inspiration/inspiration.service');
 const { registerInspirationRoutes } = require('./modules/inspiration/inspiration.routes');
 const { createIlahiService } = require('./modules/inspiration/ilahi.service');
+const { createLiveBroadcastService } = require('./modules/inspiration/canli-yayin.service');
 const { createNurPenceresiService } = require('./modules/inspiration/nur-penceresi.service');
 const { createPodcastService } = require('./modules/inspiration/podcast.service');
 const { registerTefekkurRoutes } = require('./modules/inspiration/tefekkur.routes');
@@ -106,12 +109,18 @@ const authMiddleware = createAuthMiddleware({
   isSafeGroupId
 });
 const bookService = createBookService({ getCollection: getContentCollection });
-const activityService = createActivityService({ getSessionAccount: authMiddleware.getSessionAccount, getBook: bookService.getBook });
+const articleService = createArticleService({ getCollection: () => getContentCollection('articles') });
+const activityService = createActivityService({
+  getSessionAccount: authMiddleware.getSessionAccount,
+  getArticle: articleService.getArticle,
+  getBook: bookService.getBook
+});
 const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeocoder() });
 const mosqueService = createMosqueService({ findProvinceMosques: createMosqueFinder() });
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
 const podcastService = createPodcastService({ ...createPodcastReader(), getCollection: getContentCollection, publicPath });
+const liveBroadcastService = createLiveBroadcastService(createLiveStreamFinder());
 const nurPenceresiService = createNurPenceresiService({ getCollection: getContentCollection });
 const videoService = createVideoService({ getCollection: getContentCollection });
 const videoSearchService = createVideoSearchService({ getCollection: getContentCollection });
@@ -163,6 +172,7 @@ const routeDependencies = {
   ...habitWidgetService,
   ...ilahiService,
   ...podcastService,
+  ...liveBroadcastService,
   ...nurPenceresiService,
   ...mosqueService,
   ...inactiveMemberPolicy,
@@ -195,7 +205,7 @@ const routeDependencies = {
 registerProtectedPageRoutes(app, routeDependencies);
 configureStaticFiles(app, publicPath);
 registerPublicPageRoutes(app, routeDependencies);
-registerContentRoutes(app);
+registerContentRoutes(app, { articleService });
 registerBookRoutes(app, routeDependencies);
 registerVideoCommentRoutes(app, routeDependencies);
 registerVideoRoutes(app, routeDependencies);

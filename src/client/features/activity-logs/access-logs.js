@@ -85,6 +85,16 @@ function createRefreshButton(button) {
       div.textContent = String(value == null ? '' : value);
       return div.innerHTML;
     }
+    // Eski kayıtlarda eylem okunur metin yerine kod adıyla yazılmıştı.
+    const LEGACY_ACTION_LABELS = Object.freeze({
+      'gruptan_kullanıcı_silme': 'Üye silme işlemini başlatma',
+      'grup_ayarlarindan_zamanlanmis_ayarlari_degistirme': 'Otomatik işlem ayarlarını değiştirme',
+      'grup_ayarlarindan_diger_ayarlari_degistirme': 'Grup bilgilerini değiştirme',
+      'grup_ayarlarindan_grup_resmi_guncelleme': 'Grup resmini değiştirme'
+    });
+    function formatAccessAction(action) {
+      return LEGACY_ACTION_LABELS[action] || action || 'Bilinmeyen işlem';
+    }
     function getTurkeyYmdFromTimestamp(ts) {
       return new Date(ts).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
     }
@@ -389,7 +399,7 @@ function createRefreshButton(button) {
               row.innerHTML = `
                 <td>${formattedDate}</td>
                 <td class="log-actor" style="color: ${ipColor}; font-weight: bold; cursor: pointer;">${escapeHtml(ipAddress)}</td>
-                <td>${escapeHtml(log.action)}</td>
+                <td>${escapeHtml(formatAccessAction(log.action))}</td>
                 <td>${escapeHtml(deviceInfo)}</td>
                 <td>${escapeHtml(screenSize)}</td>
               `;
@@ -506,7 +516,7 @@ function createRefreshButton(button) {
             row.innerHTML = `
               <td>${hours}:${minutes}:${seconds}</td>
               <td class="log-actor" style="color: ${ipColor}; font-weight: bold; cursor: pointer;">${escapeHtml(ipAddress)}</td>
-              <td>${escapeHtml(log.action)}</td>
+              <td>${escapeHtml(formatAccessAction(log.action))}</td>
               <td>${escapeHtml(deviceInfo)}</td>
               <td>${escapeHtml(screenSize)}</td>
             `;

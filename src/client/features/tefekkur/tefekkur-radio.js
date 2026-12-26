@@ -201,6 +201,7 @@
         ns.kuran?.dispose();
         ns.seri?.dispose();
         ns.nurListe?.dispose();
+        ns.canli?.dispose();
         window.RoTaKipVideoMini?.close();
         state.activeKey = key;
         setStatus('loading');

@@ -208,7 +208,7 @@ function createRefreshButton(button) {
         }
       });
 
-      /** Tesbihat kaydı → okunur cümle, örn. "Sabah namazı kısa tesbihatı açıldı" */
+      /** Tesbihat kaydı → okunur cümle, örn. "Tesbihat: Sabah namazı tesbihatı açıldı". Eski kayıtlarda görünüm sekme eyleminin içindedir. */
       function formatTesbihatEylem(log) {
         const vakitLabels = { sabah: 'Sabah', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' };
         const turLabels = { kisa: 'Türkçe kısa tesbihatı', uzun: 'Türkçe uzun tesbihatı', 'arapca-kisa': 'Arapça kısa tesbihatı', 'arapca-uzun': 'Arapça uzun tesbihatı' };
@@ -217,14 +217,16 @@ function createRefreshButton(button) {
         const tur = turLabels[log.tur] || '';
 
         switch (view) {
-          case 'home':
-            return 'Tesbihat ana ekranı açıldı';
           case 'location':
-            return 'Tesbihat konum seçimi açıldı';
+            return 'Tesbihat: Konum seçimi açıldı';
+          case 'settings':
+            return 'Tesbihat: Ayarlar açıldı';
+          case 'health':
+            return 'Tesbihat: Sorun Giderme açıldı';
           case 'types':
-            return (vakit || 'Bir namaz') + ' için tesbihat türleri açıldı';
+            return 'Tesbihat: ' + (vakit || 'Namaz') + ' tesbihat türleri açıldı';
           case 'reader':
-            return (vakit || 'Bir namaz') + ' ' + (tur || 'tesbihatı') + ' açıldı';
+            return 'Tesbihat: ' + (vakit || 'Namaz') + ' ' + (tur || 'tesbihatı') + ' açıldı';
           case 'zikirmatik':
             return 'Tesbihat: Zikirmatik açıldı';
           case 'kible':
@@ -262,7 +264,9 @@ function createRefreshButton(button) {
           siyer: 'Siyer',
           'dort-halife': 'Dört Halife',
           'kirmizi-asa': 'Kırmızı Asa',
+          'iman-sartlari': 'İmanın Şartları',
           belgesel: 'Belgeseller',
+          'mekke-medine': 'Mekke ve Medine',
           'nur-penceresi': 'Nur Penceresi',
           'risale-dinle': 'Risale-i Nur (dinle)',
           kaydedilenler: 'Kaydedilenler',
@@ -273,6 +277,8 @@ function createRefreshButton(button) {
         const modeLabels = {
           metin: 'metin',
           resim: 'resim',
+          sure: 'sureler',
+          cuz: 'cüzler',
           sozler: 'Sözler',
           mektubat: 'Mektubat',
           lemalar: 'Lem\'alar',
@@ -302,7 +308,15 @@ function createRefreshButton(button) {
           'ari-orkideleri': 'Arı Orkideleri',
           deniz: 'Denizin Derinlikleri',
           'turlerin-izinde': 'Türlerin İzinde',
-          antarktika: 'Antarktika'
+          antarktika: 'Antarktika',
+          allah: 'Allah\'a İman',
+          melekler: 'Meleklere İman',
+          kitaplar: 'Kitaplara İman',
+          peygamberler: 'Peygamberlere İman',
+          ahiret: 'Ahirete İman',
+          kader: 'Kadere İman',
+          mekke: 'Mekke',
+          medine: 'Medine'
         };
         const label = sectionLabels[log.section] || 'Bir bölüm';
         const mode = modeLabels[log.mode] ? ' (' + modeLabels[log.mode] + ')' : '';
@@ -338,7 +352,8 @@ function createRefreshButton(button) {
           videolar: 'Video akışı',
           izle: 'Video izleme sayfası',
           shorts: 'Shorts',
-          hesabim: 'Hesabım'
+          hesabim: 'Hesabım',
+          arama: 'Arama'
         };
         return 'Videolar: ' + (sectionLabels[log.section] || 'Bir bölüm') + ' açıldı';
       }
@@ -351,14 +366,17 @@ function createRefreshButton(button) {
 
         switch (action) {
           case 'grup_görüntüleme':
-            return escapeHtml(gid || '—') + ' grubunun sayfası görüntülendi';
+            return escapeHtml(gid || '—') + ' grubunun sayfası açıldı';
           case 'ana_sayfa_görüntüleme':
-            return 'Ana sayfa görüntülendi';
+            return 'Gruplar sayfası açıldı';
+          case 'sayfam_görüntüleme':
+            return 'Sayfam sekmesi açıldı';
           case 'grup_oluşturma':
             return escapeHtml(gid || '—') + ' grubu oluşturuldu';
           case 'grup_silme':
             return escapeHtml(gid || '—') + ' grubu silindi';
           case 'tesbihat_görüntüleme':
+          case 'tesbihat_bölüm_görüntüleme':
             return escapeHtml(formatTesbihatEylem(log));
           case 'videolar_görüntüleme':
             return 'Videolar sekmesi açıldı';
@@ -374,6 +392,8 @@ function createRefreshButton(button) {
             return escapeHtml(formatMakaleKategoriEylem(log));
           case 'kitaplik_kitap_açma':
             return escapeHtml('Kitaplık: ' + (log.bookTitle || log.section || 'Kitap') + ' açıldı');
+          case 'kitaplik_makale_açma':
+            return escapeHtml('Kitaplık: “' + (log.articleTitle || log.section || 'Bir') + '” makalesi açıldı');
           default:
             return escapeHtml(action || 'bilinmeyen eylem') +
               (gid ? '<br><span style="color:#5f5f5f;font-size:0.92em;">Grup: ' + escapeHtml(gid) + '</span>' : '');

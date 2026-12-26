@@ -10,7 +10,8 @@ function setup() {
   const requests = [];
   const window = {
     location: new URL('https://example.test/kitaplik?kitap=sozler'),
-    screen: { width: 640, height: 480 }
+    screen: { width: 640, height: 480 },
+    history: { state: null }
   };
   const context = vm.createContext({
     window,
@@ -66,6 +67,17 @@ test('Kitaplık okuyucusu açılan kitabı kaydeder ve sayfa geçişinde kaydı 
     ['/api/visit-event', 'kitaplik_kitap_açma', 'sozler'],
     ['/api/visit-event', 'kitaplik_kitap_açma', 'sozler'],
     ['/api/visit-event', 'kitaplik_kitap_açma', 'kuran-i-kerim']
+  ]);
+});
+
+test('Tesbihat sekmesinden açılan kitap Kitaplık yerine Tesbihat kaydı olur', async () => {
+  const { books, manager, requests, window, location } = setup();
+  books.showReader = async () => true;
+  location.search = '?kitap=tesbihat&sayfa=1';
+  window.history.state = { rotakipArticles: true, rotakipTesbihatVakit: 'sabah' };
+  await books.show(manager);
+  assert.deepEqual(requests.map(({ action, view, vakit }) => [action, view, vakit]), [
+    ['tesbihat_bölüm_görüntüleme', 'reader', 'sabah']
   ]);
 });
 

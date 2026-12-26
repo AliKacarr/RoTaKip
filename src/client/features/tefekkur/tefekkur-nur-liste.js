@@ -521,6 +521,7 @@
             if (ns.ilahiPlayer.exists()) ns.ilahi?.dispose();
             ns.kuran?.dispose();
             ns.seri?.dispose();
+            ns.canli?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();

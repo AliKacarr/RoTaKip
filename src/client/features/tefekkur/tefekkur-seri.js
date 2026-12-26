@@ -4,9 +4,9 @@
     const S = ns.seriProgress;
 
     // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa), Dinle › Podcast,
-    // Dinle › Risale-i Nur'un kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir) ve
-    // İzle › Belgeseller'in grupları (`?bolum=belgesel&mod=<grup>`; grup listesi tefekkur-belgesel.js'tedir). Tek
-    // görünüm hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
+    // Dinle › Risale-i Nur'un kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir),
+    // İzle › Belgeseller'in grupları (`?bolum=belgesel&mod=<grup>`; grup listesi tefekkur-belgesel.js'tedir) ve
+    // İzle › İmanın Şartları (`?bolum=iman-sartlari&mod=<şart>`; seçim sayfası tefekkur-iman.js'tedir). Tek görünüm hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
     const STORAGE_KEY = 'rotakip:tefekkur-seri';
     const TAB_PATH = '/tefekkur';
     const VIDEOS_PATH = '/videolar';
@@ -19,7 +19,7 @@
     const PRELOADED_THUMBS = 4;
     // Mini oynatıcıdan açıldıktan hemen sonra gelebilecek istem dışı dokunuşlar yok sayılır.
     const OPEN_GUARD_MS = 500;
-    // Türler: verinin adresi, oynatıcı (`players`), satır biçimi, varsa bölüm araması ve metinler. `izle` video serileri, `esma` Esmaül Hüsna videoları, `belgesel` belgesel grupları,
+    // Türler: verinin adresi, oynatıcı (`players`), satır biçimi, varsa bölüm araması ve metinler. `izle` video serileri, `esma` Esmaül Hüsna videoları, `belgesel` belgesel grupları, `iman` İmanın Şartları,
     // `dinle` Risale-i Nur kitapları, `podcast` Spotify'daki podcast'tir (sarma çubuğu yalnız ondadır: videoların
     // çubuğu kendi oynatıcısındadır, Spotify kartınınki telefonda kullanılamayacak kadar dardır).
     const TYPES = Object.freeze({
@@ -60,6 +60,18 @@
             playError: 'Bu video şu an oynatılamıyor.',
             completed: label => `${label}: bütün videoları izlediniz.`,
             resetMessage: label => `${label} grubunda izlediğiniz videoların işaretleri ve kaldığınız yerler silinecek.`
+        },
+        iman: {
+            url: '/iman-sartlari.json',
+            player: 'youtube',
+            rows: ns.seriRows.izle,
+            unit: 'video',
+            progressTitle: 'İzlediğiniz videolar',
+            loadError: 'Videolar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+            empty: 'Henüz video eklenmedi.',
+            playError: 'Bu video şu an oynatılamıyor.',
+            completed: label => `${label}: bütün videoları izlediniz.`,
+            resetMessage: label => `${label} bölümünde izlediğiniz videoların işaretleri ve kaldığınız yerler silinecek.`
         },
         dinle: {
             url: '/risale-dinle.json',
@@ -107,6 +119,9 @@
     });
     let player = players.youtube;
 
+    // Alt listeleri olan bölümlerin türü.
+    const MEMBER_TYPES = Object.freeze({ 'risale-dinle': 'dinle', belgesel: 'belgesel', 'iman-sartlari': 'iman' });
+
     const state = {
         elements: null,
         // Türe göre yüklenen veri; liste önceden inmediyse istek bölüme girilince yapılır.
@@ -114,6 +129,7 @@
             izle: { data: null, promise: null, failed: false },
             esma: { data: null, promise: null, failed: false },
             belgesel: { data: null, promise: null, failed: false },
+            iman: { data: null, promise: null, failed: false },
             dinle: { data: null, promise: null, failed: false },
             podcast: { data: null, promise: null, failed: false }
         },
@@ -184,7 +200,7 @@
 
     function typeOf(series) {
         const parent = S.parentOf(series);
-        if (parent) return parent.section === 'belgesel' ? 'belgesel' : 'dinle';
+        if (parent) return MEMBER_TYPES[parent.section];
         return ns.findSection(series)?.tur || 'izle';
     }
 
@@ -574,6 +590,7 @@
             if (ns.ilahiPlayer.exists()) ns.ilahi?.dispose();
             ns.kuran?.dispose();
             ns.nurListe?.dispose();
+            ns.canli?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();
@@ -672,7 +689,7 @@
         if (player.exists()) player.attach(state.elements.slot);
     }
 
-    // --- Risale-i Nur kitapları (tefekkur-risale.js) ve belgesel grupları (tefekkur-belgesel.js) ---
+    // --- Risale-i Nur kitapları (tefekkur-risale.js), belgesel grupları (tefekkur-belgesel.js) ve İmanın Şartları (tefekkur-iman.js) ---
 
     // Bölümün alt listelerinin özeti. Kaydı olmayan için boş kayıt açılmaz; liste inmediyse bölüm sayısı 0'dır,
     // başlanıp başlanmadığı (`begun`) kayıttan yine bilinir.
@@ -859,6 +876,8 @@
         resumeBook: () => resumeMember('risale-dinle'),
         groups: () => members('belgesel'),
         resumeGroup: () => resumeMember('belgesel'),
+        tenets: () => members('iman-sartlari'),
+        resumeTenet: () => resumeMember('iman-sartlari'),
         // Grubun kapağı veride seçilen, yoksa ilk videosunun küçük resmidir; liste inmediyse boştur.
         coverOf(series) {
             const videoId = dataOf(series)?.kapak || itemsOf(series)[0]?.videoId;
@@ -870,6 +889,9 @@
         },
         loadGroups() {
             return loadData('belgesel');
+        },
+        loadTenets() {
+            return loadData('iman');
         },
         preload() {
             return Promise.all([

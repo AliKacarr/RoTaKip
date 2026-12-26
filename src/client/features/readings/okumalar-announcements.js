@@ -404,6 +404,7 @@
         method: editingId ? 'PUT' : 'POST',
         body: JSON.stringify({ text, startDate, endDate })
       });
+      window.logUnauthorizedAccess?.(editingId ? 'Duyuruyu düzenleme' : 'Duyuru yayımlama');
       notify(editingId ? 'Duyuru güncellendi' : 'Duyuru yayımlandı', 'success');
       // Yöneticinin kendi yeni duyurusu panelde "Yeni" etiketi almaz.
       if (!editingId && data.announcement && sheet === current) sheet.seenBefore = data.announcement.createdAt;
@@ -427,6 +428,7 @@
     try {
       await requestJson(apiUrl(`/${encodeURIComponent(id)}`), { method: 'DELETE' });
       if (sheet && sheet.editingId === id) resetForm();
+      window.logUnauthorizedAccess?.('Duyuruyu silme');
       notify('Duyuru silindi', 'success');
       await load({ force: true });
     } catch (error) {

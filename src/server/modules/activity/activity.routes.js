@@ -207,7 +207,7 @@ function registerActivityRoutes(app, dependencies) {
         return res.status(400).json({ error: 'Geçersiz trDate' });
       }
       // Endpoint yalnızca site yöneticisi grubunun admini için açık (requireSiteActivityAdmin);
-      // bu yüzden tüm grupların ve grupsuz (ana sayfa, tesbihat) kayıtlar silinebilir.
+      // bu yüzden tüm grupların ve grupsuz (gruplar, tesbihat) kayıtlar silinebilir.
       const q = {
         timestamp: { $gte: bounds.start, $lt: bounds.end }
       };
@@ -219,25 +219,6 @@ function registerActivityRoutes(app, dependencies) {
     } catch (error) {
       console.error('Error deleting site activity logs by day:', error);
       res.status(500).json({ error: 'Server error' });
-    }
-  });
-
-  // Ana sayfa görüntüleme log endpoint'i
-  app.post('/api/log-home-visit', publicLogLimiter, async (req, res) => {
-    try {
-      const { deviceInfo, action } = req.body || {};
-
-      await logSiteActivity({
-        action: action || 'ana_sayfa_görüntüleme',
-        req,
-        groupId: null,
-        deviceInfo
-      });
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error('Error logging home visit:', error);
-      res.status(500).json({ success: false, error: 'Server error' });
     }
   });
 

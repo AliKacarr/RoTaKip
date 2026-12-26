@@ -1,5 +1,5 @@
-// Diyanet namaz vakitleri sitesinden Türkiye'deki tüm il/ilçelerin (810 lokasyon), bu yıl için belirlediğiniz tarih aralığındaki namaz vakitlerini çekip MongoDB'ye yazar.
-// Kullanım: node fetchYearlyPrayerTimes.js
+// Diyanet namaz vakitleri sitesinden Türkiye'deki tüm il/ilçelerin, bu yıl için belirlediğiniz tarih aralığındaki namaz vakitlerini çekip MongoDB'ye yazar.
+// Kullanım (proje kök klasöründen): node scripts/fetchYearlyPrayerTimes.js
 // Gereken paketler: npm install mongodb cheerio dotenv
 // Gereken ortam değişkenleri (.env dosyasında): MONGO_URI ve DB_NAME
 // Yazılan koleksiyonlar:
@@ -18,10 +18,11 @@ const LOCATIONS_COLLECTION = "prayer_locations";
 const START_MONTH_DAY = "01-01"; //Bugünden sonraki tarihleri çekmek isterseniz "MM-DD" formatında değiştirin, örn: "06-01"
 const END_MONTH_DAY = "12-31";
 
-// Türkiye'yi kapsayan locationId aralığı (doğrulandı: 9146 Adana ile başlar,
-// 9955 Zonguldak ile biter; 9145 ve 9956 sınır dışına -başka ülkeye- çıkar).
-const TR_LOCATION_ID_START = 9146;
-const TR_LOCATION_ID_END = 9955;
+// Lokasyon kimlikleri sitenin resmi il/ilçe listesinden okunur: kimlikler ardışık
+// değildir (yeni ilçeler aralık dışında), bazı eski kimlikler de artık HTTP 500 döner.
+const SITE_URL = "https://namazvakitleri.diyanet.gov.tr/tr-TR";
+const TR_COUNTRY_ID = 2;
+const MIN_EXPECTED_LOCATIONS = 800;
 
 // Diyanet sunucusunu yormamak için istekler arasında bekleme ve
 // başarısız denemelerde kademeli geri çekilme (backoff) uygulanır.
@@ -68,7 +69,7 @@ function filterDateRange(data) {
 
 async function fetchLocationPage(locationId) {
   const response = await fetch(
-    `https://namazvakitleri.diyanet.gov.tr/tr-TR/${locationId}/`,
+    `${SITE_URL}/${locationId}/`,
     {
       headers: {
         "User-Agent": "Mozilla/5.0",
@@ -160,11 +161,11 @@ async function fetchYearlyPrayerTimesForLocation(locationId) {
   return filterDateRange(yearly);
 }
 
-async function fetchWithRetry(locationId) {
+async function withRetry(task) {
   let lastErr;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      return await fetchYearlyPrayerTimesForLocation(locationId);
+      return await task();
     } catch (err) {
       lastErr = err;
       if (attempt < MAX_ATTEMPTS - 1) {
@@ -173,6 +174,41 @@ async function fetchWithRetry(locationId) {
     }
   }
   throw lastErr;
+}
+
+function fetchWithRetry(locationId) {
+  return withRetry(() => fetchYearlyPrayerTimesForLocation(locationId));
+}
+
+function fetchRegionList(query) {
+  return withRetry(async () => {
+    const response = await fetch(`${SITE_URL}/home/GetRegList?${query}&Culture=tr-TR`, {
+      headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "tr-TR,tr;q=0.9" }
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} (${query})`);
+    }
+    return response.json();
+  });
+}
+
+async function listTurkeyLocationIds() {
+  const { StateList } = await fetchRegionList(`ChangeType=country&CountryId=${TR_COUNTRY_ID}`);
+  const ids = [];
+
+  for (const state of StateList) {
+    const { StateRegionList } = await fetchRegionList(
+      `ChangeType=state&CountryId=${TR_COUNTRY_ID}&StateId=${state.SehirID}`
+    );
+    ids.push(...StateRegionList.map(region => Number(region.IlceID)));
+    await sleep(DELAY_MS);
+  }
+
+  if (ids.length < MIN_EXPECTED_LOCATIONS) {
+    throw new Error(`İl/ilçe listesi eksik geldi: ${ids.length} lokasyon.`);
+  }
+
+  return ids;
 }
 
 async function upsertLocation(locationsCollection, { locationId, il, ilce }) {
@@ -197,17 +233,19 @@ async function upsertTimes(timesCollection, records) {
   return timesCollection.bulkWrite(operations);
 }
 
-async function getCompletedLocationIds(timesCollection, minDayCount) {
+// Yalnızca hedef yılın kayıtları sayılır; önceki yılların verisi lokasyonu "tamamlanmış" göstermez.
+async function getCompletedLocationIds(timesCollection, year) {
+  const { start, end } = dateRangeForYear(year);
   const rows = await timesCollection.aggregate([
+    { $match: { tarih: { $gte: start, $lte: end } } },
     { $group: { _id: "$locationId", count: { $sum: 1 } } },
-    { $match: { count: { $gte: minDayCount } } }
+    { $match: { count: { $gte: expectedDayCount(year) } } }
   ]).toArray();
 
   return new Set(rows.map(r => r._id));
 }
 
 async function main() {
-  const minDayCount = expectedDayCount(new Date().getFullYear());
   const failed = [];
   let processed = 0;
   let totalUpserted = 0;
@@ -225,10 +263,15 @@ async function main() {
     await locationsCollection.createIndex({ locationId: 1 }, { unique: true });
     await locationsCollection.createIndex({ il: 1, ilce: 1 });
 
-    const completed = await getCompletedLocationIds(timesCollection, minDayCount);
-    console.log(`${completed.size} lokasyon zaten tamamlanmış, atlanacak.`);
+    // Hedef yıl sitenin o an yayımladığı yıldır (Aralık'ta gelecek yıl yayımlanmış olabilir).
+    const locationIds = await listTurkeyLocationIds();
+    console.log(`Sitede ${locationIds.length} lokasyon var.`);
+    const sample = await fetchWithRetry(locationIds[0]);
+    const year = sample[0].tarih.slice(0, 4);
+    const completed = await getCompletedLocationIds(timesCollection, year);
+    console.log(`Hedef yıl ${year}: ${completed.size} lokasyon zaten tamamlanmış, atlanacak.`);
 
-    for (let id = TR_LOCATION_ID_START; id <= TR_LOCATION_ID_END; id++) {
+    for (const id of locationIds) {
       if (completed.has(id)) continue;
 
       try {

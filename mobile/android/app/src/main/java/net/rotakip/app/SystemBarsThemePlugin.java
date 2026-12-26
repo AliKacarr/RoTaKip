@@ -70,7 +70,14 @@ public class SystemBarsThemePlugin extends Plugin {
             View decor = window.getDecorView();
             if (background == null || background.decor != decor) {
                 background = new StatusStripBackground(decor, color, status);
+                // Android zemin değişince kök görünümün dolgusunu sıfırlar (DecorView.drawableChanged). Sistem çubuğu
+                // payı aynı anda geri verilmezse açılışta sayfa kısa süre durum çubuğunun altına kayıp geri iner.
+                int left = decor.getPaddingLeft();
+                int top = decor.getPaddingTop();
+                int right = decor.getPaddingRight();
+                int bottom = decor.getPaddingBottom();
                 window.setBackgroundDrawable(background);
+                decor.setPadding(left, top, right, bottom);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     window.setNavigationBarContrastEnforced(false);
                 }

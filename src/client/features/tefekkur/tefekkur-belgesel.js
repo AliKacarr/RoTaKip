@@ -12,10 +12,9 @@
     // Liste inmeden önce grup adları görünür; kapak, video sayısı ve ilerleme gelince ayrılan yerlerine oturur.
     function groupHtml(group) {
         const cover = ns.seri.coverOf(group.series);
-        const count = group.done > 0 ? `${group.done} / ${group.count} video` : `${group.count} video`;
-        const meta = group.count > 0 ? `${count} · ${S.formatHours(group.totalSeconds)}` : '';
+        const meta = S.countText(group, 'video', 'izlendi');
         const percent = Math.max(1, Math.floor(group.ratio * 100));
-        const label = [group.baslik, meta, group.ratio > 0 ? `yüzde ${percent} izlendi` : ''].filter(Boolean).join(', ');
+        const label = [group.baslik, meta].filter(Boolean).join(', ');
         return `<li data-slug="${group.slug}"><button type="button" class="tefekkur-belgesel-group" data-group="${group.slug}" aria-label="${window.escapeHtml(label)}">
             <span class="tefekkur-belgesel-cover">
                 ${cover ? `<img src="${cover}" alt="" loading="lazy">` : ''}

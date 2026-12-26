@@ -9,6 +9,9 @@
     //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır.
     //    `tur: 'podcast'` aynı sayfada Spotify'dan dinlenir; bölümleri /api/tefekkur/podcast adresinden gelir.
     //    `tur: 'esma'` Esmaül Hüsna videolarıdır; public/esma-videolari.json dosyasındadır (kartları `esma` bölümünde okunur)
+    //  - canli: canlı yayınlar (tefekkur-canli.js); `?mod=` gösterilen yayındır, video kimlikleri /api/tefekkur/canli adresinden gelir
+    //  - iman: İmanın Şartları; `?mod=` yoksa altı şarttan birinin seçildiği sayfa (tefekkur-iman.js), varsa o şartın videoları
+    //    seri sayfasında açılır (public/iman-sartlari.json, `iman-<şart>`)
     //  - risale: sesli kitaplar; `?mod=` yoksa kitap listesi (tefekkur-risale.js), varsa o kitap seri sayfasında açılır.
     //    Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
     //  - belgesel: konularına göre video grupları; `?mod=` yoksa grup listesi (tefekkur-belgesel.js), varsa o grup seri
@@ -79,6 +82,18 @@
         siyer: { label: 'Siyer', kind: 'seri' },
         'dort-halife': { label: 'Dört Halife', kind: 'seri' },
         'kirmizi-asa': { label: 'Kırmızı Asa', kind: 'seri' },
+        'iman-sartlari': {
+            label: 'İmanın Şartları',
+            kind: 'iman',
+            sartlar: Object.freeze({
+                allah: 'Allah\'a İman',
+                melekler: 'Meleklere İman',
+                kitaplar: 'Kitaplara İman',
+                peygamberler: 'Peygamberlere İman',
+                ahiret: 'Ahirete İman',
+                kader: 'Kadere İman'
+            })
+        },
         belgesel: {
             label: 'Belgeseller',
             kind: 'belgesel',
@@ -105,6 +120,14 @@
                 deniz: 'Denizin Derinlikleri',
                 'turlerin-izinde': 'Türlerin İzinde',
                 antarktika: 'Antarktika'
+            })
+        },
+        'mekke-medine': {
+            label: 'Mekke ve Medine',
+            kind: 'canli',
+            yayinlar: Object.freeze({
+                mekke: { ad: 'Mescid-i Haram', sehir: 'Mekke', kanal: 'Suudi Arabistan Kur\'an-ı Kerim Kanalı' },
+                medine: { ad: 'Mescid-i Nebevî', sehir: 'Medine', kanal: 'Suudi Arabistan Sünnet-i Nebeviyye Kanalı' }
             })
         },
         'nur-penceresi': { label: 'Nur Penceresi', kind: 'nur' },
