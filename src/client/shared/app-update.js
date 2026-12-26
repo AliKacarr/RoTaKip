@@ -13,10 +13,10 @@
     // yeniliğini anlatan metin gösterilir. Boş bırakılırsa genel başlık kullanılır.
     const DEFAULT_UPDATE_TITLE = 'Uygulamanın yeni sürümü bulundu';
     const LATEST_APP_VERSION = Object.freeze({
-        code: 20,
-        name: '1.5.5',
-        title: 'Kitaplık okuyucusu yenilendi',
-        text: 'Risale-i Nur ve Kur\'an okuyucusuna kelime sözlüğü, arama paneli ve temalar eklendi.'
+        code: 23,
+        name: '1.5.8',
+        title: 'Tefekkür sekmesi yenilendi',
+        text: 'Kâinat Kitabı, Günün Tefekkürü, Nur Penceresi gibi bir çok bölüm kullanımınıza hazır.'
     });
 
     const native = window.isNativeApp?.();
