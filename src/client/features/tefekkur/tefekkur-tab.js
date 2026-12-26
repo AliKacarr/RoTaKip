@@ -22,7 +22,9 @@
     // /tefekkur?bolum=risale-dinle (kitap listesi), /tefekkur?bolum=risale-dinle&mod=<kitap>
     // /tefekkur?bolum=belgesel (grup listesi), /tefekkur?bolum=belgesel&mod=<grup>
     // /tefekkur?bolum=iman-sartlari (altı şarttan seçim), /tefekkur?bolum=iman-sartlari&mod=<şart>
+    // /tefekkur?bolum=kainat-kitabi (Otuz Üç Pencere), &mod=0…33|ihtar (metin; 0 giriştir), &mod=dersler (ders videoları)
     // /tefekkur?bolum=mekke-medine&mod=mekke|medine
+    // /tefekkur?bolum=gunun-tefekkuru (günün videosu ve ayeti), &mod=<key> (paylaşılan tefekkür)
     // /tefekkur?bolum=nur-penceresi (kategoriler; `&mod=`, `&ara=` için bkz. tefekkur-nur-progress.js)
     // `&kart=<id>` (ana ekran aracına dokununca): okuyucu kaldığı yerden değil o karttan açılır. Kart anahtarı okuyucuya
     // bir kez verilir (Tesbihat › Günün Ayeti ile aynı yol, slider focusNext) ve adresten silinir.
@@ -52,6 +54,7 @@
     function parentRoute() {
         // Risale-i Nur kitabından bir üst görünüm kitap listesi, belgesel grubundan grup listesi, iman şartından seçim sayfasıdır.
         if (currentRoute.view === 'seri' && currentRoute.mod) return routeForSection(currentRoute.bolum);
+        if (currentRoute.view === 'pencere') return routeForSection(currentRoute.bolum);
         // Nur Penceresi'nde video listesinden bir üst görünüm kategorilerdir.
         if (currentRoute.view === 'nur-liste') return ns.nurProgress.parentOf(currentRoute);
         return { view: 'home' };
@@ -64,12 +67,17 @@
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
         if (section.kind === 'seri') return { view: 'seri', bolum: key };
         if (section.kind === 'canli') return { view: 'canli', bolum: key, mod: ns.canli.placeOf(requestedMode) };
+        if (section.kind === 'gunun') return { view: 'gunun', bolum: key, ...(ns.gunun.isKey(requestedMode) && { mod: requestedMode }) };
         if (section.kind === 'nur') return ns.nurProgress.routeFor(requestedMode, query);
         if (section.kind === 'risale') {
             return ns.seriProgress.isBook(requestedMode) ? { view: 'seri', bolum: key, mod: requestedMode } : { view: 'risale', bolum: key };
         }
         if (section.kind === 'belgesel' || section.kind === 'iman') {
             return ns.seriProgress.isMember(key, requestedMode) ? { view: 'seri', bolum: key, mod: requestedMode } : { view: section.kind, bolum: key };
+        }
+        if (section.kind === 'pencereler') {
+            if (ns.seriProgress.isMember(key, requestedMode)) return { view: 'seri', bolum: key, mod: requestedMode };
+            return ns.pencere.isChapter(requestedMode) ? { view: 'pencere', bolum: key, mod: requestedMode } : { view: 'pencereler', bolum: key };
         }
         // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
@@ -186,7 +194,9 @@
         if (route.view !== 'risale') ns.risale.hide();
         if (route.view !== 'belgesel') ns.belgesel.hide();
         if (route.view !== 'iman') ns.iman.hide();
+        if (route.view !== 'pencereler' && route.view !== 'pencere') ns.pencere.hide();
         if (route.view !== 'canli') ns.canli.hide();
+        if (route.view !== 'gunun') ns.gunun.hide();
         if (route.view !== 'nur') ns.nur.hide();
         if (route.view !== 'nur-liste') ns.nurListe.hide();
         // İçerik yüklenmesini beklemeden kaydedilir; yavaş bağlantıda ya da hatada da bölümün açıldığı görünür.
@@ -194,7 +204,9 @@
         const sameNur = route.bolum === ns.nurProgress.SECTION && previousSection === route.bolum;
         // Seri sayfasından bölümün kendi listesine (kitaplar, belgeseller, iman şartları) dönüş de kaydedilmez.
         const backToList = previousView === 'seri' && route.view !== 'seri' && previousSection === route.bolum;
-        if (route.view !== 'home' && !sameNur && !backToList) logTefekkurView(route);
+        // Kâinat Kitabı'nda pencereden pencereye geçmek de yeni kayıt açmaz; dersler açılır.
+        const sameWindows = ['pencereler', 'pencere'].includes(route.view) ? previousSection === route.bolum : false;
+        if (route.view !== 'home' && !sameNur && !backToList && !sameWindows) logTefekkurView(route);
 
         if (route.view === 'home') {
             ns.radio.render();
@@ -214,8 +226,15 @@
             ns.belgesel.show();
         } else if (route.view === 'iman') {
             ns.iman.show();
+        } else if (route.view === 'pencereler') {
+            // Beklenmez: metin inene kadar yer tutucular görünür.
+            ns.pencere.showList();
+        } else if (route.view === 'pencere') {
+            ns.pencere.showChapter(route.mod);
         } else if (route.view === 'canli') {
             await ns.canli.show(route.mod);
+        } else if (route.view === 'gunun') {
+            await ns.gunun.show(route.mod);
         } else if (route.view === 'nur') {
             await ns.nur.show(route.mod);
         } else if (route.view === 'nur-liste') {
@@ -245,46 +264,19 @@
         ns.navigate(parentRoute(), { replace: true });
     };
 
-    // Üst çubuktaki "Günün tefekkürü" düğmesi: Tesbihat'taki Günün Ayeti / Hadisi / Vecizesi bölümlerinden
-    // birinde rastgele bir kartı açar. Liste alınamazsa bölüm yine açılır (okuyucu hata ve Tekrar dene gösterir).
-    const RANDOM_SECTIONS = Object.freeze([
-        { bolum: 'ayet' },
-        { bolum: 'hadis' },
-        { bolum: 'risale', mod: 'metin' }
-    ]);
-
-    async function openRandomTefekkur(button) {
-        if (button.disabled) return;
-        button.disabled = true;
-        try {
-            const pick = RANDOM_SECTIONS[Math.floor(Math.random() * RANDOM_SECTIONS.length)];
-            const route = routeForSection(pick.bolum, pick.mod);
-            try {
-                const items = await ns.slider.items(sliderSource(route).source);
-                if (items.length) ns.slider.focusNext(items[Math.floor(Math.random() * items.length)].key);
-            } catch (error) {
-                console.warn('Rastgele tefekkür seçilemedi:', error);
-            }
-            await ns.navigate(route);
-        } finally {
-            button.disabled = false;
-        }
-    }
-
     function bindEvents() {
         page.addEventListener('click', event => {
             if (event.target.closest('[data-back]')) {
                 ns.back();
                 return;
             }
-            const randomButton = event.target.closest('[data-random-tefekkur]');
-            if (randomButton) {
-                openRandomTefekkur(randomButton);
+            if (event.target.closest('[data-gunun-tefekkuru]')) {
+                ns.gunun.open();
                 return;
             }
             const row = event.target.closest('.tefekkur-section-row');
             if (row) {
-                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler (Kâinat Kitabı): ns.SECTIONS'a
+                // Ana listede yeri hazır olan ama içeriği henüz eklenmemiş bölümler : ns.SECTIONS'a
                 // eklendiklerinde kendiliğinden açılır.
                 const sectionKey = row.dataset.section;
                 if (!ns.findSection(sectionKey)) {
@@ -336,6 +328,7 @@
         });
         // Serilerin listesi sekmeyle birlikte istenmiştir; burada yalnız ilk küçük resimleri inmeye başlar, sıra beklemez.
         await ns.seri.preload();
+        await ns.gunun.preload();
         for (const source of sources) await ns.slider.prefetch(source);
         await ns.radio.preload();
         await ns.ilahi.preload();
@@ -343,6 +336,7 @@
         await ns.seri.loadBooks().catch(() => null);
         await ns.seri.loadGroups().catch(() => null);
         await ns.seri.loadTenets().catch(() => null);
+        await ns.seri.loadWindows().catch(() => null);
         await ns.canli.preload();
         await ns.nur.preload();
     }
@@ -363,7 +357,9 @@
         ns.risale.init();
         ns.belgesel.init();
         ns.iman.init();
+        ns.pencere.init();
         ns.canli.init();
+        ns.gunun.init();
         ns.nurListe.init();
         ns.nur.init();
         ns.favorites.init();
@@ -394,6 +390,7 @@
             ns.seri.leaveTab();
             ns.nurListe.leaveTab();
             ns.canli.leaveTab();
+            ns.gunun.hide();
         }
     };
 })();

@@ -244,7 +244,7 @@
         }
         const matches = new Map();
         const passages = dictionary === risale ? risale.passages : null;
-        const blocks = '.library-page p, .library-ayah-ar, .library-ayah-meal, .library-mushaf-verse, .library-besmele';
+        const blocks = '.library-page p, .library-ayah-ar, .library-ayah-meal, .library-mushaf-verse, .library-besmele, .tefekkur-pencere-text p';
         for (const block of root.querySelectorAll(blocks)) {
             if (block.dataset.glossed) continue;
             block.dataset.glossed = version;

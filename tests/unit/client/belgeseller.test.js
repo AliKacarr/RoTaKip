@@ -30,15 +30,16 @@ const groups = plain(SECTIONS.belgesel.gruplar);
 const slugs = Object.keys(groups);
 
 test('belgeseller: grup listesi istemcide, scriptte, veri dosyasında ve sunucuda aynıdır', () => {
-  assert.equal(slugs.length, 15);
+  assert.equal(slugs.length, 19);
   assert.deepEqual(BELGESEL_GRUPLARI.map(group => group.key), slugs);
   assert.deepEqual(Object.keys(data.seriler), slugs.map(slug => `belgesel-${slug}`));
   assert.deepEqual(TEFEKKUR_DOCUMENTARIES, slugs);
   assert.deepEqual(plain(SECTIONS.belgesel.basliklar).flatMap(({ gruplar }) => gruplar), slugs);
   const adminSource = readClient('site-activity-admin/site-activity-admin.js');
-  BELGESEL_GRUPLARI.forEach(({ key, baslik }) => {
+  BELGESEL_GRUPLARI.forEach(({ key, baslik, kanal = 'TRT Belgesel' }) => {
     assert.equal(groups[key], baslik);
     assert.equal(data.seriler[`belgesel-${key}`].baslik, baslik);
+    assert.equal(data.seriler[`belgesel-${key}`].kanalAdi, kanal);
     assert.ok(seriProgress.isSeriesKey(`belgesel-${key}`));
     assert.ok(adminSource.includes(`: '${baslik.replaceAll('\'', '\\\'')}'`), baslik);
   });
@@ -75,7 +76,7 @@ test('belgeseller: grubun adresi ile kayıt anahtarı birbirine çevrilir', () =
 
 test('belgeseller: bütün serilerin kaydı doğrulamadan geçer, hesaba eşitlenen boyutu aşmaz', () => {
   const store = seriProgress.emptyStore();
-  const all = ['belgeseller.json', 'risale-dinle.json', 'podcast.json', 'video-serileri.json', 'esma-videolari.json', 'iman-sartlari.json'].flatMap(file => Object.entries(readJson(file).seriler));
+  const all = ['belgeseller.json', 'risale-dinle.json', 'podcast.json', 'video-serileri.json', 'esma-videolari.json', 'iman-sartlari.json', 'otuz-uc-pencere.json'].flatMap(file => Object.entries(readJson(file).seriler));
   all.forEach(([key, { items }]) => {
     const list = seriProgress.ensureSeries(store, key);
     items.forEach(item => { list.items[item.videoId] = { t: 1234, done: true, at: 1798000000000 }; });

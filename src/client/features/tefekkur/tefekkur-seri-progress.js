@@ -2,15 +2,15 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
     const P = ns.kuranProgress;
 
-    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları, Belgeseller ve İmanın Şartları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
+    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları, Yaratılış Mucizeleri ve İmanın Şartları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
     // Konum, tamamlanma ve "kaldığın yer" kuralları Kur'an bölümüyle aynıdır (tefekkur-kuran-progress.js); burada
     // yalnız seri başına kayıt ve bölüm sayımı vardır.
     //   - Seri anahtarı `?bolum=` değeridir (esma-izle, siyer, dort-halife, kirmizi-asa, podcast), Risale kitaplarında `risale-<kitap>`,
-    //     Belgeseller'in gruplarında `belgesel-<grup>`, İmanın Şartları'nda `iman-<şart>`; kayıt
+    //     Yaratılış Mucizeleri'nin gruplarında `belgesel-<grup>`, İmanın Şartları'nda `iman-<şart>`, Kâinat Kitabı'nda `pencere-dersler`; kayıt
     //     `lists[<seri>]` altında durur.
     //   - Tanıtım videosu (`tanitim`) listede yer alır ama bölüm sayılmaz: numarası ve ilerlemeye katkısı yoktur.
     //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım"; İmanın Şartları: "3. Video";
-    //     Belgeseller'de belgeselin adı ya da "3. Video", Esmaül Hüsna'da "3. İsim").
+    //     Yaratılış Mucizeleri'nde belgeselin adı ya da "3. Video", Esmaül Hüsna'da "3. İsim").
     //   - Esmaül Hüsna'da birkaç ismi birlikte anlatan videonun isim numaraları `isimler` alanındadır ([69, 70]).
     const STORE_VERSION = 1;
     const SERIES_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -21,7 +21,8 @@
     const PARENTS = Object.freeze({
         [BOOK_SECTION]: { prefix: 'risale-', field: 'kitaplar' },
         belgesel: { prefix: 'belgesel-', field: 'gruplar' },
-        'iman-sartlari': { prefix: 'iman-', field: 'sartlar' }
+        'iman-sartlari': { prefix: 'iman-', field: 'sartlar' },
+        'kainat-kitabi': { prefix: 'pencere-', field: 'dersler' }
     });
 
     function isSeriesKey(value) {
@@ -100,7 +101,7 @@
         return ratio > 0 ? `${done} / ${count} ${unit} ${verb}` : `${count} ${unit}`;
     }
 
-    // --- Alt listeler: Risale-i Nur kitapları, Belgeseller'in grupları, İmanın Şartları ----------------------
+    // --- Alt listeler: Risale-i Nur kitapları, Yaratılış Mucizeleri'nin grupları, İmanın Şartları ----------------------
 
     // Bölümün alt listelerinin adları ({ sozler: 'Sözler', … }).
     function membersOf(section) {

@@ -1,14 +1,14 @@
 'use strict';
 
-// Tefekkür › İzle › Belgeseller'in videolarını hazırlar.
+// Tefekkür › İzle › Yaratılış Mucizeleri'nin (`?bolum=belgesel`) videolarını hazırlar.
 //
 //   node scripts/import-belgeseller.js            # YouTube'dan süreleri okur, public/belgeseller.json yazar
 //   node scripts/import-belgeseller.js --dry-run  # yalnız rapor verir, dosyaya yazmaz
 //
 // Gerekli ortam değişkeni: YOUTUBE_API_KEY (.env). Gruplar, başlıklar ve konular scripts/data/belgesel-gruplari.js
 // dosyasında elle yazılıdır; script oynatılamayanı atlar, kaynak oynatma listelerine sonradan eklenen videoları bildirir.
-// Yeni grup eklemek için: o dosyaya bir kayıt, istemcide `ns.SECTIONS.belgesel.gruplar`a ve sunucudaki
-// `TEFEKKUR_DOCUMENTARIES` izin listesine anahtar.
+// Yeni grup eklemek için: o dosyaya bir kayıt, istemcide `ns.SECTIONS.belgesel`in `gruplar` ve `basliklar`ına, sunucudaki
+// `TEFEKKUR_DOCUMENTARIES` izin listesine ve yönetici etiketlerine (site-activity-admin.js) anahtar.
 
 require('dotenv').config({ quiet: true });
 
@@ -20,7 +20,7 @@ const { BELGESEL_GRUPLARI } = require('./data/belgesel-gruplari');
 const { fetchPlaylistItems, fetchVideoDetails } = require('./import-kuran-videolari');
 
 const OUTPUT_FILE = path.join(__dirname, '..', 'public', 'belgeseller.json');
-const KANAL_ADI = 'TRT Belgesel';
+const VARSAYILAN_KANAL = 'TRT Belgesel';
 const PLAYABLE_PRIVACY = new Set(['public', 'unlisted']);
 
 function isBlockedInTurkey(video) {
@@ -53,7 +53,7 @@ function buildGroup(group, details) {
   });
   // Kapak videosu kaldırılmışsa ilk videonun resmine dönülür.
   const kapak = items.some(item => item.videoId === group.kapak) ? { kapak: group.kapak } : {};
-  return { built: { baslik: group.baslik, kanalAdi: KANAL_ADI, ...kapak, items }, skipped };
+  return { built: { baslik: group.baslik, kanalAdi: group.kanal || VARSAYILAN_KANAL, ...kapak, items }, skipped };
 }
 
 // Kaynak listelerde olup tanımda ne alınmış ne de hariç tutulmuş videolar.

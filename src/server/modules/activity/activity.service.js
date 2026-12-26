@@ -41,10 +41,10 @@ const TESBIHAT_VIEWS = new Set(['location', 'settings', 'health', 'reader', 'zik
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
-const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale', 'belgesel', 'iman', 'canli', 'nur', 'nur-liste']);
+const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale', 'belgesel', 'iman', 'pencereler', 'pencere', 'canli', 'gunun', 'nur', 'nur-liste']);
 const TEFEKKUR_SECTIONS = new Set([
-  'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'podcast', 'esma-izle', 'siyer', 'dort-halife',
-  'kirmizi-asa', 'iman-sartlari', 'belgesel', 'mekke-medine', 'nur-penceresi', 'risale-dinle', 'kaydedilenler'
+  'kainat-kitabi', 'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'podcast', 'esma-izle', 'siyer', 'dort-halife',
+  'kirmizi-asa', 'iman-sartlari', 'belgesel', 'mekke-medine', 'nur-penceresi', 'risale-dinle', 'gunun-tefekkuru', 'kaydedilenler'
 ]);
 /** Dinle › Risale-i Nur kitapları (tefekkur-core.js 'risale-dinle' kitaplar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_BOOKS = [
@@ -52,15 +52,16 @@ const TEFEKKUR_BOOKS = [
   'sikke-i-tasdik-i-gaybi', 'barla-lahikasi', 'kastamonu-lahikasi', 'emirdag-lahikasi-1', 'emirdag-lahikasi-2',
   'muhakemat', 'iman-ve-kufur-muvazeneleri'
 ];
-/** İzle › Belgeseller grupları (tefekkur-core.js 'belgesel' gruplar anahtarlarıyla aynı kalmalıdır) */
+/** İzle › Yaratılış Mucizeleri grupları (tefekkur-core.js 'belgesel' gruplar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_DOCUMENTARIES = [
-  'uzay', 'evren-ve-dunya', 'yok-olmadan-kesfet', 'leylekler', 'afrika', 'yaban-hayvanlari', 'bukalemun', 'sincaplar',
-  'karda-hayat', 'suyun-izinde', 'kucuk-akbaba', 'ari-orkideleri', 'deniz', 'turlerin-izinde', 'antarktika'
+  'alemdeki-mucizeler', 'uzay', 'evren-ve-dunya', 'turlerin-izinde', 'antarktika', 'insandaki-mucizeler',
+  'hayvanlardaki-mucizeler', 'yok-olmadan-kesfet', 'deniz', 'leylekler', 'afrika', 'yaban-hayvanlari', 'bukalemun', 'sincaplar',
+  'karda-hayat', 'suyun-izinde', 'kucuk-akbaba', 'bitkilerdeki-mucizeler', 'ari-orkideleri'
 ];
 /** İzle › İmanın Şartları (tefekkur-core.js 'iman-sartlari' sartlar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_TENETS = ['allah', 'melekler', 'kitaplar', 'peygamberler', 'ahiret', 'kader'];
-/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler, dinlenen Risale-i Nur kitabı, açılan belgesel grubu, iman şartı ve canlı yayın */
-const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', 'mekke', 'medine', ...TEFEKKUR_BOOKS, ...TEFEKKUR_DOCUMENTARIES, ...TEFEKKUR_TENETS]);
+/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler, dinlenen Risale-i Nur kitabı, açılan belgesel grubu, iman şartı, Kâinat Kitabı'nın dersleri ve canlı yayın */
+const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', 'dersler', 'mekke', 'medine', ...TEFEKKUR_BOOKS, ...TEFEKKUR_DOCUMENTARIES, ...TEFEKKUR_TENETS]);
 /** Kitaplık sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
 const ARTICLE_VIEWS = new Set(['category']);
 /** public/fragments/library.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */

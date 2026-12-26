@@ -56,22 +56,17 @@
         return source.type === 'esma' ? 'esma' : `${source.type}:${source.category}`;
     }
 
-    const VIDEO_HOSTS = new Set(['youtu.be', 'youtube.com', 'www.youtube.com', 'm.youtube.com']);
+    const VIDEO_SERIES = 'esma-izle';
 
-    // Yalnızca https YouTube bağlantıları kabul edilir; başka bir şey bağlantı olarak çizilmez.
-    function safeVideoUrl(value) {
+    // `esmaulhusna_video_url` içindeki YouTube kimliği; İzle › Esmaül Hüsna'da (esma-videolari.json) aynı kimlik kullanılır.
+    function videoIdOf(value) {
         try {
             const url = new URL(String(value || ''));
-            return url.protocol === 'https:' && VIDEO_HOSTS.has(url.hostname) ? url.href : '';
+            const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : url.searchParams.get('v') || '';
+            return /^[\w-]{11}$/.test(id) ? id : '';
         } catch (_error) {
             return '';
         }
-    }
-
-    // Videolar sekmesinde bulunan videonun kimliği (esmaulhusna.json'da `esmaulhusna_site_video_id`).
-    function safeSiteVideoId(value) {
-        const id = String(value || '');
-        return /^[\w-]{11}$/.test(id) ? id : '';
     }
 
     async function requestItems(source) {
@@ -84,8 +79,7 @@
                 arabic: entry.esmaulhusna_arabic || '',
                 title: ns.toTitleCaseTr(entry.esmaulhusna_name),
                 text: entry.esmaulhusna_description || '',
-                videoUrl: safeVideoUrl(entry.esmaulhusna_video_url),
-                siteVideoId: safeSiteVideoId(entry.esmaulhusna_site_video_id)
+                videoId: videoIdOf(entry.esmaulhusna_video_url)
             }));
         }
         if (source.type === 'image') {
@@ -242,26 +236,13 @@
         if (item.title) slide.appendChild(createElement('h5', 'tefekkur-slide-title', item.title));
         if (item.text) slide.appendChild(createElement('p', 'tefekkur-slide-text', item.text));
         if (item.caption) slide.appendChild(createElement('p', 'tefekkur-slide-caption', `— ${item.caption}`));
-        if (item.siteVideoId) {
-            // Videolar sekmesinde olan video YouTube'a gitmeden sitenin izleme sayfasında açılır.
-            const video = createElement('a', 'tefekkur-slide-video');
-            const watchPath = `/videolar?izle=${item.siteVideoId}`;
-            video.href = watchPath;
+        if (item.videoId) {
+            // Video, İzle › Esmaül Hüsna bölümünde (`?bolum=esma-izle`) bu ismin videosundan açılır.
+            const video = createElement('button', 'tefekkur-slide-video');
+            video.type = 'button';
             video.innerHTML = '<i class="fa-brands fa-youtube" aria-hidden="true"></i><span>Tefekkür videosu</span>';
-            video.setAttribute('aria-label', `${item.title || 'Esmaül Hüsna'} tefekkür videosunu Videolar sekmesinde izle`);
-            video.addEventListener('click', event => {
-                if (typeof window.navigateRoTaKip !== 'function' || event.ctrlKey || event.metaKey || event.shiftKey) return;
-                event.preventDefault();
-                window.navigateRoTaKip(watchPath);
-            });
-            slide.appendChild(video);
-        } else if (item.videoUrl) {
-            const video = createElement('a', 'tefekkur-slide-video');
-            video.href = item.videoUrl;
-            video.target = '_blank';
-            video.rel = 'noopener noreferrer';
-            video.innerHTML = '<i class="fa-brands fa-youtube" aria-hidden="true"></i><span>Tefekkür videosu</span>';
-            video.setAttribute('aria-label', `${item.title || 'Esmaül Hüsna'} tefekkür videosunu YouTube'da izle`);
+            video.setAttribute('aria-label', `${item.title || 'Esmaül Hüsna'} tefekkür videosunu izle`);
+            video.addEventListener('click', () => ns.seri.openItem(VIDEO_SERIES, item.videoId));
             slide.appendChild(video);
         }
         slide.appendChild(createElement('span', 'tefekkur-slide-rule is-bottom'));
@@ -821,10 +802,6 @@
         // Ana sayfadan önce gelen veriyi ısıtmak için (ör. sık açılan Esmaül Hüsna).
         prefetch(source) {
             return loadItems(source).catch(() => null);
-        },
-        // Bölümün kart listesi (önbellekli); üst çubuktaki "Günün tefekkürü" rastgele kart seçmek için kullanır.
-        items(source) {
-            return loadItems(source);
         },
         // Bölüm bir sonraki açılışında bu karttan başlar (Tesbihat › Günün Ayeti ile aynı yol).
         focusNext(itemKey) {

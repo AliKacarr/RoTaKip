@@ -5,7 +5,7 @@
 
     // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa), Dinle › Podcast,
     // Dinle › Risale-i Nur'un kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir),
-    // İzle › Belgeseller'in grupları (`?bolum=belgesel&mod=<grup>`; grup listesi tefekkur-belgesel.js'tedir) ve
+    // İzle › Yaratılış Mucizeleri'nin grupları (`?bolum=belgesel&mod=<grup>`; grup listesi tefekkur-belgesel.js'tedir) ve
     // İzle › İmanın Şartları (`?bolum=iman-sartlari&mod=<şart>`; seçim sayfası tefekkur-iman.js'tedir). Tek görünüm hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
     const STORAGE_KEY = 'rotakip:tefekkur-seri';
     const TAB_PATH = '/tefekkur';
@@ -19,7 +19,7 @@
     const PRELOADED_THUMBS = 4;
     // Mini oynatıcıdan açıldıktan hemen sonra gelebilecek istem dışı dokunuşlar yok sayılır.
     const OPEN_GUARD_MS = 500;
-    // Türler: verinin adresi, oynatıcı (`players`), satır biçimi, varsa bölüm araması ve metinler. `izle` video serileri, `esma` Esmaül Hüsna videoları, `belgesel` belgesel grupları, `iman` İmanın Şartları,
+    // Türler: verinin adresi, oynatıcı (`players`), satır biçimi, varsa bölüm araması ve metinler. `izle` video serileri, `esma` Esmaül Hüsna videoları, `belgesel` belgesel grupları, `iman` İmanın Şartları, `pencere` Kâinat Kitabı'nın dersleri,
     // `dinle` Risale-i Nur kitapları, `podcast` Spotify'daki podcast'tir (sarma çubuğu yalnız ondadır: videoların
     // çubuğu kendi oynatıcısındadır, Spotify kartınınki telefonda kullanılamayacak kadar dardır).
     const TYPES = Object.freeze({
@@ -73,6 +73,18 @@
             completed: label => `${label}: bütün videoları izlediniz.`,
             resetMessage: label => `${label} bölümünde izlediğiniz videoların işaretleri ve kaldığınız yerler silinecek.`
         },
+        pencere: {
+            url: '/otuz-uc-pencere.json',
+            player: 'youtube',
+            rows: ns.seriRows.izle,
+            unit: 'ders',
+            progressTitle: 'İzlediğiniz dersler',
+            loadError: 'Dersler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+            empty: 'Henüz ders eklenmedi.',
+            playError: 'Bu ders şu an oynatılamıyor.',
+            completed: () => 'Pencere derslerinin hepsini izlediniz.',
+            resetMessage: () => 'Pencere derslerinde izlediğiniz videoların işaretleri ve kaldığınız yerler silinecek.'
+        },
         dinle: {
             url: '/risale-dinle.json',
             player: 'youtube',
@@ -120,7 +132,7 @@
     let player = players.youtube;
 
     // Alt listeleri olan bölümlerin türü.
-    const MEMBER_TYPES = Object.freeze({ 'risale-dinle': 'dinle', belgesel: 'belgesel', 'iman-sartlari': 'iman' });
+    const MEMBER_TYPES = Object.freeze({ 'risale-dinle': 'dinle', belgesel: 'belgesel', 'iman-sartlari': 'iman', 'kainat-kitabi': 'pencere' });
 
     const state = {
         elements: null,
@@ -130,6 +142,7 @@
             esma: { data: null, promise: null, failed: false },
             belgesel: { data: null, promise: null, failed: false },
             iman: { data: null, promise: null, failed: false },
+            pencere: { data: null, promise: null, failed: false },
             dinle: { data: null, promise: null, failed: false },
             podcast: { data: null, promise: null, failed: false }
         },
@@ -591,6 +604,7 @@
             ns.kuran?.dispose();
             ns.nurListe?.dispose();
             ns.canli?.dispose();
+            ns.gunun?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();
@@ -718,6 +732,17 @@
     // Açık seriyi kaldığı yerden çalar (kitap ve grup listesindeki devam kartı).
     function playCurrent() {
         if (state.visible && currentItem() && !player.isPlaying()) togglePlayback();
+    }
+
+    // Serinin belli bir bölümünü açıp çalar (Kâinat Kitabı'nda pencerenin dersi, Esmaül Hüsna kartında ismin videosu).
+    async function openItem(series, videoId) {
+        seriesState(series).current = videoId;
+        saveStore();
+        await ns.navigate(S.routeOf(series));
+        const index = itemsOf(series).findIndex(item => item.videoId === videoId);
+        if (index === -1 || !state.visible || state.series !== series) return;
+        if (!isLoaded(series, index)) playItem(series, index);
+        else if (!player.isPlaying()) togglePlayback();
     }
 
     // --- Menü ve paylaşım ---------------------------------------------------------------------
@@ -879,11 +904,17 @@
         tenets: () => members('iman-sartlari'),
         resumeTenet: () => resumeMember('iman-sartlari'),
         // Grubun kapağı veride seçilen, yoksa ilk videosunun küçük resmidir; liste inmediyse boştur.
+        channelOf: series => dataOf(series)?.kanalAdi || '',
         coverOf(series) {
             const videoId = dataOf(series)?.kapak || itemsOf(series)[0]?.videoId;
             return videoId ? S.thumbUrl({ videoId }) : '';
         },
         playCurrent,
+        openItem,
+        // Kâinat Kitabı'nın metni ile dersleri aynı dosyadadır.
+        loadWindows() {
+            return loadData('pencere');
+        },
         loadBooks() {
             return loadData('dinle');
         },

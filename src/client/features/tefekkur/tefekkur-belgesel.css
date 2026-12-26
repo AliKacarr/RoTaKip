@@ -1,4 +1,4 @@
-/* --- İzle › Belgeseller: grup listesi -------------------------------------------------------------
+/* --- İzle › Yaratılış Mucizeleri: grup listesi -------------------------------------------------------------
    Grubun sayfası seri görünümüdür (tefekkur-seri.css); devam kartı Kur'an-ı Kerim'inkidir. */
 .tefekkur-page .tefekkur-belgesel-filters {
     display: flex;
@@ -122,6 +122,11 @@
     font-size: 15px;
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
+}
+
+/* Kanal adı sığmazsa bölünmeden alt satıra iner. */
+.tefekkur-page .tefekkur-belgesel-group small span {
+    white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

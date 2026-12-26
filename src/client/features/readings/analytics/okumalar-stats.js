@@ -1545,22 +1545,10 @@
       </div>`;
   }
 
-  // Günün tefekkürü: Tesbihat › Günün Ayeti ile aynı seçim (tarihe göre sıradaki ayet); Tefekkür okuyucusu o kartta açılır.
-  async function openDailyTefekkur() {
-    const url = '/tefekkur?bolum=ayet';
-    try {
-      const response = await fetch('/api/tefekkur/texts/ayet', { headers: { Accept: 'application/json' } });
-      const data = response.ok ? await response.json() : null;
-      const items = Array.isArray(data && data.items) ? data.items.filter(item => item && typeof item.text === 'string' && item.text) : [];
-      if (items.length) {
-        const [year, month, day] = metrics().todayKey().split('-').map(Number);
-        const item = items[Math.floor(Date.UTC(year, month - 1, day) / 86400000) % items.length];
-        try {
-          window.localStorage.setItem('rotakip:tefekkur-focus', `text:ayet:${item.id}`);
-        } catch (_error) { /* depolama kapalıysa okuyucu kaldığı karttan açılır */ }
-      }
-    } catch (_error) { /* liste alınamazsa bölüm kaldığı karttan açılır */ }
-    window.navigateRoTaKip?.(url);
+  // Günün tefekkürü: Tefekkür'ün üst çubuğundaki düğmeyle aynı sayfa (tefekkur-gunun.js). Geçmiş kaydındaki işaretlerle
+  // video kendiliğinden başlar ve sayfanın geri oku gruba döner.
+  function openDailyTefekkur() {
+    window.navigateRoTaKip?.('/tefekkur?bolum=gunun-tefekkuru', { historyState: { rotakipTefekkur: true, rotakipGununPlay: true } });
   }
 
   // Günün makalesi: Kitaplık'taki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makaleyi

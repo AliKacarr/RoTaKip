@@ -1,14 +1,50 @@
 'use strict';
 
-// Tefekkür › İzle › Belgeseller: TRT Belgesel kanalının oynatma listelerinden elle seçilen videolar. Ölçüt süre değil
-// konudur; kısa kesitler de alınır. scripts/import-belgeseller.js bu tanımdan public/belgeseller.json dosyasını yazar.
+// Tefekkür › İzle › Yaratılış Mucizeleri (`?bolum=belgesel`): TRT Belgesel ve Feyyaz Tv kanallarının oynatma
+// listelerinden elle seçilen videolar. Ölçüt süre değil konudur; kısa kesitler de alınır. Açıklamasında açık bilgi
+// hatası olanlar alınmaz. scripts/import-belgeseller.js bu tanımdan public/belgeseller.json dosyasını yazar.
 //
 //   key       `?bolum=belgesel&mod=<key>`; tefekkur-core.js'teki `gruplar` anahtarlarıyla aynı sıradadır
+//   kanal     sayfada yazan kanal adı; yoksa TRT Belgesel
 //   listeler  grubun kaynağı olan oynatma listeleri; script burada olup `videolar` ya da `haric`te olmayanı bildirir
 //   videolar  sayfadaki sırayla; `belgesel` birden çok belgeselin birleştiği grupta satırda "3. Video" yerine yazar
 //   kapak     grup listesindeki resmin videosu; yoksa ilk videonunki kullanılır
-//   haric     bilerek alınmayanlar (fragman, konu dışı, aynı içerik)
+//   haric     bilerek alınmayanlar (fragman, konu dışı, aynı içerik, hatalı bilgi)
+const FEYYAZ_TV = 'Feyyaz Tv';
+
 const BELGESEL_GRUPLARI = Object.freeze([
+  {
+    key: 'alemdeki-mucizeler',
+    baslik: 'Âlemdeki Mucizeler',
+    kanal: FEYYAZ_TV,
+    kapak: 'nr7TgNKM7pE',
+    listeler: ['PLICVK1myUrS6KEn7ZBC9jobnBrD7B6hOj'],
+    videolar: {
+      'nr7TgNKM7pE': { baslik: 'Güneş Sistemindeki Denge', konu: 'Güneş\'ten Neptün\'e gezegenler arasında bir yolculuk' },
+      'OJ-86FR3rc0': { baslik: 'Güneş İnsana Sesleniyor' },
+      'cEz6sNRBVz0': { baslik: 'Hızlı ve Güvenli', konu: 'Dünya\'nın Güneş etrafındaki sarsıntısız yolculuğu' },
+      '_Ab6qSMQ39A': { baslik: 'Suyu Dökmeden', konu: 'Hızla dönen Dünya\'da denizlerin yerinde durması' },
+      'Cr4i3pNHVGU': { baslik: 'Yağmurun Sahibi Kimdir?', konu: 'Yağmurda görünen isim ve sıfatlar' },
+      'lkVsJh7_zSQ': { baslik: 'Yağmur Damlalarındaki Mucize', konu: 'Damlaların yere tane tane inişi' },
+      'j5_e2_h9oBA': { baslik: 'Bulutlar İnsanların Yardımına Nasıl Koşuyor?' },
+      'iyIIkFY5Kds': { baslik: 'Kar Tanelerinin Birbirine Benzememesi' },
+      '44225xEsajw': { baslik: 'Yeryüzü Sofrasını Kim Kurdu?', konu: 'Her bahar kurulan sofra ve gelen rızıklar' },
+      'lKovTD2RCOM': { baslik: 'Kâinattaki Bu Düzeni Kuran Kim?', konu: 'Bir tohumun çiçekle, türüyle ve kâinatla ilişkisi' },
+      'mIlRXH2duFU': { baslik: 'Bakıp Göremediklerimiz' },
+      '0OJjy18KLzs': { baslik: 'Bir Harf Kâtipsiz Olamaz', konu: 'Tek bir harften kâtibine giden yol' },
+      '0qZkDKRtotU': { baslik: 'Bir Kitap Kâtipsiz Olamaz', konu: 'Sayfadaki mananın yazarını göstermesi' },
+      '4V3Iv62WqEs': { baslik: 'Ayasofya Nasıl Vücut Buldu?', konu: 'Bir cami ile bir hücrenin karşılaştırılması' },
+      'PFJWmxLwfmc': { baslik: 'Sebep ile Netice Arasındaki Uyumsuzluk', konu: 'Basit sebepler, harika neticeler' },
+      'ss_2P9CK3RU': { baslik: 'Daktilo Başındaki Maymun', konu: 'Rastgele tuşlarla anlamlı bir kelime yazma ihtimali' }
+    },
+    haric: {
+      '3NW_cTzcows': 'aynı içerik (8K sürümü alındı)',
+      '8VmQali69oc': 'aynı içerik (Bir Kitap Kâtipsiz Olamaz)',
+      'KsJKKS4Sh4k': 'hatalı bilgi (buharlaşma için gereken kömür bin kat fazla)',
+      'V74IclPwTQA': 'hatalı bilgi (atmosfer "taştan daha sert")',
+      'VPK93LIGjbs': 'hatalı bilgi (atmosfer "taştan daha sert")'
+    }
+  },
   {
     key: 'uzay',
     baslik: 'Uzayın Bilinmeyenleri',
@@ -53,6 +89,95 @@ const BELGESEL_GRUPLARI = Object.freeze([
     haric: { 'jnnWi6mX72E': 'fragman' }
   },
   {
+    key: 'turlerin-izinde',
+    baslik: 'Türlerin İzinde',
+    listeler: [],
+    videolar: {
+      'H6xWot79kKs': { baslik: 'Yerköprü Şelalesi ve Sakaryabaşı', konu: 'Suların mücevherleri diatomlar: Mersin ve Eskişehir' },
+      '1oYq1tWTFB4': { baslik: 'Gökpınar Gölü ve Şuğul Kanyonu', konu: 'Sivas\'ın göllerinde diatom arayışı' },
+      'u_P3H2-Hqcs': { baslik: 'Aygır, Van ve Nemrut Gölleri', konu: 'Bitlis\'in krater göllerinde diatom arayışı' },
+      'AQjAehKXtlQ': { baslik: 'Suluin Mağarası ve Kırkgöz', konu: 'Antalya\'nın su altı mağarasında diatom arayışı' },
+      '6XfdWYNijHA': { baslik: 'Sultan Sazlığı ve Kapuzbaşı', konu: 'Kayseri\'nin sazlığında ve şelalesinde diatom arayışı' }
+    }
+  },
+  {
+    key: 'antarktika',
+    baslik: 'Antarktika',
+    listeler: ['PL1NMKszIR_pQWHRXFSXOPdCd015S7I-Y-', 'PL1NMKszIR_pSGJS8Y68rGpPdKpIM7ruQ1'],
+    videolar: {
+      'pUeLhNWkZsE': { baslik: 'Gezegenin Kara Kutusu: Antarktika', belgesel: 'Gezegenin Kara Kutusu', konu: 'Türk bilim insanlarının beyaz kıtaya yolculuğu' },
+      '7ScZWbUsLdg': { baslik: 'Türk Bilim İnsanları Antarktika\'da', belgesel: 'Gezegenin Kara Kutusu' },
+      'SgbKoVEe5bk': { baslik: 'Penguenlerin Zorlu Hayatı', belgesel: 'Antarktika\'nın Gözyaşları' },
+      'tROmgCciN_U': { baslik: 'Yavrusunu Canlandırmaya Çalışan Baba Penguen', belgesel: 'Antarktika\'nın Gözyaşları' }
+    },
+    haric: { 'oOYmYbvxli4': 'fragman' }
+  },
+  {
+    key: 'insandaki-mucizeler',
+    baslik: 'İnsandaki Mucizeler',
+    kanal: FEYYAZ_TV,
+    kapak: 'OqvE_wvBhaY',
+    listeler: ['PLICVK1myUrS5aqQhaHMPNO-lHQMiBdiHC'],
+    videolar: {
+      'OqvE_wvBhaY': { baslik: 'Yorulmayan Pompa: Kalp', konu: 'Ömür boyu durmadan çalışan kalp' },
+      'nMecq7fP9VQ': { baslik: 'Mucize Sıvı: Kan', konu: 'Kanın damarlardaki yolculuğu ve vazifeleri' },
+      '7ahpk4t7T14': { baslik: 'Alyuvar Hücresi', konu: 'Oksijen taşıyan hücrenin işine uygun yapısı' },
+      'OghG4PbpN8M': { baslik: 'Hücredeki Muhteşem Kütüphane', konu: 'DNA\'da kayıtlı bilgi' },
+      'hmuFIx3tKmY': { baslik: 'Yutma İşlemindeki Mucize', konu: 'Bir lokmanın nefes borusuna kaçmadan inmesi' },
+      '3DaddKVi82U': { baslik: 'Vücut Elbisesi', konu: 'İnsanla birlikte büyüyen deri' },
+      'AV99g7oiYVA': { baslik: 'İnsan Büyüdükçe Küçülmeyen Elbise' },
+      'W8PQUSUnXlY': { baslik: 'Hiçbir Yüzün Birbirine Benzememesi' },
+      '1_0EHBhO5VA': { baslik: 'Bu Yüzlerin Yaratıcısı Kim?', konu: 'Aynı malzemeden yaratılan farklı simalar' },
+      'mrBNcnbFgIs': { baslik: 'Atomun Yapısındaki Muhteşem İntizam', konu: 'Elektron ve protonlar arasındaki hassas denge' },
+      'Cf7bh2joiSs': { baslik: 'Vücuda Giren Atomlar Yollarını Nasıl Buluyor?' },
+      '3D1DxO7Cm3w': { baslik: 'Atomlar mı Yaptı?' },
+      'Zo-DNzhsVBI': { baslik: 'Organlarımızı Atomlar mı Yaptı?' },
+      '9cSOdDXC3aw': { baslik: 'İskeletin Tesadüfen Bu Şekli Alma İhtimali', konu: '206 kemiğin doğru sırayla dizilmesi' }
+    },
+    haric: {
+      'PxL-U9W1hpw': 'aynı içerik (İskeletin Tesadüfen Bu Şekli Alma İhtimali)',
+      'nZyHQZLO9v4': 'hatalı bilgi (kulak kemiklerinin ihtimal hesabı)',
+      'IAmQ-L1dGqI': 'hatalı bilgi (döllenmenin anlatımı)',
+      '9RhaVLZ36Uw': 'tartışmalı hesap (proteinin tek seferde rastgele oluşması)'
+    }
+  },
+  {
+    key: 'hayvanlardaki-mucizeler',
+    baslik: 'Hayvanlardaki Mucizeler',
+    kanal: FEYYAZ_TV,
+    kapak: 'MUV5pX15KQI',
+    listeler: ['PLICVK1myUrS6YU-Ddnv0NYmuaWOebx4P-'],
+    videolar: {
+      'YLj0iVv04Do': { baslik: 'Devenin Yaratılışındaki Mükemmellik' },
+      'MUV5pX15KQI': { baslik: 'Yunusların Yaratılışındaki Mükemmellik', konu: 'Yunusların vücut yapısı ve avlanması' },
+      'Zg68yJ5hqyc': { baslik: 'Canlıların En Uzun Boylusu: Zürafa' },
+      'Tq5of3M_90o': { baslik: 'Somon Balıklarının Göçü', konu: 'Okyanustan doğduğu akarsuya dönüş' },
+      '4ZXFmOZeouY': { baslik: 'Altın Yağmur Kuşunun Göçü', konu: 'Alaska\'dan Hawaii\'ye hiç durmadan uçuş' },
+      'hkk1_Z6Q-ZY': { baslik: 'Deniz Kırlangıcının Göçü', konu: 'Göç eden kuşların binlerce kilometrelik yolu' },
+      '-vhnDlxXbn4': { baslik: 'Yarasa ve Leylekler Yönlerini Nasıl Buluyor?' },
+      'QRVHaTfbl7I': { baslik: 'Petekler Neden Altıgendir?', konu: 'En az mumla en çok bal' },
+      '2WULWz5f9H8': { baslik: 'Kusursuz Altıgenler', konu: 'Farklı uçlardan örülen peteğin birleşmesi' },
+      'YDoOph0SBLo': { baslik: 'Arılar Hesap Uzmanı mıdır?', konu: 'Petek hücrelerinin açıları ve eğimi' },
+      'BSjOHd7EVuI': { baslik: 'Bal Arılarının Dereceleri mi Var?', konu: 'Kovandaki sıcaklığın korunması' },
+      '1DIk-oTlKoM': { baslik: 'Kovan Temizliğindeki Muhteşem Detay', konu: 'Temizlikçi arılar ve propolis' },
+      'Jld2FMQddWc': { baslik: 'Amerikan Karıncalarının Beslenmesi', konu: 'Yapraklardan mantar yetiştiren karıncalar' },
+      'gDCloVVqOk4': { baslik: 'Örümceğin Terbiyesi', konu: 'İpek iplik ve avlanma' },
+      '7yFYgDJkOZc': { baslik: 'Sivrisinek Mucizesi', konu: 'Isı algısı ve iğnenin yapısı' },
+      'ZH6dPW5f58w': { baslik: 'Hiçbir Sinek Birbirinin Aynısı Değildir' },
+      'ExysAIwf1Yo': { baslik: 'Kamuflaj Mucizesi', konu: 'Bulunduğu yere benzeyen canlılar' },
+      'TuAyv_AkwQs': { baslik: 'Yumurta Mucizesi', konu: 'Benzer yumurtalardan çıkan farklı canlılar' },
+      'DUvz7C5sYec': { baslik: 'Denizlerin Altındaki Temizlikçiler' },
+      'mdSAjHts798': { baslik: 'Muhteşem Avcı: Sümsük Kuşu' },
+      '6o2F8AmweJ8': { baslik: 'Yalıçapkını İş Başında', konu: 'Suya dalarak balık avlayan kuş' }
+    },
+    haric: {
+      'e38_a9sJpkA': 'aynı içerik (Kusursuz Altıgenler)',
+      '0ZnSmSuSeK8': 'hatalı bilgi (arının ömründe aldığı yol)',
+      'cYqChIfaUQk': 'hatalı bilgi (kutup ayısının hızı)',
+      'utVt0QL8LB0': 'hatalı bilgi (yılan balığı, başlıkta deniz yılanı)'
+    }
+  },
+  {
     key: 'yok-olmadan-kesfet',
     baslik: 'Yok Olmadan Keşfet',
     listeler: ['PL1NMKszIR_pSqloH3f1c_63R6exKcWNoI'],
@@ -95,6 +220,40 @@ const BELGESEL_GRUPLARI = Object.freeze([
     haric: {
       'rw0zZVzy60I': 'konu dışı (Kasım ayının adı)',
       'rtlx5iwdApE': 'aynı içerik (Anadolu körfaresi)'
+    }
+  },
+  {
+    key: 'deniz',
+    baslik: 'Denizin Derinlikleri',
+    listeler: [
+      'PL1NMKszIR_pQ--23roh3fntkREvpALxV0', 'PL1NMKszIR_pRhw9iLfY8mFfTQLHMxh1ri', 'PL1NMKszIR_pRqOqY9lpXE-N-Eh2Yu7Y9J'
+    ],
+    videolar: {
+      'm3v9Qz77vq4': { baslik: 'Vatozların Dünyası', belgesel: 'Derindeki Gözler', konu: 'Boyu dört metreyi bulan dev vatozlar ve 11 vatoz türü' },
+      'iXDnqXkwEgE': { baslik: 'Derinlerdeki Hayat', belgesel: 'Derinlerdeki Hayat', konu: 'Kaş\'ın derinliklerinde Akdeniz\'in sıra dışı canlıları' },
+      'NAmd4GrAukc': { baslik: 'Gizlenme Ustası Vatozlar', belgesel: 'Vatozların Kamera Arkası' },
+      'etz2g00j2O4': { baslik: 'Vatozları Görüntülemek', belgesel: 'Vatozların Kamera Arkası' },
+      '2QEW0RsQFlI': { baslik: 'Vatozları Yakından Tanıyalım', belgesel: 'Derindeki Gözler' },
+      '3rBJYkO4NXg': { baslik: 'Kazık Kuyruk Nasıl Gizleniyor?', belgesel: 'Derindeki Gözler' },
+      'HVrH5K6YOZQ': { baslik: 'Deniz Altındaki Hayattan Görüntüler', belgesel: 'Derindeki Gözler' },
+      '5mYSM-mOwsw': { baslik: 'Deniz Canlıları Geceye Nasıl Hazırlanıyor?', belgesel: 'Derindeki Gözler' },
+      'tMYkEebZH8g': { baslik: 'Yengecin Balık Tuzağı', belgesel: 'Derindeki Gözler' },
+      'lZu5PpsQefA': { baslik: 'Denizde Uçan Kırlangıç', belgesel: 'Derindeki Gözler' },
+      'sukfmWVzjxU': { baslik: 'Barbunyanın Yalnızlığı', belgesel: 'Derindeki Gözler' },
+      '7z81d6IkW3M': { baslik: 'Çıyanların Ziyafeti', belgesel: 'Derindeki Gözler' },
+      'OHHRkoSyxF4': { baslik: 'Yıldız Kayması Gibi: Külah Balığı', belgesel: 'Derindeki Gözler' },
+      'ueh54GgVaBI': { baslik: 'Denizde Bozulan Denge', belgesel: 'Derindeki Gözler' },
+      'XWNcx83-Cu0': { baslik: 'Bitkiye Benzeyen Hayvan: Halkalı Solucan', belgesel: 'Mavi Tutku' },
+      'kzBcpKQmlLk': { baslik: 'Deniz Tavşanı', belgesel: 'Mavi Tutku' },
+      'cvCHqmJxDG4': { baslik: 'Deniz Yıldızı Süs Eşyası Değildir', belgesel: 'Mavi Tutku' }
+    },
+    haric: {
+      '4Tu-BlUamZE': 'fragman',
+      'NaxcCoDxO58': 'konu dışı (yapay resif)',
+      'k1wbeneee5E': 'konu dışı (yapay resif)',
+      'gED-CXLFD0o': 'konu dışı (batık vapur)',
+      '8IjNF6w05w4': 'konu dışı (batık uçak)',
+      'QpF-gjnYh5s': 'konu dışı (su altı müzesi)'
     }
   },
   {
@@ -256,6 +415,23 @@ const BELGESEL_GRUPLARI = Object.freeze([
     }
   },
   {
+    key: 'bitkilerdeki-mucizeler',
+    baslik: 'Bitkilerdeki Mucizeler',
+    kanal: FEYYAZ_TV,
+    kapak: 'DJuDX8ivXv4',
+    listeler: ['PLICVK1myUrS5WaFM9PiKTXXhBvIE9YRm-'],
+    videolar: {
+      'DJuDX8ivXv4': { baslik: 'Tohum Mucizesi' },
+      '_Bt8hZdM3k4': { baslik: 'Ağaçların Köklerindeki Faaliyet', konu: 'Suyun en üst dallara kadar taşınması' },
+      'Ohcpq9W7mkE': { baslik: 'Mantar ile Ağaç Arasındaki Yardımlaşma', konu: 'Mantarın köke besin hazırlaması' },
+      'bcM5dFi3ZGs': { baslik: 'Hava Tahmini Yapan Bitki', konu: 'Lupin tohumunun çimleneceği zamanı bulması' },
+      'Zz6khBAlVrs': { baslik: 'Çiçekler Nasıl Haberleşiyor?', konu: 'Aynı türün çiçeklerinin birlikte açması' },
+      'ko4FBV_pO_g': { baslik: 'Bu Çiçek Konuşuyor' },
+      'DpGLItBFffo': { baslik: 'Hücre Zarındaki Hikmetli Faaliyet', konu: 'Bitkinin topraktan alacağını seçmesi' },
+      'Y1zM21TXTcc': { baslik: 'Akılları Hayrete Düşüren Avcı', konu: 'Avlanan bir bitki' }
+    }
+  },
+  {
     key: 'ari-orkideleri',
     baslik: 'Arı Orkideleri',
     listeler: [],
@@ -269,64 +445,6 @@ const BELGESEL_GRUPLARI = Object.freeze([
       'bYm88eJwYZg': { baslik: 'Orkide Çeşitleri' },
       'qzpej_HtwQA': { baslik: 'Arıların Orkide Savaşı' }
     }
-  },
-  {
-    key: 'deniz',
-    baslik: 'Denizin Derinlikleri',
-    listeler: [
-      'PL1NMKszIR_pQ--23roh3fntkREvpALxV0', 'PL1NMKszIR_pRhw9iLfY8mFfTQLHMxh1ri', 'PL1NMKszIR_pRqOqY9lpXE-N-Eh2Yu7Y9J'
-    ],
-    videolar: {
-      'm3v9Qz77vq4': { baslik: 'Vatozların Dünyası', belgesel: 'Derindeki Gözler', konu: 'Boyu dört metreyi bulan dev vatozlar ve 11 vatoz türü' },
-      'iXDnqXkwEgE': { baslik: 'Derinlerdeki Hayat', belgesel: 'Derinlerdeki Hayat', konu: 'Kaş\'ın derinliklerinde Akdeniz\'in sıra dışı canlıları' },
-      'NAmd4GrAukc': { baslik: 'Gizlenme Ustası Vatozlar', belgesel: 'Vatozların Kamera Arkası' },
-      'etz2g00j2O4': { baslik: 'Vatozları Görüntülemek', belgesel: 'Vatozların Kamera Arkası' },
-      '2QEW0RsQFlI': { baslik: 'Vatozları Yakından Tanıyalım', belgesel: 'Derindeki Gözler' },
-      '3rBJYkO4NXg': { baslik: 'Kazık Kuyruk Nasıl Gizleniyor?', belgesel: 'Derindeki Gözler' },
-      'HVrH5K6YOZQ': { baslik: 'Deniz Altındaki Hayattan Görüntüler', belgesel: 'Derindeki Gözler' },
-      '5mYSM-mOwsw': { baslik: 'Deniz Canlıları Geceye Nasıl Hazırlanıyor?', belgesel: 'Derindeki Gözler' },
-      'tMYkEebZH8g': { baslik: 'Yengecin Balık Tuzağı', belgesel: 'Derindeki Gözler' },
-      'lZu5PpsQefA': { baslik: 'Denizde Uçan Kırlangıç', belgesel: 'Derindeki Gözler' },
-      'sukfmWVzjxU': { baslik: 'Barbunyanın Yalnızlığı', belgesel: 'Derindeki Gözler' },
-      '7z81d6IkW3M': { baslik: 'Çıyanların Ziyafeti', belgesel: 'Derindeki Gözler' },
-      'OHHRkoSyxF4': { baslik: 'Yıldız Kayması Gibi: Külah Balığı', belgesel: 'Derindeki Gözler' },
-      'ueh54GgVaBI': { baslik: 'Denizde Bozulan Denge', belgesel: 'Derindeki Gözler' },
-      'XWNcx83-Cu0': { baslik: 'Bitkiye Benzeyen Hayvan: Halkalı Solucan', belgesel: 'Mavi Tutku' },
-      'kzBcpKQmlLk': { baslik: 'Deniz Tavşanı', belgesel: 'Mavi Tutku' },
-      'cvCHqmJxDG4': { baslik: 'Deniz Yıldızı Süs Eşyası Değildir', belgesel: 'Mavi Tutku' }
-    },
-    haric: {
-      '4Tu-BlUamZE': 'fragman',
-      'NaxcCoDxO58': 'konu dışı (yapay resif)',
-      'k1wbeneee5E': 'konu dışı (yapay resif)',
-      'gED-CXLFD0o': 'konu dışı (batık vapur)',
-      '8IjNF6w05w4': 'konu dışı (batık uçak)',
-      'QpF-gjnYh5s': 'konu dışı (su altı müzesi)'
-    }
-  },
-  {
-    key: 'turlerin-izinde',
-    baslik: 'Türlerin İzinde',
-    listeler: [],
-    videolar: {
-      'H6xWot79kKs': { baslik: 'Yerköprü Şelalesi ve Sakaryabaşı', konu: 'Suların mücevherleri diatomlar: Mersin ve Eskişehir' },
-      '1oYq1tWTFB4': { baslik: 'Gökpınar Gölü ve Şuğul Kanyonu', konu: 'Sivas\'ın göllerinde diatom arayışı' },
-      'u_P3H2-Hqcs': { baslik: 'Aygır, Van ve Nemrut Gölleri', konu: 'Bitlis\'in krater göllerinde diatom arayışı' },
-      'AQjAehKXtlQ': { baslik: 'Suluin Mağarası ve Kırkgöz', konu: 'Antalya\'nın su altı mağarasında diatom arayışı' },
-      '6XfdWYNijHA': { baslik: 'Sultan Sazlığı ve Kapuzbaşı', konu: 'Kayseri\'nin sazlığında ve şelalesinde diatom arayışı' }
-    }
-  },
-  {
-    key: 'antarktika',
-    baslik: 'Antarktika',
-    listeler: ['PL1NMKszIR_pQWHRXFSXOPdCd015S7I-Y-', 'PL1NMKszIR_pSGJS8Y68rGpPdKpIM7ruQ1'],
-    videolar: {
-      'pUeLhNWkZsE': { baslik: 'Gezegenin Kara Kutusu: Antarktika', belgesel: 'Gezegenin Kara Kutusu', konu: 'Türk bilim insanlarının beyaz kıtaya yolculuğu' },
-      '7ScZWbUsLdg': { baslik: 'Türk Bilim İnsanları Antarktika\'da', belgesel: 'Gezegenin Kara Kutusu' },
-      'SgbKoVEe5bk': { baslik: 'Penguenlerin Zorlu Hayatı', belgesel: 'Antarktika\'nın Gözyaşları' },
-      'tROmgCciN_U': { baslik: 'Yavrusunu Canlandırmaya Çalışan Baba Penguen', belgesel: 'Antarktika\'nın Gözyaşları' }
-    },
-    haric: { 'oOYmYbvxli4': 'fragman' }
   }
 ]);
 

@@ -68,8 +68,12 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'articles-saved': 400 * 1024,
   'tefekkur-kuran': 64 * 1024,
   'tefekkur-ilahi': 256 * 1024,
-  // Siyer, Dört Halife, Kırmızı Asa, Risale-i Nur kitapları ve Belgeseller: 1000 kadar bölümün hepsi açılırsa 55 KB tutar.
-  'tefekkur-seri': 96 * 1024,
+  // Siyer, Dört Halife, Kırmızı Asa, Risale-i Nur kitapları ve Yaratılış Mucizeleri: 1300 kadar bölümün hepsi açılırsa 75 KB tutar.
+  'tefekkur-seri': 128 * 1024,
+  // Kâinat Kitabı: okunan pencereler (en çok 35 kayıt).
+  'tefekkur-pencere': 8 * 1024,
+  // Günün Tefekkürü: son gösterilen tefekkür ve günü.
+  'tefekkur-gunun': 512,
   // Nur Penceresi: en son izlenen 400 videonun kaldığı yer (istemcide sınırlıdır).
   'tefekkur-nur': 64 * 1024,
   'books-positions': 32 * 1024,

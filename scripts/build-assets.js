@@ -175,7 +175,7 @@ const bundles = {
   },
   tefekkur: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tefekkur'),
-    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-radio.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', 'tefekkur-seri.css', 'tefekkur-podcast.css', '../../shared/book-cover.css', 'tefekkur-risale.css', 'tefekkur-belgesel.css', 'tefekkur-iman.css', 'tefekkur-canli.css', 'tefekkur-nur.css', '../../shared/share-studio.css'],
+    css: ['tefekkur-base.css', 'tefekkur-home.css', 'tefekkur-slider.css', 'tefekkur-radio.css', 'tefekkur-ilahi.css', 'tefekkur-kuran.css', 'tefekkur-seri.css', 'tefekkur-podcast.css', '../../shared/book-cover.css', 'tefekkur-risale.css', 'tefekkur-belgesel.css', 'tefekkur-iman.css', '../articles/book-glossary.css', 'tefekkur-pencere.css', 'tefekkur-canli.css', 'tefekkur-gunun.css', 'tefekkur-nur.css', '../../shared/share-studio.css'],
     js: [
       'tefekkur-core.js',
       '../../shared/quote-card.js',
@@ -199,7 +199,12 @@ const bundles = {
       'tefekkur-risale.js',
       'tefekkur-belgesel.js',
       'tefekkur-iman.js',
+      '../articles/book-glossary-data.js',
+      '../articles/book-ibare.js',
+      '../articles/book-glossary.js',
+      'tefekkur-pencere.js',
       'tefekkur-canli.js',
+      'tefekkur-gunun.js',
       'tefekkur-nur-progress.js',
       'tefekkur-nur-liste.js',
       'tefekkur-nur.js',

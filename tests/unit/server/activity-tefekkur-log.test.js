@@ -46,12 +46,15 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'risale-dinle', mode: 'sozler' });
     await logSiteActivity({ action: ACTION, req: request, view: 'belgesel', section: 'belgesel', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'belgesel', mode: 'deniz' });
+    await logSiteActivity({ action: ACTION, req: request, view: 'pencere', section: 'kainat-kitabi', mode: '12' });
+    await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'kainat-kitabi', mode: 'dersler' });
     await logSiteActivity({ action: ACTION, req: request, view: 'iman', section: 'iman-sartlari', mode: null });
     await logSiteActivity({ action: ACTION, req: request, view: 'seri', section: 'iman-sartlari', mode: 'ahiret' });
     await logSiteActivity({ action: ACTION, req: request, view: 'canli', section: 'mekke-medine', mode: 'medine' });
     await logSiteActivity({ action: ACTION, req: request, view: 'nur-liste', section: 'nur-penceresi', mode: 'kitap.sozler' });
+    await logSiteActivity({ action: ACTION, req: request, view: 'gunun', section: 'gunun-tefekkuru', mode: null });
   });
-  assert.equal(saved.length, 15);
+  assert.equal(saved.length, 18);
   assert.deepEqual(
     saved.map(({ action, view, section, mode }) => ({ action, view, section, mode })),
     [
@@ -66,10 +69,13 @@ test('tefekkür bölüm kaydı görünüm, bölüm ve okuma biçimini saklar', a
       { action: ACTION, view: 'seri', section: 'risale-dinle', mode: 'sozler' },
       { action: ACTION, view: 'belgesel', section: 'belgesel', mode: undefined },
       { action: ACTION, view: 'seri', section: 'belgesel', mode: 'deniz' },
+      { action: ACTION, view: 'pencere', section: 'kainat-kitabi', mode: undefined },
+      { action: ACTION, view: 'seri', section: 'kainat-kitabi', mode: 'dersler' },
       { action: ACTION, view: 'iman', section: 'iman-sartlari', mode: undefined },
       { action: ACTION, view: 'seri', section: 'iman-sartlari', mode: 'ahiret' },
       { action: ACTION, view: 'canli', section: 'mekke-medine', mode: 'medine' },
-      { action: ACTION, view: 'nur-liste', section: 'nur-penceresi', mode: undefined }
+      { action: ACTION, view: 'nur-liste', section: 'nur-penceresi', mode: undefined },
+      { action: ACTION, view: 'gunun', section: 'gunun-tefekkuru', mode: undefined }
     ]
   );
   assert.equal(saved[0].ipAddress, '203.0.113.7');

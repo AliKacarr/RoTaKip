@@ -1,0 +1,587 @@
+/* --- Oku › Kâinat Kitabı: Otuz Üç Pencere ------------------------------------------------------
+   Pencereler kemerlidir; okunan pencerenin ışığı yanar. İlerleme ve devam kartları Kur'an-ı Kerim'inkidir. */
+.tefekkur-page .tefekkur-pencere-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px 0;
+    margin: 22px 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Giriş en üstte, bitiş penceresi en altta tek başına durur. Otuz üç pencere geniş ekranda altışar (son üçü ortada), telefonda üçer sıralanır. */
+.tefekkur-page .tefekkur-pencere-grid li {
+    box-sizing: border-box;
+    width: calc(100% / 6);
+    padding: 0 6px;
+}
+
+.tefekkur-page .tefekkur-pencere-grid li:is(:first-child, :last-child) {
+    margin: 0 calc((100% - 100% / 6) / 2);
+}
+
+.tefekkur-page .tefekkur-pencere {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    color: #111;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Kemerli çerçeve ve ortadan bölünen iki kanat. */
+.tefekkur-page .tefekkur-pencere-glass {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 84px;
+    height: 104px;
+    border: 4px solid var(--section-color);
+    border-radius: 42px 42px 8px 8px;
+    color: var(--section-dark);
+    --pencere-bars:
+        linear-gradient(var(--section-color), var(--section-color)) center / 2px 100% no-repeat,
+        linear-gradient(var(--section-color), var(--section-color)) 0 58% / 100% 2px no-repeat;
+    --pencere-unlit: color-mix(in srgb, var(--section-color) 14%, #fff);
+    background: var(--pencere-bars), var(--pencere-unlit);
+    transition: box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+/* Pencerenin denizliği. */
+.tefekkur-page .tefekkur-pencere-glass::after {
+    content: "";
+    position: absolute;
+    right: -10px;
+    bottom: -8px;
+    left: -10px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--section-dark);
+}
+
+.tefekkur-page .tefekkur-pencere-glass b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-page .is-lit .tefekkur-pencere-glass {
+    background-color: #ffd873;
+    box-shadow: 0 0 18px rgba(255, 190, 60, 0.6);
+}
+
+.tefekkur-page .tefekkur-pencere:hover .tefekkur-pencere-glass {
+    background-color: color-mix(in srgb, #ffd873 45%, #fff);
+}
+
+.tefekkur-page .tefekkur-pencere.is-lit:hover .tefekkur-pencere-glass {
+    background-color: #ffcd4d;
+}
+
+.tefekkur-page .tefekkur-pencere-name {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* --- Yükleme ve geçişler ---
+   Adların yerini tutan şeritler Nur Penceresi'ninkidir; ancak bağlantı yavaşsa görünür. */
+/* Metin satırlarının aralığıyla. */
+.tefekkur-page .tefekkur-pencere-text .tefekkur-nur-bone.is-line {
+    width: 100%;
+    margin: calc(1.65em - 16px) 0;
+}
+
+.tefekkur-page .tefekkur-pencere:active .tefekkur-pencere-glass {
+    transform: scale(0.94);
+}
+
+.tefekkur-page .tefekkur-pencere-steps button:active,
+.tefekkur-page .tefekkur-pencere-lesson:active {
+    transform: scale(0.98);
+}
+
+/* Yeni okunan pencere, liste belirdikten sonra bir an sönük görünür; ışık ortadan iki yana yayılır. `--turn` sıradaki yeridir. */
+.tefekkur-page .is-lighting .tefekkur-pencere-glass {
+    animation: tefekkur-pencere-light 0.7s calc(0.45s + var(--turn, 0) * 45ms) backwards;
+}
+
+.tefekkur-page .is-dimming .tefekkur-pencere-glass {
+    animation: tefekkur-pencere-dim 0.5s ease-out;
+}
+
+.tefekkur-page .is-arriving .tefekkur-pencere-name,
+.tefekkur-page .tefekkur-pencere-reader[data-enter="arrive"] :is(h5, .tefekkur-pencere-head p, .tefekkur-pencere-text),
+.tefekkur-page [data-read-mark].is-new {
+    animation: tefekkur-pencere-appear 0.3s ease-out;
+}
+
+/* Pencereden pencereye geçerken metin gidilen yönden gelir. */
+.tefekkur-page .tefekkur-pencere-reader:is([data-enter="next"], [data-enter="prev"]) > * {
+    animation: tefekkur-pencere-slide 0.28s ease-out;
+}
+
+.tefekkur-page .tefekkur-pencere-reader[data-enter="prev"] {
+    --from: -16px;
+}
+
+/* Okuma sayfası açılırken pencerenin panjurları iki yana açılır, ışık içeri girer; metin inene kadar kapalı durur. */
+.tefekkur-page .tefekkur-pencere-head .tefekkur-pencere-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 38px 38px 4px 4px;
+    background:
+        linear-gradient(90deg, var(--section-dark), var(--section-color)) left / 0 100% no-repeat,
+        linear-gradient(-90deg, var(--section-dark), var(--section-color)) right / 0 100% no-repeat;
+    animation: tefekkur-pencere-open 0.8s 0.25s cubic-bezier(0.45, 0, 0.15, 1) backwards;
+}
+
+.tefekkur-page .tefekkur-pencere-head .tefekkur-pencere-glass {
+    animation: tefekkur-pencere-shine 1.1s 0.35s ease-out backwards;
+}
+
+.tefekkur-page .tefekkur-pencere-head.is-closed .tefekkur-pencere-glass {
+    box-shadow: none;
+    animation: none;
+}
+
+.tefekkur-page .tefekkur-pencere-head.is-closed .tefekkur-pencere-glass::before {
+    background-size: calc(50% - 1px) 100%;
+    animation: none;
+}
+
+/* Numara panjurun önünde kalır. */
+.tefekkur-page .tefekkur-pencere-head .tefekkur-pencere-glass b {
+    position: relative;
+}
+
+/* Lügat metinden sonra inerse kelimelerin alt çizgileri belirir. */
+.tefekkur-page .tefekkur-pencere-text.is-decorating .book-word {
+    animation: tefekkur-pencere-underline 0.4s ease-out;
+}
+
+@keyframes tefekkur-pencere-light {
+    from {
+        background: var(--pencere-bars), linear-gradient(#ffd873, #ffd873) center / 0 100% no-repeat, var(--pencere-unlit);
+        box-shadow: 0 0 0 rgba(255, 190, 60, 0);
+        animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    70% {
+        background: var(--pencere-bars), linear-gradient(#ffd873, #ffd873) center / 100% 100% no-repeat, var(--pencere-unlit);
+        box-shadow: 0 0 0 rgba(255, 190, 60, 0);
+    }
+
+    to {
+        background: var(--pencere-bars), linear-gradient(#ffd873, #ffd873) center / 100% 100% no-repeat, var(--pencere-unlit);
+    }
+}
+
+@keyframes tefekkur-pencere-dim {
+    from { background-color: #ffd873; box-shadow: 0 0 18px rgba(255, 190, 60, 0.6); }
+}
+
+@keyframes tefekkur-pencere-appear {
+    from { opacity: 0; }
+}
+
+@keyframes tefekkur-pencere-slide {
+    from { opacity: 0; transform: translateX(var(--from, 16px)); }
+}
+
+@keyframes tefekkur-pencere-open {
+    from { background-size: calc(50% - 1px) 100%; }
+}
+
+@keyframes tefekkur-pencere-shine {
+    from { box-shadow: 0 0 0 rgba(255, 190, 60, 0); }
+    60% { box-shadow: 0 0 38px 6px rgba(255, 190, 60, 0.75); }
+}
+
+@keyframes tefekkur-pencere-underline {
+    from { text-decoration-color: transparent; }
+}
+
+/* Pencerenin ders videosu. */
+.tefekkur-page .tefekkur-pencere-lesson {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 16px 12px 12px;
+    border: 1px solid color-mix(in srgb, var(--section-color) 25%, #fff);
+    border-radius: 14px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson:hover {
+    border-color: var(--section-color);
+    background: var(--section-tint);
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-text strong {
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-text small {
+    color: var(--tf-muted);
+    font-size: 15px;
+}
+
+.tefekkur-page .tefekkur-pencere-restart {
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 21px;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-pencere-wait {
+    margin: 32px 0;
+    color: var(--tf-muted);
+    font-size: 17px;
+    text-align: center;
+}
+
+/* --- Okuma sayfası ------------------------------------------------------------------------------ */
+.tefekkur-page .tefekkur-pencere-sizes {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.tefekkur-page .tefekkur-pencere-sizes button {
+    min-width: 46px;
+    height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--tf-border);
+    border-radius: 12px;
+    color: #111;
+    background: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-pencere-sizes button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tefekkur-page .tefekkur-pencere-reader {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.tefekkur-page .tefekkur-pencere-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 14px 0 26px;
+    text-align: center;
+}
+
+.tefekkur-page .tefekkur-pencere-head .tefekkur-pencere-glass {
+    background-color: #ffd873;
+    box-shadow: 0 0 26px rgba(255, 190, 60, 0.55);
+}
+
+.tefekkur-page .tefekkur-pencere-head h5 {
+    margin: 24px 0 4px;
+    color: #111;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.tefekkur-page .tefekkur-pencere-head p {
+    margin: 0;
+    color: var(--tf-muted);
+    font-size: 16px;
+}
+
+.tefekkur-page .tefekkur-pencere-head p .fa-circle-check {
+    color: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-pencere-text {
+    color: #1c1c1c;
+    font-size: var(--pencere-size, 21px);
+    line-height: 1.65;
+}
+
+.tefekkur-page .tefekkur-pencere-text p {
+    margin: 0 0 0.75em;
+    overflow-wrap: break-word;
+}
+
+.tefekkur-page .tefekkur-pencere-text p.is-heading {
+    margin-top: 1.3em;
+    color: var(--section-dark);
+    font-weight: 700;
+}
+
+.tefekkur-page .tefekkur-pencere-text p.is-arabic,
+.tefekkur-pencere-inline-ar {
+    font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+}
+
+.tefekkur-page .tefekkur-pencere-text p.is-arabic {
+    margin: 0.5em 0 0.7em;
+    font-size: 1.4em;
+    line-height: 1.95;
+    text-align: center;
+}
+
+.tefekkur-pencere-inline-ar {
+    font-size: 1.2em;
+    unicode-bidi: isolate;
+}
+
+.tefekkur-pencere-ayah {
+    font-size: 0;
+}
+
+.tefekkur-pencere-ayah::after {
+    content: "\2741";
+    margin-inline: 0.25em;
+    font-size: calc(0.9 * var(--pencere-size, 21px));
+}
+
+/* Lügatteki kelimeler metni boyamaz; altlarındaki ince noktalı çizgi dokunulabildiklerini gösterir. */
+.tefekkur-page .tefekkur-pencere-text .book-word {
+    color: inherit;
+    text-decoration: underline dotted color-mix(in srgb, var(--section-color) 60%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+}
+
+.tefekkur-page .tefekkur-pencere-text .book-passage {
+    color: var(--section-dark);
+    text-decoration: none;
+}
+
+.tefekkur-pencere-note {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #984523;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.1em;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tefekkur-pencere-note::before {
+    content: "(Hâşiye)";
+}
+
+.tefekkur-pencere-head .tefekkur-pencere-note {
+    font-size: 17px;
+}
+
+.tefekkur-pencere-note-text p {
+    margin: 0 0 0.7em;
+    font-size: 19px;
+    line-height: 1.6;
+}
+
+/* Lügat paneli body altında durur, Kitaplık'taki okuyucunun değişkenlerini kendisi taşır. */
+.tefekkur-pencere-lugat {
+    --reader-measure: 720px;
+    --library-arabic-font: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+}
+
+.tefekkur-pencere-lugat .book-glossary {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+}
+
+.tefekkur-page .tefekkur-pencere-end {
+    height: 1px;
+    margin-bottom: 14px;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 112px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5e7eb;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-thumb img.is-loaded {
+    opacity: 1;
+}
+
+.tefekkur-page .tefekkur-pencere-lesson-thumb i {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 20px;
+}
+
+.tefekkur-page .tefekkur-pencere-source {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0;
+    color: var(--section-dark);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tefekkur-page .tefekkur-pencere-source:hover {
+    text-decoration: underline;
+}
+
+.tefekkur-page .tefekkur-pencere-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tefekkur-page .tefekkur-pencere-steps button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 64px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--section-color);
+    border-radius: 14px;
+    color: var(--section-dark);
+    background: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.tefekkur-page .tefekkur-pencere-steps button.is-next {
+    color: #fff;
+    background: var(--section-color);
+}
+
+.tefekkur-page .tefekkur-pencere-steps span {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tefekkur-page .tefekkur-pencere-steps small {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tefekkur-page .tefekkur-pencere-steps strong {
+    font-size: 16px;
+    line-height: 1.25;
+}
+
+.tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-lesson, .tefekkur-pencere-restart, .tefekkur-pencere-source, .tefekkur-pencere-note):focus-visible,
+.tefekkur-page :is(.tefekkur-pencere-sizes, .tefekkur-pencere-steps) button:focus-visible {
+    outline: 3px solid #4b87e4;
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tefekkur-page :is(.tefekkur-pencere, .tefekkur-pencere-reader, .tefekkur-pencere-reader > *, .tefekkur-pencere-text .book-word, .tefekkur-pencere-name, .tefekkur-pencere-head p, .tefekkur-pencere-head h5, [data-read-mark]),
+    .tefekkur-page .tefekkur-pencere-glass,
+    .tefekkur-page .tefekkur-pencere-glass::before {
+        animation: none !important;
+    }
+
+    .tefekkur-page :is(.tefekkur-pencere-glass, .tefekkur-pencere-lesson, .tefekkur-pencere-lesson-thumb img, .tefekkur-pencere-steps button) {
+        transition: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .tefekkur-page .tefekkur-pencere-grid {
+        gap: 18px 0;
+    }
+
+    .tefekkur-page .tefekkur-pencere-grid li {
+        width: calc(100% / 3);
+        padding: 0 4px;
+    }
+
+    .tefekkur-page .tefekkur-pencere-grid li:is(:first-child, :last-child) {
+        margin: 0 calc(100% / 3);
+    }
+}
+
+@media (max-width: 480px) {
+
+    .tefekkur-page .tefekkur-pencere-name {
+        font-size: 15px;
+    }
+
+    .tefekkur-page .tefekkur-pencere-lesson-thumb {
+        width: 96px;
+    }
+}

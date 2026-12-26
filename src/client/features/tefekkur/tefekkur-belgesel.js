@@ -4,7 +4,7 @@
     const S = ns.seriProgress;
     const SECTION = 'belgesel';
 
-    // İzle › Belgeseller: konularına göre grup listesi. Gruba dokununca seri sayfası açılır (tefekkur-seri.js,
+    // İzle › Yaratılış Mucizeleri: konularına göre belgesel ve kısa video grupları. Gruba dokununca seri sayfası açılır (tefekkur-seri.js,
     // `?mod=<grup>`); ilerleme ve kaldığınız yer oradan okunur. Üstteki düğmeler listeyi konuya göre süzer; seçim
     // gruba girip dönünce korunur (`topic`: başlığın adı, boşsa "Tümü").
     const state = { elements: null, visible: false, topic: '' };
@@ -12,16 +12,17 @@
     // Liste inmeden önce grup adları görünür; kapak, video sayısı ve ilerleme gelince ayrılan yerlerine oturur.
     function groupHtml(group) {
         const cover = ns.seri.coverOf(group.series);
+        const channel = ns.seri.channelOf(group.series);
         const meta = S.countText(group, 'video', 'izlendi');
         const percent = Math.max(1, Math.floor(group.ratio * 100));
-        const label = [group.baslik, meta].filter(Boolean).join(', ');
+        const label = [group.baslik, meta, channel].filter(Boolean).join(', ');
         return `<li data-slug="${group.slug}"><button type="button" class="tefekkur-belgesel-group" data-group="${group.slug}" aria-label="${window.escapeHtml(label)}">
             <span class="tefekkur-belgesel-cover">
                 ${cover ? `<img src="${cover}" alt="" loading="lazy">` : ''}
                 ${group.ratio > 0 ? `<span class="tefekkur-belgesel-bar" aria-hidden="true"><span style="width:${Math.max(2, percent)}%"></span></span>` : ''}
             </span>
             <strong>${window.escapeHtml(group.baslik)}</strong>
-            <small>${meta}</small>
+            <small>${meta}${channel ? ` · <span>${window.escapeHtml(channel)}</span>` : ''}</small>
         </button></li>`;
     }
 

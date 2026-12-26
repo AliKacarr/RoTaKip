@@ -249,6 +249,7 @@ function createRefreshButton(button) {
       /** Tefekkür bölüm kaydı → okunur cümle, örn. "Tefekkür: Risale-i Nur (resim) açıldı" */
       function formatTefekkurBolumEylem(log) {
         const sectionLabels = {
+          'kainat-kitabi': 'Kâinat Kitabı',
           ayet: 'Ayet',
           hadis: 'Hadis',
           dua: 'Dua',
@@ -265,10 +266,11 @@ function createRefreshButton(button) {
           'dort-halife': 'Dört Halife',
           'kirmizi-asa': 'Kırmızı Asa',
           'iman-sartlari': 'İmanın Şartları',
-          belgesel: 'Belgeseller',
+          belgesel: 'Yaratılış Mucizeleri',
           'mekke-medine': 'Mekke ve Medine',
           'nur-penceresi': 'Nur Penceresi',
           'risale-dinle': 'Risale-i Nur (dinle)',
+          'gunun-tefekkuru': 'Günün tefekkürü',
           kaydedilenler: 'Kaydedilenler',
           kible: 'Kıble',
           imsakiye: 'İmsakiye',
@@ -294,8 +296,11 @@ function createRefreshButton(button) {
           'emirdag-lahikasi-2': 'Emirdağ Lâhikası 2',
           muhakemat: 'Muhakemat',
           'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri',
+          'alemdeki-mucizeler': 'Âlemdeki Mucizeler',
           uzay: 'Uzayın Bilinmeyenleri',
           'evren-ve-dunya': 'Evren ve Dünya',
+          'insandaki-mucizeler': 'İnsandaki Mucizeler',
+          'hayvanlardaki-mucizeler': 'Hayvanlardaki Mucizeler',
           'yok-olmadan-kesfet': 'Yok Olmadan Keşfet',
           leylekler: 'Leylekler',
           afrika: 'Afrika\'nın Canlıları',
@@ -305,6 +310,7 @@ function createRefreshButton(button) {
           'karda-hayat': 'Karda Hayat',
           'suyun-izinde': 'Suyun İzinde',
           'kucuk-akbaba': 'Küçük Akbaba',
+          'bitkilerdeki-mucizeler': 'Bitkilerdeki Mucizeler',
           'ari-orkideleri': 'Arı Orkideleri',
           deniz: 'Denizin Derinlikleri',
           'turlerin-izinde': 'Türlerin İzinde',
@@ -315,6 +321,7 @@ function createRefreshButton(button) {
           peygamberler: 'Peygamberlere İman',
           ahiret: 'Ahirete İman',
           kader: 'Kadere İman',
+          dersler: 'pencere dersleri',
           mekke: 'Mekke',
           medine: 'Medine'
         };

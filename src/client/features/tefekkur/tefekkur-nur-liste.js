@@ -522,6 +522,7 @@
             ns.kuran?.dispose();
             ns.seri?.dispose();
             ns.canli?.dispose();
+            ns.gunun?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.PAUSED) {
             savePosition();

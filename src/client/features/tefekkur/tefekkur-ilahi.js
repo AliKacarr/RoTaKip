@@ -597,6 +597,7 @@
             ns.seri?.dispose();
             ns.nurListe?.dispose();
             ns.canli?.dispose();
+            ns.gunun?.dispose();
             window.RoTaKipVideoMini?.close();
         } else if (code === STATES.ENDED) {
             finishTrack(true);

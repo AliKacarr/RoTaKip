@@ -14,10 +14,18 @@
     //    seri sayfasında açılır (public/iman-sartlari.json, `iman-<şart>`)
     //  - risale: sesli kitaplar; `?mod=` yoksa kitap listesi (tefekkur-risale.js), varsa o kitap seri sayfasında açılır.
     //    Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
-    //  - belgesel: konularına göre video grupları; `?mod=` yoksa grup listesi (tefekkur-belgesel.js), varsa o grup seri
+    //  - belgesel: Yaratılış Mucizeleri; konularına göre belgesel ve kısa video grupları. `?mod=` yoksa grup listesi (tefekkur-belgesel.js), varsa o grup seri
     //    sayfasında açılır. Videoları public/belgeseller.json dosyasında `belgesel-<grup>` anahtarındadır
+    //  - pencereler: Kâinat Kitabı; Otuz Üç Pencere. `?mod=` yoksa pencerelerin listesi, varsa o pencerenin metni (tefekkur-pencere.js,
+    //    public/otuz-uc-pencere.json). `mod=dersler` ders videolarını seri sayfasında açar (`pencere-dersler`)
+    //  - gunun: üst çubuktaki Günün tefekkürü (tefekkur-gunun.js, public/gunun-tefekkuru.json); ana listede kutusu yoktur
     //  - saved: okuyucuda yıldızla kaydedilenlerin listesi (tefekkur-favorites.js)
     ns.SECTIONS = Object.freeze({
+        'kainat-kitabi': {
+            label: 'Kâinat Kitabı',
+            kind: 'pencereler',
+            dersler: Object.freeze({ dersler: 'Pencere Dersleri' })
+        },
         ayet: {
             label: 'Ayet',
             kind: 'slides',
@@ -95,19 +103,25 @@
             })
         },
         belgesel: {
-            label: 'Belgeseller',
+            label: 'Yaratılış Mucizeleri',
             kind: 'belgesel',
             // Grup listesinin üstündeki süzme düğmeleri ("Tümü"den sonra); grupların sırası `gruplar` ile aynıdır.
             basliklar: Object.freeze([
-                { baslik: 'Kâinat', gruplar: ['uzay', 'evren-ve-dunya'] },
-                { baslik: 'Yaban hayatı', gruplar: ['yok-olmadan-kesfet', 'leylekler', 'afrika', 'yaban-hayvanlari', 'bukalemun', 'sincaplar', 'karda-hayat', 'suyun-izinde', 'kucuk-akbaba'] },
-                { baslik: 'Bitkiler', gruplar: ['ari-orkideleri'] },
-                { baslik: 'Denizler ve kutup', gruplar: ['deniz', 'turlerin-izinde', 'antarktika'] }
+                { baslik: 'Kâinat', gruplar: ['alemdeki-mucizeler', 'uzay', 'evren-ve-dunya', 'turlerin-izinde', 'antarktika'] },
+                { baslik: 'İnsan', gruplar: ['insandaki-mucizeler'] },
+                { baslik: 'Hayvanlar', gruplar: ['hayvanlardaki-mucizeler', 'yok-olmadan-kesfet', 'deniz', 'leylekler', 'afrika', 'yaban-hayvanlari', 'bukalemun', 'sincaplar', 'karda-hayat', 'suyun-izinde', 'kucuk-akbaba'] },
+                { baslik: 'Bitkiler', gruplar: ['bitkilerdeki-mucizeler', 'ari-orkideleri'] }
             ]),
             gruplar: Object.freeze({
+                'alemdeki-mucizeler': 'Âlemdeki Mucizeler',
                 uzay: 'Uzayın Bilinmeyenleri',
                 'evren-ve-dunya': 'Evren ve Dünya',
+                'turlerin-izinde': 'Türlerin İzinde',
+                antarktika: 'Antarktika',
+                'insandaki-mucizeler': 'İnsandaki Mucizeler',
+                'hayvanlardaki-mucizeler': 'Hayvanlardaki Mucizeler',
                 'yok-olmadan-kesfet': 'Yok Olmadan Keşfet',
+                deniz: 'Denizin Derinlikleri',
                 leylekler: 'Leylekler',
                 afrika: 'Afrika\'nın Canlıları',
                 'yaban-hayvanlari': 'Anadolu\'nun Yaban Hayvanları',
@@ -116,10 +130,8 @@
                 'karda-hayat': 'Karda Hayat',
                 'suyun-izinde': 'Suyun İzinde',
                 'kucuk-akbaba': 'Küçük Akbaba',
-                'ari-orkideleri': 'Arı Orkideleri',
-                deniz: 'Denizin Derinlikleri',
-                'turlerin-izinde': 'Türlerin İzinde',
-                antarktika: 'Antarktika'
+                'bitkilerdeki-mucizeler': 'Bitkilerdeki Mucizeler',
+                'ari-orkideleri': 'Arı Orkideleri'
             })
         },
         'mekke-medine': {
@@ -131,6 +143,7 @@
             })
         },
         'nur-penceresi': { label: 'Nur Penceresi', kind: 'nur' },
+        'gunun-tefekkuru': { label: 'Günün Tefekkürü', kind: 'gunun' },
         kaydedilenler: { label: 'Kaydedilenler', kind: 'saved' }
     });
 

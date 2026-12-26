@@ -1,6 +1,141 @@
 {
-  "guncelleme": "2026-12-25",
+  "guncelleme": "2026-12-26",
   "seriler": {
+    "belgesel-alemdeki-mucizeler": {
+      "baslik": "Âlemdeki Mucizeler",
+      "kanalAdi": "Feyyaz Tv",
+      "kapak": "nr7TgNKM7pE",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "nr7TgNKM7pE",
+          "baslik": "Güneş Sistemindeki Denge",
+          "konu": "Güneş'ten Neptün'e gezegenler arasında bir yolculuk",
+          "sureSaniye": 510,
+          "etiket": "1. Video"
+        },
+        {
+          "no": 2,
+          "videoId": "OJ-86FR3rc0",
+          "baslik": "Güneş İnsana Sesleniyor",
+          "konu": "",
+          "sureSaniye": 409,
+          "etiket": "2. Video"
+        },
+        {
+          "no": 3,
+          "videoId": "cEz6sNRBVz0",
+          "baslik": "Hızlı ve Güvenli",
+          "konu": "Dünya'nın Güneş etrafındaki sarsıntısız yolculuğu",
+          "sureSaniye": 184,
+          "etiket": "3. Video"
+        },
+        {
+          "no": 4,
+          "videoId": "_Ab6qSMQ39A",
+          "baslik": "Suyu Dökmeden",
+          "konu": "Hızla dönen Dünya'da denizlerin yerinde durması",
+          "sureSaniye": 90,
+          "etiket": "4. Video"
+        },
+        {
+          "no": 5,
+          "videoId": "Cr4i3pNHVGU",
+          "baslik": "Yağmurun Sahibi Kimdir?",
+          "konu": "Yağmurda görünen isim ve sıfatlar",
+          "sureSaniye": 516,
+          "etiket": "5. Video"
+        },
+        {
+          "no": 6,
+          "videoId": "lkVsJh7_zSQ",
+          "baslik": "Yağmur Damlalarındaki Mucize",
+          "konu": "Damlaların yere tane tane inişi",
+          "sureSaniye": 149,
+          "etiket": "6. Video"
+        },
+        {
+          "no": 7,
+          "videoId": "j5_e2_h9oBA",
+          "baslik": "Bulutlar İnsanların Yardımına Nasıl Koşuyor?",
+          "konu": "",
+          "sureSaniye": 107,
+          "etiket": "7. Video"
+        },
+        {
+          "no": 8,
+          "videoId": "iyIIkFY5Kds",
+          "baslik": "Kar Tanelerinin Birbirine Benzememesi",
+          "konu": "",
+          "sureSaniye": 45,
+          "etiket": "8. Video"
+        },
+        {
+          "no": 9,
+          "videoId": "44225xEsajw",
+          "baslik": "Yeryüzü Sofrasını Kim Kurdu?",
+          "konu": "Her bahar kurulan sofra ve gelen rızıklar",
+          "sureSaniye": 167,
+          "etiket": "9. Video"
+        },
+        {
+          "no": 10,
+          "videoId": "lKovTD2RCOM",
+          "baslik": "Kâinattaki Bu Düzeni Kuran Kim?",
+          "konu": "Bir tohumun çiçekle, türüyle ve kâinatla ilişkisi",
+          "sureSaniye": 221,
+          "etiket": "10. Video"
+        },
+        {
+          "no": 11,
+          "videoId": "mIlRXH2duFU",
+          "baslik": "Bakıp Göremediklerimiz",
+          "konu": "",
+          "sureSaniye": 201,
+          "etiket": "11. Video"
+        },
+        {
+          "no": 12,
+          "videoId": "0OJjy18KLzs",
+          "baslik": "Bir Harf Kâtipsiz Olamaz",
+          "konu": "Tek bir harften kâtibine giden yol",
+          "sureSaniye": 248,
+          "etiket": "12. Video"
+        },
+        {
+          "no": 13,
+          "videoId": "0qZkDKRtotU",
+          "baslik": "Bir Kitap Kâtipsiz Olamaz",
+          "konu": "Sayfadaki mananın yazarını göstermesi",
+          "sureSaniye": 198,
+          "etiket": "13. Video"
+        },
+        {
+          "no": 14,
+          "videoId": "4V3Iv62WqEs",
+          "baslik": "Ayasofya Nasıl Vücut Buldu?",
+          "konu": "Bir cami ile bir hücrenin karşılaştırılması",
+          "sureSaniye": 128,
+          "etiket": "14. Video"
+        },
+        {
+          "no": 15,
+          "videoId": "PFJWmxLwfmc",
+          "baslik": "Sebep ile Netice Arasındaki Uyumsuzluk",
+          "konu": "Basit sebepler, harika neticeler",
+          "sureSaniye": 160,
+          "etiket": "15. Video"
+        },
+        {
+          "no": 16,
+          "videoId": "ss_2P9CK3RU",
+          "baslik": "Daktilo Başındaki Maymun",
+          "konu": "Rastgele tuşlarla anlamlı bir kelime yazma ihtimali",
+          "sureSaniye": 117,
+          "etiket": "16. Video"
+        }
+      ]
+    },
     "belgesel-uzay": {
       "baslik": "Uzayın Bilinmeyenleri",
       "kanalAdi": "TRT Belgesel",
@@ -178,6 +313,384 @@
           "konu": "Teleskoplarla gökyüzü, Güneş Sistemi ve öte gezegenler",
           "sureSaniye": 1864,
           "etiket": "İnanılmaz Evren"
+        }
+      ]
+    },
+    "belgesel-turlerin-izinde": {
+      "baslik": "Türlerin İzinde",
+      "kanalAdi": "TRT Belgesel",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "H6xWot79kKs",
+          "baslik": "Yerköprü Şelalesi ve Sakaryabaşı",
+          "konu": "Suların mücevherleri diatomlar: Mersin ve Eskişehir",
+          "sureSaniye": 1855,
+          "etiket": "1. Video"
+        },
+        {
+          "no": 2,
+          "videoId": "1oYq1tWTFB4",
+          "baslik": "Gökpınar Gölü ve Şuğul Kanyonu",
+          "konu": "Sivas'ın göllerinde diatom arayışı",
+          "sureSaniye": 1613,
+          "etiket": "2. Video"
+        },
+        {
+          "no": 3,
+          "videoId": "u_P3H2-Hqcs",
+          "baslik": "Aygır, Van ve Nemrut Gölleri",
+          "konu": "Bitlis'in krater göllerinde diatom arayışı",
+          "sureSaniye": 2023,
+          "etiket": "3. Video"
+        },
+        {
+          "no": 4,
+          "videoId": "AQjAehKXtlQ",
+          "baslik": "Suluin Mağarası ve Kırkgöz",
+          "konu": "Antalya'nın su altı mağarasında diatom arayışı",
+          "sureSaniye": 1688,
+          "etiket": "4. Video"
+        },
+        {
+          "no": 5,
+          "videoId": "6XfdWYNijHA",
+          "baslik": "Sultan Sazlığı ve Kapuzbaşı",
+          "konu": "Kayseri'nin sazlığında ve şelalesinde diatom arayışı",
+          "sureSaniye": 1804,
+          "etiket": "5. Video"
+        }
+      ]
+    },
+    "belgesel-antarktika": {
+      "baslik": "Antarktika",
+      "kanalAdi": "TRT Belgesel",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "pUeLhNWkZsE",
+          "baslik": "Gezegenin Kara Kutusu: Antarktika",
+          "konu": "Türk bilim insanlarının beyaz kıtaya yolculuğu",
+          "sureSaniye": 3501,
+          "etiket": "Gezegenin Kara Kutusu"
+        },
+        {
+          "no": 2,
+          "videoId": "7ScZWbUsLdg",
+          "baslik": "Türk Bilim İnsanları Antarktika'da",
+          "konu": "",
+          "sureSaniye": 223,
+          "etiket": "Gezegenin Kara Kutusu"
+        },
+        {
+          "no": 3,
+          "videoId": "SgbKoVEe5bk",
+          "baslik": "Penguenlerin Zorlu Hayatı",
+          "konu": "",
+          "sureSaniye": 178,
+          "etiket": "Antarktika'nın Gözyaşları"
+        },
+        {
+          "no": 4,
+          "videoId": "tROmgCciN_U",
+          "baslik": "Yavrusunu Canlandırmaya Çalışan Baba Penguen",
+          "konu": "",
+          "sureSaniye": 114,
+          "etiket": "Antarktika'nın Gözyaşları"
+        }
+      ]
+    },
+    "belgesel-insandaki-mucizeler": {
+      "baslik": "İnsandaki Mucizeler",
+      "kanalAdi": "Feyyaz Tv",
+      "kapak": "OqvE_wvBhaY",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "OqvE_wvBhaY",
+          "baslik": "Yorulmayan Pompa: Kalp",
+          "konu": "Ömür boyu durmadan çalışan kalp",
+          "sureSaniye": 298,
+          "etiket": "1. Video"
+        },
+        {
+          "no": 2,
+          "videoId": "nMecq7fP9VQ",
+          "baslik": "Mucize Sıvı: Kan",
+          "konu": "Kanın damarlardaki yolculuğu ve vazifeleri",
+          "sureSaniye": 237,
+          "etiket": "2. Video"
+        },
+        {
+          "no": 3,
+          "videoId": "7ahpk4t7T14",
+          "baslik": "Alyuvar Hücresi",
+          "konu": "Oksijen taşıyan hücrenin işine uygun yapısı",
+          "sureSaniye": 221,
+          "etiket": "3. Video"
+        },
+        {
+          "no": 4,
+          "videoId": "OghG4PbpN8M",
+          "baslik": "Hücredeki Muhteşem Kütüphane",
+          "konu": "DNA'da kayıtlı bilgi",
+          "sureSaniye": 234,
+          "etiket": "4. Video"
+        },
+        {
+          "no": 5,
+          "videoId": "hmuFIx3tKmY",
+          "baslik": "Yutma İşlemindeki Mucize",
+          "konu": "Bir lokmanın nefes borusuna kaçmadan inmesi",
+          "sureSaniye": 230,
+          "etiket": "5. Video"
+        },
+        {
+          "no": 6,
+          "videoId": "3DaddKVi82U",
+          "baslik": "Vücut Elbisesi",
+          "konu": "İnsanla birlikte büyüyen deri",
+          "sureSaniye": 103,
+          "etiket": "6. Video"
+        },
+        {
+          "no": 7,
+          "videoId": "AV99g7oiYVA",
+          "baslik": "İnsan Büyüdükçe Küçülmeyen Elbise",
+          "konu": "",
+          "sureSaniye": 101,
+          "etiket": "7. Video"
+        },
+        {
+          "no": 8,
+          "videoId": "W8PQUSUnXlY",
+          "baslik": "Hiçbir Yüzün Birbirine Benzememesi",
+          "konu": "",
+          "sureSaniye": 58,
+          "etiket": "8. Video"
+        },
+        {
+          "no": 9,
+          "videoId": "1_0EHBhO5VA",
+          "baslik": "Bu Yüzlerin Yaratıcısı Kim?",
+          "konu": "Aynı malzemeden yaratılan farklı simalar",
+          "sureSaniye": 232,
+          "etiket": "9. Video"
+        },
+        {
+          "no": 10,
+          "videoId": "mrBNcnbFgIs",
+          "baslik": "Atomun Yapısındaki Muhteşem İntizam",
+          "konu": "Elektron ve protonlar arasındaki hassas denge",
+          "sureSaniye": 298,
+          "etiket": "10. Video"
+        },
+        {
+          "no": 11,
+          "videoId": "Cf7bh2joiSs",
+          "baslik": "Vücuda Giren Atomlar Yollarını Nasıl Buluyor?",
+          "konu": "",
+          "sureSaniye": 136,
+          "etiket": "11. Video"
+        },
+        {
+          "no": 12,
+          "videoId": "3D1DxO7Cm3w",
+          "baslik": "Atomlar mı Yaptı?",
+          "konu": "",
+          "sureSaniye": 191,
+          "etiket": "12. Video"
+        },
+        {
+          "no": 13,
+          "videoId": "Zo-DNzhsVBI",
+          "baslik": "Organlarımızı Atomlar mı Yaptı?",
+          "konu": "",
+          "sureSaniye": 134,
+          "etiket": "13. Video"
+        },
+        {
+          "no": 14,
+          "videoId": "9cSOdDXC3aw",
+          "baslik": "İskeletin Tesadüfen Bu Şekli Alma İhtimali",
+          "konu": "206 kemiğin doğru sırayla dizilmesi",
+          "sureSaniye": 156,
+          "etiket": "14. Video"
+        }
+      ]
+    },
+    "belgesel-hayvanlardaki-mucizeler": {
+      "baslik": "Hayvanlardaki Mucizeler",
+      "kanalAdi": "Feyyaz Tv",
+      "kapak": "MUV5pX15KQI",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "YLj0iVv04Do",
+          "baslik": "Devenin Yaratılışındaki Mükemmellik",
+          "konu": "",
+          "sureSaniye": 188,
+          "etiket": "1. Video"
+        },
+        {
+          "no": 2,
+          "videoId": "MUV5pX15KQI",
+          "baslik": "Yunusların Yaratılışındaki Mükemmellik",
+          "konu": "Yunusların vücut yapısı ve avlanması",
+          "sureSaniye": 430,
+          "etiket": "2. Video"
+        },
+        {
+          "no": 3,
+          "videoId": "Zg68yJ5hqyc",
+          "baslik": "Canlıların En Uzun Boylusu: Zürafa",
+          "konu": "",
+          "sureSaniye": 498,
+          "etiket": "3. Video"
+        },
+        {
+          "no": 4,
+          "videoId": "Tq5of3M_90o",
+          "baslik": "Somon Balıklarının Göçü",
+          "konu": "Okyanustan doğduğu akarsuya dönüş",
+          "sureSaniye": 565,
+          "etiket": "4. Video"
+        },
+        {
+          "no": 5,
+          "videoId": "4ZXFmOZeouY",
+          "baslik": "Altın Yağmur Kuşunun Göçü",
+          "konu": "Alaska'dan Hawaii'ye hiç durmadan uçuş",
+          "sureSaniye": 351,
+          "etiket": "5. Video"
+        },
+        {
+          "no": 6,
+          "videoId": "hkk1_Z6Q-ZY",
+          "baslik": "Deniz Kırlangıcının Göçü",
+          "konu": "Göç eden kuşların binlerce kilometrelik yolu",
+          "sureSaniye": 137,
+          "etiket": "6. Video"
+        },
+        {
+          "no": 7,
+          "videoId": "-vhnDlxXbn4",
+          "baslik": "Yarasa ve Leylekler Yönlerini Nasıl Buluyor?",
+          "konu": "",
+          "sureSaniye": 106,
+          "etiket": "7. Video"
+        },
+        {
+          "no": 8,
+          "videoId": "QRVHaTfbl7I",
+          "baslik": "Petekler Neden Altıgendir?",
+          "konu": "En az mumla en çok bal",
+          "sureSaniye": 205,
+          "etiket": "8. Video"
+        },
+        {
+          "no": 9,
+          "videoId": "2WULWz5f9H8",
+          "baslik": "Kusursuz Altıgenler",
+          "konu": "Farklı uçlardan örülen peteğin birleşmesi",
+          "sureSaniye": 265,
+          "etiket": "9. Video"
+        },
+        {
+          "no": 10,
+          "videoId": "YDoOph0SBLo",
+          "baslik": "Arılar Hesap Uzmanı mıdır?",
+          "konu": "Petek hücrelerinin açıları ve eğimi",
+          "sureSaniye": 156,
+          "etiket": "10. Video"
+        },
+        {
+          "no": 11,
+          "videoId": "BSjOHd7EVuI",
+          "baslik": "Bal Arılarının Dereceleri mi Var?",
+          "konu": "Kovandaki sıcaklığın korunması",
+          "sureSaniye": 211,
+          "etiket": "11. Video"
+        },
+        {
+          "no": 12,
+          "videoId": "1DIk-oTlKoM",
+          "baslik": "Kovan Temizliğindeki Muhteşem Detay",
+          "konu": "Temizlikçi arılar ve propolis",
+          "sureSaniye": 253,
+          "etiket": "12. Video"
+        },
+        {
+          "no": 13,
+          "videoId": "Jld2FMQddWc",
+          "baslik": "Amerikan Karıncalarının Beslenmesi",
+          "konu": "Yapraklardan mantar yetiştiren karıncalar",
+          "sureSaniye": 94,
+          "etiket": "13. Video"
+        },
+        {
+          "no": 14,
+          "videoId": "gDCloVVqOk4",
+          "baslik": "Örümceğin Terbiyesi",
+          "konu": "İpek iplik ve avlanma",
+          "sureSaniye": 118,
+          "etiket": "14. Video"
+        },
+        {
+          "no": 15,
+          "videoId": "7yFYgDJkOZc",
+          "baslik": "Sivrisinek Mucizesi",
+          "konu": "Isı algısı ve iğnenin yapısı",
+          "sureSaniye": 266,
+          "etiket": "15. Video"
+        },
+        {
+          "no": 16,
+          "videoId": "ZH6dPW5f58w",
+          "baslik": "Hiçbir Sinek Birbirinin Aynısı Değildir",
+          "konu": "",
+          "sureSaniye": 88,
+          "etiket": "16. Video"
+        },
+        {
+          "no": 17,
+          "videoId": "ExysAIwf1Yo",
+          "baslik": "Kamuflaj Mucizesi",
+          "konu": "Bulunduğu yere benzeyen canlılar",
+          "sureSaniye": 338,
+          "etiket": "17. Video"
+        },
+        {
+          "no": 18,
+          "videoId": "TuAyv_AkwQs",
+          "baslik": "Yumurta Mucizesi",
+          "konu": "Benzer yumurtalardan çıkan farklı canlılar",
+          "sureSaniye": 255,
+          "etiket": "18. Video"
+        },
+        {
+          "no": 19,
+          "videoId": "DUvz7C5sYec",
+          "baslik": "Denizlerin Altındaki Temizlikçiler",
+          "konu": "",
+          "sureSaniye": 326,
+          "etiket": "19. Video"
+        },
+        {
+          "no": 20,
+          "videoId": "mdSAjHts798",
+          "baslik": "Muhteşem Avcı: Sümsük Kuşu",
+          "konu": "",
+          "sureSaniye": 444,
+          "etiket": "20. Video"
+        },
+        {
+          "no": 21,
+          "videoId": "6o2F8AmweJ8",
+          "baslik": "Yalıçapkını İş Başında",
+          "konu": "Suya dalarak balık avlayan kuş",
+          "sureSaniye": 233,
+          "etiket": "21. Video"
         }
       ]
     },
@@ -456,6 +969,148 @@
           "konu": "Denizin gece görülen canlıları",
           "sureSaniye": 59,
           "etiket": "34. Video"
+        }
+      ]
+    },
+    "belgesel-deniz": {
+      "baslik": "Denizin Derinlikleri",
+      "kanalAdi": "TRT Belgesel",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "m3v9Qz77vq4",
+          "baslik": "Vatozların Dünyası",
+          "konu": "Boyu dört metreyi bulan dev vatozlar ve 11 vatoz türü",
+          "sureSaniye": 2622,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 2,
+          "videoId": "iXDnqXkwEgE",
+          "baslik": "Derinlerdeki Hayat",
+          "konu": "Kaş'ın derinliklerinde Akdeniz'in sıra dışı canlıları",
+          "sureSaniye": 2251,
+          "etiket": "Derinlerdeki Hayat"
+        },
+        {
+          "no": 3,
+          "videoId": "NAmd4GrAukc",
+          "baslik": "Gizlenme Ustası Vatozlar",
+          "konu": "",
+          "sureSaniye": 551,
+          "etiket": "Vatozların Kamera Arkası"
+        },
+        {
+          "no": 4,
+          "videoId": "etz2g00j2O4",
+          "baslik": "Vatozları Görüntülemek",
+          "konu": "",
+          "sureSaniye": 234,
+          "etiket": "Vatozların Kamera Arkası"
+        },
+        {
+          "no": 5,
+          "videoId": "2QEW0RsQFlI",
+          "baslik": "Vatozları Yakından Tanıyalım",
+          "konu": "",
+          "sureSaniye": 166,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 6,
+          "videoId": "3rBJYkO4NXg",
+          "baslik": "Kazık Kuyruk Nasıl Gizleniyor?",
+          "konu": "",
+          "sureSaniye": 64,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 7,
+          "videoId": "HVrH5K6YOZQ",
+          "baslik": "Deniz Altındaki Hayattan Görüntüler",
+          "konu": "",
+          "sureSaniye": 235,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 8,
+          "videoId": "5mYSM-mOwsw",
+          "baslik": "Deniz Canlıları Geceye Nasıl Hazırlanıyor?",
+          "konu": "",
+          "sureSaniye": 83,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 9,
+          "videoId": "tMYkEebZH8g",
+          "baslik": "Yengecin Balık Tuzağı",
+          "konu": "",
+          "sureSaniye": 44,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 10,
+          "videoId": "lZu5PpsQefA",
+          "baslik": "Denizde Uçan Kırlangıç",
+          "konu": "",
+          "sureSaniye": 22,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 11,
+          "videoId": "sukfmWVzjxU",
+          "baslik": "Barbunyanın Yalnızlığı",
+          "konu": "",
+          "sureSaniye": 18,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 12,
+          "videoId": "7z81d6IkW3M",
+          "baslik": "Çıyanların Ziyafeti",
+          "konu": "",
+          "sureSaniye": 35,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 13,
+          "videoId": "OHHRkoSyxF4",
+          "baslik": "Yıldız Kayması Gibi: Külah Balığı",
+          "konu": "",
+          "sureSaniye": 5,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 14,
+          "videoId": "ueh54GgVaBI",
+          "baslik": "Denizde Bozulan Denge",
+          "konu": "",
+          "sureSaniye": 156,
+          "etiket": "Derindeki Gözler"
+        },
+        {
+          "no": 15,
+          "videoId": "XWNcx83-Cu0",
+          "baslik": "Bitkiye Benzeyen Hayvan: Halkalı Solucan",
+          "konu": "",
+          "sureSaniye": 101,
+          "etiket": "Mavi Tutku"
+        },
+        {
+          "no": 16,
+          "videoId": "kzBcpKQmlLk",
+          "baslik": "Deniz Tavşanı",
+          "konu": "",
+          "sureSaniye": 132,
+          "etiket": "Mavi Tutku"
+        },
+        {
+          "no": 17,
+          "videoId": "cvCHqmJxDG4",
+          "baslik": "Deniz Yıldızı Süs Eşyası Değildir",
+          "konu": "",
+          "sureSaniye": 39,
+          "etiket": "Mavi Tutku"
         }
       ]
     },
@@ -1149,6 +1804,77 @@
         }
       ]
     },
+    "belgesel-bitkilerdeki-mucizeler": {
+      "baslik": "Bitkilerdeki Mucizeler",
+      "kanalAdi": "Feyyaz Tv",
+      "kapak": "DJuDX8ivXv4",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "DJuDX8ivXv4",
+          "baslik": "Tohum Mucizesi",
+          "konu": "",
+          "sureSaniye": 425,
+          "etiket": "1. Video"
+        },
+        {
+          "no": 2,
+          "videoId": "_Bt8hZdM3k4",
+          "baslik": "Ağaçların Köklerindeki Faaliyet",
+          "konu": "Suyun en üst dallara kadar taşınması",
+          "sureSaniye": 134,
+          "etiket": "2. Video"
+        },
+        {
+          "no": 3,
+          "videoId": "Ohcpq9W7mkE",
+          "baslik": "Mantar ile Ağaç Arasındaki Yardımlaşma",
+          "konu": "Mantarın köke besin hazırlaması",
+          "sureSaniye": 177,
+          "etiket": "3. Video"
+        },
+        {
+          "no": 4,
+          "videoId": "bcM5dFi3ZGs",
+          "baslik": "Hava Tahmini Yapan Bitki",
+          "konu": "Lupin tohumunun çimleneceği zamanı bulması",
+          "sureSaniye": 280,
+          "etiket": "4. Video"
+        },
+        {
+          "no": 5,
+          "videoId": "Zz6khBAlVrs",
+          "baslik": "Çiçekler Nasıl Haberleşiyor?",
+          "konu": "Aynı türün çiçeklerinin birlikte açması",
+          "sureSaniye": 207,
+          "etiket": "5. Video"
+        },
+        {
+          "no": 6,
+          "videoId": "ko4FBV_pO_g",
+          "baslik": "Bu Çiçek Konuşuyor",
+          "konu": "",
+          "sureSaniye": 365,
+          "etiket": "6. Video"
+        },
+        {
+          "no": 7,
+          "videoId": "DpGLItBFffo",
+          "baslik": "Hücre Zarındaki Hikmetli Faaliyet",
+          "konu": "Bitkinin topraktan alacağını seçmesi",
+          "sureSaniye": 134,
+          "etiket": "7. Video"
+        },
+        {
+          "no": 8,
+          "videoId": "Y1zM21TXTcc",
+          "baslik": "Akılları Hayrete Düşüren Avcı",
+          "konu": "Avlanan bir bitki",
+          "sureSaniye": 584,
+          "etiket": "8. Video"
+        }
+      ]
+    },
     "belgesel-ari-orkideleri": {
       "baslik": "Arı Orkideleri",
       "kanalAdi": "TRT Belgesel",
@@ -1216,232 +1942,6 @@
           "konu": "",
           "sureSaniye": 78,
           "etiket": "8. Video"
-        }
-      ]
-    },
-    "belgesel-deniz": {
-      "baslik": "Denizin Derinlikleri",
-      "kanalAdi": "TRT Belgesel",
-      "items": [
-        {
-          "no": 1,
-          "videoId": "m3v9Qz77vq4",
-          "baslik": "Vatozların Dünyası",
-          "konu": "Boyu dört metreyi bulan dev vatozlar ve 11 vatoz türü",
-          "sureSaniye": 2622,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 2,
-          "videoId": "iXDnqXkwEgE",
-          "baslik": "Derinlerdeki Hayat",
-          "konu": "Kaş'ın derinliklerinde Akdeniz'in sıra dışı canlıları",
-          "sureSaniye": 2251,
-          "etiket": "Derinlerdeki Hayat"
-        },
-        {
-          "no": 3,
-          "videoId": "NAmd4GrAukc",
-          "baslik": "Gizlenme Ustası Vatozlar",
-          "konu": "",
-          "sureSaniye": 551,
-          "etiket": "Vatozların Kamera Arkası"
-        },
-        {
-          "no": 4,
-          "videoId": "etz2g00j2O4",
-          "baslik": "Vatozları Görüntülemek",
-          "konu": "",
-          "sureSaniye": 234,
-          "etiket": "Vatozların Kamera Arkası"
-        },
-        {
-          "no": 5,
-          "videoId": "2QEW0RsQFlI",
-          "baslik": "Vatozları Yakından Tanıyalım",
-          "konu": "",
-          "sureSaniye": 166,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 6,
-          "videoId": "3rBJYkO4NXg",
-          "baslik": "Kazık Kuyruk Nasıl Gizleniyor?",
-          "konu": "",
-          "sureSaniye": 64,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 7,
-          "videoId": "HVrH5K6YOZQ",
-          "baslik": "Deniz Altındaki Hayattan Görüntüler",
-          "konu": "",
-          "sureSaniye": 235,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 8,
-          "videoId": "5mYSM-mOwsw",
-          "baslik": "Deniz Canlıları Geceye Nasıl Hazırlanıyor?",
-          "konu": "",
-          "sureSaniye": 83,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 9,
-          "videoId": "tMYkEebZH8g",
-          "baslik": "Yengecin Balık Tuzağı",
-          "konu": "",
-          "sureSaniye": 44,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 10,
-          "videoId": "lZu5PpsQefA",
-          "baslik": "Denizde Uçan Kırlangıç",
-          "konu": "",
-          "sureSaniye": 22,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 11,
-          "videoId": "sukfmWVzjxU",
-          "baslik": "Barbunyanın Yalnızlığı",
-          "konu": "",
-          "sureSaniye": 18,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 12,
-          "videoId": "7z81d6IkW3M",
-          "baslik": "Çıyanların Ziyafeti",
-          "konu": "",
-          "sureSaniye": 35,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 13,
-          "videoId": "OHHRkoSyxF4",
-          "baslik": "Yıldız Kayması Gibi: Külah Balığı",
-          "konu": "",
-          "sureSaniye": 5,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 14,
-          "videoId": "ueh54GgVaBI",
-          "baslik": "Denizde Bozulan Denge",
-          "konu": "",
-          "sureSaniye": 156,
-          "etiket": "Derindeki Gözler"
-        },
-        {
-          "no": 15,
-          "videoId": "XWNcx83-Cu0",
-          "baslik": "Bitkiye Benzeyen Hayvan: Halkalı Solucan",
-          "konu": "",
-          "sureSaniye": 101,
-          "etiket": "Mavi Tutku"
-        },
-        {
-          "no": 16,
-          "videoId": "kzBcpKQmlLk",
-          "baslik": "Deniz Tavşanı",
-          "konu": "",
-          "sureSaniye": 132,
-          "etiket": "Mavi Tutku"
-        },
-        {
-          "no": 17,
-          "videoId": "cvCHqmJxDG4",
-          "baslik": "Deniz Yıldızı Süs Eşyası Değildir",
-          "konu": "",
-          "sureSaniye": 39,
-          "etiket": "Mavi Tutku"
-        }
-      ]
-    },
-    "belgesel-turlerin-izinde": {
-      "baslik": "Türlerin İzinde",
-      "kanalAdi": "TRT Belgesel",
-      "items": [
-        {
-          "no": 1,
-          "videoId": "H6xWot79kKs",
-          "baslik": "Yerköprü Şelalesi ve Sakaryabaşı",
-          "konu": "Suların mücevherleri diatomlar: Mersin ve Eskişehir",
-          "sureSaniye": 1855,
-          "etiket": "1. Video"
-        },
-        {
-          "no": 2,
-          "videoId": "1oYq1tWTFB4",
-          "baslik": "Gökpınar Gölü ve Şuğul Kanyonu",
-          "konu": "Sivas'ın göllerinde diatom arayışı",
-          "sureSaniye": 1613,
-          "etiket": "2. Video"
-        },
-        {
-          "no": 3,
-          "videoId": "u_P3H2-Hqcs",
-          "baslik": "Aygır, Van ve Nemrut Gölleri",
-          "konu": "Bitlis'in krater göllerinde diatom arayışı",
-          "sureSaniye": 2023,
-          "etiket": "3. Video"
-        },
-        {
-          "no": 4,
-          "videoId": "AQjAehKXtlQ",
-          "baslik": "Suluin Mağarası ve Kırkgöz",
-          "konu": "Antalya'nın su altı mağarasında diatom arayışı",
-          "sureSaniye": 1688,
-          "etiket": "4. Video"
-        },
-        {
-          "no": 5,
-          "videoId": "6XfdWYNijHA",
-          "baslik": "Sultan Sazlığı ve Kapuzbaşı",
-          "konu": "Kayseri'nin sazlığında ve şelalesinde diatom arayışı",
-          "sureSaniye": 1804,
-          "etiket": "5. Video"
-        }
-      ]
-    },
-    "belgesel-antarktika": {
-      "baslik": "Antarktika",
-      "kanalAdi": "TRT Belgesel",
-      "items": [
-        {
-          "no": 1,
-          "videoId": "pUeLhNWkZsE",
-          "baslik": "Gezegenin Kara Kutusu: Antarktika",
-          "konu": "Türk bilim insanlarının beyaz kıtaya yolculuğu",
-          "sureSaniye": 3501,
-          "etiket": "Gezegenin Kara Kutusu"
-        },
-        {
-          "no": 2,
-          "videoId": "7ScZWbUsLdg",
-          "baslik": "Türk Bilim İnsanları Antarktika'da",
-          "konu": "",
-          "sureSaniye": 223,
-          "etiket": "Gezegenin Kara Kutusu"
-        },
-        {
-          "no": 3,
-          "videoId": "SgbKoVEe5bk",
-          "baslik": "Penguenlerin Zorlu Hayatı",
-          "konu": "",
-          "sureSaniye": 178,
-          "etiket": "Antarktika'nın Gözyaşları"
-        },
-        {
-          "no": 4,
-          "videoId": "tROmgCciN_U",
-          "baslik": "Yavrusunu Canlandırmaya Çalışan Baba Penguen",
-          "konu": "",
-          "sureSaniye": 114,
-          "etiket": "Antarktika'nın Gözyaşları"
         }
       ]
     }
