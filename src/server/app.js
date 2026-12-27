@@ -31,6 +31,7 @@ const { registerAdminAuthRoutes } = require('./modules/auth/admin-auth.routes');
 const { registerAuthRoutes } = require('./modules/auth/auth.routes');
 const { registerGoogleAuthRoutes } = require('./modules/auth/google-auth.routes');
 const { registerBookRoutes } = require('./modules/books/book.routes');
+const { createBookMediaService } = require('./modules/books/book-media.service');
 const { createBookService } = require('./modules/books/book.service');
 const { registerCeteleRoutes } = require('./modules/cetele/cetele.routes');
 const { createCeteleService, getCeteleConfig } = require('./modules/cetele/cetele.service');
@@ -122,6 +123,7 @@ const ilahiService = createIlahiService({ getCollection: getContentCollection })
 const podcastService = createPodcastService({ ...createPodcastReader(), getCollection: getContentCollection, publicPath });
 const liveBroadcastService = createLiveBroadcastService(createLiveStreamFinder());
 const nurPenceresiService = createNurPenceresiService({ getCollection: getContentCollection });
+const bookMediaService = createBookMediaService({ getBook: bookService.getBook, listNurSections: nurPenceresiService.listNurSections, publicPath });
 const videoService = createVideoService({ getCollection: getContentCollection });
 const videoSearchService = createVideoSearchService({ getCollection: getContentCollection });
 const videoCommentService = createVideoCommentService({ getCollection: getContentCollection });
@@ -162,6 +164,7 @@ const routeDependencies = {
   ...announcementService,
   ...authMiddleware,
   bookService,
+  ...bookMediaService,
   ...ceteleService,
   ...dateTime,
   ...dropboxService,

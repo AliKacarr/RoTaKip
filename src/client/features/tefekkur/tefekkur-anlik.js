@@ -54,12 +54,12 @@
         return !gift?.acildi || gift.acildi < gift.gun;
     }
 
-    // Kişiye verilen hediyeler, en yenisi başta. Listeden çıkarılan videolar gösterilmez.
+    // Kişiye verilen hediyeler, eskiden yeniye. Listeden çıkarılan videolar gösterilmez.
     function giftList(items, gifts) {
         return items
             .map((item, index) => ({ item, index, gift: gifts[item.key] }))
             .filter(({ gift }) => gift?.gun)
-            .sort((a, b) => b.gift.gun.localeCompare(a.gift.gun) || b.index - a.index);
+            .sort((a, b) => a.gift.gun.localeCompare(b.gift.gun) || a.index - b.index);
     }
 
     // Toplanan hediye, kutusu en az bir kez açılmış olandır.
@@ -250,9 +250,6 @@
     function openShelf() {
         const list = giftList(state.items, readGifts());
         const left = state.items.length - list.length;
-        const cards = list.map(giftCard);
-        // Yarınki, en yeni hediyenin yanında durur; liste uzayınca aşağıda kalmaz.
-        cards.splice(1, 0, tomorrowCard());
         ns.openSheet({
             title: 'Hediyelerim',
             titleIcon: 'fa-solid fa-gift',
@@ -260,7 +257,7 @@
             render(body, close) {
                 body.innerHTML = `
                     ${progressHtml(collectedCount(list), state.items.length)}
-                    <ul>${cards.join('')}</ul>
+                    <ul>${list.map(giftCard).join('')}${tomorrowCard()}</ul>
                     ${left ? `<p>Uğradığınız her gün yeni bir hediye gelir.</p>` : ''}`;
                 body.addEventListener('click', event => {
                     const tomorrow = event.target.closest('[data-gift-tomorrow]');
@@ -272,6 +269,8 @@
                 });
             }
         });
+        // Yeniler sonda durduğu için uzun liste, ekrandaki hediyenin yerinden açılır.
+        document.querySelector('.tefekkur-anlik-gifts [aria-current="true"]')?.scrollIntoView({ block: 'center' });
     }
 
     // --- Oynatma ------------------------------------------------------------------------------

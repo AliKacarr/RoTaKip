@@ -781,7 +781,7 @@
         }
         content.innerHTML = `
             <p class="sayfam-text">Google hesabınızı bağlarsanız şifrenizi hatırlamadan da giriş yapabilirsiniz.</p>
-            <div class="sayfam-google-button"></div>
+            <div class="sayfam-google-button auth-gate-google"></div>
             <p class="sayfam-form-message" role="alert" hidden></p>`;
         const sheet = openSheet({ title: 'Google hesabını bağla', content });
         if (!sheet) return;

@@ -10,6 +10,7 @@
     const STORAGE_KEY = 'rotakip:tefekkur-seri';
     const TAB_PATH = '/tefekkur';
     const VIDEOS_PATH = '/videolar';
+    const LIBRARY_PATH = '/kitaplik';
     const SAVE_EVERY_MS = 5000;
     const TICK_EVERY_MS = 1000;
     const AUTO_NEXT_DELAY_MS = 3000;
@@ -352,8 +353,16 @@
         renderToggle();
     }
 
+    // Kitaplık okuyucusundaki "Dinle" düğmeleri (book-media.js) çalan kaydı buradan izler.
+    function announceState() {
+        window.dispatchEvent(new CustomEvent('rotakip:seri-state', {
+            detail: { series: state.playing.series, videoId: (player.exists() && currentItem()?.videoId) || '', playing: player.isPlaying(), loading: player.isPendingPlay() }
+        }));
+    }
+
     function renderToggle() {
         const { toggle } = state.elements;
+        announceState();
         const playing = player.isPlaying();
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
         toggle.disabled = !currentItem();
@@ -535,7 +544,13 @@
             player.load(item.videoId, { autoplay, startSeconds });
         } else {
             player.ensure(item.videoId, { startSeconds })
-                .catch(error => console.warn('Seri oynatıcısı hazırlanamadı:', error));
+                .catch(error => {
+                    console.warn('Seri oynatıcısı hazırlanamadı:', error);
+                    // Kullanıcı kapattıysa (dispose) çalan bölüm zaten temizlenmiştir.
+                    if (player.exists() || !isLoaded(series, index)) return;
+                    renderToggle();
+                    if (autoplay) ns.toast(TYPES[typeOf(series)].playError, 'error');
+                });
             if (autoplay) player.play();
             if (state.visible) player.attach(state.elements.slot);
         }
@@ -652,8 +667,10 @@
         const params = new URLSearchParams({ bolum: route.bolum });
         if (route.mod) params.set('mod', route.mod);
         const url = `${TAB_PATH}?${params.toString()}`;
+        // Kitap okurken açıldıysa sol üstteki ok kitaba döner (tefekkur-tab.js `ns.back`).
+        const historyState = currentPath() === LIBRARY_PATH ? { rotakipTefekkur: true } : undefined;
         if (currentPath() === TAB_PATH) ns.navigate(route);
-        else if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url);
+        else if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url, { historyState });
         else window.location.assign(url);
     }
 
@@ -745,6 +762,29 @@
         if (index === -1 || !state.visible || state.series !== series) return;
         if (!isLoaded(series, index)) playItem(series, index);
         else if (!player.isPlaying()) togglePlayback();
+    }
+
+    // Kitap okurken bölümün sesli okuması (`videoIds`: bölümün parçaları): seri sayfası açılmaz, kayıt köşedeki mini
+    // oynatıcıda çalar. Bölüm zaten yüklüyse duraklatır ya da sürdürür. Yarım kalan parçadan, yoksa dinlenmemiş ilk
+    // parçadan, hepsi dinlendiyse baştan başlar.
+    async function listen(series, videoIds) {
+        if (state.playing.series === series && videoIds.includes(currentItem()?.videoId)) {
+            togglePlayback();
+            if (!state.visible) player.dock();
+            return;
+        }
+        await loadData(typeOf(series));
+        const items = itemsOf(series);
+        const parts = videoIds.filter(videoId => items.some(item => item.videoId === videoId));
+        if (parts.length === 0) throw new Error('Bölümün kaydı bulunamadı');
+        const open = parts.filter(videoId => !entryOf(series, videoId)?.done);
+        const started = open.filter(videoId => entryOf(series, videoId)?.t > 0)
+            .sort((left, right) => entryOf(series, right).at - entryOf(series, left).at);
+        const target = started[0] || open[0] || parts[0];
+        state.series = series;
+        state.query = '';
+        playItem(series, items.findIndex(item => item.videoId === target));
+        if (!state.visible) player.dock();
     }
 
     // --- Menü ve paylaşım ---------------------------------------------------------------------
@@ -914,6 +954,7 @@
         },
         playCurrent,
         openItem,
+        listen,
         // Kâinat Kitabı'nın metni ile dersleri aynı dosyadadır.
         loadWindows() {
             return loadData('pencere');

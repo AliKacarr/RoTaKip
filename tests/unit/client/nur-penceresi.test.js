@@ -56,3 +56,15 @@ test('nur-penceresi: bozuk kayıt varsayılana döner', () => {
   [null, 'x', { v: 2 }, { v: 1, last: { videoId: 'a', baslik: 'b', mod: 'toString' }, items: { a: 1 } }]
     .forEach(raw => assert.deepEqual(plain(N.normalizeStore(raw)), empty));
 });
+
+test('nur-penceresi: kitaptan açılan bölüm yarım kalan, yoksa sıradaki videoyla başlar', () => {
+  const items = ['a', 'b', 'c'].map(videoId => ({ videoId }));
+  const pick = entries => N.resumeItem(items, entries)?.videoId;
+  const done = at => ({ t: 0, done: true, at });
+  assert.equal(pick({}), 'a');
+  assert.equal(pick({ a: { t: 40, done: false, at: 1 }, b: { t: 90, done: false, at: 2 } }), 'b');
+  assert.equal(pick({ b: done(2) }), 'c');
+  assert.equal(pick({ b: done(1), c: done(2) }), 'a');
+  assert.equal(pick({ a: done(1), b: done(2), c: done(3) }), 'a');
+  assert.equal(N.resumeItem([], {}), null);
+});

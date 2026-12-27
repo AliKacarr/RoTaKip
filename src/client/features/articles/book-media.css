@@ -1,0 +1,73 @@
+/* Bölüm başındaki, metni aşağı itmeyen "Dinle | İzle" satırı (book-media.js). Renkler okuma temasından gelir. */
+.book-media {
+  display: flex;
+  justify-content: center;
+  margin: -0.5em 0 0.7em;
+  color: var(--library-muted);
+  font: 400 14px/1.35 system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.library-reader.hides-media .book-media {
+  display: none;
+}
+
+.book-media button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.book-media button:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: -2px;
+}
+
+.book-media i {
+  color: var(--book-accent);
+  text-align: center;
+}
+
+.book-media-label {
+  color: var(--library-reader-text);
+  font-weight: 600;
+}
+
+.book-setting-row[data-book-media-links][hidden] {
+  display: none;
+}
+
+.book-media button + button {
+  position: relative;
+}
+
+.book-media button + button::before {
+  content: "";
+  position: absolute;
+  inset-block: 14px;
+  left: 0;
+  width: 1px;
+  background: var(--library-line);
+}
+
+.book-media .book-media-detail::before {
+  content: "·";
+  margin-right: 7px;
+}
+
+@media (hover: hover) {
+  .book-media button:hover {
+    background: var(--library-navigation-feedback);
+  }
+}

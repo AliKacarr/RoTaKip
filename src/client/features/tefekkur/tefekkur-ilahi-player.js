@@ -180,15 +180,15 @@
             };
         }
 
-        // Varsayılan konum sağ alttır; alt menü ekranın altındaysa (mobil) onun üstünde durur.
+        // Varsayılan konum sağ alttır; alt menü ekranın altındaysa (mobil) onun, kitap açıksa okuyucunun düğmelerinin üstünde durur.
         function defaultMiniPosition() {
             const rect = stage.getBoundingClientRect();
             let bottom = MINI_MARGIN;
-            const nav = document.getElementById('appNavigation');
-            if (nav) {
-                const navRect = nav.getBoundingClientRect();
-                if (navRect.height > 0 && navRect.top > window.innerHeight / 2) bottom = window.innerHeight - navRect.top + MINI_MARGIN;
-            }
+            const obstacles = [document.getElementById('appNavigation'), document.querySelector('.library-reader:not([hidden]) .book-shortcuts')];
+            obstacles.filter(Boolean).forEach(obstacle => {
+                const area = obstacle.getBoundingClientRect();
+                if (area.height > 0 && area.top > window.innerHeight / 2) bottom = window.innerHeight - area.top + MINI_MARGIN;
+            });
             return { left: edge.bounds().right - rect.width - MINI_MARGIN, top: window.innerHeight - rect.height - bottom };
         }
 
@@ -400,6 +400,8 @@
                             const frame = player.getIframe();
                             frame.classList.add('tefekkur-ilahi-frame-element');
                             frame.title = frameTitle;
+                            // Video gelince mini oynatıcının boyu değişebilir; altındaki düğmelere taşmasın.
+                            applyMiniPosition();
                             // Hazır olmadan önce başka bir video istendiyse o hazırlanır.
                             const changed = currentVideoId && (currentVideoId !== videoId || currentStart !== initialStart);
                             if (pendingPlay) {
@@ -565,6 +567,8 @@
         window.addEventListener('resize', () => {
             if (mode === 'mini') applyMiniPosition();
         });
+        // Alt menü ile kitabın alt düğmeleri farklı yüksekliktedir; sekme değişince varsayılan yer yeniden hesaplanır.
+        window.addEventListener('rotakip:primary-content-ready', applyMiniPosition);
 
         return api;
     }

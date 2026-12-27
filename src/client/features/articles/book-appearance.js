@@ -58,6 +58,7 @@
             latinFonts: { ...data.latinFonts },
             arabicFont: data.arabicFont || 'Osman Taha',
             colors: data.colors === true,
+            media: data.media !== false,
             quick: data.quick === true,
             automatic: data.automatic !== false,
             brightness: integer(data.brightness, 5, 100, 55),
@@ -114,6 +115,9 @@
             range.value = settings.brightness;
             range.disabled = settings.automatic;
             checked(root.querySelector('[data-book-auto]'), settings.automatic);
+            const media = root.querySelector('[data-book-media-links]');
+            media.hidden = !library.media.supports(slug());
+            checked(media, settings.media);
         }
 
         function brightness() {
@@ -126,6 +130,7 @@
             host.classList.toggle('is-dark', themes.indexOf(settings.theme) >= themes.indexOf('gece'));
             host.classList.toggle('has-colors', settings.colors);
             host.classList.toggle('has-glossary', settings.quick);
+            host.classList.toggle('hides-media', !settings.media);
             pressed(host.querySelector('[data-reader-tool="colors"]'), settings.colors);
             pressed(host.querySelector('[data-reader-tool="glossary"]'), settings.quick);
             host.style.setProperty('--reader-font-scale', settings.latin / 20);
@@ -229,6 +234,7 @@
             if (bookTheme) update('theme', bookTheme);
             else if (button.matches('[data-book-appearance]')) open();
             else if (button.matches('[data-book-colors]')) update('colors', !settings.colors);
+            else if (button.matches('[data-book-media-links]')) update('media', !settings.media, true);
             else if (button.matches('[data-book-auto]')) update('automatic', !settings.automatic);
             else if (group) update(group.dataset.layout, [...group.children].indexOf(button), true);
             else if (size) {

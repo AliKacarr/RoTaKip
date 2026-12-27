@@ -88,6 +88,17 @@
         };
     }
 
+    // Bir bölüm açılınca başlayacak video: en son izleneni yarımsa o, bittiyse sıradaki izlenmemişi; hiç izlenmediyse ya da
+    // hepsi izlendiyse ilki.
+    function resumeItem(items, entries) {
+        const entryOf = item => entries[item.videoId];
+        const latest = items.filter(entryOf).sort((left, right) => entryOf(right).at - entryOf(left).at)[0];
+        if (!latest) return items[0] || null;
+        if (!entryOf(latest).done || entryOf(latest).t > 0) return latest;
+        const isOpen = item => !entryOf(item)?.done;
+        return items.slice(items.indexOf(latest) + 1).find(isOpen) || items.find(isOpen) || items[0];
+    }
+
     ns.nurProgress = Object.freeze({
         DEFAULT_TAB,
         MAX_ITEMS,
@@ -99,6 +110,7 @@
         normalizeStore,
         parentOf,
         remember,
+        resumeItem,
         routeFor,
         tabOf,
         topOf

@@ -999,6 +999,8 @@ window.navigateRoTaKip = (path, { historyState } = {}) => {
   if (isSameOkumalarView(url)) return window.RoTaKipOkumalarSections.navigate(url);
   return navigate(url, { historyState });
 };
+// Sekmeyi açmadan arka planda hazırlar (ör. Kitaplık okuyucusundaki "Dinle" Tefekkür'ün oynatıcısını kullanır).
+window.prepareRoTaKipTab = name => warmGlobalTab(ROUTES[name]);
 window.refreshRoTaKipRoute = () => navigate(new URL(window.location.href), { fromPopState: true });
 
 async function start() {

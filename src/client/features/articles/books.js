@@ -429,6 +429,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.tools = window.RoTaKipBookTools.create(this, MUSHAF_PAGE_COUNT);
             this.searchBar = window.RoTaKipBookSearchBar?.create(this) || null;
             this.search = window.RoTaKipLibrarySearch?.create(this) || null;
+            this.media = window.RoTaKipBookMedia.create(this);
             this.appearance = appearance.create(this, () => writeJson(SETTINGS_KEY, this.settings));
             this.appearance.apply();
 
@@ -1208,6 +1209,10 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 && reader.currentAyah === (route.ayet || 1);
             this.manager.setView('book-reader', options);
             if (resuming && (samePage || sameSure) && this.readerBody.childElementCount) {
+                // Başka sekmeden dönüş: tarayıcı kaydırmayı her zaman geri getirmez, sayfa başta kalınca okunan yer kaybolurdu.
+                const returning = !reader.onScroll && reader.scrollTop !== undefined;
+                if (returning && reader.width === this.readerBody.clientWidth) window.scrollTo({ top: reader.scrollTop, left: 0, behavior: 'auto' });
+                else if (returning) this.restoreReadingLine();
                 this.attachReader();
                 return true;
             }
@@ -1224,7 +1229,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.readerTitle.textContent = '';
             this.readerSubtitle.textContent = '';
             try {
-                const book = await this.loadBook(route.slug);
+                const [book] = await Promise.all([this.loadBook(route.slug), this.media.load(route.slug)]);
                 if (sequence !== this.sequence) return false;
                 // Yalnız kitap adı verilmişse kaldığı yere (yoksa başa) yönlenilir.
                 const target = route.page || route.sure ? route : startRoute(book);
@@ -1395,6 +1400,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 const message = book.unit === 'bab' ? 'Bu bölümde metin bulunamadı.' : 'Bu sayfa baskıda boştur.';
                 page.appendChild(el('p', 'library-page-empty', message));
             }
+            this.media.render(page, section, book.slug);
             return page;
         }
 
@@ -1709,6 +1715,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                         this.restoreReadingLine();
                         return;
                     }
+                    Object.assign(reader, { scrollTop: window.scrollY, width });
                     this.tools.onScroll();
                     if (reader.kind === 'kuran') {
                         this.updateKuranPosition();
@@ -1756,7 +1763,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 else last = middle;
             }
             const number = Number(page.dataset.page);
-            const block = items[first].dataset.block;
+            // Dinle / İzle satırının numarası yoktur; önündeki metin parçası sayılır.
+            const block = (items[first].dataset.bookMediaUnit ? items[first - 1] : items[first])?.dataset.block;
             const step = block === undefined ? null : Number(block) + 1;
             if (number !== this.reader.currentPage || step !== this.reader.step) this.updateReaderPosition(number, step);
         }
@@ -2212,6 +2220,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             }
             if (target.closest('.book-appearance, #libraryReaderSettings') && this.appearance.handleClick(target)) return;
             if (!target.closest('[data-view="book-reader"]')) return;
+            if (this.media.handleClick(target)) return;
             if (this.tools.handleClick(event)) return;
 
             const footnote = target.closest('button[data-footnote]');

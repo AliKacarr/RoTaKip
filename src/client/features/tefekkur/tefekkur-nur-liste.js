@@ -10,6 +10,7 @@
     const API_URL = '/api/tefekkur/nur-penceresi/videolar';
     const TAB_PATH = '/tefekkur';
     const VIDEOS_PATH = '/videolar';
+    const LIBRARY_PATH = '/kitaplik';
     const SAVE_EVERY_MS = 5000;
     const TICK_EVERY_MS = 1000;
     const AUTO_NEXT_DELAY_MS = 3000;
@@ -23,6 +24,7 @@
     const SKELETON_ROWS = 6;
     const SKELETON_MORE_ROWS = 2;
     const TAG_BONES = [130, 100].map(width => `<span class="tefekkur-nur-skeleton" aria-hidden="true"><span class="tefekkur-nur-bone is-chip" style="width:${width}px"></span></span>`).join('');
+    const PLAY_ERROR = 'Video açılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
     const LOAD_ERROR = 'Videolar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.';
 
     const player = ns.createStage({
@@ -63,7 +65,9 @@
         errorStreak: 0,
         openedAt: 0,
         // `open()` ile istenen video; açılan liste ona kadar iner.
-        pendingTarget: ''
+        pendingTarget: '',
+        // `prepareSection()` ile hazırlanan liste ve video; liste ekrana gelince çalar.
+        queued: null
     };
 
     function queryElements() {
@@ -455,7 +459,13 @@
             player.load(item.videoId, { autoplay: true, startSeconds });
         } else {
             player.ensure(item.videoId, { startSeconds })
-                .catch(error => console.warn('Nur Penceresi oynatıcısı hazırlanamadı:', error));
+                .catch(error => {
+                    console.warn('Nur Penceresi oynatıcısı hazırlanamadı:', error);
+                    // Kullanıcı kapattıysa ya da başka video seçtiyse bildirilmez.
+                    if (player.exists() || !isPlayingItem(item)) return;
+                    renderToggle();
+                    if (state.visible) ns.toast(PLAY_ERROR, 'error');
+                });
             player.play();
         }
         renderDeck();
@@ -569,7 +579,9 @@
         const params = new URLSearchParams({ bolum: route.bolum, mod: route.mod });
         if (route.ara) params.set('ara', route.ara);
         const url = `${TAB_PATH}?${params.toString()}`;
-        if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url);
+        // Kitap okurken açıldıysa sol üstteki ok kitaba döner (tefekkur-tab.js `ns.back`).
+        const historyState = currentPath() === LIBRARY_PATH ? { rotakipTefekkur: true } : undefined;
+        if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url, { historyState });
         else window.location.assign(url);
     }
 
@@ -618,6 +630,28 @@
         const opened = ns.navigate(route);
         playItem(state.list, item);
         return opened;
+    }
+
+    // Kitaplık'taki "İzle": bölümün listesi sayfa açılmadan iner; sayfa, videosu seçilmiş ve çalarken açılır.
+    async function prepareSection(category) {
+        const { last } = state.store;
+        state.filter = '';
+        const list = listFor(N.routeFor(category), '', last?.mod === category ? last.videoId : '');
+        if (list.items.length === 0) await loadPage(list);
+        const item = N.resumeItem(list.items, state.store.items);
+        state.queued = item && { list, item };
+    }
+
+    function playQueued({ list, item }) {
+        if (state.list !== list) return;
+        if (!isPlayingItem(item) || !player.exists()) {
+            playItem(list, item);
+            return;
+        }
+        // Bölümün videosu zaten köşede: baştan yüklenmez, sürer.
+        state.playing.list = list;
+        renderDeck();
+        if (!player.isPlaying()) player.play();
     }
 
     // --- Menü, süzgeç ve paylaşım -------------------------------------------------------------
@@ -759,12 +793,17 @@
         show(route) {
             const target = state.pendingTarget || '';
             state.pendingTarget = '';
-            return show(route, { target });
+            const { queued } = state;
+            state.queued = null;
+            const shown = show(route, { target });
+            if (queued) playQueued(queued);
+            return shown;
         },
         hide,
         leaveTab,
         dispose,
         open,
+        prepareSection,
         rowHtml,
         skeletonRows,
         textBone,

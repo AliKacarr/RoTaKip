@@ -1235,20 +1235,21 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 }
 
 /* Risale'de üst uç: görünür olunca önceki sayfalar yüklenir (düğme yok). Yüksekliği sabittir; yüklenirken
-   ortasında küçük bir dönen halka görünür. */
+   küçük bir dönen halka çıkar. Sayfa açılınca ucun yalnız son 12 pikseli üst çubuğun altından görünür (books.js
+   scrollToElement); halka üste yaslıdır ki orada yarım görünmesin, yalnız yukarı kaydırınca ortaya çıksın. */
 .library-reader-edge {
   position: relative;
   height: 1px;
 }
 
 .library-reader-edge.has-more {
-  height: 36px;
+  height: 40px;
 }
 
 .library-reader-edge.is-loading::after {
   content: '';
   position: absolute;
-  top: 8px;
+  top: 0;
   left: 50%;
   width: 18px;
   height: 18px;

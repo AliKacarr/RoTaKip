@@ -13,7 +13,8 @@ const SEARCH_WARM_DELAY_MS = 5000;
 
 function registerBookRoutes(app, {
   bookService = createBookService({ getCollection: getContentCollection }),
-  bookSearchService = createBookSearchService({ getCollection: getContentCollection, bookService })
+  bookSearchService = createBookSearchService({ getCollection: getContentCollection, bookService }),
+  getBookMedia = async () => null
 } = {}) {
   // İlk arama dizinin kurulmasını beklemesin: metinler sunucu açılınca belleğe alınır.
   onDatabaseReady(() => {
@@ -98,6 +99,18 @@ function registerBookRoutes(app, {
       return res.json({ success: true, book });
     } catch (error) {
       return respondWithFailure(res, error, 'Kitap yüklenirken hata:');
+    }
+  });
+
+  // Bölümlerin sesli okuması ve ders videoları (book-media.service.js).
+  app.get('/api/books/:slug/media', async (req, res) => {
+    try {
+      const media = await getBookMedia(req.params.slug);
+      if (!media) return notFound(res);
+      res.setHeader('Cache-Control', LIST_CACHE_CONTROL);
+      return res.json({ success: true, media });
+    } catch (error) {
+      return respondWithFailure(res, error, 'Kitabın ses ve videoları yüklenirken hata:');
     }
   });
 

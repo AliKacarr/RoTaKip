@@ -197,6 +197,11 @@ function createNurPenceresiService({ getCollection, listLecturerPhotos = readLec
         : order(left.anahtar) - order(right.anahtar)));
   }
 
+  // Bir kitabın bölümleri ve video sayıları (Kitaplık okuyucusundaki "İzle" bağlantıları).
+  async function listNurSections(book) {
+    return subcategories(await loadCatalog(), `kitap.${book}`, '');
+  }
+
   // Videonun altında gösterilen etiketler: alt başlık varsa yalnız en alttaki, bir üstünün adıyla ("Sözler · Birinci Söz").
   function tagsOf(catalog, video) {
     return TURLER.flatMap(type => video.kategoriler
@@ -254,7 +259,7 @@ function createNurPenceresiService({ getCollection, listLecturerPhotos = readLec
     };
   }
 
-  return { getNurOverview, listNurVideos };
+  return { getNurOverview, listNurSections, listNurVideos };
 }
 
 module.exports = {

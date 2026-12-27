@@ -140,6 +140,11 @@ body.auth-gate-open .app-navigation {
   min-height: 44px;
 }
 
+/* Uygulamadaki düğmenin (.auth-gate-google-native) yüksekliği. */
+.auth-gate-google.is-native {
+  min-height: 52px;
+}
+
 /* Google düğmesi (harici betik) hazır olunca yumuşakça belirir; yer min-height ile ayrılı olduğundan sayfa kaymaz. */
 .auth-gate-google > * {
   animation: auth-gate-fade-in 0.4s ease both;

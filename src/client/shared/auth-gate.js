@@ -178,6 +178,8 @@
     // Google düğmesini kapsayıcıya kurar; kimlik gelince onCredential(idToken) çağrılır.
     // Google yapılandırılmamışsa ya da yüklenemezse false döner.
     async function setupGoogle(container, onCredential = finishGoogle, onError = message => showError(message, container)) {
+        // Uygulamadaki düğme daha yüksektir: yeri, ayar beklenmeden (ilk karede) ayrılır.
+        container.classList.toggle('is-native', Boolean(window.isNativeApp?.()));
         const clientId = await loadGoogleConfig();
         if (!clientId) {
             container.closest('.auth-gate-google-area')?.setAttribute('hidden', '');

@@ -890,12 +890,6 @@ a.sayfam-row:focus-visible {
   font-size: 15px;
 }
 
-.sayfam-google-button {
-  display: flex;
-  justify-content: center;
-  min-height: 44px;
-}
-
 /* ---------- İstatistiklerim (sayfam-stats.js) ---------- */
 .sayfam-stats-body {
   display: flex;

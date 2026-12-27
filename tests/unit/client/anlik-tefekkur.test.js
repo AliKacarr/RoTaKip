@@ -45,7 +45,7 @@ test('anlık tefekkür: gün boyunca aynı, sonraki açılışta sıradaki; aç�
   assert.equal(anlik.isKey('<script>'), false);
 });
 
-test('hediyeler: kutu açılana kadar kapalı, yeniden verilince yine kapalı; en yenisi başta listelenir', () => {
+test('hediyeler: kutu açılana kadar kapalı, yeniden verilince yine kapalı; eskiden yeniye listelenir', () => {
   assert.equal(anlik.isWrapped(undefined), true);
   assert.equal(anlik.isWrapped({ gun: '2026-12-26' }), true);
   assert.equal(anlik.isWrapped({ gun: '2026-12-26', acildi: '2026-12-26' }), false);
@@ -53,7 +53,7 @@ test('hediyeler: kutu açılana kadar kapalı, yeniden verilince yine kapalı; e
   assert.equal(anlik.isWrapped({ gun: '2027-02-10', acildi: '2026-12-26' }), true);
   const [first, second, third] = items;
   const gifts = { [first.key]: { gun: '2026-12-26', acildi: '2026-12-26' }, [second.key]: { gun: '2026-12-27' }, [third.key]: { gun: '2026-12-27' }, olmayan: { gun: '2026-12-28' } };
-  assert.deepEqual(Array.from(anlik.giftList(items, gifts), ({ item }) => item.key), [third.key, second.key, first.key]);
+  assert.deepEqual(Array.from(anlik.giftList(items, gifts), ({ item }) => item.key), [first.key, second.key, third.key]);
   assert.equal(anlik.giftList(items, {}).length, 0);
   const full = Object.fromEntries(items.map(({ key }) => [key, { gun: '2026-12-26', acildi: '2026-12-26' }]));
   assert.ok(Buffer.byteLength(JSON.stringify(full)) < ACCOUNT_DATA_LIMITS['tefekkur-hediyeler'] / 2);
