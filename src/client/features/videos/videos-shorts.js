@@ -45,7 +45,7 @@
         // eylemler videonun sağında ayrı bir sütundur; telefon/tablette (≤1023px) ikisi de çerçevenin üstüne biner.
         return `<article class="videos-short" data-video-id="${id}" data-index="${index}" aria-label="${ns.escape(video.title)}">
             <div class="videos-short-frame">
-                <img class="videos-short-poster" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">
+                <img class="videos-short-poster ${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">
                 <button type="button" class="videos-short-toggle" data-action="short-toggle" aria-label="Oynat veya duraklat"></button>
                 <span class="videos-short-state" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
                 <span class="videos-short-speed" aria-hidden="true">2x <i class="fa-solid fa-forward"></i></span>

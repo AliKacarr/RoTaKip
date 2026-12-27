@@ -97,6 +97,16 @@
   opacity: 0.45;
 }
 
+/* Kaydı beklenen değerler: gelene kadar gizli ya da soluk durur, gelince yalnız saydamlıkla açılır
+   (shared/third-party.js, `drawWithReveal`). */
+.ok-stats-card [data-reveal-from="0"].is-pending {
+  visibility: hidden;
+}
+
+.ok-stats-card [data-reveal-from="0.45"].is-pending {
+  opacity: 0.45;
+}
+
 .ok-empty {
   margin: 0;
   padding: 24px 0;
@@ -461,10 +471,6 @@ button.ok-cal-cell:focus-visible {
   justify-content: center;
 }
 
-.ok-habit-calendar.is-loading .ok-cal-grid:not(.ok-cal-weekdays) {
-  opacity: 0.45;
-}
-
 .ok-habit-calendar.is-stepping .ok-cal-grid:not(.ok-cal-weekdays),
 .ok-habit-calendar.is-stepping .ok-habit-month-label {
   animation: ok-cal-step 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -823,13 +829,6 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   width: calc(var(--ok-tracker-mark) - 10px);
   height: calc(var(--ok-tracker-mark) - 10px);
   background: #eceef3;
-  animation: ok-tracker-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes ok-tracker-pulse {
-  50% {
-    opacity: 0.45;
-  }
 }
 
 .ok-tracker-foot {
@@ -1071,6 +1070,11 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   margin: 0;
   padding: 0;
   list-style: none;
+  transition: opacity 0.2s ease;
+}
+
+.ok-rank-list.is-waiting {
+  opacity: 0.45;
 }
 
 .ok-rank-row {
@@ -1279,8 +1283,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 
 @media (prefers-reduced-motion: reduce) {
   .ok-habit-calendar.is-stepping .ok-cal-grid:not(.ok-cal-weekdays),
-  .ok-habit-calendar.is-stepping .ok-habit-month-label,
-  .ok-tracker-cell.is-loading .ok-tracker-mark {
+  .ok-habit-calendar.is-stepping .ok-habit-month-label {
     animation: none;
   }
 

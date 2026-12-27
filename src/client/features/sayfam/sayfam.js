@@ -9,17 +9,6 @@
 
     const DEFAULT_IMAGE = '/images/default.png';
     const DEFAULT_GROUP_IMAGE = '/images/open-book.webp';
-    // Gruplar sayfasındaki .group-avatar ile aynı: görsel gelene kadar gri, kayan ışıklı, kesik çizgili kutu;
-    // yüklenince (ya da bozuksa varsayılana geçince) yer tutucu sınıfı kalkar.
-    const GROUP_IMAGE_EVENTS = `onerror="this.onerror=null;this.classList.remove('sayfam-group-image-loading');this.src='${DEFAULT_GROUP_IMAGE}'"`;
-    // Bir kez yüklenen grup görselleri liste yeniden çizilince yer tutucu efektine (kayan ışık, kesik çizgi) dönmez.
-    const loadedGroupImages = new Set();
-    document.addEventListener('load', event => {
-        const image = event.target;
-        if (!(image instanceof HTMLImageElement) || !image.classList.contains('sayfam-group-image')) return;
-        image.classList.remove('sayfam-group-image-loading');
-        if (image.dataset.src) loadedGroupImages.add(image.dataset.src);
-    }, true);
     let initialized = false;
     let groupDetails = new Map();
     let groupDetailsPromise = null;
@@ -36,8 +25,7 @@
     // Grubun görseli yoksa varsayılan açık kitap görseli (open-book.webp) gösterilir.
     function groupImageHtml(_name, image) {
         const src = image || DEFAULT_GROUP_IMAGE;
-        const loading = loadedGroupImages.has(src) ? '' : ' sayfam-group-image-loading';
-        return `<img class="sayfam-group-image${loading}" src="${escapeHtml(src)}" data-src="${escapeHtml(src)}" alt="" width="48" height="48" loading="lazy" ${GROUP_IMAGE_EVENTS}>`;
+        return `<img class="sayfam-group-image sayfam-photo ${window.photoFadeClass(src)}" src="${escapeHtml(src)}" data-src="${escapeHtml(src)}" alt="" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">`;
     }
 
     function imageUrl(value) {
@@ -60,10 +48,10 @@
         const number = value => (Number(value) || 0).toLocaleString('tr-TR');
         const unitOf = group => (group.amountType === 'dakika' ? 'dk' : 'sayfa');
         // Seri kutusu düğmedir: Zinciri Kırma panelini açar (sayfam-streak.js).
-        const item = (icon, value, label, color, groupName = '', extraClass = '', attrs = '') => {
+        const item = (name, icon, value, label, color, groupName = '', extraClass = '', attrs = '') => {
             const tag = attrs ? 'button' : 'div';
             return `
-            <${tag} class="sayfam-profile-stat${extraClass}" style="--stat-color:${color}"${attrs ? ` type="button" ${attrs}` : ''}>
+            <${tag} class="sayfam-profile-stat${extraClass}" data-reveal="${name}" style="--stat-color:${color}"${attrs ? ` type="button" ${attrs}` : ''}>
                 <i class="${icon}" aria-hidden="true"></i>
                 <strong>${value}</strong>
                 <span>${label}</span>
@@ -71,9 +59,9 @@
             </${tag}>`;
         };
         // Sayılar gelene kadar kutunun aynı boyda yer tutucusu: kart sonradan uzayıp alttakileri itmez.
-        // İçindeki yazılar yalnız boyu tutar, CSS ile gizlidir.
-        const pendingItem = (icon, label, { extraClass = '', groupLine = true } = {}) => `
-            <div class="sayfam-profile-stat is-pending${extraClass}" aria-hidden="true">
+        // Kutunun rengi baştan görünür; içindeki yazılar yalnız boyu tutar, sayılar gelince yumuşakça açılır (drawWithReveal).
+        const pendingItem = (name, icon, label, color, { extraClass = '', groupLine = true } = {}) => `
+            <div class="sayfam-profile-stat is-pending${extraClass}" data-reveal="${name}" style="--stat-color:${color}" aria-hidden="true">
                 <i class="${icon}"></i>
                 <strong>000 sayfa</strong>
                 <span>${label}</span>
@@ -85,13 +73,13 @@
             const total = stats()?.topGroup('totalAmount');
             if (month?.me && total?.me) {
                 items.push(
-                    item('fa-regular fa-calendar', `${number(month.me.monthAmount)} ${unitOf(month)}`, 'Bu ay en çok', 'var(--sf-accent)', month.groupName),
-                    item('fa-solid fa-book-open', `${number(total.me.totalAmount)} ${unitOf(total)}`, 'Toplam en çok', '#16a34a', total.groupName)
+                    item('month', 'fa-regular fa-calendar', `${number(month.me.monthAmount)} ${unitOf(month)}`, 'Bu ay en çok', 'var(--sf-accent)', month.groupName),
+                    item('total', 'fa-solid fa-book-open', `${number(total.me.totalAmount)} ${unitOf(total)}`, 'Toplam en çok', '#16a34a', total.groupName)
                 );
             } else if (stats()?.isPending()) {
                 items.push(
-                    pendingItem('fa-regular fa-calendar', 'Bu ay en çok'),
-                    pendingItem('fa-solid fa-book-open', 'Toplam en çok')
+                    pendingItem('month', 'fa-regular fa-calendar', 'Bu ay en çok', 'var(--sf-accent)'),
+                    pendingItem('total', 'fa-solid fa-book-open', 'Toplam en çok', '#16a34a')
                 );
             }
         }
@@ -99,8 +87,8 @@
         // kartın sağ üstündeki rozet (profileStreakBadgeHtml); telefonda bu kutu CSS ile gizlenir.
         const streak = loginStreakValue(current.account);
         const onlyStreak = !items.length;
-        if (streak > 0) items.push(item('fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak', 'data-sayfam-streak aria-haspopup="dialog"'));
-        else if (isLoginStreakPending(current.account)) items.push(pendingItem('fa-solid fa-fire', 'Giriş serisi', { extraClass: ' is-streak', groupLine: false }));
+        if (streak > 0) items.push(item('streak', 'fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak', 'data-sayfam-streak aria-haspopup="dialog"'));
+        else if (isLoginStreakPending(current.account)) items.push(pendingItem('streak', 'fa-solid fa-fire', 'Giriş serisi', '#f97316', { extraClass: ' is-streak', groupLine: false }));
         return items.length ? `<div class="sayfam-profile-stats${onlyStreak ? ' is-streak-only' : ''}">${items.join('')}</div>` : '';
     }
 
@@ -110,7 +98,7 @@
         const streak = loginStreakValue(user);
         if (streak <= 0 && isLoginStreakPending(user)) {
             return `
-            <div class="sayfam-profile-streak is-pending" aria-hidden="true">
+            <div class="sayfam-profile-streak is-pending" data-reveal="streak-badge" aria-hidden="true">
                 <i class="fa-solid fa-fire"></i>
                 <strong>0 gün seri</strong>
             </div>`;
@@ -118,7 +106,7 @@
         if (streak <= 0) return '';
         const label = `${streak.toLocaleString('tr-TR')} günlük giriş serisi`;
         return `
-            <button type="button" class="sayfam-profile-streak" title="${label}" aria-label="${label}" aria-haspopup="dialog" data-sayfam-streak>
+            <button type="button" class="sayfam-profile-streak" data-reveal="streak-badge" title="${label}" aria-label="${label}" aria-haspopup="dialog" data-sayfam-streak>
                 <i class="fa-solid fa-fire" aria-hidden="true"></i>
                 <strong>${streak.toLocaleString('tr-TR')} gün seri</strong>
                 <i class="fa-solid fa-chevron-right sayfam-profile-streak-arrow" aria-hidden="true"></i>
@@ -337,13 +325,15 @@
         }
         window.setHtmlKeepingImages(list, groups.map(group => {
             const detail = groupDetails.get(group.groupId);
+            // Özet gelene kadar satırın alt yazısı yer tutar, görünmez; önce "Grup" yazıp sonra değişmez.
+            const waiting = group.active && stats()?.isPending();
             const role = group.authority === 'admin' ? '<span class="sayfam-badge">Yönetici</span>' : '';
             return `
                 <a class="sayfam-row sayfam-group-row${group.active ? '' : ' is-passive'}" href="/grup/${encodeURIComponent(group.groupId)}/" data-sayfam-route ${group.active ? '' : 'data-passive="true"'}>
                     ${groupImageHtml(group.groupName, group.groupImage || detail?.groupImage)}
                     <span class="sayfam-row-text">
                         <strong>${escapeHtml(group.groupName)} ${role}</strong>
-                        <small>${groupMetaHtml(group, detail)}</small>
+                        <small data-reveal="group-${escapeHtml(group.groupId)}"${waiting ? ' class="is-pending"' : ''}>${groupMetaHtml(group, detail)}</small>
                     </span>
                     <i class="fa-solid fa-chevron-right sayfam-row-chevron" aria-hidden="true"></i>
                 </a>`;
@@ -444,9 +434,11 @@
 
     function render() {
         const current = account() ? account().current() : { account: null, groups: [] };
-        renderProfile(current);
-        renderPending();
-        renderGroups(current);
+        window.drawWithReveal(page(), () => {
+            renderProfile(current);
+            renderPending();
+            renderGroups(current);
+        });
         stats()?.render(current);
     }
 
@@ -584,7 +576,7 @@
                 <input type="text" name="name" maxlength="40" autocomplete="name" value="${escapeHtml(user.name || '')}">
             </label>
             <p class="sayfam-form-label">Hazır avatarlar</p>
-            <div class="sayfam-avatar-grid" aria-label="Hazır avatarlar" aria-busy="true">${'<span class="sayfam-avatar-option sayfam-skeleton" aria-hidden="true"></span>'.repeat(12)}</div>
+            <div class="sayfam-avatar-grid" aria-label="Hazır avatarlar" aria-busy="true">${'<span class="sayfam-avatar-option" aria-hidden="true"></span>'.repeat(12)}</div>
             <p class="sayfam-form-message" role="alert" hidden></p>
             <button type="submit" class="sayfam-submit">Kaydet</button>`;
         const sheet = openSheet({ title: 'Profili düzenle', content: form });

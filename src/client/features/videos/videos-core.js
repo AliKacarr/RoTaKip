@@ -226,6 +226,17 @@
         return handle || String(channelName || '').trim();
     };
 
+    // Küçük resimler ve kanal resimleri inene kadar görünmez (kutuları boş durur), inince yalnız saydamlıkla açılır.
+    ns.fadeClass = src => window.photoFadeClass(src);
+
+    // Yer tutucuların yerine gelen içerik yumuşakça açılsın diye kaba kısa süre `is-revealing` verilir (videos-base.css).
+    // Efekt bitince sınıf kalkar: içerik art arda çizilirse açılış kesilmez, sonraki çizimlerde de tekrarlanmaz.
+    const REVEAL_CLASS_MS = 600;
+    ns.markRevealing = function markRevealing(container) {
+        container.classList.add('is-revealing');
+        window.setTimeout(() => container.classList.remove('is-revealing'), REVEAL_CLASS_MS);
+    };
+
     ns.avatarHtml = function avatarHtml(channelId, channelName, className = '') {
         const channel = ns.channels.get(channelId);
         const name = (channel?.name || channelName || '').trim();
@@ -233,7 +244,7 @@
         const initial = ns.escape((name.replace(/^[^\p{L}\p{N}]+/u, '').charAt(0) || '?').toLocaleUpperCase('tr'));
         const classes = `videos-avatar ${className}`.trim();
         if (logo) {
-            return `<span class="${classes}" aria-hidden="true"><img src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="videos-avatar-initial">${initial}</span></span>`;
+            return `<span class="${classes}" aria-hidden="true"><img class="${ns.fadeClass(logo)}" src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="videos-avatar-initial">${initial}</span></span>`;
         }
         return `<span class="${classes}" aria-hidden="true" style="--avatar-hue:${channelHue(channelId)}"><span class="videos-avatar-initial">${initial}</span></span>`;
     };
@@ -243,7 +254,7 @@
         const initial = ns.escape((String(name || '').replace(/^[^\p{L}\p{N}]+/u, '').charAt(0) || '?').toLocaleUpperCase('tr'));
         const classes = `videos-avatar ${className}`.trim();
         const logo = ns.safeLogoUrl(image);
-        const img = logo ? `<img src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        const img = logo ? `<img class="${ns.fadeClass(logo)}" src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
         return `<span class="${classes}" aria-hidden="true" style="--avatar-hue:${channelHue(seed || name)}">${img}<span class="videos-avatar-initial">${initial}</span></span>`;
     };
 

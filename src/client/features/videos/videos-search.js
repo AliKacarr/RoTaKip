@@ -198,7 +198,7 @@
         const isHistory = row.kind === 'history';
         const text = ns.escape(row.text);
         const thumb = isHistory && row.thumb
-            ? `<img class="videos-search-item-thumb" src="${ns.escape(ns.thumbnailUrl(row.thumb, 'mqdefault'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+            ? `<img class="videos-search-item-thumb ${ns.fadeClass(ns.thumbnailUrl(row.thumb, 'mqdefault'))}" src="${ns.escape(ns.thumbnailUrl(row.thumb, 'mqdefault'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
             : '';
         const remove = isHistory
             ? `<button type="button" class="videos-search-item-remove" data-search-remove tabindex="-1" aria-label="${text} aramasını geçmişten kaldır"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`
@@ -662,7 +662,7 @@
         if (ns.channels.has(channel.id)) return ns.avatarHtml(channel.id, channel.name, className);
         const logo = ns.safeLogoUrl(channel.logo);
         const initial = ns.escape((String(channel.name || '').replace(/^[^\p{L}\p{N}]+/u, '').charAt(0) || '?').toLocaleUpperCase('tr'));
-        const image = logo ? `<img src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        const image = logo ? `<img class="${ns.fadeClass(logo)}" src="${ns.escape(logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
         return `<span class="videos-avatar ${className}" aria-hidden="true">${image}<span class="videos-avatar-initial">${initial}</span></span>`;
     }
 
@@ -705,7 +705,7 @@
         const snippet = video.snippet ? `<p class="videos-search-snippet">${snippetHtml(video.snippet, query)}</p>` : '';
         return `<article class="videos-search-result" data-video-id="${id}" data-channel-id="${channelId}">
             <a class="videos-search-thumb" href="${href}" data-open-video="${id}" aria-label="${title}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                 ${ns.durationBadgeHtml(video)}
                 ${ns.progressHtml(video.id)}
             </a>
@@ -744,7 +744,7 @@
         const meta = [ns.formatViews(video.views), date].filter(Boolean).map(part => ns.escape(part)).join(' · ');
         return `<div class="videos-search-end-tile" data-video-id="${id}" data-channel-id="${ns.escape(video.channelId)}">
             <a class="videos-search-end-thumb" href="${href}" data-open-short="${id}" aria-label="${title}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" decoding="async" referrerpolicy="no-referrer">
                 ${isNewShort(video) ? '<span class="videos-search-end-new">Yeni</span>' : ''}
             </a>
             <div class="videos-search-end-caption">
@@ -760,7 +760,7 @@
         const title = ns.escape(video.title);
         return `<div class="videos-short-tile is-library" data-video-id="${id}" data-channel-id="${ns.escape(video.channelId)}">
             <a class="videos-short-tile-link" href="${ns.escape(ns.shortsUrl(video.id))}" data-open-short="${id}" aria-label="${title}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                 <span class="videos-short-tile-caption">
                     <span class="videos-short-tile-title">${title}</span>
                     ${video.views ? `<span class="videos-short-tile-meta">${ns.escape(ns.formatViews(video.views))}</span>` : ''}
@@ -1271,6 +1271,7 @@
             // Aynı sorguda tür çipi değişince çip satırı yeniden kurulmaz: yatay kaydırma konumu korunur, yalnız seçim işareti ve sonuçlar güncellenir.
             const chips = this.container.querySelector('.videos-search-types');
             const body = this.container.querySelector('.videos-search-body');
+            const waited = !this.state.loading && Boolean(body?.querySelector('.videos-search-result.is-skeleton'));
             const shownQuery = this.container.querySelector('.videos-search-query-text span')?.textContent;
             if (chips && body && shownQuery === this.state.query) {
                 chips.querySelectorAll('[data-search-type]').forEach(chip => {
@@ -1279,9 +1280,11 @@
                     chip.setAttribute('aria-pressed', String(selected));
                 });
                 body.innerHTML = this.bodyHtml();
+                if (waited) ns.markRevealing(body);
                 return;
             }
             this.container.innerHTML = `${this.headHtml()}<div class="videos-search-body">${this.bodyHtml()}</div>`;
+            if (waited) ns.markRevealing(this.container.querySelector('.videos-search-body'));
         },
 
         renderStatus() {

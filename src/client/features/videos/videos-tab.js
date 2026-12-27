@@ -1304,7 +1304,10 @@
         if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return;
         const wasActive = active;
         active = true;
-        if (!wasActive) entryGlowPending = true;
+        if (!wasActive) {
+            entryGlowPending = true;
+            window.retryFailedImages(page);
+        }
         setChromeEnabled(true);
         placeIndicator();
         const route = readRoute();

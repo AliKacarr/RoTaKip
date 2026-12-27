@@ -40,7 +40,7 @@
             </div>
             <button type="button" class="videos-autonext-video" data-action="autonext-play" aria-label="Şimdi oynat: ${title}">
                 <span class="videos-autonext-thumb">
-                    <img src="${ns.escape(ns.thumbnailUrl(video.id, 'mqdefault'))}" alt="" decoding="async" referrerpolicy="no-referrer">
+                    <img class="${ns.fadeClass(ns.thumbnailUrl(video.id, 'mqdefault'))}" src="${ns.escape(ns.thumbnailUrl(video.id, 'mqdefault'))}" alt="" decoding="async" referrerpolicy="no-referrer">
                     ${ns.durationBadgeHtml(video)}
                 </span>
                 <span class="videos-autonext-info">
@@ -61,7 +61,7 @@
         const openAttribute = video.type === 'shorts' ? `data-open-short="${id}"` : `data-open-video="${id}"`;
         return `<a class="videos-row" href="${href}" ${openAttribute}>
             <span class="videos-row-thumb${video.type === 'shorts' ? ' is-short' : ''}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id, 'mqdefault'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id, 'mqdefault'))}" src="${ns.escape(ns.thumbnailUrl(video.id, 'mqdefault'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                 ${video.type === 'shorts' ? '<span class="videos-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>' : ns.durationBadgeHtml(video)}
                 ${ns.progressHtml(video.id)}
             </span>
@@ -90,7 +90,7 @@
         return `<div class="videos-related-item">${row}${menu}</div>`;
     }
 
-    // Sıradaki listesi yüklenirken (ilk açılış ve aşağı inildikçe) gri yer tutucu satırlar gösterilir.
+    // Sıradaki listesi yüklenirken (ilk açılış ve aşağı inildikçe) satırların boş küçük resim kutuları gösterilir.
     function relatedSkeletonHtml(count = 4) {
         const row = `<div class="videos-row is-skeleton" aria-hidden="true">
             <span class="videos-row-thumb"></span>
@@ -413,6 +413,7 @@
         // satırı; solda kanal avatarı + "Abone ol" düğmesi, sağda yalnız simgeli eylemler.
         renderInfo(video) {
             if (!video) return;
+            if (this.title.classList.contains('is-skeleton')) ns.markRevealing(this.title.parentElement);
             this.title.classList.remove('is-skeleton');
             this.title.textContent = video.title;
             // Kanal adı ve abone sayısı alttaki kanal satırındadır; üst satır yalnız hata iletisi için kullanılır.

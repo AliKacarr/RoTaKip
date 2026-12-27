@@ -274,9 +274,7 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
-  background-size: 200% 100%;
-  animation: videos-skeleton 1.2s linear infinite;
+  background: var(--videos-soft);
 }
 
 .videos-watch-skel.is-avatar {
@@ -608,9 +606,8 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   min-width: 0;
 }
 
-/* Liste (ilk yükleme, yer tutucuların yerine gelen gerçek satırlar ve aşağı inildikçe eklenenler) aniden değil,
-   yalnız opaklıkla (kayma olmadan) yumuşakça belirir. Yer tutucular da aynı şekilde açılır. */
-.videos-related-item,
+/* Yer tutucular yumuşakça belirir. Yerlerine gelen satırların küçük resim kutusu aynı yerde kalır; yazıları ve resmi
+   saydamlıkla açılır (videos-base.css, `videos-reveal`). */
 .videos-related-skeleton {
   animation: videos-related-enter 0.4s ease-out both;
 }
@@ -625,7 +622,7 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   display: none;
 }
 
-/* Aşağı inildikçe gelecek videoların yerinde gri yer tutucu satırlar görünür. */
+/* Gelecek videoların yerinde küçük resim kutuları boş durur; yazıların yeri ayrılıdır, görünmez. */
 .videos-row.is-skeleton {
   pointer-events: none;
 }
@@ -635,23 +632,16 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   display: none;
 }
 
-.videos-row.is-skeleton .videos-row-thumb,
-.videos-row-channel-skel,
-.videos-row.is-skeleton .videos-row-text > span {
-  background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
-  background-size: 200% 100%;
-  animation: videos-skeleton 1.2s linear infinite;
+.videos-row-channel-skel {
+  background: var(--videos-soft);
 }
 
 .videos-row.is-skeleton .videos-row-text > span {
   display: block;
   height: 14px;
-  border-radius: 6px;
 }
 
-.videos-row.is-skeleton .videos-row-text > span:nth-child(1) { width: 92%; height: 16px; }
-.videos-row.is-skeleton .videos-row-text > span:nth-child(2) { width: 70%; }
-.videos-row.is-skeleton .videos-row-text > span:nth-child(3) { width: 45%; }
+.videos-row.is-skeleton .videos-row-text > span:nth-child(1) { height: 16px; }
 
 @media (max-width: 1023px) {
   .videos-watch-layout {

@@ -55,15 +55,48 @@
 
     function showPhoto(image) {
         loadedPhotos.add(image.getAttribute('src'));
-        // `is-revealing` yalnız şimdi inen resimde yumuşak açılışı oynatır; önceden yüklenmiş adresler
-        // yeniden çizilirken baştan `is-loaded` aldığı için titremez.
+        // Yumuşak açılış yalnız şimdi inen resimde oynar; önceden yüklenmiş adresler yeniden çizilirken baştan
+        // `is-loaded` aldığı için titremez.
         if (image.classList.contains('is-loaded')) return;
         image.classList.add('is-loaded');
         // Arka planda hazırlanan sekmede inen resim, sekme açılınca efektsiz hazır durur.
         if (image.checkVisibility && !image.checkVisibility({ visibilityProperty: true })) return;
-        image.classList.add('is-revealing');
-        image.addEventListener('animationend', () => image.classList.remove('is-revealing'), { once: true });
+        fadeIn(image);
     }
+
+    // Yalnız saydamlıkla açılış. CSS animasyonu değildir: liste o sırada yeniden çizilip öğe taşınırsa (keepImages)
+    // açılış baştan başlamaz. `elapsed`: açılışın daha önce oynamış kısmı (ms).
+    const FADE_IN_MS = 400;
+    function fadeIn(element, { from = 0, elapsed = 0 } = {}) {
+        if (typeof element.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const animation = element.animate([{ opacity: from }, { opacity: 1 }], { duration: FADE_IN_MS, easing: 'ease-out' });
+        if (elapsed > 0) animation.currentTime = elapsed;
+    }
+
+    // Verisi beklenen kutular: `data-reveal="ad"` taşıyan kutu (ya da kabı) `is-pending` iken içeriği gizlidir; çizimden
+    // sonra bekleme bittiyse içerik yumuşakça açılır. `data-reveal-from` varsa içerik değil kutunun kendisi o saydamlıktan
+    // açılır. Açılış sürerken yeniden çizilirse kaldığı yerden devam eder.
+    // Süre, açılışın ekrana ilk yansıdığı kareden işler (o ana kadar 0): art arda çizimler açılışın başını yutmaz.
+    const revealStartedAt = new Map();
+    window.drawWithReveal = function drawWithReveal(container, draw) {
+        const boxes = () => [...container.querySelectorAll('[data-reveal]')];
+        const isPending = box => Boolean(box.closest('.is-pending'));
+        const waiting = new Set(boxes().filter(isPending).map(box => box.dataset.reveal));
+        draw();
+        boxes().filter(box => !isPending(box)).forEach(box => {
+            const name = box.dataset.reveal;
+            if (waiting.has(name)) {
+                revealStartedAt.set(name, 0);
+                requestAnimationFrame(() => revealStartedAt.set(name, performance.now()));
+            }
+            if (!revealStartedAt.has(name)) return;
+            const startedAt = revealStartedAt.get(name);
+            const elapsed = startedAt ? performance.now() - startedAt : 0;
+            if (elapsed >= FADE_IN_MS) return;
+            if (box.dataset.revealFrom) fadeIn(box, { from: Number(box.dataset.revealFrom), elapsed });
+            else (box.children.length ? [...box.children] : [box]).forEach(element => fadeIn(element, { elapsed }));
+        });
+    };
     // Yedek resmi olmayan ya da yedeği de yüklenemeyen (internet yok) fotoğraf yükleniyor görünümünde takılı kalmasın.
     document.addEventListener('error', event => {
         const image = event.target;
@@ -108,39 +141,40 @@
                 const probe = new Image();
                 probe.onload = () => { if (image.dataset.src === src) image.src = src; };
                 probe.src = src;
-            } else if (image.matches('.rk-fade:not(.is-loaded), .sayfam-group-image-loading') && image.complete && image.naturalWidth > 0) {
+            } else if (image.matches('.rk-fade:not(.is-loaded)') && image.complete && image.naturalWidth > 0) {
                 // Sekme sayfadan çıkarılmışken inen resmin olayı belgeye ulaşmaz; yükleniyor görünümünde kalmasın.
                 image.dispatchEvent(new Event('load'));
             }
         });
     };
 
-    // Avatar seçici pencereleri (profil, grup, kullanıcı, katılma): pencere hemen açılır, liste gelene kadar
-    // parıldayan yer tutucular görünür; avatarlar sırayla belirir, her resim yüklendikçe yumuşakça açılır.
+    // Avatar seçici pencereleri (profil, grup, kullanıcı, katılma): pencere hemen açılır, liste gelene kadar boş
+    // kutular görünür; kutular sırayla belirir, her resim yüklendikçe kutusunda yumuşakça açılır.
     // Stiller shell/base.css içindeki `avatar-pick-*` sınıflarındadır.
     const AVATAR_PICKER_EAGER_COUNT = 12;
+    let avatarBoxesShownAt = 0;
+    // Resimli kutu, yerini aldığı boş kutunun belirme efektini kaldığı yerden sürdürür.
+    const avatarBoxDelay = index => Math.min(index, AVATAR_PICKER_EAGER_COUNT) * 35 - (performance.now() - avatarBoxesShownAt);
     window.avatarPicker = {
         showSkeleton(grid, count = AVATAR_PICKER_EAGER_COUNT) {
             if (!grid) return;
             const placeholders = [];
+            avatarBoxesShownAt = performance.now();
             for (let index = 0; index < count; index += 1) {
                 const placeholder = document.createElement('div');
                 placeholder.className = 'avatar-pick-skeleton';
                 placeholder.setAttribute('aria-hidden', 'true');
-                placeholder.style.animationDelay = `${index * 70}ms`;
+                placeholder.style.animationDelay = `${avatarBoxDelay(index)}ms`;
                 placeholders.push(placeholder);
             }
             grid.replaceChildren(...placeholders);
         },
-        // `item` içindeki <img> yüklenene kadar kutu yer tutucu olarak parıldar; hata olursa kutu kaldırılır.
+        // `item` içindeki <img> yüklenene kadar kutu boş durur; hata olursa kutu kaldırılır.
         decorate(item, index = 0) {
-            item.classList.add('avatar-pick-item', 'avatar-pick-loading');
-            item.style.animationDelay = `${Math.min(index, AVATAR_PICKER_EAGER_COUNT) * 35}ms`;
+            item.classList.add('avatar-pick-item');
+            item.style.animationDelay = `${avatarBoxDelay(index)}ms`;
             const image = item.querySelector('img');
-            const settle = () => {
-                item.classList.remove('avatar-pick-loading');
-                item.classList.add('is-loaded');
-            };
+            const settle = () => item.classList.add('is-loaded');
             if (!image) {
                 settle();
                 return item;

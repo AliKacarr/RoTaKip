@@ -208,9 +208,13 @@
         return list.next === 0 && !list.failed;
     }
 
+    // İçerik yer tutucuların yerinde, yalnız saydamlıkla açılır. Video satırlarında küçük resim kutusu yerinde kalır;
+    // yazılar, simgeler ve inmiş resimler açılır (inmemiş resmi inince `ns.revealImages` açar).
+    const ROW_CONTENT = '.tefekkur-ilahi-row-text, .tefekkur-ilahi-thumb > :not(img), .tefekkur-ilahi-thumb > img.is-loaded, .tefekkur-nur-chips, .tefekkur-nur-count, .tefekkur-nur-all, .tefekkur-ilahi-empty';
     function fadeIn(element) {
         if (ns.prefersReducedMotion() || typeof element.animate !== 'function') return;
-        element.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
+        const targets = element.querySelector('.tefekkur-ilahi-thumb') ? element.querySelectorAll(ROW_CONTENT) : [element];
+        targets.forEach(target => target.animate([{ opacity: 0, offset: 0 }], { duration: 300, easing: 'ease-out' }));
     }
 
     // --- Satırlar -----------------------------------------------------------------------------

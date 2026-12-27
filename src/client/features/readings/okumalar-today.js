@@ -798,12 +798,17 @@
       if (form.signature === signature) return;
     }
     const values = displayValues(form, date);
-    const fieldsMarkup = fields.map((field, index) => `${index === 1 && !cetele().loaded ? '<p class="ct-loading">Diğer alışkanlıklar yükleniyor…</p>' : ''}${field.type === 'metin'
+    const fieldsMarkup = fields.map(field => (field.type === 'metin'
       ? extraTextMarkup(form, field, values[field.key])
-      : numberFieldMarkup(form, field, values[field.key])}`).join('');
+      : numberFieldMarkup(form, field, values[field.key]))).join('');
+    // Okuma dışındaki alışkanlıkların kayıtları gelene kadar alanları soluk durur, gelince yerinde netleşir.
+    const waiting = fields.length > 1 && !cetele().loaded;
     const extrasArea = form.root.querySelector('.ok-extras');
     if (extrasArea && form.staticSignature === staticSignature) {
       const heights = textHeights(extrasArea);
+      extrasArea.classList.toggle('is-revealing', !waiting && extrasArea.classList.contains('is-waiting'));
+      extrasArea.classList.toggle('is-waiting', waiting);
+      extrasArea.setAttribute('aria-busy', String(waiting));
       extrasArea.innerHTML = fieldsMarkup;
       restoreTextHeights(extrasArea, heights);
       form.signature = signature;
@@ -829,7 +834,7 @@
     window.setHtmlKeepingImages(form.root, `
       ${name ? profileHeaderMarkup(form, name) : ''}
       ${daysMarkup(form)}
-      <div class="ok-extras">${fieldsMarkup}</div>
+      <div class="ok-extras${waiting ? ' is-waiting' : ''}" aria-busy="${waiting}">${fieldsMarkup}</div>
       <div class="ok-entry-actions">
         <button type="button" class="ok-btn ok-btn-ghost ok-secondary-btn" data-action="${secondaryState.action}"${secondaryState.disabled ? ' disabled' : ''}>${secondaryButtonMarkup(secondaryState)}</button>
         <button type="button" class="ok-btn ok-btn-primary ok-save-btn" data-action="${saveState.action}" data-state="${saveState.key}" aria-live="polite"${saveState.disabled ? ' disabled' : ''}>${saveButtonMarkup(saveState)}</button>

@@ -348,6 +348,7 @@ class GroupsPage {
     render() {
         const list = document.getElementById('groupsList');
         if (!list) return;
+        const waited = Boolean(list.querySelector('.groups-row.is-skeleton'));
 
         if (this.isSearching()) {
             window.setHtmlKeepingImages(list, this.searchHtml());
@@ -356,6 +357,7 @@ class GroupsPage {
             const mine = this.mineHtml();
             window.setHtmlKeepingImages(list, `${mine}${this.rankingHtml({ withUnitSwitch: !mine })}`);
         }
+        list.classList.toggle('is-revealing', waited);
         this.syncChrome();
     }
 
@@ -396,10 +398,11 @@ class GroupsPage {
         return `<div class="groups-unit-switch" role="group" aria-label="Sıralama birimi">${buttons}</div>`;
     }
 
-    skeletonHtml() {
+    // Sıralamada satır sıra numarasıyla başlar, arama sonuçlarında numara yoktur; boş satırlar da öyle hizalanır.
+    skeletonHtml({ withRank = true } = {}) {
         return Array.from({ length: CONFIG.SKELETON_ROWS }, () => `
             <div class="groups-row is-skeleton" aria-hidden="true">
-                <span class="groups-row-rank"></span>
+                ${withRank ? '<span class="groups-row-rank"></span>' : ''}
                 <span class="groups-row-avatar"></span>
                 <span class="groups-row-text"><span class="groups-skeleton-line"></span><span class="groups-skeleton-line is-short"></span></span>
             </div>`).join('');
@@ -480,7 +483,7 @@ class GroupsPage {
             })).join('')}</section>`;
         }
         if (!Array.isArray(this.searchResults)) {
-            return `${html}<section class="groups-block">${this.bandHtml('Arama sonuçları')}${this.skeletonHtml()}</section>`;
+            return `${html}<section class="groups-block">${this.bandHtml('Arama sonuçları')}${this.skeletonHtml({ withRank: false })}</section>`;
         }
         const others = this.searchResults.filter(group => !mineIds.has(group.groupId));
         if (others.length) {

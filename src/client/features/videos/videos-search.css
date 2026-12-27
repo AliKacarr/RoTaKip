@@ -907,21 +907,14 @@ html.videos-search-locked {
   margin-top: -6px;
 }
 
-/* Yükleniyor: gri yer tutucu satırlar. */
-.videos-search-result.is-skeleton .videos-search-thumb,
-.videos-search-skel-avatar,
-.videos-search-skel-lines span {
-  background: linear-gradient(90deg, #ececec 0%, #f6f6f6 50%, #ececec 100%);
-  background-size: 200% 100%;
-  animation: videos-search-shimmer 1.2s ease-in-out infinite;
-}
-
+/* Yükleniyor: küçük resim kutuları boş durur; yazıların yeri ayrılıdır, görünmez. */
 .videos-search-skel-avatar {
   display: none;
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
   border-radius: 50%;
+  background: var(--videos-soft);
 }
 
 .videos-search-skel-lines {
@@ -934,16 +927,6 @@ html.videos-search-locked {
 
 .videos-search-skel-lines span {
   height: 14px;
-  border-radius: 7px;
-}
-
-.videos-search-skel-lines span:nth-child(1) { width: 92%; }
-.videos-search-skel-lines span:nth-child(2) { width: 60%; }
-.videos-search-skel-lines span:nth-child(3) { width: 36%; }
-
-@keyframes videos-search-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
 }
 
 /* Shorts rafı (Tümü): ana sayfadaki raf gibi (.videos-shorts-shelf / -head / -grid, videos-feed.css); 4 kutu. */
@@ -1516,10 +1499,7 @@ html.videos-search-locked {
   .videos .videos-search-inline .videos-search-field input,
   .videos .videos-search-inline .videos-search-field-icon,
   .videos-search-box,
-  .videos-search-backdrop,
-  .videos-search-result.is-skeleton .videos-search-thumb,
-  .videos-search-skel-avatar,
-  .videos-search-skel-lines span {
+  .videos-search-backdrop {
     animation: none;
   }
 }

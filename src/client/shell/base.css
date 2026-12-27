@@ -457,17 +457,7 @@ body .avatar-pick-modal {
   text-align: center;
 }
 
-.avatar-pick-modal .avatar-pick-skeleton {
-  width: var(--avatar-pick-size, 80px);
-  height: var(--avatar-pick-size, 80px);
-  max-width: 100%;
-  justify-self: center;
-  border-radius: 12px;
-  background: linear-gradient(100deg, #eceef4 30%, #f8f9fc 50%, #eceef4 70%);
-  background-size: 200% 100%;
-  animation: avatar-pick-shimmer 1.3s linear infinite;
-}
-
+.avatar-pick-modal .avatar-pick-skeleton,
 .avatar-pick-modal .avatar-pick-item {
   position: relative;
   box-sizing: border-box;
@@ -482,7 +472,8 @@ body .avatar-pick-modal {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  /* `backwards`: gecikme sırasında başlangıç hali görünür, bitince normal (hover'ı bozmayan) stile döner. */
+  /* `backwards`: gecikme sırasında başlangıç hali görünür, bitince normal (hover'ı bozmayan) stile döner. Boş kutu ile
+     yerine gelen resimli kutu aynı efekti paylaşır (gecikmeyi avatarPicker verir), değişim fark edilmez. */
   animation: avatar-pick-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
@@ -532,18 +523,6 @@ body .avatar-pick-modal {
   opacity: 1;
 }
 
-.avatar-pick-modal .avatar-pick-item.avatar-pick-loading::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  background: linear-gradient(100deg, #eceef4 30%, #f8f9fc 50%, #eceef4 70%);
-  background-size: 200% 100%;
-  animation: avatar-pick-shimmer 1.3s linear infinite;
-  pointer-events: none;
-}
-
 .avatar-pick-modal .avatar-pick-item:not(.is-loaded) img {
   opacity: 0;
 }
@@ -587,21 +566,18 @@ body .avatar-pick-modal {
   to { opacity: 1; }
 }
 
-@keyframes avatar-pick-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .avatar-pick-modal.show,
   .avatar-pick-modal .avatar-pick-dialog,
+  .avatar-pick-modal .avatar-pick-skeleton,
   .avatar-pick-modal .avatar-pick-item,
   .avatar-pick-modal .avatar-pick-item.is-loaded img {
     animation: none;
   }
+}
 
-  .avatar-pick-modal .avatar-pick-skeleton,
-  .avatar-pick-modal .avatar-pick-item.avatar-pick-loading::before {
-    animation: none;
-  }
+/* İnen resim yalnız saydamlıkla açılır: tamamen inene kadar görünmez, yeri kendi kutusunda boş durur. Sınıfı
+   `window.photoFadeClass(src)` verir; `is-loaded`ı ve açılışı yükleme olayı ekler (shared/third-party.js). */
+img.rk-fade:not(.is-loaded) {
+  opacity: 0;
 }

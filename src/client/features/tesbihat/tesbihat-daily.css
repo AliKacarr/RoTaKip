@@ -121,36 +121,9 @@
     display: none;
 }
 
-/* Yüklenirken metin yerine iki satırlık yer tutucu görünür. */
+/* Yüklenirken iki satırlık yer boş durur; metin gelince yumuşakça açılır (tesbihat-daily.js, `swap`). */
 .tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 8px 0;
-}
-
-.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::before,
-.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::after {
-    content: "";
-    height: 16px;
-    border-radius: 8px;
-    background: linear-gradient(90deg, #eef1f5 0%, #f7f9fb 50%, #eef1f5 100%);
-    background-size: 200% 100%;
-    animation: tesbihat-daily-shimmer 1.4s ease-in-out infinite;
-}
-
-.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::before {
-    width: 86%;
-}
-
-.tesbihat-page .tesbihat-daily-panel.is-loading .tesbihat-daily-text::after {
-    width: 58%;
-}
-
-@keyframes tesbihat-daily-shimmer {
-    from { background-position: 100% 0; }
-    to { background-position: -100% 0; }
+    min-height: 62px;
 }
 
 .tesbihat-page .tesbihat-daily-message {

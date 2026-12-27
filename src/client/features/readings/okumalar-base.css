@@ -29,37 +29,16 @@
   font-weight: 700;
 }
 
-/* Profil fotoğrafı tamamen inene kadar #ffebeb zeminde bekler (parça parça çizim olmaz), inince tek seferde görünür.
-   Görsel içeriği kutunun dışına itilir; zemin (ve yuvarlak kenar) yerinde kalır.
-   Sınıfı `window.photoFadeClass(src)` verir; `is-loaded`ı yükleme olayı ekler (shared/third-party.js). */
-img.rk-fade {
+/* Saydam profil fotoğraflarının zemini. Açılışı (img.rk-fade) shell/base.css'tedir. `:where`: bu kural öteki
+   sekmelerin aynı sınıfı taşıyan resimlerini ezmesin. */
+:where(img.rk-fade) {
   background: #ffebeb;
-  object-fit: cover;
-  object-position: -9999px 0;
 }
 
-img.rk-fade.is-loaded {
-  object-position: center;
-}
-
-/* Resim yeni indiğinde pembe zeminden "çat" diye değil, yalnız saydamlıktan yumuşakça açılır (bulanıklık yok). */
-img.rk-fade.is-revealing {
-  animation: rk-photo-reveal 0.4s ease-out both;
-}
-
-@keyframes rk-photo-reveal {
-  from {
-    opacity: 0.3;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  img.rk-fade.is-revealing {
-    animation: none;
-  }
+/* Madalya ve lig simgeleri de aynı biçimde açılır; saydam oldukları için zeminleri yoktur. */
+img.rk-fade.ok-fade-icon {
+  background: none;
+  object-fit: contain;
 }
 
 /* ---- Bölüm sekmeleri --------------------------------------------------- */
@@ -191,6 +170,7 @@ img.rk-fade.is-revealing {
 
 /* ---- Bölüm kapsayıcısı -------------------------------------------------- */
 .okumalar-bolum {
+  position: relative;
   max-width: 960px;
   margin: 0 auto;
   padding: 8px 0 24px;
@@ -237,60 +217,62 @@ img.rk-fade.is-revealing {
   visibility: hidden;
 }
 
-.ok-skel-card {
+/* Gerçek düzenin boş hâlidir (Grup'ta başlık yeri, ölçüt şeridi, üye sayısı kadar satır boyunda kart); hareketsizdir.
+   Çabuk açılan bölümde hiç görünmesin diye gecikmeli belirir, bölüm açılırken kartların altından solarak çekilir. */
+.okumalar-bolum .ok-skeleton {
+  animation: ok-skeleton-in 0.25s ease-out 0.3s backwards;
+}
+
+.okumalar-bolum .ok-skeleton.is-leaving {
+  position: absolute;
   display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+  animation: ok-skeleton-out 0.3s ease-out both;
+  pointer-events: none;
+}
+
+.okumalar-bolum[data-okumalar-bolum="grup"] > .ok-skeleton {
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.okumalar-bolum[data-okumalar-bolum="yonetim"] > .ok-skeleton {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
 }
 
-.ok-skel-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+[data-okumalar-bolum="yonetim"] > .ok-skeleton > :last-child {
+  grid-column: 1 / -1;
 }
 
-.ok-skel-text {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 8px;
+@media (max-width: 768px) {
+  .okumalar-bolum[data-okumalar-bolum="yonetim"] > .ok-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Ben: tek sütunda istatistiklerin yerinde (günlük kayıt ve Özetim'in altında) durur. */
+  .ok-today .ok-skeleton { order: 3; }
 }
 
-.ok-skel-line,
-.ok-skel-dot,
-.ok-skel-block {
-  display: block;
-  border-radius: 8px;
-  background: linear-gradient(100deg, #eceef4 30%, #f6f7fa 50%, #eceef4 70%) 0 0 / 220% 100%;
-  animation: ok-skeleton-shimmer 1.4s ease-in-out infinite;
+.ok-skel-title {
+  height: 34px;
 }
 
-.ok-skel-line {
-  height: 14px;
+.ok-skel-segment {
+  height: 42px;
+  border-radius: 999px;
+  background: #f1f2f6;
 }
 
-.ok-skel-line.is-thin {
-  height: 10px;
+@keyframes ok-skeleton-in {
+  from { opacity: 0; }
 }
 
-.ok-skel-line.is-title {
-  width: 46%;
-  height: 20px;
-}
-
-.ok-skel-dot {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
-.ok-skel-block {
-  height: 180px;
-  border-radius: 14px;
-}
-
-@keyframes ok-skeleton-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
+@keyframes ok-skeleton-out {
+  to { opacity: 0; }
 }
 
 /* ---- Ortak kart ve düğmeler --------------------------------------------- */
@@ -718,9 +700,7 @@ img.rk-fade.is-revealing {
   }
 
   .okumalar-bolum .ok-cascade-in,
-  .ok-skel-line,
-  .ok-skel-dot,
-  .ok-skel-block {
+  .okumalar-bolum .ok-skeleton {
     animation: none;
   }
 }

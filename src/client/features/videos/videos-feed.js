@@ -59,7 +59,7 @@
         const href = ns.escape(ns.watchUrl(video.id));
         return `<article class="videos-card is-entering" data-video-id="${id}" style="--card-index:${index % 6}">
             <a class="videos-card-thumb" href="${href}" data-open-video="${id}" aria-label="${title}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">
                 ${ns.durationBadgeHtml(video)}
                 ${ns.progressHtml(video.id)}
             </a>
@@ -101,7 +101,7 @@
         // Rafta yalnızca izlenmemiş Shorts vardır; bu yüzden kutularda kırmızı ilerleme çizgisi gösterilmez.
         return `<div class="videos-short-tile" data-video-id="${id}">
             <a class="videos-short-tile-link" href="${ns.escape(ns.shortsUrl(video.id))}" data-open-short="${id}" aria-label="${ns.escape(video.title)}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                 ${isNewShort(video) ? '<span class="videos-short-tile-new">Yeni</span>' : ''}
                 <span class="videos-short-tile-title">${ns.escape(video.title)}</span>
             </a>

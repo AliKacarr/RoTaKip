@@ -779,8 +779,18 @@
   overflow: visible;
 }
 
-.ok-extras .ct-loading + .ct-field {
-  border-top: 1px solid var(--ok-border);
+.ok-extras.is-waiting > :not(:first-child) {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ok-extras.is-revealing > :not(:first-child) {
+    animation: ok-extras-reveal 0.4s ease-out backwards;
+  }
+}
+
+@keyframes ok-extras-reveal {
+  from { opacity: 0.45; }
 }
 
 /* ---- Özetim ---------------------------------------------------------------- */

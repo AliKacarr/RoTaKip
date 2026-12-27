@@ -86,7 +86,7 @@
             <div class="sayfam-stats-groups" role="group" aria-label="Grup seç">
                 ${groups.map(group => `
                     <button type="button" class="sayfam-stats-group" data-stats-group="${escapeHtml(group.groupId)}" aria-pressed="${group.groupId === current.groupId}">
-                        <img src="${imageOf(group)}" data-src="${imageOf(group)}" alt="" width="24" height="24" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">
+                        <img class="sayfam-photo ${window.photoFadeClass(group.groupImage || DEFAULT_GROUP_IMAGE)}" src="${imageOf(group)}" data-src="${imageOf(group)}" alt="" width="24" height="24" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">
                         <span>${escapeHtml(group.groupName)}</span>
                     </button>`).join('')}
             </div>`;
@@ -94,7 +94,7 @@
 
     function tile(icon, label, value, note, color) {
         return `
-            <div class="sayfam-stats-tile" style="--tile-color: ${color};">
+            <div class="sayfam-stats-tile" data-reveal="stats-${label}" style="--tile-color: ${color};">
                 <span class="sayfam-stats-tile-icon" aria-hidden="true"><i class="${icon}"></i></span>
                 <span class="sayfam-stats-tile-label">${label}</span>
                 <strong class="sayfam-stats-tile-value">${value}</strong>
@@ -149,7 +149,7 @@
             return `<rect class="is-empty" x="${x}" y="${base - 2}" width="${barWidth.toFixed(1)}" height="2" rx="1">${title}</rect>`;
         }).join('');
         return `
-            <figure class="sayfam-stats-chart">
+            <figure class="sayfam-stats-chart" data-reveal="stats-chart">
                 <figcaption>
                     <span>Son 30 gün</span>
                     <strong>${readCount}/30 gün</strong>
@@ -163,17 +163,17 @@
     }
 
     // Veri gelene kadar kartın son hâliyle aynı boyda yer tutucu: grup şeridi gerçektir, kutular ve grafik
-    // boş verilerle çizilip içerikleri gizlenir (sayfam-stats-pending). Böylece alttaki kart sonradan aşağı itilmez.
+    // boş verilerle çizilip içerikleri gizlenir (is-pending). Böylece alttaki kart sonradan aşağı itilmez; veri gelince içerik yumuşakça açılır.
     function skeleton(activeGroups) {
         const saved = readSelected();
         const group = activeGroups.find(item => item.groupId === saved) || activeGroups[0];
         const recent = Array.from({ length: 30 }, () => ({ date: '2026-01-01', status: '', amount: null }));
         return `
             ${groupPicker(activeGroups, group)}
-            <div class="sayfam-stats-pending" aria-hidden="true">
+            <div class="sayfam-stats-pending is-pending" aria-hidden="true">
                 ${tiles({ me: { status: 'okudum' } })}
                 ${recentChart({ me: { recent } })}
-                <span class="sayfam-card-link sayfam-stats-more">Tüm istatistiklerim</span>
+                <span class="sayfam-card-link sayfam-stats-more" data-reveal="stats-more">Tüm istatistiklerim</span>
             </div>`;
     }
 
@@ -206,14 +206,14 @@
         }
         // Seçim yeniden çizimle yapıldığından şeridin kaydırma konumu korunur (düğmeler yerinden oynamasın).
         const previousLeft = body.querySelector('.sayfam-stats-groups')?.scrollLeft;
-        window.setHtmlKeepingImages(body, `
+        window.drawWithReveal(body, () => window.setHtmlKeepingImages(body, `
             ${groupPicker(summary.groups, group)}
             ${tiles(group)}
             ${recentChart(group)}
-            <a class="sayfam-card-link sayfam-stats-more" href="/grup/${encodeURIComponent(group.groupId)}/?bolum=ben" data-sayfam-route>
-                ${escapeHtml(group.groupName)} grubundaki tüm istatistiklerim
+            <a class="sayfam-card-link sayfam-stats-more" href="/grup/${encodeURIComponent(group.groupId)}/?bolum=ben" data-reveal="stats-more" data-sayfam-route>
+                <span>${escapeHtml(group.groupName)} grubundaki tüm istatistiklerim</span>
                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-            </a>`);
+            </a>`));
         const row = body.querySelector('.sayfam-stats-groups');
         const selected = row?.querySelector('[aria-pressed="true"]');
         if (!row || !selected) return;

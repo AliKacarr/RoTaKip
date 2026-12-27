@@ -550,13 +550,7 @@
     transition: opacity 0.3s ease;
 }
 
-/* Küçük resim gelene kadar parıldayan yer tutucu; gelince resim yumuşakça belirir. */
-.share-studio-picture.is-pending {
-    background-image: linear-gradient(100deg, #dfe3ea 30%, #eef1f5 50%, #dfe3ea 70%);
-    background-size: 220% 100%;
-    animation: share-studio-shimmer 1.3s ease-in-out infinite;
-}
-
+/* Küçük resim gelene kadar kutu kendi renginde boş durur; gelince resim yalnız saydamlıkla açılır. */
 .share-studio-picture.is-pending > img {
     opacity: 0;
 }
@@ -567,12 +561,6 @@
 .share-studio-sheet-body.is-entering .share-studio-grid > * {
     animation: share-studio-tile-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
     animation-delay: calc(var(--tile-index, 0) * 45ms);
-}
-
-.share-studio-strip.is-images.is-entering > .share-studio-picture.is-pending,
-.share-studio-sheet-body.is-entering .share-studio-grid > .share-studio-picture.is-pending {
-    animation: share-studio-tile-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) backwards, share-studio-shimmer 1.3s ease-in-out infinite;
-    animation-delay: calc(var(--tile-index, 0) * 45ms), 0s;
 }
 
 .share-studio-picture-name {
@@ -1216,11 +1204,6 @@
     to { opacity: 1; }
 }
 
-@keyframes share-studio-shimmer {
-    from { background-position: 100% 0; }
-    to { background-position: -100% 0; }
-}
-
 @keyframes share-studio-tile-in {
     from { opacity: 0; transform: scale(0.82); }
     to { opacity: 1; transform: none; }
@@ -1370,11 +1353,8 @@
     .share-studio,
     .share-studio-sheet,
     .share-studio-menu,
-    .share-studio-picture.is-pending,
     .share-studio-strip.is-images.is-entering > *,
     .share-studio-sheet-body.is-entering .share-studio-grid > *,
-    .share-studio-strip.is-images.is-entering > .share-studio-picture.is-pending,
-    .share-studio-sheet-body.is-entering .share-studio-grid > .share-studio-picture.is-pending,
     .share-studio-frame canvas {
         animation: none;
     }

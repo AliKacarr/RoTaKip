@@ -1713,7 +1713,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   ['stats-section', 'monthly', 'longest-series'].forEach(name => {
     assert.ok(!fs.existsSync(path.join(clientDir, 'features', 'readings', 'analytics', name + '.js')));
   });
-  assert.match(stats, /<svg class="ok-line"[\s\S]*?ok-line-path/);
+  assert.match(stats, /<svg \$\{revealAttrs\('haftalik-grafik', source\.loading, 'ok-line'\)\}[\s\S]*?ok-line-path/);
   assert.doesNotMatch(okumalarInit, /window\.initializeHomeTefekkurWindow/);
   assert.doesNotMatch(router, /portalOkumalarOverlays|revealLeagueInfoBar|syncAuthenticatedUserAreas|initializeReadingJourney/);
   assert.match(okumalarInit, /await window\.initializeGroupPage\(\);[\s\S]*?window\.RoTaKipOkumalarSections\?\.init\(\);[\s\S]*?stageReadingPrimaryContent\(\);[\s\S]*?initializeOkumalarCore\(\)/);
@@ -1925,7 +1925,7 @@ test('Ben bölümü oturuma bağlıdır; okuma alanı tek dokunuşla girilir ve 
   assert.match(today, /window\.openOkumalarMemberEntry = /);
   // Okuma alanı diğer günlük alanlarla aynı hap düğmelerle tek kartta yazılır; ayrı sayı girişi yoktur.
   // Her alışkanlığın hapları aynı biçimdedir: önce olumlu, sonra olumsuz seçenekler (sayı ya da yazı).
-  assert.match(today, /fields\.map\(\(field, index\)[\s\S]*?numberFieldMarkup\(form, field, values\[field\.key\]\)/);
+  assert.match(today, /fields\.map\(field => [\s\S]*?numberFieldMarkup\(form, field, values\[field\.key\]\)/);
   assert.match(today, /function choiceChips\(field\)[\s\S]*?field\.positiveOptions[\s\S]*?field\.negativeOptions/);
   assert.match(today, /ct-chip-negative[\s\S]*?data-chip="\$\{index\}"/);
   assert.doesNotMatch(today, /zeroLabel|doneLabel/);
@@ -2244,6 +2244,24 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   // Çıkışta Sayfam, kapı üstünü örtmeden boşalmaz; sayılar gelene kadar özet kutularının yeri ayrılır.
   assert.match(readClient('features/sayfam/sayfam.js'), /if \(!event\.detail\?\.account && window\.RoTaKipAuthGate\?\.afterCover\) window\.RoTaKipAuthGate\.afterCover\(render\);/);
   assert.match(readClient('features/sayfam/sayfam.js'), /else if \(stats\(\)\?\.isPending\(\)\) \{\s*items\.push\(\s*pendingItem\(/);
+  // Grup bölümü: hareketsiz iskelet solarak çekilir, eksik toplamla sıralama gösterilmez, beklenen değerler yumuşakça açılır.
+  assert.match(readClient('features/readings/okumalar-tab.js'), /if \(wasPending\) dismissSkeleton\(panel\);/);
+  assert.match(readClient('features/readings/analytics/user-cards.js'), /list\.classList\.toggle\('is-waiting', waiting\);[\s\S]*?if \(waiting\) return;/);
+  assert.match(readClient('features/readings/analytics/okumalar-stats.js'), /window\.drawWithReveal\(card\.parentElement, \(\) => card\.replaceWith\(next\)\)/);
+  assert.match(readClient('shell/base.css'), /img\.rk-fade:not\(\.is-loaded\) \{\s*opacity: 0;/);
+  // Kutular kendi renginde boş bekler, sayılar gelince içerik yumuşakça açılır.
+  assert.match(readClient('features/sayfam/sayfam.js'), /window\.drawWithReveal\(page\(\), \(\) => \{\s*renderProfile\(current\);/);
+  assert.match(readClient('features/sayfam/sayfam-stats.js'), /window\.drawWithReveal\(body, /);
+  // Yer tutucular hiçbir sekmede hareketli gri değildir; resimler inince yalnız saydamlıkla açılır.
+  [
+    'shell/base.css', 'shared/share-studio.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css',
+    'features/group-directory/group-directory.css', 'features/readings/okumalar-base.css', 'features/tesbihat/tesbihat-daily.css',
+    'features/tefekkur/tefekkur-nur.css', 'features/videos/videos-base.css', 'features/videos/videos-watch.css',
+    'features/videos/videos-comments.css', 'features/videos/videos-search.css'
+  ].forEach(file => assert.doesNotMatch(readClient(file), /shimmer|@keyframes videos-skeleton/, file));
+  assert.match(readClient('features/videos/videos-core.js'), /ns\.fadeClass = src => window\.photoFadeClass\(src\);/);
+  assert.match(readClient('features/videos/videos-feed.js'), /class="videos-card-thumb"[^>]*>\s*<img class="\$\{ns\.fadeClass\(ns\.thumbnailUrl\(video\.id\)\)\}"/);
+  assert.match(readClient('features/sayfam/sayfam.js'), /class="sayfam-group-image sayfam-photo \$\{window\.photoFadeClass\(src\)\}"/);
   // Misafir modu (App Store 5.1.1(v)): hesapsız bölümler girişsiz gezilir, hesaba bağlı bölümler kapıyı açar.
   assert.match(gate, />Misafir olarak devam et<\/button>/);
   assert.match(gate, /const GUEST_KEY = 'rotakip:guest'/);

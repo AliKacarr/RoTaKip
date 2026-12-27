@@ -506,6 +506,11 @@
       </li>`;
   }
 
+  function endPending(container) {
+    container.classList.remove('is-pending');
+    container.style.minHeight = '';
+  }
+
   function render() {
     const container = document.getElementById('okumalarTrackingSettings');
     if (!container) return;
@@ -516,13 +521,21 @@
     const store = window.RoTaKipCetele;
     if (!store?.loaded) {
       container.hidden = false;
-      // Yazı yerine kartın iskeleti: alışkanlıklar gelince aynı boyda kart dolar, sayfa zıplamaz.
-      container.innerHTML = `
-        <p class="ct-loading-skeleton" role="status" aria-label="Günlük alışkanlıklar yükleniyor"></p>
-        <span class="ok-skel-line is-title" aria-hidden="true"></span>
-        ${[64, 52, 58].map(width => `<span class="ok-skel-line" style="width: ${width}%; margin-top: 14px" aria-hidden="true"></span>`).join('')}`;
+      // Kart, alışkanlık sayısından bilinen boyunda boş durur; ayarlar gelince içi yumuşakça açılır, sayfa zıplamaz.
+      container.dataset.reveal = 'aliskanlik-ayarlari';
+      container.classList.add('is-pending');
+      container.style.minHeight = `${Math.round(180 + (store?.activeFields().length || 1) * 64.5)}px`;
+      container.innerHTML = '<p class="ct-loading-status" role="status" aria-label="Günlük alışkanlıklar yükleniyor"></p>';
       store?.load().then(render).catch(() => {
+        endPending(container);
         container.innerHTML = '<p class="ct-loading">Günlük alışkanlıklar yüklenemedi.</p>';
+      });
+      return;
+    }
+    if (container.classList.contains('is-pending')) {
+      window.drawWithReveal(container.parentElement, () => {
+        endPending(container);
+        render();
       });
       return;
     }

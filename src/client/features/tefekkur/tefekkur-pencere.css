@@ -213,10 +213,9 @@
 }
 
 /* --- Yükleme ve geçişler ---
-   Adların yerini tutan şeritler Nur Penceresi'ninkidir; ancak bağlantı yavaşsa görünür. */
+   Adların ve metin satırlarının yeri Nur Penceresi'nin yer tutucularıyla ayrılır. */
 /* Metin satırlarının aralığıyla. */
 .tefekkur-page .tefekkur-pencere-text .tefekkur-nur-bone.is-line {
-    width: 100%;
     margin: calc(1.65em - 16px) 0;
 }
 

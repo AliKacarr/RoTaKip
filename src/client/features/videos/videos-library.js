@@ -33,7 +33,7 @@
         const isShort = video.type === 'shorts';
         return `<a class="videos-shelf-item${isShort ? ' is-short' : ''}" href="${ns.escape(ns.itemUrl(video))}" ${openAttribute(video)}>
             <span class="videos-shelf-thumb">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id, 'mqdefault'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id, 'mqdefault'))}" src="${ns.escape(ns.thumbnailUrl(video.id, 'mqdefault'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                 ${isShort ? '<span class="videos-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>' : ns.durationBadgeHtml(video)}
                 ${ns.progressHtml(video.id)}
             </span>
@@ -97,7 +97,7 @@
         const id = ns.escape(video.id);
         return `<div class="videos-short-tile is-library" data-video-id="${id}">
             <a class="videos-short-tile-link" href="${ns.escape(ns.shortsUrl(video.id))}" data-open-short="${id}" aria-label="${ns.escape(video.title)}">
-                <img src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <img class="${ns.fadeClass(ns.thumbnailUrl(video.id))}" src="${ns.escape(ns.thumbnailUrl(video.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                 <span class="videos-short-tile-caption">
                     <span class="videos-short-tile-title">${ns.escape(video.title)}</span>
                     ${video.views ? `<span class="videos-short-tile-meta">${ns.escape(ns.formatViews(video.views))}</span>` : ''}
@@ -145,11 +145,12 @@
         const list = LISTS[listKey];
         const items = itemsOf(listKey);
         const source = items[0] ? ns.escape(ns.thumbnailUrl(items[0].id, 'mqdefault')) : '';
+        const fade = source ? ns.fadeClass(ns.thumbnailUrl(items[0].id, 'mqdefault')) : '';
         const backdrop = source
-            ? `<img class="videos-collection-backdrop" src="${source}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+            ? `<img class="videos-collection-backdrop ${fade}" src="${source}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
             : '';
         const poster = source
-            ? `<img class="videos-collection-poster" src="${source}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+            ? `<img class="videos-collection-poster ${fade}" src="${source}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
             : '';
         return `<div class="videos-collection">
             <a class="videos-collection-link" href="${ns.TAB_PATH}?bolum=hesabim&amp;liste=${listKey}" data-library-list="${listKey}">

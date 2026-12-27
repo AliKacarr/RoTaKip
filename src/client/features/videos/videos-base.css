@@ -439,6 +439,15 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   background: var(--videos-soft);
 }
 
+/* Kanal resmi inene kadar daire boş durur (baş harf görünmez); resim yoksa ya da inemezse harf yazılır. */
+.videos-avatar:has(> img) {
+  background: var(--videos-soft, #eeeeee);
+}
+
+.videos-avatar:has(> img) .videos-avatar-initial {
+  visibility: hidden;
+}
+
 .videos-avatar-xs { --avatar-size: 24px; }
 .videos-avatar-sm { --avatar-size: 32px; }
 .videos-avatar-lg { --avatar-size: 48px; }
@@ -1010,17 +1019,37 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
 }
 
 .videos-watch-title.is-skeleton {
-  width: 70%;
   height: 26px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
-  background-size: 200% 100%;
-  animation: videos-skeleton 1.2s linear infinite;
 }
 
-@keyframes videos-skeleton {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+/* Yer tutucuların yerine gelen içerik (`ns.markRevealing`): resim kutuları yerinde durur, yazılar ve önceden inmiş
+   resimler yalnız saydamlıkla açılır, kanal dairesi boş griden kendi rengine geçer. */
+@media (prefers-reduced-motion: no-preference) {
+.videos-related-item :is(.videos-row-text, .videos-badge, .videos-progress, img.is-loaded),
+.videos-related-item > [data-action="menu"],
+.videos .is-revealing :is(.videos-search-text, .videos-search-info > .videos-icon-button, .videos-badge, .videos-progress,
+  .videos-search-channel-card, .videos-search-section-title, .videos-search-end-shorts, .videos-shorts-shelf,
+  .videos-short-tile, .videos-search-empty, .videos-search-thumb img.is-loaded),
+.videos-comments-list.is-revealing :is(.videos-comment-main, .videos-comment-thread-body, .videos-comments-empty),
+.videos-comments-teaser.is-revealing .videos-comments-teaser-body > :not(.videos-avatar),
+.videos .is-revealing > .videos-watch-title,
+.videos .is-revealing :is(.videos-watch-channel-info, .videos-watch-actions .videos-icon-button i, .videos-watch-summary-text) {
+  animation: videos-reveal 0.4s ease-out backwards;
+}
+
+.videos-related-item .videos-avatar,
+.videos-comments-list.is-revealing .videos-avatar,
+.videos .is-revealing .videos-avatar {
+  animation: videos-avatar-reveal 0.4s ease-out backwards;
+}
+}
+
+@keyframes videos-reveal {
+  from { opacity: 0; }
+}
+
+@keyframes videos-avatar-reveal {
+  from { background-color: var(--videos-avatar-empty, #eeeeee); color: transparent; }
 }
 
 /* ---------- Duyarlı düzen ---------- */
@@ -1086,7 +1115,6 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
 
 @media (prefers-reduced-motion: reduce) {
   .videos-loader span,
-  .videos-watch-title.is-skeleton,
   .videos-end {
     animation: none;
   }

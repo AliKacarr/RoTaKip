@@ -482,7 +482,7 @@
     color: #94a3b8;
 }
 
-/* Yüklenirken satır iskeleti */
+/* Yüklenirken satırların boş hâli: resim daireleri durur, yazıların yeri ayrılıdır. */
 .groups-row.is-skeleton {
     cursor: default;
 }
@@ -491,35 +491,24 @@
     background: transparent;
 }
 
-.groups-row.is-skeleton .groups-row-avatar,
-.groups-skeleton-line {
-    background: linear-gradient(90deg, #eef2f7 25%, #f7f9fc 50%, #eef2f7 75%);
-    background-size: 200% 100%;
-    animation: groups-skeleton-shimmer 1.2s ease-in-out infinite;
-}
-
 .groups-skeleton-line {
     display: block;
-    width: 70%;
     height: 14px;
-    border-radius: 7px;
 }
 
 .groups-skeleton-line.is-short {
-    width: 40%;
     margin-top: 8px;
 }
 
-@keyframes groups-skeleton-shimmer {
-    from { background-position: 100% 0; }
-    to { background-position: -100% 0; }
+/* Boş satırların yerine gelen liste: daireler yerinde kalır, yazılar yalnız saydamlıkla açılır. */
+@media (prefers-reduced-motion: no-preference) {
+    .groups-list.is-revealing .groups-block:not(.is-mine) .groups-row > :not(.groups-row-avatar) {
+        animation: groups-reveal 0.4s ease-out backwards;
+    }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .groups-row.is-skeleton .groups-row-avatar,
-    .groups-skeleton-line {
-        animation: none;
-    }
+@keyframes groups-reveal {
+    from { opacity: 0; }
 }
 
 .groups-empty {

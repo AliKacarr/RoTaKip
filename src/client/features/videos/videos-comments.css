@@ -446,14 +446,9 @@
   gap: 12px;
 }
 
-.videos-comment-skeleton-avatar,
-.videos-comment-skeleton-lines span {
-  background: linear-gradient(90deg, #e9e9e9 0%, #f5f5f5 50%, #e9e9e9 100%);
-  background-size: 200% 100%;
-  animation: videos-comments-shimmer 1.2s ease-in-out infinite;
-}
-
+/* Yorumlar beklenirken avatar daireleri boş durur; yazıların yeri ayrılıdır, görünmez. */
 .videos-comment-skeleton-avatar {
+  background: #eeeeee;
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
@@ -469,20 +464,6 @@
 
 .videos-comment-skeleton-lines span {
   height: 14px;
-  border-radius: 7px;
-}
-
-.videos-comment-skeleton-lines span:first-child {
-  width: 40%;
-}
-
-.videos-comment-skeleton-lines span.is-short {
-  width: 26%;
-}
-
-@keyframes videos-comments-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
 }
 
 /* ---------- Yazma kutusu ---------- */
@@ -913,24 +894,17 @@
     white-space: nowrap;
   }
 
-  /* Yorumlar yüklenirken kartta: avatar dairesi + metin satırı yer tutucusu (koyu bantta parlar). */
+  /* Yorumlar yüklenirken kartta boş avatar dairesi durur (koyu bantta). */
   .videos-comments-teaser-skel {
     flex: 0 0 auto;
-    border-radius: 50%;
-    background: linear-gradient(90deg, #2c2c2c 25%, #3a3a3a 50%, #2c2c2c 75%);
-    background-size: 200% 100%;
-    animation: videos-skeleton 1.2s linear infinite;
-  }
-
-  .videos-comments-teaser-skel.is-avatar {
     width: 24px;
     height: 24px;
+    border-radius: 50%;
+    background: #2c2c2c;
   }
 
-  .videos-comments-teaser-skel.is-line {
-    flex: 1 1 auto;
-    height: 14px;
-    border-radius: 7px;
+  .videos-comments-teaser {
+    --videos-avatar-empty: #2c2c2c;
   }
 
   .videos-comments-teaser-text.is-muted,
@@ -1087,11 +1061,5 @@
   .videos-comment-thread-body.is-animating,
   .videos-comments-sheet {
     transition: none;
-  }
-
-  .videos-comment-skeleton-avatar,
-  .videos-comment-skeleton-lines span,
-  .videos-comments-teaser-skel {
-    animation: none;
   }
 }

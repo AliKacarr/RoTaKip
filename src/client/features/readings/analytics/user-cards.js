@@ -70,11 +70,17 @@
     return rest ? `${hours} saat ${rest} dk.` : `${hours} saat`;
   }
 
+  // Madalya ve lig simgesi: fotoğraflar gibi inince yumuşakça açılır.
+  function iconMarkup(file, alt, size) {
+    const src = `/images/${file}`;
+    return `<img class="ok-fade-icon ${window.photoFadeClass(src)}" src="${esc(src)}" alt="${alt}" width="${size}" height="${size}">`;
+  }
+
   function guestRowMarkup(row, index) {
     // Bu ay hiç okumayan üyeler madalya almaz ve eşit sıra paylaşmaz; numaralandırma kesintisiz sürer.
     const idle = !(row.month.amount > 0);
     const position = !idle && MEDALS[row.position]
-      ? `<img src="/images/${MEDALS[row.position]}" alt="${row.position}." width="26" height="26">`
+      ? iconMarkup(MEDALS[row.position], `${row.position}.`, 26)
       : idle ? index + 1 : row.position;
     const league = row.league;
     const small = league ? esc(league.name) : '';
@@ -182,7 +188,7 @@
 
   // Alışkanlığın seçili dönemdeki { days, amount } toplamı. Çetele deposu son 63 günü tutar; daha eski
   // günler için ay başına loadOlder, toplamda /api/cetele/:groupId/summary özeti kullanılır.
-  const olderRequests = new Set();
+  const olderRequests = new Map(); // `${groupId}|${from}` -> 'loading' | 'done'
   let totalSummary = null; // { groupId, before, status, stats: Map(`${userId}|${key}` -> { done, amount }) }
 
   function totalSummaryState() {
@@ -209,9 +215,23 @@
   function ensureOlderEntries(monthKey) {
     const cetele = window.RoTaKipCetele;
     const from = `${monthKey}-01`;
-    if (!cetele?.loadedFrom || from >= cetele.loadedFrom || olderRequests.has(from)) return;
-    olderRequests.add(from);
-    cetele.loadOlder(from).catch(error => console.warn('Eski alışkanlık kayıtları yüklenemedi:', error));
+    const key = `${window.groupid}|${from}`;
+    if (!cetele?.loadedFrom || from >= cetele.loadedFrom || olderRequests.has(key)) return;
+    olderRequests.set(key, 'loading');
+    cetele.loadOlder(from)
+      .catch(error => console.warn('Eski alışkanlık kayıtları yüklenemedi:', error))
+      .finally(() => {
+        olderRequests.set(key, 'done');
+        scheduleRender();
+      });
+  }
+
+  // Seçili dönemin eski kayıtları henüz gelmedi: eldeki kısmi toplamla sıralama yapılmaz.
+  function scoresPending() {
+    if (!usesMetric() || isReadSelected() || !window.RoTaKipCetele?.loaded) return false;
+    if (mode === 'total') return totalSummaryState().status === 'loading';
+    const month = mode === 'past' ? pastMonth : metrics().monthKey();
+    return olderRequests.get(`${window.groupid}|${month}-01`) === 'loading';
   }
 
   function habitScore(userId, field) {
@@ -382,9 +402,9 @@
     const league = row.league;
     const idle = mode === 'today' && !row.today.read;
     const position = !idle && MEDALS[row.position]
-      ? `<img src="/images/${MEDALS[row.position]}" alt="${row.position}." width="26" height="26">`
+      ? iconMarkup(MEDALS[row.position], `${row.position}.`, 26)
       : row.position;
-    const small = league ? `<img src="/images/${esc(league.img)}" alt="" width="14" height="14"> ${esc(league.name)}` : '';
+    const small = league ? `${iconMarkup(league.img, '', 14)} ${esc(league.name)}` : '';
     const avatar = avatarSrc(row.user);
     const stateClass = idle ? ` is-idle${row.today.missed ? ' is-missed' : ''}` : '';
     return `
@@ -560,6 +580,11 @@
     renderMonthPicker(months);
     renderMetricSwitch();
     const list = document.getElementById('okumalarRankingList');
+    // Eksik toplamlar gösterilmez: önceki liste soluk bekler, kayıtlar gelince yeni sıralama animasyonla açılır.
+    const waiting = !guest && scoresPending() && list.children.length > 0;
+    list.classList.toggle('is-waiting', waiting);
+    list.setAttribute('aria-busy', String(waiting));
+    if (waiting) return;
     const caption = document.getElementById('okumalarRankingCaption');
     if (caption) {
       caption.innerHTML = captionMarkup(rows);

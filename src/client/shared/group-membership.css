@@ -69,7 +69,7 @@
 
 .join-code-slot > * {
   grid-area: 1 / 1;
-  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+  transition: opacity 0.3s ease, visibility 0.3s;
 }
 
 .join-code-slot > :not(.gm-message) {
@@ -78,19 +78,11 @@
   pointer-events: none;
 }
 
-.join-code-slot .gm-preview {
-  transform: translateY(6px);
-}
-
 .join-code-slot[data-state='idle'] .join-code-idle,
 .join-code-slot[data-state='loading'] .join-code-skeleton,
 .join-code-slot[data-state='ready'] .gm-preview {
   opacity: 1;
   visibility: visible;
-}
-
-.join-code-slot[data-state='ready'] .gm-preview {
-  transform: none;
 }
 
 .join-code-slot .join-code-error:not([hidden]) {
@@ -123,47 +115,10 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-}
-
-.join-code-skeleton-lines {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.join-code-skeleton-lines span {
-  height: 12px;
-  border-radius: 6px;
-}
-
-.join-code-skeleton-lines span:first-child {
-  width: 55%;
-  height: 15px;
-}
-
-.join-code-skeleton-lines span:last-child {
-  width: 38%;
-}
-
-.join-code-skeleton-image,
-.join-code-skeleton-lines span {
-  background: linear-gradient(90deg, #e6e9ef 25%, #f3f5f9 50%, #e6e9ef 75%);
-  background-size: 200% 100%;
-  animation: join-code-shimmer 1.2s ease-in-out infinite;
-}
-
-@keyframes join-code-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
+  background: #e8ebf0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .join-code-skeleton-image,
-  .join-code-skeleton-lines span {
-    animation: none;
-  }
-
   .join-code-slot > * {
     transition: none;
   }

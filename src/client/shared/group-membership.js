@@ -79,7 +79,7 @@
         const count = Number(group.memberCount);
         return `
             <div class="gm-group">
-                <img class="gm-group-image" src="${escapeHtml(group.groupImage || DEFAULT_GROUP_IMAGE)}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">
+                <img class="gm-group-image ${window.photoFadeClass(group.groupImage || DEFAULT_GROUP_IMAGE)}" src="${escapeHtml(group.groupImage || DEFAULT_GROUP_IMAGE)}" alt="" width="56" height="56" onerror="this.onerror=null;this.src='${DEFAULT_GROUP_IMAGE}'">
                 <div class="gm-group-text">
                     <strong>${escapeHtml(group.groupName || 'Grup')}</strong>
                     <small>${Number.isFinite(count) && count > 0 ? `${count} üye · ` : ''}${group.visibility === 'private' ? 'Gizli grup' : 'Herkese açık grup'}</small>
@@ -199,7 +199,6 @@
                 <div class="join-code-idle">Kodu girince grup burada görünür</div>
                 <div class="join-code-skeleton" aria-hidden="true">
                     <span class="join-code-skeleton-image"></span>
-                    <span class="join-code-skeleton-lines"><span></span><span></span></span>
                 </div>
                 <div class="gm-preview"></div>
                 <p class="gm-message join-code-error" role="alert" hidden></p>
@@ -321,7 +320,7 @@
         function personRow(person, actionHtml) {
             return `
                 <div class="gm-person">
-                    <img src="${escapeHtml(person.profileImage || DEFAULT_IMAGE)}" alt="" width="40" height="40" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
+                    <img class="${window.photoFadeClass(person.profileImage || DEFAULT_IMAGE)}" src="${escapeHtml(person.profileImage || DEFAULT_IMAGE)}" alt="" width="40" height="40" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}'">
                     <span class="gm-person-text"><strong>${escapeHtml(person.name)}</strong><small>@${escapeHtml(person.username)}</small></span>
                     ${actionHtml}
                 </div>`;

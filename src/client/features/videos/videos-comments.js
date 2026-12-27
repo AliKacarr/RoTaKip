@@ -315,7 +315,9 @@
             this.element.querySelector('[data-comment-action="sort-menu"]').hidden = !data || !data.comments.length;
             this.element.classList.toggle('is-disabled', Boolean(data?.disabled || (!data && this.meta?.commentsDisabled)));
 
-            if (this.state === 'loading' || this.state === 'idle') {
+            const pending = this.state === 'loading' || this.state === 'idle';
+            if (!pending && this.list.querySelector(':scope > .videos-comments-loading')) ns.markRevealing(this.list);
+            if (pending) {
                 this.list.innerHTML = skeletonHtml();
             } else if (this.state === 'error') {
                 this.list.innerHTML = '<div class="videos-comments-empty"><p>Yorumlar yüklenemedi.</p><button type="button" class="videos-pill" data-comment-action="retry">Tekrar dene</button></div>';
@@ -1063,15 +1065,16 @@
             const disabled = data ? data.disabled : meta?.commentsDisabled;
             const first = data && !data.disabled ? sortComments(data.comments, 'top')[0] : null;
             const author = ns.store.commentAuthor();
-            // Yorumlar yüklenirken kartta yazma daveti yerine gri yer tutucu (avatar + satır) görünür.
+            // Yorumlar yüklenirken kartta yazma daveti yerine boş avatar dairesi durur.
             const loading = !data && !disabled && (this.inline?.state === 'loading' || this.inline?.state === 'idle');
             let body;
-            if (loading) body = '<span class="videos-comments-teaser-skel is-avatar" aria-hidden="true"></span><span class="videos-comments-teaser-skel is-line" aria-hidden="true"></span>';
+            if (loading) body = '<span class="videos-comments-teaser-skel" aria-hidden="true"></span>';
             else if (disabled) body = '<span class="videos-comments-teaser-text is-muted">Bu videoda yorumlar kapalı.</span>';
             else if (first) body = `${avatarFor(first, 'videos-avatar-xs')}<span class="videos-comments-teaser-text">${ns.escape(first.text)}</span>`;
             else {
                 body = `${author?.name ? ns.personAvatarHtml({ seed: author.id, name: author.name, className: 'videos-avatar-xs' }) : '<span class="videos-avatar videos-avatar-xs videos-comment-anon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>'}<span class="videos-comments-teaser-input">Yorum yazın...</span>`;
             }
+            if (!loading && this.teaser.querySelector('.videos-comments-teaser-skel')) ns.markRevealing(this.teaser);
             this.teaser.innerHTML = `<span class="videos-comments-teaser-head"><strong>Yorumlar</strong>${count > 0 ? `<span>${ns.escape(formatCount(count))}</span>` : ''}</span>
                 <span class="videos-comments-teaser-body">${body}</span>`;
         },

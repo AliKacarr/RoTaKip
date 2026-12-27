@@ -191,13 +191,23 @@
     if (cascade === state) cascade = null;
   }
 
-  function startCascade(panel) {
+  // Ben'de istatistikler beklenirken de ekranda duran kartlar; bekleme bitince yeniden solup açılmaz.
+  function cardsShownWhilePending(panel) {
+    return Array.from(panel.querySelectorAll('#okumalarAnnouncementBanner, #okumalarEntry, #okumalarMine'))
+      .flatMap(card => [card, ...card.querySelectorAll(CASCADE_BLOCKS)]);
+  }
+
+  // `shown`: zaten ekranda olan, efekte katılmayacak kartlar.
+  function startCascade(panel, shown = []) {
     if (cascade) finishCascade(cascade);
     if (!panel || panel.hidden || prefersReducedMotion()) return;
     // Aynı kartta efekt baştan oynasın diye önceki sınıflar kaldırılıp tarayıcıya uygulatılır.
-    panel.querySelectorAll('.ok-cascade-in').forEach(clearCascadeClass);
+    const assigned = new Set(shown);
+    panel.querySelectorAll('.ok-cascade-in').forEach(element => {
+      if (!assigned.has(element)) clearCascadeClass(element);
+    });
     void panel.offsetWidth;
-    const state = { panel, start: performance.now(), assigned: new Set(), observer: null, timer: 0 };
+    const state = { panel, start: performance.now(), assigned, observer: null, timer: 0 };
     cascade = state;
     assignCascade(state);
     if (typeof MutationObserver === 'function') {
@@ -258,29 +268,51 @@
     return SECTION_READY[section] ? SECTION_READY[section]() : true;
   }
 
-  function skeletonCard(rows, options = {}) {
-    const lines = Array.from({ length: rows }, (_, index) => `
-      <span class="ok-skel-row">
-        ${options.avatar ? '<span class="ok-skel-dot"></span>' : ''}
-        <span class="ok-skel-text"><span class="ok-skel-line" style="width: ${[72, 58, 66, 50, 62, 54][index % 6]}%"></span>${options.twoLine ? '<span class="ok-skel-line is-thin" style="width: 38%"></span>' : ''}</span>
-      </span>`).join('');
-    return `<div class="ok-card ok-skel-card">${options.title ? '<span class="ok-skel-line is-title"></span>' : ''}${lines}${options.block ? '<span class="ok-skel-block"></span>' : ''}</div>`;
+  // Boş kart: gerçek kartın boyunda ve renginde, hareketsiz.
+  const emptyCard = height => `<div class="ok-card" style="height: ${Math.round(height)}px"></div>`;
+
+  // Grup verisi kartlardan önce gelir: sıralama kartının boyu üye sayısından bilinir (satır 64,5px + başlık 71px).
+  function groupSkeleton() {
+    const store = window.globalDataStore;
+    const count = store && store.groupId === window.groupid ? store.getUsers().length : 0;
+    const rows = Math.min(12, Math.max(1, count || 5));
+    if (isGuest()) return emptyCard(200) + emptyCard(71 + rows * 64.5);
+    return `<span class="ok-skel-title"></span><span class="ok-skel-segment"></span>${emptyCard(71 + rows * 64.5)}${emptyCard(180)}`;
   }
 
   const SKELETONS = {
-    ben: () => skeletonCard(0, { title: true, block: true }),
-    grup: () => skeletonCard(5, { title: true, avatar: true }) + skeletonCard(0, { title: true, block: true }),
-    yonetim: () => skeletonCard(1, { title: true }) + skeletonCard(6, { avatar: true, twoLine: true })
+    ben: () => emptyCard(312),
+    grup: groupSkeleton,
+    // Alışkanlık ayarları (satır 64,5px + başlık ve düğme 180px), yönetim satırları, üyeler.
+    yonetim: () => emptyCard(180 + (window.RoTaKipCetele?.activeFields().length || 1) * 64.5) + emptyCard(501) + emptyCard(146)
   };
 
   function ensureSkeleton(panel, section) {
     const host = section === 'ben' ? panel.querySelector('.ok-today-side') : panel;
-    if (!host || host.querySelector(':scope > .ok-skeleton')) return;
+    if (!host) return;
+    host.querySelector(':scope > .ok-skeleton.is-leaving')?.remove();
+    if (host.querySelector(':scope > .ok-skeleton')) return;
     const skeleton = document.createElement('div');
     skeleton.className = 'ok-skeleton';
     skeleton.setAttribute('aria-hidden', 'true');
     skeleton.innerHTML = SKELETONS[section]();
-    host.appendChild(skeleton);
+    // Ben'de gerçek kartların önünde durur: onlar altına çizilince yeri kaymaz.
+    host.insertBefore(skeleton, section === 'ben' ? host.querySelector(':scope > .ok-stats-view') : null);
+  }
+
+  // İskelet bölüm açılırken, kartların altından solarak çekilir; hiç görünmediyse (çabuk açılış) hemen kaldırılır.
+  // Bölüm daha `is-pending` iken çağrılır: durduğu yer ölçülüp orada sabitlenir.
+  function dismissSkeleton(panel) {
+    const skeleton = panel.querySelector('.ok-skeleton');
+    if (!skeleton) return;
+    const seen = !panel.hidden && !prefersReducedMotion() && Number(getComputedStyle(skeleton).opacity) > 0.05;
+    if (!seen) {
+      skeleton.remove();
+      return;
+    }
+    Object.assign(skeleton.style, { top: `${skeleton.offsetTop}px`, left: `${skeleton.offsetLeft}px`, width: `${skeleton.offsetWidth}px` });
+    skeleton.classList.add('is-leaving');
+    skeleton.addEventListener('animationend', () => skeleton.remove(), { once: true });
   }
 
   // Bölümlerin bekleme durumunu günceller; açık bölüm şimdi hazır olduysa çizip kartlarını sırayla gösterir.
@@ -298,10 +330,11 @@
         return;
       }
       if (settled) clearPendingWatch(section);
+      if (wasPending) dismissSkeleton(panel);
       panel.classList.remove('is-pending');
       panel.removeAttribute('aria-busy');
       if (wasPending && section === activeSection && !panel.hidden) {
-        startCascade(panel);
+        startCascade(panel, cardsShownWhilePending(panel));
         if (section !== 'grup' || !groupRenderStarted.value) onSectionShown(section);
       }
     });

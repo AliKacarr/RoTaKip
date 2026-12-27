@@ -485,7 +485,7 @@
             return highlightMemory.get(memoryKey) || [];
         }
 
-        // Küçük resimler gelene kadar parıldayan yer tutucu görünür, gelince yumuşakça belirir (load olayı kabarmaz → yakalama).
+        // Küçük resimler gelene kadar kutuları boş durur, gelince yumuşakça belirir (load olayı kabarmaz → yakalama).
         const settleImage = event => {
             if (event.target instanceof HTMLImageElement) event.target.closest('.is-pending')?.classList.remove('is-pending');
         };

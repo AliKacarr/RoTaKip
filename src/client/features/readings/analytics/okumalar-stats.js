@@ -268,7 +268,7 @@
     }
 
     let foot = `<span><strong>${doneDays}/${totalDays}</strong> gün</span>`;
-    if (loading) foot = '<span><strong>-/-</strong> gün</span>';
+    if (loading || !failed) foot = foot.replace('<span>', `<span ${revealAttrs('yillik-ozet', loading)}>`);
     if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-heat-retry>Tekrar dene</button></span>';
     return `
       <article class="ok-card ok-stats-card ok-heatmap${config.wide ? ' ok-stats-wide' : ''}${loading ? ' is-loading' : ''}"${remoteLoading ? ` data-heat-range="${start}|${today}"` : ''}${summaryLoading ? ' data-heat-summary' : ''}>
@@ -356,7 +356,9 @@
       } else {
         card.querySelector('[data-heat-scroll]').replaceWith(next.querySelector('[data-heat-scroll]'));
       }
-      card.querySelector('.ok-heat-foot > span:not(.ok-legend)').replaceWith(next.querySelector('.ok-heat-foot > span:not(.ok-legend)'));
+      window.drawWithReveal(card, () => {
+        card.querySelector('.ok-heat-foot > span:not(.ok-legend)').replaceWith(next.querySelector('.ok-heat-foot > span:not(.ok-legend)'));
+      });
       scrollToLatest();
       watch();
     };
@@ -758,7 +760,8 @@
     });
 
     let foot = total > 0 ? `<span><strong>${formatNumber(total)}</strong>${unit ? ` ${esc(unit)}` : ''}</span>` : '';
-    if (loading) foot = '<span>Kayıtlar yükleniyor…</span>';
+    if (loading) foot = `<span ${revealAttrs('takvim-ozet', true)}>…</span>`;
+    else foot = foot.replace('<span>', `<span ${revealAttrs('takvim-ozet', false)}>`);
     if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-habit-retry>Tekrar dene</button></span>';
 
     return `
@@ -784,7 +787,7 @@
             <button type="button" class="ok-icon-btn" data-habit-step="1" aria-label="Sonraki ay"${monthKey === currentMonth ? ' disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           </div>
           <div class="ok-cal-grid ok-cal-weekdays" aria-hidden="true">${metrics().DAY_LABELS.map(label => `<span>${label}</span>`).join('')}</div>
-          <div class="ok-cal-grid" aria-busy="${loading ? 'true' : 'false'}">${cells.join('')}</div>
+          <div ${revealAttrs('takvim-gunler', loading, 'ok-cal-grid', 0.45)} aria-busy="${loading ? 'true' : 'false'}">${cells.join('')}</div>
           <div class="ok-cal-foot">
             ${foot}
             ${stateLegend(fields.length < 2)}
@@ -802,7 +805,7 @@
       holder.innerHTML = habitCalendarCard(config).trim();
       const next = holder.content.firstElementChild;
       if (!next) return;
-      card.replaceWith(next);
+      swapCard(card, next);
       if (options.step) {
         next.style.setProperty('--ok-step-x', `${options.step > 0 ? 18 : -18}px`);
         next.classList.add('is-stepping');
@@ -1023,7 +1026,17 @@
   }
 
   // Halkanın ortasında tüm zaman yüzdesi yazar (yükleniyorsa "…", kayıt yoksa "–").
-  function weekRingMarkup(stats) {
+  // Kaydı beklenen değerin öznitelikleri: beklerken `from` saydamlığında durur (0: gizli), gelince yumuşakça açılır.
+  function revealAttrs(name, pending, className = '', from = 0) {
+    return `class="${[className, pending ? 'is-pending' : ''].filter(Boolean).join(' ')}" data-reveal="${esc(name)}" data-reveal-from="${from}"`;
+  }
+
+  // Kartı yenisiyle değiştirir; bekleyen değerleri gelmişse yumuşakça açar.
+  function swapCard(card, next) {
+    if (card.parentElement) window.drawWithReveal(card.parentElement, () => card.replaceWith(next));
+  }
+
+  function weekRingMarkup(stats, name) {
     const ratio = stats && stats.counted ? Math.min(1, stats.done / stats.counted) : 0;
     let text = '…';
     if (stats) text = stats.counted ? String(Math.round(ratio * 100)) : '–';
@@ -1031,8 +1044,10 @@
     const length = 2 * Math.PI * radius;
     return `<svg class="ok-tracker-ring" viewBox="0 0 28 28" aria-hidden="true">
         <circle cx="14" cy="14" r="${radius}" class="ok-tracker-ring-track"></circle>
+        <g ${revealAttrs(name, !stats)}>
         <circle cx="14" cy="14" r="${radius}" class="ok-tracker-ring-fill" stroke-dasharray="${(length * ratio).toFixed(2)} ${length.toFixed(2)}" transform="rotate(-90 14 14)"></circle>
         <text x="14" y="14" text-anchor="middle" dominant-baseline="central" class="ok-tracker-ring-text">${text}</text>
+        </g>
       </svg>`;
   }
 
@@ -1157,7 +1172,7 @@
         statsPending = true;
       }
       const isMe = config.group && me && String(me.userId) === userId;
-      const name = `${weekRingMarkup(stats)}<span class="ok-tracker-name">${esc(row.label)}</span>`;
+      const name = `${weekRingMarkup(stats, `cizelge-${userId}-${row.field.key}`)}<span class="ok-tracker-name">${esc(row.label)}</span>`;
       const title = esc(stats && stats.counted
         ? `${row.label}: tüm zamanlarda ${stats.done}/${stats.counted} gün (%${Math.round((stats.done / stats.counted) * 100)})`
         : row.label);
@@ -1186,7 +1201,6 @@
     else if (me && String(me.userId) === String(config.user._id)) ratioLabel = 'Başarı oranınız';
     let foot = '';
     if (failed) foot = '<span>Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-week-retry>Tekrar dene</button></span>';
-    else if (loading) foot = '<span>Kayıtlar yükleniyor…</span>';
     else if (!statsPending && !totalCounted) foot = '<span>Henüz kayıt yok</span>';
     const subject = config.group ? field.label : (config.user.name || '');
     const tableLabel = `${subject} alışkanlık çizelgesi${hasRatio ? `, ${ratioLabel.toLocaleLowerCase('tr')} ${ratioText}` : ''}`;
@@ -1201,7 +1215,7 @@
     // başlıkları satırının soluna) bölünür. Grup'ta alışkanlık seçici bunların da üstünde, tam genişliktedir
     // (uzun ad üç nokta ile kısalır).
     const ratioLabelMarkup = `<span class="ok-tracker-corner is-label"><small>${ratioLabel}</small></span>`;
-    const ratioValueMarkup = `<span class="ok-tracker-corner is-value"><strong>${ratioText}</strong></span>`;
+    const ratioValueMarkup = `<span class="ok-tracker-corner is-value"><strong ${revealAttrs('cizelge-oran', statsPending)}>${ratioText}</strong></span>`;
     const pickerMarkup = config.group ? `
           <select class="ok-habit-select ok-tracker-field" data-week-field aria-label="Alışkanlık seç">
             ${fields.map(item => `<option value="${esc(item.key)}"${item.key === field.key ? ' selected' : ''}>${esc(item.label)}</option>`).join('')}
@@ -1219,7 +1233,7 @@
             ${ratioValueMarkup}
             ${headCells}
           </div>
-          <div class="ok-tracker-body">${rowsMarkup}</div>
+          <div ${revealAttrs('cizelge-gunler', loading, 'ok-tracker-body', 0.45)} aria-busy="${loading}">${rowsMarkup}</div>
         </div>
         <div class="ok-cal-foot ok-tracker-foot${foot ? ' has-message' : ''}">
           ${foot}
@@ -1241,7 +1255,7 @@
       holder.innerHTML = weekGridCard(config).trim();
       const next = holder.content.firstElementChild;
       if (!next) return;
-      card.replaceWith(next);
+      swapCard(card, next);
       bindWeekGrid(next, config);
       if (options.focus) next.querySelector(options.focus)?.focus();
     };
@@ -1381,10 +1395,9 @@
         </div>${picker}`;
   }
 
-  // Yükleniyor / hata durumunda karşılaştırma satırının yerine geçen ileti; sorun yoksa boş döner.
+  // Hata durumunda karşılaştırma satırının yerine geçen ileti; sorun yoksa boş döner (yüklenirken satır gizlidir).
   function powerStateMessage(source) {
     if (source.failed) return 'Kayıtlar yüklenemedi. <button type="button" class="ok-habit-retry" data-power-retry>Tekrar dene</button>';
-    if (source.loading) return 'Kayıtlar yükleniyor…';
     return '';
   }
 
@@ -1396,7 +1409,7 @@
       holder.innerHTML = config.draw(config).trim();
       const next = holder.content.firstElementChild;
       if (!next) return;
-      card.replaceWith(next);
+      swapCard(card, next);
       bindPowerCard(next, config);
       if (focus) next.querySelector(focus)?.focus();
     };
@@ -1455,8 +1468,8 @@
     return `
       <article class="ok-card ok-stats-card ok-power-trend${source.loading ? ' is-loading' : ''}"${source.range ? ` data-power-range="${source.range}"` : ''}>
         ${powerHeadMarkup('Haftalık güç', source)}
-        <p class="ok-stats-compare">${message || compare}</p>
-        <svg class="ok-line" viewBox="0 0 ${width} ${height}" role="img" aria-label="Son ${TREND_WEEKS} haftanın ${esc(source.field ? source.field.label : 'katılım')} yüzdesi">
+        <p ${revealAttrs('haftalik-ozet', source.loading, 'ok-stats-compare')}>${message || compare}</p>
+        <svg ${revealAttrs('haftalik-grafik', source.loading, 'ok-line')} aria-busy="${source.loading}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Son ${TREND_WEEKS} haftanın ${esc(source.field ? source.field.label : 'katılım')} yüzdesi">
           ${grid}
           <polygon points="${area}" class="ok-line-area"></polygon>
           <polyline points="${line}" class="ok-line-path"></polyline>
@@ -1494,8 +1507,8 @@
     return `
       <article class="ok-card ok-stats-card ok-power-weekday${source.loading ? ' is-loading' : ''}"${source.range ? ` data-power-range="${source.range}"` : ''}>
         ${powerHeadMarkup('Günlük güç', source)}
-        <p class="ok-stats-compare">${powerStateMessage(source) || compare}</p>
-        <div class="ct-chart ok-chart" role="img" aria-label="Haftanın günlerine göre katılım">
+        <p ${revealAttrs('gunluk-ozet', source.loading, 'ok-stats-compare')}>${powerStateMessage(source) || compare}</p>
+        <div ${revealAttrs('gunluk-grafik', source.loading, 'ct-chart ok-chart')} aria-busy="${source.loading}" role="img" aria-label="Haftanın günlerine göre katılım">
           ${values.map((value, index) => `
             <div class="ct-bar${highlightPeak && value === peak ? ' is-today' : ''}" title="${dayName(index)}: %${value}">
               <span class="ct-bar-fill" style="height: ${value ? Math.max(4, value).toFixed(1) : 0}%;"><span class="ok-bar-value">%${value}</span></span>
@@ -1616,7 +1629,7 @@
       panel.innerHTML = '<p class="ok-empty">Henüz üye yok.</p>';
       return;
     }
-    panel.innerHTML = `
+    const markup = `
       <article class="ok-card ok-stats-card ok-stats-wide">
         <div class="ok-card-head">
           <h3 class="ok-card-title">Grup istatistikleri</h3>
@@ -1631,6 +1644,7 @@
       ${trendCard(groupTrendConfig)}
       ${heatmapCard(groupHeatConfig)}
       ${badgesCard(groupBadgeConfig)}`;
+    window.drawWithReveal(panel, () => { panel.innerHTML = markup; });
     panel.querySelectorAll('[data-group-action]').forEach(button => {
       button.addEventListener('click', async () => {
         if (button.disabled) return;
