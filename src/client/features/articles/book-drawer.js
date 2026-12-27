@@ -15,6 +15,9 @@
         collection: 'Bir metin seçip Toplama’ya ekleyerek alıntılarınızı burada biriktirebilirsiniz.'
     };
 
+    // book-drawer.css kapanış animasyonunun süresi.
+    const LEAVE_MS = 180;
+
     function node(tag, className, text) {
         const el = document.createElement(tag);
         if (className) el.className = className;
@@ -147,7 +150,7 @@
             panel.append(exit);
         }
         overlay.append(panel);
-        let opener, book, here, activeTab, juzMode;
+        let opener, book, here, activeTab, juzMode, finishClose;
 
         const controls = tabs.map(([key, label, symbol]) => {
             const tab = button('book-drawer-tab', () => select(key));
@@ -354,6 +357,8 @@
         function open(tab = 'toc') {
             book = api.book();
             if (!book) return;
+            // Kapanış animasyonu sürerken yeniden açılırsa önce o kapanış tamamlanır.
+            finishClose?.();
             if (!overlay.isConnected) opener = document.activeElement;
             here = api.position();
             title.textContent = book.title.toLocaleUpperCase('tr');
@@ -364,16 +369,30 @@
             select(tabs.some(([key]) => key === tab) ? tab : 'toc');
         }
 
-        function close() {
-            if (!overlay.isConnected) return;
-            overlay.remove();
-            list.replaceChildren();
-            input.value = '';
+        // Panel sola kayarak çıkar; `onClosed` panel gerçekten kaldırılınca çağrılır.
+        function close(onClosed) {
+            if (!overlay.isConnected || finishClose) return;
             opener?.focus({ preventScroll: true });
             opener = null;
+            let timer = 0;
+            finishClose = () => {
+                window.clearTimeout?.(timer);
+                finishClose = null;
+                overlay.remove();
+                overlay.className = 'book-drawer';
+                list.replaceChildren();
+                input.value = '';
+                onClosed?.();
+            };
+            if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+                finishClose();
+                return;
+            }
+            overlay.className = 'book-drawer is-closing';
+            timer = window.setTimeout(finishClose, LEAVE_MS);
         }
 
-        return { open, close, isOpen: () => overlay.isConnected };
+        return { open, close, isOpen: () => overlay.isConnected && !finishClose };
     }
 
     window.RoTaKipBookDrawer = { create, searchBox };

@@ -254,8 +254,8 @@
         const sheet = {
             element: host,
             close() {
-                drawer.close();
-                host.remove();
+                // Kapsayıcı, kapanış animasyonu bitince kalkar.
+                drawer.close(() => host.remove());
             }
         };
         host.addEventListener('keydown', event => {

@@ -1,7 +1,7 @@
 // Tesbihat › Bildirim ayarları › Sorun giderme (/tesbihat?bildirimler=sorun-giderme): yalnız uygulamanın bunu
 // bilen sürümlerinde (RoTaKipPrayerWidget.hasHealth). Bildirimlerin gelmesini engelleyebilecek telefon ayarlarını
 // (bildirim izni, kapatılmış/sessize alınmış kanallar, kesin alarm, pil kısıtlaması, otomatik başlatma, ses,
-// Rahatsız Etmeyin) ve kurulu bildirimleri (sıradaki vakit uyarısı, günlük hatırlatmalar, kayıtlı vakitler)
+// Rahatsız Etmeyin) ve varsa kurulum sorunlarını (vakit uyarısı, günlük hatırlatmalar, kayıtlı vakitler)
 // gösterir; sorunlu maddenin düğmesi ilgili telefon ayarını açar. Telefon ayarlarından dönünce yeniden kontrol edilir.
 // Yerel taraf: mobile/…/NotificationHealth.java (köprü native-app.js health / openHealthSetting).
 (function () {
@@ -49,17 +49,6 @@
 
     function clock(date) {
         return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-    }
-
-    // "bugün 17:26", "yarın 05:12", "18 Aralık 09:00".
-    function when(millis) {
-        const at = new Date(millis);
-        const today = new Date();
-        const startOf = date => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-        const days = Math.round((startOf(at) - startOf(today)) / 86400000);
-        if (days === 0) return `bugün ${clock(at)}`;
-        if (days === 1) return `yarın ${clock(at)}`;
-        return `${at.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} ${clock(at)}`;
     }
 
     function channelLabel(channel) {
@@ -138,13 +127,13 @@
             items.push({ level: 'ok', title: 'Pil ayarı uygun', text: 'Pil tasarrufu RoTaKip\'i kısıtlamıyor.' });
         }
 
-        // Durumu okunamaz: sorun sayılmaz, yalnız ekran açılır.
+        // Durumu okunamaz: sorun sayılmaz, yalnız ekran açılır. Düğme "Aç" değildir: izin açıldıktan sonra da kalır.
         if (health.autostart) {
             items.push({
                 level: 'info',
                 title: 'Otomatik başlatma (önerilir)',
-                text: `${health.manufacturer || 'Bu'} telefonlarda bu izin kapalıysa uygulama kapatılınca bildirimler gelmeyebilir. Açılan listede RoTaKip'i açın.`,
-                fix: { target: 'autostart', label: 'Aç' }
+                text: `${health.manufacturer || 'Bu'} telefonlarda bu izin kapalıysa bildirimler gelmeyebilir. İznin durumu buradan görülemez; ayarda RoTaKip açıksa sorun yoktur.`,
+                fix: { target: 'autostart', label: 'Ayara git' }
             });
         }
 
@@ -189,41 +178,14 @@
             }
         }
 
-        const days = Number(health.timesDays) || 0;
-        if (days === 0) {
+        // Vakitler, vakit uyarıları ve günlük içerikler yalnız sorun varsa yazılır; yolundayken satırları yoktur.
+        if (health.alertsEnabled && !(Number(health.timesDays) > 0)) {
             items.push({
-                level: health.alertsEnabled ? 'error' : 'info',
+                level: 'error',
                 title: 'Namaz vakitleri telefonda yok',
                 text: 'Vakit uyarıları için vakitler gerekir. İnternete bağlıyken Tesbihat sayfasını açın.'
             });
-        } else if (days < 3) {
-            // Kullanıcının düzeltebileceği bir şey değil (ör. yıl sonunda sunucuda yeni yıl henüz yok): sorun sayılmaz.
-            items.push({
-                level: 'info',
-                title: 'Namaz vakitleri bitmek üzere',
-                text: `${days} günlük vakit kaldı. Yeni vakitler yayımlanınca telefon onları kendiliğinden alır.`
-            });
-        } else {
-            items.push({
-                level: 'ok',
-                title: 'Namaz vakitleri güncel',
-                text: `${health.location ? `${health.location} için ` : ''}${days} günlük vakit telefonda kayıtlı.`
-            });
-        }
-
-        if (!health.alertsEnabled) {
-            items.push({
-                level: 'info',
-                title: 'Açık vakit uyarısı yok',
-                text: 'Bildirim ayarlarından istediğiniz vakti açabilirsiniz.'
-            });
-        } else if (health.nextAlert) {
-            items.push({
-                level: 'ok',
-                title: 'Vakit uyarıları kurulu',
-                text: `Sıradaki: ${health.nextAlert.title}, ${when(health.nextAlert.at)}.`
-            });
-        } else if (days > 0) {
+        } else if (health.alertsEnabled && !health.nextAlert) {
             items.push({
                 level: 'warn',
                 title: 'Sıradaki vakit uyarısı kurulamadı',
@@ -231,21 +193,12 @@
             });
         }
 
-        if (daily && !daily.enabled) {
-            items.push({ level: 'info', title: 'Günlük içerikler kapalı', text: 'Bildirim ayarlarından açabilirsiniz.' });
-        } else if (daily?.pending) {
-            const { count, nextAt } = daily.pending;
-            items.push(count > 0
-                ? {
-                    level: 'ok',
-                    title: 'Günlük içerikler kurulu',
-                    text: `${count} bildirim telefona kurulu.${nextAt ? ` Sıradaki: ${when(nextAt)}.` : ''}`
-                }
-                : {
-                    level: 'error',
-                    title: 'Günlük içerikler kurulamadı',
-                    text: 'Telefonda kurulu bildirim yok. "Bildirimleri yeniden kur" ile tekrar deneyin.'
-                });
+        if (daily?.pending && !(daily.pending.count > 0)) {
+            items.push({
+                level: 'error',
+                title: 'Günlük içerikler kurulamadı',
+                text: 'Telefonda kurulu bildirim yok. "Bildirimleri yeniden kur" ile tekrar deneyin.'
+            });
         }
 
         return items

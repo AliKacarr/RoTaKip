@@ -758,6 +758,21 @@ body:has(.book-overlay:not([hidden], .is-closing)) {
   }
 }
 
+/* Geniş ekranda Kitapta ara, Kitap ekle ve Açık kitaplar üst ortada açılır: sonuçlar aşağı doğru uzar, arama kutusu
+   yerinden oynamaz. Araçlar paneli düğmesinin yanında, sağ altta kalır. */
+@media (min-width: 769px) {
+  .book-overlay:is([data-mode="search"], [data-mode="add"], [data-mode="tabs"]) {
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: max(12vh, calc(var(--book-bar-bottom, 0px) + 12px));
+  }
+
+  .book-overlay .book-picker {
+    max-width: 560px;
+    transform-origin: top center;
+  }
+}
+
 /* Yatay telefonda klavye çok az yer bırakabilir. Panel başlığı ve arama alanı
    sabit kalırken "Son aramalar" başlığı da listeyle birlikte kayar. */
 @container book-search (max-height: 240px) {

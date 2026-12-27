@@ -59,7 +59,7 @@
         return request.call(window.DeviceOrientationEvent).then(state => state === 'granted', () => false);
     }
 
-    function create({ host, root, settings, saveSpeed, toast, blocked, waiting }) {
+    function create({ host, body, root, settings, saveSpeed, toast, blocked, waiting }) {
         const bar = root.querySelector('.book-autoscroll-bar');
         const toggle = root.querySelector('[data-autoscroll="toggle"]');
         const toggleIcon = toggle.querySelector('i');
@@ -188,6 +188,31 @@
             toast('Telefonun eğimi okunamadı; hızı ekrandan ayarlayabilirsiniz.');
         }
 
+        // Tarayıcı yalnız tam piksel kaydırır; yavaş hızda bu, saniyede birkaç sıçrama yapıp yazıyı titretir.
+        // Kaydırılamayan kesir metnin katmanına verilir, böylece yazı her karede eşit ilerler.
+        function shiftText() {
+            body.style.transform = `translate3d(0, ${-Math.min(1, offset)}px, 0)`;
+        }
+
+        // Sayfayı `offset` kadar ilerletir, kaydırılamayan kesri sonraki kareye bırakır; kitabın sonunda false döner.
+        function advance() {
+            const ratio = window.devicePixelRatio || 1;
+            const step = Math.floor(offset * ratio + 0.001) / ratio;
+            if (step > 0) {
+                const before = window.scrollY;
+                window.scrollBy(0, step);
+                // Tarayıcı adımı yuvarlayabilir: istenen değil, gerçekten kayılan miktar düşülür.
+                offset -= window.scrollY - before;
+            }
+            const limit = 2 + 1 / ratio;
+            if (offset >= limit) {
+                if (!waiting()) return false;
+                offset = limit;
+            }
+            shiftText();
+            return true;
+        }
+
         function frame(now) {
             frameId = 0;
             if (!playing) return;
@@ -205,16 +230,9 @@
             }
             if (!held) {
                 offset += elapsed / 1000 * current * PIXELS_PER_SECOND * fontScale();
-                const pixels = Math.trunc(offset);
-                if (pixels) {
-                    const before = window.scrollY;
-                    window.scrollBy(0, pixels);
-                    offset -= pixels;
-                    // Kitabın sonu.
-                    if (window.scrollY === before && !waiting()) {
-                        pause();
-                        return;
-                    }
+                if (!advance()) {
+                    pause();
+                    return;
                 }
             }
             frameId = window.requestAnimationFrame(frame);
@@ -235,7 +253,7 @@
                 window.clearTimeout(sensorTimer);
                 sensorTimer = pitch == null ? window.setTimeout(sensorMissing, SENSOR_WAIT_MS) : 0;
             }
-            host.classList.add('is-quiet');
+            host.classList.add('is-quiet', 'is-autoscrolling');
             keepAwake();
             countdown();
             frameId = window.requestAnimationFrame(frame);
@@ -248,6 +266,8 @@
             sensorTimer = 0;
             if (!playing) return;
             playing = false;
+            host.classList.remove('is-autoscrolling');
+            body.style.transform = '';
             root.dataset.state = 'paused';
             toggle.setAttribute('aria-label', 'Başlat');
             toggleIcon.className = 'fa-solid fa-play';

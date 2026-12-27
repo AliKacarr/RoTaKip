@@ -254,6 +254,11 @@
   }
 }
 
+/* Metin kayarken pikselin kesri kadar da ilerler (shiftText); kendi katmanında yeniden boyanmadan kayar. */
+.library-reader.is-autoscrolling .library-reader-body {
+  will-change: transform;
+}
+
 /* Kaydırma açıkken Fihrist çekilir (Araçlar soluk kalır). */
 .has-autoscroll .book-shortcuts [data-book-toc] {
   transform: scale(.35, .86);

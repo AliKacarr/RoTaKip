@@ -1,5 +1,5 @@
 /* Kitap okuyucusu: fihrist ve kullanıcının kaydettiği metinler. */
-body:has(.book-drawer) {
+body:has(.book-drawer:not(.is-closing)) {
   overflow: hidden;
 }
 
@@ -46,6 +46,24 @@ body:has(.book-drawer) {
 @keyframes book-drawer-in {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
+}
+
+/* Kapanış: panel sola kayar, karartma söner. Süre book-drawer.js LEAVE_MS ile uyumludur. */
+.book-drawer.is-closing {
+  animation: book-drawer-fade .18s ease-in both;
+  pointer-events: none;
+}
+
+.book-drawer.is-closing .book-drawer-panel {
+  animation: book-drawer-out .18s ease-in both;
+}
+
+@keyframes book-drawer-out {
+  to { transform: translateX(-105%); }
+}
+
+@keyframes book-drawer-fade {
+  to { background-color: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {

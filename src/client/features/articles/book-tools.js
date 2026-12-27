@@ -91,7 +91,7 @@
         const selection = selectionTools.create(api);
         const drawer = window.RoTaKipBookDrawer.create(api);
         const autoscroll = window.RoTaKipBookAutoscroll.create({
-            host, toast,
+            host, body, toast,
             root: controls.querySelector('.book-autoscroll'),
             settings: () => library.settings,
             saveSpeed: value => library.appearance.update('scrollSpeed', value),
