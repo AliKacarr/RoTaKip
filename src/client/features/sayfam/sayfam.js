@@ -70,6 +70,15 @@
                 ${groupName ? `<small title="${escapeHtml(groupName)}">${escapeHtml(groupName)}</small>` : ''}
             </${tag}>`;
         };
+        // Sayılar gelene kadar kutunun aynı boyda yer tutucusu: kart sonradan uzayıp alttakileri itmez.
+        // İçindeki yazılar yalnız boyu tutar, CSS ile gizlidir.
+        const pendingItem = (icon, label, { extraClass = '', groupLine = true } = {}) => `
+            <div class="sayfam-profile-stat is-pending${extraClass}" aria-hidden="true">
+                <i class="${icon}"></i>
+                <strong>000 sayfa</strong>
+                <span>${label}</span>
+                ${groupLine ? '<small>Grup adı</small>' : ''}
+            </div>`;
         const items = [];
         if (current.groups.some(group => group.active)) {
             const month = stats()?.topGroup('monthAmount');
@@ -79,6 +88,11 @@
                     item('fa-regular fa-calendar', `${number(month.me.monthAmount)} ${unitOf(month)}`, 'Bu ay en çok', 'var(--sf-accent)', month.groupName),
                     item('fa-solid fa-book-open', `${number(total.me.totalAmount)} ${unitOf(total)}`, 'Toplam en çok', '#16a34a', total.groupName)
                 );
+            } else if (stats()?.isPending()) {
+                items.push(
+                    pendingItem('fa-regular fa-calendar', 'Bu ay en çok'),
+                    pendingItem('fa-solid fa-book-open', 'Toplam en çok')
+                );
             }
         }
         // Hesabın giriş serisi (gruplardan bağımsız); 0 ise görünmez. Webde özet kutusu, telefonda
@@ -86,6 +100,7 @@
         const streak = loginStreakValue(current.account);
         const onlyStreak = !items.length;
         if (streak > 0) items.push(item('fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak', 'data-sayfam-streak aria-haspopup="dialog"'));
+        else if (isLoginStreakPending(current.account)) items.push(pendingItem('fa-solid fa-fire', 'Giriş serisi', { extraClass: ' is-streak', groupLine: false }));
         return items.length ? `<div class="sayfam-profile-stats${onlyStreak ? ' is-streak-only' : ''}">${items.join('')}</div>` : '';
     }
 
@@ -93,6 +108,13 @@
     // Dokununca Zinciri Kırma paneli açılır (sayfam-streak.js).
     function profileStreakBadgeHtml(user) {
         const streak = loginStreakValue(user);
+        if (streak <= 0 && isLoginStreakPending(user)) {
+            return `
+            <div class="sayfam-profile-streak is-pending" aria-hidden="true">
+                <i class="fa-solid fa-fire"></i>
+                <strong>0 gün seri</strong>
+            </div>`;
+        }
         if (streak <= 0) return '';
         const label = `${streak.toLocaleString('tr-TR')} günlük giriş serisi`;
         return `
@@ -110,6 +132,12 @@
     const EMPTY_LOGIN_STREAK = { accountId: null, value: null, longest: 0, days: [], today: null };
     let loginStreak = EMPTY_LOGIN_STREAK;
     let loginStreakPromise = null;
+    let loginStreakFailed = false;
+
+    // Bu hesabın serisi henüz sunucudan gelmedi (yer tutucu gösterilir); alınamadıysa beklenmez.
+    function isLoginStreakPending(user) {
+        return loginStreak.accountId !== user._id && !loginStreakFailed;
+    }
 
     function loginStreakValue(user) {
         if (loginStreak.accountId === user._id && loginStreak.value != null) return loginStreak.value;
@@ -167,7 +195,9 @@
             .then(response => (response.ok ? response.json() : null))
             .then(data => {
                 const current = account()?.current().account;
-                if (!data || current?._id !== accountId) return;
+                if (current?._id !== accountId) return;
+                loginStreakFailed = !data;
+                if (!data) return;
                 loginStreak = {
                     accountId,
                     value: Number(data.loginStreak) || 0,
@@ -183,7 +213,10 @@
                     showStreakToast(current.name || current.username, loginStreak.value);
                 }
             })
-            .catch(error => console.warn('Giriş serisi güncellenemedi:', error))
+            .catch(error => {
+                loginStreakFailed = true;
+                console.warn('Giriş serisi güncellenemedi:', error);
+            })
             .finally(() => {
                 loginStreakPromise = null;
             });
@@ -907,8 +940,11 @@
                     pending = { invitations: [], requests: [] };
                     stats()?.reset();
                     loginStreak = EMPTY_LOGIN_STREAK;
+                    loginStreakFailed = false;
                 }
-                render();
+                // Çıkışta sayfa, giriş kapısı üstünü örtmeden boşalmaz.
+                if (!event.detail?.account && window.RoTaKipAuthGate?.afterCover) window.RoTaKipAuthGate.afterCover(render);
+                else render();
                 if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), stats()?.load(), recordLoginStreak()]).then(render);
                 if (event.detail?.account && pendingJoinCode) {
                     const code = pendingJoinCode;

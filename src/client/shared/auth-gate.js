@@ -448,7 +448,8 @@
 
     function setBusy(busy) {
         signingIn = busy;
-        if (!gate) return;
+        // Giriş başarılıysa kapı solarken düğmeler eski hâline dönüp göz almasın; kapanınca açılırlar (finishClosing).
+        if (!gate || (closing && !busy)) return;
         gate.classList.toggle('is-busy', busy);
         gate.querySelectorAll('.auth-gate-submit').forEach(button => { button.disabled = busy; });
     }
@@ -499,7 +500,6 @@
         showError('');
         try {
             await accountApi.login(login, password);
-            form.reset();
             onSignedIn();
         } catch (error) {
             showError(error.message || 'Giriş yapılamadı', errorAnchor(form, error.message, form.elements.password));
@@ -538,7 +538,6 @@
         showError('');
         try {
             await accountApi.register({ name, username, password, consent: true });
-            form.reset();
             onSignedIn();
         } catch (error) {
             showError(error.message || 'Hesap oluşturulamadı', errorAnchor(form, error.message, form.elements.consent));
@@ -622,8 +621,11 @@
     let googleStarted = false;
     let closing = false;
     let closeTimer = 0;
-    // auth-gate.css'teki opacity geçişi (0.7s) bitince kapı gizlenir.
-    const CLOSE_FADE_MS = 720;
+    let coveredAt = 0;
+    // auth-gate.css'teki geçişlerle aynı: kapanışta içerik (0.18s) sonra zemin (0.4s) solar, kapı gizlenir.
+    const CLOSE_FADE_MS = 600;
+    // Açılışta zemin 0.25s'de sayfayı tamamen örter; geciken kareler için pay bırakılır.
+    const COVER_MS = 360;
 
     function open(options = {}) {
         if (!gate) gate = buildGate();
@@ -648,6 +650,7 @@
                 setupGoogle(gate.querySelector('.auth-gate-google'));
             }
             document.body.classList.add('auth-gate-open');
+            coveredAt = performance.now() + COVER_MS;
             window.requestAnimationFrame(() => gate.classList.add('is-open'));
         }
         updateGuestChoice();
@@ -663,7 +666,12 @@
 
     function finishClosing() {
         cancelClosing();
-        if (gate) gate.hidden = true;
+        if (gate) {
+            gate.hidden = true;
+            // Alanlar kapı görünürken boşalmaz; yazılanlar (şifre) kapandıktan sonra silinir.
+            gate.querySelectorAll('form').forEach(form => form.reset());
+            setBusy(signingIn);
+        }
         window.dispatchEvent(new CustomEvent('rotakip:auth-gate-closed'));
     }
 
@@ -677,6 +685,13 @@
         actionLead = '';
         updateBar();
         closeTimer = window.setTimeout(finishClosing, CLOSE_FADE_MS);
+    }
+
+    // Çıkışta alttaki sayfanın boşalması görünmesin: kapı açılıyorsa zemini örtünce, açık değilse hemen çalışır.
+    function afterCover(callback) {
+        const wait = isOpen() ? coveredAt - performance.now() : 0;
+        if (wait > 0) window.setTimeout(callback, wait);
+        else callback();
     }
 
     function isClosing() {
@@ -778,6 +793,7 @@
         requireAccount,
         isOpen,
         isClosing,
+        afterCover,
         isSharedContentUrl,
         isAccountUrl,
         isGuest,

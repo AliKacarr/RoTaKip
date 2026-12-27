@@ -162,11 +162,23 @@
             </figure>`;
     }
 
-    function skeleton() {
+    // Veri gelene kadar kartın son hâliyle aynı boyda yer tutucu: grup şeridi gerçektir, kutular ve grafik
+    // boş verilerle çizilip içerikleri gizlenir (sayfam-stats-pending). Böylece alttaki kart sonradan aşağı itilmez.
+    function skeleton(activeGroups) {
+        const saved = readSelected();
+        const group = activeGroups.find(item => item.groupId === saved) || activeGroups[0];
+        const recent = Array.from({ length: 30 }, () => ({ date: '2026-01-01', status: '', amount: null }));
         return `
-            <div class="sayfam-stats-tiles" aria-hidden="true">
-                ${'<div class="sayfam-stats-tile sayfam-skeleton-row"></div>'.repeat(4)}
+            ${groupPicker(activeGroups, group)}
+            <div class="sayfam-stats-pending" aria-hidden="true">
+                ${tiles({ me: { status: 'okudum' } })}
+                ${recentChart({ me: { recent } })}
+                <span class="sayfam-card-link sayfam-stats-more">Tüm istatistiklerim</span>
             </div>`;
+    }
+
+    function isPending() {
+        return !summary && !failed;
     }
 
     function render(current) {
@@ -183,7 +195,7 @@
             setTitle(null);
             body.innerHTML = failed
                 ? '<p class="sayfam-stats-message">İstatistikler şu an alınamadı. Biraz sonra yeniden deneyin.</p>'
-                : skeleton();
+                : skeleton(activeGroups);
             return;
         }
         const group = selectedGroup();
@@ -284,5 +296,5 @@
             ((Number(group.me?.[field]) || 0) > (Number(best.me?.[field]) || 0) ? group : best), groups[0]);
     }
 
-    window.RoTaKipSayfamStats = { load, reset, render, bind, forGroup, topGroup };
+    window.RoTaKipSayfamStats = { load, reset, render, bind, forGroup, topGroup, isPending };
 })();

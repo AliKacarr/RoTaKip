@@ -17,12 +17,17 @@
     radial-gradient(120% 60% at 50% 0%, rgba(26, 113, 255, 0.10), transparent 70%),
     linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
   opacity: 0;
-  /* Sekmelerin giriş animasyonuyla (global-tab-view-enter) aynı süre ve eğri. */
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Geçişler sıralıdır ki kapının yazılarıyla sayfanınkiler üst üste binmesin. Kapanış: önce içerik solar,
+     sonra zemin kalkıp sayfayı gösterir. Açılış (.is-open): önce zemin örter, sonra içerik belirir.
+     Süreler auth-gate.js'teki COVER_MS ve CLOSE_FADE_MS ile aynıdır. */
+  transition: opacity 0.4s ease 0.18s, padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Katman önceden hazır dursun: geçiş başlarken Android'de parça parça yeniden çizilmesin. */
+  will-change: opacity;
 }
 
 .auth-gate.is-open {
   opacity: 1;
+  transition: opacity 0.25s ease, padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .auth-gate[hidden] {
@@ -40,6 +45,11 @@ body.auth-gate-open .app-navigation {
   visibility: hidden;
 }
 
+/* Açık sayfanın üstüne gelirken (çıkış) alt menü, kapının zemini onu örttükten sonra gizlenir. */
+body.auth-gate-open .app-navigation {
+  transition: visibility 0s 0.35s;
+}
+
 .auth-gate-card {
   width: 100%;
   position: relative;
@@ -51,13 +61,15 @@ body.auth-gate-open .app-navigation {
   background: #fff;
   box-shadow: 0 18px 50px rgba(30, 42, 74, 0.12);
   color: #1f2430;
-  /* Kapı açılırken kart, sekmelerdeki gibi yalnızca opaklıkla belirir. */
+  /* Kart yalnızca opaklıkla belirir ve solar; sırası için .auth-gate geçişine bakın. */
   opacity: 0;
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.18s ease;
+  will-change: opacity;
 }
 
 .auth-gate.is-open .auth-gate-card {
   opacity: 1;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
 }
 
 /* Formlardan karşılamaya dönen yuvarlak düğme (sol üst). */
@@ -504,7 +516,10 @@ body.auth-gate-open .app-navigation {
 
 @media (prefers-reduced-motion: reduce) {
   .auth-gate,
-  .auth-gate-card { transition: none; transform: none; }
+  .auth-gate.is-open,
+  .auth-gate-card,
+  .auth-gate.is-open .auth-gate-card,
+  body.auth-gate-open .app-navigation { transition: none; }
   .auth-gate-form,
   .auth-gate-welcome,
   .auth-gate-step,

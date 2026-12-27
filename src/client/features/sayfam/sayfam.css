@@ -274,6 +274,25 @@ button.sayfam-profile-stat:hover {
   border-radius: 14px;
 }
 
+/* Verisi beklenen kutular: içerik yalnız boyu korur ve görünmez, kutunun tamamı kayan ışıktır. */
+.sayfam-profile-stat.is-pending,
+.sayfam-profile-streak.is-pending,
+.sayfam-stats-pending .sayfam-stats-tile,
+.sayfam-stats-pending .sayfam-stats-chart {
+  border-color: transparent;
+  background: linear-gradient(90deg, #eef1f5 25%, #f6f8fb 50%, #eef1f5 75%);
+  background-size: 200% 100%;
+  animation: sayfam-shimmer 1.2s ease-in-out infinite;
+}
+
+.sayfam-profile-stat.is-pending > *,
+.sayfam-profile-streak.is-pending > *,
+.sayfam-stats-pending .sayfam-stats-tile > *,
+.sayfam-stats-pending .sayfam-stats-chart > *,
+.sayfam-stats-pending .sayfam-stats-more { visibility: hidden; }
+
+.sayfam-stats-pending { display: contents; }
+
 @keyframes sayfam-shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -1246,6 +1265,10 @@ a.sayfam-row:focus-visible {
   .sayfam-skeleton,
   .sayfam-skeleton-line,
   .sayfam-skeleton-row,
+  .sayfam-profile-stat.is-pending,
+  .sayfam-profile-streak.is-pending,
+  .sayfam-stats-pending .sayfam-stats-tile,
+  .sayfam-stats-pending .sayfam-stats-chart,
   .sayfam-photo.rk-fade:not(.is-loaded),
   .sayfam-photo.rk-fade.is-revealing,
   .sayfam-avatar-ring .sayfam-avatar.sayfam-skeleton,

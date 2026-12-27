@@ -2241,6 +2241,9 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(gate, /class="auth-gate-back" aria-label="Geri" hidden/);
   assert.match(gate, /if \(isFormView\(\)\) goToView\('welcome'\);/);
   assert.match(gate, /if \(isFormView\(\) \|\| \(currentView === 'welcome' && \(guest \|\| actionLead\)\)\) delete gate\.dataset\.backMinimizes/);
+  // Çıkışta Sayfam, kapı üstünü örtmeden boşalmaz; sayılar gelene kadar özet kutularının yeri ayrılır.
+  assert.match(readClient('features/sayfam/sayfam.js'), /if \(!event\.detail\?\.account && window\.RoTaKipAuthGate\?\.afterCover\) window\.RoTaKipAuthGate\.afterCover\(render\);/);
+  assert.match(readClient('features/sayfam/sayfam.js'), /else if \(stats\(\)\?\.isPending\(\)\) \{\s*items\.push\(\s*pendingItem\(/);
   // Misafir modu (App Store 5.1.1(v)): hesapsız bölümler girişsiz gezilir, hesaba bağlı bölümler kapıyı açar.
   assert.match(gate, />Misafir olarak devam et<\/button>/);
   assert.match(gate, /const GUEST_KEY = 'rotakip:guest'/);
