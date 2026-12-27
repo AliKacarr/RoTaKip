@@ -2236,6 +2236,11 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(gate, /path === '\/kitaplik' && params\.has\('makale'\)/);
   assert.match(gate, /path === '\/videolar' && \(params\.has\('izle'\) \|\| \(params\.get\('bolum'\) === 'shorts' && params\.has\('v'\)\)\)/);
   assert.match(gate, /element\.dataset\.backMinimizes = 'true'/);
+  // Karşılama → giriş / hesap oluşturma görünümleri; formda geri düğmesi ve Esc (Android geri tuşu) karşılamaya döner.
+  assert.match(gate, /data-show-view="register">Hesap oluştur<\/button>\s*<button[^>]*data-show-view="login">Zaten hesabım var<\/button>/);
+  assert.match(gate, /class="auth-gate-back" aria-label="Geri" hidden/);
+  assert.match(gate, /if \(isFormView\(\)\) goToView\('welcome'\);/);
+  assert.match(gate, /if \(isFormView\(\) \|\| \(currentView === 'welcome' && \(guest \|\| actionLead\)\)\) delete gate\.dataset\.backMinimizes/);
   // Misafir modu (App Store 5.1.1(v)): hesapsız bölümler girişsiz gezilir, hesaba bağlı bölümler kapıyı açar.
   assert.match(gate, />Misafir olarak devam et<\/button>/);
   assert.match(gate, /const GUEST_KEY = 'rotakip:guest'/);

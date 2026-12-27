@@ -2,6 +2,8 @@
 // Site ve uygulama girişlidir: oturum yoksa her sekmenin üstünde tam ekran giriş/kayıt katmanı açılır
 // (Google ile devam et, kullanıcı adı/e-posta + şifre, hesap oluştur). Kapatılamaz; Android'de geri tuşu
 // uygulamayı arka plana alır (`data-back-minimizes`, native-app.js).
+// Görünümler (`data-view`): karşılama (welcome) → giriş (login) / hesap oluşturma (register); Google ile ilk
+// girişte kullanıcı adı adımı (username). Formlardan geri düğmesi, Esc ya da Android geri tuşu karşılamaya döner.
 // Misafir modu (App Store 5.1.1(v)): kapının altındaki "Misafir olarak devam et" kapıyı kapatır ve
 // `localStorage` `rotakip:guest` işaretini koyar; misafir hesapsız bölümleri (Tesbihat, Tefekkür, Videolar,
 // Kitaplık) girişsiz gezer. Hesaba bağlı bölümler (Sayfam, Gruplar, grup sayfası) kapıyı yine açar; o zaman
@@ -26,10 +28,17 @@
     const GUEST_KEY = 'rotakip:guest';
     // Misafir hesaba bağlı bir sayfada kapıdan vazgeçerse buraya gider.
     const GUEST_HOME = '/tesbihat';
-    const DEFAULT_LEAD = 'Günlük alışkanlıklarınızı takip edin. Tesbihat, Tefekkür, Videolar ve Kitaplık’a tek yerden erişin.';
-    const ACCOUNT_LEAD = 'Sayfam, gruplar ve okuma takibi hesabınızla çalışır. Giriş yapın ya da ücretsiz hesap oluşturun.';
+    const DEFAULT_LEAD = 'Manevi yolculuğunuzu takip edin';
+
+    // Karşılamanın açıklaması DEFAULT_LEAD'dir; kapı bir işlem için açıldıysa işleme özeldir (actionLead).
+    const VIEW_TEXTS = {
+        welcome: { title: 'RoTaKip’e Hoş Geldiniz' },
+        login: { title: 'Giriş Yap', lead: 'Kullanıcı adınız ya da e-postanızla giriş yapın' },
+        register: { title: 'Hesap Oluştur', lead: 'Bilgilerinizi girin ve hemen başlayın' }
+    };
 
     let gate = null;
+    let currentView = 'welcome';
     let bar = null;
     let returnTo = null;
     // Kapı bir işlem için açıldı (requireAccount): açıklama işleme özeldir, "Vazgeç" yalnız kapatır.
@@ -135,10 +144,35 @@
             }
             onSignedIn();
         } catch (error) {
-            showError(error.message || 'Google ile giriş yapılamadı');
+            showError(error.message || 'Google ile giriş yapılamadı', gate?.querySelector('.auth-gate-google'));
         } finally {
             setBusy(false);
         }
+    }
+
+    // Google'ın düğmesi sabit piksel genişlikte çizilir (en çok 400): kapsayıcının genişliği değişince
+    // (ekran döndü, pencere daraldı) yeniden çizilir, yoksa taşar ya da dar kalır.
+    function renderGoogleButton(container) {
+        let drawnWidth = 0;
+        let resizeTimer = 0;
+        const draw = () => {
+            const available = Math.round(container.getBoundingClientRect().width);
+            // Kapsayıcı görünmüyorsa genişliği bilinmez; görününce gözlemci yeniden çağırır.
+            if (!available && drawnWidth) return;
+            const width = Math.max(200, Math.min(400, available || 320));
+            if (width === drawnWidth) return;
+            drawnWidth = width;
+            container.replaceChildren();
+            window.google.accounts.id.renderButton(container, {
+                theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'center', locale: 'tr', width
+            });
+        };
+        draw();
+        if (typeof ResizeObserver !== 'function') return;
+        new ResizeObserver(() => {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(draw, 150);
+        }).observe(container);
     }
 
     // Google düğmesini kapsayıcıya kurar; kimlik gelince onCredential(idToken) çağrılır.
@@ -181,10 +215,7 @@
                 auto_select: false,
                 cancel_on_tap_outside: true
             });
-            const width = Math.max(220, Math.min(400, Math.round(container.getBoundingClientRect().width || 320)));
-            window.google.accounts.id.renderButton(container, {
-                theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'tr', width
-            });
+            renderGoogleButton(container);
             return true;
         } catch (_error) {
             container.closest('.auth-gate-google-area')?.setAttribute('hidden', '');
@@ -204,29 +235,35 @@
         element.hidden = true;
         element.innerHTML = `
             <div class="auth-gate-card">
+                <button type="button" class="auth-gate-back" aria-label="Geri" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                 <div class="auth-gate-brand" aria-hidden="true">
-                    <img src="/images/favicon-crescent.webp" alt="" width="64" height="64">
+                    <img src="/images/app-menu-logo.webp" alt="" width="84" height="84">
                 </div>
                 <section class="auth-gate-step" data-step="main">
-                    <h2 id="authGateTitle" class="auth-gate-title">RoTaKip'e Hoş Geldiniz</h2>
+                    <h2 id="authGateTitle" class="auth-gate-title" tabindex="-1">${VIEW_TEXTS.welcome.title}</h2>
                     <p class="auth-gate-lead" data-gate-lead>${DEFAULT_LEAD}</p>
                     <div class="auth-gate-google-area">
                         <div class="auth-gate-google"></div>
                         <div class="auth-gate-divider"><span>veya</span></div>
                     </div>
-                    <div class="auth-gate-tabs" role="tablist">
-                        <button type="button" class="auth-gate-tab is-active" role="tab" aria-selected="true" data-tab="login">Giriş yap</button>
-                        <button type="button" class="auth-gate-tab" role="tab" aria-selected="false" data-tab="register">Hesap oluştur</button>
+                    <div class="auth-gate-welcome">
+                        <button type="button" class="auth-gate-submit" data-show-view="register">Hesap oluştur</button>
+                        <button type="button" class="auth-gate-secondary" data-show-view="login">Zaten hesabım var</button>
+                        <button type="button" class="auth-gate-dismiss">Misafir olarak devam et</button>
                     </div>
-                    <form class="auth-gate-form" data-form="login" novalidate>
+                    <form class="auth-gate-form" data-form="login" novalidate hidden>
                         <label class="auth-gate-field">
                             <span>Kullanıcı adı veya e-posta</span>
-                            <input type="text" name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" required>
+                            <span class="auth-gate-input">
+                                <i class="fa-solid fa-user auth-gate-input-icon" aria-hidden="true"></i>
+                                <input type="text" name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="ornek@eposta.com" required>
+                            </span>
                         </label>
                         <label class="auth-gate-field">
                             <span>Şifre</span>
-                            <span class="auth-gate-password">
-                                <input type="password" name="password" autocomplete="current-password" maxlength="72" required>
+                            <span class="auth-gate-input">
+                                <i class="fa-solid fa-lock auth-gate-input-icon" aria-hidden="true"></i>
+                                <input type="password" name="password" autocomplete="current-password" maxlength="72" placeholder="Şifreniz" required>
                                 <button type="button" class="auth-gate-reveal" aria-label="Şifreyi göster"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                             </span>
                         </label>
@@ -235,24 +272,30 @@
                             <span>Analiz çerezlerinin kullanılmasına izin veriyorum. (İsteğe bağlı)</span>
                         </label>
                         <button type="submit" class="auth-gate-submit">Giriş yap</button>
+                        <p class="auth-gate-switch">Hesabınız yok mu? <button type="button" data-show-view="register">Hesap oluştur</button></p>
                     </form>
                     <form class="auth-gate-form" data-form="register" novalidate hidden>
                         <label class="auth-gate-field">
-                            <span>Adınız</span>
-                            <input type="text" name="name" autocomplete="name" maxlength="40" required>
+                            <span>Ad</span>
+                            <span class="auth-gate-input">
+                                <i class="fa-solid fa-user auth-gate-input-icon" aria-hidden="true"></i>
+                                <input type="text" name="name" autocomplete="name" maxlength="40" placeholder="Adınız" required>
+                            </span>
                         </label>
                         <label class="auth-gate-field">
                             <span>Kullanıcı adı</span>
-                            <span class="auth-gate-password">
-                                <input type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required>
+                            <span class="auth-gate-input">
+                                <i class="fa-solid fa-at auth-gate-input-icon" aria-hidden="true"></i>
+                                <input type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="ornek.kullanici" required>
                                 <i class="fa-solid fa-circle-check auth-gate-valid" aria-label="Kullanıcı adı uygun" role="img" hidden></i>
                             </span>
                             <small class="auth-gate-hint" data-username-status hidden></small>
                         </label>
                         <label class="auth-gate-field">
                             <span>Şifre</span>
-                            <span class="auth-gate-password">
-                                <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+                            <span class="auth-gate-input">
+                                <i class="fa-solid fa-lock auth-gate-input-icon" aria-hidden="true"></i>
+                                <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="En az 8 karakter" required>
                                 <i class="fa-solid fa-circle-check auth-gate-valid auth-gate-valid-beside" aria-label="Şifre uygun" role="img" hidden></i>
                                 <button type="button" class="auth-gate-reveal" aria-label="Şifreyi göster"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                             </span>
@@ -263,6 +306,7 @@
                             <span><a href="${PRIVACY_URL}" target="_blank" rel="noopener">Gizlilik Politikası</a>'nı ve kişisel verilerimin işlenmesine ilişkin aydınlatma metnini okudum.</span>
                         </label>
                         <button type="submit" class="auth-gate-submit">Hesap oluştur</button>
+                        <p class="auth-gate-switch">Zaten hesabınız var mı? <button type="button" data-show-view="login">Giriş yap</button></p>
                     </form>
                     <p class="auth-gate-legal">
                         <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Gizlilik Politikası</a>
@@ -278,8 +322,9 @@
                     <form class="auth-gate-form" data-form="username" novalidate>
                         <label class="auth-gate-field">
                             <span>Kullanıcı adı</span>
-                            <span class="auth-gate-password">
-                                <input type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required>
+                            <span class="auth-gate-input">
+                                <i class="fa-solid fa-at auth-gate-input-icon" aria-hidden="true"></i>
+                                <input type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="ornek.kullanici" required>
                                 <i class="fa-solid fa-circle-check auth-gate-valid" aria-label="Kullanıcı adı uygun" role="img" hidden></i>
                             </span>
                             <small class="auth-gate-hint" data-username-status hidden></small>
@@ -287,12 +332,12 @@
                         <button type="submit" class="auth-gate-submit">Devam et</button>
                     </form>
                 </section>
-                <button type="button" class="auth-gate-dismiss">Misafir olarak devam et</button>
             </div>`;
 
-        element.querySelectorAll('.auth-gate-tab').forEach(tab => {
-            tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+        element.querySelectorAll('[data-show-view]').forEach(button => {
+            button.addEventListener('click', () => goToView(button.dataset.showView));
         });
+        element.querySelector('.auth-gate-back').addEventListener('click', () => goToView('welcome'));
         element.querySelectorAll('.auth-gate-reveal').forEach(button => {
             button.addEventListener('click', () => {
                 const input = button.parentElement.querySelector('input');
@@ -324,29 +369,51 @@
         // Yazmaya başlayınca eski hata silinir.
         element.addEventListener('input', () => showError(''));
         element.querySelector('.auth-gate-dismiss').addEventListener('click', continueAsGuest);
-        // Kapı Esc ile kapanmaz; yalnız düğme "Vazgeç"ken (misafir ya da işlem için açıldı) Esc / Android geri tuşu vazgeçer.
+        // Formlarda Esc / Android geri tuşu karşılamaya döner. Karşılamada kapı Esc ile kapanmaz; yalnız düğme
+        // "Vazgeç"ken (misafir ya da işlem için açıldı) vazgeçer.
         element.addEventListener('keydown', event => {
             if (event.key !== 'Escape') return;
             event.stopPropagation();
-            if ((isGuest() || actionLead) && !signingIn && gate.querySelector('[data-step="username"]').hidden) continueAsGuest();
+            if (signingIn) return;
+            if (isFormView()) goToView('welcome');
+            else if (currentView === 'welcome' && (isGuest() || actionLead)) continueAsGuest();
         });
 
         document.body.appendChild(element);
         return element;
     }
 
-    function selectTab(name) {
+    function isFormView() {
+        return currentView === 'login' || currentView === 'register';
+    }
+
+    function showView(name) {
         if (!gate) return;
-        gate.querySelectorAll('.auth-gate-tab').forEach(tab => {
-            const active = tab.dataset.tab === name;
-            tab.classList.toggle('is-active', active);
-            tab.setAttribute('aria-selected', String(active));
-        });
+        currentView = name;
+        gate.dataset.view = name;
+        gate.querySelector('[data-step="main"]').hidden = name === 'username';
+        gate.querySelector('[data-step="username"]').hidden = name !== 'username';
+        gate.querySelector('.auth-gate-welcome').hidden = name !== 'welcome';
         gate.querySelector('[data-form="login"]').hidden = name !== 'login';
         gate.querySelector('[data-form="register"]').hidden = name !== 'register';
-        // Çerez tiki iki formda ortaktır: görünen formun gönder düğmesinin hemen üstüne taşınır.
-        gate.querySelector(`[data-form="${name}"] .auth-gate-submit`)?.before(gate.querySelector('.auth-gate-cookies'));
+        gate.querySelector('.auth-gate-back').hidden = !isFormView();
+        // Çerez tiki iki formda ortaktır: görünen formun gönder düğmesinin hemen üstüne taşınır. Karşılamada
+        // sorulmaz; görünmeyen bir tik kabul sayılmasın diye oraya dönünce kaldırılır.
+        if (isFormView()) gate.querySelector(`[data-form="${name}"] .auth-gate-submit`).before(gate.querySelector('.auth-gate-cookies'));
+        else if (name === 'welcome') gate.querySelector('[data-gate-cookies]').checked = false;
+        updateGuestChoice();
         showError('');
+        gate.scrollTop = 0;
+    }
+
+    // Kişi görünümü değiştirdi: basılan düğme gizlendiğinden odak kapının içinde tutulur. Dokunmatikte klavye
+    // kendiliğinden açılmasın diye alana değil başlığa odaklanılır.
+    function goToView(name) {
+        if (signingIn) return;
+        showView(name);
+        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const input = isFormView() && finePointer ? gate.querySelector(`[data-form="${name}"] input`) : null;
+        (input || gate.querySelector('#authGateTitle')).focus({ preventScroll: true });
     }
 
     // Hata, ilgili girdinin hemen altında gösterilir (anchor: girdi, onay kutusu ya da Google düğmesi;
@@ -482,9 +549,7 @@
 
     function showUsernameStep(suggested) {
         if (!gate) return;
-        gate.querySelector('[data-step="main"]').hidden = true;
-        gate.querySelector('[data-step="username"]').hidden = false;
-        gate.querySelector('.auth-gate-dismiss').hidden = true;
+        showView('username');
         const input = gate.querySelector('[data-form="username"]').elements.username;
         input.value = suggested || '';
         window.setTimeout(() => input.focus({ preventScroll: true }), 50);
@@ -512,14 +577,9 @@
 
     function resetSteps() {
         if (!gate) return;
-        gate.querySelector('[data-step="main"]').hidden = false;
-        gate.querySelector('[data-step="username"]').hidden = true;
-        gate.querySelector('.auth-gate-dismiss').hidden = false;
-        // Tik her açılışta boş gelir; bu cihazda zaten kabul edilmişse yeniden sorulmaz.
-        const cookies = gate.querySelector('[data-gate-cookies]');
-        cookies.checked = false;
-        cookies.closest('.auth-gate-cookies').hidden = hasAcceptedCookies();
-        selectTab('login');
+        // Tik her açılışta boş gelir (showView); bu cihazda zaten kabul edilmişse yeniden sorulmaz.
+        gate.querySelector('.auth-gate-cookies').hidden = hasAcceptedCookies();
+        showView('welcome');
     }
 
     // "Misafir olarak devam et" / "Vazgeç": kapı kapanır; bekleyen adres hesapsız bir bölümse oraya gidilir,
@@ -543,16 +603,19 @@
         }
     }
 
-    // Düğme yazısı ve açıklama, kapının neden açıldığına göre değişir.
+    // Başlık, açıklama ve düğme yazısı görünüme ve kapının neden açıldığına göre değişir.
     function updateGuestChoice() {
         if (!gate) return;
         const target = returnTo ? new URL(returnTo, window.location.origin) : new URL(window.location.href);
         const forAccount = isAccountUrl(target);
         const guest = isGuest();
-        gate.querySelector('[data-gate-lead]').textContent = actionLead || (forAccount ? ACCOUNT_LEAD : DEFAULT_LEAD);
+        const texts = VIEW_TEXTS[currentView] || VIEW_TEXTS.welcome;
+        gate.querySelector('#authGateTitle').textContent = texts.title;
+        gate.querySelector('[data-gate-lead]').textContent = texts.lead || actionLead || DEFAULT_LEAD;
         gate.querySelector('.auth-gate-dismiss').textContent = actionLead || (guest && forAccount) ? 'Vazgeç' : 'Misafir olarak devam et';
-        // Düğme "Vazgeç"se ya da misafir seçildiyse geri tuşu uygulamayı küçültmez, kapıdan vazgeçer (Esc).
-        if (guest || actionLead) delete gate.dataset.backMinimizes;
+        // Formda geri tuşu karşılamaya döner; düğme "Vazgeç"se ya da misafir seçildiyse kapıdan vazgeçer (Esc).
+        // Öteki durumlarda uygulamayı küçültür.
+        if (isFormView() || (currentView === 'welcome' && (guest || actionLead))) delete gate.dataset.backMinimizes;
         else gate.dataset.backMinimizes = 'true';
     }
 
@@ -588,7 +651,6 @@
             window.requestAnimationFrame(() => gate.classList.add('is-open'));
         }
         updateGuestChoice();
-        if (options.tab) selectTab(options.tab);
     }
 
     // Kapı anında yok olmaz: sekmelerin girişindeki gibi opaklıkla solar, alttaki sayfa böylece belirir.
@@ -701,7 +763,7 @@
         if (!signedOut) setGuest(false);
         if (signedOut && !canBrowseSignedOut(new URL(window.location.href))) {
             open();
-        } else if (!signedOut && isOpen() && !signingIn && gate.querySelector('[data-step="username"]').hidden) {
+        } else if (!signedOut && isOpen() && !signingIn && currentView !== 'username') {
             // Başka sekmede ya da grup sayfasındaki eski formla giriş yapıldı.
             onSignedIn();
         }
