@@ -227,7 +227,7 @@
         return `
             <li class="tefekkur-ilahi-item${removeLabel ? '' : ' has-actions'}"><button type="button" class="tefekkur-ilahi-row" data-video-id="${window.escapeHtml(ilahi.videoId)}">
                 <span class="tefekkur-ilahi-thumb">
-                    <img src="${thumbnailUrl(ilahi.videoId)}" alt="" loading="lazy" decoding="async">
+                    <img class="${ns.fadeClass(thumbnailUrl(ilahi.videoId))}" src="${thumbnailUrl(ilahi.videoId)}" alt="" loading="lazy" decoding="async">
                     <i class="fa-solid fa-play" aria-hidden="true"></i>
                     <em>${formatDuration(ilahi.sureSaniye)}</em>
                 </span>

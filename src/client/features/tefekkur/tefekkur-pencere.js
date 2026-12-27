@@ -327,7 +327,7 @@
     function lessonsHtml(key) {
         const lessons = state.lessons.filter(item => String(item.pencere) === key);
         return lessons.map((item, index) => `<button type="button" class="tefekkur-pencere-lesson" data-pencere-lesson="${item.videoId}">
-            <span class="tefekkur-pencere-lesson-thumb"><img src="${S.thumbUrl(item)}" alt="" loading="lazy"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+            <span class="tefekkur-pencere-lesson-thumb"><img class="${ns.fadeClass(S.thumbUrl(item))}" src="${S.thumbUrl(item)}" alt="" loading="lazy"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
             <span class="tefekkur-pencere-lesson-text"><strong>${lessons.length > 1 ? `${index + 1}. ders: ${window.escapeHtml(item.baslik)}` : `${key}. pencerenin dersi`}</strong><small>Mehmed Yıldız · ${Math.round(item.sureSaniye / 60)} dk</small></span>
         </button>`).join('');
     }
@@ -565,9 +565,6 @@
                 if (event.key !== 'Enter' && event.key !== ' ') return;
                 if (event.target.matches('.book-word, .book-passage') && lookup(event.target)) event.preventDefault();
             });
-            // Dersin küçük resmi inince belirir.
-            reader.addEventListener('load', event => event.target.classList.add('is-loaded'), true);
-            reader.addEventListener('error', event => event.target.classList.add('is-failed'), true);
             view.addEventListener('click', event => {
                 const button = event.target.closest('[data-pencere-size]');
                 if (!button) return;

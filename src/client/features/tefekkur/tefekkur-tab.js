@@ -349,6 +349,7 @@
 
     async function initialize() {
         page = document.querySelector('.tefekkur-page');
+        ns.revealImages(page);
         ns.slider.init();
         ns.radio.init();
         ns.ilahi.init();

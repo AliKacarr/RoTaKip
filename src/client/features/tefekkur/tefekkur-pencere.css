@@ -622,12 +622,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-}
-
-.tefekkur-page .tefekkur-pencere-lesson-thumb img.is-loaded {
-    opacity: 1;
 }
 
 .tefekkur-page .tefekkur-pencere-lesson-thumb i {

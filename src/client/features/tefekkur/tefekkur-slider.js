@@ -211,6 +211,7 @@
             // Görsellerde rozet gösterilmez; resim kartın tamamını kaplar.
             const figure = createElement('figure', 'tefekkur-slide-figure');
             const image = document.createElement('img');
+            image.className = ns.fadeClass(item.image);
             image.src = item.image;
             image.alt = `${item.badge || state.label} görseli ${index + 1}`;
             image.decoding = 'async';
@@ -324,6 +325,7 @@
             if (item?.image) {
                 const image = new Image();
                 image.decoding = 'async';
+                image.onload = () => ns.markImageLoaded(item.image);
                 image.src = item.image;
             }
         });

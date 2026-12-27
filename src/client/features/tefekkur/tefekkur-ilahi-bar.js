@@ -74,6 +74,7 @@
                 </div>
             </div>
         `;
+        ns.revealImages(element);
         element.addEventListener('click', event => {
             const action = event.target.closest('[data-bar]')?.dataset.bar;
             if (action === 'prev') handlers.onPrev?.();
@@ -155,7 +156,10 @@
         bar.querySelector('small').textContent = channel;
         const image = bar.querySelector('.tefekkur-ilahi-bar-thumb img');
         const source = videoId ? `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg` : '';
-        if (source && image.getAttribute('src') !== source) image.setAttribute('src', source);
+        if (source && image.getAttribute('src') !== source) {
+            image.className = ns.fadeClass(source);
+            image.setAttribute('src', source);
+        }
         image.hidden = !source;
         const toggle = bar.querySelector('[data-bar="toggle"]');
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');

@@ -444,15 +444,6 @@
     animation: tefekkur-nur-stale 0.2s 0.5s ease-out both;
 }
 
-.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) :is(.tefekkur-ilahi-thumb, .tefekkur-nur-avatar) img {
-    opacity: 0;
-    transition: opacity 0.25s ease;
-}
-
-.tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) :is(.tefekkur-ilahi-thumb, .tefekkur-nur-avatar) img.is-loaded {
-    opacity: 1;
-}
-
 @keyframes tefekkur-nur-appear {
     from { opacity: 0; }
 }
@@ -472,8 +463,7 @@
         animation: none;
     }
 
-    .tefekkur-page .tefekkur-nur-chip,
-    .tefekkur-page .tefekkur-view:is([data-view="nur"], [data-view="nur-liste"]) :is(.tefekkur-ilahi-thumb, .tefekkur-nur-avatar) img {
+    .tefekkur-page .tefekkur-nur-chip {
         transition: none;
     }
 }

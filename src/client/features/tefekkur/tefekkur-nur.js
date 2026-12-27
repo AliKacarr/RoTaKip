@@ -78,7 +78,7 @@
 
     function lecturerVisual({ ad, resim }) {
         return resim
-            ? `<span class="tefekkur-nur-avatar"><img src="${window.escapeHtml(resim)}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
+            ? `<span class="tefekkur-nur-avatar"><img class="${ns.fadeClass(resim)}" src="${window.escapeHtml(resim)}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
             : `<span class="tefekkur-nur-avatar" aria-hidden="true">${window.escapeHtml(initials(ad))}</span>`;
     }
 
@@ -260,7 +260,6 @@
             };
             const { resume, tabs, search, searchClear, content } = state.elements;
             content.addEventListener('click', handleContentClick);
-            ns.nurListe.revealImages(content);
             // Sekme değişimi geçmişe yeni kayıt eklemez; geri tuşu Tefekkür'ün ana listesine döner.
             tabs.addEventListener('click', event => {
                 const button = event.target.closest('[data-nur-tab]');

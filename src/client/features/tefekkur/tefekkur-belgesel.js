@@ -9,20 +9,26 @@
     // gruba girip dönünce korunur (`topic`: başlığın adı, boşsa "Tümü").
     const state = { elements: null, visible: false, topic: '' };
 
-    // Liste inmeden önce grup adları görünür; kapak, video sayısı ve ilerleme gelince ayrılan yerlerine oturur.
+    const LIST_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v2H3zM3 11h10v2H3zM3 17h10v2H3zM16 10.5v9l6-4.5z"/></svg>';
+
+    // Kart bir oynatma listesine benzer: arkasında kapağın renginde iki kat, köşesinde video sayısı ("16 video", başlanmışsa
+    // "3 / 16 video"). Kanal adı yalnız ekran okuyucuya söylenir. Liste inmeden önce grup adları görünür; kapak, video
+    // sayısı ve ilerleme gelince ayrılan yerlerine oturur.
     function groupHtml(group) {
         const cover = ns.seri.coverOf(group.series);
+        const color = ns.seri.coverColorOf(group.series);
         const channel = ns.seri.channelOf(group.series);
         const meta = S.countText(group, 'video', 'izlendi');
+        const badge = S.countText(group, 'video', '').trim();
         const percent = Math.max(1, Math.floor(group.ratio * 100));
         const label = [group.baslik, meta, channel].filter(Boolean).join(', ');
-        return `<li data-slug="${group.slug}"><button type="button" class="tefekkur-belgesel-group" data-group="${group.slug}" aria-label="${window.escapeHtml(label)}">
+        return `<li data-slug="${group.slug}"><button type="button" class="tefekkur-belgesel-group" data-group="${group.slug}"${color ? ` style="--cover-color:${color}"` : ''} aria-label="${window.escapeHtml(label)}">
             <span class="tefekkur-belgesel-cover">
-                ${cover ? `<img src="${cover}" alt="" loading="lazy">` : ''}
+                ${cover ? `<img class="${ns.fadeClass(cover)}" src="${cover}" alt="" loading="lazy">` : ''}
                 ${group.ratio > 0 ? `<span class="tefekkur-belgesel-bar" aria-hidden="true"><span style="width:${Math.max(2, percent)}%"></span></span>` : ''}
+                ${badge ? `<span class="tefekkur-belgesel-count">${LIST_ICON}${badge}</span>` : ''}
             </span>
             <strong>${window.escapeHtml(group.baslik)}</strong>
-            <small>${meta}${channel ? ` · <span>${window.escapeHtml(channel)}</span>` : ''}</small>
         </button></li>`;
     }
 
@@ -43,8 +49,10 @@
         `;
     }
 
-    function render() {
+    // `arriving`: liste yeni indi; kartlar baştan çizildiğinden katların griden kapak rengine geçişi animasyonla yapılır.
+    function render({ arriving = false } = {}) {
         renderResume();
+        state.elements.groups.classList.toggle('is-arriving', arriving);
         state.elements.groups.innerHTML = ns.seri.groups().map(groupHtml).join('');
         applyTopic();
     }
@@ -77,7 +85,7 @@
         render();
         if (ready) return;
         ns.seri.loadGroups().then(() => {
-            if (state.visible) render();
+            if (state.visible) render({ arriving: true });
         }).catch(error => {
             // Gruplar yine açılabilir; grubun sayfası hatayı ve "Tekrar dene"yi gösterir.
             console.warn('Belgesel listesi alınamadı:', error);
@@ -101,6 +109,10 @@
             state.elements.groups.addEventListener('click', event => {
                 const button = event.target.closest('[data-group]');
                 if (button) openGroup(button.dataset.group);
+            });
+            // Sınıf kalırsa süzgeçte gizlenip yeniden görünen kartların animasyonu tekrarlanır.
+            state.elements.groups.addEventListener('animationend', () => {
+                state.elements.groups.classList.remove('is-arriving');
             });
             state.elements.resume.addEventListener('click', async () => {
                 await openGroup(state.elements.resume.dataset.group);

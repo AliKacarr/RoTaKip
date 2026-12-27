@@ -58,11 +58,14 @@
         if (item.image) {
             button.classList.add('is-image');
             const image = document.createElement('img');
+            image.className = ns.fadeClass(item.image);
             image.src = item.image;
             image.alt = `${item.badge ? `${item.badge} görseli` : 'Görsel'} ${index + 1}`;
             image.loading = 'lazy';
             image.decoding = 'async';
-            button.appendChild(image);
+            const thumb = createElement('span', 'tefekkur-index-thumb');
+            thumb.appendChild(image);
+            button.appendChild(thumb);
         } else {
             const { name, text } = describe(item);
             const block = createElement('span', 'tefekkur-index-text');

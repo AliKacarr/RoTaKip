@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const { BELGESEL_GRUPLARI } = require('../../../scripts/data/belgesel-gruplari');
 const { buildGroup, findUnreviewed, isPlayable } = require('../../../scripts/import-belgeseller');
+const { colorOfPixels } = require('../../../scripts/cover-color');
 const { ACCOUNT_DATA_LIMITS } = require('../../../src/server/modules/accounts/account.models');
 const { TEFEKKUR_DOCUMENTARIES } = require('../../../src/server/modules/activity/activity.service');
 
@@ -61,6 +62,13 @@ test('belgeseller.json: tanımdaki videolar eksiksiz ve sıralı, videolar tekil
       assert.equal(seriProgress.episodeLabel(item), item.etiket);
     });
   });
+});
+
+test('belgeseller: kartın katları kapağın rengindedir', () => {
+  Object.values(data.seriler).forEach(({ baslik, renk }) => assert.match(renk, /^hsl\(\d{1,3} \d{1,2}% \d{1,2}%\)$/, baslik));
+  // Siyah ve beyaz tona karışmaz; çoğunluktaki canlı renk kazanır, doygunluğu sınırlanır.
+  assert.equal(colorOfPixels([255, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255]), 'hsl(0 38% 50%)');
+  assert.equal(colorOfPixels([0, 0, 0, 128, 128, 128]), 'hsl(0 0% 50%)');
 });
 
 test('belgeseller: grubun adresi ile kayıt anahtarı birbirine çevrilir', () => {

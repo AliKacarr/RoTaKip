@@ -235,6 +235,30 @@
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     };
 
+    // Kapak ve küçük resimler parça parça ya da birden belirmesin: `tefekkur-fade` resmi inene kadar gizler, inince
+    // yumuşakça açar. Daha önce inmiş adres baştan `is-loaded` alır; liste yeniden çizilince resimler yanıp sönmez.
+    const loadedImages = new Set();
+    ns.fadeClass = src => (loadedImages.has(src) ? 'tefekkur-fade is-loaded' : 'tefekkur-fade');
+    ns.markImageLoaded = src => loadedImages.add(src);
+
+    // Kaptaki resimleri izler (`load` ve `error` kabarcıklanmaz, yakalama aşamasında dinlenir). Sayfa ve pencereler
+    // (openSheet) kendiliğinden izlenir.
+    ns.revealImages = function revealImages(container) {
+        container.addEventListener('error', event => {
+            if (event.target.tagName === 'IMG') event.target.classList.add('is-failed');
+        }, true);
+        container.addEventListener('load', event => {
+            const image = event.target;
+            if (image.tagName !== 'IMG') return;
+            loadedImages.add(image.getAttribute('src'));
+            image.classList.remove('is-failed');
+            if (image.classList.contains('is-loaded')) return;
+            image.classList.add('is-loaded');
+            if (!image.classList.contains('tefekkur-fade') || ns.prefersReducedMotion() || typeof image.animate !== 'function') return;
+            image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+        }, true);
+    };
+
     ns.copyText = async function copyText(text) {
         if (navigator.clipboard?.writeText && window.isSecureContext) {
             await navigator.clipboard.writeText(text);
@@ -380,6 +404,7 @@
         });
         document.addEventListener('keydown', onKeyDown, true);
         bindSheetDrag(backdrop, sheet, close);
+        ns.revealImages(backdrop);
         render(body, close);
         document.body.appendChild(backdrop);
         (sheet.querySelector('[data-autofocus]') || sheet.querySelector('[data-sheet-close]')).focus({ preventScroll: true });

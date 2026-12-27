@@ -52,6 +52,11 @@
 .tefekkur-page [data-section="anlik-tefekkur"] { --section-color: #d9531f; }
 .tefekkur-page [data-section="kaydedilenler"] { --section-color: #ff6b33; --section-row-tint: 25%; }
 
+/* Resim inene kadar yerinin zemini görünür, inince yumuşakça açılır (tefekkur-core.js, `revealImages`). */
+.tefekkur-fade:not(.is-loaded, .is-failed) {
+    opacity: 0;
+}
+
 .tefekkur-page .tefekkur-view[hidden] {
     display: none !important;
 }
@@ -429,11 +434,19 @@
     contain-intrinsic-size: auto 88px;
 }
 
-.tefekkur-index-item.is-image img {
+.tefekkur-index-thumb {
+    display: block;
     width: 72px;
     height: 72px;
+    overflow: hidden;
     border-radius: 10px;
     background: #eef0f3;
+}
+
+.tefekkur-index-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
 }
 
@@ -459,8 +472,7 @@
     background: var(--section-color, #ff6b33);
 }
 
-.tefekkur-index-list.is-grid img {
-    display: block;
+.tefekkur-index-list.is-grid .tefekkur-index-thumb {
     width: 100%;
     height: auto;
     aspect-ratio: 1;

@@ -2,7 +2,7 @@
 
 // Tefekkür › İzle › Yaratılış Mucizeleri'nin (`?bolum=belgesel`) videolarını hazırlar.
 //
-//   node scripts/import-belgeseller.js            # YouTube'dan süreleri okur, public/belgeseller.json yazar
+//   node scripts/import-belgeseller.js            # YouTube'dan süreleri ve kapak renklerini okur, public/belgeseller.json yazar
 //   node scripts/import-belgeseller.js --dry-run  # yalnız rapor verir, dosyaya yazmaz
 //
 // Gerekli ortam değişkeni: YOUTUBE_API_KEY (.env). Gruplar, başlıklar ve konular scripts/data/belgesel-gruplari.js
@@ -17,6 +17,7 @@ const path = require('path');
 
 const { parseIsoDurationSeconds } = require('../src/server/shared/youtube-links');
 const { BELGESEL_GRUPLARI } = require('./data/belgesel-gruplari');
+const { fetchCoverColor } = require('./cover-color');
 const { fetchPlaylistItems, fetchVideoDetails } = require('./import-kuran-videolari');
 
 const OUTPUT_FILE = path.join(__dirname, '..', 'public', 'belgeseller.json');
@@ -62,6 +63,19 @@ function findUnreviewed(group, playlistItems) {
   return playlistItems.filter(item => item.contentDetails?.videoId && !known.has(item.contentDetails.videoId));
 }
 
+// `renk`: kartın arkasındaki katların rengi (kapaktan). Kapak okunamazsa yazılmaz, kart nötr renkte kalır.
+async function addCoverColor(built) {
+  const videoId = built.kapak || built.items[0]?.videoId;
+  if (!videoId) return built;
+  try {
+    const { items, ...head } = built;
+    return { ...head, renk: await fetchCoverColor(videoId), items };
+  } catch (error) {
+    console.warn(`  ${built.baslik}: ${error.message}`);
+    return built;
+  }
+}
+
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
   const apiKey = process.env.YOUTUBE_API_KEY;
@@ -86,6 +100,10 @@ async function main() {
     });
   });
   console.log(`Toplam: ${Object.values(seriler).reduce((total, { items }) => total + items.length, 0)} video`);
+
+  await Promise.all(Object.entries(seriler).map(async ([key, built]) => {
+    seriler[key] = await addCoverColor(built);
+  }));
 
   if (dryRun) {
     console.log('Dry run: dosyaya yazılmadı.');

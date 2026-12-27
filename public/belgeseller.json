@@ -1,10 +1,11 @@
 {
-  "guncelleme": "2026-12-26",
+  "guncelleme": "2026-12-27",
   "seriler": {
     "belgesel-alemdeki-mucizeler": {
       "baslik": "Âlemdeki Mucizeler",
       "kanalAdi": "Feyyaz Tv",
       "kapak": "nr7TgNKM7pE",
+      "renk": "hsl(21 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -139,6 +140,7 @@
     "belgesel-uzay": {
       "baslik": "Uzayın Bilinmeyenleri",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(179 12% 50%)",
       "items": [
         {
           "no": 1,
@@ -273,6 +275,7 @@
     "belgesel-evren-ve-dunya": {
       "baslik": "Evren ve Dünya",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(20 29% 50%)",
       "items": [
         {
           "no": 1,
@@ -319,6 +322,7 @@
     "belgesel-turlerin-izinde": {
       "baslik": "Türlerin İzinde",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(203 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -365,6 +369,7 @@
     "belgesel-antarktika": {
       "baslik": "Antarktika",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(205 33% 50%)",
       "items": [
         {
           "no": 1,
@@ -404,6 +409,7 @@
       "baslik": "İnsandaki Mucizeler",
       "kanalAdi": "Feyyaz Tv",
       "kapak": "OqvE_wvBhaY",
+      "renk": "hsl(235 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -523,6 +529,7 @@
       "baslik": "Hayvanlardaki Mucizeler",
       "kanalAdi": "Feyyaz Tv",
       "kapak": "MUV5pX15KQI",
+      "renk": "hsl(214 27% 50%)",
       "items": [
         {
           "no": 1,
@@ -697,6 +704,7 @@
     "belgesel-yok-olmadan-kesfet": {
       "baslik": "Yok Olmadan Keşfet",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(26 20% 50%)",
       "items": [
         {
           "no": 1,
@@ -975,6 +983,7 @@
     "belgesel-deniz": {
       "baslik": "Denizin Derinlikleri",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(188 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -1118,6 +1127,7 @@
       "baslik": "Leylekler",
       "kanalAdi": "TRT Belgesel",
       "kapak": "OfkZKcCQSno",
+      "renk": "hsl(7 29% 50%)",
       "items": [
         {
           "no": 1,
@@ -1277,6 +1287,7 @@
       "baslik": "Afrika'nın Canlıları",
       "kanalAdi": "TRT Belgesel",
       "kapak": "ASVHnc_jCug",
+      "renk": "hsl(37 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -1427,6 +1438,7 @@
     "belgesel-yaban-hayvanlari": {
       "baslik": "Anadolu'nun Yaban Hayvanları",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(42 19% 50%)",
       "items": [
         {
           "no": 1,
@@ -1545,6 +1557,7 @@
     "belgesel-bukalemun": {
       "baslik": "Bukalemun",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(30 28% 50%)",
       "items": [
         {
           "no": 1,
@@ -1623,6 +1636,7 @@
     "belgesel-sincaplar": {
       "baslik": "Sincaplar",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(21 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -1677,6 +1691,7 @@
     "belgesel-karda-hayat": {
       "baslik": "Karda Hayat",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(230 20% 50%)",
       "items": [
         {
           "no": 1,
@@ -1739,6 +1754,7 @@
     "belgesel-suyun-izinde": {
       "baslik": "Suyun İzinde",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(52 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -1777,6 +1793,7 @@
     "belgesel-kucuk-akbaba": {
       "baslik": "Küçük Akbaba",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(208 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -1808,6 +1825,7 @@
       "baslik": "Bitkilerdeki Mucizeler",
       "kanalAdi": "Feyyaz Tv",
       "kapak": "DJuDX8ivXv4",
+      "renk": "hsl(69 38% 50%)",
       "items": [
         {
           "no": 1,
@@ -1878,6 +1896,7 @@
     "belgesel-ari-orkideleri": {
       "baslik": "Arı Orkideleri",
       "kanalAdi": "TRT Belgesel",
+      "renk": "hsl(74 38% 50%)",
       "items": [
         {
           "no": 1,

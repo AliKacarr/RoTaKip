@@ -213,13 +213,6 @@
         element.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
     }
 
-    // Resimler indikçe yumuşakça belirir (`load` ve `error` kabarcıklanmaz, yakalama aşamasında dinlenir). İnmeyen
-    // resmin yeri parıldamayı bırakır, düz zemin olarak kalır.
-    function revealImages(container) {
-        container.addEventListener('error', event => event.target.classList.add('is-failed'), true);
-        container.addEventListener('load', event => event.target.classList.add('is-loaded'), true);
-    }
-
     // --- Satırlar -----------------------------------------------------------------------------
 
     function rowState(item, liveSeconds) {
@@ -237,7 +230,7 @@
         const { escapeHtml } = window;
         return `<li class="tefekkur-ilahi-item"><button type="button" class="tefekkur-ilahi-row${row.current ? ' is-current' : ''}" data-video-id="${escapeHtml(item.videoId)}"${row.current ? ' aria-current="true"' : ''}>
             <span class="tefekkur-ilahi-thumb">
-                <img src="${S.thumbUrl(item)}" alt="" loading="lazy" decoding="async">
+                <img class="${ns.fadeClass(S.thumbUrl(item))}" src="${S.thumbUrl(item)}" alt="" loading="lazy" decoding="async">
                 <i class="fa-solid ${row.playing ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i>
                 <em>${P.formatTime(item.sureSaniye)}</em>
                 <span class="tefekkur-seri-row-bar" data-row-bar aria-hidden="true"${row.ratio > 0 ? '' : ' hidden'}><span style="width:${Math.max(2, Math.round(row.ratio * 100))}%"></span></span>
@@ -699,7 +692,6 @@
 
     function bindEvents() {
         const { prev, toggle, next, share, menu, tags, path, subs, subsToggle, filter, list } = state.elements;
-        revealImages(list);
         subsToggle.addEventListener('click', () => {
             state.subsOpen = !state.subsOpen;
             renderSubs();
@@ -773,7 +765,6 @@
         skeletonRows,
         textBone,
         fadeIn,
-        revealImages,
         learnNames,
         // Arama sonuçlarının ilk sayfası (ana görünümdeki arama kutusu).
         async search(query) {

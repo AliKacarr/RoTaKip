@@ -115,7 +115,10 @@
     function render() {
         const { poster, title, meta, body } = state.elements;
         const { videoId, kapak, baslik, kanalAdi, sureSaniye } = state.item;
-        poster.querySelector('img').src = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/${kapak}.jpg`;
+        const image = poster.querySelector('img');
+        const source = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/${kapak}.jpg`;
+        image.className = ns.fadeClass(source);
+        image.src = source;
         poster.setAttribute('aria-label', `Oynat: ${baslik}`);
         title.textContent = baslik;
         meta.textContent = `${kanalAdi} · ${durationText(sureSaniye)}`;
@@ -186,12 +189,17 @@
         return new Date(`${day}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
     }
 
+    function giftImage(videoId) {
+        const source = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
+        return `<img class="${ns.fadeClass(source)}" src="${source}" alt="" loading="lazy">`;
+    }
+
     function giftCard({ item, gift }) {
         const wrapped = isWrapped(gift);
         return `
             <li><button type="button" class="tefekkur-anlik-gift${wrapped ? ' is-wrapped' : ''}" data-gift="${item.key}"${item === state.item ? ' aria-current="true"' : ''}>
                 <span class="tefekkur-anlik-gift-cover">
-                    <img src="https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg" alt="" loading="lazy">
+                    ${giftImage(item.videoId)}
                     ${wrapped ? '<i class="fa-solid fa-gift" aria-hidden="true"></i>' : ''}
                 </span>
                 <strong>${window.escapeHtml(item.baslik)}</strong>
@@ -207,7 +215,7 @@
         return `
             <li><button type="button" class="tefekkur-anlik-gift is-tomorrow" data-gift-tomorrow>
                 <span class="tefekkur-anlik-gift-cover">
-                    <img src="https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg" alt="" loading="lazy">
+                    ${giftImage(videoId)}
                     <i class="fa-solid fa-question" aria-hidden="true"></i>
                 </span>
                 <strong>Yarının hediyesi</strong>

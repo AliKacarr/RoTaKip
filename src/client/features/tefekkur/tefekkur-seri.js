@@ -277,6 +277,7 @@
             .flatMap(series => itemsOf(series).slice(0, PRELOADED_THUMBS))
             .map(item => {
                 const image = new Image();
+                image.onload = () => ns.markImageLoaded(S.thumbUrl(item));
                 image.src = S.thumbUrl(item);
                 return image;
             });
@@ -906,6 +907,7 @@
         resumeTenet: () => resumeMember('iman-sartlari'),
         // Grubun kapağı veride seçilen, yoksa ilk videosunun küçük resmidir; liste inmediyse boştur.
         channelOf: series => dataOf(series)?.kanalAdi || '',
+        coverColorOf: series => dataOf(series)?.renk || '',
         coverOf(series) {
             const videoId = dataOf(series)?.kapak || itemsOf(series)[0]?.videoId;
             return videoId ? S.thumbUrl({ videoId }) : '';

@@ -96,7 +96,9 @@
             thumb.querySelector('img')?.remove();
             const image = new Image();
             image.alt = '';
-            image.src = `https://i.ytimg.com/vi/${encodeURIComponent(broadcast.videoId)}/mqdefault_live.jpg`;
+            const source = `https://i.ytimg.com/vi/${encodeURIComponent(broadcast.videoId)}/mqdefault_live.jpg`;
+            image.className = ns.fadeClass(source);
+            image.src = source;
             thumb.prepend(image);
         });
     }
