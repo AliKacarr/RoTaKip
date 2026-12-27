@@ -93,6 +93,15 @@
     })();
   </script>
   <script>
+    // "Giriş yapılmış mı?" sorgusu ana paket inmeden başlar; giriş kapısı onu beklediği için daha erken açılır.
+    // İlk hesap okuması (shared/account-store.js) bu isteği bir kez devralır.
+    (() => {
+      const request = fetch('/api/account/me', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+      request.catch(() => {});
+      window.__rotakipEarlyAccountRequest = { startedAt: Date.now(), request };
+    })();
+  </script>
+  <script>
     // Grup sayfasında grup, oturum ve okuma verisi istekleri modüller yüklenmeden başlar;
     // app/group-context.js bu istekleri devralır (her yanıt bir kez kullanılır).
     (() => {
@@ -125,6 +134,8 @@
   <link rel="modulepreload" href="/app/group-context.js">
   <link rel="modulepreload" href="/app/navigation.js">
   <link rel="modulepreload" href="/app/scroll-manager.js">
+  <!-- Ana paket manifest beklenmeden iner; sürümü build-assets.js yazar, shell-router aynı adresi yükler. -->
+  <link rel="preload" as="script" href="/shell.min.js?v=b25f1b9e67a7">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

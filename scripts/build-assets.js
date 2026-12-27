@@ -169,6 +169,7 @@ const bundles = {
       'videos-library.js',
       'videos-search.js',
       'videos-mini.js',
+      'videos-pull-minimize.js',
       'videos-pull-refresh.js',
       'videos-tab.js'
     ]

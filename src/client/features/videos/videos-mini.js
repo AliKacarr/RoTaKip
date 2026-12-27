@@ -145,7 +145,8 @@
     const HOLD_PROPERTIES = ['left', 'top', 'right', 'bottom', 'width'];
 
     function viewSettled() {
-        const view = stage.closest('.tab-view');
+        // Sahne `body`'deki yuvadayken de sayfanın görünümüne bakılır.
+        const view = page.closest('.tab-view');
         return !view
             || (view.classList.contains('visible')
                 && !view.classList.contains('is-preparing-return')
@@ -171,6 +172,8 @@
         const scaleY = first.rect.height / last.height;
         const dx = first.rect.left - last.left;
         const dy = first.rect.top - last.top;
+        // Parmakla çekilerek küçüldüyse zaten mini yerindedir.
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(scaleX - 1) < 0.01) return;
         // Ölçek köşe yuvarlaklığını da büyüteceğinden başlangıç değeri ölçeğe bölünür.
         const startRadius = `${first.radius / scaleX}px / ${first.radius / scaleY}px`;
         stage.getAnimations().forEach(animation => animation.cancel());
@@ -335,6 +338,14 @@
         relocate(parent, next && next.parentNode === parent ? next : parent.firstChild);
     }
 
+    // Sahne yuvadayken sayfadaki yerini aynı boyda bir boşluk tutar (izleme sayfasının yerleşimi kaymaz).
+    function holdPlace() {
+        const gap = document.createElement('div');
+        gap.className = 'videos-watch-stage-gap';
+        if (home) home.parent.insertBefore(gap, home.next?.parentNode === home.parent ? home.next : home.parent.firstChild);
+        return gap;
+    }
+
     function init(root) {
         page = root;
         stage = root.querySelector('.videos-watch-stage');
@@ -349,5 +360,5 @@
         window.addEventListener('resize', onResize);
     }
 
-    ns.mini = { init, sync, capture, shrinkFrom, park, unpark, isParked };
+    ns.mini = { init, sync, capture, shrinkFrom, viewSettled, park, unpark, isParked, holdPlace };
 })();

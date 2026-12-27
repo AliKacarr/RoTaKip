@@ -1518,9 +1518,58 @@ test('Videolar izleme sayfasından akışa dönünce video mini oynatıcıda sü
   assert.match(readClient('features/videos/videos-shorts.js'), /ns\.tab\.setShortsPaused\(this\.userPaused\)/);
 });
 
+test('Ana paket ve hesap sorgusu açılışta erken başlar; hesap deposu erken isteği bir kez devralır', async () => {
+  const shell = readPublic('app-shell.html');
+  assert.match(shell, /<link rel="preload" as="script" href="\/shell\.min\.js\?v=[a-f0-9]+">/);
+  assert.match(shell, /window\.__rotakipEarlyAccountRequest = \{ startedAt: Date\.now\(\), request \}/);
+
+  const load = async early => {
+    const calls = [];
+    const respond = name => Promise.resolve({ ok: true, json: async () => ({ account: { _id: name }, groups: [] }) });
+    const window = {
+      __rotakipEarlyAccountRequest: early && { startedAt: Date.now() - early.age, request: respond('erken') },
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      addEventListener() {},
+      dispatchEvent() {}
+    };
+    vm.runInNewContext(readClient('shared/account-store.js'), {
+      window, console, FormData, CustomEvent, fetch: url => { calls.push(url); return respond('yeni'); }
+    });
+    const first = (await window.RoTaKipAccount.ready).account._id;
+    const second = (await window.RoTaKipAccount.refresh()).account._id;
+    return { first, second, calls: calls.length };
+  };
+  assert.deepEqual(await load({ age: 0 }), { first: 'erken', second: 'yeni', calls: 1 });
+  assert.deepEqual(await load({ age: 60000 }), { first: 'yeni', second: 'yeni', calls: 2 });
+  assert.deepEqual(await load(null), { first: 'yeni', second: 'yeni', calls: 2 });
+});
+
+test('İzleme sayfasındaki video aşağı çekilince mini oynatıcıya küçülür, dokununca aynı yoldan büyür', () => {
+  const pull = readClient('features/videos/videos-pull-minimize.js');
+  const tab = readClient('features/videos/videos-tab.js');
+  const css = readClient('features/videos/videos-watch.css');
+  // iframe dokunuşları yutar: oynatıcı kaydırıcının içindedir ve üstünü örten bir katman yoktur.
+  assert.match(readPublic('fragments/videos.html'), /class="videos-watch-pull">\s*<div class="videos-watch-pull-track">\s*<div id="videosWatchPlayer"/);
+  assert.match(css, /\.can-pull \.videos-watch-pull\s*\{[^}]*overflow:\s*hidden scroll;/);
+  assert.match(css, /\.can-pull \.videos-watch-player\s*\{[^}]*position:\s*sticky;/);
+  // Yalnız dokunmatik telefonda açıktır; farenin tekerleği videoyu küçültmez.
+  assert.match(pull, /PULL_QUERY = window\.matchMedia\('\(max-width: 768px\) and \(pointer: coarse\)'\)/);
+  assert.match(pull, /addEventListener\('scrollend', onScrollEnd\)/);
+  assert.match(pull, /function disarm\(\)[\s\S]*?scroller\.scrollTop = 0/);
+  // Çekerken iki sayfa birlikte görünmez; büyürken izleme sayfası solmadan alttan yükselir (beyaz parlama olmaz).
+  const constant = name => Number(pull.match(new RegExp(`const ${name} = ([\\d.]+);`))[1]);
+  assert.ok(constant('FADE_END') <= constant('PEEK_START'));
+  assert.match(pull, /function riseFrame\(progress\) \{\s*return \{ transform: [^}]*\}px\)` \};/);
+  // Küçülünce videonun üstüne açıldığı görünüme dönülür (videodan videoya geçilmiş olsa da).
+  assert.match(tab, /function watchOrigin\(replace\)[\s\S]*?depth: replace \? depth : depth \+ 1/);
+  assert.match(tab, /function leaveWatch\(\)[\s\S]*?window\.history\.go\(-steps\)/);
+  assert.match(tab, /const first = ns\.mini\.capture\(\);[\s\S]*?ns\.pullMinimize\.growFrom\(first\)/);
+  assert.match(tab, /base: OUTSIDE_BASE[\s\S]*?if \(!ns\.pullMinimize\.growOutside\(open\)\) open\(\);/);
+});
+
 test('Mini oynatıcı sürüklenir, Shorts sesi açık başlar ve durdurulunca kırmızı daireli çubukla sarılır', () => {
   const mini = readClient('features/videos/videos-mini.js');
-  assert.match(mini, /ns\.mini = \{ init, sync, capture, shrinkFrom, park, unpark, isParked \}/);
+  assert.match(mini, /ns\.mini = \{ init, sync, capture, shrinkFrom, viewSettled, park, unpark, isParked, holdPlace \}/);
   // Başka sekmeye geçilirken sahne görünüm sökülmeden `body`'deki yuvaya taşınır; iframe `moveBefore` ile yeniden yüklenmez.
   assert.match(mini, /dock\.className = 'videos has-mini-player videos-mini-dock'/);
   assert.match(mini, /function relocate\(parent, before\)[\s\S]*?parent\.moveBefore\(stage, before\)[\s\S]*?ns\.watch\.restorePlayback\(playback\)/);

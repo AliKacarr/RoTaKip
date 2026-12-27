@@ -617,6 +617,11 @@
             this.observeRelated();
         },
 
+        // Mini oynatıcıdayken liste gizlenir; yeniden gösterilince satırların belirme animasyonu baştan oynamasın.
+        settleRelated() {
+            this.related?.querySelectorAll('.videos-related-item').forEach(item => item.classList.add('is-shown'));
+        },
+
         visibleRelated(videos) {
             return (videos || []).filter(video => video
                 && video.id !== this.videoId
@@ -821,6 +826,7 @@
             if (!this.player || this.player.videoId() !== this.videoId) return;
             const STATES = ns.PLAYER_STATES;
             this.syncMiniToggle(state);
+            ns.pullMinimize.sync();
             if (state === STATES.PLAYING) {
                 this.hideMessage();
                 // Kullanıcı videoyu yeniden başlattı / geri sardı: geri sayım iptal edilir.

@@ -42,6 +42,84 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   border: 0;
 }
 
+/* İzleme sayfası ↔ mini oynatıcı geçişi (videos-pull-minimize.js). iframe'i saran görünmez kaydırıcı yalnız
+   telefonda (`can-pull`) kayar: oynatıcı içinde yapışkan durur, kayma miktarı küçülmeyi sürer. */
+.videos-watch-pull {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.videos-watch-pull-track {
+  position: relative;
+  height: 100%;
+}
+
+.videos-watch-stage.can-pull .videos-watch-pull {
+  overflow: hidden scroll;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+
+.videos-watch-stage.can-pull .videos-watch-pull::-webkit-scrollbar {
+  display: none;
+}
+
+.videos-watch-stage.can-pull .videos-watch-pull-track {
+  height: calc(100% + var(--pull-distance));
+}
+
+.videos-watch-stage.can-pull .videos-watch-player {
+  position: sticky;
+  inset: 0 auto auto;
+  height: calc(100% - var(--pull-distance));
+}
+
+.videos.is-pulling .videos-watch-stage {
+  z-index: 40;
+  transform-origin: top left;
+  transition: none;
+  will-change: transform;
+}
+
+.videos.is-pulling .videos-watch-details,
+.videos.is-pulling .videos-watch-next {
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Küçülen oynatıcının arkasında, dönülecek yerde duran görünüm. */
+.videos-view.is-peek {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Başka sekmede mini oynatıcı büyürken o sekmenin üstüne yükselen izleme sayfası görüntüsü: mini oynatıcının
+   (8500) ve alt menünün altında kalır. */
+.videos-grow-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 8490;
+  overflow: hidden;
+}
+
+.videos-grow-cover > .videos {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Sayfada bu eksi boşluk üst öğeninkiyle birleşir; kopyada birleşmediğinden görüntü 1 px yukarıda kalırdı. */
+.videos-grow-cover .videos-sections {
+  margin-top: 0;
+}
+
+.videos-watch-stage-gap {
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
 .videos-watch-message {
   position: absolute;
   inset: 0;
@@ -912,6 +990,15 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
     box-shadow: 0 16px 0 #0f0f0f;
   }
 
+  /* Oynatıcı aşağı inerken üstünde açılan yer de aynı siyahla birlikte solar. */
+  .videos.is-pulling:not(.is-rising) .videos-watch-details {
+    box-shadow: 0 16px 0 #0f0f0f, 0 -200px 0 #0f0f0f, 0 -400px 0 #0f0f0f;
+  }
+
+  .videos-watch-stage-gap {
+    margin-top: -8px;
+  }
+
   /* "Sıradaki" telefonda YouTube mobildeki gibi: küçük resim kenardan kenara, altında solda kanal logosu,
      ortada başlık (en çok 2 satır) ve "kanal ▷ izlenme tarih", sağda ⋯ menüsü. */
   .videos-watch-related {
@@ -1256,6 +1343,24 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   pointer-events: none;
 }
 
+/* Başka sekmede mini oynatıcıya dokununca oynatıcı bu yuvada izleme sayfasındaki yerine büyür. */
+.videos.has-mini-player .videos-watch-stage.is-growing {
+  right: auto;
+  bottom: auto;
+  border-radius: 0;
+  transform-origin: top left;
+  transition: none;
+}
+
+.videos.has-mini-player .videos-watch-stage.is-growing .videos-watch-player iframe {
+  top: 0;
+  height: 100%;
+}
+
+@keyframes videos-mini-controls-show {
+  from { opacity: 0; }
+}
+
 .videos.has-mini-player .videos-mini-controls {
   position: absolute;
   inset: 0;
@@ -1264,6 +1369,11 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 45%);
   touch-action: none;
   cursor: grab;
+  animation: videos-mini-controls-show 0.25s ease;
+}
+
+.videos.has-mini-player .videos-watch-stage.is-growing .videos-mini-controls {
+  display: none;
 }
 
 .videos .videos-mini-expand {

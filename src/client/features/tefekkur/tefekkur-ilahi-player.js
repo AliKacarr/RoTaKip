@@ -10,6 +10,7 @@
     //  - full: İlahi sayfasındaki yer tutucunun (slot) üstüne oturur (`absolute`, belge koordinatı); kaydırma
     //    tarayıcıya bırakılır, konum yalnız yerleşim değişince eşitlenir.
     //  - mini: Sağ alt köşede küçülür; sürüklenebilir, dokununca bölümün sayfası açılır.
+    // İki durum arasında sahne bulunduğu yerden yenisine küçülerek / büyüyerek kayar; iframe yeniden yüklenmez.
     // iframe fare/dokunma olaylarını yuttuğu için mini durumda üstüne şeffaf bir "kalkan" konur.
     const API_SRC = 'https://www.youtube.com/iframe_api';
     const PLAYER_HOST = 'https://www.youtube-nocookie.com';
@@ -18,6 +19,13 @@
     const DRAG_THRESHOLD = 6;
     const EDGE_MARGIN = 8;
     const MINI_MARGIN = 12;
+    const SHRINK_MS = 420;
+    const SHRINK_EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
+    const GROW_MS = 400;
+    // Sayfa çizilirken atlanan kareler büyümeyi sıçratmasın diye bir kare en çok bu kadar ilerletir.
+    const GROW_FRAME_MS = 34;
+    // Açılan sayfada yer tutucu bu sürede görünmezse büyüme beklenmez.
+    const GROW_WAIT_MS = 2500;
 
     let apiPromise = null;
 
@@ -106,6 +114,9 @@
         let info = { title: '', channel: '' };
         let color = '';
         let progressTimer = 0;
+        let seenRect = null; // tam hâldeyken ekranda son görüldüğü yer (küçülme buradan başlar)
+        let growth = null; // { first, elapsed, at, deadline }: mini yerinden (`first`) yer tutucuya büyüyor
+        let shrinks = [];
 
         // Mini oynatıcının altındaki başlık ve kanal satırı.
         function applyInfo(element = stage) {
@@ -171,8 +182,13 @@
             return element;
         }
 
+        // Küçülme sürerken `getBoundingClientRect` ölçeklenmiş boyu verir; yerleşim gerçek boyla hesaplanır.
+        function stageSize() {
+            return { width: stage.offsetWidth, height: stage.offsetHeight };
+        }
+
         function clampPosition(left, top) {
-            const rect = stage.getBoundingClientRect();
+            const rect = stageSize();
             const area = edge.bounds();
             return {
                 left: Math.min(Math.max(left, area.left + EDGE_MARGIN), Math.max(area.left + EDGE_MARGIN, area.right - rect.width - EDGE_MARGIN)),
@@ -182,7 +198,7 @@
 
         // Varsayılan konum sağ alttır; alt menü ekranın altındaysa (mobil) onun, kitap açıksa okuyucunun düğmelerinin üstünde durur.
         function defaultMiniPosition() {
-            const rect = stage.getBoundingClientRect();
+            const rect = stageSize();
             let bottom = MINI_MARGIN;
             const obstacles = [document.getElementById('appNavigation'), document.querySelector('.library-reader:not([hidden]) .book-shortcuts')];
             obstacles.filter(Boolean).forEach(obstacle => {
@@ -196,7 +212,7 @@
             if (!stage || mode !== 'mini') return;
             const target = miniPosition || defaultMiniPosition();
             const position = clampPosition(target.left, target.top);
-            const rect = stage.getBoundingClientRect();
+            const rect = stageSize();
             let left = position.left;
             let side = null;
             let progress = 1;
@@ -292,6 +308,7 @@
             function bindHandle(shield) {
                 shield.addEventListener('pointerdown', event => {
                     if (mode !== 'mini' || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                    stopMotion();
                     const rect = stage.getBoundingClientRect();
                     dragged = false;
                     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width };
@@ -336,25 +353,97 @@
             }
         }
 
+        // ---------- Küçülme ve büyüme ----------
+
+        function canAnimate() {
+            return !stage.hidden && typeof stage.animate === 'function' && !ns.prefersReducedMotion();
+        }
+
+        function stopMotion() {
+            shrinks.forEach(animation => animation.cancel());
+            shrinks = [];
+            if (!growth) return;
+            growth = null;
+            ['transform', 'transform-origin', 'border-radius', 'box-shadow'].forEach(property => stage.style.removeProperty(property));
+        }
+
+        // Sahne mini yerine oturduktan sonra çağrılır: `first` (tam hâldeki yeri) → mini. Başlık, düğmeler ve beyaz
+        // zemin yolun sonuna doğru belirir; baştan görünseler videoyla birlikte büyütülmüş çizilirlerdi.
+        function shrinkFrom(first) {
+            const last = stage.getBoundingClientRect();
+            if (!last.width) return;
+            const scale = first.width / last.width;
+            // Sayfa aşağı kaydırılmışsa oynatıcı ekranın çok üstünde kalmıştır; ekranın hemen dışından gelir.
+            const top = Math.min(window.innerHeight, Math.max(-first.height, first.top));
+            const options = { duration: SHRINK_MS, easing: SHRINK_EASING };
+            const reveal = [{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }];
+            shrinks = [
+                stage.animate([
+                    {
+                        transformOrigin: '0 0',
+                        transform: `translate(${first.left - last.left}px, ${top - last.top}px) scale(${scale})`,
+                        boxShadow: '0 4px 24px rgba(0, 0, 0, 0), 0 0 0 1px rgba(0, 0, 0, 0)'
+                    },
+                    { transformOrigin: '0 0', transform: 'none' }
+                ], options),
+                stage.animate([{ backgroundColor: 'transparent' }, { backgroundColor: 'transparent', offset: 0.7 }, {}], options),
+                stage.querySelector('.tefekkur-ilahi-mini-info').animate(reveal, options),
+                stage.querySelector('.tefekkur-ilahi-mini-controls').animate(reveal, options)
+            ];
+        }
+
+        // Büyümenin bir karesi. Hedef her karede yeniden ölçülür: açılan sayfa bu sırada kayabilir ya da henüz
+        // çizilmemiş olabilir (`rect` yok; oynatıcı mini yerinde bekler).
+        function growStep(rect) {
+            const { first } = growth;
+            const now = performance.now();
+            if (rect) growth.elapsed += Math.min(GROW_FRAME_MS, now - growth.at);
+            growth.at = now;
+            const time = Math.min(1, growth.elapsed / GROW_MS);
+            if (time === 1 || (!rect && now > growth.deadline)) {
+                stopMotion();
+                return;
+            }
+            const target = rect || first;
+            const left = 1 - time;
+            const remaining = left * left * left;
+            const scale = 1 - (1 - first.width / target.width) * remaining;
+            const x = (first.left - target.left) * remaining;
+            const y = (first.top - target.top) * remaining;
+            placeAt(target);
+            stage.style.transformOrigin = '0 0';
+            stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+            stage.style.borderRadius = `${12 / scale}px`;
+            stage.style.boxShadow = `0 4px 24px rgba(0, 0, 0, ${0.28 * remaining})`;
+            seenRect = { left: target.left + x, top: target.top + y, width: target.width * scale, height: target.height * scale };
+        }
+
+        // Tam hâlde sahne `absolute` olduğundan konum belge koordinatındadır (görünüm + kaydırma).
+        function placeAt(rect) {
+            const left = rect.left + window.scrollX;
+            const top = rect.top + window.scrollY;
+            const key = `${left}|${top}|${rect.width}|${rect.height}`;
+            if (key !== lastRect) {
+                lastRect = key;
+                stage.style.left = `${left}px`;
+                stage.style.top = `${top}px`;
+                stage.style.width = `${rect.width}px`;
+                stage.style.height = `${rect.height}px`;
+            }
+            stage.style.visibility = '';
+        }
+
         function syncToSlot() {
             frameRequest = 0;
             if (mode !== 'full' || !stage) return;
-            if (slot && slot.isConnected) {
-                const rect = slot.getBoundingClientRect();
-                if (rect.width > 0 && rect.height > 0) {
-                    // Sahne `absolute` olduğundan konum belge koordinatındadır (görünüm + kaydırma).
-                    const left = rect.left + window.scrollX;
-                    const top = rect.top + window.scrollY;
-                    const key = `${left}|${top}|${rect.width}|${rect.height}`;
-                    if (key !== lastRect) {
-                        lastRect = key;
-                        stage.style.left = `${left}px`;
-                        stage.style.top = `${top}px`;
-                        stage.style.width = `${rect.width}px`;
-                        stage.style.height = `${rect.height}px`;
-                    }
-                    stage.style.visibility = '';
-                } else {
+            const rect = slot?.isConnected ? slot.getBoundingClientRect() : null;
+            const visible = Boolean(rect && rect.width > 0 && rect.height > 0);
+            if (growth) growStep(visible ? rect : null);
+            if (!growth) {
+                if (visible) {
+                    placeAt(rect);
+                    seenRect = rect;
+                } else if (rect) {
                     stage.style.visibility = 'hidden';
                 }
             }
@@ -435,6 +524,12 @@
         // Bölüm sayfası: sahne yer tutucunun üstüne oturur.
         function attach(slotElement) {
             if (!stage) return;
+            // Mini oynatıcı ekrandaysa bulunduğu yerden büyür (kenara yaslanmışsa görünmüyordur).
+            const first = mode === 'mini' && !miniEdge && canAnimate()
+                ? stage.querySelector('.tefekkur-ilahi-frame').getBoundingClientRect()
+                : null;
+            if (mode !== 'full') stopMotion();
+            if (first?.width) growth = { first, elapsed: 0, at: performance.now(), deadline: performance.now() + GROW_WAIT_MS };
             slot = slotElement;
             mode = 'full';
             lastRect = '';
@@ -451,6 +546,9 @@
         // Başka bir görünüm ya da sekme: sahne köşede küçülür.
         function dock() {
             if (!stage) return;
+            const first = mode === 'full' && seenRect && canAnimate() ? seenRect : null;
+            if (mode !== 'mini') stopMotion();
+            seenRect = null;
             stopSync();
             slot = null;
             mode = 'mini';
@@ -461,12 +559,15 @@
             stage.style.visibility = '';
             stage.hidden = false;
             applyMiniPosition();
+            if (first) shrinkFrom(first);
             startProgress();
         }
 
         function hideStage() {
             stopSync();
             stopProgress();
+            if (stage) stopMotion();
+            seenRect = null;
             mode = 'hidden';
             slot = null;
             resetMiniPlacement();
@@ -476,6 +577,8 @@
         function destroy() {
             stopSync();
             stopProgress();
+            if (stage) stopMotion();
+            seenRect = null;
             try {
                 player?.destroy();
             } catch (_error) {

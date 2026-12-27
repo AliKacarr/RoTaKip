@@ -1025,8 +1025,8 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
 /* Yer tutucuların yerine gelen içerik (`ns.markRevealing`): resim kutuları yerinde durur, yazılar ve önceden inmiş
    resimler yalnız saydamlıkla açılır, kanal dairesi boş griden kendi rengine geçer. */
 @media (prefers-reduced-motion: no-preference) {
-.videos-related-item :is(.videos-row-text, .videos-badge, .videos-progress, img.is-loaded),
-.videos-related-item > [data-action="menu"],
+.videos-related-item:not(.is-shown) :is(.videos-row-text, .videos-badge, .videos-progress, img.is-loaded),
+.videos-related-item:not(.is-shown) > [data-action="menu"],
 .videos .is-revealing :is(.videos-search-text, .videos-search-info > .videos-icon-button, .videos-badge, .videos-progress,
   .videos-search-channel-card, .videos-search-section-title, .videos-search-end-shorts, .videos-shorts-shelf,
   .videos-short-tile, .videos-search-empty, .videos-search-thumb img.is-loaded),
@@ -1037,7 +1037,7 @@ body:has(#tabContent > .tab-view-videos) #footerRoot {
   animation: videos-reveal 0.4s ease-out backwards;
 }
 
-.videos-related-item .videos-avatar,
+.videos-related-item:not(.is-shown) .videos-avatar,
 .videos-comments-list.is-revealing .videos-avatar,
 .videos .is-revealing .videos-avatar {
   animation: videos-avatar-reveal 0.4s ease-out backwards;

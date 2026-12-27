@@ -653,7 +653,9 @@
             }
             document.body.classList.add('auth-gate-open');
             coveredAt = performance.now() + COVER_MS;
-            window.requestAnimationFrame(() => gate.classList.add('is-open'));
+            // Kapı az önce display: none idi: opaklık 0 hali hesaplatılmadan sınıf eklenirse geçiş oynamaz, kapı birden belirir.
+            void gate.offsetWidth;
+            gate.classList.add('is-open');
         }
         updateGuestChoice();
     }

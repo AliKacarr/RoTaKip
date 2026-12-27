@@ -21,6 +21,9 @@
     const SHORTS_SECTIONS_HOLD_MS = 1000;
     // Bölümler arası geçişlerde ana akış verisi arka planda bu süreden sık yenilenmez.
     const HOME_REFRESH_MIN_MS = 20000;
+    // Üstüne izleme sayfası açılan ve video küçülünce dönülen görünümler; izleme başka bir sekmeden açıldıysa `OUTSIDE_BASE`.
+    const RETURN_VIEWS = ['feed', 'library', 'search'];
+    const OUTSIDE_BASE = 'outside';
     const CHROME_SCROLL_DELTA_PX = 8;
     // Menü ve bölüm sekmeleri yukarı kaydırır kaydırmaz değil, bu kadar piksel kesintisiz yukarı kayınca geri gelir.
     const CHROME_SHOW_AFTER_UP_PX = 140;
@@ -38,6 +41,8 @@
     let entryGlowPending = false;
     let lastLoggedKey = '';
     let feedScrollY = 0;
+    // İzleme sayfası Hesabım'dan ya da aramadan açıldıysa oranın kaydırma konumu.
+    let returnScrollY = 0;
     let homePromise = null;
     let homeResolve = null;
     let homeData = null;
@@ -99,10 +104,41 @@
     function navigateTo(route, { replace = false, start = 0 } = {}) {
         if (currentRoute?.view === 'feed') feedScrollY = window.scrollY;
         const state = { [HISTORY_MARKER]: true, from: currentRoute?.view || null };
+        if (route.view === 'watch') Object.assign(state, watchOrigin(replace));
         if (replace) window.history.replaceState(state, '', routeUrl(route));
         else window.history.pushState(state, '', routeUrl(route));
         render(route, { start });
         if (route.view !== 'feed') window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+
+    // İzleme sayfasının geçmiş kaydı, hangi görünümün üstüne açıldığını (`base`) ve oraya kaç adım uzakta olduğunu
+    // (`depth`) taşır; videodan videoya geçince `base` korunur, adım artar.
+    function watchOrigin(replace) {
+        if (currentRoute?.view === 'watch') {
+            const { base = null, depth = 0 } = window.history.state || {};
+            return { base, depth: replace ? depth : depth + 1 };
+        }
+        returnScrollY = window.scrollY;
+        return { base: currentRoute?.view || null, depth: replace ? 0 : 1 };
+    }
+
+    // Oynatıcı küçültülünce dönülecek yer. `view: null`: başka bir sekme. Bilinmiyorsa (doğrudan açılan adres) akış.
+    function returnBase() {
+        const { base, depth } = window.history.state || {};
+        if (depth > 0 && base === OUTSIDE_BASE) return { view: null, scrollY: 0, steps: depth };
+        if (depth > 0 && RETURN_VIEWS.includes(base)) {
+            return { view: base, scrollY: base === 'feed' ? feedScrollY : returnScrollY, steps: depth };
+        }
+        return { view: 'feed', scrollY: 0, steps: 0 };
+    }
+
+    function leaveWatch() {
+        const { steps } = returnBase();
+        if (steps) window.history.go(-steps);
+        else {
+            feedScrollY = 0;
+            navigateTo({ view: 'feed' });
+        }
     }
 
     function goToSection(view) {
@@ -174,6 +210,8 @@
         else sections[route.view].enter(route);
 
         if (route.view === 'feed' && (!previous || changedView)) restoreFeedScroll();
+        else if (minimize && isActive()) restoreScroll(returnScrollY);
+        ns.pullMinimize.sync();
         logRoute(route);
     }
 
@@ -275,8 +313,16 @@
     function setMini(on, { park = false } = {}) {
         // Mini oynatıcıya yeni geçiliyorsa oynatıcı bulunduğu yerden sağ alta küçülerek kayar.
         const first = on && !miniActive ? ns.mini.capture() : null;
+        if (on && !miniActive) {
+            ns.pullMinimize.rememberPlace();
+            ns.watch.settleRelated();
+        }
         miniActive = on;
         page?.classList.toggle('has-mini-player', on);
+        // Başka sekmeden büyüyen oynatıcı sayfa oturunca yerine taşınır.
+        if (!on && ns.pullMinimize.land()) return;
+        ns.pullMinimize.reset();
+        if (on) ns.pullMinimize.disarm();
         if (park) ns.mini.park();
         else if (!on) ns.mini.unpark();
         ns.mini.sync(on);
@@ -313,11 +359,18 @@
         // Başka bir sekmedeyken izleme sayfası kabuk üzerinden açılır; video kesilmeden büyür.
         if (!isActive()) {
             const url = ns.watchUrl(ns.watch.videoId);
-            if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(url);
-            else window.location.assign(url);
+            const open = () => {
+                if (typeof window.navigateRoTaKip === 'function') {
+                    window.navigateRoTaKip(url, { historyState: { [HISTORY_MARKER]: true, from: null, base: OUTSIDE_BASE, depth: 1 } });
+                } else window.location.assign(url);
+            };
+            if (!ns.pullMinimize.growOutside(open)) open();
             return;
         }
+        // Mini oynatıcı küçülmenin tersiyle, bulunduğu yerden izleme sayfasındaki yerine büyür.
+        const first = ns.mini.capture();
         navigateTo({ view: 'watch', videoId: ns.watch.videoId });
+        ns.pullMinimize.growFrom(first);
     }
 
     function onMiniAction(action) {
@@ -347,8 +400,10 @@
     }
 
     function restoreFeedScroll() {
-        if (!isActive() || !feedScrollY) return;
-        const target = feedScrollY;
+        if (isActive() && feedScrollY) restoreScroll(feedScrollY);
+    }
+
+    function restoreScroll(target) {
         window.requestAnimationFrame(() => window.scrollTo({ top: target, left: 0, behavior: 'auto' }));
     }
 
@@ -1139,6 +1194,7 @@
             event.currentTarget.classList.remove('is-pressed');
         });
         ns.mini.init(page);
+        ns.pullMinimize.init(page);
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') closeMenu();
         });
@@ -1402,7 +1458,9 @@
         homeReady,
         loadHome,
         pullRefresh,
-        navigateTo
+        navigateTo,
+        returnBase,
+        leaveWatch
     };
 
     // Tefekkür'deki ilahi / Kur'an / radyo başlayınca diğer sekmede süren mini oynatıcı kapatılır (tek ses kuralı).

@@ -13,6 +13,8 @@
 
     const CACHE_KEY = 'rotakip:account';
     let state = { status: 'unknown', account: null, groups: [] };
+    // app-shell.html'in erken başlattığı istek bu süreden eskiyse kullanılmaz (group-context.js ile aynı).
+    const EARLY_REQUEST_MAX_AGE_MS = 30 * 1000;
     let refreshPromise = null;
     let authChangedTimer = null;
 
@@ -51,7 +53,15 @@
         }));
     }
 
-    async function request(method, url, body) {
+    // app-shell.html hesap isteğini bu paket inmeden başlatır; yanıt gövdesi tek kez okunabildiği için bir kez devralınır.
+    function takeEarlyRequest() {
+        const early = window.__rotakipEarlyAccountRequest;
+        window.__rotakipEarlyAccountRequest = null;
+        if (!early || Date.now() - early.startedAt > EARLY_REQUEST_MAX_AGE_MS) return null;
+        return early.request;
+    }
+
+    async function request(method, url, body, startedRequest = null) {
         const options = { method, headers: { Accept: 'application/json' }, cache: 'no-store' };
         if (body instanceof FormData) {
             options.body = body;
@@ -61,7 +71,7 @@
         }
         let response;
         try {
-            response = await fetch(url, options);
+            response = await (startedRequest || fetch(url, options));
         } catch (error) {
             // status'suz hata = sunucuya ulaşılamadı (refresh bunu 'offline' sayar).
             throw new Error('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.', { cause: error });
@@ -92,7 +102,7 @@
 
     function refresh() {
         if (refreshPromise) return refreshPromise;
-        refreshPromise = request('GET', '/api/account/me')
+        refreshPromise = request('GET', '/api/account/me', undefined, takeEarlyRequest())
             .then(applyAccountResponse)
             .then(() => snapshot())
             .catch(error => {
