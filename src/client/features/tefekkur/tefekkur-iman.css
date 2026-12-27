@@ -1,6 +1,7 @@
 /* --- İzle › İmanın Şartları: şart listesi ---------------------------------------------------------
    Satırlar Dinle › Risale-i Nur'un (tefekkur-risale.css), devam kartı Kur'an-ı Kerim'in sınıflarını paylaşır; şartın
-   sayfası seri görünümüdür (tefekkur-seri.css). Burada yalnız kapağın yerindeki Âmentü ibaresi vardır. */
+   sayfası seri görünümüdür (tefekkur-seri.css). Üstteki ayet ve alttaki hadis Otuz Üç Pencere'nin sınıflarını paylaşır
+   (tefekkur-pencere.css). Burada yalnız kapağın yerindeki Âmentü ibaresi vardır. */
 .tefekkur-page .tefekkur-iman-arabic {
     display: flex;
     align-items: center;

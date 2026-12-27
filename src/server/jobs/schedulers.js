@@ -21,19 +21,25 @@ function scheduleDailyNotifications({ getRandomNotification, sendNotification })
   morningNotificationJob?.cancel();
   eveningNotificationJob?.cancel();
 
-  const runNotification = async label => {
+  // Gönderim adı planlanan saatten üretilir: aynı anda çalışan sunucu kopyaları (replica, deploy geçişi)
+  // aynı adı verir ve OneSignal bildirimi bir kez gönderir (onesignal.service.js createIdempotencyKey).
+  const runNotification = async (label, fireDate = new Date()) => {
     console.log(`${label} cron job çalışıyor`);
     const result = await getRandomNotification();
-    await sendNotification(result.message, result.source);
+    await sendNotification(
+      result.message,
+      result.source,
+      `daily-notification:${fireDate.toISOString().slice(0, 16)}`
+    );
   };
 
   morningNotificationJob = schedule.scheduleJob(
     { rule: '0 9 * * *', tz: 'Europe/Istanbul' },
-    () => runNotification('🌅 Sabah 9:00')
+    fireDate => runNotification('🌅 Sabah 9:00', fireDate)
   );
   eveningNotificationJob = schedule.scheduleJob(
     { rule: '0 21 * * *', tz: 'Europe/Istanbul' },
-    () => runNotification('🌙 Akşam 21:00')
+    fireDate => runNotification('🌙 Akşam 21:00', fireDate)
   );
 
   return {
