@@ -2,6 +2,8 @@
 <resources>
     <string name="zikirmatik_widget_label">Zikirmatik</string>
     <string name="zikirmatik_widget_description">Ana ekrandan zikir say; sayaç uygulamadaki Zikirmatik ile ortak</string>
+    <string name="zikirmatik_widget_mini_label">Zikirmatik (mini)</string>
+    <string name="zikirmatik_widget_mini_description">Tek hücrelik zikirmatik; dokundukça sayar, istediğiniz zaman büyütebilirsiniz</string>
 
     <!-- Halkanın içindeki sayı (dikey düzen): kutusunun yüksekliğine göre büyür ya da küçülür (Android 8+;
          daha eskide boyutu ZikirmatikWidgetRenderer tahmin eder). -->

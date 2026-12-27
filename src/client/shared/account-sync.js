@@ -35,6 +35,8 @@
         'rotakip:books:marks': { remote: 'books-marks', delayMs: 2000 },
         // Toplama adları ([{ id, name, at }]); parçalar books-marks içinde durur. features/articles/book-collections.js yazar.
         'rotakip:books:collections': { remote: 'books-collections', delayMs: 2000 },
+        // Sık kullanılan kitaplar ([{ id: <slug>, at }]); features/articles/book-menu.js yazar.
+        'rotakip:books:favorites': { remote: 'books-favorites', delayMs: 2000 },
         'rotakip:books:time': { remote: 'books-time', delayMs: 30000 },
         // Son açılan makaleler ([{ key, title, category, progress, at }]); features/articles/articles.js yazar.
         'rotakip:articles:recent': { remote: 'articles-recent', delayMs: 15000 },

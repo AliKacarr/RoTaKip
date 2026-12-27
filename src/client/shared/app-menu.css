@@ -185,6 +185,7 @@ body.app-menu-open {
 
 .app-menu-item:focus-visible,
 .app-menu-close:focus-visible,
+.app-menu-visit:focus-visible,
 .app-menu-contact:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--item-color, #2b67c4) 45%, #fff);
   outline-offset: 1px;
@@ -236,6 +237,58 @@ body.app-menu-open {
   font-size: 12px;
 }
 
+/* Derneğe davet kartı: tamamı haritadaki konumu açar. */
+.app-menu-visit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 14px 4px 0;
+  padding: 14px;
+  border: 1px solid #f0dfc8;
+  border-radius: 16px;
+  color: #4a3420;
+  background: #fdf6ec;
+  text-decoration: none;
+  transition: background 0.18s ease;
+}
+
+.app-menu-visit:hover {
+  background: #faeedd;
+}
+
+.app-menu-visit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #a85a1c;
+  background: #f7e3ca;
+  font-size: 18px;
+}
+
+.app-menu-visit-text {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.app-menu-visit-action {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: 11px;
+  color: #8a4512;
+  background: #f7e3ca;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
 .app-menu-contact {
   display: flex;
   align-items: center;
@@ -262,7 +315,7 @@ body.app-menu-open {
   margin: 0;
   padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(36, 50, 70, 0.06);
-  color: #8a91a0;
+  color: #555;
   font-size: 12px;
   text-align: center;
 }

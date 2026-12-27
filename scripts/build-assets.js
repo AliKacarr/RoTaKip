@@ -216,7 +216,7 @@ const bundles = {
     css: [
       'shared/bottom-sheet.css', 'shared/book-cover.css', 'features/articles/articles.css', 'features/articles/books.css', 'features/articles/book-kuran.css',
       'features/articles/book-tools.css', 'features/articles/book-autoscroll.css', 'features/articles/book-icons.css', 'features/articles/book-drawer.css',
-      'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css'
+      'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-menu.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css'
     ],
     js: [
       'shared/bottom-sheet.js', 'shared/book-cover.js', 'features/articles/book-downloads.js',
@@ -226,7 +226,7 @@ const bundles = {
       'features/articles/book-autoscroll.js', 'features/articles/book-tools.js',
       'features/articles/book-appearance.js', 'features/articles/book-risale-paragraphs.js', 'features/articles/book-risale.js',
       'features/articles/book-kuran.js', 'features/articles/book-evrad.js',
-      'features/articles/book-saved.js', 'features/articles/book-search.js', 'features/articles/book-search-bar.js', 'features/articles/books.js', 'features/articles/articles.js'
+      'features/articles/book-saved.js', 'features/articles/book-menu.js', 'features/articles/book-search.js', 'features/articles/book-search-bar.js', 'features/articles/books.js', 'features/articles/articles.js'
     ]
   }
 };

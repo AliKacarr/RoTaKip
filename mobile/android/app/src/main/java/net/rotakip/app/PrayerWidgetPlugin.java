@@ -84,12 +84,14 @@ public class PrayerWidgetPlugin extends Plugin {
         result.put("habit", HabitWidgetRenderer.widgetIds(getContext()).length);
         // Alanın varlığı sitede Zikirmatik aracı düğmelerini açar.
         result.put("zikirmatik", ZikirmatikWidgetRenderer.widgetIds(getContext()).length);
+        // Alanın varlığı sitede 1x1 Zikirmatik düğmesini açar (eski derlemeler yalnız 2x2 ekleyebilir).
+        result.put("zikirmatikMini", ZikirmatikWidgetRenderer.widgetIds(getContext(), ZikirmatikWidgetMiniProvider.class).length);
         call.resolve(result);
     }
 
     // size: "kare" (2x2) | "serit" (4x1) | "sayac" (1x1 vakit sayacı) | "tesbihat" (Tesbihat kısayolu; araç değil) |
     // "ayet" | "hadis" | "vecize" | "karisik" (4x2 Tefekkür araçları; sabitlenince tema ekranı açılır) |
-    // "zikirmatik" (2x2 Zikirmatik aracı) | "aliskanlik" (Alışkanlıklarım).
+    // "zikirmatik" (2x2 Zikirmatik aracı) | "zikirmatik-mini" (1x1) | "aliskanlik" (Alışkanlıklarım).
     // requested=false ise başlatıcı sabitlemeyi desteklemiyordur.
     @PluginMethod
     public void pin(PluginCall call) {
@@ -112,6 +114,7 @@ public class PrayerWidgetPlugin extends Plugin {
             Class<?> tefekkur = TefekkurWidgetRenderer.providerFor(size);
             Class<?> provider = tefekkur != null ? tefekkur
                 : "zikirmatik".equals(size) ? ZikirmatikWidgetProvider.class
+                : "zikirmatik-mini".equals(size) ? ZikirmatikWidgetMiniProvider.class
                 : "serit".equals(size) ? PrayerWidgetWideProvider.class
                 : "sayac".equals(size) ? PrayerWidgetMiniProvider.class : PrayerWidgetProvider.class;
             // Sabitleme onaylanınca sistem bu yayını aracın kimliğiyle (EXTRA_APPWIDGET_ID) gönderir; alıcı tema

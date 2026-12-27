@@ -16,6 +16,16 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_prayer_background" />
 
+    <!-- 1x1'de görünen kare zemin (hücre uzun olduğu için; vakit sayacıyla aynı): genişliği doldurur, üste yaslanır. -->
+    <ImageView
+        android:id="@+id/widget_bg_square"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitStart"
+        android:src="@drawable/widget_prayer_square_background"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/widget_content"
         android:layout_width="match_parent"
@@ -72,77 +82,13 @@
             android:textSize="15sp"
             android:visibility="gone" />
 
-        <FrameLayout
-            android:id="@+id/zikir_tap"
+        <!-- Halka + sayı (dokunma alanı): araç seçicideki 1x1 önizlemesiyle ortak. -->
+        <include
+            layout="@layout/widget_zikirmatik_ring"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="2dp"
-            android:layout_weight="1">
-
-            <ImageView
-                android:id="@+id/zikir_ring_track"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                android:src="@drawable/widget_zikirmatik_ring_track" />
-
-            <ImageView
-                android:id="@+id/zikir_ring_progress"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                android:src="@drawable/widget_zikirmatik_ring_sample" />
-
-            <!-- Sayı ve hedef halkanın iç karesine sığar: çap bilinmediği için kutular alanın oranlarıyla (ağırlık)
-                 bölünür, yazı Android 8+'da kutuya göre küçülüp büyür (autoSize). Halka kare kalıp alanın kısa
-                 kenarına oturduğu için kutunun yüksekliği halkanın çapıyla orantılıdır. -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal">
-
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="3"
-                    android:orientation="vertical">
-
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="22" />
-
-                    <TextView
-                        android:id="@+id/zikir_count"
-                        style="@style/ZikirmatikWidgetCount"
-                        android:layout_weight="36"
-                        android:text="17" />
-
-                    <TextView
-                        android:id="@+id/zikir_target"
-                        style="@style/ZikirmatikWidgetCount.Target"
-                        android:layout_weight="15"
-                        android:text="/ 33" />
-
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="27" />
-                </LinearLayout>
-
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
-            </LinearLayout>
-        </FrameLayout>
+            android:layout_weight="1" />
 
         <LinearLayout
             android:id="@+id/zikir_footer"

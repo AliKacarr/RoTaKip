@@ -222,3 +222,41 @@ test('yatay gezinme kitap sınırlarını ve Kur’an’ın basılı sayfa numar
   books.turnPage(-1);
   assert.deepEqual(visited, [[5, null], 603]);
 });
+
+test('kitap paneli koleksiyonun üstünde açılır; geri tuşu koleksiyona döner, kitap açılınca ikisi de kapanır', async () => {
+  const { books, manager, window } = setup();
+  manager.currentView = 'home';
+  const moves = [];
+  Object.assign(window, { setTimeout, clearTimeout });
+  Object.assign(window.history, {
+    pushState() { moves.push('+'); }, back() { moves.push(-1); }, go(count) { moves.push(count); }
+  });
+  const panel = () => ({ closed: false, close() { this.closed = true; } });
+  const collection = panel();
+  const open = () => {
+    const menu = panel();
+    books.trackSheet(menu, { over: true });
+    return menu;
+  };
+  books.trackSheet(collection);
+  let menu = open();
+  assert.equal(books.consumeSheetPopState(), true);
+  assert.deepEqual([menu.closed, collection.closed, books.openSheet === collection], [true, false, true]);
+
+  menu = open();
+  const stepped = books.hideSheet(menu, { stepBack: true });
+  books.consumeSheetPopState();
+  await stepped;
+  assert.deepEqual([menu.closed, collection.closed, books.openSheet === collection], [true, false, true]);
+
+  // Fihrist kitap panelinin yerine geçer, koleksiyon altta kalır.
+  menu = open();
+  const drawer = panel();
+  books.trackSheet(drawer);
+  assert.deepEqual([menu.closed, collection.closed, books.openSheet === drawer], [true, false, true]);
+  const closing = books.hideSheet();
+  books.consumeSheetPopState();
+  await closing;
+  assert.deepEqual([drawer.closed, collection.closed, books.openSheet, books.sheetEntry], [true, true, null, false]);
+  assert.deepEqual(moves, ['+', '+', '+', -1, '+', -2]);
+});

@@ -19,6 +19,40 @@
 
     document.documentElement.dataset.nativeApp = 'android';
 
+    // Okuyucuya girip çıkarken bildirim çubuğu gizlenir ya da geri gelir; WebView'in boyu ve yeri değişir. Yeni boyda
+    // kare çizilene kadar eski kare kaymış durur, alt menünün altı kesik görünürdü. Bu sırada ekran kitabın kâğıt
+    // rengiyle örtülür; boy oturunca kâğıt yumuşakça kalkar.
+    const BARS_WAIT_MS = 250;
+    let barsPaper = null;
+
+    function coverBarsChange(color) {
+        barsPaper?.remove();
+        const paper = document.createElement('div');
+        paper.className = 'native-bars-paper';
+        paper.setAttribute('aria-hidden', 'true');
+        paper.style.background = color;
+        document.body.appendChild(paper);
+        barsPaper = paper;
+        // Boy her cihazda değişmez (ör. çentik bir düğmeye denk geliyorsa): süre dolunca beklenmez.
+        let timer = 0;
+        const settled = () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('resize', settled);
+            window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+                const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const fade = still ? null : paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
+                const remove = () => {
+                    paper.remove();
+                    if (barsPaper === paper) barsPaper = null;
+                };
+                if (fade) fade.finished.then(remove, remove);
+                else remove();
+            }));
+        };
+        window.addEventListener('resize', settled);
+        timer = window.setTimeout(settled, BARS_WAIT_MS);
+    }
+
     // Okuyucu açıkken üst bant başlıkla, alt bant sayfa veya açık Görünüm paneliyle birleşir.
     function setupSystemBarsTheme() {
         const plugin = getPlugin('SystemBarsTheme');
@@ -27,6 +61,7 @@
 
         let reader = null;
         let applied = null;
+        let readerPaper = '';
         let statusTimer = 0;
         let lastScroll = -Infinity;
         const SCROLL_IDLE_MS = 700;
@@ -70,6 +105,9 @@
                 statusTimer = window.setTimeout(() => syncTheme(true), SCROLL_IDLE_MS);
                 return;
             }
+            // Gözlemci çizimden önce çalışır: kâğıt, yeni görünümle aynı karede belirir.
+            if (applied && applied.bookReader !== theme.bookReader) coverBarsChange(reading ? paper : readerPaper);
+            if (reading) readerPaper = paper;
             applied = theme;
             plugin.setTheme(theme).then(result => {
                 if (result?.brightnessSupported) document.documentElement.dataset.nativeBrightness = '';
@@ -138,8 +176,8 @@
                 }
             },
             // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' | 'aliskanlik' |
-            // 'zikirmatik' (sayac/tesbihat yalnız status() mini/shortcut, Tefekkür araçları yalnız tefekkur, aliskanlik
-            // yalnız habit, zikirmatik yalnız zikirmatik döndürüyorsa; aliskanlik'te options { groupId, groupName }
+            // 'zikirmatik' | 'zikirmatik-mini' (sayac/tesbihat yalnız status() mini/shortcut, Tefekkür araçları yalnız tefekkur, aliskanlik
+            // yalnız habit, zikirmatik yalnız zikirmatik, zikirmatik-mini yalnız zikirmatikMini döndürüyorsa; aliskanlik'te options { groupId, groupName }
             // aracın grubunu baştan seçer).
             // Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
             async pin(size, options = {}) {

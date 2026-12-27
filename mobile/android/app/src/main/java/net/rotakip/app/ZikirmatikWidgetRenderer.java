@@ -13,8 +13,10 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
+import java.util.Arrays;
 
-// Zikirmatik ana ekran aracını çizer (ilk yerleşim 2x2; 1x1'e kadar küçülür, iki yönde büyür). Sayaç uygulamadaki
+// Zikirmatik ana ekran aracını çizer (ilk yerleşim 2x2: ZikirmatikWidgetProvider ya da 1x1:
+// ZikirmatikWidgetMiniProvider; ikisi de 1x1'e kadar küçülür, iki yönde büyür). Sayaç uygulamadaki
 // Zikirmatik ile ortaktır (ZikirmatikWidgetData). Düzen aracın boyutuna göre seçilir:
 // - dikey (widget_zikirmatik): üstte ‹ zikir adı ›, 200 dp ve üstünde Arapça yazı, ortada halka + sayı, altta
 //   "Tur 2 · Toplam 83" ve Sıfırla (2x2'de Arapça yazı yoktur: yer halkaya kalır);
@@ -34,18 +36,39 @@ final class ZikirmatikWidgetRenderer {
     private static final int MODE_ROW = 1;
     private static final int MODE_RING = 2;
 
+    // 1x1 aracın yaklaşık boyutu: ayar ekranındaki önizleme ve başlatıcının henüz boyut bildirmediği ilk çizim.
+    static final float MINI_SIZE_DP = 84;
+
     // Halkanın en kısa yayı: sayılmışsa ilerleme hiç görünmez olmasın (sitedeki %0,5 gibi).
     private static final int MIN_LEVEL = 60;
 
     private ZikirmatikWidgetRenderer() {}
 
+    // Ana ekrandaki bütün Zikirmatik araçları (2x2 ve 1x1 olarak eklenenler).
     static int[] widgetIds(Context context) {
-        return AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, ZikirmatikWidgetProvider.class));
+        int[] regular = widgetIds(context, ZikirmatikWidgetProvider.class);
+        int[] mini = widgetIds(context, ZikirmatikWidgetMiniProvider.class);
+        int[] all = Arrays.copyOf(regular, regular.length + mini.length);
+        System.arraycopy(mini, 0, all, regular.length, mini.length);
+        return all;
+    }
+
+    static int[] widgetIds(Context context, Class<? extends ZikirmatikWidgetProvider> provider) {
+        return AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, provider));
     }
 
     static boolean isZikirmatikWidget(Context context, int appWidgetId) {
+        return isProvider(context, appWidgetId, ZikirmatikWidgetProvider.class) || isMini(context, appWidgetId);
+    }
+
+    // 1x1 olarak eklenmiş araç mı (sonradan büyütülmüş olabilir).
+    static boolean isMini(Context context, int appWidgetId) {
+        return isProvider(context, appWidgetId, ZikirmatikWidgetMiniProvider.class);
+    }
+
+    private static boolean isProvider(Context context, int appWidgetId, Class<?> provider) {
         AppWidgetProviderInfo info = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId);
-        return info != null && ZikirmatikWidgetProvider.class.getName().equals(info.provider.getClassName());
+        return info != null && provider.getName().equals(info.provider.getClassName());
     }
 
     static void updateAll(Context context) {
@@ -55,19 +78,20 @@ final class ZikirmatikWidgetRenderer {
         ZikirmatikWidgetData.State state = ZikirmatikWidgetData.load(context);
         long now = System.currentTimeMillis();
         for (int id : ids) {
-            float[] size = widgetSizeDp(context, manager.getAppWidgetOptions(id));
+            float[] size = widgetSizeDp(context, manager.getAppWidgetOptions(id), isMini(context, id) ? MINI_SIZE_DP : 170);
             manager.updateAppWidget(id, build(context, id, size[0], size[1], PrayerWidgetTheme.load(context, id), state, now));
         }
     }
 
     // Dikey ekranda genişlik en küçük, yükseklik en büyük değerdir; yatayda tersi (AppWidgetManager belgeleri).
-    private static float[] widgetSizeDp(Context context, Bundle options) {
+    // Başlatıcı boyutu henüz bildirmediyse ilk yerleşimin boyutu (fallbackDp) kullanılır.
+    private static float[] widgetSizeDp(Context context, Bundle options, float fallbackDp) {
         boolean landscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         int width = options == null ? 0 : options.getInt(landscape
             ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
         int height = options == null ? 0 : options.getInt(landscape
             ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        return new float[] { width > 0 ? width : 170, height > 0 ? height : 170 };
+        return new float[] { width > 0 ? width : fallbackDp, height > 0 ? height : fallbackDp };
     }
 
     static RemoteViews build(Context context, int appWidgetId, float widthDp, float heightDp, PrayerWidgetTheme theme) {
@@ -79,8 +103,24 @@ final class ZikirmatikWidgetRenderer {
         int mode = heightDp < 120 ? (widthDp >= 170 ? MODE_ROW : MODE_RING) : widthDp < 100 ? MODE_RING : MODE_VERTICAL;
         RemoteViews views = new RemoteViews(context.getPackageName(),
             mode == MODE_ROW ? R.layout.widget_zikirmatik_row : R.layout.widget_zikirmatik);
-        views.setInt(R.id.widget_bg, "setColorFilter", theme.background);
-        views.setInt(R.id.widget_bg, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
+        // 1x1 hücre, uygulama adı için uzundur: zemin vakit sayacındaki gibi üste yaslı bir kare olur, uygulama
+        // ikonlarıyla hizalanır. Daha uzun araçta (1x2) zemin bütün alanı kaplar.
+        boolean square = mode == MODE_RING && heightDp > widthDp * 1.05f && heightDp <= widthDp * 1.8f;
+        int background = square ? R.id.widget_bg_square : R.id.widget_bg;
+        if (mode != MODE_ROW) {
+            views.setViewVisibility(R.id.widget_bg, square ? View.GONE : View.VISIBLE);
+            views.setViewVisibility(R.id.widget_bg_square, square ? View.VISIBLE : View.GONE);
+            // Boyut değişince aynı görünüm yeniden kullanılabilir: iç boşluk her çizimde verilir (dikey düzendeki
+            // değerler widget_zikirmatik.xml ile aynı; halkanın kendi 2 dp üst boşluğu vardır).
+            float density = context.getResources().getDisplayMetrics().density;
+            boolean ringOnly = mode == MODE_RING;
+            int side = Math.round((ringOnly ? 5 : 6) * density);
+            int top = Math.round((ringOnly ? 3 : 8) * density);
+            int bottom = Math.round((ringOnly ? 5 + (square ? heightDp - widthDp : 0) : 10) * density);
+            views.setViewPadding(R.id.widget_content, side, top, side, bottom);
+        }
+        views.setInt(background, "setColorFilter", theme.background);
+        views.setInt(background, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
 
         ZikirmatikWidgetData.Counter counter = state.counter();
         boolean hasTarget = counter.target > 0;

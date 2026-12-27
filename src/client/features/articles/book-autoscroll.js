@@ -10,9 +10,17 @@
     const PIXELS_PER_SECOND = 25;
     // Oynatmaya basıldıktan (ya da hız değiştikten) bu kadar sonra çubuk küçülür (CSS geri sayımıyla aynı).
     const COLLAPSE_MS = 4000;
-    // Eğim: başlangıç açısının çevresindeki bu kadar derece boşta sayılır; FULL_TILT derecede en yüksek hıza varılır.
+    // Eğim: başlangıç açısının çevresinde bu kadar derece boyunca hız değişmez (el titremesi).
     const DEAD_ZONE = 3;
-    const FULL_TILT = 18;
+    // Telefon başlangıca göre bu kadar geri kaldırılınca kayma durur.
+    const STOP_TILT = 12;
+    // Yere paralel tutulunca varılan en yüksek hız; ekrandan ayarlanabilen en yüksek hızdan büyüktür.
+    const TILT_MAX_SPEED = 12;
+    // Elde tam 0° tutturulamaz: yere bu kadar derece kala paralel sayılır.
+    const FLAT_PITCH = 3;
+    // En yüksek hıza varmak için gereken yatırma: neredeyse yatay başlanınca çok kısa, dik başlanınca çok uzun olmasın.
+    const MIN_FULL_TILT = 12;
+    const MAX_FULL_TILT = 45;
     // Bu süre içinde eğim okunamazsa cihazda algılayıcı yok sayılır.
     const SENSOR_WAIT_MS = 1500;
 
@@ -28,13 +36,16 @@
         return event.beta;
     }
 
-    // Başlangıca göre yatırma açısı → hız. Yalnız öne yatırınca aşağı kayar; geri yatırınca durur (yukarı
-    // kaymaz). Küçük eğimde ince ayar yapılabilsin diye hız açıyla doğrusal değil, yavaş başlayarak artar.
-    function tiltSpeed(tilt) {
-        const size = tilt - DEAD_ZONE;
-        if (size <= 0) return 0;
-        const ratio = Math.min(1, size / (FULL_TILT - DEAD_ZONE));
-        return MAX_SPEED * ratio ** 1.5;
+    // Duruş → hız. Başlangıç duruşunda `start` hızıyla kayar; telefon yatırıldıkça hızlanıp yere paralelken en
+    // yüksek hıza varır, geri kaldırıldıkça yavaşlayıp durur (yukarı kaymaz). Küçük eğimde ince ayar
+    // yapılabilsin diye hızlanma açıyla doğrusal değil, yavaş başlayarak artar.
+    function tiltSpeed(baseline, pitch, start) {
+        const tilt = baseline - pitch;
+        if (Math.abs(tilt) <= DEAD_ZONE) return start;
+        if (tilt < 0) return start * Math.max(0, 1 - (-tilt - DEAD_ZONE) / (STOP_TILT - DEAD_ZONE));
+        const full = Math.min(MAX_FULL_TILT, Math.max(MIN_FULL_TILT, baseline - FLAT_PITCH));
+        const ratio = Math.min(1, (tilt - DEAD_ZONE) / (full - DEAD_ZONE));
+        return start + (TILT_MAX_SPEED - start) * ratio ** 1.5;
     }
 
     function tiltAvailable() {
@@ -158,7 +169,7 @@
         function onRotate() {
             pitch = null;
             baseline = null;
-            tiltCurrent = 0;
+            tiltCurrent = speed();
         }
 
         function watchTilt(enabled) {
@@ -188,7 +199,7 @@
             time = now;
             let current = speed();
             if (mode === 'tilt') {
-                const target = pitch == null || baseline == null ? 0 : tiltSpeed(baseline - pitch);
+                const target = pitch == null || baseline == null ? current : tiltSpeed(baseline, pitch, current);
                 tiltCurrent += (target - tiltCurrent) * Math.min(1, elapsed / 200);
                 current = tiltCurrent;
             }
@@ -199,8 +210,8 @@
                     const before = window.scrollY;
                     window.scrollBy(0, pixels);
                     offset -= pixels;
-                    // Kitabın sonu: dokunarak kaydırmada durulur; eğimde telefon geri kaldırılınca kayma zaten durur.
-                    if (window.scrollY === before && mode === 'touch' && pixels > 0 && !waiting()) {
+                    // Kitabın sonu.
+                    if (window.scrollY === before && !waiting()) {
                         pause();
                         return;
                     }
@@ -217,7 +228,7 @@
             toggleIcon.className = 'fa-solid fa-pause';
             offset = 0;
             held = false;
-            tiltCurrent = 0;
+            tiltCurrent = speed();
             time = performance.now();
             if (mode === 'tilt') {
                 baseline = pitch;

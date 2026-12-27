@@ -139,9 +139,13 @@
         const { form: search, input } = searchBox({ enterKeyHint: 'go' });
         const list = node('div', 'book-drawer-list');
         content.append(modes, search, list);
-        const exit = button('book-drawer-exit', api.closeBook);
-        exit.append(icon('fa-solid fa-arrow-right-from-bracket'), node('span', '', 'Kitabı Kapat'));
-        panel.append(heading, tabList, content, exit);
+        panel.append(heading, tabList, content);
+        // Kitaplık'taki kitap panelinden açılınca (book-menu.js) kapatılacak kitap yoktur.
+        if (api.closeBook) {
+            const exit = button('book-drawer-exit', api.closeBook);
+            exit.append(icon('fa-solid fa-arrow-right-from-bracket'), node('span', '', 'Kitabı Kapat'));
+            panel.append(exit);
+        }
         overlay.append(panel);
         let opener, book, here, activeTab, juzMode;
 

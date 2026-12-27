@@ -183,8 +183,8 @@
 
     // Ana ekran araçları (yalnız uygulamada). Namaz vakti araçlarının düğmeleri, ana ekran ızgarası gibi bir zemin
     // üstünde eklenecek aracın gerçek şeklinde durur (Kare 2×2, Mini kare 1×1, Şerit 4×1; boş hücreler kesik çizgili).
-    // Tefekkür araçları (4×2), Zikirmatik (2×2), Alışkanlıklarım ve Tesbihat kısayolu ayrı bölümlerdedir. Alanları
-    // (mini, tefekkur, zikirmatik, habit, shortcut) status() döndürmeyen eski derlemelerde ilgili düğme çizilmez.
+    // Tefekkür araçları (4×2), Zikirmatik (2×2 ve 1×1), Alışkanlıklarım ve Tesbihat kısayolu ayrı bölümlerdedir. Alanları
+    // (mini, tefekkur, zikirmatik, zikirmatikMini, habit, shortcut) status() döndürmeyen eski derlemelerde ilgili düğme çizilmez.
     function widgetHtml() {
         const pin = state.pin;
         if (!pin) return '';
@@ -212,7 +212,7 @@
                 </div>
             </section>
             ${'tefekkur' in pin ? tefekkurWidgetsHtml() : ''}
-            ${'zikirmatik' in pin ? zikirmatikWidgetHtml() : ''}
+            ${'zikirmatik' in pin ? zikirmatikWidgetHtml('zikirmatikMini' in pin) : ''}
             ${'habit' in pin ? habitWidgetHtml() : ''}
             ${'shortcut' in pin ? shortcutHtml() : ''}
         `;
@@ -258,9 +258,17 @@
         `;
     }
 
-    // Her iki önizleme, ilk yerleşimi 2×2 olan aynı Zikirmatik aracını ekler.
-    function zikirmatikWidgetHtml() {
+    // Aynı aracın iki ilk yerleşimi: 2×2 ve 1×1 (yalnız halka). İkisi de ana ekranda yeniden boyutlandırılabilir. 1×1
+    // aracı bilmeyen derlemelerde yeri boş hücre kalır.
+    function zikirmatikWidgetHtml(hasMini) {
         const slot = '<span class="tesbihat-widget-slot" aria-hidden="true"></span>';
+        const mini = `
+                        <button type="button" class="tesbihat-widget-tile is-mini is-zikir" data-action="pin" data-size="zikirmatik-mini" aria-label="Zikirmatik aracı (1×1) ekle">
+                            <span class="tesbihat-widget-zikir-ring" aria-hidden="true">
+                                <span>11 <small>/ 33</small></span>
+                            </span>
+                        </button>
+        `;
         return `
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsZikirWidgetTitle">
                 <h5 id="tesbihatSettingsZikirWidgetTitle">Zikirmatik aracı</h5>
@@ -272,11 +280,7 @@
                             <span class="tesbihat-widget-cells">2×2</span>
                             <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
                         </button>
-                        <button type="button" class="tesbihat-widget-tile is-mini is-zikir" data-action="pin" data-size="zikirmatik" data-preview="compact" aria-label="Zikirmatik aracı (2×2) ekle, 1×1 önizleme">
-                            <span class="tesbihat-widget-zikir-ring" aria-hidden="true">
-                                <span>11 <small>/ 33</small></span>
-                            </span>
-                        </button>
+                        ${hasMini ? mini : slot}
                         ${slot}${slot}${slot}
                     </div>
                 </div>

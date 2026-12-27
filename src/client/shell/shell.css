@@ -541,6 +541,14 @@ body.initial-tab-loading { overflow: hidden; }
   }
 }
 
+/* Uygulamada okuyucuya girip çıkarken bildirim çubuğu değişene kadar ekranı örter (native-app.js coverBarsChange). */
+.native-bars-paper {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  pointer-events: none;
+}
+
 /* Android uygulaması: klavye açıkken alt menü ve yukarı çık düğmesi gizlenir (native-app.js). */
 html[data-keyboard-open] .app-navigation,
 html[data-keyboard-open] #scrollToTopBtn {

@@ -154,6 +154,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikirmatik_widget_info" />
         </receiver>
+        <!-- Aynı aracın ilk yerleşimi 1x1 olanı (yalnız halka); o da iki yönde büyür. -->
+        <receiver
+            android:name=".ZikirmatikWidgetMiniProvider"
+            android:exported="false"
+            android:label="@string/zikirmatik_widget_mini_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikirmatik_widget_mini_info" />
+        </receiver>
         <!-- Zikirmatik aracının dokunuşları (say, zikir değiştir, sıfırla): yalnız aracın kendi PendingIntent'leri. -->
         <receiver
             android:name=".ZikirmatikWidgetReceiver"

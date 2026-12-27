@@ -80,6 +80,7 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'books-positions': 32 * 1024,
   'books-marks': 512 * 1024,
   'books-collections': 64 * 1024,
+  'books-favorites': 8 * 1024,
   'books-time': 4096,
   'articles-recent': 16 * 1024,
   // Tesbihat › Kazalar: sayılar, aylık toplamlar ve en çok 400 geçmiş kaydı.

@@ -191,6 +191,16 @@ final class HabitWidgetData {
         return prefs(context).getString("message_" + groupId, "");
     }
 
+    // Grubun araçta görünen her şeyi (durum, taslak, hata, uyarı, ad): değişmediyse araç yeniden çizilmez.
+    static String contentKey(Context context, String groupId) {
+        SharedPreferences store = prefs(context);
+        StringBuilder key = new StringBuilder();
+        for (String name : new String[] { "state_", "drafts_", "error_", "message_", "name_" }) {
+            key.append(store.getString(name + groupId, "")).append('|');
+        }
+        return key.toString();
+    }
+
     static boolean hasToken(Context context, String groupId) {
         return prefs(context).getString("token_" + groupId, null) != null;
     }

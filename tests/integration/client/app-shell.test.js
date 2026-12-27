@@ -815,8 +815,8 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Paneller geçmişe bir kayıt ekler: tarayıcı/Android geri tuşu sayfadan çıkmaz, yalnız açık paneli kapatır.
   assert.match(books, /pushState\(\{ librarySheet: true \}/);
   assert.doesNotMatch(books, /addEventListener\('popstate'/);
-  assert.match(books, /consumeSheetPopState\(\) \{[\s\S]*?hideSheet\(this\.openSheet, \{ passive: true \}\)/);
-  assert.match(books, /await this\.hideSheet\(\);[\s\S]*?this\.navigate\(target \|\| startRoute\(book\), \{ replace \}\);/);
+  assert.match(books, /consumeSheetPopState\(\) \{[\s\S]*?hideSheet\(this\.openSheet, \{ passive: true, stepBack: true \}\)/);
+  assert.match(books, /await paper\?\.covered;[\s\S]*?await this\.hideSheet\(\);[\s\S]*?this\.navigate\(target \|\| startRoute\(book\), \{ replace \}\);/);
   // Kart yüksekliği sabittir: bölüm kitap varken de yokken de aynı yeri kaplar.
   assert.match(styles, /\.library-recent-card \{[^}]*height: 116px;/);
   assert.doesNotMatch(books, /recentSection\.hidden/);
@@ -868,6 +868,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(tools, /library\.goToMushafPage\(here\.page\)/);
   assert.match(accountSync, /'rotakip:books:marks': \{ remote: 'books-marks'/);
   assert.match(accountSync, /'rotakip:books:time': \{ remote: 'books-time'/);
+  assert.match(accountSync, /'rotakip:books:favorites': \{ remote: 'books-favorites'/);
   assert.match(accountSync, /'rotakip:books:collections': \{ remote: 'books-collections'/);
   // Toplama adlı toplamalara girer, işaretten ayrı bir bayrakla gösterilir ve kitap menüsünde sekmesi vardır.
   const collections = readClient('features/articles/book-collections.js');
@@ -886,7 +887,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(tools, /present\(drawer\);\s*drawer\.open\(\)/);
   assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet',\s*onOpened: sheet => this\.fillCollectionSheet\(collection, sheet\)/);
   assert.match(styles, /\.library-collection-sheet\s*\{[^}]*height: min\(78dvh, 640px\);/);
-  assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet\)/);
+  assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet, \{ stepBack: true \}\)/);
   assert.match(tools, /library\.trackSheet\(sheet\)/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);
   assert.match(articles, /handlePageClick\(event\) \{/);
@@ -979,7 +980,18 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
   const reader = { hidden: false, dataset: { theme: 'sepya' }, classList: { contains: key => classes.has(key) } };
   let currentReader = reader;
   const tabs = { querySelector: () => currentReader };
-  const body = { classList: reader.classList };
+  // Okuyucuya girip çıkarken ekranı örten kâğıt: boy değişene kadar durur, sonra kalkar.
+  const papers = [];
+  const body = { classList: reader.classList, appendChild: element => papers.push(element) };
+  const createElement = () => {
+    const element = {
+      style: {}, setAttribute() {},
+      animate: () => { element.fading = true; return { finished: { then: done => done() } }; },
+      remove: () => { if (papers.includes(element)) papers.splice(papers.indexOf(element), 1); }
+    };
+    return element;
+  };
+  const listeners = {};
   const observers = new Map();
   class MutationObserver {
     constructor(callback) { this.callback = callback; }
@@ -993,10 +1005,12 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
   const palette = { '--book-surface': '#ffffff', '--library-reader-bg': '#f3e7cf', '--book-panel': '#f4f4f5' };
   vm.runInNewContext(readClient('shared/native-app.js'), {
     window: {
-      Capacitor: { isNativePlatform: () => true, Plugins: { SystemBarsTheme } }, addEventListener() {},
+      Capacitor: { isNativePlatform: () => true, Plugins: { SystemBarsTheme } },
+      addEventListener: (type, listener) => { listeners[type] = listener; }, removeEventListener: type => { delete listeners[type]; },
+      requestAnimationFrame: callback => callback(), matchMedia: () => ({ matches: false }),
       setTimeout: callback => timers.push(callback), clearTimeout: id => { if (id) timers[id - 1] = null; }
     },
-    document: { documentElement: { dataset: {} }, body, getElementById: () => tabs, addEventListener() {} },
+    document: { documentElement: { dataset: {} }, body, getElementById: () => tabs, createElement, addEventListener() {} },
     getComputedStyle: () => ({ getPropertyValue: key => palette[key] }),
     navigator: {}, MutationObserver, performance
   });
@@ -1021,8 +1035,14 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
   reader.dataset.theme = 'siyah';
   observers.get(reader).callback();
   assert.deepEqual(calls.at(-1), { dark: true, color: '#101010', statusColor: '#24262a', brightness: 64, bookReader: true });
+  assert.equal(papers.length, 0);
   reader.hidden = true;
   observers.get(reader).callback();
+  assert.equal(papers.length, 1);
+  assert.equal(papers[0].style.background, '#101010');
+  assert.ok(!papers[0].fading);
+  listeners.resize();
+  assert.equal(papers.length, 0);
   currentReader = null;
   observers.get(tabs).callback();
   assert.equal(observers.has(reader), false);

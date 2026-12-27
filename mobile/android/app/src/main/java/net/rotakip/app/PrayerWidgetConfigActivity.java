@@ -25,7 +25,7 @@ import java.util.List;
 // üstünde canlı önizleme, hazır temalar (Koyu, Açık, Yeşil, Şeffaf) ve arka plan opaklığı.
 // Konum burada seçilmez: araç, uygulamada Tesbihat sayfasında seçili konumu gösterir.
 // Alışkanlık aracında (HabitWidgetProvider) ayrıca grup seçilir: liste uygulamanın oturumuyla sunucudan gelir.
-// Zikirmatik aracında (ZikirmatikWidgetProvider) yalnız tema seçilir; sayaç uygulamadaki Zikirmatik ile ortaktır.
+// Zikirmatik araçlarında (ZikirmatikWidgetProvider, 1x1 ZikirmatikWidgetMiniProvider) yalnız tema seçilir; sayaç uygulamadaki Zikirmatik ile ortaktır.
 public class PrayerWidgetConfigActivity extends Activity {
 
     // Bildirimler panelinden sabitlenip ana ekrana zaten eklenmiş araç (PrayerWidgetReceiver.ACTION_PINNED).
@@ -147,8 +147,10 @@ public class PrayerWidgetConfigActivity extends Activity {
         if (zikirmatik) {
             ((TextView) findViewById(R.id.config_title)).setText("Zikirmatik");
             ((TextView) findViewById(R.id.config_location)).setText(
-                "Ortasına her dokunuş bir sayar; oklarla zikri değiştir. Sayaç uygulamadaki Zikirmatik ile ortaktır, "
-                + "titreşimi oradan açıp kapatabilirsiniz.");
+                (ZikirmatikWidgetRenderer.isMini(this, appWidgetId)
+                    ? "Her dokunuş bir sayar. Zikri uygulamadan ya da aracı büyütünce çıkan oklarla değiştirebilirsiniz. "
+                    : "Ortasına her dokunuş bir sayar; oklarla zikri değiştirin. ")
+                + "Sayaç uygulamadaki Zikirmatik ile ortaktır, titreşimi oradan açıp kapatabilirsiniz.");
             return;
         }
         if (tefekkurType != null) {
@@ -341,7 +343,7 @@ public class PrayerWidgetConfigActivity extends Activity {
             return;
         }
         if (zikirmatik) {
-            float size = 170;
+            float size = ZikirmatikWidgetRenderer.isMini(this, appWidgetId) ? ZikirmatikWidgetRenderer.MINI_SIZE_DP : 170;
             RemoteViews views = ZikirmatikWidgetRenderer.build(this, appWidgetId, size, size, PrayerWidgetTheme.of(themeKey, opacity));
             preview.removeAllViews();
             preview.addView(views.apply(this, preview), new FrameLayout.LayoutParams(dp(size), dp(size), android.view.Gravity.CENTER));

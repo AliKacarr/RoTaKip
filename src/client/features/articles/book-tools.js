@@ -308,13 +308,12 @@
         function go(here) {
             afterClose(() => {
                 host.classList.remove('is-quiet');
-                if (book().kind !== 'kuran') {
-                    library.goToPage(here.page, here.step ? here.step - 1 : null, here.footnote);
-                } else if (here.sure) {
-                    library.goToSure(here.sure, here.ayet);
-                } else {
-                    library.goToMushafPage(here.page);
-                }
+                library.slideTo(here, () => {
+                    if (book().kind !== 'kuran') {
+                        return library.goToPage(here.page, here.step ? here.step - 1 : null, here.footnote);
+                    }
+                    return here.sure ? library.goToSure(here.sure, here.ayet) : library.goToMushafPage(here.page);
+                });
             });
         }
 

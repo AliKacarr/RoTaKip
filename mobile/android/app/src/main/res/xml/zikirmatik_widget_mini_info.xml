@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1x1 Zikirmatik aracı (ZikirmatikWidgetMiniProvider): yalnız halka. İki yönde büyür; büyüyünce 2x2 araçla aynı
+     düzenlere (dikey / şerit) geçer. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="net.rotakip.app.PrayerWidgetConfigActivity"
+    android:description="@string/zikirmatik_widget_mini_description"
+    android:initialLayout="@layout/widget_zikirmatik_loading"
+    android:previewLayout="@layout/widget_zikirmatik_mini_preview"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="40dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1" />

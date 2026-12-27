@@ -5,7 +5,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.os.Bundle;
 
-// Zikirmatik ana ekran aracı (ilk yerleşim 2x2). Sayaç uygulamadaki Zikirmatik ile ortaktır (ZikirmatikWidgetData);
+// Zikirmatik ana ekran aracı (ilk yerleşim 2x2; 1x1 olanı ZikirmatikWidgetMiniProvider). Sayaç uygulamadaki Zikirmatik ile ortaktır (ZikirmatikWidgetData);
 // çizim ZikirmatikWidgetRenderer'da, dokunuşlar ZikirmatikWidgetReceiver'da, tema ekranı namaz vakti araçlarıyla
 // ortak (PrayerWidgetConfigActivity), sabitleme PrayerWidgetPlugin.pin({ size: 'zikirmatik' }) ile. Ağ kullanmaz,
 // alarm kurmaz.

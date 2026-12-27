@@ -1,0 +1,202 @@
+/* Kitap paneli (book-menu.js): kartların sağ üstündeki üç nokta ve açılan panel. */
+:is(.library-tile-grid, .library-recent-list) > li {
+  position: relative;
+}
+
+/* Uzun basınca kitap adı seçilmesin, telefonun kendi menüsü açılmasın. */
+[data-book-open] {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.library-book-more {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: #4b5563;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.library-book-more:is(:hover, :active) {
+  background: rgb(15 23 42 / 9%);
+}
+
+.library-book-more:focus-visible,
+.book-menu button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
+  outline-offset: -2px;
+}
+
+/* Kitabın adı üç noktanın altına girmesin. */
+li:has(> .library-book-more) :is(.library-tile-text, .library-recent-text) {
+  margin-right: 14px;
+}
+
+.book-menu-sheet.rk-sheet {
+  --panel-width: 460px;
+  --articles-accent: #1a9948;
+  --articles-text: #1f2430;
+}
+
+.book-menu-sheet .rk-sheet-header {
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+}
+
+.book-menu-sheet .library-cover {
+  --cover-scale: 0.22;
+}
+
+.book-menu-sheet .rk-sheet-body {
+  padding-inline: 0;
+}
+
+.book-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.book-menu button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.book-menu-resume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0 20px 8px;
+  padding: 8px 20px;
+  border-radius: 26px;
+  background: #15803d;
+  color: #ffffff;
+}
+
+.book-menu-resume span {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.book-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 22px;
+  background: transparent;
+  color: var(--articles-text);
+  text-align: left;
+}
+
+.book-menu-row + .book-menu-row,
+.book-menu-jump + .book-menu-row {
+  border-top: 1px solid #eceef2;
+}
+
+.book-menu-row:is(:hover, :active) {
+  background: #f5f6f8;
+}
+
+.book-menu-row > i:first-child {
+  width: 24px;
+  color: #5b6472;
+  font-size: 20px;
+  text-align: center;
+}
+
+.book-menu-row > span {
+  flex: 1;
+  font-size: 17px;
+}
+
+.book-menu-row > .fa-chevron-right {
+  color: #6b7280;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.book-menu-row[aria-expanded="true"] > .fa-chevron-right {
+  transform: rotate(90deg);
+}
+
+.book-menu-row.is-separate.is-separate {
+  border-top: 10px solid #f1f2f6;
+  min-height: 66px;
+}
+
+.book-menu-row > .fa-solid.fa-star {
+  color: #d99a00;
+}
+
+.book-menu-jump:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 2px 22px 14px;
+}
+
+.book-menu-jump input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1.5px solid #cdd4de;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--articles-text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.book-menu-jump input:focus {
+  border-color: var(--articles-accent);
+  outline: none;
+}
+
+.book-menu-jump button {
+  min-width: 76px;
+  border-radius: 14px;
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.book-menu-jump p {
+  flex-basis: 100%;
+  margin: 0;
+  color: #b42318;
+  font-size: 14px;
+}
+
+/* Kitaplık'tan açılan fihrist alt menünün ve panellerin üstünde durur. */
+.library-drawer-host .book-drawer {
+  z-index: 10050;
+}
+
+/* Okuyucudaki `.articles-reader [hidden]` kuralının buradaki karşılığı (ör. yalnız Kur'an'daki Sureler/Cüzler). */
+.library-drawer-host [hidden] {
+  display: none;
+}
+
+/* Sık kullanılanlar geniş ekranda alt satıra geçer; telefonda son okunanlar gibi yana kaydırılır. */
+@media (min-width: 769px) {
+  #libraryFavoritesList {
+    flex-wrap: wrap;
+  }
+}

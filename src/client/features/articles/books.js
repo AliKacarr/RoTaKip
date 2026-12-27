@@ -34,6 +34,7 @@
     const evrad = window.RoTaKipBookEvrad;
     // Yazılı kitap kapağı (shared/book-cover.js; Tefekkür › Dinle › Risale-i Nur da kullanır).
     const bookCover = window.RoTaKipBookCover;
+    const bookMenu = window.RoTaKipBookMenu;
     const KURAN_VIEWS = kuranPages.VIEWS;
     const MUSHAF_PAGE_COUNT = 604;
     // Bir okuma akışında (önceki ve sonraki sayfalarla) birlikte tutulan sure sayısı.
@@ -113,6 +114,10 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         if (className) node.className = className;
         if (text !== undefined && text !== null) node.textContent = String(text);
         return node;
+    }
+
+    function reducedMotion() {
+        return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     }
 
     function icon(name) {
@@ -329,7 +334,9 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         const saved = readPositions()[book.slug];
         if (!saved) return '';
         if (book.kind === 'kuran' && positiveInt(saved.sure)) {
-            return saved.ayet ? `Kaldığınız yer: ${saved.sure}. sure, ${saved.ayet}. ayet` : `Kaldığınız yer: ${saved.sure}. sure`;
+            const name = book.toc?.find(item => item.index === saved.sure)?.title;
+            const sure = name ? `${name} Suresi` : `${saved.sure}. sure`;
+            return saved.ayet ? `Kaldığınız yer: ${sure}, ${saved.ayet}. ayet` : `Kaldığınız yer: ${sure}`;
         }
         if (!positiveInt(saved.page)) return '';
         const location = book.unit === 'sayfa' ? `s. ${saved.page}` : bookSectionLabel(book, saved.page);
@@ -356,8 +363,14 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.onKeydown = event => this.handleKeydown(event);
             // Paneller tarayıcı geçmişine bir kayıt ekler: geri tuşu sayfadan çıkmaz, yalnız açık paneli kapatır.
             this.sheetEntry = false;
+            // Kitap paneli koleksiyon panelinin üstünde açılınca alttaki panel; kendi geçmiş kaydı vardır.
+            this.underSheet = null;
             this.swallowPop = false;
             this.popWaiter = null;
+            // Fihristten gidilen bölümün dikey kayma animasyonları (slideTo).
+            this.slide = null;
+            this.slideRequest = 0;
+            this.leaving = null;
         }
 
         emptyReader() {
@@ -398,6 +411,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.page = manager.page;
             this.collections = this.page.querySelector('#libraryCollections');
             this.recentList = this.page.querySelector('#libraryRecentList');
+            this.favoritesList = this.page.querySelector('#libraryFavoritesList');
             this.recentArrows = this.page.querySelector('.library-recent-arrows');
             this.recentPrev = this.page.querySelector('.library-recent-arrow.is-prev');
             this.recentNext = this.page.querySelector('.library-recent-arrow.is-next');
@@ -419,6 +433,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.appearance.apply();
 
             this.page.addEventListener('click', event => this.handleClick(event));
+            bookMenu.bindHold(this.page, slug => bookMenu.open(this, slug));
             this.kuranViewSelect.addEventListener('change', () => this.setKuranView(this.kuranViewSelect.value));
             this.translationSelect?.addEventListener('change', () => this.setTranslation(this.translationSelect.value));
             this.cevsenViewSelect?.addEventListener('change', () => this.setEvrad({ cevsen: this.cevsenViewSelect.value }));
@@ -430,6 +445,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             }
             // Kaldığı yer başka cihazdan/sekmeden gelirse son okunanlar tazelenir.
             window.addEventListener('storage', event => {
+                if (event.key === bookMenu.FAVORITES_KEY) this.renderFavorites();
                 if (event.key !== POSITIONS_KEY && event.key !== ARTICLE_RECENT_KEY) return;
                 this.renderRecent();
             });
@@ -533,37 +549,59 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 return;
             }
             this.recentList.replaceChildren(...recent.map(({ book, article, at }) => {
+                const when = timeAgo(at);
+                if (book) return this.createBookCard(book, when);
+                // Makale: kapakta kategori, yanında makalenin adı; yarım kaldıysa altında ilerleme çizgisi.
                 const item = el('li');
                 const card = el('button', 'library-recent-card');
                 card.type = 'button';
                 const text = el('span', 'library-recent-text');
-                const when = timeAgo(at);
-                if (book) {
-                    card.dataset.bookOpen = book.slug;
-                    card.style.setProperty('--title-word', String(bookCover.titleParts(book.title).longest));
-                    text.append(el('span', 'library-recent-title', book.title), el('span', 'library-recent-time', when));
-                    card.append(bookCover.create(book, 'recent'), text);
-                    card.setAttribute('aria-label', [book.title, positionLabel(book), when].filter(Boolean).join('. '));
-                } else {
-                    // Makale: kapakta kategori, yanında makalenin adı; yarım kaldıysa altında ilerleme çizgisi.
-                    card.dataset.articleRecent = article.key;
-                    const percent = Math.round((Number(article.progress) || 0) * 100);
-                    const title = el('span', 'library-recent-title is-article', article.title);
-                    title.lang = 'tr';
-                    text.append(title, el('span', 'library-recent-time', when));
-                    if (percent > 0 && percent < 97) {
-                        const bar = el('span', 'library-recent-bar');
-                        bar.appendChild(el('span', 'library-recent-bar-fill'));
-                        bar.firstChild.style.width = `${percent}%`;
-                        text.appendChild(bar);
-                    }
-                    card.append(bookCover.create({ title: article.category || 'Makale', kind: 'makale' }, 'recent'), text);
-                    card.setAttribute('aria-label', [article.title, percent > 0 && percent < 97 ? `%${percent} okundu` : '', when].filter(Boolean).join('. '));
+                card.dataset.articleRecent = article.key;
+                const percent = Math.round((Number(article.progress) || 0) * 100);
+                const title = el('span', 'library-recent-title is-article', article.title);
+                title.lang = 'tr';
+                text.append(title, el('span', 'library-recent-time', when));
+                if (percent > 0 && percent < 97) {
+                    const bar = el('span', 'library-recent-bar');
+                    bar.appendChild(el('span', 'library-recent-bar-fill'));
+                    bar.firstChild.style.width = `${percent}%`;
+                    text.appendChild(bar);
                 }
+                card.append(bookCover.create({ title: article.category || 'Makale', kind: 'makale' }, 'recent'), text);
+                card.setAttribute('aria-label', [article.title, percent > 0 && percent < 97 ? `%${percent} okundu` : '', when].filter(Boolean).join('. '));
                 item.appendChild(card);
                 return item;
             }));
             window.requestAnimationFrame(() => this.updateRecentArrows());
+        }
+
+        // Son okunanlar ve sık kullanılanlardaki kitap kartı; `detail` adın altındaki satırdır.
+        createBookCard(book, detail) {
+            const item = el('li');
+            const card = el('button', 'library-recent-card');
+            card.type = 'button';
+            card.dataset.bookOpen = book.slug;
+            card.style.setProperty('--title-word', String(bookCover.titleParts(book.title).longest));
+            const text = el('span', 'library-recent-text');
+            text.append(el('span', 'library-recent-title', book.title), el('span', 'library-recent-time', detail));
+            card.append(bookCover.create(book, 'recent'), text);
+            card.setAttribute('aria-label', [book.title, positionLabel(book), detail].filter(Boolean).join('. '));
+            item.append(card, bookMenu.menuButton(book));
+            return item;
+        }
+
+        // Sık kullanılanlar (kitap panelinden eklenir, book-menu.js): hiç yoksa bölüm görünmez.
+        renderFavorites() {
+            if (!this.favoritesList) return;
+            const books = bookMenu.favorites().map(item => this.books.find(book => book.slug === item.id)).filter(Boolean);
+            this.favoritesList.closest('.library-section').hidden = !books.length;
+            this.favoritesList.replaceChildren(...books.map(book => this.createBookCard(book, bookMetaLine(book))));
+        }
+
+        // Kitap panelinin (book-menu.js) gösterdiği yer: açılacağı konum ve yazısı.
+        placeOf(book) {
+            const label = positionLabel(book);
+            return { ...startRoute(book), saved: Boolean(label), label, meta: bookMetaLine(book) };
         }
 
         // Ok düğmeleri başlık satırındadır (kartların üstüne binmez): liste taşıyorsa görünür, uçtaki ok pasif olur.
@@ -579,12 +617,13 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         scrollRecent(direction) {
             const list = this.recentList;
             if (!list) return;
-            const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            const calm = reducedMotion();
             list.scrollBy({ left: direction * Math.max(220, list.clientWidth * 0.8), behavior: calm ? 'auto' : 'smooth' });
         }
 
         renderCollections() {
             this.renderRecent();
+            this.renderFavorites();
             if (!this.collections) return;
             this.collections.replaceChildren();
             for (const collection of COLLECTIONS) {
@@ -650,7 +689,14 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
 
         // ---------- Alttan açılan paneller ----------
 
-        trackSheet(sheet) {
+        // `over`: açık panel kapanmaz, yenisi üstünde açılır; geri tuşu ve Kapat alttaki panele döner.
+        trackSheet(sheet, { over = false } = {}) {
+            if (over && this.openSheet && !this.underSheet) {
+                this.underSheet = this.openSheet;
+                this.openSheet = sheet;
+                window.history.pushState({ librarySheet: true }, '', window.location.href);
+                return;
+            }
             // Bekleyen konum kaydı panelin geçici geçmiş kaydını değiştirmesin.
             if (this.reader.saveTimer) {
                 window.clearTimeout(this.reader.saveTimer);
@@ -664,6 +710,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 // Panel açıkken önceki sayfalar metnin başına eklenebilir. Okunan satırın
                 // ekrandaki yeri aynı kalsa bile belgenin kaydırma değeri değişir.
                 if (reading) {
+                    this.stopSlide();
                     const anchor = this.readingAnchor() || this.readerBody;
                     this.reader.sheetPosition = { anchor, top: anchor.getBoundingClientRect().top };
                 }
@@ -681,7 +728,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         // kayıt silinene kadar beklenen bir söz döner; ardından adresi değiştirecek işlemler buna bağlanır.
         // `passive`: gezinme zaten oldu (görünüm değişti, sekme terk edildi), kayıt kendiliğinden atlanır.
         // `keepEntry`: yerine başka bir panel açılıyor, kayıt kalır.
-        async hideSheet(sheet = this.openSheet, { passive = false, keepEntry = false } = {}) {
+        // `stepBack`: yalnız bu panel kapanır, altında açık panel varsa o kalır (yoksa etkisizdir).
+        async hideSheet(sheet = this.openSheet, { passive = false, keepEntry = false, stepBack = false } = {}) {
             if (!sheet || this.openSheet !== sheet) return;
             const reader = this.reader;
             const position = reader.sheetPosition;
@@ -689,8 +737,16 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             sheet.close();
             this.tools?.sheetClosed(sheet);
             if (keepEntry) return;
+            const under = this.underSheet;
+            this.underSheet = null;
+            if (under && stepBack) {
+                this.openSheet = under;
+                if (!passive) await this.popHistory(1);
+                return;
+            }
+            under?.close();
             if (passive) this.sheetEntry = false;
-            else await this.popSheetEntry();
+            else await this.popSheetEntry(under ? 2 : 1);
 
             // Tarayıcı popstate sonrasında eski konumu uygulayabilir. Fihristten
             // seçilen yeni hedefe gitmeden önce bu kaymayı ilk karede düzelt.
@@ -704,9 +760,13 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.tools.resetScroll();
         }
 
-        popSheetEntry() {
+        popSheetEntry(count = 1) {
             if (!this.sheetEntry) return Promise.resolve();
             this.sheetEntry = false;
+            return this.popHistory(count);
+        }
+
+        popHistory(count) {
             return new Promise(resolve => {
                 // Android WebView'da history.back() bazen popstate üretmez: kısa bir süre sonra devam edilir.
                 const timer = window.setTimeout(() => this.finishPop(), 300);
@@ -715,7 +775,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                     window.clearTimeout(timer);
                     resolve();
                 };
-                window.history.back();
+                if (count > 1) window.history.go(-count);
+                else window.history.back();
             });
         }
 
@@ -739,7 +800,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 window.setTimeout(() => { window.history.scrollRestoration = 'auto'; }, 0);
             }
             if (this.swallowPop) this.finishPop();
-            else this.hideSheet(this.openSheet, { passive: true });
+            else this.hideSheet(this.openSheet, { passive: true, stepBack: true });
             return true;
         }
 
@@ -767,12 +828,12 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             else this.loadCollectionBooks(collection, sheet);
         }
 
-        openLibrarySheet(options) {
+        openLibrarySheet(options, { over = false } = {}) {
             const sheet = window.RoTaKipBottomSheet.open({
                 ...options,
-                onClose: () => this.hideSheet(sheet)
+                onClose: () => this.hideSheet(sheet, { stepBack: true })
             });
-            this.trackSheet(sheet);
+            this.trackSheet(sheet, { over });
             sheet.body.addEventListener('click', event => this.handleClick(event));
             return sheet;
         }
@@ -800,6 +861,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
 
         createTileGrid(books) {
             const grid = el('ul', 'library-tile-grid');
+            bookMenu.bindHold(grid, slug => bookMenu.open(this, slug));
             grid.append(...books.map(book => this.createTile(book)));
             return grid;
         }
@@ -832,7 +894,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const cover = bookCover.create(book, 'tile');
             tile.append(cover, text);
             tile.setAttribute('aria-label', `${book.title}. ${label || bookMetaLine(book)}${this.downloads.books[book.slug] ? '. İndirildi' : ''}`);
-            item.appendChild(tile);
+            item.append(tile, bookMenu.menuButton(book));
             return item;
         }
 
@@ -972,11 +1034,40 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 this.showToast('Kitap açılamadı. İnternet bağlantınızı kontrol edin.');
                 return;
             }
+            const address = window.location.href;
+            const sheet = this.openSheet;
+            const paper = this.coverWithPaper();
+            // Panel kâğıdın altında yerinde durur ve ekran örtülünce bir anda kalkar: aşağı kayarken yarım görünmez.
+            await paper?.covered;
+            // Kâğıt belirirken geri tuşuyla ya da başka yoldan sayfa değiştiyse kitap açılmaz.
+            if (paper && (window.location.href !== address || this.openSheet !== sheet)) {
+                paper.element.remove();
+                return;
+            }
+            if (paper) {
+                [sheet, this.underSheet].forEach(open => {
+                    if (open) open.element.parentElement.hidden = true;
+                });
+            }
             // Panelin geçmiş kaydı silindikten sonra gezinilir: geçmişte fazladan kayıt kalmaz.
             await this.hideSheet();
             const target = position?.sure ? { slug, sure: position.sure, ayet: position.ayet }
                 : position?.page ? { slug, page: position.page, step: positiveInt(position.step) } : null;
             this.navigate(target || startRoute(book), { replace });
+            // Okuyucunun zemini aynı renktedir; kâğıt aynı karede kalkınca fark görünmez.
+            paper?.element.remove();
+        }
+
+        // Okuyucu açılırken sayfanın zemini bir anda kitabın rengine döner; bu, parlama gibi görünür.
+        // Zemin değişmeden önce ekran (açık panel dahil) aynı renkte bir kâğıtla yumuşakça örtülür.
+        coverWithPaper() {
+            if (this.currentView() === 'book-reader' || reducedMotion()) return null;
+            const element = el('div', 'library-opening-paper');
+            element.dataset.bookTheme = this.settings.theme;
+            element.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(element);
+            const animation = element.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+            return { element, covered: animation?.finished.catch(() => {}) };
         }
 
         navigate(route, { replace = false } = {}) {
@@ -1034,7 +1125,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 if (!pickTefeulPage(books)) books = await this.loadList();
                 const target = pickTefeulPage(books, randomFraction());
                 if (!target) throw new Error('Risale-i Nur kitapları bulunamadı');
-                if (button && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+                if (button && !reducedMotion()) {
                     button.classList.add('is-spinning');
                     await new Promise(resolve => window.setTimeout(resolve, 650));
                     button.classList.remove('is-spinning');
@@ -1122,6 +1213,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             }
             this.detachReader();
             this.reader = this.emptyReader();
+            this.reader.fadeIn = Boolean(options?.animate) && !reducedMotion();
             this.closeSettings();
             this.kuranViewSelect.parentElement.hidden = true;
             if (this.translationSelect) this.translationSelect.parentElement.hidden = true;
@@ -1206,6 +1298,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 // Dile göre çizilmeyen satırın yerine yanındaki (Arapçanın okunuşu ya da okunuşun Arapçası) açılır.
                 block = evrad.nearestVisible(evrad.visibility(book, section, this.evrad), block);
             }
+            this.leaving?.();
             this.detachReader();
             Object.assign(this.reader, { pages: new Set(), first: data.from, last: data.to, nextFrom: data.next });
             // Üst ve alt uçlar görünür olunca önceki/sonraki sayfalar yüklenir (düğme yok).
@@ -1217,6 +1310,12 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             end.id = 'libraryReaderEnd';
             this.readerBody.replaceChildren(top, pages, end);
             data.sections.forEach(item => pages.appendChild(this.renderPage(item)));
+            // Kitap açılırken metin yüklenince birden değil, belirerek gelir. Yalnız saydamlık değişir;
+            // aşağıdaki kaydırma ölçümleri etkilenmez.
+            if (this.reader.fadeIn) {
+                this.reader.fadeIn = false;
+                pages.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+            }
             this.updateTopEdge();
             this.updateEnd();
             this.reader.currentPage = target;
@@ -1602,7 +1701,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 if (reader.frame) return;
                 reader.frame = window.requestAnimationFrame(() => {
                     reader.frame = 0;
-                    if (this.openSheet || reader.sheetPosition) return;
+                    // Metin kayarken satırların ekrandaki yeri geçicidir; konum kayma bitince okunur.
+                    if (this.openSheet || reader.sheetPosition || this.slide) return;
                     // Ekran dönünce önceki sayfaların satır sayısı değişse de aynı metinde kal.
                     if (width !== this.readerBody.clientWidth) {
                         width = this.readerBody.clientWidth;
@@ -1677,6 +1777,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         }
 
         detachReader() {
+            this.stopSlide();
+            this.leaving = null;
             this.reader.sheetPosition = null;
             this.tools?.detach();
             const reader = this.reader;
@@ -1738,6 +1840,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         }
 
         scrollToElement(element) {
+            this.stopSlide();
+            this.leaving?.();
             const bar = this.readerSection.querySelector('.articles-reader-bar');
             const offset = (bar?.getBoundingClientRect().height || 0) + 12;
             const top = Math.ceil(element.getBoundingClientRect().top + window.scrollY - offset);
@@ -1780,7 +1884,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         // Yeni sayfa, çevrilen yönden hafifçe kayarak belirir. Arka plan sabit kalsın diye gövde değil
         // içindekiler oynatılır; dönüşüm animasyon bitince kalkar.
         animatePageTurn(direction) {
-            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            if (reducedMotion()) return;
             const body = this.readerBody;
             const offset = `${direction * 28}px`;
             (this.pageTurnAnimations || []).forEach(animation => animation.cancel());
@@ -1794,6 +1898,90 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
                 if (this.pageTurnAnimations === animations) body.classList.remove('is-page-turning');
             });
+        }
+
+        // Hedef, okunan yerin ilerisindeyse 1, gerisindeyse -1, aynı yerdeyse 0.
+        directionTo({ sure, ayet, page, step }) {
+            const { sure: currentSure, currentAyah, currentPage, step: currentStep } = this.reader;
+            return Math.sign(sure
+                ? (sure - currentSure) || ((ayet || 1) - (currentAyah || 1))
+                : (page - currentPage) || ((step || 0) - (currentStep || 0)));
+        }
+
+        // Kitap menüsünden (fihrist, kayıtlar, sayfa numarası) seçilen yere `go` ile gidilir. Metin bir ekran boyu
+        // kayar: ileri gidildiyse eski sayfa yukarı çıkarken yenisi alttan gelir, geri gidildiyse tersi olur.
+        // Hedef bir ekrandan yakınsa aradaki gerçek mesafe kadar kayar.
+        async slideTo(target, go) {
+            const request = ++this.slideRequest;
+            const reader = this.reader;
+            const direction = this.directionTo(target);
+            const pages = this.readerBody.querySelector('#libraryPages');
+            this.stopSlide();
+            // Eski sayfanın görüntüsü, metin değişmeden hemen önce alınır (scrollToElement, openPage).
+            let old = null;
+            let top = window.scrollY;
+            const leaving = () => {
+                this.leaving = null;
+                top = window.scrollY;
+                old = this.copyVisiblePages();
+            };
+            this.leaving = reducedMotion() ? null : leaving;
+            await go();
+            if (this.leaving === leaving) this.leaving = null;
+            // Sayfa yüklenirken başka yere gidildiyse, panel açıldıysa ya da sayfa açılamadıysa kaydırılmaz.
+            if (!old || request !== this.slideRequest || reader !== this.reader || this.openSheet) return;
+            const screen = window.innerHeight;
+            const moved = pages === this.readerBody.querySelector('#libraryPages') ? window.scrollY - top : null;
+            const near = moved !== null && Math.abs(moved) < screen;
+            const distance = near ? moved : (Math.sign(moved) || direction) * screen;
+            if (!distance) return;
+            const timing = { duration: 560, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' };
+            const animations = Array.from(this.readerBody.children).map(node => node.animate?.([
+                { transform: `translateY(${distance}px)` },
+                { transform: 'translateY(0)' }
+            ], timing));
+            if (!near) {
+                this.readerSection.appendChild(old);
+                animations.push(old.animate?.([
+                    { transform: 'translateY(0)' },
+                    { transform: `translateY(${-distance}px)` }
+                ], { ...timing, fill: 'forwards' }));
+            }
+            const slide = { old, animations: animations.filter(Boolean) };
+            this.slide = slide;
+            Promise.allSettled(slide.animations.map(animation => animation.finished)).then(() => {
+                if (this.slide !== slide) return;
+                this.stopSlide();
+                reader.onScroll?.();
+            });
+        }
+
+        // Ekranda görünen sayfaların kopyası: kayarken okuyucunun üstünde, aynı yerde durur.
+        copyVisiblePages() {
+            const pages = Array.from(this.readerBody.querySelector('#libraryPages')?.children || []).filter(page => {
+                const { top, bottom } = page.getBoundingClientRect();
+                return bottom > 0 && top < window.innerHeight;
+            });
+            if (!pages.length) return null;
+            const { left, width } = this.readerBody.getBoundingClientRect();
+            const text = el('div', 'library-reader-body');
+            Object.assign(text.style, { left: `${left}px`, top: `${pages[0].getBoundingClientRect().top}px`, width: `${width}px` });
+            text.append(...pages.map(page => page.cloneNode(true)));
+            text.firstElementChild.style.marginTop = '0';
+            text.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+            const old = el('div', 'library-old-page');
+            old.setAttribute('aria-hidden', 'true');
+            old.inert = true;
+            old.appendChild(text);
+            return old;
+        }
+
+        // Satırların yeri ölçülmeden önce kayma bitirilir; ölçüm animasyonun ara konumunu görmesin.
+        stopSlide() {
+            const slide = this.slide;
+            this.slide = null;
+            slide?.animations.forEach(animation => animation.cancel());
+            slide?.old.remove();
         }
 
         // Fihristten, işaretten ya da sayfa numarasıyla bir sayfaya git: yüklüyse oraya kaydırılır,
@@ -1984,6 +2172,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const collection = target.closest('[data-library-collection]');
             if (collection) {
                 this.openCollection(collection.dataset.libraryCollection);
+                return;
+            }
+            const more = target.closest('[data-book-menu]');
+            if (more) {
+                bookMenu.open(this, more.dataset.bookMenu);
                 return;
             }
             const open = target.closest('[data-book-open]');

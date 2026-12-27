@@ -40,6 +40,7 @@ public class HabitWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+        HabitWidgetRenderer.forgetDrawn();
         HabitWidgetRenderer.refreshInBackground(context, goAsync(), null);
     }
 

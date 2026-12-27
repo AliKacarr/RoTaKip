@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1x1 Zikirmatik aracının araç seçicideki önizlemesi (previewLayout). Araç ana ekranda widget_zikirmatik.xml'in
+     "yalnız halka" hâliyle çizilir (ZikirmatikWidgetRenderer). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_prayer_background" />
+
+    <include
+        layout="@layout/widget_zikirmatik_ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="5dp" />
+</FrameLayout>

@@ -742,6 +742,19 @@ html[data-keyboard-open] .library-collection-sheet {
   color: var(--library-reader-text);
 }
 
+/* Kitap açılırken ekranı ve açık paneli (10050) örten, okuyucuyla aynı renkteki kâğıt (books.js coverWithPaper).
+   Rengi data-book-theme'den gelir (book-appearance.css). */
+.library-opening-paper {
+  position: fixed;
+  inset: 0;
+  z-index: 10055;
+  background: var(--library-reader-bg);
+}
+
+.rk-sheet-backdrop[hidden] {
+  display: none;
+}
+
 /* Kitap açıkken ekranı yalnızca okuyucu kullanır. */
 html:has(#tabContent > .tab-view-library.visible .library-reader:not([hidden])) {
   overscroll-behavior-x: none;
@@ -871,6 +884,22 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 /* Sayfa çevirme animasyonunda (books.js animatePageTurn) kayan metin yatay kaydırma çubuğu açmasın. */
 .library-reader-body.is-page-turning {
   overflow-x: clip;
+}
+
+/* Fihristten başka bölüme kayarken çıkan eski sayfanın kopyası (books.js slideTo): yeni metnin üstünde,
+   üst çubuğun (40) altında durur. */
+.library-old-page {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--library-reader-bg);
+}
+
+.library-old-page > .library-reader-body {
+  position: absolute;
+  margin: 0;
 }
 
 /* Tarayıcı yakınlaştırması yerine iki parmak hareketi yazı boyutunu değiştirir (book-pinch.js). */

@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -19,8 +20,10 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -102,18 +105,45 @@ final class HabitWidgetRenderer {
         return groups;
     }
 
-    static void updateAll(Context context) {
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        long now = System.currentTimeMillis();
-        int[] ids = widgetIds(context);
-        boolean retry = false;
-        for (int id : ids) {
-            float[] size = widgetSizeDp(context, manager.getAppWidgetOptions(id));
-            String groupId = HabitWidgetData.groupOf(context, id);
-            manager.updateAppWidget(id, build(context, id, groupId, size[0], size[1], PrayerWidgetTheme.load(context, id), now));
-            if (groupId != null && needsRetry(context, groupId, now)) retry = true;
+    // Araçların son çiziminin girdileri (drawKey). Bir seçim birkaç kez çizim ister (dokununca, kayıt bitince, iş
+    // sonunda); içerik değişmediyse araca hiçbir şey gönderilmez, yoksa ekranda boşuna titrerdi. Süreç kapanınca
+    // boşalır (ilk çizim her zaman yapılır). Kilit, eski içerikli bir çizimin yenisinin üstüne yazılmasını da önler.
+    private static final Map<Integer, String> DRAWN = new HashMap<>();
+
+    // Sistem aracı yeniden çizmemizi istedi (onUpdate): sonraki çizim içerik aynı olsa da gönderilir.
+    static void forgetDrawn() {
+        synchronized (DRAWN) {
+            DRAWN.clear();
         }
-        scheduleAlarms(context, ids.length > 0, retry, now);
+    }
+
+    static void updateAll(Context context) {
+        synchronized (DRAWN) {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            long now = System.currentTimeMillis();
+            int[] ids = widgetIds(context);
+            boolean retry = false;
+            for (int id : ids) {
+                float[] size = widgetSizeDp(context, manager.getAppWidgetOptions(id));
+                String groupId = HabitWidgetData.groupOf(context, id);
+                PrayerWidgetTheme theme = PrayerWidgetTheme.load(context, id);
+                String key = drawKey(context, id, groupId, size, theme, now);
+                if (!key.equals(DRAWN.get(id))) {
+                    manager.updateAppWidget(id, build(context, id, groupId, size[0], size[1], theme, now));
+                    DRAWN.put(id, key);
+                }
+                if (groupId != null && needsRetry(context, groupId, now)) retry = true;
+            }
+            scheduleAlarms(context, ids.length > 0, retry, now);
+        }
+    }
+
+    // build'in sonucunu belirleyen her şey; build yeni bir girdi okursa buraya da eklenmelidir.
+    private static String drawKey(Context context, int appWidgetId, String groupId, float[] size, PrayerWidgetTheme theme, long now) {
+        Configuration configuration = context.getResources().getConfiguration();
+        return groupId + "|" + size[0] + "x" + size[1] + "|" + configuration.densityDpi + "|" + configuration.fontScale
+            + "|" + theme.key + "|" + theme.opacity + "|" + HabitWidgetData.page(context, appWidgetId)
+            + "|" + HabitWidgetData.todayKey(now) + "|" + (groupId == null ? "" : HabitWidgetData.contentKey(context, groupId));
     }
 
     // Gönderilmeyi bekleyen tam bir taslak var ve son deneme bağlantı yüzünden olmadı.
@@ -298,15 +328,16 @@ final class HabitWidgetRenderer {
 
         views.removeAllViews(R.id.habit_body);
         List<FieldView> shown = pages.get(page);
-        addGap(context, views, flex, GAP_TOP_DP + (flex ? 0 : gap));
+        int child = 0;
+        addGap(context, views, child++, flex, GAP_TOP_DP + (flex ? 0 : gap));
         for (int i = 0; i < shown.size(); i++) {
-            if (i > 0) addGap(context, views, flex, flex ? 0 : gap);
+            if (i > 0) addGap(context, views, child++, flex, flex ? 0 : gap);
             FieldView fieldView = shown.get(i);
             boolean pending = drafts.has(fieldView.field.optString("key"));
-            views.addView(R.id.habit_body, fieldRow(context, appWidgetId, groupId, fieldView, pending, theme, light,
-                contentWidth));
+            addChild(views, R.id.habit_body, fieldRow(context, appWidgetId, groupId, fieldView, pending, theme, light,
+                contentWidth), child++);
         }
-        addGap(context, views, true, flex ? bottomBase : 0);
+        addGap(context, views, child, true, flex ? bottomBase : 0);
 
         // Alt satır yalnız sayfa okları içindir; durum yazısı burada gösterilmez (açılıp kapanınca yerleşim kayardı).
         views.setViewVisibility(R.id.habit_footer, footer ? View.VISIBLE : View.GONE);
@@ -471,12 +502,21 @@ final class HabitWidgetRenderer {
     }
 
     // Gövdeye bir boşluk ekler: esneyen (layout_weight, arta kalan yerden pay alır) ya da yalnız verilen yükseklikte.
-    private static void addGap(Context context, RemoteViews views, boolean flex, float heightDp) {
+    private static void addGap(Context context, RemoteViews views, int index, boolean flex, float heightDp) {
         RemoteViews gap = new RemoteViews(context.getPackageName(),
             flex ? R.layout.widget_habit_gap_flex : R.layout.widget_habit_gap);
         int px = Math.round(heightDp * context.getResources().getDisplayMetrics().density);
-        if (px > 0) gap.setViewPadding(R.id.habit_gap, 0, px, 0, 0);
-        views.addView(R.id.habit_body, gap);
+        gap.setViewPadding(R.id.habit_gap, 0, px, 0, 0);
+        addChild(views, R.id.habit_body, gap, index);
+    }
+
+    // Satır, hap ya da boşluk ekler. Android 12+'da sırası (index) kalıcı kimliğidir: yeniden çizimde aynı sıradaki
+    // görünüm silinip baştan oluşturulmaz, yerinde güncellenir; "10 dakika …" yeşile dönerken yalnız o yazı değişir,
+    // araç titremez. Bu yüzden eklenen görünümlerin her özelliği her çizimde verilmeli (eskisinden kalmasın), içine
+    // görünüm eklenen kaplar da önce removeAllViews ile boşaltılmalıdır.
+    private static void addChild(RemoteViews parent, int containerId, RemoteViews child, int index) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) parent.addStableView(containerId, child, index);
+        else parent.addView(containerId, child);
     }
 
     // pending: alışkanlığın seçimi henüz sunucuya ulaşmadı (taslakta). Sağdaki değer o sürece soluk renkte ve
@@ -508,13 +548,17 @@ final class HabitWidgetRenderer {
         row.setTextViewText(R.id.habit_field_value, shownValue);
 
         int chipIndex = 0;
+        int lineIndex = 0;
+        row.removeAllViews(R.id.habit_field_lines);
         for (List<Chip> line : view.lines) {
             RemoteViews lineViews = new RemoteViews(context.getPackageName(), R.layout.widget_habit_line);
+            lineViews.removeAllViews(R.id.habit_line);
             for (Chip chip : line) {
-                lineViews.addView(R.id.habit_line, chipView(context, appWidgetId, groupId, field, chip, chipIndex++,
-                    view.value, theme, light, contentWidth));
+                addChild(lineViews, R.id.habit_line, chipView(context, appWidgetId, groupId, field, chip, chipIndex,
+                    view.value, theme, light, contentWidth), chipIndex);
+                chipIndex++;
             }
-            row.addView(R.id.habit_field_lines, lineViews);
+            addChild(row, R.id.habit_field_lines, lineViews, lineIndex++);
         }
         return row;
     }
