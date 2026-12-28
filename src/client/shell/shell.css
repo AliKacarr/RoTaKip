@@ -308,6 +308,8 @@ body.initial-tab-loading { overflow: hidden; }
   justify-content: center;
   font-size: 20px;
   transform: translateY(-10px);
+  /* Yalnız logo belirir; beyaz zemin hemen örter ki arkada sekme değişirken eski sayfa görünmesin. */
+  animation: route-loader-enter 350ms ease-out backwards;
 }
 .route-loader-star {
   font-size: 48px;
@@ -342,6 +344,10 @@ body.initial-tab-loading { overflow: hidden; }
 }
 .route-loader-line:nth-child(2) { animation-delay: 0.2s; }
 .route-loader-line:nth-child(3) { animation-delay: 0.4s; }
+@keyframes route-loader-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes route-loader-star-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.2); }
@@ -563,7 +569,7 @@ html[data-keyboard-open] #scrollToTopBtn {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-navigation-item, .tab-view, .initial-tab-loader, .route-loader-star, .route-loader-line { animation: none; transition: none; }
+  .app-navigation-item, .tab-view, .initial-tab-loader, .route-loader, .route-loader-star, .route-loader-line { animation: none; transition: none; }
   .app-navigation-icon i { transition: none; }
   .app-navigation-item::before { animation: none !important; }
   .tab-view.visible { opacity: 1; transform: none; }

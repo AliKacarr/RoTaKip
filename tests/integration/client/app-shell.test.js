@@ -982,11 +982,17 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
   const tabs = { querySelector: () => currentReader };
   // Okuyucuya girip çıkarken ekranı örten kâğıt: boy değişene kadar durur, sonra kalkar.
   const papers = [];
+  // Kâğıdın ekrana çizilmesi: çubuk ancak bundan sonra değişir.
+  let paint = null;
   const body = { classList: reader.classList, appendChild: element => papers.push(element) };
   const createElement = () => {
     const element = {
       style: {}, setAttribute() {},
-      animate: () => { element.fading = true; return { finished: { then: done => done() } }; },
+      animate: frames => {
+        if (frames.at(-1).opacity === 1) return { finished: { then: done => { paint = done; } } };
+        element.fading = true;
+        return { finished: { then: done => done() } };
+      },
       remove: () => { if (papers.includes(element)) papers.splice(papers.indexOf(element), 1); }
     };
     return element;
@@ -1040,6 +1046,11 @@ test('Android çubukları başlık, sayfa ve Görünüm panelini izler, çıkın
   observers.get(reader).callback();
   assert.equal(papers.length, 1);
   assert.equal(papers[0].style.background, '#101010');
+  assert.ok(!papers[0].fading);
+  // Kâğıt çizilmeden çubuk geri getirilmez; önceki sayfa kaymış görünmesin.
+  assert.equal(calls.length, 4);
+  paint();
+  assert.equal(calls.length, 5);
   assert.ok(!papers[0].fading);
   listeners.resize();
   assert.equal(papers.length, 0);

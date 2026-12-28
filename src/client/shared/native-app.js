@@ -22,10 +22,12 @@
     // Okuyucuya girip çıkarken bildirim çubuğu gizlenir ya da geri gelir; WebView'in boyu ve yeri değişir. Yeni boyda
     // kare çizilene kadar eski kare kaymış durur, alt menünün altı kesik görünürdü. Bu sırada ekran kitabın kâğıt
     // rengiyle örtülür; boy oturunca kâğıt yumuşakça kalkar.
+    // `changeBars` (çubuğu değiştiren yerel çağrı) kâğıt gerçekten ekrana çizildikten sonra yapılır: Android çubuğu
+    // hemen gizler, kâğıt henüz çizilmemişse önceki sayfa (ör. Tesbihat) gözle görülür biçimde yukarı kayardı.
     const BARS_WAIT_MS = 250;
     let barsPaper = null;
 
-    function coverBarsChange(color) {
+    function coverBarsChange(color, changeBars) {
         barsPaper?.remove();
         const paper = document.createElement('div');
         paper.className = 'native-bars-paper';
@@ -49,8 +51,16 @@
                 else remove();
             }));
         };
-        window.addEventListener('resize', settled);
-        timer = window.setTimeout(settled, BARS_WAIT_MS);
+        // Bu sırada okuyucu yeniden açılıp kapandıysa çağrıyı yeni kâğıt yapar.
+        const covered = () => {
+            if (barsPaper !== paper) return;
+            window.addEventListener('resize', settled);
+            timer = window.setTimeout(settled, BARS_WAIT_MS);
+            changeBars();
+        };
+        // Göze görünmeyen bu animasyonun süresi, kâğıdın ilk karesi ekrana gelince işlemeye başlar. Kare saymak
+        // yetmez: ağır bir sayfa (kitap) çizilirken kâğıt birkaç kare gecikebilir.
+        paper.animate([{ opacity: 0.999 }, { opacity: 1 }], { duration: 40 }).finished.then(covered, covered);
     }
 
     // Okuyucu açıkken üst bant başlıkla, alt bant sayfa veya açık Görünüm paneliyle birleşir.
@@ -63,10 +73,20 @@
         let applied = null;
         let readerPaper = '';
         let statusTimer = 0;
+        let barsPending = false;
         let lastScroll = -Infinity;
         const SCROLL_IDLE_MS = 700;
         window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
         const readerChanges = new MutationObserver(() => syncTheme(false));
+
+        function sendTheme() {
+            const theme = applied;
+            plugin.setTheme(theme).then(result => {
+                if (result?.brightnessSupported) document.documentElement.dataset.nativeBrightness = '';
+            }).catch(() => {
+                if (applied === theme) applied = null;
+            });
+        }
 
         // Yalnız üst şerit rengi (okuyucuda `is-quiet` ile değişir) farklıysa pencere zemini kaydırma ve
         // düğme animasyonları sürerken değiştirilmez: hızlı kaydırmada her geçişte yerel pencere yeniden
@@ -105,15 +125,21 @@
                 statusTimer = window.setTimeout(() => syncTheme(true), SCROLL_IDLE_MS);
                 return;
             }
-            // Gözlemci çizimden önce çalışır: kâğıt, yeni görünümle aynı karede belirir.
-            if (applied && applied.bookReader !== theme.bookReader) coverBarsChange(reading ? paper : readerPaper);
+            const barsChange = applied && applied.bookReader !== theme.bookReader;
+            const cover = reading ? paper : readerPaper;
             if (reading) readerPaper = paper;
             applied = theme;
-            plugin.setTheme(theme).then(result => {
-                if (result?.brightnessSupported) document.documentElement.dataset.nativeBrightness = '';
-            }).catch(() => {
-                if (applied === theme) applied = null;
-            });
+            // Gözlemci çizimden önce çalışır: kâğıt, yeni görünümle aynı karede belirir.
+            if (barsChange) {
+                barsPending = true;
+                coverBarsChange(cover, () => {
+                    barsPending = false;
+                    sendTheme();
+                });
+            } else if (!barsPending) {
+                // Kâğıt beklenirken gelen değişiklikler, çubukla birlikte tek çağrıda gönderilir.
+                sendTheme();
+            }
         }
 
         const shellChanges = new MutationObserver(() => syncTheme(false));
