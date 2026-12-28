@@ -533,7 +533,7 @@ final class HabitWidgetRenderer {
         boolean hasValue = view.value != null && view.value != JSONObject.NULL;
         boolean text = "metin".equals(field.optString("type"));
         boolean done = hasValue && HabitWidgetData.isDone(view.value);
-        int doneColor = light ? 0xFF15803D : "yesil".equals(theme.key) ? 0xFFFFFFFF : 0xFF4ADE80;
+        int doneColor = light ? 0xFF15803D : theme.colored() ? 0xFFFFFFFF : 0xFF4ADE80;
         int missedColor = missedColor(theme, light);
         String shownValue;
         if (hasValue && !text) {
@@ -589,9 +589,9 @@ final class HabitWidgetRenderer {
         int background;
         int color;
         if (chip.selected && chip.done) {
-            boolean alt = "yesil".equals(theme.key);
+            boolean alt = theme.colored();
             background = alt ? R.drawable.widget_habit_chip_done_alt : R.drawable.widget_habit_chip_done;
-            color = alt ? 0xFF16805A : 0xFFFFFFFF;
+            color = alt ? theme.background : 0xFFFFFFFF;
         } else if (chip.selected) {
             background = R.drawable.widget_habit_chip_missed;
             color = 0xFFFFFFFF;

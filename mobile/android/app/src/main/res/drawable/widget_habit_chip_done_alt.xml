@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Seçili olumlu seçenek, Yeşil temada (yeşil zemin üstünde beyaz hap). -->
+<!-- Seçili olumlu seçenek, Yeşil ve Mavi temada (renkli zemin üstünde beyaz hap). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="#FFFFFF" />

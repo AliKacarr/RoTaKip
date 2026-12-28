@@ -22,7 +22,7 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.List;
 
 // Araç eklenirken (ve Android 12+'da araca uzun basıp "Ayarlar" ile) açılan tema ekranı: duvar kâğıdının
-// üstünde canlı önizleme, hazır temalar (Koyu, Açık, Yeşil, Şeffaf) ve arka plan opaklığı.
+// üstünde canlı önizleme, hazır temalar (Koyu, Açık, Yeşil, Mavi) ve arka plan opaklığı.
 // Konum burada seçilmez: araç, uygulamada Tesbihat sayfasında seçili konumu gösterir.
 // Alışkanlık aracında (HabitWidgetProvider) ayrıca grup seçilir: liste uygulamanın oturumuyla sunucudan gelir.
 // Zikirmatik araçlarında (ZikirmatikWidgetProvider, 1x1 ZikirmatikWidgetMiniProvider) yalnız tema seçilir; sayaç uygulamadaki Zikirmatik ile ortaktır.
@@ -32,7 +32,7 @@ public class PrayerWidgetConfigActivity extends Activity {
     static final String EXTRA_PINNED = "rotakip_pinned";
 
     private static final int[] CHIP_IDS = {
-        R.id.config_theme_koyu, R.id.config_theme_acik, R.id.config_theme_yesil, R.id.config_theme_seffaf
+        R.id.config_theme_koyu, R.id.config_theme_acik, R.id.config_theme_yesil, R.id.config_theme_mavi
     };
     private static final int CHIP_SELECTED = 0xFF2B67C4;
     private static final int CHIP_BORDER = 0xFFD1D5DB;
@@ -49,10 +49,9 @@ public class PrayerWidgetConfigActivity extends Activity {
     private String habitGroupId;
     private String habitGroupName = "";
     private String themeKey = "koyu";
-    private int opacity = PrayerWidgetTheme.defaultOpacity("koyu");
+    private int opacity = PrayerWidgetTheme.DEFAULT_OPACITY;
 
     private FrameLayout preview;
-    private View opacityRow;
     private SeekBar opacitySeek;
     private TextView opacityValue;
     private View exactRow;
@@ -81,13 +80,12 @@ public class PrayerWidgetConfigActivity extends Activity {
         }
         PrayerWidgetTheme saved = PrayerWidgetTheme.load(this, appWidgetId);
         themeKey = saved.key;
-        opacity = PrayerWidgetTheme.hasOpacity(themeKey) ? saved.opacity : PrayerWidgetTheme.defaultOpacity("koyu");
+        opacity = saved.opacity;
 
         setContentView(R.layout.activity_prayer_widget_config);
         applySystemBarInsets(findViewById(R.id.config_root), findViewById(R.id.config_sheet));
 
         preview = findViewById(R.id.config_preview);
-        opacityRow = findViewById(R.id.config_opacity_row);
         opacitySeek = findViewById(R.id.config_opacity);
         opacityValue = findViewById(R.id.config_opacity_value);
         exactRow = findViewById(R.id.config_exact_row);
@@ -322,12 +320,8 @@ public class PrayerWidgetConfigActivity extends Activity {
             chip.setBackground(rounded(selected ? CHIP_SELECTED : 0xFFFFFFFF, selected ? 0 : CHIP_BORDER, 20));
             chip.setTextColor(selected ? 0xFFFFFFFF : TEXT_DARK);
         }
-        boolean adjustable = PrayerWidgetTheme.hasOpacity(key);
-        opacityRow.setVisibility(adjustable ? View.VISIBLE : View.GONE);
-        if (adjustable) {
-            opacitySeek.setProgress(opacity);
-            opacityValue.setText("%" + opacity);
-        }
+        opacitySeek.setProgress(opacity);
+        opacityValue.setText("%" + opacity);
         renderPreview();
     }
 
@@ -373,7 +367,7 @@ public class PrayerWidgetConfigActivity extends Activity {
             Toast.makeText(this, "Bir grup seçin", Toast.LENGTH_SHORT).show();
             return;
         }
-        PrayerWidgetTheme.save(this, appWidgetId, themeKey, PrayerWidgetTheme.hasOpacity(themeKey) ? opacity : 0);
+        PrayerWidgetTheme.save(this, appWidgetId, themeKey, opacity);
         AppWidgetManager manager = AppWidgetManager.getInstance(this);
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
         // İlk kez ayarlanan araç yeni eklenmiştir; ayarlı bir araç yeniden düzenleniyordur. Araç ana ekrana

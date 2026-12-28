@@ -42,17 +42,10 @@
             </intent-filter>
         </activity>
 
-        <!-- Namaz vakti ana ekran aracı: kare (2x2), şerit (4x1) ve sayaç (1x1). Veri Tesbihat sayfasından gelir
+        <!-- Araç seçicideki sıra buradaki <receiver> sırasıdır (sıralamayı kendi yapan başlatıcılar hariç): namaz vakitleri,
+             zikirmatik, Tefekkür, alışkanlıklar. Güncellemeyle eklenen yeni araç, telefon yeniden başlayana kadar sonda görünür. -->
+        <!-- Namaz vakti ana ekran aracı: şerit (4x1), kare (2x2) ve mini kare (1x1). Veri Tesbihat sayfasından gelir
              (PrayerWidgetPlugin), çizim PrayerWidgetRenderer'da. -->
-        <receiver
-            android:name=".PrayerWidgetProvider"
-            android:exported="false"
-            android:label="@string/prayer_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
-        </receiver>
         <receiver
             android:name=".PrayerWidgetWideProvider"
             android:exported="false"
@@ -61,6 +54,15 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_wide_info" />
+        </receiver>
+        <receiver
+            android:name=".PrayerWidgetProvider"
+            android:exported="false"
+            android:label="@string/prayer_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
         </receiver>
         <receiver
             android:name=".PrayerWidgetMiniProvider"
@@ -101,6 +103,31 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/tesbihat_shortcut_widget_info" />
         </receiver>
+        <!-- Zikirmatik aracı (ilk yerleşim 2x2, 1x1'e kadar küçülür): sayaç uygulamadaki Zikirmatik ile ortaktır
+             (ZikirmatikWidgetRenderer). Tema ekranı namaz aracıyla ortaktır. -->
+        <receiver
+            android:name=".ZikirmatikWidgetProvider"
+            android:exported="false"
+            android:label="@string/zikirmatik_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikirmatik_widget_info" />
+        </receiver>
+        <!-- Aynı aracın ilk yerleşimi 1x1 olanı (yalnız halka); o da iki yönde büyür. -->
+        <receiver
+            android:name=".ZikirmatikWidgetMiniProvider"
+            android:exported="false"
+            android:label="@string/zikirmatik_widget_mini_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikirmatik_widget_mini_info" />
+        </receiver>
+        <!-- Zikirmatik aracının dokunuşları (say, zikir değiştir, sıfırla): yalnız aracın kendi PendingIntent'leri. -->
+        <receiver
+            android:name=".ZikirmatikWidgetReceiver"
+            android:exported="false" />
         <!-- Tefekkür araçları (4x2): her saat başı değişen bir ayet, hadis, Risale-i Nur vecizesi ya da sırayla üçü
              (TefekkurWidgetRenderer). Tema ekranı namaz aracıyla ortaktır. -->
         <receiver
@@ -142,31 +169,6 @@
         <!-- Tefekkür araçlarının saat başı alarmı: yalnız uygulamanın kendi alarmı tetikler. -->
         <receiver
             android:name=".TefekkurWidgetReceiver"
-            android:exported="false" />
-        <!-- Zikirmatik aracı (ilk yerleşim 2x2, 1x1'e kadar küçülür): sayaç uygulamadaki Zikirmatik ile ortaktır
-             (ZikirmatikWidgetRenderer). Tema ekranı namaz aracıyla ortaktır. -->
-        <receiver
-            android:name=".ZikirmatikWidgetProvider"
-            android:exported="false"
-            android:label="@string/zikirmatik_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikirmatik_widget_info" />
-        </receiver>
-        <!-- Aynı aracın ilk yerleşimi 1x1 olanı (yalnız halka); o da iki yönde büyür. -->
-        <receiver
-            android:name=".ZikirmatikWidgetMiniProvider"
-            android:exported="false"
-            android:label="@string/zikirmatik_widget_mini_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikirmatik_widget_mini_info" />
-        </receiver>
-        <!-- Zikirmatik aracının dokunuşları (say, zikir değiştir, sıfırla): yalnız aracın kendi PendingIntent'leri. -->
-        <receiver
-            android:name=".ZikirmatikWidgetReceiver"
             android:exported="false" />
         <!-- "Alışkanlıklarım" aracı (ilk yerleşim 4x2, boyutlandırılabilir): okuma grubunun bugünkü alışkanlıkları
              araçtan işaretlenir (HabitWidgetRenderer). Grup ve tema ayar ekranında seçilir. -->

@@ -1722,9 +1722,12 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(router, /useOkumalarTransitionLoader[\s\S]*?!isInitialNavigation[\s\S]*?route\.name === 'okumalar'/);
   assert.match(router, /useGroupsTransitionLoader = !useInitialTabLoader[\s\S]*?&& !isInitialNavigation[\s\S]*?route\.name === 'groups'/);
   assert.match(router, /useGroupsTransitionLoader \? 'Gruplar hazırlanıyor' : 'Okumalar hazırlanıyor'/);
-  assert.match(router, /ROUTE_TRANSITION_MIN_VISIBLE_MS = 400[\s\S]*?waitBeforeFade[\s\S]*?loader\.classList\.add\('is-leaving'\)/);
+  assert.match(router, /ROUTE_TRANSITION_MIN_VISIBLE_MS = 400[\s\S]*?waitBeforeFade[\s\S]*?await waitForNextPaint\(\)[\s\S]*?await fadeOutLoader\(loader\)/);
   assert.match(router, /loader\.dataset\.minimumVisibleMs[\s\S]*?minimumVisibleMs - elapsed[\s\S]*?minimumVisibleMs: targetWasReady \? 0 : ROUTE_TRANSITION_MIN_VISIBLE_MS/);
-  assert.match(router, /function keepInitialTabLoaderVisible\(\)[\s\S]*?classList\.remove\('is-leaving'\)[\s\S]*?function hideInitialTabLoader\(expectedSequence = null\)[\s\S]*?expectedSequence !== navigationSequence[\s\S]*?keepInitialTabLoaderVisible\(\)[\s\S]*?resolve\(false\)/);
+  assert.match(router, /function keepInitialTabLoaderVisible\(\)[\s\S]*?classList\.remove\('is-leaving'\)[\s\S]*?async function hideInitialTabLoader\(expectedSequence = null\)[\s\S]*?expectedSequence !== navigationSequence[\s\S]*?await fadeOutLoader\(initialTabLoader\);\s*if \(isStale\(\)\) return false;\s*initialTabLoader\.remove\(\)/);
+  // Yükleyici, içeriğin ilk karesi çizildikten sonra solar ve solma gerçekten bitince kaldırılır (sabit süreyle değil).
+  assert.match(router, /async function fadeOutLoader\(loader\)[\s\S]*?classList\.add\('is-leaving'\)[\s\S]*?loader\.getAnimations\(\)[\s\S]*?transition\.finished/);
+  assert.match(router, /await revealRouteContent\(view, true\);\s*return hideInitialTabLoader\(options\.sequence\)/);
   assert.match(router, /async function revealRouteAfterLoader\(view, options = \{\}\)[\s\S]*?hideInitialTabLoader\(options\.sequence\)[\s\S]*?options\.sequence !== navigationSequence[\s\S]*?await revealRouteContent\(view\)/);
   assert.match(router, /const sequence = \+\+navigationSequence;\s*keepInitialTabLoaderVisible\(\);\s*removeRouteTransitionLoader\(\)/);
   assert.match(router, /activatePrivateGroupView\(\{ reveal: !revealAfterLifecycle \}\)[\s\S]*?if \(revealAfterLifecycle\)[\s\S]*?await revealRouteAfterLoader\(activeView, \{ useInitialTabLoader, transitionLoader, sequence \}\)/);

@@ -88,7 +88,7 @@
   box-sizing: border-box;
   border: 0;
   border-radius: 50%;
-  background: url('/images/daire.webp?v=2') center / contain no-repeat;
+  background: var(--rk-avatar-ring) center / contain no-repeat;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.15s ease;

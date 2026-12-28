@@ -291,7 +291,8 @@ body.app-shell-body { padding-left: 100px; }
   border-radius: 0;
   opacity: 1;
   visibility: visible;
-  transition: opacity 240ms ease, visibility 240ms ease;
+  transition: opacity 400ms ease, visibility 400ms ease;
+  will-change: opacity;
 }
 .initial-tab-loader.is-leaving {
   opacity: 0;

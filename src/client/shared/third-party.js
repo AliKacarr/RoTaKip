@@ -33,24 +33,11 @@
     window.photoFadeClass = function photoFadeClass(src) {
         return loadedPhotos.has(src) ? 'rk-fade is-loaded' : 'rk-fade';
     };
-    // Profil fotoğraflarının bronz halkası (CSS arka planı) baştan indirilir; halkanın içindeki fotoğraf ondan önce
-    // görünmez: önce halka, sonra resim. Halka inemezse ya da gecikirse fotoğraf bekletilmez.
-    const RING_SELECTOR = '.sayfam-avatar-ring, .ok-entry-avatar, .ok-rank-ring, .ok-guest-admin-ring';
-    const RING_WAIT_MS = 3000;
-    const ringImage = new Image();
-    ringImage.fetchPriority = 'high';
-    ringImage.src = '/images/daire.webp?v=2';
-    let ringSettled = false;
-    const ringReady = Promise.race([
-        ringImage.decode().catch(() => {}),
-        new Promise(resolve => { setTimeout(resolve, RING_WAIT_MS); })
-    ]).then(() => { ringSettled = true; });
 
     document.addEventListener('load', event => {
         const image = event.target;
         if (!image || image.tagName !== 'IMG' || !image.classList.contains('rk-fade')) return;
-        if (ringSettled || !image.closest(RING_SELECTOR)) showPhoto(image);
-        else ringReady.then(() => showPhoto(image));
+        showPhoto(image);
     }, true);
 
     function showPhoto(image) {

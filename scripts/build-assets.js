@@ -247,6 +247,14 @@ function readRequiredFiles(fileNames, sourceRoot = publicPath) {
     .join('\n');
 }
 
+// `url('/images/x.webp?inline')` → dosyanın kendisi (data URI). Yalnız ilk karede hazır olması gereken küçük resimler için.
+function inlineImages(css) {
+  return css.replace(/url\('\/(images\/[\w./-]+\.webp)\?inline'\)/g, (_match, filePath) => {
+    const data = fs.readFileSync(path.join(publicPath, filePath)).toString('base64');
+    return `url("data:image/webp;base64,${data}")`;
+  });
+}
+
 function contentHash(content) {
   return crypto.createHash('sha256').update(content).digest('hex').slice(0, 12);
 }
@@ -266,7 +274,7 @@ function updateHtmlAssetVersion(htmlFileName, assetFileName, version) {
 }
 
 async function buildBundle(bundleName, config, manifest) {
-  const cssSource = readRequiredFiles(config.css, config.sourceRoot);
+  const cssSource = inlineImages(readRequiredFiles(config.css, config.sourceRoot));
   if (cssSource) {
     const cssResult = new CleanCSS().minify(cssSource);
     if (cssResult.errors.length > 0) {

@@ -57,7 +57,7 @@
   width: 72px;
   height: 72px;
   padding: 8px;
-  background: url('/images/daire.webp?v=2') center / contain no-repeat;
+  background: var(--rk-avatar-ring) center / contain no-repeat;
 }
 
 .sayfam-avatar-ring.is-large {

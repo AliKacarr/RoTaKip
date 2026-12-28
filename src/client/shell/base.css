@@ -3,6 +3,12 @@
   --fa-width: auto;
 }
 
+/* Profil fotoğraflarının bronz halkası. `?inline`: build-assets.js resmi stile gömer. Ayrı dosya olsaydı tarayıcı onu
+   gizli (arka planda hazırlanan) sekmede indirmez, sekme açılınca önce fotoğraf, sonra birden halka görünürdü. */
+:root {
+  --rk-avatar-ring: url('/images/daire.webp?inline');
+}
+
 html {
   font-size: 20px;
 }

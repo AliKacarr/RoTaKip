@@ -290,31 +290,38 @@
 
     // "Alışkanlıklarım" aracı (HabitWidgetRenderer.java): okuma grubunun bugünkü alışkanlıkları ana ekrandan
     // işaretlenir. Buradan eklenince grup aracın ayar ekranında seçilir (grup sayfasındaki Seçenekler › Ana ekrana
-    // ekle grubu baştan seçer).
+    // ekle grubu baştan seçer). Önizleme, telefonun araç seçicisindekiyle aynıdır (layout/widget_habit_preview.xml).
     function habitWidgetHtml() {
         return `
             <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsHabitWidgetTitle">
-                <h5 id="tesbihatSettingsHabitWidgetTitle">Okuma grubu aracı</h5>
+                <h5 id="tesbihatSettingsHabitWidgetTitle">Alışkanlık takip aracı</h5>
                 <div class="tesbihat-settings-card tesbihat-widget-card">
                     <div class="tesbihat-widget-board is-quotes">
-                        <button type="button" class="tesbihat-widget-tile is-quote is-habit" data-action="pin" data-size="aliskanlik" aria-label="Alışkanlıklarım aracı (4×2) ekle">
-                            <span class="tesbihat-widget-quote-head">
-                                <span class="tesbihat-widget-name">Alışkanlıklarım</span>
-                                <span class="tesbihat-widget-cells">4×2</span>
+                        <button type="button" class="tesbihat-widget-tile is-habit" data-action="pin" data-size="aliskanlik" aria-label="Alışkanlıklarım aracı (4×2) ekle">
+                            <span class="tesbihat-widget-habit-line is-head" aria-hidden="true">
+                                <span class="tesbihat-widget-habit-name">Okuma grubum</span>
+                                <span class="tesbihat-widget-habit-value">Bugün</span>
                             </span>
-                            <span class="tesbihat-widget-habit-rows" aria-hidden="true">
-                                <span class="tesbihat-widget-habit-row">
-                                    <span class="tesbihat-widget-habit-name">Alışkanlık 1</span>
-                                    <span class="tesbihat-widget-habit-chip">1</span>
-                                    <span class="tesbihat-widget-habit-chip is-on">2</span>
-                                    <span class="tesbihat-widget-habit-chip">3</span>
-                                </span>
-                                <span class="tesbihat-widget-habit-row">
-                                    <span class="tesbihat-widget-habit-name">Alışkanlık 2</span>
-                                    <span class="tesbihat-widget-habit-chip is-on">1</span>
-                                    <span class="tesbihat-widget-habit-chip">2</span>
-                                    <span class="tesbihat-widget-habit-chip">3</span>
-                                </span>
+                            <span class="tesbihat-widget-habit-line" aria-hidden="true">
+                                <span class="tesbihat-widget-habit-name">Kitap okuma</span>
+                                <span class="tesbihat-widget-habit-value is-done">10 sayfa</span>
+                            </span>
+                            <span class="tesbihat-widget-habit-chips" aria-hidden="true">
+                                <span class="tesbihat-widget-habit-chip">5</span>
+                                <span class="tesbihat-widget-habit-chip is-on">10</span>
+                                <span class="tesbihat-widget-habit-chip">20</span>
+                                <span class="tesbihat-widget-habit-chip">Okumadım</span>
+                            </span>
+                            <span class="tesbihat-widget-habit-line" aria-hidden="true">
+                                <span class="tesbihat-widget-habit-name">Kur'an-ı Kerim</span>
+                                <span class="tesbihat-widget-habit-value">sayfa</span>
+                            </span>
+                            <span class="tesbihat-widget-habit-chips" aria-hidden="true">
+                                <span class="tesbihat-widget-habit-chip">1</span>
+                                <span class="tesbihat-widget-habit-chip">2</span>
+                                <span class="tesbihat-widget-habit-chip">5</span>
+                                <span class="tesbihat-widget-habit-chip">Okudum</span>
+                                <span class="tesbihat-widget-habit-chip">+</span>
                             </span>
                             <span class="tesbihat-widget-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
                         </button>

@@ -6,9 +6,9 @@ import android.content.SharedPreferences;
 // Aracın hazır temaları ve araç başına (appWidgetId) seçilen tema + arka plan opaklığı.
 final class PrayerWidgetTheme {
 
-    static final String[] KEYS = { "koyu", "acik", "yesil", "seffaf" };
-    static final String[] LABELS = { "Koyu", "Açık", "Yeşil", "Şeffaf" };
-    private static final int[] DEFAULT_OPACITY = { 80, 92, 92, 0 };
+    static final String[] KEYS = { "koyu", "acik", "yesil", "mavi" };
+    static final String[] LABELS = { "Koyu", "Açık", "Yeşil", "Mavi" };
+    static final int DEFAULT_OPACITY = 100;
 
     private static final String PREFS = "rotakip_prayer_widget_themes";
 
@@ -28,19 +28,9 @@ final class PrayerWidgetTheme {
         this.opacity = opacity;
     }
 
-    static int indexOf(String key) {
-        for (int i = 0; i < KEYS.length; i++) {
-            if (KEYS[i].equals(key)) return i;
-        }
-        return 0;
-    }
-
-    static int defaultOpacity(String key) {
-        return DEFAULT_OPACITY[indexOf(key)];
-    }
-
-    static boolean hasOpacity(String key) {
-        return !"seffaf".equals(key);
+    // Renkli zemin (Yeşil, Mavi): yeşil "yapıldı" rengi burada seçilmez, yerine beyaz kullanılır.
+    boolean colored() {
+        return "yesil".equals(key) || "mavi".equals(key);
     }
 
     static PrayerWidgetTheme of(String key, int opacity) {
@@ -52,18 +42,22 @@ final class PrayerWidgetTheme {
             case "yesil":
                 // Uygulama simgesinin yeşili.
                 return new PrayerWidgetTheme(key, 0xFF16805A, 0xFFFFFFFF, 0xCCFFFFFF, 0xFFFFD166, clamped);
-            case "seffaf":
-                return new PrayerWidgetTheme(key, 0xFF000000, 0xFFFFFFFF, 0xDDFFFFFF, 0xFFFFB547, 0);
+            case "mavi":
+                // Tesbihat mavisinin koyusu: beyaz ve sarı yazı rahat okunur.
+                return new PrayerWidgetTheme(key, 0xFF1F56AD, 0xFFFFFFFF, 0xCCFFFFFF, 0xFFFFD166, clamped);
             case "koyu":
             default:
-                return new PrayerWidgetTheme("koyu", 0xFF14181D, 0xFFFFFFFF, 0xB3FFFFFF, 0xFFFFA63D, clamped);
+                // Zemin tamamen saydamken soluk yazı duvar kâğıdı üstünde okunsun diye belirginleşir.
+                return new PrayerWidgetTheme("koyu", 0xFF14181D, 0xFFFFFFFF, clamped == 0 ? 0xDDFFFFFF : 0xB3FFFFFF, 0xFFFFA63D, clamped);
         }
     }
 
     static PrayerWidgetTheme load(Context context, int appWidgetId) {
         SharedPreferences store = prefs(context);
         String key = store.getString("theme_" + appWidgetId, "koyu");
-        int opacity = store.getInt("opacity_" + appWidgetId, defaultOpacity(key));
+        // Kaldırılan "Şeffaf" teması (1.5.9 ve öncesi): aynı görünüm Koyu tema + %0 opaklıktır.
+        if ("seffaf".equals(key)) return of("koyu", 0);
+        int opacity = store.getInt("opacity_" + appWidgetId, DEFAULT_OPACITY);
         return of(key, opacity);
     }
 

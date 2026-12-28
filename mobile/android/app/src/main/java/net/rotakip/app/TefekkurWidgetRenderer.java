@@ -20,7 +20,7 @@ import android.widget.RemoteViews;
 // için uyandırmayan alarm kurar (TefekkurWidgetReceiver). Üstte başlık ("Bir Vecize"), ortada metin, altta kaynak
 // ("— Mektubat, …") ve Paylaş düğmesi. Metnin yazı boyutu Android 8+'da yerleşimdeki otomatik boyutlandırmayla
 // alana sığdırılır, daha eskide burada tahmin edilir. Araca dokununca uygulama ilgili Tefekkür bölümünde açılır.
-// Tema (Koyu, Açık, Yeşil, Şeffaf + opaklık) namaz vakti araçlarıyla ortaktır (PrayerWidgetTheme).
+// Tema (Koyu, Açık, Yeşil, Mavi + opaklık) namaz vakti araçlarıyla ortaktır (PrayerWidgetTheme).
 final class TefekkurWidgetRenderer {
 
     static final String ACTION_HOUR = "net.rotakip.app.TEFEKKUR_WIDGET_HOUR";

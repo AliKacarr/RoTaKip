@@ -2,7 +2,8 @@
 <!-- Araç listesindeki önizleme (Android 12+): örnek iki alışkanlık. Gerçek araç HabitWidgetRenderer'da çizilir.
      Önizleme kodla çizilmediği için sayfalara bölünemez; bu yüzden gerçek araçtan biraz sıkıdır (hap 30dp, satır
      34dp) ve 4x2'nin en kısa hâline (~150dp) de sığar. Arta kalan yer, gerçek araçtaki gibi başlık altına, iki
-     alışkanlığın arasına ve en alta eşit bölünür (layout_weight boşlukları). -->
+     alışkanlığın arasına ve en alta eşit bölünür (layout_weight boşlukları).
+     Zemin bütün önizlemelerde opaktır: seçici ekranı beyaz olduğu için yarı saydam zemin gri görünür. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -10,7 +11,6 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.85"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/widget_prayer_background" />

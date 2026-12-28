@@ -28,6 +28,8 @@ const GROUP_COMMON_SCRIPTS = ['group-common.min.js'];
 const GROUP_UI_SCRIPTS = ['group-ui.min.js'];
 // Hızlı açılışta yükleyicinin göz kırpar gibi görünüp kaybolmaması için kısa bir alt sınır.
 const ROUTE_TRANSITION_MIN_VISIBLE_MS = 400;
+// Solma bitişi bildirilmezse (ör. uygulama arka plana alınırsa) yükleyici en geç bu sürede kaldırılır.
+const LOADER_FADE_TIMEOUT_MS = 1200;
 const OKUMALAR_BACKGROUND_ASSETS = {
   statistics: {
     scripts: ['statistics.min.js'],
@@ -126,29 +128,36 @@ function keepInitialTabLoaderVisible() {
   tabContent.classList.add('is-initial-loading');
 }
 
-function hideInitialTabLoader(expectedSequence = null) {
-  if (expectedSequence !== null && expectedSequence !== navigationSequence) {
-    return Promise.resolve(false);
-  }
-  if (!hasInitialTabLoader()) {
-    document.body.classList.remove('initial-tab-loading');
-    tabContent.classList.remove('is-initial-loading');
-    return Promise.resolve(true);
-  }
-  initialTabLoader.classList.add('is-leaving');
+function waitForNextPaint() {
   return new Promise(resolve => {
-    window.setTimeout(() => {
-      if (expectedSequence !== null && expectedSequence !== navigationSequence) {
-        keepInitialTabLoaderVisible();
-        resolve(false);
-        return;
-      }
-      initialTabLoader.remove();
-      document.body.classList.remove('initial-tab-loading');
-      tabContent.classList.remove('is-initial-loading');
-      resolve(true);
-    }, 240);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(resolve));
   });
+}
+
+// Yükleyiciyi soldurur ve solma gerçekten bitince çözülür (süre shell.css'te). Sabit bir zamanlayıcı kullanılmaz:
+// telefonda içeriğin ilk çizimi kareleri geciktirince süre, solma ekranda görünmeden dolar ve yükleyici birden kaybolur.
+async function fadeOutLoader(loader) {
+  loader.classList.add('is-leaving');
+  const transitions = loader.getAnimations();
+  if (!transitions.length) return;
+  await Promise.race([
+    Promise.allSettled(transitions.map(transition => transition.finished)),
+    new Promise(resolve => { window.setTimeout(resolve, LOADER_FADE_TIMEOUT_MS); })
+  ]);
+}
+
+async function hideInitialTabLoader(expectedSequence = null) {
+  // Bu sırada yeni bir gezinme başladıysa yükleyiciyi o gezinme görünür tutar ve kendisi kapatır.
+  const isStale = () => expectedSequence !== null && expectedSequence !== navigationSequence;
+  if (isStale()) return false;
+  if (hasInitialTabLoader()) {
+    await fadeOutLoader(initialTabLoader);
+    if (isStale()) return false;
+    initialTabLoader.remove();
+  }
+  document.body.classList.remove('initial-tab-loading');
+  tabContent.classList.remove('is-initial-loading');
+  return true;
 }
 
 function removeRouteTransitionLoader(loader = routeTransitionLoader) {
@@ -188,40 +197,28 @@ function showRouteTransitionLoader(label, options = {}) {
   return loader;
 }
 
-function hideRouteTransitionLoader(loader) {
-  if (!loader?.isConnected) {
-    removeRouteTransitionLoader(loader);
-    return Promise.resolve();
-  }
-  return new Promise(resolve => {
+async function hideRouteTransitionLoader(loader) {
+  if (loader?.isConnected) {
     const shownAt = Number(loader.dataset.shownAt) || window.performance.now();
     const minimumVisibleMs = Number(loader.dataset.minimumVisibleMs) || 0;
     const elapsed = window.performance.now() - shownAt;
     const waitBeforeFade = Math.max(0, minimumVisibleMs - elapsed);
-    window.setTimeout(() => {
-      if (!loader.isConnected) {
-        removeRouteTransitionLoader(loader);
-        resolve();
-        return;
-      }
-      loader.classList.add('is-leaving');
-      window.setTimeout(() => {
-        removeRouteTransitionLoader(loader);
-        resolve();
-      }, 240);
-    }, waitBeforeFade);
-  });
+    await new Promise(resolve => { window.setTimeout(resolve, waitBeforeFade); });
+    // Yeni hazırlanan sekmenin yerleşimi solmanın ilk karelerini yutmasın.
+    await waitForNextPaint();
+    if (loader.isConnected) await fadeOutLoader(loader);
+  }
+  removeRouteTransitionLoader(loader);
 }
 
 async function revealRouteAfterLoader(view, options = {}) {
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
   if (options.useInitialTabLoader) {
     // Yükleyici solarken içerik de girer (çapraz geçiş); ardışık olursa aradaki ~1 sn boş beyaz ekran görünür.
+    // Solma, içeriğin (ağır olan) ilk karesi çizildikten sonra başlar; yoksa o karede takılıp atlanır.
     options.beforeReveal?.();
-    const hiding = hideInitialTabLoader(options.sequence);
-    await revealRouteContent(view);
-    if (!await hiding) return false;
-    return true;
+    await revealRouteContent(view, true);
+    return hideInitialTabLoader(options.sequence);
   }
   if (options.transitionLoader) await hideRouteTransitionLoader(options.transitionLoader);
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;

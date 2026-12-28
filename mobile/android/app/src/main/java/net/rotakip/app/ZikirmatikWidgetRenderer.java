@@ -24,7 +24,7 @@ import java.util.Arrays;
 // - yalnız halka (dikey düzenin başlık ve alt satırı gizli; 1x1 ve dar araçlar).
 // Halka bit eşlem değil: halka şeklinin seviyesi (setImageLevel) ilerlemeyi gösterir, her dokunuşta yalnız birkaç
 // sayı gider. Adın dışında aracın her yerine dokunmak bir sayar (ZikirmatikWidgetReceiver); ada dokunmak uygulamada
-// Zikirmatik'i açar. Tema (Koyu, Açık, Yeşil, Şeffaf + opaklık) diğer araçlarla ortaktır (PrayerWidgetTheme).
+// Zikirmatik'i açar. Tema (Koyu, Açık, Yeşil, Mavi + opaklık) diğer araçlarla ortaktır (PrayerWidgetTheme).
 final class ZikirmatikWidgetRenderer {
 
     static final String ACTION_TAP = "net.rotakip.app.ZIKIRMATIK_TAP";
