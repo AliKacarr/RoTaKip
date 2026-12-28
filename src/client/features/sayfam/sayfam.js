@@ -1,6 +1,6 @@
 // ==================== Sayfam ====================
 // Kişisel hesabın sayfası (/sayfam): profil kartı (hesabın giriş serisiyle), Bekleyenler, Gruplarım (hesabın grupları; aktif olanlarda
-// üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı altı bağlantı) ve dişli düğmesiyle açılan Hesabım paneli
+// üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı altı bağlantı) ve dişli düğmesiyle açılan Ayarlar paneli
 // (profili düzenle, kullanıcı adı, şifre, Google hesabı, çıkış, hesabı silme).
 // Hesap verisi window.RoTaKipAccount'tan (shared/account-store.js) gelir; `rotakip:account-changed`
 // olayında yeniden çizilir. Paneller ortak alttan açılan paneli (shared/bottom-sheet.js) kullanır.
@@ -523,7 +523,7 @@
                 </button>
             </div>
             <a class="sayfam-settings-help" href="/politikalar/hesap-silme.html" target="_blank" rel="noopener">Hesap silme nasıl çalışır?</a>`;
-        const sheet = openSheet({ title: 'Hesabım', content });
+        const sheet = openSheet({ title: 'Ayarlar', content });
         if (!sheet) return;
         const actions = {
             profile: openProfileEditor,

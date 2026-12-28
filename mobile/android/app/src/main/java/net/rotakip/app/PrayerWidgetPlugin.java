@@ -76,8 +76,10 @@ public class PrayerWidgetPlugin extends Plugin {
         // Alanın varlığı sitede "Sayaç ekle" düğmesini açar (eski derlemelerde gizli kalır).
         result.put("mini", manager.getAppWidgetIds(new ComponentName(getContext(), PrayerWidgetMiniProvider.class)).length);
         // Alanın varlığı sitede "Tesbihat kısayolu" düğmesini açar (bu alanı bilmeyen eski derlemelerde gizli kalır).
-        // Değeri ana ekrana eklenmiş kısayol sayısıdır (TesbihatShortcut).
+        // Değeri ana ekrana eklenmiş kısayol sayısıdır (TesbihatShortcut, BookShortcut).
         result.put("shortcut", TesbihatShortcut.pinnedCount(getContext()));
+        // Kısayol kartında Kitaplık'tan kitap seçilebilir (BookShortcut).
+        result.put("bookShortcut", true);
         // Alanın varlığı sitede Tefekkür araçları düğmelerini açar (Bir Ayet / Hadis / Vecize / Karışık).
         result.put("tefekkur", TefekkurWidgetRenderer.count(getContext()));
         // Alanın varlığı sitede "Alışkanlıklarım" aracı düğmelerini açar.
@@ -90,6 +92,7 @@ public class PrayerWidgetPlugin extends Plugin {
     }
 
     // size: "kare" (2x2) | "serit" (4x1) | "sayac" (1x1 vakit sayacı) | "tesbihat" (Tesbihat kısayolu; araç değil) |
+    // "kitap" (Kitaplık'taki kitabın kısayolu: slug, title, icon = base64 PNG) |
     // "ayet" | "hadis" | "vecize" | "karisik" (4x2 Tefekkür araçları; sabitlenince tema ekranı açılır) |
     // "zikirmatik" (2x2 Zikirmatik aracı) | "zikirmatik-mini" (1x1) | "aliskanlik" (Alışkanlıklarım).
     // requested=false ise başlatıcı sabitlemeyi desteklemiyordur.
@@ -100,6 +103,8 @@ public class PrayerWidgetPlugin extends Plugin {
         if ("tesbihat".equals(call.getString("size"))) {
             // Araç değil gerçek kısayol (TesbihatShortcut): uygulama ikonu gibi durur, klasöre konabilir.
             requested = TesbihatShortcut.requestPin(getContext());
+        } else if ("kitap".equals(call.getString("size"))) {
+            requested = BookShortcut.requestPin(getContext(), call.getString("slug"), call.getString("title"), call.getString("icon"));
         } else if ("aliskanlik".equals(call.getString("size")) && canPin(manager)) {
             // Sabitlenince HabitWidgetProvider grubu yazar ve grup + tema ekranını açar.
             Intent pinned = new Intent(getContext(), HabitWidgetProvider.class)

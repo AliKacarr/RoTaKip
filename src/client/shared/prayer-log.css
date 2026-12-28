@@ -1,0 +1,164 @@
+@property --prayer-log-fill {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* Tesbihatın sonundaki "Öğle namazını kıldım" düğmesi (shared/prayer-log.js createMarkButton). Kitabın bütün okuma
+   renklerinde okunsun diye boş hâli metnin rengini alır. */
+.prayer-log-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 26px 0 10px;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.prayer-log-mark[hidden] {
+  display: none;
+}
+
+.prayer-log-mark button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 50px;
+  padding: 0 22px 0 13px;
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  font: 600 17px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.12s ease;
+}
+
+.prayer-log-mark button:active {
+  transform: scale(0.96);
+}
+
+.prayer-log-mark button:focus-visible {
+  outline: 3px solid #1a9948;
+  outline-offset: 3px;
+}
+
+.prayer-log-mark button b {
+  display: inline-grid;
+  text-align: left;
+  font-weight: 600;
+}
+
+/* "kıldım" → "kılındı": yazı değişince düğme daralmasın diye uzun hâlinin yeri görünmeden ayrılır. */
+.prayer-log-mark button b::after {
+  content: attr(data-widest);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.prayer-log-mark button i {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 50%;
+  font-size: 13px;
+  position: relative;
+}
+
+.prayer-log-mark button i::before {
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.prayer-log-mark.is-prayed button {
+  border-color: #14803b;
+  color: #fff;
+  background: #14803b;
+}
+
+.prayer-log-mark.is-prayed button i {
+  border-color: #fff;
+  color: #14803b;
+  background: #fff;
+}
+
+.prayer-log-mark.is-prayed button i::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* Vaktin sonuna bir dakika dolmadan gelindi: dairede kalan saniye yazar, çevresi süre doldukça yeşile döner. */
+.prayer-log-mark.is-counting button i {
+  width: 34px;
+  height: 34px;
+  margin: -4px;
+  border-color: transparent;
+}
+
+.prayer-log-mark.is-counting button i::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  opacity: 1;
+  transform: none;
+  background: conic-gradient(#1a9948 var(--prayer-log-fill), color-mix(in srgb, currentColor 22%, transparent) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  transition: --prayer-log-fill 1s linear;
+}
+
+.prayer-log-mark.is-counting button i::after {
+  content: attr(data-left);
+  font: 700 13px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Yalnız işaret kaydedilemezse yazar. */
+.prayer-log-mark small {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prayer-log-mark button,
+  .prayer-log-mark button i::before {
+    transition: none;
+  }
+}
+
+/* Beş vakit tamamlanınca yağan konfeti: açık panelin (bottom-sheet.css, 10050) üstündedir, dokunmayı engellemez. */
+.prayer-log-confetti {
+  position: fixed;
+  z-index: 10060;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.prayer-log-confetti span {
+  position: absolute;
+  top: -16px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: prayer-log-confetti-fall 2s ease-in both;
+}
+
+@keyframes prayer-log-confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}

@@ -1,5 +1,5 @@
 // ==================== Sayfa üst çubuğu: düğme etiketleri ====================
-// Üst çubuktaki yuvarlak düğmeler (`[data-header-hint]`, ör. Tesbihat › Bildirimler) sayfada her belirişlerinde
+// Üst çubuktaki yuvarlak düğmeler (`[data-header-hint]`, ör. Kitaplık › Tefeül) sayfada her belirişlerinde
 // ikonun sağında kısa bir yazıyla hap biçiminde açılır. Düğme ekranda HINT_VISIBLE_MS kadar kaldıktan sonra yazı
 // ikonun içine toplanır: sağ kenar yerinde kalır, ikon sola yaslı biçimde sağa ilerleyerek yazıyı soldan "yutar"
 // ve yazı solar (ince uzun bir hamurun top hâline getirilmesi gibi). Sonunda düğme bugünkü yuvarlak ikona döner (bitişte ek bir esneme/zıplama yoktur: küçük ikonda titreme gibi görünür).
@@ -42,41 +42,6 @@
         markUsed(button.dataset.headerHint);
         if (button.classList.contains('is-labeled') && !button.classList.contains('is-collapsing')) collapse(button);
     }, true);
-
-    // `data-header-hint-skip="push-enabled"`: kullanıcı bildirimleri zaten açtıysa düğmenin yazıya ihtiyacı yoktur.
-    // Durum tesbihat-home.js `readPushState` ile aynı sırayla okunur: OneSignal/yerel bildirim durumu (`rotakipPushEnabled`),
-    // tarayıcı izni verilmemişse kapalı, son bilinen durum (`rotakip:push-enabled`). Bilinmiyorsa yazı gösterilir.
-    function pushEnabled() {
-        if (typeof window.rotakipPushEnabled === 'boolean') return window.rotakipPushEnabled;
-        if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') return false;
-        try {
-            return window.localStorage.getItem('rotakip:push-enabled') === '1';
-        } catch (_error) {
-            return false;
-        }
-    }
-
-    const SKIP_CHECKS = { 'push-enabled': pushEnabled };
-
-    function shouldSkip(button) {
-        return Boolean(SKIP_CHECKS[button.dataset.headerHintSkip]?.());
-    }
-
-    // Yazı çizildikten sonra koşul gerçekleşirse (ör. OneSignal geç yüklenip bildirimin açık olduğunu bildirir)
-    // henüz toplanmamış yazı animasyonsuz kaldırılır.
-    function dismissIfSkippable(button) {
-        if (!button.classList.contains('is-labeled') || button.classList.contains('is-collapsing')) return;
-        if (!shouldSkip(button)) return;
-        forget(button);
-        visibilityObserver?.unobserve(button);
-        button.dataset.headerHintState = 'done';
-        finish(button);
-    }
-
-    window.addEventListener('rotakip:push-state', event => {
-        if (event.detail?.enabled !== true) return;
-        document.querySelectorAll('[data-header-hint-skip="push-enabled"]').forEach(dismissIfSkippable);
-    });
 
     function reducedMotion() {
         return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -201,7 +166,7 @@
     function prepare(button) {
         if (button.dataset.headerHintState) return;
         const id = button.dataset.headerHint;
-        if (!id || used.has(id) || !('IntersectionObserver' in window) || shouldSkip(button)) {
+        if (!id || used.has(id) || !('IntersectionObserver' in window)) {
             button.dataset.headerHintState = 'done';
             return;
         }

@@ -44,11 +44,11 @@
         return null;
     }
 
-    // Düğme dişli kalır; bildirimlerin açık/kapalı durumu yalnız erişilebilir ad ve ipucunda yer alır.
+    // Zil simgesi değişmez; bildirimlerin açık/kapalı durumu yalnız erişilebilir ad ve ipucunda yer alır.
     function renderNotificationIcon(enabled) {
         const button = elements?.notificationButton;
         if (!button || typeof enabled !== 'boolean') return;
-        const label = enabled ? 'Ayarlar (bildirimler açık)' : 'Ayarlar (bildirimler kapalı)';
+        const label = enabled ? 'Bildirimler (açık)' : 'Bildirimler (kapalı)';
         button.setAttribute('aria-label', label);
         button.title = label;
     }
@@ -59,7 +59,8 @@
             hero: document.getElementById('tesbihatHero'),
             notificationButton: document.getElementById('tesbihatNotificationButton'),
             currentName: document.getElementById('tesbihatHeroCurrent'),
-            locationName: document.getElementById('tesbihatCurrentLocation'),
+            // Kartın üstündeki konum düğmesi ve karttaki konum adı.
+            locationNames: document.querySelectorAll('.tesbihat-view[data-view="home"] [data-current-location], #tesbihatCurrentLocation'),
             countdownLabel: document.getElementById('tesbihatCountdownLabel'),
             countdownMain: document.getElementById('tesbihatCountdownMain'),
             countdownSeconds: document.getElementById('tesbihatCountdownSeconds'),
@@ -122,7 +123,8 @@
         elements.hero.dataset.period = periodKey;
         // Başlık şu anki vakittir; geri sayım bu vaktin bitmesine (sıradaki vakte) kalan süreyi gösterir.
         elements.currentName.textContent = schedule ? schedule.current.label : 'Namaz Vakitleri';
-        elements.locationName.textContent = ns.formatLocation(location) || 'Konum seçilmedi';
+        const locationName = ns.formatLocation(location) || 'Konum seçilmedi';
+        elements.locationNames.forEach(item => { item.textContent = locationName; });
         elements.gregorianDate.textContent = gregorianFormatter.format(new Date());
         elements.hijriDate.textContent = formatHijriDate();
         renderCountdown(schedule);
@@ -247,7 +249,7 @@
         }
     }
 
-    // Bildirimler bölümü OneSignal içeriği hazır olana kadar gizlidir (SDK engellenirse hiç görünmez). SDK önce yazıyı,
+    // OneSignal içeriği hazır olana kadar panelde bir açıklama durur (SDK engellenirse açıklama kalır). SDK önce yazıyı,
     // sonra düğmeyi eklediği için düğme beklenir. Panel o sırada açıksa bölüm yumuşakça açılarak eklenir.
     function revealNotificationsWhenReady(panel) {
         const section = panel.querySelector('[data-notification-section]');
@@ -255,6 +257,8 @@
         const observer = new MutationObserver(() => {
             if (!container.querySelector('button')) return;
             observer.disconnect();
+            window.clearTimeout(panelStatusTimer);
+            panel.querySelector('[data-notification-status]').hidden = true;
             section.classList.toggle('is-entering', !panel.hidden && !prefersReducedMotion());
             section.hidden = false;
         });
@@ -280,21 +284,13 @@
         notificationPanel.innerHTML = `
             <div class="tesbihat-dialog tesbihat-notification-dialog" role="dialog" aria-modal="true" aria-labelledby="tesbihatNotificationTitle">
                 <div class="tesbihat-notification-dialog-header">
-                    <h2 id="tesbihatNotificationTitle">Ayarlar</h2>
+                    <h2 id="tesbihatNotificationTitle">Bildirimler</h2>
                     <button type="button" class="tesbihat-notification-close" data-notification-close aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <div class="tesbihat-notification-body">
-                    <h4>Konum</h4>
-                    <button type="button" class="tesbihat-panel-location" data-open-location>
-                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                        <span class="tesbihat-panel-location-text"><strong data-location-name></strong><small>Namaz vakitleri bu konuma göre gösterilir</small></span>
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                    </button>
+                    <p class="tesbihat-panel-status" data-notification-status role="status">Bildirimler hazırlanıyor…</p>
                     <div class="tesbihat-panel-notifications" data-notification-section hidden>
-                        <div>
-                            <h4>Bildirimler</h4>
-                            <div class="onesignal-customlink-container"></div>
-                        </div>
+                        <div class="onesignal-customlink-container"></div>
                     </div>
                 </div>
             </div>
@@ -304,19 +300,18 @@
                 closeNotificationPanel();
                 return;
             }
-            if (event.target.closest('[data-open-location]')) {
-                closeNotificationPanel();
-                ns.navigate({ view: 'location' });
-                return;
-            }
             if (event.target.closest('[data-local-notification-toggle]')) toggleLocalNotifications();
         });
-        // Uygulamada web push çalışmaz; yerel bildirim eklentisi olmayan eski sürümlerde panelde yalnız konum kalır.
+        // Uygulamada web push çalışmaz; yerel bildirim eklentisi olmayan eski sürümlerde güncelleme önerilir.
+        const status = notificationPanel.querySelector('[data-notification-status]');
         if (getLocalNotifications()) {
+            status.hidden = true;
             renderLocalNotificationContent(notificationPanel.querySelector('.onesignal-customlink-container'));
             notificationPanel.querySelector('[data-notification-section]').hidden = false;
         } else if (!window.isNativeApp?.()) {
             revealNotificationsWhenReady(notificationPanel);
+        } else {
+            status.textContent = 'Bildirim almak için RoTaKip uygulamasını güncelleyin.';
         }
         document.body.appendChild(notificationPanel);
         return notificationPanel;
@@ -329,6 +324,8 @@
     }
 
     const PANEL_CLOSE_MS = 220;
+    const PANEL_STATUS_WAIT_MS = 10000;
+    let panelStatusTimer = 0;
     let panelCloseToken = 0;
 
     function prefersReducedMotion() {
@@ -342,13 +339,18 @@
         panelCloseToken += 1;
         panel.classList.remove('is-closing');
         if (getLocalNotifications()) updateLocalNotificationToggle();
-        panel.querySelector('[data-location-name]').textContent = ns.formatLocation(ns.schedule.snapshot().location) || 'Konum seçin';
         panel.querySelector('.tesbihat-notification-body').scrollTop = 0;
         panel.hidden = false;
         document.addEventListener('keydown', onNotificationKeyDown, true);
         panel.querySelector('[data-notification-close]').focus({ preventScroll: true });
         // Panel açıldığında SDK'nın boşta beklemesi gerekmez; zaten yüklenmişse bu çağrı etkisizdir.
         if (typeof window.loadOneSignalDeferred === 'function') window.loadOneSignalDeferred();
+        const status = panel.querySelector('[data-notification-status]');
+        if (status.hidden || window.isNativeApp?.()) return;
+        window.clearTimeout(panelStatusTimer);
+        panelStatusTimer = window.setTimeout(() => {
+            status.textContent = 'Bildirimler bu tarayıcıda açılamadı. Reklam engelleyici kullanıyorsanız RoTaKip için kapatıp sayfayı yenileyin.';
+        }, PANEL_STATUS_WAIT_MS);
     }
 
     // Kapanış: arka plan solar, pencere hafifçe aşağı kayarak kaybolur; sonra `hidden` verilir.
@@ -382,8 +384,8 @@
     function bindEvents() {
         elements.view.addEventListener('click', event => {
             if (event.target.closest('#tesbihatNotificationButton')) {
-                // Uygulamanın yeni sürümünde dişli Ayarlar sayfasını açar (tesbihat-settings.js);
-                // web sitesinde ve eski sürümlerde Ayarlar paneli açılır. Konum ikisinden de, üst karttaki addan da değiştirilir.
+                // Uygulamanın yeni sürümünde Bildirimler sayfasını açar (tesbihat-settings.js);
+                // web sitesinde ve eski sürümlerde Bildirimler paneli açılır.
                 if (ns.settings?.isAvailable()) ns.navigate({ view: 'settings' });
                 else openNotificationPanel();
                 return;
@@ -392,7 +394,7 @@
                 toggleExtraTimes();
                 return;
             }
-            if (event.target.closest('[data-open-location]')) ns.navigate({ view: 'location', from: 'home' });
+            if (event.target.closest('[data-open-location]')) ns.navigate({ view: 'location' });
         });
 
         ns.schedule.subscribe((reason, detail) => {

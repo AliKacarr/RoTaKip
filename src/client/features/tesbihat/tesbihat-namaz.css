@@ -1,0 +1,388 @@
+/* Tesbihat › 5te5 Namaz (tesbihat-namaz.js): üst menüdeki düğme ve alttan açılan panel. */
+
+/* --- Halka (üst menü düğmesi ve son 7 gün): beş vakit için beş yay, ortasında kılınan sayısı --- */
+.tesbihat-namaz-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #2b67c4;
+    font-style: normal;
+}
+
+.tesbihat-namaz-ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.tesbihat-namaz-ring path {
+    fill: none;
+    stroke: #c9d8f0;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+}
+
+/* Kılınan vaktin yayı: dolarak gelir, boşalarak gider. Uçları yuvarlak olduğundan boşken nokta kalmasın diye saydamlaşır. */
+.tesbihat-namaz-ring .tesbihat-namaz-arc {
+    stroke: #1a9948;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition: stroke-dashoffset 0.45s ease-out, opacity 0.12s ease 0.33s;
+}
+
+.tesbihat-namaz-ring .tesbihat-namaz-arc.is-prayed {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 0.45s ease-out, opacity 0.12s ease;
+}
+
+.tesbihat-namaz-ring b {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tesbihat-namaz-ring .fa-check {
+    color: #1a9948;
+    font-size: 13px;
+}
+
+/* --- Üst menü düğmesi: halkanın kendisidir; ayrı kenarlığı, zemini ve toplanan yazısı yoktur.
+   Boyutu öteki üst menü düğmeleriyle aynıdır (shared/page-header.css) --- */
+.tesbihat-page .tesbihat-namaz-button {
+    border: 0;
+    background: transparent;
+}
+
+.tesbihat-page .tesbihat-namaz-button .tesbihat-namaz-ring {
+    width: 100%;
+    height: 100%;
+}
+
+.tesbihat-namaz-button .tesbihat-namaz-ring path {
+    stroke-width: 2.8;
+}
+
+.tesbihat-namaz-button .tesbihat-namaz-ring b,
+.tesbihat-namaz-button .tesbihat-namaz-ring .fa-check {
+    font-size: 16px;
+}
+
+/* Dokunmatik ekranda dokunuştan sonra koyu kalmasın. */
+@media (hover: hover) {
+    .tesbihat-namaz-button:hover .tesbihat-namaz-ring path:not(.tesbihat-namaz-arc) {
+        stroke: #a9c2ea;
+    }
+}
+
+/* --- Panel --- */
+.tesbihat-tool-sheet.is-namaz {
+    --section-color: #2b67c4;
+}
+
+/* Panel namaz listesi kadar açılır: ayar kutusunun yalnız üst kenarı görünür (yazısı yarım kesilmez),
+   tamamı kaydırınca gelir. */
+.tesbihat-tool-sheet.is-namaz .rk-sheet-body {
+    max-height: 456px;
+}
+
+.tesbihat-tool-sheet.is-namaz .rk-sheet-body,
+.tesbihat-tool-sheet.is-namaz .rk-sheet-body * {
+    box-sizing: border-box;
+}
+
+.tesbihat-tool-sheet.is-namaz .rk-sheet-body button {
+    font-family: inherit;
+}
+
+.tesbihat-tool-sheet.is-namaz .rk-sheet-body button:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 2px;
+}
+
+.tesbihat-namaz-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 6px;
+}
+
+.tesbihat-namaz-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px 0 9px;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    color: #5b6472;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.tesbihat-namaz-day .tesbihat-namaz-ring {
+    width: 34px;
+    height: 34px;
+}
+
+.tesbihat-namaz-day[aria-pressed="true"] {
+    border-color: #9dbbea;
+    color: #1f56ad;
+    background: #f0f5ff;
+}
+
+.tesbihat-namaz-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    margin: 14px 2px 8px;
+}
+
+.tesbihat-namaz-head strong {
+    color: #111;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.tesbihat-namaz-head span {
+    color: #5b6472;
+    font-size: 14px;
+}
+
+.tesbihat-namaz-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    list-style: none;
+}
+
+.tesbihat-namaz-row {
+    display: flex;
+    align-items: center;
+    background: #fff;
+}
+
+.tesbihat-namaz-row + .tesbihat-namaz-row {
+    border-top: 1px solid #eef2f7;
+}
+
+.tesbihat-namaz-row.is-prayed {
+    background: #f1faf4;
+}
+
+.tesbihat-namaz-mark {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 60px;
+    padding: 9px 14px;
+    border: 0;
+    color: #111;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tesbihat-tool-sheet.is-namaz .rk-sheet-body .tesbihat-namaz-mark:focus-visible {
+    outline-offset: -3px;
+    border-radius: 14px;
+}
+
+.tesbihat-namaz-mark:disabled {
+    cursor: default;
+}
+
+.tesbihat-namaz-name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tesbihat-namaz-name strong {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.tesbihat-namaz-name strong span {
+    margin-left: 6px;
+    color: #5b6472;
+    font-size: 15px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesbihat-namaz-name small {
+    color: #5b6472;
+    font-size: 14px;
+}
+
+.tesbihat-namaz-mark:disabled .tesbihat-namaz-name strong {
+    color: #5b6472;
+}
+
+/* Sağdaki işaretleme düğmesi: boşken "○ Kıldım", basılınca dolu yeşil "✓ Kıldım". "Kılmadım" yazılmaz; düğme gibi
+   durduğundan "kılmadım diye işaretle" sanılıyordu. Ölçüsü iki hâlde aynıdır. Satırın tamamı da dokunulabilir. */
+.tesbihat-namaz-check {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 40px;
+    margin-left: auto;
+    padding: 0 15px 0 9px;
+    border: 1.5px solid #9dbbea;
+    border-radius: 999px;
+    color: #1f56ad;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: transform 0.12s ease;
+}
+
+.tesbihat-namaz-check > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #9dbbea;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 12px;
+}
+
+.tesbihat-namaz-row.is-prayed .tesbihat-namaz-check {
+    border-color: #14803b;
+    color: #fff;
+    background: #14803b;
+}
+
+.tesbihat-namaz-row.is-prayed .tesbihat-namaz-check > span {
+    border-color: #fff;
+    color: #14803b;
+    background: #fff;
+}
+
+/* Dokunma efektleri. Liste her değişiklikte yeniden çizildiğinden geçiş (transition) yerine, yalnız az önce dokunulan
+   satıra (.is-changed) eski hâlden başlayan animasyon verilir. */
+.tesbihat-namaz-mark:active:not(:disabled) .tesbihat-namaz-check {
+    transform: scale(0.94);
+}
+
+.tesbihat-namaz-row.is-changed {
+    animation: tesbihat-namaz-row-off 0.3s ease-out;
+}
+
+.tesbihat-namaz-row.is-changed .tesbihat-namaz-check {
+    animation: tesbihat-namaz-check-off 0.3s ease-out;
+}
+
+.tesbihat-namaz-row.is-changed.is-prayed {
+    animation-name: tesbihat-namaz-row-on;
+}
+
+.tesbihat-namaz-row.is-changed.is-prayed .tesbihat-namaz-check {
+    animation: tesbihat-namaz-check-on 0.3s ease-out;
+}
+
+.tesbihat-namaz-row.is-changed.is-prayed .tesbihat-namaz-check .fa-check {
+    animation: tesbihat-namaz-tick 0.3s ease-out both;
+}
+
+@keyframes tesbihat-namaz-row-on {
+    from { background: #fff; }
+}
+
+@keyframes tesbihat-namaz-row-off {
+    from { background: #f1faf4; }
+}
+
+@keyframes tesbihat-namaz-check-on {
+    from { border-color: #9dbbea; color: #1f56ad; background: #fff; transform: scale(0.94); }
+}
+
+@keyframes tesbihat-namaz-check-off {
+    from { border-color: #14803b; color: #fff; background: #14803b; transform: scale(0.94); }
+}
+
+@keyframes tesbihat-namaz-tick {
+    from { opacity: 0; transform: scale(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-namaz-row.is-changed,
+    .tesbihat-namaz-row.is-changed .tesbihat-namaz-check,
+    .tesbihat-namaz-row.is-changed .tesbihat-namaz-check .fa-check {
+        animation: none !important;
+    }
+
+    .tesbihat-namaz-ring .tesbihat-namaz-arc {
+        transition: none !important;
+    }
+
+    .tesbihat-namaz-mark:active:not(:disabled) .tesbihat-namaz-check {
+        transform: none;
+    }
+}
+
+.tesbihat-namaz-waiting {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: #5b6472;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.tesbihat-namaz-options {
+    margin: 14px 0 0;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    list-style: none;
+}
+
+.tesbihat-namaz-options li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 14px;
+}
+
+.tesbihat-namaz-options li + li {
+    border-top: 1px solid #e2e8f0;
+}
+
+.tesbihat-namaz-options li > span {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.tesbihat-namaz-options li strong {
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tesbihat-namaz-options li small {
+    color: #5b6472;
+    font-size: 14px;
+    line-height: 1.4;
+}

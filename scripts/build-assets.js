@@ -125,12 +125,15 @@ const bundles = {
   },
   tesbihat: {
     sourceRoot: path.join(clientSourcePath, 'features', 'tesbihat'),
-    css: ['../../shared/bottom-sheet.css', 'tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'tesbihat-tools.css', 'tesbihat-tool-page.css', 'tesbihat-zikirmatik.css', 'tesbihat-kible.css', 'tesbihat-imsakiye.css', 'tesbihat-camiler.css', 'tesbihat-dini-gunler.css', 'tesbihat-kazalar.css', 'tesbihat-asri-serifler.css', 'location-picker.css', 'tesbihat-reader.css', 'tesbihat-settings.css', '../../shared/share-studio.css'],
+    css: ['../../shared/bottom-sheet.css', 'tesbihat-base.css', 'tesbihat-home.css', 'tesbihat-daily.css', 'tesbihat-tools.css', 'tesbihat-tool-page.css', '../../shared/prayer-log.css', 'tesbihat-namaz.css', 'tesbihat-zikirmatik.css', 'tesbihat-kible.css', 'tesbihat-imsakiye.css', 'tesbihat-camiler.css', 'tesbihat-dini-gunler.css', 'tesbihat-kazalar.css', 'tesbihat-asri-serifler.css', 'location-picker.css', 'tesbihat-reader.css', 'tesbihat-settings.css', '../../shared/book-cover.css', '../../shared/share-studio.css'],
     // Günün Ayeti kartının paylaşım görseli ve penceresi Tefekkür ile ortaktır (shared/quote-card.js, share-studio.js).
     js: [
       '../../shared/quote-card.js',
       '../../shared/share-studio.js',
       '../../shared/bottom-sheet.js',
+      '../../shared/book-cover.js',
+      // 5te5 Namaz kaydı Kitaplık'taki Tesbihat kitabıyla ortaktır (shared/prayer-log.js).
+      '../../shared/prayer-log.js',
       'tesbihat-utils.js',
       'tesbihat-store.js',
       'prayer-schedule.js',
@@ -138,6 +141,7 @@ const bundles = {
       'tesbihat-daily.js',
       'location-picker.js',
       'tesbihat-reader.js',
+      'tesbihat-shortcut.js',
       'tesbihat-settings.js',
       'tesbihat-health.js',
       'tesbihat-zikirmatik.js',
@@ -149,6 +153,7 @@ const bundles = {
       'tesbihat-dini-gunler.js',
       'tesbihat-kazalar-data.js',
       'tesbihat-kazalar.js',
+      'tesbihat-namaz.js',
       'tesbihat-asri-serifler.js',
       'tesbihat-tab.js'
     ]
@@ -215,12 +220,12 @@ const bundles = {
   articles: {
     sourceRoot: clientSourcePath,
     css: [
-      'shared/bottom-sheet.css', 'shared/book-cover.css', 'features/articles/articles.css', 'features/articles/books.css', 'features/articles/book-kuran.css',
+      'shared/bottom-sheet.css', 'shared/book-cover.css', 'shared/prayer-log.css', 'features/articles/articles.css', 'features/articles/books.css', 'features/articles/book-kuran.css',
       'features/articles/book-tools.css', 'features/articles/book-autoscroll.css', 'features/articles/book-icons.css', 'features/articles/book-drawer.css',
       'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-menu.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css', 'features/articles/book-media.css'
     ],
     js: [
-      'shared/bottom-sheet.js', 'shared/book-cover.js', 'features/articles/book-downloads.js',
+      'shared/bottom-sheet.js', 'shared/book-cover.js', 'shared/prayer-log.js', 'features/articles/book-downloads.js',
       'features/articles/book-glossary-data.js', 'features/articles/book-ibare.js', 'features/articles/book-glossary.js',
       'features/articles/book-collections.js', 'features/articles/book-drawer.js', 'features/articles/book-selection.js',
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-pinch.js', 'features/articles/book-search-sheet.js',

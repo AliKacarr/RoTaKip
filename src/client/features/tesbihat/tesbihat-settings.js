@@ -1,6 +1,7 @@
-// Tesbihat › Bildirim ayarları (/tesbihat?bildirimler): yalnız Android uygulamasında.
-// Konum, sorun giderme, bildirim çubuğu, günlük içerikler (günün hadisi / ayeti / vecizesi; shared/native-notifications.js),
-// vakitten önce ve vakit girince uyarılar (dakika + ses) ve ana ekran aracı. Yerel taraf mobile/…/PrayerAlerts.java,
+// Tesbihat › Bildirimler (/tesbihat?bildirimler): yalnız Android uygulamasında.
+// Sorun giderme, bildirim çubuğu, günlük içerikler (günün hadisi / ayeti / vecizesi; shared/native-notifications.js),
+// vakitten önce ve vakit girince uyarılar (dakika + ses); altta kapalı duran iki açılır panel: Ana ekran araçları ve
+// Kitap kısayolları. Yerel taraf mobile/…/PrayerAlerts.java,
 // PrayerStatusBar.java ve PrayerWidget*.java; köprü native-app.js window.RoTaKipPrayerWidget.
 // Uygulamada zil bu sayfayı açar (tesbihat-home.js); web sitesinde ve eski uygulama sürümlerinde zil paneli kalır.
 (function () {
@@ -26,12 +27,16 @@
     const HOLD_REPEAT_MS = 90;
     const HOLD_FAST_REPEAT_MS = 40;
     const PERMISSION_MESSAGE = 'Bildirim izni verilmedi. Ayarlar › Uygulamalar › RoTaKip › Bildirimler bölümünden izin verebilirsiniz.';
-    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'content', 'theme', 'size', 'preview'];
+    const FOCUS_KEYS = ['action', 'kind', 'vakit', 'content', 'theme', 'size', 'panel', 'preview'];
 
     let root = null;
     let state = null;
     let busy = false;
     let bound = false;
+    // Kısayol kartında seçili kitap (tesbihat-shortcut.js prepare); null: Tesbihat. Sayfa her açılışta Tesbihat'la başlar.
+    let shortcutBook = null;
+    // Açık açılır paneller ('widgets', 'shortcuts'); sayfa her açılışta ikisi de kapalı başlar.
+    const openPanels = new Set();
 
     function bridge() {
         return window.RoTaKipPrayerWidget || null;
@@ -62,26 +67,6 @@
             ns.health?.summary().catch(() => null) ?? null
         ]);
         state = { alerts, statusBar, pin, health };
-    }
-
-    // Namaz vakitlerinin konumu: satır il/ilçe seçimini açar (location-picker.js), seçimden sonra bu sayfaya dönülür.
-    function locationHtml() {
-        const name = ns.formatLocation(ns.schedule.snapshot().location) || 'Konum seçin';
-        return `
-            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsLocationTitle">
-                <h5 id="tesbihatSettingsLocationTitle">Konum</h5>
-                <div class="tesbihat-settings-card">
-                    <button type="button" class="tesbihat-settings-row tesbihat-settings-slot tesbihat-health-link" data-action="location">
-                        <i class="fa-solid fa-location-dot tesbihat-health-link-icon" aria-hidden="true"></i>
-                        <span class="tesbihat-settings-text">
-                            <span class="tesbihat-settings-name">${escapeHtml(name)}</span>
-                            <span class="tesbihat-settings-sub">Namaz vakitleri bu konuma göre gösterilir</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </section>
-        `;
     }
 
     // Sorun giderme sayfasına giden satır (tesbihat-health.js); yalnız onu bilen uygulama sürümlerinde.
@@ -183,20 +168,12 @@
 
     // Ana ekran araçları (yalnız uygulamada). Namaz vakti araçlarının düğmeleri, ana ekran ızgarası gibi bir zemin
     // üstünde eklenecek aracın gerçek şeklinde durur (Kare 2×2, Mini kare 1×1, Şerit 4×1; boş hücreler kesik çizgili).
-    // Tefekkür araçları (4×2), Zikirmatik (2×2 ve 1×1), Alışkanlıklarım ve Tesbihat kısayolu ayrı bölümlerdedir. Alanları
+    // Tefekkür araçları (4×2), Zikirmatik (2×2 ve 1×1) ve Alışkanlıklarım ayrı bölümlerdedir. Alanları
     // (mini, tefekkur, zikirmatik, zikirmatikMini, habit, shortcut) status() döndürmeyen eski derlemelerde ilgili düğme çizilmez.
     function widgetHtml() {
         const pin = state.pin;
-        if (!pin) return '';
         if (!pin.canPin) {
-            return `
-                <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsWidgetTitle">
-                    <h5 id="tesbihatSettingsWidgetTitle">Ana ekran araçları</h5>
-                    <div class="tesbihat-settings-card tesbihat-settings-card-padded">
-                        <p class="tesbihat-settings-sub">Ana ekranda boş bir yere uzun basın, Araçlar listesinden RoTaKip'i seçin.</p>
-                    </div>
-                </section>
-            `;
+            return '<p class="tesbihat-settings-sub">Ana ekranda boş bir yere uzun basın, Araçlar listesinden RoTaKip\'i seçin.</p>';
         }
         const slot = '<span class="tesbihat-widget-slot" aria-hidden="true"></span>';
         return `
@@ -214,8 +191,61 @@
             ${'tefekkur' in pin ? tefekkurWidgetsHtml() : ''}
             ${'zikirmatik' in pin ? zikirmatikWidgetHtml('zikirmatikMini' in pin) : ''}
             ${'habit' in pin ? habitWidgetHtml() : ''}
-            ${'shortcut' in pin ? shortcutHtml() : ''}
         `;
+    }
+
+    // Açılır panel: başlık satırı içeriği açıp kapatır.
+    function panelHtml({ key, icon, title, description, content }) {
+        const open = openPanels.has(key);
+        const id = `tesbihatSettingsPanel-${key}`;
+        return `
+            <section class="tesbihat-settings-card tesbihat-settings-panel${open ? ' is-open' : ''}">
+                <h5>
+                    <button type="button" class="tesbihat-settings-row tesbihat-settings-panel-toggle" data-action="panel" data-panel="${key}" aria-expanded="${open}" aria-controls="${id}">
+                        <i class="fa-solid ${icon}" aria-hidden="true"></i>
+                        <span class="tesbihat-settings-text">
+                            <span class="tesbihat-settings-name">${title}</span>
+                            <span class="tesbihat-settings-sub">${description}</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                </h5>
+                <div id="${id}" class="tesbihat-settings-panel-body" ${open ? '' : 'hidden'}>${content}</div>
+            </section>
+        `;
+    }
+
+    function toolPanelsHtml() {
+        const pin = state.pin;
+        if (!pin) return '';
+        const widgets = panelHtml({
+            key: 'widgets',
+            icon: 'fa-table-cells-large',
+            title: 'Ana ekran araçları',
+            description: 'Namaz vakti, Tefekkür, Zikirmatik…',
+            content: widgetHtml()
+        });
+        if (!pin.canPin || !('shortcut' in pin)) return widgets;
+        return widgets + panelHtml({
+            key: 'shortcuts',
+            icon: 'fa-book-bookmark',
+            title: 'Kitap kısayolları',
+            description: 'Seçtiğiniz kitabı ana ekrandan açın',
+            content: shortcutHtml()
+        });
+    }
+
+    function togglePanel(control) {
+        const { panel } = control.dataset;
+        const open = !openPanels.has(panel);
+        if (open) openPanels.add(panel);
+        else openPanels.delete(panel);
+        const section = control.closest('.tesbihat-settings-panel');
+        section.classList.toggle('is-open', open);
+        section.querySelector('.tesbihat-settings-panel-body').hidden = !open;
+        control.setAttribute('aria-expanded', String(open));
+        // Sayfanın sonunda açılan panelin içeriği ekranın altında kalmasın.
+        if (open) section.scrollIntoView({ block: 'nearest', behavior: ns.prefersReducedMotion() ? 'auto' : 'smooth' });
     }
 
     function widgetTile(size, name, cells, modifier = 'is-kare') {
@@ -331,23 +361,48 @@
         `;
     }
 
-    // Tesbihat kısayolu (TesbihatShortcut.java): uygulama simgesi gibi durur, klasöre konabilir.
+    // Kısayol (TesbihatShortcut.java, BookShortcut.java): uygulama simgesi gibi durur, klasöre konabilir. Baştan Tesbihat
+    // seçilidir; "Değiştir" Kitaplık'taki kitapları açar (tesbihat-shortcut.js). Kitap kısayolunu bilmeyen eski
+    // derlemelerde (status() bookShortcut döndürmez) seçim çizilmez.
     function shortcutHtml() {
-        return `
-            <section class="tesbihat-settings-group" aria-labelledby="tesbihatSettingsShortcutTitle">
-                <h5 id="tesbihatSettingsShortcutTitle">Kısayol</h5>
-                <div class="tesbihat-settings-card">
-                    <button type="button" class="tesbihat-shortcut-row" data-action="pin" data-size="tesbihat">
-                        <img class="tesbihat-shortcut-icon" src="/images/tesbihat-kisayol.png" alt="" width="48" height="48">
-                        <span class="tesbihat-settings-text">
-                            <span class="tesbihat-settings-name">Tesbihat</span>
-                            <span class="tesbihat-settings-sub">Vaktin tesbihatını açar</span>
-                        </span>
-                        <span class="tesbihat-shortcut-add">Ekle</span>
-                    </button>
-                </div>
-            </section>
+        const book = shortcutBook;
+        const content = `
+            <img class="tesbihat-shortcut-icon" src="${book ? book.tile : '/images/tesbihat-kisayol.png'}" alt="" width="48" height="48">
+            <span class="tesbihat-settings-text">
+                <span class="tesbihat-settings-name">${book ? escapeHtml(book.title) : 'Tesbihat'}</span>
+                <span class="tesbihat-settings-sub">${book ? 'Kaldığınız yerden açar' : 'Vaktin tesbihatını açar'}</span>
+                ${state.pin.bookShortcut ? '<span class="tesbihat-shortcut-change">Değiştir <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>' : ''}
+            </span>
         `;
+        const row = state.pin.bookShortcut
+            ? `
+                    <div class="tesbihat-shortcut-row">
+                        <button type="button" class="tesbihat-shortcut-pick" data-action="shortcut-pick" aria-haspopup="dialog">${content}</button>
+                        <button type="button" class="tesbihat-shortcut-add" data-action="pin" data-size="${book ? 'kitap' : 'tesbihat'}" aria-label="${book ? escapeHtml(book.title) : 'Tesbihat'} kısayolunu ekle">Ekle</button>
+                    </div>`
+            : `
+                    <button type="button" class="tesbihat-shortcut-row" data-action="pin" data-size="tesbihat">
+                        ${content}
+                        <span class="tesbihat-shortcut-add">Ekle</span>
+                    </button>`;
+        return `<div class="tesbihat-settings-card">${row}
+                </div>`;
+    }
+
+    function pickShortcut() {
+        ns.shortcut.openPicker({
+            selectedSlug: shortcutBook?.slug || null,
+            async onSelect(book) {
+                try {
+                    shortcutBook = book ? await ns.shortcut.prepare(book) : null;
+                } catch (error) {
+                    console.warn('Kısayol ikonu çizilemedi:', error);
+                    ns.toast('Kitap seçilemedi. Lütfen tekrar deneyin.', 'error');
+                    return;
+                }
+                draw();
+            }
+        });
     }
 
     function draw() {
@@ -358,7 +413,6 @@
             ? FOCUS_KEYS.map(key => focused.dataset[key] || '').join('|')
             : null;
         root.innerHTML = `
-            ${locationHtml()}
             ${healthHtml()}
             ${statusBarHtml()}
             ${dailyHtml()}
@@ -370,7 +424,7 @@
                 <h5 id="tesbihatSettingsAtTitle">Vakit girince uyar</h5>
                 <div class="tesbihat-settings-card">${alertRowsHtml('vakit')}</div>
             </section>
-            ${widgetHtml()}
+            ${toolPanelsHtml()}
         `;
         if (!focusKey) return;
         const target = Array.from(root.querySelectorAll('[data-action]')).find(element => (
@@ -733,6 +787,11 @@
     }
 
     async function pin(size) {
+        if (size === 'kitap') {
+            const { slug, title, icon } = shortcutBook;
+            if (!await bridge().pin(size, { slug, title, icon })) ns.toast('Kısayol eklenemedi. Lütfen tekrar deneyin.', 'error');
+            return;
+        }
         const requested = await bridge().pin(size);
         if (!requested) {
             ns.toast('Telefonunuz aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip\'i seçin.', 'error');
@@ -745,7 +804,7 @@
         const { action, kind, theme, size } = control.dataset;
         const vakit = VAKITS.find(item => item.key === control.dataset.vakit);
         if (action === 'daily') toggleDaily(control.dataset.content, flipSwitch(control));
-        else if (action === 'location') ns.navigate({ view: 'location' });
+        else if (action === 'panel') togglePanel(control);
         else if (action === 'health') ns.navigate({ view: 'health' });
         else if (action === 'alert' && vakit) {
             saveAlert({ kind, vakit: vakit.key, enabled: flipSwitch(control) });
@@ -753,6 +812,7 @@
         else if (action === 'sound' && vakit) openSound(kind, vakit);
         else if (action === 'statusbar') setStatusBar({ enabled: flipSwitch(control) });
         else if (action === 'statusbar-theme' && control.getAttribute('aria-checked') !== 'true') setStatusBar({ theme });
+        else if (action === 'shortcut-pick') pickShortcut();
         else if (action === 'pin') pin(size);
     }
 
@@ -785,6 +845,8 @@
                 return;
             }
             setupAsked = false;
+            shortcutBook = null;
+            openPanels.clear();
             await load();
             draw();
         }

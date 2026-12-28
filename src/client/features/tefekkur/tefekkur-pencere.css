@@ -564,7 +564,7 @@
     box-sizing: border-box;
     min-height: 48px;
     margin: 0;
-    padding: 0 22px 0 16px;
+    padding: 0 22px 0 6px;
     border: 1.5px solid var(--section-color);
     border-radius: 24px;
     color: var(--section-dark);
@@ -576,6 +576,7 @@
 }
 
 .tefekkur-page .tefekkur-pencere-done.is-read {
+    padding-left: 16px;
     border-color: transparent;
     background: var(--section-tint);
     cursor: default;
@@ -586,9 +587,28 @@
     font-size: 22px;
 }
 
+.tefekkur-page .tefekkur-pencere-count {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.tefekkur-page .tefekkur-pencere-count b {
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
 .tefekkur-page .tefekkur-pencere-done svg {
-    width: 24px;
-    height: 24px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     fill: none;
     stroke: color-mix(in srgb, var(--section-color) 25%, #fff);
     stroke-width: 3;
@@ -609,7 +629,7 @@
 .tefekkur-page .tefekkur-pencere-lesson-thumb {
     position: relative;
     flex: 0 0 auto;
-    width: 112px;
+    width: 120px;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: 8px;
@@ -634,7 +654,7 @@
     font-size: 20px;
 }
 
-/* Metnin Kitaplık'taki yeri: ders kartının biçimindedir, küçük resmin yerinde kitabın kapağı (shared/book-cover.css) durur. */
+/* Metnin Kitaplık'taki yeri: ders kartının biçimindedir, küçük resmin yerinde aynı boyda kitabın kapağı (shared/book-cover.css) durur. */
 .tefekkur-page .tefekkur-pencere-source {
     margin-bottom: 18px;
     text-decoration: none;
@@ -642,15 +662,13 @@
 
 .tefekkur-page .tefekkur-pencere-source .tefekkur-pencere-lesson-thumb {
     display: flex;
+    align-items: center;
     justify-content: center;
-    padding: 6px 0;
-    box-sizing: border-box;
-    aspect-ratio: auto;
     background: var(--section-tint);
 }
 
 .tefekkur-page .tefekkur-pencere-source .library-cover {
-    --cover-scale: 0.23;
+    --cover-scale: 0.185;
 }
 
 .tefekkur-page .tefekkur-pencere-steps {
@@ -743,6 +761,10 @@
     }
 
     .tefekkur-page .tefekkur-pencere-lesson-thumb {
-        width: 96px;
+        width: 108px;
+    }
+
+    .tefekkur-page .tefekkur-pencere-source .library-cover {
+        --cover-scale: 0.165;
     }
 }

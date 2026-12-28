@@ -87,3 +87,7 @@ test('import-otuz-uc-pencere: sayfa sonunda bölünen cümle birleşir, hâşiye
   assert.deepEqual(built.items.map(({ no, pencere: window_, videoId, baslik, etiket }) => [no, window_, videoId, baslik, etiket]), [[1, 1, 'a', 'Ders', '1. Pencere, 1. ders'], [2, 2, 'c', 'İki', '2. Pencere']]);
   assert.deepEqual(skipped, ['1. Pencere, 2. ders (b)']);
 });
+
+test('okuma halkasındaki kalan süre bir dakikadan uzunsa dakikayla yazılır', () => {
+  assert.deepEqual([200000, 60000, 59000, 400, 0, -500].map(pencere.countText), ['3:20', '1:00', '59', '1', '', '']);
+});

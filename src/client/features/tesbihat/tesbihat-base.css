@@ -256,17 +256,9 @@
     -webkit-overflow-scrolling: touch;
 }
 
-.tesbihat-notification-body h4 {
-    margin: 0 0 8px;
-    color: #5b6472;
-    font-size: 14px;
-    font-weight: 700;
-}
-
 .tesbihat-panel-notifications:not([hidden]) {
     display: grid;
     grid-template-rows: 1fr;
-    margin-top: 20px;
 }
 
 .tesbihat-panel-notifications > div {
@@ -284,66 +276,15 @@
 }
 
 @keyframes tesbihat-panel-section-in {
-    from { grid-template-rows: 0fr; margin-top: 0; opacity: 0; }
-    to { grid-template-rows: 1fr; margin-top: 20px; opacity: 1; }
+    from { grid-template-rows: 0fr; opacity: 0; }
+    to { grid-template-rows: 1fr; opacity: 1; }
 }
 
-/* Ayarlar panelindeki konum satırı; uygulamadaki Ayarlar sayfasının satırlarıyla aynı görünür (tesbihat-settings.css). */
-.tesbihat-panel-location {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    min-height: 60px;
+.tesbihat-panel-status {
     margin: 0;
-    padding: 12px 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    color: #111;
-    background: #fff;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    box-sizing: border-box;
-    transition: background 0.2s ease;
-}
-
-.tesbihat-panel-location:hover,
-.tesbihat-panel-location:active {
-    background: #f5f8ff;
-}
-
-.tesbihat-panel-location:focus-visible {
-    outline: 3px solid #4b87e4;
-    outline-offset: -3px;
-}
-
-.tesbihat-panel-location > i {
-    flex: 0 0 auto;
-    color: #94a3b8;
-}
-
-.tesbihat-panel-location > .fa-location-dot {
-    color: #2b67c4;
-    font-size: 20px;
-}
-
-.tesbihat-panel-location-text {
-    display: grid;
-    flex: 1 1 auto;
-    gap: 4px;
-    min-width: 0;
-}
-
-.tesbihat-panel-location-text strong {
-    font-size: 17px;
-    font-weight: 600;
-}
-
-.tesbihat-panel-location-text small {
     color: #5b6472;
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 16px;
+    line-height: 1.5;
 }
 
 .tesbihat-notification-dialog-header {

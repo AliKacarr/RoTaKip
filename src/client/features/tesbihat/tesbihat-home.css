@@ -1,3 +1,59 @@
+/* Kartın üstünde yan yana iki düğme: solda konum (kalan genişliği alır, uzun ad kısalır), sağda Bildirimler. */
+.tesbihat-page .tesbihat-quick-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tesbihat-page .tesbihat-quick-action {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 8px 14px;
+    border: 1.5px solid #9dbbea;
+    border-radius: 14px;
+    color: #24446f;
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+.tesbihat-page .tesbihat-quick-action:hover,
+.tesbihat-page .tesbihat-quick-action:active {
+    background: var(--tb-tint-soft);
+}
+
+.tesbihat-page .tesbihat-quick-action:focus-visible {
+    outline: 3px solid var(--tb-primary-light);
+    outline-offset: 2px;
+}
+
+.tesbihat-page .tesbihat-quick-action i {
+    flex: 0 0 auto;
+    color: var(--tb-primary);
+}
+
+.tesbihat-page .tesbihat-quick-action span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tesbihat-page .tesbihat-quick-action .fa-chevron-right {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.75;
+}
+
 .tesbihat-page .tesbihat-hero {
     --hero-gradient: linear-gradient(135deg, #2b67c4 0%, #4b87e4 100%);
     --hero-shadow: rgba(43, 103, 196, 0.16);
@@ -102,7 +158,7 @@
     opacity: 0.75;
 }
 
-/* Başlık rozeti ve zil, ana sayfadaki mavi hero ile aynı tonu kullanır. */
+/* Başlıktaki 5te5 Namaz düğmesi, ana sayfadaki mavi hero ile aynı tonu kullanır. */
 .tesbihat-page .app-page-header {
     --ph-accent: var(--tb-primary);
 }

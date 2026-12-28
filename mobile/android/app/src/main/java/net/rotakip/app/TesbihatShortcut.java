@@ -40,12 +40,18 @@ final class TesbihatShortcut {
 
     // Başlatıcının "Ana ekrana ekle" penceresini açar; eklenince TesbihatShortcutPinnedReceiver onay toast'ı gösterir.
     static boolean requestPin(Context context) {
+        return requestPin(context, info(context));
+    }
+
+    // Kitap kısayolları da (BookShortcut) buradan eklenir.
+    static boolean requestPin(Context context, ShortcutInfoCompat shortcut) {
         if (!canPin(context)) return false;
-        Intent pinned = new Intent(context, TesbihatShortcutPinnedReceiver.class);
+        Intent pinned = new Intent(context, TesbihatShortcutPinnedReceiver.class)
+            .putExtra(TesbihatShortcutPinnedReceiver.EXTRA_LABEL, shortcut.getShortLabel().toString());
         PendingIntent callback = PendingIntent.getBroadcast(context, 2, pinned,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try {
-            return ShortcutManagerCompat.requestPinShortcut(context, info(context), callback.getIntentSender());
+            return ShortcutManagerCompat.requestPinShortcut(context, shortcut, callback.getIntentSender());
         } catch (Exception error) {
             return false;
         }

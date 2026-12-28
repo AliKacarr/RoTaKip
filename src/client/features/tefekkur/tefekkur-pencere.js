@@ -49,7 +49,8 @@
         drawn: null,
         glossary: null,
         observer: null,
-        readTimer: 0
+        readTimer: 0,
+        countTimer: 0
     };
 
     // --- Kurallar (birim testlerle doğrulanır) ----------------------------------------------
@@ -346,11 +347,21 @@
         return `<button type="button" class="is-${side}" data-pencere-step="${target}" aria-label="${side === 'prev' ? 'Önceki' : 'Sonraki'}: ${window.escapeHtml(labels.join(', '))}">${side === 'prev' ? icon + text : text + icon}</button>`;
     }
 
-    // Metnin sonundaki "Okudum" düğmesi: halkası asgari okuma süresince dolar; süre dolunca ya da basılınca "Okundu" yazısına döner.
+    // Halkanın içindeki kalan süre: bir dakikadan uzunsa 2:05, kısaysa yalnız saniye.
+    function countText(ms) {
+        const seconds = Math.ceil(ms / 1000);
+        if (seconds <= 0) return '';
+        return seconds < 60 ? String(seconds) : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+
+    // Metnin sonundaki "Okudum" düğmesi: halkası asgari okuma süresince dolar, içinde kalan süre yazar; süre dolunca ya da basılınca "Okundu" yazısına döner.
     function doneHtml(read, words) {
         if (read) return '<p class="tefekkur-pencere-done is-read" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Okundu</p>';
         return `<button type="button" class="tefekkur-pencere-done" style="--read-ms:${words * READ_MS_PER_WORD}ms" data-pencere-done>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="is-filling" cx="12" cy="12" r="10" pathLength="1"/></svg>Okudum
+            <span class="tefekkur-pencere-count" aria-hidden="true">
+                <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/><circle class="is-filling" cx="18" cy="18" r="16.5" pathLength="1"/></svg>
+                <b data-pencere-count>${countText(words * READ_MS_PER_WORD)}</b>
+            </span>Okudum
         </button>`;
     }
 
@@ -407,12 +418,18 @@
         state.observer?.disconnect();
         state.observer = null;
         window.clearTimeout(state.readTimer);
+        window.clearInterval(state.countTimer);
     }
 
     function watchReading({ key, kelime }) {
         stopWatching();
         if (state.store.okunan[key]) return;
         const readyAt = Date.now() + kelime * READ_MS_PER_WORD;
+        const count = state.elements.reader.querySelector('[data-pencere-count]');
+        state.countTimer = window.setInterval(() => {
+            count.textContent = countText(readyAt - Date.now());
+            if (!count.textContent) window.clearInterval(state.countTimer);
+        }, 1000);
         state.observer = new IntersectionObserver(entries => {
             window.clearTimeout(state.readTimer);
             if (!entries.at(-1).isIntersecting) return;
@@ -547,6 +564,7 @@
         neighbor,
         normalizeStore,
         readingMinutes,
+        countText,
         init() {
             state.elements = {
                 view: document.querySelector('.tefekkur-view[data-view="pencere"]'),

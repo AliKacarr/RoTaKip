@@ -85,6 +85,8 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'articles-recent': 16 * 1024,
   // Tesbihat › Kazalar: sayılar, aylık toplamlar ve en çok 400 geçmiş kaydı.
   kazalar: 128 * 1024,
+  // Tesbihat › 5te5 Namaz: son 7 günün işaretleri (gün başına en çok ~130 bayt).
+  namaz: 4 * 1024,
   'cookie-consent': 1024
 });
 

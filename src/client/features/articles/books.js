@@ -1402,6 +1402,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 page.appendChild(el('p', 'library-page-empty', message));
             }
             this.media.render(page, section, book.slug);
+            const prayer = book.kind === 'tesbihat' && window.RoTaKipPrayerLog.PRAYERS[section.index - 1];
+            if (prayer) page.appendChild(window.RoTaKipPrayerLog.createMarkButton(prayer.key));
             return page;
         }
 
@@ -1722,12 +1724,14 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                         this.updateKuranPosition();
                     } else {
                         this.updatePagePosition();
+                        this.trackTesbihat();
                     }
                 });
             };
             window.addEventListener('scroll', reader.onScroll, { passive: true });
             window.addEventListener('resize', reader.onScroll, { passive: true });
             document.addEventListener('keydown', this.onKeydown);
+            this.trackTesbihat();
             const top = this.page.querySelector('#libraryReaderTop');
             const end = this.page.querySelector('#libraryReaderEnd');
             reader.observer = new IntersectionObserver(entries => {
@@ -1790,6 +1794,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.leaving = null;
             this.reader.sheetPosition = null;
             this.tools?.detach();
+            this.namazTracker?.stop();
             const reader = this.reader;
             if (reader.onScroll) {
                 window.removeEventListener('scroll', reader.onScroll);
@@ -1809,6 +1814,20 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 this.writePosition(reader);
             }
             if (!this.openSheet) document.removeEventListener('keydown', this.onKeydown);
+        }
+
+        // Tesbihat kitabında vakit başına bir sayfa vardır; vaktin sonuna gelinince 5te5 Namaz'da o vakit işaretlenebilir
+        // (shared/prayer-log.js; Tesbihat'taki panelden açılır, başta kapalıdır).
+        trackTesbihat() {
+            const reader = this.reader;
+            if (reader.kind !== 'tesbihat') return;
+            const log = window.RoTaKipPrayerLog;
+            this.namazTracker ||= log.createTesbihatTracker(() => {
+                const page = this.readerBody.querySelector(`[data-page="${this.reader.currentPage}"]`);
+                // Sondaki "kıldım" düğmesi ve altındaki yazı, alttaki bilgi satırının üstünde görünür olmalıdır.
+                return Boolean(page) && page.getBoundingClientRect().bottom <= window.innerHeight - 40;
+            });
+            this.namazTracker.update(log.PRAYERS[reader.currentPage - 1]?.key || null);
         }
 
         // Görünen sayfa veya bâb, üst çubuktaki konumu belirler.

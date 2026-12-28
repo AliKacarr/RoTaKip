@@ -124,6 +124,12 @@
         return window.innerHeight + y >= document.documentElement.scrollHeight - 2;
     }
 
+    // Tesbihatın sonuna gelinince 5te5 Namaz'da o vakit işaretlenebilir (shared/prayer-log.js; panelde açılır, başta kapalıdır).
+    const namazTracker = window.RoTaKipPrayerLog.createTesbihatTracker(() => {
+        const { readerView } = state.elements;
+        return Boolean(state.loadedKey) && !readerView.hidden && readerView.isConnected && isAtPageEnd(window.scrollY);
+    });
+
     function onChromeScroll() {
         if (state.chromeFrame !== null) return;
         state.chromeFrame = window.requestAnimationFrame(() => {
@@ -131,6 +137,7 @@
             const { readerView, fontMenu } = state.elements;
             if (readerView.hidden || !readerView.isConnected) return;
             const y = Math.max(0, window.scrollY);
+            namazTracker.update(readerView.dataset.vakit);
             // Yazı boyutu paneli açıkken, masaüstünde, sayfa başında ve sonunda çubuklar yerinde kalır.
             if (!window.matchMedia(CHROME_HIDE_QUERY).matches || !fontMenu.hidden
                 || y <= CHROME_SHOW_NEAR_TOP_PX || isAtPageEnd(y)) {
@@ -324,6 +331,7 @@
                 fragment.appendChild(article);
             });
         });
+        fragment.appendChild(window.RoTaKipPrayerLog.createMarkButton(vakit));
         state.elements.content.replaceChildren(fragment);
     }
 
@@ -486,6 +494,7 @@
             if (!state.elements) return;
             setFontMenuOpen(false);
             setChromeEnabled(false);
+            namazTracker.stop();
         },
         showReader(vakit, tur) {
             const meta = ns.findVakit(vakit);
@@ -497,6 +506,7 @@
             readerView.dataset.tur = tur;
             readerTitle.textContent = `${meta.label} Tesbihatı`;
             applyTurState(tur);
+            namazTracker.update(vakit);
             return loadDocument(vakit, tur);
         }
     };

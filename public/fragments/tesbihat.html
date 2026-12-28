@@ -6,12 +6,23 @@
       </button>
       <h2 class="app-page-header-title">Tesbihat</h2>
       <div class="app-page-header-actions">
-        <button type="button" id="tesbihatNotificationButton" class="app-page-header-action tesbihat-notification-button" data-header-hint="tesbihat-notifications" data-header-hint-skip="push-enabled" aria-label="Ayarlar" title="Ayarlar" aria-haspopup="dialog">
-          <i class="fa-solid fa-gear" aria-hidden="true"></i>
-          <span class="app-page-header-action-label" aria-hidden="true">Ayarlar</span>
+        <button type="button" id="tesbihatNamazButton" class="app-page-header-action tesbihat-namaz-button" aria-label="5te5 Namaz" title="5te5 Namaz" aria-haspopup="dialog">
+          <i class="tesbihat-namaz-ring" aria-hidden="true"></i>
         </button>
       </div>
     </header>
+
+    <div class="tesbihat-quick-actions">
+      <button type="button" class="tesbihat-quick-action" data-open-location title="Konumu değiştir">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <span data-current-location>Konum yükleniyor</span>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="tesbihatNotificationButton" class="tesbihat-quick-action" aria-label="Bildirimler" title="Bildirimler" aria-haspopup="dialog">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+        <span>Bildirimler</span>
+      </button>
+    </div>
 
     <div id="tesbihatHero" class="tesbihat-hero" data-period="yatsi">
       <div class="tesbihat-hero-current">
@@ -188,7 +199,7 @@
   <section class="tesbihat-view" data-view="settings" aria-labelledby="tesbihatSettingsTitle" hidden>
     <header class="tesbihat-plain-header">
       <button type="button" class="tesbihat-back" data-back aria-label="Geri dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <h4 id="tesbihatSettingsTitle">Ayarlar</h4>
+      <h4 id="tesbihatSettingsTitle">Bildirimler</h4>
     </header>
     <div id="tesbihatSettings" class="tesbihat-settings"></div>
   </section>
@@ -196,7 +207,7 @@
   <!-- Bildirim ayarları › Sorun giderme (yalnız uygulamada; içeriği tesbihat-health.js çizer). -->
   <section class="tesbihat-view" data-view="health" aria-labelledby="tesbihatHealthTitle" hidden>
     <header class="tesbihat-plain-header">
-      <button type="button" class="tesbihat-back" data-back aria-label="Ayarlara dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <button type="button" class="tesbihat-back" data-back aria-label="Bildirimlere dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <h4 id="tesbihatHealthTitle">Sorun Giderme</h4>
     </header>
     <div id="tesbihatHealth" class="tesbihat-settings tesbihat-health"></div>

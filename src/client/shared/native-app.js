@@ -203,7 +203,7 @@
             },
             // size: 'kare' | 'serit' | 'sayac' | 'tesbihat' | 'ayet' | 'hadis' | 'vecize' | 'karisik' | 'aliskanlik' |
             // 'zikirmatik' | 'zikirmatik-mini' (sayac/tesbihat yalnız status() mini/shortcut, Tefekkür araçları yalnız tefekkur, aliskanlik
-            // yalnız habit, zikirmatik yalnız zikirmatik, zikirmatik-mini yalnız zikirmatikMini döndürüyorsa; aliskanlik'te options { groupId, groupName }
+            // yalnız habit, 'kitap' (Kitaplık kısayolu, options { slug, title, icon: base64 PNG }) yalnız bookShortcut, zikirmatik yalnız zikirmatik, zikirmatik-mini yalnız zikirmatikMini döndürüyorsa; aliskanlik'te options { groupId, groupName }
             // aracın grubunu baştan seçer).
             // Başlatıcının "Ana ekrana ekle" penceresi açıldıysa true.
             async pin(size, options = {}) {

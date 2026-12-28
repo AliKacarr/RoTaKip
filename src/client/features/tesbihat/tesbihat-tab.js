@@ -71,12 +71,8 @@
     }
 
     function parentRoute(route) {
-        // Ana ekrandaki konum adından açılan seçim ana ekrana döner. Bunun dışında uygulamada Ayarlar sayfasından,
-        // web sitesinde ana ekrandaki Ayarlar panelinden açılır.
-        if (route?.from) return { view: route.from };
         if (route?.item) return { view: 'tool', tool: route.tool };
-        const fromSettings = route?.view === 'health' || (route?.view === 'location' && ns.settings.isAvailable());
-        return { view: fromSettings ? 'settings' : 'home' };
+        return { view: route?.view === 'health' ? 'settings' : 'home' };
     }
 
     let renderSequence = 0;
@@ -152,7 +148,7 @@
             await ns.locationPicker.open();
             if (sequence !== renderSequence) return;
         }
-        // Ayarlar yerel taraftan okunur (birkaç ms); sayfa dolu hâliyle açılsın diye görünüm sonra değişir.
+        // Bildirim ayarları yerel taraftan okunur (birkaç ms); sayfa dolu hâliyle açılsın diye görünüm sonra değişir.
         if (route.view === 'settings') {
             await ns.settings.render();
             if (sequence !== renderSequence) return;
@@ -222,6 +218,7 @@
         ns.daily.init();
         ns.locationPicker.init();
         ns.reader.init();
+        ns.namaz.init();
         TOOLS.forEach(tool => ns[tool]?.init());
         document.querySelector('.tesbihat-page').addEventListener('click', event => {
             if (event.target.closest('[data-back]')) {
@@ -273,6 +270,7 @@
         },
         destroy() {
             ns.reader.leave();
+            ns.namaz.hide();
             TOOLS.forEach(tool => ns[tool]?.hide?.());
             ns.schedule.stop();
         }
