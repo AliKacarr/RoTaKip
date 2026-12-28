@@ -227,6 +227,8 @@ function createRefreshButton(button) {
             return 'Tesbihat: ' + (vakit || 'Namaz') + ' tesbihat türleri açıldı';
           case 'reader':
             return 'Tesbihat: ' + (vakit || 'Namaz') + ' ' + (tur || 'tesbihatı') + ' açıldı';
+          case 'namaz':
+            return 'Tesbihat: 5te5 Namaz açıldı';
           case 'zikirmatik':
             return 'Tesbihat: Zikirmatik açıldı';
           case 'kible':

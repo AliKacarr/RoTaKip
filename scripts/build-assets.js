@@ -134,6 +134,8 @@ const bundles = {
       '../../shared/book-cover.js',
       // 5te5 Namaz kaydı Kitaplık'taki Tesbihat kitabıyla ortaktır (shared/prayer-log.js).
       '../../shared/prayer-log.js',
+      // Ana ekrana eklenen kitabın indirilmesi Kitaplık ile ortaktır (shared/book-downloads.js).
+      '../../shared/book-downloads.js',
       'tesbihat-utils.js',
       'tesbihat-store.js',
       'prayer-schedule.js',
@@ -225,7 +227,7 @@ const bundles = {
       'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-menu.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css', 'features/articles/book-media.css'
     ],
     js: [
-      'shared/bottom-sheet.js', 'shared/book-cover.js', 'shared/prayer-log.js', 'features/articles/book-downloads.js',
+      'shared/bottom-sheet.js', 'shared/book-cover.js', 'shared/prayer-log.js', 'shared/book-downloads.js', 'features/articles/book-offline.js',
       'features/articles/book-glossary-data.js', 'features/articles/book-ibare.js', 'features/articles/book-glossary.js',
       'features/articles/book-collections.js', 'features/articles/book-drawer.js', 'features/articles/book-selection.js',
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-pinch.js', 'features/articles/book-search-sheet.js',

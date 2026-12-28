@@ -36,8 +36,8 @@ const ALLOWED_SITE_ACTIONS = new Set([
   ARTICLE_OPEN_ACTION,
   VIDEO_SECTION_ACTION
 ]);
-/** Tesbihat sekmesindeki .tesbihat-view / .tesbihat-tool-view[data-view] değerleri (ana ekran 'home' kaydedilmez) */
-const TESBIHAT_VIEWS = new Set(['location', 'settings', 'health', 'reader', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']);
+/** Tesbihat sekmesindeki .tesbihat-view / .tesbihat-tool-view[data-view] değerleri (ana ekran 'home' kaydedilmez); 'namaz' 5te5 Namaz panelidir */
+const TESBIHAT_VIEWS = new Set(['location', 'settings', 'health', 'reader', 'namaz', 'zikirmatik', 'kible', 'imsakiye', 'camiler', 'dini-gunler', 'kazalar', 'asri-serifler']);
 const TESBIHAT_VAKITS = new Set(['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi']);
 const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */

@@ -114,7 +114,8 @@
 
     // Onay penceresi sekme görünümünün dışında (body) açılır: sekme geçiş animasyonu
     // `position: fixed` öğelerin konumunu bozacağı için.
-    ns.confirmDialog = function confirmDialog({ title, message, confirmLabel, cancelLabel = 'İptal' }) {
+    // Onay düğmesi kırmızıdır (silme, sıfırlama); geri alınabilir işlerde `positive` ile yeşil olur.
+    ns.confirmDialog = function confirmDialog({ title, message, confirmLabel, cancelLabel = 'İptal', positive = false }) {
         return new Promise(resolve => {
             const previousFocus = document.activeElement;
             const backdrop = document.createElement('div');
@@ -125,7 +126,7 @@
                     <p id="tesbihatDialogMessage">${window.escapeHtml(message)}</p>
                     <div class="tesbihat-dialog-actions">
                         <button type="button" data-dialog-cancel>${window.escapeHtml(cancelLabel)}</button>
-                        <button type="button" class="is-confirm" data-dialog-confirm>${window.escapeHtml(confirmLabel)}</button>
+                        <button type="button" class="is-confirm${positive ? ' is-positive' : ''}" data-dialog-confirm>${window.escapeHtml(confirmLabel)}</button>
                     </div>
                 </div>
             `;

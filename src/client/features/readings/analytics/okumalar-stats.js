@@ -1589,36 +1589,12 @@
     window.navigateRoTaKip?.(path);
   }
 
-  // Günün makalesi: Kitaplık'taki gazete düğmesi gibi, kategorilerin önizlemesinden rastgele bir makaleyi
-  // uygulama içindeki okuma sayfasında açar (metni hazır değilse kaynak sitede).
-  async function openDailyArticle() {
-    let pool = [];
-    try {
-      const response = await fetch('/api/articles/preview?perCategory=4', { headers: { Accept: 'application/json' } });
-      const data = response.ok ? await response.json() : null;
-      (data && Array.isArray(data.categories) ? data.categories : []).forEach(category => {
-        (Array.isArray(category.articles) ? category.articles : []).forEach(article => {
-          const slug = typeof article.slug === 'string' && /^[a-z0-9-]+$/.test(article.slug) ? article.slug : '';
-          if (slug && Number(article.reading_minutes) > 0) {
-            pool.push({ route: `/kitaplik?makale=${encodeURIComponent(slug)}` });
-            return;
-          }
-          const link = typeof window.safeExternalUrl === 'function' ? window.safeExternalUrl(article.destination_url) : '';
-          if (link) pool.push({ link });
-        });
-      });
-    } catch (_error) {
-      pool = [];
-    }
-    if (!pool.length) {
-      window.showNotification?.('Şu an önerilecek makale bulunamadı.', 'info');
-      return;
-    }
+  // Günün makalesi: gün boyunca herkeste aynıdır (sunucu seçer, articles.js DAILY_ARTICLE_KEY); ana ekran kısayolu da onu açar.
+  function openDailyArticle() {
     window.RoTaKipDailyTasks?.set('article', true);
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick.route && typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(pick.route);
-    else if (pick.link) window.open(pick.link, '_blank', 'noopener');
-    else window.location.assign(pick.route);
+    const path = '/kitaplik?makale=gunun-makalesi';
+    if (typeof window.navigateRoTaKip === 'function') window.navigateRoTaKip(path);
+    else window.location.assign(path);
   }
 
   const GROUP_ACTIONS = { video: openDailyVideo, article: openDailyArticle };

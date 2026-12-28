@@ -198,6 +198,8 @@
                 panel = null;
             }
         });
+        // Yalnız panelin açıldığı kaydedilir; hangi vaktin kılındığı etkinlik günlüğüne yazılmaz.
+        ns.logView('namaz');
     }
 
     function refresh() {

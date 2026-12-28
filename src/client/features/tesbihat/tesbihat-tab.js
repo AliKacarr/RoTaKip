@@ -118,6 +118,9 @@
         }
     }
 
+    // Adresi değiştirmeden açılan paneller (5te5 Namaz) kendi açılışlarını bununla kaydeder.
+    ns.logView = view => logTesbihatView({ view });
+
     // Açık olmayan araçlar durdurulur (Kıble'nin yön algılayıcısı, İmsakiye'nin dakika sayacı, Camiler'in konumu).
     async function renderTool(route) {
         const page = document.querySelector('.tesbihat-tool-page');

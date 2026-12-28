@@ -145,7 +145,10 @@ test('Tesbihat fragmentindeki her görünüm kaydedilebilir ve panelde okunur ad
   const read = file => fs.readFileSync(path.join(__dirname, '../../..', file), 'utf8');
   const admin = read('src/client/features/site-activity-admin/site-activity-admin.js');
   const views = Array.from(read('public/fragments/tesbihat.html').matchAll(/data-view="([^"]+)"/g), match => match[1])
-    .filter(view => view !== 'home' && view !== 'tool');
+    .filter(view => view !== 'home' && view !== 'tool')
+    // 5te5 Namaz bir görünüm değil, alttan açılan paneldir; açılışını kendisi kaydeder.
+    .concat('namaz');
+  assert.match(read('src/client/features/tesbihat/tesbihat-namaz.js'), /ns\.logView\('namaz'\)/);
   const { saved } = await withFakeLog(false, async logSiteActivity => {
     for (const view of views) await logSiteActivity({ action: TESBIHAT_ACTION, req: request, view });
   });

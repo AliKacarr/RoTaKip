@@ -155,11 +155,36 @@
         }, false);
         favorite.classList.add('is-separate');
         drawFavorite();
+        if (window.RoTaKipBookOffline.canDownload(slug)) addDownload();
 
         function drawFavorite() {
             const added = readFavorites().some(item => item.id === slug);
             favorite.firstElementChild.className = `${added ? 'fa-solid' : 'fa-regular'} fa-star`;
             favorite.children[1].textContent = added ? 'Sık kullanılanlardan çıkar' : 'Sık kullanılanlara ekle';
+        }
+
+        // İnternetsiz okuma: indir, sıradan çıkar ya da telefondan kaldır (shared/book-downloads.js).
+        function addDownload() {
+            const downloads = window.RoTaKipBookDownloads;
+            const busy = () => {
+                const active = downloads.active();
+                return active && downloads.covers(active.target, slug) ? active : null;
+            };
+            const button = row('', '', () => {
+                if (busy()) return;
+                if (downloads.isQueued(slug)) downloads.cancel(slug);
+                else if (downloads.has(slug)) downloads.remove(slug, listed.title);
+                else downloads.start(slug, listed.title);
+            }, false);
+            window.RoTaKipBookOffline.follow(button, () => {
+                const active = busy();
+                let [symbol, label] = ['fa-solid fa-download', downloads.withSize(navigator.onLine === false ? 'İnternet gelince indir' : 'Kitabı indir', slug)];
+                if (active) label = active.removing ? 'Kaldırılıyor…' : `İndiriliyor %${active.percent}`;
+                else if (downloads.isQueued(slug)) [symbol, label] = ['fa-regular fa-clock', downloads.active() || navigator.onLine ? 'Sırada · Vazgeç' : 'İnternet gelince inecek · Vazgeç'];
+                else if (downloads.has(slug)) [symbol, label] = ['fa-regular fa-trash-can', 'Telefondan kaldır'];
+                button.firstElementChild.className = symbol;
+                button.children[1].textContent = label;
+            });
         }
 
         function addPageJump() {

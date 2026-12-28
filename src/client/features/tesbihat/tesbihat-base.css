@@ -228,6 +228,14 @@
     background: #fdeceb;
 }
 
+.tesbihat-dialog-actions button.is-confirm.is-positive {
+    color: #15803d;
+}
+
+.tesbihat-dialog-actions button.is-confirm.is-positive:hover {
+    background: #ecfdf3;
+}
+
 .tesbihat-dialog-actions button:focus-visible {
     outline: 3px solid #4b87e4;
     outline-offset: 2px;

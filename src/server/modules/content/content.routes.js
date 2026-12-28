@@ -81,7 +81,21 @@ function registerArticleRoutes(app, { articleService = createArticleService({ ge
     }
   });
 
-  // Okuma sayfası (`/kitaplik?makale=<slug>`). Sabit yollardan (preview, search, offline) sonra kaydedilir.
+  // Günün makalesi (`/kitaplik?makale=gunun-makalesi`): gün değişince yenisi gelsin diye yanıt her seferinde doğrulanır.
+  app.get('/api/articles/daily', async (_req, res) => {
+    try {
+      const article = await articleService.getDailyArticle();
+      if (!article) {
+        return res.status(404).json({ success: false, message: 'Makale bulunamadı' });
+      }
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.json({ success: true, article });
+    } catch (error) {
+      return respondWithFailure(res, error, 'Günün makalesi yüklenirken hata:');
+    }
+  });
+
+  // Okuma sayfası (`/kitaplik?makale=<slug>`). Sabit yollardan (preview, search, offline, daily) sonra kaydedilir.
   app.get('/api/articles/:key', async (req, res) => {
     try {
       const article = await articleService.getArticle(req.params.key);

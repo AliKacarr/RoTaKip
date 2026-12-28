@@ -45,9 +45,22 @@
     box-shadow: var(--tb-card-shadow);
 }
 
-/* Açılır paneller: Ana ekran araçları ve Kitap kısayolları (içlerindeki kartların zemini açık gri). */
+/* Açılır panel: Ana ekran araçları (içindeki kartların zemini açık gri). Kitap kısayolları satırı da aynı görünür. */
 .tesbihat-page .tesbihat-settings-panel > h5 {
     margin: 0;
+}
+
+/* Açılan panel görünür alana kaydırılırken (togglePanel) sabit alt menünün arkasında kalmasın. */
+@media (max-width: 1023px) {
+    .tesbihat-page .tesbihat-settings-panel {
+        scroll-margin-bottom: calc(80px + 12px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 768px) {
+    .tesbihat-page .tesbihat-settings-panel {
+        scroll-margin-bottom: calc(58px + 12px + env(safe-area-inset-bottom, 0px));
+    }
 }
 
 .tesbihat-page .tesbihat-settings-panel-toggle {
@@ -560,71 +573,6 @@
 }
 
 /* Kısayol: uygulama simgesi + ad + "Ekle". */
-.tesbihat-page .tesbihat-shortcut-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    min-height: 72px;
-    padding: 12px 16px;
-    border: 0;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.tesbihat-page button.tesbihat-shortcut-row:active,
-.tesbihat-page .tesbihat-shortcut-pick:active {
-    background: var(--tb-tint-soft);
-}
-
-/* Kitap seçimi olan kartta satır iki düğmedir: soldaki seçimi açar, sağdaki ekler. */
-.tesbihat-page div.tesbihat-shortcut-row {
-    box-sizing: border-box;
-    gap: 0;
-    padding: 0 16px 0 0;
-    cursor: default;
-}
-
-.tesbihat-page .tesbihat-shortcut-pick {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
-    padding: 12px 14px 12px 16px;
-    border: 0;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.tesbihat-page .tesbihat-shortcut-change {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 2px;
-    color: var(--tb-primary);
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.tesbihat-page .tesbihat-shortcut-change i {
-    font-size: 12px;
-}
-
-.tesbihat-page .tesbihat-shortcut-icon {
-    flex: 0 0 auto;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(36, 50, 70, 0.18);
-}
-
 .tesbihat-page .tesbihat-shortcut-add {
     flex: 0 0 auto;
     padding: 8px 18px;
@@ -633,16 +581,6 @@
     background: var(--tb-primary);
     font-size: 15px;
     font-weight: 600;
-}
-
-.tesbihat-page button.tesbihat-shortcut-add {
-    border: 0;
-    font-family: inherit;
-    cursor: pointer;
-}
-
-.tesbihat-page button.tesbihat-shortcut-add:active {
-    background: var(--tb-primary-dark);
 }
 
 /* Kısayol seçimi paneli (tesbihat-shortcut.js); panel body'dedir, .tesbihat-page değişkenleri burada geçmez. */
@@ -661,7 +599,7 @@
 
 .tesbihat-shortcut-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
     gap: 8px;
 }
 
@@ -671,18 +609,13 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    padding: 10px 4px;
-    border: 2px solid transparent;
+    padding: 10px 0;
+    border: 0;
     border-radius: 14px;
     color: #111;
     background: transparent;
     font: inherit;
     cursor: pointer;
-}
-
-.tesbihat-shortcut-tile[aria-checked="true"] {
-    border-color: #2b67c4;
-    background: #f5f8ff;
 }
 
 .tesbihat-shortcut-tile:active {
@@ -698,23 +631,13 @@
     --cover-scale: 0.3;
 }
 
-.tesbihat-shortcut-tile-image {
-    width: 60px;
-    height: 96px;
-    object-fit: contain;
-}
-
 .tesbihat-shortcut-tile-name {
     max-width: 100%;
     font-size: 13px;
     line-height: 1.25;
     text-align: center;
     overflow-wrap: anywhere;
-}
-
-.tesbihat-shortcut-tile[aria-checked="true"] .tesbihat-shortcut-tile-name {
-    color: #1f56ad;
-    font-weight: 700;
+    hyphens: auto;
 }
 
 .tesbihat-shortcut-status {

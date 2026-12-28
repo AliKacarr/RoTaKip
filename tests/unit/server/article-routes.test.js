@@ -8,6 +8,7 @@ const {
   PREVIEW_MAX_PER_CATEGORY,
   SEARCH_MAX_LIMIT,
   createArticleService,
+  dailyArticleIndex,
   displayCategoryName,
   foldText,
   foldWithMap,
@@ -361,4 +362,37 @@ test('makale API veritabanı hatasında 500, bağlantı hazır değilse 503 dön
   } finally {
     console.error = originalError;
   }
+});
+
+test('günün makalesi gün boyu aynıdır, Türkiye gece yarısında değişir ve bütün makaleler bitmeden tekrarlanmaz', async () => {
+  for (const total of [1, 2, 3, 4, 6, 10, 273]) {
+    const seen = new Set(Array.from({ length: total }, (_, day) => dailyArticleIndex(total, 20000 + day)));
+    assert.equal(seen.size, total, String(total));
+  }
+
+  const documents = Array.from({ length: 5 }, (_, index) => ({
+    _id: `d${index}`, slug: `makale-${index}`, title: `Makale ${index}`, category: 'Kader', reading_minutes: 2, content: ['Metin']
+  }));
+  const collection = {
+    find: () => ({ sort() { return this; }, limit() { return this; }, toArray: async () => documents }),
+    findOne: async ({ slug }) => documents.find(document => document.slug === slug) || null
+  };
+  let time = Date.parse('2026-12-29T00:00:00+03:00');
+  const service = createArticleService({ getCollection: async () => collection, now: () => time });
+  const first = (await service.getDailyArticle()).slug;
+  time = Date.parse('2026-12-29T23:59:00+03:00');
+  documents.push({ ...documents[0], _id: 'd9', slug: 'makale-9' });
+  assert.equal((await service.getDailyArticle()).slug, first);
+  documents.pop();
+  time = Date.parse('2026-12-30T00:00:00+03:00');
+  assert.notEqual((await service.getDailyArticle()).slug, first);
+
+  const app = createFakeApp();
+  registerContentRoutes(app, { articleService: service });
+  const paths = [...app.routes.keys()];
+  assert.ok(paths.indexOf('/api/articles/daily') < paths.indexOf('/api/articles/:key'));
+  const response = createResponse();
+  await app.routes.get('/api/articles/daily')({}, response);
+  assert.deepEqual(response.body.article.content, ['Metin']);
+  assert.equal(response.headers['Cache-Control'], 'no-cache');
 });

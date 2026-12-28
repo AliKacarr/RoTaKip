@@ -1,5 +1,5 @@
-// Bildirim ayarları › Kısayol (tesbihat-settings.js): ana ekrana konacak kısayolun seçimi. Tesbihat'tan başka
-// Kitaplık'taki kitaplar da seçilebilir; kitabın kısayolu /kitaplik?kitap=<slug> açar, site kaldığı yere götürür.
+// Bildirim ayarları › Kitap kısayolları (tesbihat-settings.js): ana ekrana konacak kısayolun listesi; dokunulan kitap
+// doğrudan eklenir. Tesbihat'tan başka Kitaplık'taki kitaplar da eklenebilir; kitabın kısayolu /kitaplik?kitap=<slug> açar, site kaldığı yere götürür.
 // Uygulama tarafı BookShortcut.java. Kitabın ikonu burada çizilir: yeni kitap için uygulama güncellemesi gerekmez.
 (function () {
     const ns = window.RoTaKipTesbihat;
@@ -7,16 +7,17 @@
     const LIST_CACHE_KEY = 'rotakip:books:list';
     const ICON_FACE = 'RoTaKip Shortcut';
     const ICON_SIZE = 432; // Uyarlanabilir ikon tuvali: 108dp @ xxxhdpi, görünen alan ortadaki 72dp.
-    const TILE_SIZE = 192;
     // Kitabın tuvale göre yüksekliği Tesbihat ikonuyla aynıdır (generate-tesbihat-shortcut-icon.py).
     const ICON_BOOK_HEIGHT = 0.53;
-    const TILE_BOOK_HEIGHT = 0.77;
     const BOOK_RATIO = 0.78;
     // Kapak renkleri shared/book-cover.css ile aynı.
     const COLORS = {
+        makale: ['#7db4f5', '#5a95e0', '#3f73bf'],
         risale: ['#e2463b', '#c92d25', '#a11d18'],
         kitap: ['#11907c', '#0c7364', '#085c50']
     };
+    // Kitap gibi eklenir; `/kitaplik?kitap=gunun-makalesi` adresini articles.js o günün makalesine çevirir.
+    const DAILY_ARTICLE = Object.freeze({ slug: 'gunun-makalesi', title: 'Günün makalesi', kind: 'makale' });
     let booksPromise = null;
     let facesPromise = null;
 
@@ -91,7 +92,8 @@
         return { lines: [title], lineHeight: 7 };
     }
 
-    function drawIcon(book, size, bookHeight) {
+    function drawIcon(book) {
+        const size = ICON_SIZE;
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -99,7 +101,7 @@
         context.fillStyle = '#fff';
         context.fillRect(0, 0, size, size);
 
-        const height = size * bookHeight;
+        const height = size * ICON_BOOK_HEIGHT;
         const width = height * BOOK_RATIO;
         const left = (size - width) / 2;
         const top = (size - height) / 2;
@@ -149,61 +151,58 @@
         return canvas.toDataURL('image/png');
     }
 
-    // { slug, title, tile (ayar satırındaki küçük resim), icon (uygulamaya verilen base64 PNG) }
+    // Uygulamaya verilen kısayol: { slug, title, icon (base64 PNG) }
     async function prepare(book) {
         await loadFaces();
         return {
             slug: book.slug,
             title: book.title,
-            tile: drawIcon(book, TILE_SIZE, TILE_BOOK_HEIGHT),
-            icon: drawIcon(book, ICON_SIZE, ICON_BOOK_HEIGHT).split(',')[1]
+            icon: drawIcon(book).split(',')[1]
         };
     }
 
-    function tileButton(title, cover, selected, onClick) {
+    function tileButton(title, cover, onClick) {
         const button = el('button', 'tesbihat-shortcut-tile');
         button.type = 'button';
-        button.setAttribute('role', 'radio');
-        button.setAttribute('aria-checked', String(selected));
-        button.append(cover, el('span', 'tesbihat-shortcut-tile-name', title));
+        button.setAttribute('aria-label', `${title} kısayolunu ekle`);
+        // Ad, kapaktaki gibi ekten (Kur'an-ı) ve cilt numarasından önce bölünmez.
+        button.append(cover, el('span', 'tesbihat-shortcut-tile-name', window.RoTaKipBookCover.titleParts(title).text));
         button.addEventListener('click', onClick);
         return button;
     }
 
-    // selectedSlug: seçili kitap (null: Tesbihat). onSelect(book | null)
-    function openPicker({ selectedSlug, onSelect }) {
+    // onSelect(book | null); null: Tesbihat
+    function openPicker({ onSelect }) {
         ns.openSheet({
-            title: 'Kısayol seçin',
+            title: 'Ana ekrana ekle',
             className: 'is-shortcut',
             render(body, close) {
                 const list = el('div', 'tesbihat-shortcut-picker');
-                list.setAttribute('role', 'radiogroup');
-                list.setAttribute('aria-label', 'Kısayol');
-                body.append(el('p', 'tesbihat-shortcut-hint', 'Kitaplar kaldığınız yerden açılır.'), list);
+                body.append(el('p', 'tesbihat-shortcut-hint', 'Eklemek istediğinize dokunun. Kitaplar kaldığınız yerden açılır.'), list);
                 const choose = book => {
                     close();
                     onSelect(book);
                 };
-                const bookTile = book => tileButton(book.title, window.RoTaKipBookCover.create(book, 'shortcut'),
-                    book.slug === selectedSlug, () => choose(book));
+                const bookTile = book => tileButton(book.title, window.RoTaKipBookCover.create(book, 'shortcut'), () => choose(book));
+                const group = (title, tiles) => {
+                    const heading = el('div', 'tesbihat-shortcut-heading', title);
+                    heading.setAttribute('role', 'heading');
+                    heading.setAttribute('aria-level', '3');
+                    const grid = el('div', 'tesbihat-shortcut-grid');
+                    grid.append(...tiles);
+                    return [heading, grid];
+                };
+                // Gruplar, sıra ve kapaklar Kitaplık'taki gibidir (books.js COLLECTIONS): Tesbihat, Kur'an-ı Kerim grubunun sonundadır.
                 const draw = (books, status) => {
-                    const image = el('img', 'tesbihat-shortcut-tile-image');
-                    image.src = '/images/tesbihat-kisayol.png';
-                    image.alt = '';
-                    const first = el('div', 'tesbihat-shortcut-grid');
-                    first.append(tileButton('Tesbihat', image, !selectedSlug, () => choose(null)),
-                        ...books.filter(book => book.kind !== 'risale').map(bookTile));
-                    list.replaceChildren(first);
+                    const cover = window.RoTaKipBookCover.create({ title: 'Tesbihat', kind: 'tesbihat' }, 'shortcut');
                     const risale = books.filter(book => book.kind === 'risale');
-                    if (risale.length) {
-                        const grid = el('div', 'tesbihat-shortcut-grid');
-                        grid.append(...risale.map(bookTile));
-                        const heading = el('div', 'tesbihat-shortcut-heading', 'Risale-i Nur');
-                        heading.setAttribute('role', 'heading');
-                        heading.setAttribute('aria-level', '3');
-                        list.append(heading, grid);
-                    }
+                    list.replaceChildren(...group('Kur\'an-ı Kerim', [
+                        ...books.filter(book => book.kind !== 'risale').map(bookTile),
+                        tileButton('Tesbihat', cover, () => choose(null))
+                    ]));
+                    if (risale.length) list.append(...group('Risale-i Nur', risale.map(bookTile)));
                     if (status) list.append(status);
+                    list.append(...group('Makaleler', [bookTile(DAILY_ARTICLE)]));
                 };
                 const load = () => {
                     const cached = cachedBooks();

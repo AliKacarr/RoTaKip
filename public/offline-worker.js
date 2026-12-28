@@ -55,7 +55,8 @@ const TEFEKKUR_IMAGE_CATEGORIES = ['risale'];
 const ARTICLES_OFFLINE_URL = '/api/articles/offline';
 const ARTICLES_CACHE_NAME = 'rotakip-articles-v1';
 const ARTICLE_DOWNLOAD_SIZE_HEADER = 'X-RotaKip-Download-Size';
-const ARTICLE_DETAIL_PATTERN = /^\/api\/articles\/(?!(?:preview|search|offline)$)([a-z0-9-]{1,120})$/i;
+const ARTICLE_DETAIL_PATTERN = /^\/api\/articles\/(?!(?:preview|search|offline|daily)$)([a-z0-9-]{1,120})$/i;
+const ARTICLE_DAILY_URL = '/api/articles/daily';
 const ARTICLE_LIST_MAX_LIMIT = 12;
 const OFFLINE_DATA_URLS = [
   '/esmaulhusna.json',
@@ -148,7 +149,7 @@ self.addEventListener('message', event => {
     }));
     return;
   }
-  // Kitaplık indirmeleri (src/client/features/articles/book-downloads.js); yanıt mesaj kanalından döner.
+  // Kitaplık indirmeleri (src/client/shared/book-downloads.js); yanıt mesaj kanalından döner.
   if (typeof type === 'string' && type.startsWith('book-')) {
     event.waitUntil(handleBookMessage(event.data, event.ports?.[0]));
   }
@@ -174,6 +175,10 @@ self.addEventListener('fetch', event => {
     }
     if (url.pathname === '/api/articles/preview') {
       event.respondWith(handleArticlePreview(request, url));
+      return;
+    }
+    if (url.pathname === ARTICLE_DAILY_URL) {
+      event.respondWith(handleDailyArticle(request));
       return;
     }
     const articleDetail = url.pathname.match(ARTICLE_DETAIL_PATTERN);
@@ -506,6 +511,32 @@ async function handleArticleDetail(request, key) {
   }
 }
 
+// src/server/modules/content/article.service.js dailyArticleIndex ile aynı hesap (gün Türkiye saatiyle değişir).
+function dailyArticleIndex(total, day) {
+  const divisor = (a, b) => (b ? divisor(b, a % b) : a);
+  let step = Math.max(1, Math.round(total * 0.618));
+  while (divisor(step, total) !== 1) step += 1;
+  return (day * step) % total;
+}
+
+// Günün makalesi: önce ağ; internet yoksa kullanıcının indirdiği makalelerden bugünkü, indirilmemişse son açılan günün makalesi.
+async function handleDailyArticle(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) await putInCache(request, response.clone());
+    return response;
+  } catch (error) {
+    const articles = await readOfflineArticles();
+    if (articles.length) {
+      const day = Math.floor((Date.now() + 3 * 60 * 60 * 1000) / (24 * 60 * 60 * 1000));
+      return jsonResponse({ success: true, article: articles[dailyArticleIndex(articles.length, day)] });
+    }
+    const cached = await matchCache(request);
+    if (cached) return cached;
+    throw error;
+  }
+}
+
 function clampInteger(value, fallback, min, max) {
   const parsed = Number.parseInt(value, 10);
   if (!Number.isInteger(parsed)) return fallback;
@@ -573,7 +604,7 @@ async function handleArticleList(request, url) {
 }
 
 // ---------- Kitaplık (kitaplar) ----------
-// Kullanıcı bir koleksiyonu indirince (book-downloads.js) her kitabın tam paketi
+// Kullanıcı bir kitabı ya da koleksiyonu indirince (book-downloads.js) her kitabın tam paketi
 // (`/api/books/<slug>/package`: tüm sure/sayfalar + aynı bölümleri paylaşan kitapların künyeleri)
 // BOOKS_CACHE_NAME'e yazılır. İndirilmiş kitabın künye ve bölüm istekleri bundan sonra internet olsa da
 // paketten yanıtlanır (anında, internetsiz). İndirilmemiş kitaplar ağdan gelir; açılan sayfalar

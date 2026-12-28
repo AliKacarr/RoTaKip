@@ -23,6 +23,9 @@
     // Okuma sayfası: adresteki anahtar makalenin kısa adıdır (eski kayıtlarda 24 haneli kimlik).
     const ARTICLE_KEY_PATTERN = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[a-f0-9]{24})$/;
     const ARTICLE_KEY_MAX = 120;
+    // Günün makalesi: `?makale=gunun-makalesi` (grup sayfası) ve `?kitap=gunun-makalesi` (ana ekran kısayolu; uygulama her
+    // kısayolu `?kitap=` ile açar, BookShortcut.java). Makale gelince adres makalenin kendi adresine çevrilir.
+    const DAILY_ARTICLE_KEY = 'gunun-makalesi';
     const ARTICLE_CACHE_SIZE = 60;
     const READER_MORE_COUNT = 3;
     // Tesbihat okuyucusundaki yazı boyutu paneliyle aynı basamaklar (tesbihat-reader.js).
@@ -315,6 +318,7 @@
         readRoute() {
             if (window.location.pathname.replace(/\/$/, '') !== TAB_PATH) return { view: 'home' };
             const params = new URLSearchParams(window.location.search);
+            if (params.get('kitap') === DAILY_ARTICLE_KEY) return { view: 'article', key: DAILY_ARTICLE_KEY };
             const books = window.RoTaKipLibraryBooks;
             if (books && (params.has('kitap') || books.hasSavedRoute() || books.hasSearchRoute())) return { view: 'books' };
             const key = String(params.get('makale') || '').trim().toLowerCase();
@@ -1083,7 +1087,8 @@
         }
 
         async fetchArticle(key) {
-            const response = await fetch(`/api/articles/${encodeURIComponent(key)}`, {
+            const url = key === DAILY_ARTICLE_KEY ? '/api/articles/daily' : `/api/articles/${encodeURIComponent(key)}`;
+            const response = await fetch(url, {
                 headers: { Accept: 'application/json' }
             });
             if (response.status === 404 || response.status === 400) {
@@ -1161,6 +1166,7 @@
                 this.showReaderError(failure);
                 return false;
             }
+            if (key === DAILY_ARTICLE_KEY) return this.showDailyArticle(article);
             this.reader.article = article;
             this.reader.summary = article;
             if (!this.reader.noted && this.noteReading(this.reader.resumeProgress || 0)) this.reader.noted = true;
@@ -1168,6 +1174,20 @@
             this.fillReaderBody(article);
             this.logArticleOpen();
             return true;
+        }
+
+        // Günün makalesi belli olunca kendi adresiyle, bugün okunmaya başlandıysa kaldığı yerden açılır.
+        showDailyArticle(article) {
+            const key = articleKeyOf(article);
+            // Beklerken başka sayfaya geçildiyse oranın adresi değiştirilmez; sekmeye dönülünce yeniden istenir.
+            if (this.readRoute().key !== DAILY_ARTICLE_KEY) {
+                this.reader.key = null;
+                return false;
+            }
+            window.history.replaceState(window.history.state, '', this.routeUrl({ view: 'article', key }));
+            const recent = readRecentArticles().find(item => item.key === key);
+            this.pendingResume = { key, progress: Number(recent?.progress) || 0 };
+            return this.render({ view: 'article', key }, { animate: false });
         }
 
         fillReaderHead(article) {
@@ -1257,6 +1277,22 @@
             this.renderReaderMore(article).catch(error => console.warn('Benzer makaleler gösterilemedi:', error));
         }
 
+        // İnternet yok ve makaleler telefonda değil: hata yerine indirme önerisi (book-offline.js).
+        async offerOfflineArticles(key) {
+            const { createBox, isMissing } = window.RoTaKipBookOffline;
+            if (!await isMissing('makaleler')) return;
+            const reader = this.reader;
+            if (this.currentView !== 'article' || reader.key !== key || reader.status.hidden) return;
+            reader.status.classList.remove('is-error');
+            reader.status.replaceChildren(createBox({
+                target: 'makaleler',
+                title: 'Makaleler',
+                onRetry: () => {
+                    if (this.currentView === 'article' && reader.key === key) this.render({ view: 'article', key }, { animate: false });
+                }
+            }));
+        }
+
         showReaderError(error) {
             const reader = this.reader;
             reader.content.replaceChildren();
@@ -1292,6 +1328,7 @@
             reader.status.replaceChildren(...children);
             reader.status.classList.toggle('is-error', !notFound);
             reader.status.hidden = false;
+            if (offline) this.offerOfflineArticles(reader.key);
             if (!reader.summary) {
                 reader.title.hidden = true;
                 reader.cover.hidden = true;

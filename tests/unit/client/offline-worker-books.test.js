@@ -387,3 +387,20 @@ test('işçi: açılışta makale paketi inmez, elle indirilen paket çevrimdı�
   assert.ok(!await worker.cacheStorage.match('/images/articles/makale-a.webp'));
   await assert.rejects(worker.request('/api/articles/makale-a'), /Failed to fetch/);
 });
+
+test('işçi: günün makalesi internetsizken indirilmiş makalelerden seçilir ve sunucunun seçimiyle aynıdır', async () => {
+  const { dailyArticleIndex } = require('../../../src/server/modules/content/article.service');
+  const worker = loadWorker();
+  for (let total = 1; total <= 60; total += 1) {
+    for (const day of [20000, 20001, 20816]) {
+      assert.equal(worker.context.dailyArticleIndex(total, day), dailyArticleIndex(total, day));
+    }
+  }
+
+  await worker.message({ type: 'book-download-collection', collection: 'makaleler' });
+  worker.state.online = false;
+  const slugs = ['makale-a', 'makale-b'];
+  const day = Math.floor((Date.now() + 3 * 60 * 60 * 1000) / (24 * 60 * 60 * 1000));
+  const { article } = await worker.request('/api/articles/daily');
+  assert.equal(article.slug, slugs[dailyArticleIndex(2, day)]);
+});

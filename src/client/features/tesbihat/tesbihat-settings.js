@@ -1,7 +1,7 @@
 // Tesbihat › Bildirimler (/tesbihat?bildirimler): yalnız Android uygulamasında.
 // Sorun giderme, bildirim çubuğu, günlük içerikler (günün hadisi / ayeti / vecizesi; shared/native-notifications.js),
-// vakitten önce ve vakit girince uyarılar (dakika + ses); altta kapalı duran iki açılır panel: Ana ekran araçları ve
-// Kitap kısayolları. Yerel taraf mobile/…/PrayerAlerts.java,
+// vakitten önce ve vakit girince uyarılar (dakika + ses); altta kapalı duran Ana ekran araçları paneli ve
+// Kitap kısayolları satırı. Yerel taraf mobile/…/PrayerAlerts.java,
 // PrayerStatusBar.java ve PrayerWidget*.java; köprü native-app.js window.RoTaKipPrayerWidget.
 // Uygulamada zil bu sayfayı açar (tesbihat-home.js); web sitesinde ve eski uygulama sürümlerinde zil paneli kalır.
 (function () {
@@ -33,9 +33,7 @@
     let state = null;
     let busy = false;
     let bound = false;
-    // Kısayol kartında seçili kitap (tesbihat-shortcut.js prepare); null: Tesbihat. Sayfa her açılışta Tesbihat'la başlar.
-    let shortcutBook = null;
-    // Açık açılır paneller ('widgets', 'shortcuts'); sayfa her açılışta ikisi de kapalı başlar.
+    // Açık açılır paneller ('widgets'); sayfa her açılışta kapalı başlar.
     const openPanels = new Set();
 
     function bridge() {
@@ -225,14 +223,7 @@
             description: 'Namaz vakti, Tefekkür, Zikirmatik…',
             content: widgetHtml()
         });
-        if (!pin.canPin || !('shortcut' in pin)) return widgets;
-        return widgets + panelHtml({
-            key: 'shortcuts',
-            icon: 'fa-book-bookmark',
-            title: 'Kitap kısayolları',
-            description: 'Seçtiğiniz kitabı ana ekrandan açın',
-            content: shortcutHtml()
-        });
+        return pin.canPin && 'shortcut' in pin ? widgets + shortcutHtml() : widgets;
     }
 
     function togglePanel(control) {
@@ -361,48 +352,77 @@
         `;
     }
 
-    // Kısayol (TesbihatShortcut.java, BookShortcut.java): uygulama simgesi gibi durur, klasöre konabilir. Baştan Tesbihat
-    // seçilidir; "Değiştir" Kitaplık'taki kitapları açar (tesbihat-shortcut.js). Kitap kısayolunu bilmeyen eski
-    // derlemelerde (status() bookShortcut döndürmez) seçim çizilmez.
+    // Kısayol (TesbihatShortcut.java, BookShortcut.java): uygulama simgesi gibi durur, klasöre konabilir. Satır, kitap
+    // listesini açar; listede dokunulan kitap doğrudan eklenir (tesbihat-shortcut.js). Kitap kısayolunu bilmeyen eski
+    // derlemelerde (1.6.1 öncesi; status() bookShortcut döndürmez) satır Tesbihat kısayolunu ekler.
     function shortcutHtml() {
-        const book = shortcutBook;
-        const content = `
-            <img class="tesbihat-shortcut-icon" src="${book ? book.tile : '/images/tesbihat-kisayol.png'}" alt="" width="48" height="48">
-            <span class="tesbihat-settings-text">
-                <span class="tesbihat-settings-name">${book ? escapeHtml(book.title) : 'Tesbihat'}</span>
-                <span class="tesbihat-settings-sub">${book ? 'Kaldığınız yerden açar' : 'Vaktin tesbihatını açar'}</span>
-                ${state.pin.bookShortcut ? '<span class="tesbihat-shortcut-change">Değiştir <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>' : ''}
-            </span>
-        `;
         const row = state.pin.bookShortcut
-            ? `
-                    <div class="tesbihat-shortcut-row">
-                        <button type="button" class="tesbihat-shortcut-pick" data-action="shortcut-pick" aria-haspopup="dialog">${content}</button>
-                        <button type="button" class="tesbihat-shortcut-add" data-action="pin" data-size="${book ? 'kitap' : 'tesbihat'}" aria-label="${book ? escapeHtml(book.title) : 'Tesbihat'} kısayolunu ekle">Ekle</button>
-                    </div>`
-            : `
-                    <button type="button" class="tesbihat-shortcut-row" data-action="pin" data-size="tesbihat">
-                        ${content}
-                        <span class="tesbihat-shortcut-add">Ekle</span>
-                    </button>`;
-        return `<div class="tesbihat-settings-card">${row}
-                </div>`;
+            ? {
+                attrs: 'data-action="shortcut-pick" aria-haspopup="dialog"',
+                title: 'Kitap kısayolları',
+                description: 'Seçtiğiniz kitabı ana ekrana ekleyin',
+                end: '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'
+            }
+            : {
+                attrs: 'data-action="pin" data-size="tesbihat"',
+                title: 'Tesbihat kısayolu',
+                description: 'Vaktin tesbihatını ana ekrandan açın',
+                end: '<span class="tesbihat-shortcut-add">Ekle</span>'
+            };
+        return `
+            <section class="tesbihat-settings-card">
+                <button type="button" class="tesbihat-settings-row tesbihat-settings-panel-toggle" ${row.attrs}>
+                    <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+                    <span class="tesbihat-settings-text">
+                        <span class="tesbihat-settings-name">${row.title}</span>
+                        <span class="tesbihat-settings-sub">${row.description}</span>
+                    </span>
+                    ${row.end}
+                </button>
+            </section>
+        `;
     }
 
     function pickShortcut() {
         ns.shortcut.openPicker({
-            selectedSlug: shortcutBook?.slug || null,
             async onSelect(book) {
-                try {
-                    shortcutBook = book ? await ns.shortcut.prepare(book) : null;
-                } catch (error) {
-                    console.warn('Kısayol ikonu çizilemedi:', error);
-                    ns.toast('Kitap seçilemedi. Lütfen tekrar deneyin.', 'error');
+                if (!book) {
+                    pin('tesbihat');
                     return;
                 }
-                draw();
+                let requested = false;
+                try {
+                    requested = await bridge().pin('kitap', await ns.shortcut.prepare(book));
+                } catch (error) {
+                    console.warn('Kısayol ikonu çizilemedi:', error);
+                }
+                if (requested) offerDownload(book);
+                else ns.toast('Kısayol eklenemedi. Lütfen tekrar deneyin.', 'error');
             }
         });
+    }
+
+    // Eklenen kitap telefonda değilse internetsiz de açılsın diye indirilmesi sorulur; onaylanmadan bir şey inmez.
+    async function offerDownload(book) {
+        const downloads = window.RoTaKipBookDownloads;
+        if (!downloads.isSupported()) return;
+        const article = book.kind === 'makale';
+        const target = article ? 'makaleler' : book.slug;
+        try {
+            await downloads.refresh();
+        } catch (error) {
+            console.warn('İndirilen kitaplar okunamadı:', error);
+            return;
+        }
+        if (downloads.has(target) || downloads.isQueued(target) || downloads.active()?.target === target) return;
+        const accepted = await ns.confirmDialog({
+            title: `${book.title} internetsiz de açılsın mı?`,
+            message: article ? 'Makalelerin tamamı telefonunuza iner.' : 'Kitap telefonunuza iner, internet yokken de kısayoldan açılır.',
+            confirmLabel: downloads.withSize('İndir', target),
+            positive: true,
+            cancelLabel: 'Şimdi değil'
+        });
+        if (accepted) downloads.start(target, article ? 'Makaleler' : book.title);
     }
 
     function draw() {
@@ -787,11 +807,6 @@
     }
 
     async function pin(size) {
-        if (size === 'kitap') {
-            const { slug, title, icon } = shortcutBook;
-            if (!await bridge().pin(size, { slug, title, icon })) ns.toast('Kısayol eklenemedi. Lütfen tekrar deneyin.', 'error');
-            return;
-        }
         const requested = await bridge().pin(size);
         if (!requested) {
             ns.toast('Telefonunuz aracı buradan eklemeyi desteklemiyor. Ana ekranda boş bir yere uzun basıp Araçlar listesinden RoTaKip\'i seçin.', 'error');
@@ -845,7 +860,6 @@
                 return;
             }
             setupAsked = false;
-            shortcutBook = null;
             openPanels.clear();
             await load();
             draw();

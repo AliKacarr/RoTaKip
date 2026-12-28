@@ -676,8 +676,26 @@ html[data-keyboard-open] .library-collection-sheet {
 
 .library-button.library-downloads-button {
   display: flex;
+  gap: 14px;
   width: fit-content;
+  min-height: 56px;
   margin: 0 auto 24px;
+  padding: 6px 24px;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.library-downloads-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.library-downloads-text small {
+  color: var(--library-muted);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .library-button.library-downloads-button[hidden] {
@@ -705,6 +723,36 @@ html[data-keyboard-open] .library-collection-sheet {
   line-height: 1.3;
 }
 
+/* "Düğmeyi gizle" anahtarı; görünümü okuma ayarlarıyla aynı (book-appearance.css .book-switch). */
+.library-downloads-switch {
+  --book-rule: #e3e7ee;
+  --book-active: var(--articles-accent);
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--articles-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-downloads-switch[hidden] {
+  display: none;
+}
+
+.library-downloads-switch small {
+  color: #5b6472;
+}
+
 .library-download {
   display: flex;
   align-items: center;
@@ -730,6 +778,165 @@ html[data-keyboard-open] .library-collection-sheet {
 .library-download .library-icon-button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.library-download-progress.is-queued {
+  color: #5b6472;
+}
+
+/* ---------- İnternetsiz okuma (book-offline.js, books.js markOffline) ---------- */
+
+/* Yalnız internet yokken: telefonda olan kitapta ✓, olmayan soluk. */
+.is-offline-ready {
+  position: relative;
+}
+
+.is-offline-ready::before {
+  content: "\f00c";
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #15803d;
+  color: #ffffff;
+  font: 900 13px/1 "Font Awesome 7 Free";
+}
+
+.is-offline-missing {
+  opacity: 0.5;
+}
+
+.library-offline-note {
+  grid-column: 1 / -1;
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.library-offline-note[hidden] {
+  display: none;
+}
+
+.book-offline-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  color: var(--library-reader-text, #1f2430);
+}
+
+.book-offline-box p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.book-offline-box .book-offline-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.book-offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.book-offline-actions .articles-retry {
+  min-height: 44px;
+}
+
+.book-offline-actions .book-offline-save {
+  border-color: #15803d;
+  background: #15803d;
+  color: #ffffff;
+}
+
+.book-offline-actions [hidden] {
+  display: none;
+}
+
+/* Okurken çıkan öneri: Fihrist/Araçlar düğmelerinin üstünde durur. */
+.book-offline-hint {
+  position: fixed;
+  z-index: 40;
+  inset-inline: max(14px, (100% - 520px) / 2);
+  bottom: calc(26px + 18px + 46px + 12px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  padding: 12px 52px 12px 16px;
+  border-radius: 18px;
+  background: var(--book-surface);
+  color: var(--book-ink);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 24%);
+  font: 15px/1.35 system-ui, sans-serif;
+  text-align: left;
+}
+
+.book-offline-hint p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.book-offline-hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.book-offline-hint-actions[hidden] {
+  display: none;
+}
+
+.book-offline-hint button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--book-rule);
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.book-offline-hint button.is-main {
+  border-color: #15803d;
+  background: #15803d;
+  color: #ffffff;
+}
+
+.book-offline-hint .book-offline-hint-dismiss {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--book-muted);
+  font-size: 18px;
+}
+
+.book-offline-hint button:focus-visible {
+  outline: 3px solid var(--book-accent);
+  outline-offset: 1px;
+}
+
+/* Kaydırma çubuğu, arama çubuğu ve lügat açıkken öneri bekler. */
+.library-reader:is(.has-autoscroll, .has-glossary) .book-offline-hint,
+.library-reader:has(.book-search-bar:not([hidden])) .book-offline-hint {
+  display: none;
 }
 
 /* ---------- Okuma ekranı ---------- */

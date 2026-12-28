@@ -9,7 +9,8 @@
 //   `?kitap=<slug>`                      kaldığı yere (yoksa başa) yönlenir.
 // Kaldığı yer `rotakip:books:positions` (sayfa ve varsa adım ya da sure ve ayet) anahtarında tutulur ve girişli
 // hesapta shared/account-sync.js ile hesaba eşitlenir. Fihrist, okuma araçları ve kişisel kayıtlar
-// book-tools.js üzerinden bağlanır. Çevrimdışı indirmeler ana sayfadaki İndirmeler panelindedir.
+// book-tools.js üzerinden bağlanır. İnternetsiz okuma için indirmeler ana sayfadaki
+// "Kitapları indir" panelinde ve kitabın ⋮ menüsündedir (shared/book-downloads.js, book-offline.js).
 // Veri: GET /api/books, /api/books/<slug>, /api/books/<slug>/sections (src/server/modules/books/).
 // Görünüm geçişleri ve geri tuşu articles.js'teki ArticlesManager üzerinden yürür: `?kitap=` adresi orada
 // `{ view: 'books' }` olur ve buradaki `show()` çağrılır. Kitap metni her zaman textContent ile çizilir.
@@ -18,8 +19,6 @@
 
     const TAB_PATH = '/kitaplik';
     const HISTORY_MARKER = 'rotakipArticles';
-    // Uygulamada kullanıcı indirmeden cihazda tutulan kitaplar (offline-worker.js AUTO_DOWNLOADED_BOOKS).
-    const AUTO_DOWNLOADED_BOOKS = new Set(['tesbihat']);
     const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
     const SETTINGS_KEY = 'rotakip:books:reader';
     const KURAN_VIEW_KEY = 'rotakip:books:kuran-view';
@@ -28,6 +27,9 @@
     const LIST_CACHE_KEY = 'rotakip:books:list';
     // Son açılan makaleler (features/articles/articles.js yazar): [{ key, title, category, progress, at }].
     const ARTICLE_RECENT_KEY = 'rotakip:articles:recent';
+    // Ana sayfanın sonundaki indirme düğmesi: { hide: hepsi inikken gizlensin mi, complete: son bilinen durumda hepsi inik mi }.
+    // İndirmeler işçiden geç öğrenilir; düğme ilk karede bu kayda göre çizilir, sayfa boyu sonradan değişmez.
+    const DOWNLOADS_BUTTON_KEY = 'rotakip:books:downloads-button';
     const POSITIONS_MAX = 60;
     const appearance = window.RoTaKipBookAppearance;
     const kuranPages = window.RoTaKipBookKuran;
@@ -35,6 +37,8 @@
     // Yazılı kitap kapağı (shared/book-cover.js; Tefekkür › Dinle › Risale-i Nur da kullanır).
     const bookCover = window.RoTaKipBookCover;
     const bookMenu = window.RoTaKipBookMenu;
+    const downloads = window.RoTaKipBookDownloads;
+    const bookOffline = window.RoTaKipBookOffline;
     const KURAN_VIEWS = kuranPages.VIEWS;
     const MUSHAF_PAGE_COUNT = 604;
     // Bir okuma akışında (önceki ve sonraki sayfalarla) birlikte tutulan sure sayısı.
@@ -351,8 +355,6 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.books = this.readCachedList();
             this.bookCache = new Map();
             this.kuranSectionCache = new Map();
-            this.downloads = { books: {}, articles: null };
-            this.collectionTransfer = null;
             this.reader = this.emptyReader();
             this.settings = this.loadSettings();
             this.kuranViews = readJson(KURAN_VIEW_KEY, {});
@@ -440,9 +442,15 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.cevsenViewSelect?.addEventListener('change', () => this.setEvrad({ cevsen: this.cevsenViewSelect.value }));
             this.articlesPanel?.addEventListener('click', event => manager.handlePageClick(event));
 
-            if (window.RoTaKipBookDownloads?.isSupported()) {
-                this.page.querySelector('[data-open-library-downloads]')?.removeAttribute('hidden');
+            this.offlineHint = bookOffline.createHint(this.readerSection);
+            this.downloadsButton = this.page.querySelector('[data-open-library-downloads]');
+            this.downloadsButtonState = { hide: false, complete: false, ...readJson(DOWNLOADS_BUTTON_KEY, {}) };
+            if (downloads.isSupported()) {
+                this.renderDownloadsButton({ animate: false });
                 navigator.serviceWorker.addEventListener('controllerchange', () => this.refreshDownloads());
+                [downloads.CHANGE_EVENT, 'online', 'offline'].forEach(type => {
+                    window.addEventListener(type, () => this.syncDownloadStatus());
+                });
             }
             // Kaldığı yer başka cihazdan/sekmeden gelirse son okunanlar tazelenir.
             window.addEventListener('storage', event => {
@@ -497,19 +505,10 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             return fetchJson(`/api/books/${encodeURIComponent(slug)}/sections?${params.toString()}`);
         }
 
-        async refreshDownloads() {
-            const api = window.RoTaKipBookDownloads;
-            if (!api?.isSupported()) return;
-            const previous = this.downloads;
-            try {
-                const downloads = await api.list();
-                if (this.downloads === previous) {
-                    this.downloads = downloads;
-                    this.syncDownloadStatus();
-                }
-            } catch (error) {
-                console.warn('İndirilen kitaplar okunamadı:', error);
-            }
+        refreshDownloads() {
+            if (!downloads.isSupported()) return;
+            // Sonuç, değişiklik olayıyla syncDownloadStatus'e gelir.
+            downloads.refresh().catch(error => console.warn('İndirilen kitaplar okunamadı:', error));
         }
 
         // ---------- Ana sayfa: koleksiyon kartları ----------
@@ -587,6 +586,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             text.append(el('span', 'library-recent-title', book.title), el('span', 'library-recent-time', detail));
             card.append(bookCover.create(book, 'recent'), text);
             card.setAttribute('aria-label', [book.title, positionLabel(book), detail].filter(Boolean).join('. '));
+            this.markOffline(card, book.slug);
             item.append(card, bookMenu.menuButton(book));
             return item;
         }
@@ -658,6 +658,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 card.append(watermark, text, stack);
                 this.collections.appendChild(card);
             }
+            this.renderDownloadsButton();
             this.renderCollectionDownloads();
             this.fitWatermarks();
         }
@@ -863,7 +864,9 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         createTileGrid(books) {
             const grid = el('ul', 'library-tile-grid');
             bookMenu.bindHold(grid, slug => bookMenu.open(this, slug));
-            grid.append(...books.map(book => this.createTile(book)));
+            const note = el('li', 'library-offline-note', 'İnternet yok. Yeşil ✓ olan kitapları okuyabilirsiniz.');
+            note.hidden = !this.showsOffline();
+            grid.append(note, ...books.map(book => this.createTile(book)));
             return grid;
         }
 
@@ -894,7 +897,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const label = positionLabel(book);
             const cover = bookCover.create(book, 'tile');
             tile.append(cover, text);
-            tile.setAttribute('aria-label', `${book.title}. ${label || bookMetaLine(book)}${this.downloads.books[book.slug] ? '. İndirildi' : ''}`);
+            tile.setAttribute('aria-label', `${book.title}. ${label || bookMetaLine(book)}${downloads.has(book.slug) ? '. İndirildi' : ''}`);
+            this.markOffline(tile, book.slug);
             item.append(tile, bookMenu.menuButton(book));
             return item;
         }
@@ -910,32 +914,88 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             return box;
         }
 
+        // İnternet yokken kitap kartları: telefonda olanlarda ✓, olmayanlar soluk (books.css). İnternet varken fark yoktur.
+        showsOffline() {
+            return downloads.isSupported() && navigator.onLine === false && downloads.data().ready;
+        }
+
+        markOffline(card, slug) {
+            const offline = this.showsOffline();
+            card.classList.toggle('is-offline-ready', offline && downloads.has(slug));
+            card.classList.toggle('is-offline-missing', offline && !downloads.has(slug));
+        }
+
         syncDownloadStatus() {
             document.querySelectorAll('.library-tile[data-book-slug]').forEach(tile => {
-                const downloaded = Boolean(this.downloads.books[tile.dataset.bookSlug]);
                 const label = tile.getAttribute('aria-label').replace(/\. İndirildi$/, '');
-                tile.setAttribute('aria-label', downloaded ? `${label}. İndirildi` : label);
+                tile.setAttribute('aria-label', downloads.has(tile.dataset.bookSlug) ? `${label}. İndirildi` : label);
             });
+            document.querySelectorAll('.library-tile[data-book-open], .library-recent-card[data-book-open]')
+                .forEach(card => this.markOffline(card, card.dataset.bookOpen));
+            document.querySelectorAll('.library-offline-note').forEach(note => { note.hidden = !this.showsOffline(); });
+            this.renderDownloadsButton();
             this.renderCollectionDownloads();
         }
 
-        collectionDownloadStatus(collection) {
-            if (collection.articles) {
-                const downloaded = Boolean(this.downloads.articles);
-                return { complete: downloaded, removable: downloaded };
+        renderDownloadsButton({ animate = true } = {}) {
+            const [label, detail] = this.downloadsButton?.querySelectorAll('[data-downloads-label], small') || [];
+            if (!label || !detail || !downloads.isSupported()) return;
+            const complete = this.allDownloaded();
+            if (complete !== this.downloadsButtonState.complete) this.saveDownloadsButtonState({ complete });
+            label.textContent = this.downloadsTitle();
+            detail.textContent = complete ? 'İnternetsiz okumaya hazır' : 'İnternetsiz de okuyun';
+            this.showDownloadsButton(!(complete && this.downloadsButtonState.hide), animate);
+        }
+
+        saveDownloadsButtonState(changes) {
+            Object.assign(this.downloadsButtonState, changes);
+            writeJson(DOWNLOADS_BUTTON_KEY, this.downloadsButtonState);
+        }
+
+        // Sayfa açıkken görünürlük değişirse yükseklik birden değil, yumuşak geçişle değişir.
+        showDownloadsButton(visible, animate) {
+            if (visible === this.downloadsButtonVisible) return;
+            this.downloadsButtonVisible = visible;
+            const button = this.downloadsButton;
+            this.downloadsButtonMotion?.cancel();
+            this.downloadsButtonMotion = null;
+            button.hidden = false;
+            if (!animate || !button.offsetHeight || !button.animate || reducedMotion()) {
+                button.hidden = !visible;
+                return;
             }
+            const { height, minHeight, marginBottom, paddingTop, paddingBottom, borderTopWidth, borderBottomWidth } = getComputedStyle(button);
+            const open = { height, minHeight, marginBottom, paddingTop, paddingBottom, borderTopWidth, borderBottomWidth, opacity: 1 };
+            const closed = Object.fromEntries(Object.keys(open).map(key => [key, key === 'opacity' ? 0 : '0px']));
+            const motion = button.animate(visible ? [closed, open] : [open, closed], { duration: 300, easing: 'ease' });
+            this.downloadsButtonMotion = motion;
+            motion.onfinish = () => { button.hidden = !visible; };
+        }
+
+        // Liste ya da indirmeler henüz okunmadıysa son bilinen durum geçerlidir.
+        allDownloaded() {
+            if (!downloads.data().ready || !this.books.length) return this.downloadsButtonState.complete;
+            return COLLECTIONS.every(collection => this.collectionDownloadStatus(collection).complete);
+        }
+
+        downloadsTitle() {
+            return this.allDownloaded() ? 'İndirilen kitaplar' : 'Kitapları indir';
+        }
+
+        collectionDownloadStatus(collection) {
+            if (collection.articles) return { complete: downloads.has(collection.key), removable: downloads.has(collection.key) };
             const books = this.books.filter(collection.match);
             const slugs = new Set(books.map(book => book.slug));
             return {
-                complete: books.length > 0 && books.every(book => this.downloads.books[book.slug]),
+                complete: books.length > 0 && books.every(book => downloads.has(book.slug)),
                 // Kendiliğinden inen kitap (Tesbihat) koleksiyonla kaldırılmaz; tek başına "Kaldır" göstermez.
-                removable: Object.entries(this.downloads.books)
-                    .some(([slug, entry]) => !AUTO_DOWNLOADED_BOOKS.has(slug) && (slugs.has(slug) || collection.match(entry)))
+                removable: Object.entries(downloads.data().books)
+                    .some(([slug, entry]) => !bookOffline.AUTO_DOWNLOADED_BOOKS.has(slug) && (slugs.has(slug) || collection.match(entry)))
             };
         }
 
         openDownloads() {
-            if (this.openSheet || this.swallowPop || !window.RoTaKipBookDownloads?.isSupported()) return;
+            if (this.openSheet || this.swallowPop || !downloads.isSupported()) return;
             const list = el('ul', 'library-downloads-list');
             for (const collection of COLLECTIONS) {
                 const item = el('li', 'library-downloads-item');
@@ -945,39 +1005,85 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 item.append(title, actions);
                 list.appendChild(item);
             }
-            this.renderCollectionDownloads(list);
-            this.openLibrarySheet({ title: 'İndirmeler', className: 'library-downloads-sheet', content: list });
+            const content = el('div', '');
+            content.append(list, this.createDownloadsSwitch());
+            this.renderCollectionDownloads(content);
+            this.openLibrarySheet({
+                title: this.downloadsTitle(),
+                subtitle: 'İndirdikleriniz internetsiz de açılır.',
+                className: 'library-downloads-sheet',
+                content
+            });
+        }
+
+        createDownloadsSwitch() {
+            const row = el('button', 'library-downloads-switch');
+            row.type = 'button';
+            row.dataset.hideDownloadsButton = '';
+            row.setAttribute('role', 'switch');
+            const text = el('span', 'library-downloads-text', 'Kitaplık\'taki indirme düğmesini gizle');
+            text.append(el('small', '', 'İndirilmemiş kitap olursa yeniden görünür.'));
+            row.append(text, el('span', 'book-switch'));
+            return row;
+        }
+
+        // Hepsi inince görünür. Gizleme seçiliyse eksik kitap varken de durur; seçim geri alınabilsin.
+        renderDownloadsSwitch(container) {
+            const row = container?.querySelector('[data-hide-downloads-button]');
+            if (!row) return;
+            const { hide } = this.downloadsButtonState;
+            row.hidden = !hide && !this.allDownloaded();
+            row.setAttribute('aria-checked', String(hide));
         }
 
         renderCollectionDownloads(container = this.openSheet?.body) {
+            this.renderDownloadsSwitch(container);
             container?.querySelectorAll('[data-library-download]').forEach(holder => {
                 const collection = COLLECTIONS.find(item => item.key === holder.dataset.libraryDownload);
-                const transfer = this.collectionTransfer;
-                holder.replaceChildren();
-                if (transfer?.key === collection.key) {
-                    const status = el('span', 'library-download-progress', transfer.label);
+                const active = downloads.active();
+                if (active?.target === collection.key) {
+                    const label = active.removing ? 'Kaldırılıyor…' : `İndiriliyor %${active.percent}`;
+                    const current = holder.querySelector('.library-download-progress:not(.is-queued)');
+                    if (current) {
+                        current.textContent = label;
+                        return;
+                    }
+                    const status = el('span', 'library-download-progress', label);
                     status.setAttribute('role', 'status');
-                    holder.appendChild(status);
+                    holder.replaceChildren(status);
                     return;
                 }
                 const { complete, removable } = this.collectionDownloadStatus(collection);
+                const queued = !complete && downloads.isQueued(collection.key);
+                // İlerleme her yüzdede olay yayar; değişmeyen satır yeniden çizilmez, klavye odağı yerinde kalır.
+                const drawn = [complete, removable, queued, Boolean(active), navigator.onLine, downloads.size(collection.key)].join();
+                if (holder.dataset.drawn === drawn && !holder.querySelector('.library-download-progress:not(.is-queued)')) return;
+                holder.dataset.drawn = drawn;
+                holder.replaceChildren();
                 if (complete) {
                     const done = el('span', 'library-download-done');
-                    done.append(icon('fa-solid fa-circle-check'), el('span', '', 'Çevrimdışı okumaya hazır'));
+                    done.append(icon('fa-solid fa-circle-check'), el('span', '', 'İnternetsiz okumaya hazır'));
                     holder.appendChild(done);
+                } else if (queued) {
+                    holder.append(el('span', 'library-download-progress is-queued', active || navigator.onLine ? 'Sırada' : 'İnternet gelince inecek'));
+                    const cancel = el('button', 'library-button', 'Vazgeç');
+                    cancel.type = 'button';
+                    cancel.dataset.collectionTransfer = 'cancel';
+                    cancel.setAttribute('aria-label', `${collection.title} indirmesinden vazgeç`);
+                    holder.appendChild(cancel);
                 } else {
                     const download = el('button', 'library-button');
                     download.type = 'button';
-                    download.disabled = Boolean(transfer);
                     download.dataset.collectionTransfer = 'download';
-                    download.setAttribute('aria-label', `${collection.title} koleksiyonunun tamamını indir`);
-                    download.append(icon('fa-solid fa-download'), el('span', '', 'Tümünü indir'));
+                    const label = downloads.withSize(navigator.onLine === false ? 'İnternet gelince indir' : 'Tümünü indir', collection.key);
+                    download.setAttribute('aria-label', `${collection.title}: ${label}`);
+                    download.append(icon('fa-solid fa-download'), el('span', '', label));
                     holder.appendChild(download);
                 }
-                if (removable) {
+                if (removable && !queued) {
                     const remove = el('button', 'library-icon-button');
                     remove.type = 'button';
-                    remove.disabled = Boolean(transfer);
+                    remove.disabled = Boolean(active);
                     remove.dataset.collectionTransfer = 'remove';
                     remove.setAttribute('aria-label', `${collection.title} indirmelerini cihazdan kaldır`);
                     remove.title = 'Cihazdan kaldır';
@@ -987,33 +1093,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             });
         }
 
-        async transferCollection(key, action) {
-            const api = window.RoTaKipBookDownloads;
-            if (!api?.isSupported() || this.collectionTransfer) return;
-            const removing = action === 'remove';
-            const transfer = { key, label: removing ? 'Kaldırılıyor…' : 'İndiriliyor…' };
-            this.collectionTransfer = transfer;
-            this.renderCollectionDownloads();
-            try {
-                this.downloads = removing ? await api.remove(key) : await api.download(key, {
-                    onProgress: (loaded, total) => {
-                        if (!total) return;
-                        const label = `İndiriliyor %${Math.min(99, Math.floor((loaded / total) * 100))}`;
-                        if (label === transfer.label) return;
-                        transfer.label = label;
-                        const status = this.openSheet?.body?.querySelector(`[data-library-download="${key}"] .library-download-progress`);
-                        if (status) status.textContent = label;
-                    }
-                });
-                if (removing) this.showToast('Koleksiyon cihazdan kaldırıldı.');
-            } catch (error) {
-                console.warn('Koleksiyon işlemi tamamlanamadı:', error);
-                this.showToast(removing ? 'Koleksiyon kaldırılamadı.' : 'Koleksiyon indirilemedi. Tekrar deneyin.');
-                await this.refreshDownloads();
-            } finally {
-                this.collectionTransfer = null;
-                this.syncDownloadStatus();
-            }
+        transferCollection(key, action) {
+            const title = bookOffline.COLLECTION_TITLES[key];
+            if (action === 'remove') downloads.remove(key, title);
+            else if (action === 'cancel') downloads.cancel(key);
+            else downloads.start(key, title);
         }
 
         // ---------- Yönlendirme ----------
@@ -1217,6 +1301,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 return true;
             }
             this.detachReader();
+            this.offlineHint.reset();
             this.reader = this.emptyReader();
             this.reader.fadeIn = Boolean(options?.animate) && !reducedMotion();
             this.closeSettings();
@@ -1251,10 +1336,24 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             } catch (error) {
                 if (sequence !== this.sequence) return false;
                 console.warn('Kitap okunamadı:', error);
+                const missing = await bookOffline.isMissing(route.slug);
+                if (sequence !== this.sequence) return false;
                 this.readerBody.replaceChildren();
-                this.showReaderStatus('Sayfa yüklenemedi. İnternet bağlantınızı kontrol edin.');
+                if (missing) this.showOfflineBox(route.slug);
+                else this.showReaderStatus('Sayfa yüklenemedi. İnternet bağlantınızı kontrol edin.');
                 return false;
             }
+        }
+
+        offlineBox(slug, onRetry) {
+            return bookOffline.createBox({ target: slug, title: this.books.find(book => book.slug === slug)?.title || 'Kitap', onRetry });
+        }
+
+        showOfflineBox(slug) {
+            this.readerStatus.replaceChildren(this.offlineBox(slug, () => {
+                if (readRoute()?.slug === slug) this.show(this.manager, { animate: false });
+            }));
+            this.readerStatus.hidden = false;
         }
 
         showReaderStatus(message) {
@@ -1424,10 +1523,17 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             if (failed) {
                 // Gözlemci uç görünür kaldıkça yeniden tetiklenmez: yükleme okurun isteğiyle tekrarlanır.
                 end.classList.remove('is-done');
-                end.appendChild(this.retryBox('Sonraki sayfalar yüklenemedi.', () => {
+                const retry = () => {
                     this.updateEnd();
                     this.loadNextPages();
-                }));
+                };
+                const box = this.retryBox('Sonraki sayfalar yüklenemedi.', retry);
+                end.appendChild(box);
+                // İnternet okurken kesildiyse ve kitap telefonda değilse neden durduğu ve çözümü yazılır.
+                const { slug } = this.reader;
+                bookOffline.isMissing(slug).then(missing => {
+                    if (missing && box.isConnected) box.replaceWith(this.offlineBox(slug, retry));
+                });
                 return;
             }
             if (this.reader.nextFrom !== null && this.reader.nextFrom !== undefined) {
@@ -1844,6 +1950,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const reader = this.reader;
             if (!reader.book) return;
             this.tools.refresh();
+            this.offlineHint.seen(reader.book, reader.currentPage);
             window.clearTimeout(reader.saveTimer);
             reader.saveTimer = window.setTimeout(() => {
                 reader.saveTimer = 0;
@@ -2190,6 +2297,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const target = event.target;
             if (target.closest('[data-open-library-downloads]')) {
                 this.openDownloads();
+                return;
+            }
+            if (target.closest('[data-hide-downloads-button]')) {
+                this.saveDownloadsButtonState({ hide: !this.downloadsButtonState.hide });
+                this.syncDownloadStatus();
                 return;
             }
             const transfer = target.closest('[data-collection-transfer]');

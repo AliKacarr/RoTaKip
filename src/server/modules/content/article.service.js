@@ -170,10 +170,28 @@ function scoreEntry(entry, tokens, phrase) {
   return { score, matched };
 }
 
+// Günün makalesi: gün Türkiye saatiyle 00.00'da değişir. Liste, uzunluğuyla aralarında asal bir adımla dolaşılır;
+// böylece bütün makaleler bitmeden aynısı gelmez ve art arda günler farklı kategorilere düşer.
+// public/offline-worker.js internetsizken aynı hesabı yapar; ikisi birlikte değişir (test doğrular).
+const DAY_MS = 24 * 60 * 60 * 1000;
+const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+function turkeyDayNumber(timestamp) {
+  return Math.floor((timestamp + TURKEY_OFFSET_MS) / DAY_MS);
+}
+
+function dailyArticleIndex(total, day) {
+  const divisor = (a, b) => (b ? divisor(b, a % b) : a);
+  let step = Math.max(1, Math.round(total * 0.618));
+  while (divisor(step, total) !== 1) step += 1;
+  return (day * step) % total;
+}
+
 function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFAULT_CACHE_TTL_MS }) {
   const previewCache = new Map();
   let searchCorpus = null;
   let offlineCache = null;
+  let dailyPick = null;
 
   // Tek makalenin tam metni; anahtar geçersizse `null`, makale yoksa ya da metni hazır değilse `false`.
   async function getArticle(rawKey) {
@@ -204,6 +222,20 @@ function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFA
       if (offlineCache?.promise === promise) offlineCache = null;
     });
     return promise;
+  }
+
+  // Günün makalesi (herkeste aynı). Seçim gün boyu tutulur: gün içinde makale eklenmesi seçimi değiştirmez.
+  async function getDailyArticle() {
+    const day = turkeyDayNumber(now());
+    if (dailyPick?.day === day) {
+      const article = await getArticle(dailyPick.key);
+      if (article) return article;
+    }
+    const { articles } = await listOfflineArticles();
+    if (!articles.length) return false;
+    const article = articles[dailyArticleIndex(articles.length, day)];
+    dailyPick = { day, key: article.slug || article.id };
+    return article;
   }
 
   async function listCategoryPage(category, options = {}) {
@@ -319,7 +351,7 @@ function createArticleService({ getCollection, now = Date.now, cacheTtlMs = DEFA
     };
   }
 
-  return { getArticle, listCategoryPage, listOfflineArticles, listPreview, searchArticles };
+  return { getArticle, getDailyArticle, listCategoryPage, listOfflineArticles, listPreview, searchArticles };
 }
 
 module.exports = {
@@ -333,6 +365,7 @@ module.exports = {
   CATEGORY_DISPLAY_NAMES,
   clampInteger,
   createArticleService,
+  dailyArticleIndex,
   displayCategoryName,
   foldText,
   foldWithMap,
