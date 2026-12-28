@@ -938,12 +938,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         }
 
         renderDownloadsButton({ animate = true } = {}) {
-            const [label, detail] = this.downloadsButton?.querySelectorAll('[data-downloads-label], small') || [];
-            if (!label || !detail || !downloads.isSupported()) return;
+            const label = this.downloadsButton?.querySelector('[data-downloads-label]');
+            if (!label || !downloads.isSupported()) return;
             const complete = this.allDownloaded();
             if (complete !== this.downloadsButtonState.complete) this.saveDownloadsButtonState({ complete });
             label.textContent = this.downloadsTitle();
-            detail.textContent = complete ? 'İnternetsiz okumaya hazır' : 'İnternetsiz de okuyun';
             this.showDownloadsButton(!(complete && this.downloadsButtonState.hide), animate);
         }
 
@@ -1062,7 +1061,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 holder.replaceChildren();
                 if (complete) {
                     const done = el('span', 'library-download-done');
-                    done.append(icon('fa-solid fa-circle-check'), el('span', '', 'İnternetsiz okumaya hazır'));
+                    done.append(icon('fa-solid fa-circle-check'), el('span', '', 'İndirildi'));
                     holder.appendChild(done);
                 } else if (queued) {
                     holder.append(el('span', 'library-download-progress is-queued', active || navigator.onLine ? 'Sırada' : 'İnternet gelince inecek'));

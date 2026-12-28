@@ -676,13 +676,13 @@ html[data-keyboard-open] .library-collection-sheet {
 
 .library-button.library-downloads-button {
   display: flex;
-  gap: 14px;
+  gap: 10px;
   width: fit-content;
-  min-height: 56px;
+  min-height: 48px;
   margin: 0 auto 24px;
   padding: 6px 24px;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 24px;
 }
 
 .library-downloads-text {

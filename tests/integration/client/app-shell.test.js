@@ -924,7 +924,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Düğme ilk karede kayıtlı duruma göre çizilir; indirmeler sonradan öğrenilince sayfa boyu değişmez.
   assert.match(books, /if \(downloads\.isSupported\(\)\) \{\s*this\.renderDownloadsButton\(\{ animate: false \}\);/);
   assert.match(books, /if \(!downloads\.data\(\)\.ready \|\| !this\.books\.length\) return this\.downloadsButtonState\.complete;/);
-  assert.match(fragment, /data-downloads-label>Kitapları indir<\/span><small>İnternetsiz de okuyun<\/small>/);
+  assert.match(fragment, /<span data-downloads-label>Kitapları indir<\/span>\s*<\/button>/);
   assert.match(books, /openDownloads\(\) \{[\s\S]*?for \(const collection of COLLECTIONS\)[\s\S]*?actions\.dataset\.libraryDownload = collection\.key;[\s\S]*?this\.openLibrarySheet\(\{\s*title: this\.downloadsTitle\(\),[^}]*?content\s*\}\);/);
   assert.doesNotMatch(books, /libraryDownload'|data-book-download|data-book-remove|Kitaplar yükleniyor/);
   assert.match(buildScript, /'shared\/bottom-sheet\.css'[\s\S]*?'features\/articles\/books\.css'[\s\S]*?'features\/articles\/book-tools\.css'/);

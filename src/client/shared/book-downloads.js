@@ -231,7 +231,6 @@
             await download(target);
             started = null;
             cancel(target);
-            toast(`${title} indirildi. İnternetsiz de açılır.`);
             resume();
         } catch (error) {
             console.warn('İndirme tamamlanamadı:', error);
@@ -260,7 +259,6 @@
                 tried.add(item.target);
                 if (!has(item.target)) {
                     await download(item.target);
-                    toast(`${item.title || 'Kitap'} indirildi. İnternetsiz de açılır.`);
                 }
                 cancel(item.target);
             }
