@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vakit sayacının kare zemini (widget_prayer_mini.xml widget_bg_square): kendi boyu kare olduğu için fitStart
-     ölçeklemeyle 1x1 hücrenin genişliğinde, üste yaslı bir kare çizilir (hücre, uygulama adı için uzundur).
-     Rengi ve opaklığı temaya göre PrayerWidgetRenderer.buildMini verir. -->
+<!-- Tek hücrelik araçların kare zemini (widget_prayer_mini_square.xml, widget_zikirmatik_square.xml): kendi boyu
+     kare olduğu için adjustViewBounds ile hücrenin genişliğinde bir kare olur. Rengi ve opaklığı temaya göre
+     PrayerWidgetRenderer.buildMini ve ZikirmatikWidgetRenderer.build verir. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="#14181D" />

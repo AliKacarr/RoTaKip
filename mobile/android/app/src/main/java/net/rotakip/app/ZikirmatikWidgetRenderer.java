@@ -21,7 +21,7 @@ import java.util.Arrays;
 // - dikey (widget_zikirmatik): üstte ‹ zikir adı ›, 200 dp ve üstünde Arapça yazı, ortada halka + sayı, altta
 //   "Tur 2 · Toplam 83" ve Sıfırla (2x2'de Arapça yazı yoktur: yer halkaya kalır);
 // - şerit (widget_zikirmatik_row, alçak ve geniş): solda halka, ortada ad + tur/toplam, sağda Sıfırla;
-// - yalnız halka (dikey düzenin başlık ve alt satırı gizli; 1x1 ve dar araçlar).
+// - yalnız halka (1x1'de widget_zikirmatik_square; diğer dar araçlarda dikey düzenin başlık ve alt satırı gizli).
 // Halka bit eşlem değil: halka şeklinin seviyesi (setImageLevel) ilerlemeyi gösterir, her dokunuşta yalnız birkaç
 // sayı gider. Adın dışında aracın her yerine dokunmak bir sayar (ZikirmatikWidgetReceiver); ada dokunmak uygulamada
 // Zikirmatik'i açar. Tema (Koyu, Açık, Yeşil, Mavi + opaklık) diğer araçlarla ortaktır (PrayerWidgetTheme).
@@ -101,26 +101,25 @@ final class ZikirmatikWidgetRenderer {
     private static RemoteViews build(Context context, int appWidgetId, float widthDp, float heightDp,
                                      PrayerWidgetTheme theme, ZikirmatikWidgetData.State state, long now) {
         int mode = heightDp < 120 ? (widthDp >= 170 ? MODE_ROW : MODE_RING) : widthDp < 100 ? MODE_RING : MODE_VERTICAL;
-        RemoteViews views = new RemoteViews(context.getPackageName(),
-            mode == MODE_ROW ? R.layout.widget_zikirmatik_row : R.layout.widget_zikirmatik);
         // 1x1 hücre, uygulama adı için uzundur: zemin vakit sayacındaki gibi üste yaslı bir kare olur, uygulama
-        // ikonlarıyla hizalanır. Daha uzun araçta (1x2) zemin bütün alanı kaplar.
+        // ikonlarıyla hizalanır (WidgetCellAlignment; halkayı kareye düzen kendisi ortalar). Daha uzun araçta (1x2) zemin bütün alanı kaplar.
         boolean square = mode == MODE_RING && heightDp > widthDp * 1.05f && heightDp <= widthDp * 1.8f;
-        int background = square ? R.id.widget_bg_square : R.id.widget_bg;
-        if (mode != MODE_ROW) {
-            views.setViewVisibility(R.id.widget_bg, square ? View.GONE : View.VISIBLE);
-            views.setViewVisibility(R.id.widget_bg_square, square ? View.VISIBLE : View.GONE);
+        RemoteViews views = new RemoteViews(context.getPackageName(), mode == MODE_ROW ? R.layout.widget_zikirmatik_row
+            : square ? R.layout.widget_zikirmatik_square : R.layout.widget_zikirmatik);
+        if (square) {
+            views.setViewPadding(R.id.widget_root, 0, WidgetCellAlignment.squareTopPx(context, widthDp, heightDp), 0, 0);
+        } else if (mode != MODE_ROW) {
             // Boyut değişince aynı görünüm yeniden kullanılabilir: iç boşluk her çizimde verilir (dikey düzendeki
             // değerler widget_zikirmatik.xml ile aynı; halkanın kendi 2 dp üst boşluğu vardır).
             float density = context.getResources().getDisplayMetrics().density;
             boolean ringOnly = mode == MODE_RING;
             int side = Math.round((ringOnly ? 5 : 6) * density);
             int top = Math.round((ringOnly ? 3 : 8) * density);
-            int bottom = Math.round((ringOnly ? 5 + (square ? heightDp - widthDp : 0) : 10) * density);
+            int bottom = Math.round((ringOnly ? 5 : 10) * density);
             views.setViewPadding(R.id.widget_content, side, top, side, bottom);
         }
-        views.setInt(background, "setColorFilter", theme.background);
-        views.setInt(background, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
+        views.setInt(R.id.widget_bg, "setColorFilter", theme.background);
+        views.setInt(R.id.widget_bg, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
 
         ZikirmatikWidgetData.Counter counter = state.counter();
         boolean hasTarget = counter.target > 0;
@@ -176,6 +175,7 @@ final class ZikirmatikWidgetRenderer {
         views.setContentDescription(R.id.zikir_tap, state.label() + ": " + counter.count
             + (hasTarget ? " / " + counter.target : "") + ", " + counter.laps + " tur. Saymak için dokunun.");
 
+        if (square) return views;
         if (mode == MODE_RING) {
             views.setViewVisibility(R.id.zikir_header, View.GONE);
             views.setViewVisibility(R.id.zikir_arabic, View.GONE);

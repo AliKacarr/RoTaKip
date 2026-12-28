@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zikirmatik aracının tek hücredeki hâli (yalnız halka): hücre uygulama adı için uzundur, zemin üste yaslı bir
+     kare olur ve halka o karenin tam ortasında durur. Halka karenin alt ve üst kenarına bağlıdır (RelativeLayout):
+     başlatıcının bildirdiği boyut gerçeğinden farklı olsa da ortalama kaymaz. Değerleri
+     ZikirmatikWidgetRenderer.build verir. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Kare zemin: yüksekliği genişliğine eşitlenir (adjustViewBounds), üste yaslanır. -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_prayer_square_background" />
+
+    <include
+        layout="@layout/widget_zikirmatik_ring"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignTop="@id/widget_bg"
+        android:layout_alignBottom="@id/widget_bg"
+        android:layout_margin="5dp" />
+</RelativeLayout>

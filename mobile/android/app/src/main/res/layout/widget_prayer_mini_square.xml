@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Namaz vakti sayacının tek hücredeki hâli: hücre uygulama adı için uzundur, zemin üste yaslı bir kare olur ve
+     yazılar o karenin tam ortasında durur. İçerik karenin alt ve üst kenarına bağlıdır (RelativeLayout):
+     başlatıcının bildirdiği boyut gerçeğinden farklı olsa da ortalama kaymaz. Görünümlerin kimlikleri
+     widget_prayer_mini.xml ile aynıdır; değerleri PrayerWidgetRenderer.buildMini verir. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Kare zemin: yüksekliği genişliğine eşitlenir (adjustViewBounds), üste yaslanır. -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_prayer_square_background" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignTop="@id/widget_bg"
+        android:layout_alignBottom="@id/widget_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="5dp">
+
+        <TextView
+            android:id="@+id/widget_mini_label"
+            style="@style/PrayerWidgetText"
+            android:text="Akşama"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/widget_mini_countdown"
+            style="@style/PrayerWidgetText.Time"
+            android:text="01:03"
+            android:textColor="#FFA63D"
+            android:textSize="23sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_message"
+        style="@style/PrayerWidgetText.Message"
+        android:layout_alignTop="@id/widget_bg"
+        android:layout_alignBottom="@id/widget_bg"
+        android:padding="5dp"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</RelativeLayout>

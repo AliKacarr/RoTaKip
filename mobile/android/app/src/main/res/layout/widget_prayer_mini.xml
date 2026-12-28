@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Namaz vakti sayacı (1x1): sıradaki vaktin adı ve kalan süre. Yazılar, renkler ve boyutlar
+<!-- Namaz vakti sayacı (1x1, yana genişletilmiş hâli ve araç seçicideki önizleme; tek hücredeki kare
+     hâli widget_prayer_mini_square.xml): sıradaki vaktin adı ve kalan süre. Yazılar, renkler ve boyutlar
      PrayerWidgetRenderer.buildMini'de her çizimde verilir; buradaki örnek değerler yalnız araç seçicideki
      önizlemede (previewLayout) görünür. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -14,16 +15,6 @@
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/widget_prayer_background" />
-
-    <!-- 1x1'de görünen kare zemin (hücre uzun olduğu için): genişliği doldurur, üste yaslanır. -->
-    <ImageView
-        android:id="@+id/widget_bg_square"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitStart"
-        android:src="@drawable/widget_prayer_square_background"
-        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/widget_content"
@@ -51,6 +42,7 @@
     <TextView
         android:id="@+id/widget_message"
         style="@style/PrayerWidgetText.Message"
+        android:padding="5dp"
         android:textSize="12sp"
         android:visibility="gone" />
 </FrameLayout>

@@ -223,27 +223,24 @@ final class PrayerWidgetRenderer {
     }
 
     // Sayaç (1x1, yana 2x1'e kadar genişletilebilir): sıradaki vaktin adı ("Akşama") ve altında kalan süre
-    // ("01:03"). 1x1 hücre uygulama adı için uzundur: zemin hücre genişliğinde, üste yaslı bir kare olur (uygulama
-    // ikonlarıyla aynı hizada) ve yazılar o kareye ortalanır. Yana genişletilince bütün alan kullanılır.
+    // ("01:03"). 1x1 hücre uygulama adı için uzundur: zemin hücre genişliğinde bir kare olur (uygulama
+    // ikonlarıyla aynı hizada, WidgetCellAlignment) ve yazılar o kareye ortalanır. Yana genişletilince bütün alan kullanılır.
     private static final float MINI_TEXT_SCALE = 0.88f;
 
     private static RemoteViews buildMini(Context context, float widthDp, float heightDp,
                                          PrayerWidgetData.Snapshot snapshot, PrayerWidgetTheme theme, boolean loading) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_mini);
+        // Kareye ortalamayı düzen kendisi yapar; bildirilen boyut (gerçeğinden farklı olabilir) yalnız düzeni ve yazı
+        // boyutunu seçer.
         boolean square = heightDp > widthDp * 1.05f;
-        int background = square ? R.id.widget_bg_square : R.id.widget_bg;
-        views.setViewVisibility(R.id.widget_bg, square ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.widget_bg_square, square ? View.VISIBLE : View.GONE);
-        views.setInt(background, "setColorFilter", theme.background);
-        views.setInt(background, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
+        RemoteViews views = new RemoteViews(context.getPackageName(),
+            square ? R.layout.widget_prayer_mini_square : R.layout.widget_prayer_mini);
+        if (square) {
+            views.setViewPadding(R.id.widget_root, 0, WidgetCellAlignment.squareTopPx(context, widthDp, heightDp), 0, 0);
+        }
+        views.setInt(R.id.widget_bg, "setColorFilter", theme.background);
+        views.setInt(R.id.widget_bg, "setImageAlpha", Math.round(theme.opacity * 255 / 100f));
         views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context));
         float boxHeight = square ? widthDp : heightDp;
-        // Yazılar karenin içinde kalsın diye altta karenin dışındaki boşluk kadar iç boşluk bırakılır (yanlar 5dp).
-        float density = context.getResources().getDisplayMetrics().density;
-        int edge = Math.round(5 * density);
-        int bottomGap = edge + (square ? Math.round((heightDp - widthDp) * density) : 0);
-        views.setViewPadding(R.id.widget_content, edge, edge, edge, bottomGap);
-        views.setViewPadding(R.id.widget_message, edge, edge, edge, bottomGap);
 
         // Süre adın 1.3 katı; ikisi alt alta kareye sığar. Genişlikte "01:03" (~2.7 birim) ve vaktin adı
         // (harf başına ~0.56 birim) sığmalı; ad kısa olan vakitlerde ("İmsaka") yazı biraz daha büyük olur.

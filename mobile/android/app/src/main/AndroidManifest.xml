@@ -245,4 +245,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Paylaşım görseli "Galeriye kaydet" (Pictures/RoTaKip). Android 11+ kendi görsellerini izinsiz yazar. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- Varsayılan ana ekran uygulamasını tanımak için (Android 11+): WidgetCellAlignment 1x1 araçları ikonlarla hizalar. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
 </manifest>
