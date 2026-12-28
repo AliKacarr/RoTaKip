@@ -117,6 +117,10 @@
             checked(root.querySelector('[data-book-auto]'), settings.automatic);
             const media = root.querySelector('[data-book-media-links]');
             media.hidden = !library.media.supports(slug());
+            const [label, note] = library.media.settingTexts(slug());
+            const text = media.querySelector('span');
+            text.firstChild.textContent = label;
+            text.querySelector('small').textContent = note;
             checked(media, settings.media);
         }
 

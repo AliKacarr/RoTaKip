@@ -1360,6 +1360,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                     markVerse: (node, chapter, ayah) => this.markVerse(node, chapter, ayah),
                     appendMixedText
                 });
+                this.media.render(page, section, book.slug);
                 return page;
             }
             if (book.kind === 'tesbihat') {

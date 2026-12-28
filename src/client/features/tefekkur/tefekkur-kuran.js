@@ -5,6 +5,7 @@
     const DATA_URL = '/kuran-videolari.json';
     const TAB_PATH = '/tefekkur';
     const VIDEOS_PATH = '/videolar';
+    const LIBRARY_PATH = '/kitaplik';
     const SAVE_EVERY_MS = 5000;
     const TICK_EVERY_MS = 1000;
     const AUTO_NEXT_DELAY_MS = 3000;
@@ -33,6 +34,7 @@
         }
     });
 
+    const PLAY_ERROR = 'Bu video şu an oynatılamıyor.';
     const SAVED_EMPTY = 'Henüz kaydettiğiniz bir sure ya da cüz yok. Çalan videonun yanındaki işarete dokunarak ekleyebilirsiniz.';
 
     const player = ns.createStage({
@@ -207,8 +209,16 @@
         save.querySelector('i').className = `${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark`;
     }
 
+    // Kitaplık'taki Kur'an sayfalarının "Dinle" düğmeleri (book-media.js) çalan sureyi buradan izler.
+    function announceState() {
+        window.dispatchEvent(new CustomEvent('rotakip:kuran-state', {
+            detail: { series: 'kuran', videoId: (player.exists() && currentItem()?.videoId) || '', playing: player.isPlaying(), loading: player.isPendingPlay() }
+        }));
+    }
+
     function renderToggle() {
         const { toggle } = state.elements;
+        announceState();
         const playing = player.isPlaying();
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
         toggle.querySelector('i').className = `fa-solid ${playing ? 'fa-pause' : 'fa-play'}`;
@@ -449,12 +459,14 @@
             player.load(item.videoId, { autoplay, startSeconds });
         } else {
             player.ensure(item.videoId, { startSeconds })
-                .then(() => {
-                    if (autoplay && state.playing.list === list && state.playing.index === index) {
-                        player.load(item.videoId, { autoplay: true, startSeconds });
-                    }
-                })
-                .catch(error => console.warn('Kur\'an oynatıcısı hazırlanamadı:', error));
+                .catch(error => {
+                    console.warn('Kur\'an oynatıcısı hazırlanamadı:', error);
+                    // Kullanıcı kapattıysa (dispose) çalan video zaten temizlenmiştir.
+                    if (player.exists() || state.playing.list !== list || state.playing.index !== index) return;
+                    renderToggle();
+                    if (autoplay) ns.toast(PLAY_ERROR, 'error');
+                });
+            if (autoplay) player.play();
             if (state.visible) player.attach(state.elements.slot);
         }
         renderAll();
@@ -468,7 +480,9 @@
 
     function togglePlayback() {
         clearAdvanceTimer();
-        if (player.isPlaying()) player.pause();
+        // Oynatıcı kurulamadıysa (bağlantı koptu) Oynat yeniden dener.
+        if (!player.exists()) loadItem(state.playing.list, state.playing.index, { autoplay: true });
+        else if (player.isPlaying()) player.pause();
         else player.play();
     }
 
@@ -540,7 +554,7 @@
         stopSaving();
         state.trackStarted = false;
         state.errorStreak += 1;
-        ns.toast('Bu video şu an oynatılamıyor.', 'error');
+        ns.toast(PLAY_ERROR, 'error');
         if (!requested || state.errorStreak >= MAX_ERROR_STREAK) return;
         scheduleAdvance(ERROR_NEXT_DELAY_MS);
     }
@@ -561,8 +575,30 @@
         if (state.elements) renderAll();
     }
 
+    // Kitap okurken surenin sesli okuması (`no`: sure numarası): bölüm açılmaz, kayıt seçili okuyucudan köşedeki mini
+    // oynatıcıda, kaldığı yerden çalar. Sure zaten yüklüyse duraklatır ya da sürdürür.
+    async function listen(no) {
+        if (P.kindOf(state.playing.list) === 'sure' && currentItem()?.no === no) {
+            togglePlayback();
+            if (!state.visible) player.dock();
+            return;
+        }
+        await loadData();
+        settleViews();
+        const list = listOfKind('sure');
+        const index = P.indexByNo(itemsOf(list), no);
+        if (index === -1) throw new Error('Surenin kaydı bulunamadı');
+        setListView(list);
+        playItem(list, index);
+        if (!state.visible) player.dock();
+    }
+
+    function currentPath() {
+        return window.location.pathname.replace(/\/$/, '');
+    }
+
     function isOnVideos() {
-        return window.location.pathname.replace(/\/$/, '') === VIDEOS_PATH;
+        return currentPath() === VIDEOS_PATH;
     }
 
     // Adreste yalnız tür (`mod=sure|cuz`) bulunur; okuyucu seçimi cihazda saklanır.
@@ -573,10 +609,12 @@
     function openFull() {
         state.openedAt = Date.now();
         const kind = P.kindOf(state.playing.list || state.listView) || 'sure';
-        if (window.location.pathname.replace(/\/$/, '') === TAB_PATH) {
+        if (currentPath() === TAB_PATH) {
             ns.navigate({ view: 'kuran', bolum: 'kuran', mod: kind });
         } else if (typeof window.navigateRoTaKip === 'function') {
-            window.navigateRoTaKip(routeUrl(kind));
+            // Kitap okurken açıldıysa sol üstteki ok kitaba döner (tefekkur-tab.js `ns.back`).
+            const historyState = currentPath() === LIBRARY_PATH ? { rotakipTefekkur: true } : undefined;
+            window.navigateRoTaKip(routeUrl(kind), { historyState });
         } else {
             window.location.assign(routeUrl(kind));
         }
@@ -903,6 +941,7 @@
             renderAll();
         },
         show,
+        listen,
         hide,
         leaveTab,
         dispose,

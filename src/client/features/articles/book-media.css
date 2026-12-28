@@ -9,6 +9,11 @@
   -webkit-user-select: none;
 }
 
+/* Kur'an: sure adı ile besmele arasında. */
+.library-sure-head + .book-media {
+  margin: 0;
+}
+
 .library-reader.hides-media .book-media {
   display: none;
 }

@@ -1,14 +1,22 @@
 // Bölümün başındaki ince "Dinle | İzle" satırı (Sözler, Mektubat, Lem'alar, Şualar).
 // Dinle, Tefekkür › Dinle › Risale-i Nur'un oynatıcısını kullanır (tefekkur-seri.js `listen`): kitaptan çıkılmaz, kayıt
 // köşedeki küçük oynatıcıda çalar. İzle, Nur Penceresi'nde bölümün ders videolarını açar ve kaldığınız videoyu başlatır.
+// Kur'an'da sure başlığının altında yalnız "Dinle" vardır; sureyi Tefekkür › Kur'an-ı Kerim'in oynatıcısı
+// (tefekkur-kuran.js `listen`) orada seçili okuyucudan çalar.
 // Bağlantılar GET /api/books/<slug>/media adresinden gelir. Metinle birlikte çizilsinler diye son yanıt cihazda tutulur;
 // ilk açılışta en çok WAIT_MS beklenir, daha geç gelenler okunan yer kaymadan açık sayfalara eklenir.
 (function () {
     'use strict';
 
-    const BOOKS = new Set(['sozler', 'mektubat', 'lemalar', 'sualar']);
+    const QURAN_BOOKS = new Set(['kuran-i-kerim', 'mealli-kuran-i-kerim']);
+    const BOOKS = new Set(['sozler', 'mektubat', 'lemalar', 'sualar', ...QURAN_BOOKS]);
     const STORAGE_KEY = 'rotakip:books:media';
-    const STATE_EVENT = 'rotakip:seri-state';
+    // Tefekkür'ün Kur'an kaydı: seçili okuyucu `reciters.sure`dedir (tefekkur-kuran-progress.js).
+    const QURAN_STORAGE_KEY = 'rotakip:tefekkur-kuran';
+    const DEFAULT_RECITER = 'sure';
+    const QURAN_SERIES = 'kuran';
+    const SERIES_EVENT = 'rotakip:seri-state';
+    const QURAN_EVENT = 'rotakip:kuran-state';
     const LIBRARY_PATH = '/kitaplik';
     const WAIT_MS = 800;
     const LISTEN_ERROR = 'Kayıt açılamadı. İnternet bağlantınızı kontrol edin.';
@@ -33,13 +41,20 @@
         return last;
     }
 
-    function readStored() {
+    function readStored(key = STORAGE_KEY) {
         try {
-            const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+            const value = JSON.parse(window.localStorage.getItem(key) || 'null');
             return value && typeof value === 'object' ? value : {};
         } catch (_error) {
             return {};
         }
+    }
+
+    // Surenin süresi seçili okuyucuya göredir.
+    function audioDetail(audio) {
+        if (!audio.lists) return lengthLabel(audio);
+        const seconds = audio.lists[readStored(QURAN_STORAGE_KEY).reciters?.sure] ?? audio.lists[DEFAULT_RECITER] ?? Object.values(audio.lists)[0];
+        return lengthLabel({ seconds, ids: audio.ids.slice(0, 1) });
     }
 
     function create(library) {
@@ -47,8 +62,9 @@
         const requests = new Map();
         // Çizilmiş sayfaların metni: geç gelen bağlantılar da yerini bulur.
         const sections = new WeakMap();
-        // Çalan kayıt: { series, videoId, playing, loading }.
-        let sound = null;
+        // İki oynatıcının (seri, Kur'an) son durumu: { series, videoId, playing, loading }. Ayrı tutulur: biri çalınca
+        // kapanan öbürünün boş durumu çalanınkini silmesin.
+        const sounds = {};
         // Hazırlanan düğme: { kind, title }.
         let preparing = null;
 
@@ -94,8 +110,8 @@
             const root = el('div', 'book-media');
             root.dataset.bookMediaUnit = unit.title;
             root.setAttribute('role', 'group');
-            root.setAttribute('aria-label', `${unit.title}: dinle ve izle`);
-            if (unit.audio) root.append(button('listen', 'fa-solid fa-headphones', 'Dinle', lengthLabel(unit.audio)));
+            root.setAttribute('aria-label', unit.video ? `${unit.title}: dinle ve izle` : `${unit.title}: dinle`);
+            if (unit.audio) root.append(button('listen', 'fa-solid fa-headphones', 'Dinle', audioDetail(unit.audio)));
             if (unit.video) root.append(button('watch', 'fa-solid fa-circle-play', 'İzle', `${unit.video.count} ders`));
             return root;
         }
@@ -117,6 +133,10 @@
             if (!units) return;
             const blockAt = index => page.querySelector(`:scope > [data-block="${index}"]`);
             for (const unit of units) {
+                if (unit.sure) {
+                    page.querySelector(`[data-sure-head="${unit.sure}"]`)?.after(group(unit));
+                    continue;
+                }
                 if (unit.page !== section.index) continue;
                 const heading = unit.block === null ? null : blockAt(headingEnd(section.blocks || [], unit.block));
                 const start = group(unit);
@@ -143,12 +163,15 @@
             });
             root.querySelectorAll('[data-book-media="listen"]').forEach(node => {
                 const { media, unit } = unitOf(node);
+                const sound = sounds[media?.series === QURAN_SERIES ? QURAN_EVENT : SERIES_EVENT];
                 const current = Boolean(sound?.videoId) && sound.series === media?.series && Boolean(unit?.audio?.ids.includes(sound.videoId));
                 const busy = isPreparing('listen', unit) || (current && sound.loading);
                 const label = node.querySelector('.book-media-label');
                 label.textContent = !current ? 'Dinle' : sound.playing ? 'Duraklat' : sound.loading ? 'Dinle' : 'Devam et';
                 node.querySelector('i').className = `fa-solid ${busy ? 'fa-spinner fa-spin' : current && sound.playing ? 'fa-pause' : 'fa-headphones'}`;
                 node.classList.toggle('is-current', current);
+                // Okuyucu Tefekkür'de değiştirilmiş olabilir.
+                if (unit?.audio?.lists) node.querySelector('.book-media-detail').textContent = audioDetail(unit.audio);
             });
         }
 
@@ -158,7 +181,8 @@
             paint();
             try {
                 await window.prepareRoTaKipTab('tefekkur');
-                await window.RoTaKipTefekkur.seri.listen(media.series, unit.audio.ids);
+                if (unit.sure) await window.RoTaKipTefekkur.kuran.listen(unit.sure);
+                else await window.RoTaKipTefekkur.seri.listen(media.series, unit.audio.ids);
             } catch (error) {
                 console.warn('Sesli okuma başlatılamadı:', error);
                 library.showToast(LISTEN_ERROR);
@@ -200,12 +224,17 @@
             return true;
         }
 
-        window.addEventListener(STATE_EVENT, event => {
-            sound = event.detail;
+        [SERIES_EVENT, QURAN_EVENT].forEach(name => window.addEventListener(name, event => {
+            sounds[name] = event.detail;
             paint();
-        });
+        }));
 
-        return { handleClick, load, render, supports: slug => BOOKS.has(slug) };
+        // Görünüm menüsündeki anahtarın adı ve açıklaması.
+        function settingTexts(slug) {
+            return QURAN_BOOKS.has(slug) ? ['Dinle bağlantıları', 'Surelerin başında'] : ['Dinle ve İzle bağlantıları', 'Bölümlerin başında'];
+        }
+
+        return { handleClick, load, render, settingTexts, supports: slug => BOOKS.has(slug) };
     }
 
     window.RoTaKipBookMedia = { create, headingEnd, lengthLabel };

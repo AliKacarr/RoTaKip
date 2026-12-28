@@ -6,9 +6,12 @@ const { foldText } = require('../../shared/text-search');
 
 // Kitap bölümlerinin sesli okuması (public/risale-dinle.json) ve ders videoları (Nur Penceresi): Kitaplık okuyucusu
 // bölümün başına "Dinle / İzle" bağlantısı koyar. Bölümler adlarıyla eşleşir. Kitabın künyesinden ayrı
-// adrestedir: telefona indirilmiş kitabın künyesi eski paketten gelir.
+// adrestedir: telefona indirilmiş kitabın künyesi eski paketten gelir. Kur'an'da surelerin okuyuculara göre kayıtları
+// verilir (public/kuran-videolari.json, Tefekkür › Kur'an-ı Kerim'in listesi).
 const AUDIO_FILE = 'risale-dinle.json';
+const QURAN_AUDIO_FILE = 'kuran-videolari.json';
 const MEDIA_BOOKS = Object.freeze(['sozler', 'mektubat', 'lemalar', 'sualar']);
+const QURAN_BOOKS = Object.freeze(['kuran-i-kerim', 'mealli-kuran-i-kerim']);
 // Fihrist bölümleri okunup dinlenecek metin değildir.
 const SKIPPED = new Set(['fihrist']);
 // Sitede başka yazılan bölüm adları (katlanmış).
@@ -52,28 +55,50 @@ function buildUnits({ toc, audioItems, categories }) {
   });
 }
 
-function createBookMediaService({ getBook, listNurSections, publicPath }) {
-  let audioPromise = null;
+// Surenin kayıtları: `ids` her okuyucunun videosu, `lists` okuyucu listesinin anahtarına göre süre (saniye).
+function buildSureUnits({ toc, lists }) {
+  const recitations = Object.entries(lists).filter(([, list]) => list.tur === 'sure');
+  return toc.flatMap(({ index, title }) => {
+    const audio = { ids: [], lists: {} };
+    for (const [key, { items }] of recitations) {
+      const item = items.find(({ no }) => no === index);
+      if (!item) continue;
+      audio.ids.push(item.videoId);
+      audio.lists[key] = Number(item.sureSaniye) || 0;
+    }
+    return audio.ids.length ? [{ title, sure: index, audio }] : [];
+  });
+}
 
-  function readAudio() {
-    audioPromise ||= fs.promises.readFile(path.join(publicPath, AUDIO_FILE), 'utf8')
-      .then(text => JSON.parse(text).seriler || {})
-      .catch(error => {
-        audioPromise = null;
-        throw error;
-      });
-    return audioPromise;
+function createBookMediaService({ getBook, listNurSections, publicPath }) {
+  const files = new Map();
+
+  function readPublicJson(name) {
+    if (!files.has(name)) {
+      files.set(name, fs.promises.readFile(path.join(publicPath, name), 'utf8')
+        .then(JSON.parse)
+        .catch(error => {
+          files.delete(name);
+          throw error;
+        }));
+    }
+    return files.get(name);
   }
 
   // Bağlantısı olmayan kitapta null.
   async function getBookMedia(slug) {
-    if (!MEDIA_BOOKS.includes(slug)) return null;
+    const quran = QURAN_BOOKS.includes(slug);
+    if (!quran && !MEDIA_BOOKS.includes(slug)) return null;
     const book = await getBook(slug);
     if (!book) return null;
+    if (quran) {
+      const { listeler } = await readPublicJson(QURAN_AUDIO_FILE);
+      return { series: 'kuran', units: buildSureUnits({ toc: book.toc || [], lists: listeler || {} }) };
+    }
     const series = `risale-${slug}`;
     // Videolar alınamazsa ses bağlantıları yine gösterilir.
-    const [audio, categories] = await Promise.all([
-      readAudio(),
+    const [{ seriler: audio = {} }, categories] = await Promise.all([
+      readPublicJson(AUDIO_FILE),
       listNurSections(slug).catch(error => {
         console.warn('Kitabın ders videoları alınamadı:', error.message);
         return [];
@@ -88,4 +113,4 @@ function createBookMediaService({ getBook, listNurSections, publicPath }) {
   return { getBookMedia };
 }
 
-module.exports = { MEDIA_BOOKS, buildUnits, createBookMediaService };
+module.exports = { MEDIA_BOOKS, QURAN_BOOKS, buildSureUnits, buildUnits, createBookMediaService };
