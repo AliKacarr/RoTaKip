@@ -122,7 +122,7 @@
                 <li class="${classes.filter(Boolean).join(' ')}">
                     <span class="sayfam-streak-day-name">${isToday ? 'Bugün' : weekdayLabel(date)}</span>
                     <span class="sayfam-streak-dot-wrap">
-                        <span class="sayfam-streak-dot" role="img" aria-label="${escapeHtml(`${isToday ? 'Bugün' : weekdayLabel(date)}: ${counted ? 'giriş yaptın' : 'giriş yok'}`)}"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
+                        <span class="sayfam-streak-dot" role="img" aria-label="${escapeHtml(`${isToday ? 'Bugün' : weekdayLabel(date)}: ${counted ? 'giriş yaptınız' : 'giriş yok'}`)}"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
                     </span>
                 </li>`);
         }
@@ -131,8 +131,8 @@
 
     function statusHtml(countedToday) {
         return countedToday
-            ? '<p class="sayfam-streak-status is-done"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Bugün de geldiniz. Yarın görüşmek üzere.</span></p>'
-            : '<p class="sayfam-streak-status is-waiting"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Bugün henüz sayılmadı. Zinciri kırma!</span></p>';
+            ? '<p class="sayfam-streak-status is-done"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Bugünkü girişiniz serinize eklendi.</span></p>'
+            : '<p class="sayfam-streak-status is-waiting"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Bugün henüz sayılmadı. Serinizi sürdürün.</span></p>';
     }
 
     function contentHtml(data) {
