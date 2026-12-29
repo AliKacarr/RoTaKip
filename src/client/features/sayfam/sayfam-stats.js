@@ -23,9 +23,9 @@
         return group.amountType === 'dakika' ? 'dk' : 'sayfa';
     }
 
-    function shortDate(dateKey) {
+    function dayLabel(dateKey) {
         const date = new Date(`${dateKey}T12:00:00`);
-        return Number.isNaN(date.getTime()) ? dateKey : date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+        return Number.isNaN(date.getTime()) ? dateKey : date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
     }
 
     function readSelected() {
@@ -132,15 +132,17 @@
         const barWidth = Math.max(3, step - 3);
         const maxAmount = Math.max(0, ...days.map(day => Number(day.amount) || 0));
         const readCount = days.filter(day => day.status === 'okudum').length;
+        const labelBars = [];
         const bars = days.map((day, index) => {
             const x = (index * step + (step - barWidth) / 2).toFixed(1);
-            const title = `<title>${escapeHtml(shortDate(day.date))}: ${day.status === 'okudum'
+            const title = `<title>${escapeHtml(dayLabel(day.date))}: ${day.status === 'okudum'
                 ? (Number.isFinite(day.amount) && day.amount !== null ? `${formatNumber(day.amount)} ${unitOf(group)}` : 'okudu')
                 : day.status === 'okumadım' ? 'okumadı' : 'kayıt yok'}</title>`;
             if (day.status === 'okudum') {
                 const amount = Number(day.amount) || 0;
                 const ratio = maxAmount > 0 && amount > 0 ? Math.max(0.18, amount / maxAmount) : 0.45;
                 const barHeight = Math.round((base - 6) * ratio);
+                if (amount > 0) labelBars.push({ value: amount, x: (index * step + step / 2) / width * 100, top: (barHeight + height - base) / height * 100 });
                 return `<rect class="is-read${amount > 0 ? '' : ' is-plain'}" x="${x}" y="${base - barHeight}" width="${barWidth.toFixed(1)}" height="${barHeight}" rx="2">${title}</rect>`;
             }
             if (day.status === 'okumadım') {
@@ -154,9 +156,12 @@
                     <span>Son 30 gün</span>
                     <strong>${readCount}/30 gün</strong>
                 </figcaption>
-                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readCount} gün okudunuz">${bars}</svg>
+                <div class="rk-spark-plot">
+                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readCount} gün okudunuz">${bars}</svg>
+                    ${window.RoTaKipSparkLabels.markup(labelBars, unitOf(group))}
+                </div>
                 <div class="sayfam-stats-axis" aria-hidden="true">
-                    <span>${escapeHtml(shortDate(days[0].date))}</span>
+                    <span>${escapeHtml(dayLabel(days[0].date))}</span>
                     <span>Bugün</span>
                 </div>
             </figure>`;

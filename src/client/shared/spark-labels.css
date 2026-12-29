@@ -1,0 +1,34 @@
+/* "Son 30 gün" grafiklerinde en uzun ve en kısa çubuğun miktarı (shared/spark-labels.js) */
+.rk-spark-plot {
+  position: relative;
+  /* En uzun çubuğun etiketine yer */
+  padding-top: 18px;
+}
+
+.rk-spark-labels {
+  position: absolute;
+  inset: 18px 0 0;
+  pointer-events: none;
+}
+
+.rk-spark-label {
+  position: absolute;
+  padding-bottom: 4px;
+  color: #3b4556;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  /* Komşu çubuk daha uzunsa rakam yeşilin üstünde de okunsun */
+  text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff, 1px 1px #fff, -1px -1px #fff, 1px -1px #fff, -1px 1px #fff, 0 0 2px #fff;
+}
+
+.rk-spark-label.is-start {
+  transform: translateX(-6px);
+}
+
+.rk-spark-label.is-end {
+  transform: translateX(calc(-100% + 6px));
+}

@@ -1052,7 +1052,7 @@ a.sayfam-row:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 4px;
   color: var(--sf-muted);
   font-size: 15px;
   font-weight: 600;

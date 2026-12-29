@@ -1191,11 +1191,13 @@
     const height = 84;
     const gap = 2;
     const barWidth = (width - gap * (CHART_DAYS - 1)) / CHART_DAYS;
+    const labelBars = [];
     const bars = readings.map((reading, index) => {
       const x = (index * (barWidth + gap)).toFixed(2);
       if (reading?.status === 'okudum') {
         const amount = amounts[index];
         const barHeight = Number.isFinite(amount) ? Math.max(4, (amount / max) * (height - 6)) : height * 0.3;
+        if (Number.isFinite(amount)) labelBars.push({ value: amount, x: (index * (barWidth + gap) + barWidth / 2) / width * 100, top: barHeight / height * 100 });
         const kind = Number.isFinite(amount) ? 'is-read' : 'is-read-plain';
         return `<rect class="ok-spark-bar ${kind}" x="${x}" y="${(height - barHeight).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${barHeight.toFixed(2)}" rx="2"><title>${esc(dateTitle(days[index]))}: ${Number.isFinite(amount) ? withUnit(amount, unit) : 'okudu'}</title></rect>`;
       }
@@ -1211,9 +1213,18 @@
           <span>Son 30 gün</span>
           <strong>${total > 0 ? withUnit(total, unit) : `${readDays} gün`}</strong>
         </figcaption>
-        <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readDays} gün okundu${total > 0 ? `, toplam ${formatNumber(total)} ${esc(unit)}` : ''}">${bars}</svg>
-        <div class="ok-spark-axis" aria-hidden="true"><span>${first.getDate()} ${metrics().MONTH_NAMES[first.getMonth()].slice(0, 3)}</span><span>Bugün</span></div>
+        <div class="rk-spark-plot">
+          <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde ${readDays} gün okundu${total > 0 ? `, toplam ${formatNumber(total)} ${esc(unit)}` : ''}">${bars}</svg>
+          ${window.RoTaKipSparkLabels.markup(labelBars, unit)}
+        </div>
+        <div class="ok-spark-axis" aria-hidden="true"><span>${first.getDate()} ${metrics().MONTH_NAMES[first.getMonth()]}</span><span>Bugün</span></div>
       </figure>`;
+  }
+
+  // Lig resmi: fotoğraflar gibi tamamen inince yumuşakça açılır.
+  function leagueImageMarkup(league, size) {
+    const src = `/images/${league.img}`;
+    return `<img class="ok-fade-icon ${window.photoFadeClass(src)}" src="${esc(src)}" alt="" width="${size}" height="${size}">`;
   }
 
   function renderMine(card, user) {
@@ -1238,7 +1249,7 @@
       </div>
       ${progress ? `
         <button type="button" class="ok-league-row" data-action="ladder" aria-label="Ligleri göster">
-          <img src="/images/${esc(progress.current.img)}" alt="" width="44" height="44">
+          ${leagueImageMarkup(progress.current, 44)}
           <span class="ok-league-row-text">
             <span class="ok-league-row-name">${esc(progress.current.name)} ligi</span>
             <span class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${progress.percent.toFixed(1)}%; background: ${esc(progress.current.bg)};"></span></span>
@@ -1298,7 +1309,7 @@
           return `
             <li class="ok-ladder-item${isCurrent ? ' is-current' : ''}${isPassed ? ' is-passed' : ''}">
               <span class="ok-ladder-step" aria-hidden="true">${isPassed ? '<i class="fa-solid fa-check"></i>' : index + 1}</span>
-              <img src="/images/${esc(league.img)}" alt="" width="40" height="40">
+              ${leagueImageMarkup(league, 40)}
               <span class="ok-ladder-name">${esc(league.name)}</span>
               <span class="ok-ladder-range">${isCurrent ? '<em>Şu an</em> · ' : ''}${range}</span>
             </li>`;

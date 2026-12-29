@@ -439,7 +439,7 @@
     content.innerHTML = `
       ${progress ? `
         <div class="ok-league-row ok-member-league">
-          <img src="/images/${esc(progress.current.img)}" alt="" width="44" height="44">
+          ${iconMarkup(progress.current.img, '', 44)}
           <span class="ok-league-row-text">
             <span class="ok-league-row-name">${esc(progress.current.name)} ligi</span>
             <span class="ok-bar ok-bar-thin" aria-hidden="true"><span class="ok-bar-fill" style="width: ${progress.percent.toFixed(1)}%; background: ${esc(progress.current.bg)};"></span></span>
