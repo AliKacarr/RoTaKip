@@ -50,6 +50,11 @@ body.auth-gate-open .app-navigation {
   transition: visibility 0s 0.35s;
 }
 
+/* Uygulama ya da site açılırken örtülecek sayfa yoktur: alt menü hiç görünmez. */
+body.initial-tab-loading.auth-gate-open .app-navigation {
+  transition: none;
+}
+
 .auth-gate-card {
   width: 100%;
   position: relative;
@@ -70,6 +75,32 @@ body.auth-gate-open .app-navigation {
 .auth-gate.is-open .auth-gate-card {
   opacity: 1;
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
+/* İlk açılışta Ro Ta Kip'ten karşılamaya geçiş daha yavaştır: önce logo solar, sonra kart belirir. */
+/* Tarayıcı opaklığı 0 olan katmanı önceden çizmez; 0.01 gözle görülmez ama geçiş başlarken her şey çizilmiş olur. */
+.auth-gate.is-launch,
+.auth-gate.is-launch .auth-gate-card {
+  opacity: 0.01;
+  transition: none;
+}
+
+/* Henüz görünmeyen düğmelere dokunulmasın. */
+.auth-gate.is-launch:not(.is-open) {
+  pointer-events: none;
+}
+
+.auth-gate.is-launch.is-open,
+.auth-gate.is-launch.is-open .auth-gate-card {
+  opacity: 1;
+}
+
+.auth-gate.is-launch.is-open {
+  transition: opacity 0.45s ease;
+}
+
+.auth-gate.is-launch.is-open .auth-gate-card {
+  transition: opacity 0.55s ease 0.3s;
 }
 
 /* Formlardan karşılamaya dönen yuvarlak düğme (sol üst). */
@@ -524,6 +555,8 @@ body.auth-gate-open .app-navigation {
   .auth-gate.is-open,
   .auth-gate-card,
   .auth-gate.is-open .auth-gate-card,
+  .auth-gate.is-launch.is-open,
+  .auth-gate.is-launch.is-open .auth-gate-card,
   body.auth-gate-open .app-navigation { transition: none; }
   .auth-gate-form,
   .auth-gate-welcome,

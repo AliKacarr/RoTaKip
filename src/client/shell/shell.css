@@ -294,6 +294,8 @@ body.app-shell-body { padding-left: 100px; }
   transition: opacity 400ms ease, visibility 400ms ease;
   will-change: opacity;
 }
+/* Tam opak yükleyicinin altındaki sekme önceden çizilmez; 0.99 ile çizilir, solma başlarken kareler takılmaz. */
+.initial-tab-loader.is-uncovering { opacity: 0.99; }
 .initial-tab-loader.is-leaving {
   opacity: 0;
   visibility: hidden;
@@ -310,7 +312,17 @@ body.initial-tab-loading { overflow: hidden; }
   transform: translateY(-10px);
   /* Yalnız logo belirir; beyaz zemin hemen örter ki arkada sekme değişirken eski sayfa görünmesin. */
   animation: route-loader-enter 350ms ease-out backwards;
+  transition: opacity 350ms ease;
 }
+/* Uygulamada açılış simgesi 250 ms'de solar (capacitor.config.json): logo onun üstüne binmez, aynı zeminde ardından belirir. */
+html.native-launch #initialTabLoader { background: #f4f4f9; }
+html.native-launch #initialTabLoader .route-loader {
+  animation-duration: 450ms;
+  animation-delay: 250ms;
+}
+html.native-launch:not(.native-launch-ready) #initialTabLoader .route-loader { animation-play-state: paused; }
+/* Girişsiz açılış: karşılama ekranı belirirken logo solar (auth-gate.js openOverLoader). */
+.initial-tab-loader.is-yielding .route-loader { opacity: 0; }
 .route-loader-star {
   font-size: 48px;
   line-height: 1;

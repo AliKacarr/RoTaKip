@@ -295,29 +295,45 @@
   }
 
   // Alışkanlık seçimi yalnız grafik ile alt satırdaki sayıyı değiştirir; seçim kutusu ve renk açıklaması yerinde kalır.
-  // en yeni hafta her zaman görünür kalacak biçimde sağa kaydırılır.
+  // en yeni hafta her zaman görünür kalacak biçimde sağa kaydırılır. Kart gizliyken çizildiyse (iskelet bekleyen bölüm,
+  // henüz açılmamış alt panel) ölçü 0'dır ve kaydırma işlemez; görünür olunca, ekrana çizilmeden önce yapılır.
   function bindHeatmap(card, config) {
     if (!card) return;
     const view = config.view;
-    const scrollToLatest = () => {
+    // Hafta sütunu 15px + 4px boşluk; kartın görünen genişliğini dolduracak hafta sayısı. Sayı değiştiyse kart
+    // yeniden çizilip bağlanır (true döner).
+    const fitToWidth = () => {
       const scroller = card.querySelector('[data-heat-scroll]');
-      if (scroller) scroller.scrollLeft = scroller.scrollWidth;
-    };
-    scrollToLatest();
-    // Hafta sütunu 15px + 4px boşluk; kartın görünen genişliğini dolduracak hafta sayısı.
-    const scroller = card.querySelector('[data-heat-scroll]');
-    const fit = scroller ? Math.floor((scroller.clientWidth + 4) / 19) : 0;
-    if (fit > 0 && fit !== view.fitWeeks) {
+      const fit = scroller ? Math.floor((scroller.clientWidth + 4) / 19) : 0;
+      if (fit <= 0 || fit === view.fitWeeks) return false;
       view.fitWeeks = fit;
       const holder = document.createElement('template');
       holder.innerHTML = heatmapCard(config).trim();
       const next = holder.content.firstElementChild;
-      if (next) {
-        card.replaceWith(next);
-        bindHeatmap(next, config);
+      if (!next) return false;
+      card.replaceWith(next);
+      bindHeatmap(next, config);
+      return true;
+    };
+    let shownObserver = null;
+    const scrollToLatest = () => {
+      const scroller = card.querySelector('[data-heat-scroll]');
+      if (!scroller) return;
+      if (scroller.clientWidth) {
+        scroller.scrollLeft = scroller.scrollWidth;
         return;
       }
-    }
+      if (shownObserver || typeof ResizeObserver !== 'function') return;
+      shownObserver = new ResizeObserver(() => {
+        if (!card.clientWidth) return;
+        shownObserver.disconnect();
+        shownObserver = null;
+        if (!fitToWidth()) scrollToLatest();
+      });
+      shownObserver.observe(card);
+    };
+    if (fitToWidth()) return;
+    scrollToLatest();
     // Kayıtlar yüklenirken bekleyen aralık/özet bitince grafik tazelenir.
     const watch = () => {
       if (card.hasAttribute('data-heat-summary') && weekSummary && weekSummary.status === 'loading') {

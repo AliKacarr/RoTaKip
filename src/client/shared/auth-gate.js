@@ -14,7 +14,7 @@
 // girişsiz açılır; altta "Devam etmek için giriş yap" çubuğu durur.
 // İnternet yokken (hesap okunamadı) kimse kilitlenmez.
 //   window.RoTaKipAuthGate.blocksNavigation(url) → shell-router her gezinmede sorar (true: gezinme durdu, kapı açıldı)
-//   window.RoTaKipAuthGate.checkCurrentPage()    → ilk açılıştan sonra
+//   window.RoTaKipAuthGate.checkCurrentPage()    → ilk açılışta; kapı açılıyorsa geçişi bitince çözülür
 //   window.RoTaKipAuthGate.open({ returnTo })
 //   window.RoTaKipAuthGate.requireAccount(eylem) → girişliyse true; değilse kapı açılır, false
 (function () {
@@ -628,6 +628,34 @@
     const CLOSE_FADE_MS = 600;
     // Açılışta zemin 0.25s'de sayfayı tamamen örter; geciken kareler için pay bırakılır.
     const COVER_MS = 360;
+    // İlk açılıştaki geçişin bitişi; shell-router arkadaki sekmeyi bundan sonra hazırlar.
+    let launchTransition = Promise.resolve();
+    const LAUNCH_STEP_TIMEOUT_MS = 1500;
+
+    function settle(promises) {
+        return Promise.race([
+            Promise.allSettled(promises),
+            new Promise(resolve => { window.setTimeout(resolve, LAUNCH_STEP_TIMEOUT_MS); })
+        ]);
+    }
+
+    // İlk açılış: Ro Ta Kip yükleyicisi ekrandayken kapı hemen belirmez. Logonun belirmesi biter, kapı görünmeden
+    // çizilir, kareler akıcılaşınca logo solar ve karşılama belirir; yoksa geçiş telefonda takılan karelere denk gelir.
+    async function openOverLoader(loader) {
+        gate.classList.add('is-launch');
+        const logo = loader.querySelector('.route-loader');
+        await settle([
+            ...(logo?.getAnimations?.() || []).map(animation => animation.finished),
+            gate.querySelector('.auth-gate-brand img').decode()
+        ]);
+        await window.waitForRoTaKipSteadyFrames?.();
+        if (!isOpen()) return;
+        loader.classList.add('is-yielding');
+        gate.classList.add('is-open');
+        const transitions = [gate, gate.querySelector('.auth-gate-card')].flatMap(element => element.getAnimations?.() || []);
+        await settle(transitions.map(transition => transition.finished));
+        gate.classList.remove('is-launch');
+    }
 
     function open(options = {}) {
         if (!gate) gate = buildGate();
@@ -655,7 +683,9 @@
             coveredAt = performance.now() + COVER_MS;
             // Kapı az önce display: none idi: opaklık 0 hali hesaplatılmadan sınıf eklenirse geçiş oynamaz, kapı birden belirir.
             void gate.offsetWidth;
-            gate.classList.add('is-open');
+            const loader = document.getElementById('initialTabLoader');
+            if (loader) launchTransition = openOverLoader(loader);
+            else gate.classList.add('is-open');
         }
         updateGuestChoice();
     }
@@ -683,8 +713,10 @@
         if (!gate || gate.hidden || closing) return;
         closing = true;
         gate.style.pointerEvents = 'none';
-        gate.classList.remove('is-open');
+        gate.classList.remove('is-open', 'is-launch');
         document.body.classList.remove('auth-gate-open');
+        // Kapı, arkadaki sekme hazır olmadan geçildiyse Ro Ta Kip yeniden belirir.
+        document.getElementById('initialTabLoader')?.classList.remove('is-yielding');
         returnTo = null;
         actionLead = '';
         updateBar();
@@ -773,6 +805,7 @@
         if (isSignedOut() && !canBrowseSignedOut(url)) open();
         document.documentElement.classList.remove('auth-pending');
         updateBar();
+        await launchTransition;
     }
 
     // Çıkış (Sayfam, grup sayfası) ya da oturumun başka cihazda kapanması: kapı yeniden açılır.

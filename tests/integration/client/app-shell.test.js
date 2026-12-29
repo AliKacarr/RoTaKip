@@ -1752,10 +1752,10 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(router, /useGroupsTransitionLoader \? 'Gruplar hazırlanıyor' : 'Okumalar hazırlanıyor'/);
   assert.match(router, /ROUTE_TRANSITION_MIN_VISIBLE_MS = 400[\s\S]*?waitBeforeFade[\s\S]*?await waitForNextPaint\(\)[\s\S]*?await fadeOutLoader\(loader\)/);
   assert.match(router, /loader\.dataset\.minimumVisibleMs[\s\S]*?minimumVisibleMs - elapsed[\s\S]*?minimumVisibleMs: targetWasReady \? 0 : ROUTE_TRANSITION_MIN_VISIBLE_MS/);
-  assert.match(router, /function keepInitialTabLoaderVisible\(\)[\s\S]*?classList\.remove\('is-leaving'\)[\s\S]*?async function hideInitialTabLoader\(expectedSequence = null\)[\s\S]*?expectedSequence !== navigationSequence[\s\S]*?await fadeOutLoader\(initialTabLoader\);\s*if \(isStale\(\)\) return false;\s*initialTabLoader\.remove\(\)/);
+  assert.match(router, /function keepInitialTabLoaderVisible\(\)[\s\S]*?classList\.remove\('is-leaving', 'is-uncovering'\)[\s\S]*?async function hideInitialTabLoader\(expectedSequence = null\)[\s\S]*?expectedSequence !== navigationSequence[\s\S]*?await fadeOutLoader\(initialTabLoader\);\s*if \(isStale\(\)\) return false;\s*initialTabLoader\.remove\(\)/);
   // Yükleyici, içeriğin ilk karesi çizildikten sonra solar ve solma gerçekten bitince kaldırılır (sabit süreyle değil).
   assert.match(router, /async function fadeOutLoader\(loader\)[\s\S]*?classList\.add\('is-leaving'\)[\s\S]*?loader\.getAnimations\(\)[\s\S]*?transition\.finished/);
-  assert.match(router, /await revealRouteContent\(view, true\);\s*return hideInitialTabLoader\(options\.sequence\)/);
+  assert.match(router, /await revealRouteContent\(view, true\);\s*await waitForSteadyFrames\(\);\s*return hideInitialTabLoader\(options\.sequence\)/);
   assert.match(router, /async function revealRouteAfterLoader\(view, options = \{\}\)[\s\S]*?hideInitialTabLoader\(options\.sequence\)[\s\S]*?options\.sequence !== navigationSequence[\s\S]*?await revealRouteContent\(view\)/);
   assert.match(router, /const sequence = \+\+navigationSequence;\s*keepInitialTabLoaderVisible\(\);\s*removeRouteTransitionLoader\(\)/);
   assert.match(router, /activatePrivateGroupView\(\{ reveal: !revealAfterLifecycle \}\)[\s\S]*?if \(revealAfterLifecycle\)[\s\S]*?await revealRouteAfterLoader\(activeView, \{ useInitialTabLoader, transitionLoader, sequence \}\)/);
@@ -2308,7 +2308,7 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   // Her gezinme (ilk açılış hariç) kapıya sorulur; ilk açılışta kapı sayfa arkada hazırlanırken açılır.
   const router = readPublic('app/shell-router.js');
   assert.match(router, /async function navigate\(url, options = \{\}\) \{\s*const redirectedPath = legacyRedirectPath\(url\.pathname, url\.search\);[\s\S]*?\/\/[^\n]*\n\s*if \(activeView !== null && window\.RoTaKipAuthGate && await window\.RoTaKipAuthGate\.blocksNavigation\(url\)\)/);
-  assert.match(router, /window\.RoTaKipAuthGate\?\.checkCurrentPage\(\);\s*await navigate\(new URL\(window\.location\.href\), \{ fromPopState: true \}\);/);
+  assert.match(router, /const gateCheck = window\.RoTaKipAuthGate\?\.checkCurrentPage\(\);\s*if \(expectsGate\) \{\s*await Promise\.race\(\[gateCheck,[\s\S]*?\}\s*await navigate\(new URL\(window\.location\.href\), \{ fromPopState: true \}\);/);
   assert.match(router, /sayfam: window\.RoTaKipSayfamTab/);
 
   // Paylaşılan tek içerik girişsiz açılır; kapı Android geri tuşuyla kapanmaz, uygulamayı küçültür.

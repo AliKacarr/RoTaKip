@@ -35,6 +35,8 @@
     // Adres, aşağıdaki betikler ve shell-router okumadan önce değiştirilir (anahtar: navigation.js).
     (() => {
       if (!/RoTaKipApp/.test(navigator.userAgent)) return;
+      // Ro Ta Kip, uygulamanın açılış simgesi solduktan sonra belirir (shell.css).
+      document.documentElement.classList.add('native-launch');
       const location = window.location;
       if (location.pathname.replace(/\/$/, '') !== '/tesbihat' || location.search || location.hash || window.history.length > 1) return;
       try {
@@ -135,13 +137,13 @@
   <link rel="modulepreload" href="/app/navigation.js">
   <link rel="modulepreload" href="/app/scroll-manager.js">
   <!-- Ana paket manifest beklenmeden iner; sürümü build-assets.js yazar, shell-router aynı adresi yükler. -->
-  <link rel="preload" as="script" href="/shell.min.js?v=ba66ae0d3a85">
+  <link rel="preload" as="script" href="/shell.min.js?v=7e3bff6b3aab">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/shell.min.css?v=eb009de45aba">
+  <link rel="stylesheet" href="/shell.min.css?v=b782837c34bd">
 </head>
 <body class="app-shell-body initial-tab-loading">
   <div class="groups-sparkle-overlay" aria-hidden="true"></div>
@@ -213,6 +215,23 @@
     // Android uygulaması: açılış ekranı, Ro Ta Kip yükleyicisi (#initialTabLoader) ve stilleri hazır olur olmaz
     // kapanır; shell paketlerinin inmesi beklenmez. Tarayıcıda Capacitor yoktur, bu satır hiçbir şey yapmaz.
     try { window.Capacitor?.Plugins?.SplashScreen?.hide({ fadeOutDuration: 250 })?.catch?.(() => {}); } catch (_error) { /* açılış ekranı 4 sn sonra kendisi kapanır */ }
+    // Ro Ta Kip, açılış simgesi solarken değil kareler akıcılaşınca belirir (shell.css native-launch-ready).
+    (() => {
+      const root = document.documentElement;
+      if (!root.classList.contains('native-launch')) return;
+      const show = () => root.classList.add('native-launch-ready');
+      let previous = 0;
+      let steady = 0;
+      const tick = () => {
+        const now = performance.now();
+        steady = previous && now - previous < 50 ? steady + 1 : 0;
+        previous = now;
+        if (steady >= 3) show();
+        else if (!root.classList.contains('native-launch-ready')) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      setTimeout(show, 700);
+    })();
   </script>
   <script type="module" src="/app/shell-router.js"></script>
 </body>

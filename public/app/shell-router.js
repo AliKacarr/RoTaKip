@@ -30,6 +30,12 @@ const GROUP_UI_SCRIPTS = ['group-ui.min.js'];
 const ROUTE_TRANSITION_MIN_VISIBLE_MS = 400;
 // Solma bitişi bildirilmezse (ör. uygulama arka plana alınırsa) yükleyici en geç bu sürede kaldırılır.
 const LOADER_FADE_TIMEOUT_MS = 1200;
+// Geçiş başlamadan önce karelerin akıcılaşması bu kadar beklenir; o anda uzun bir takılma sürüyorsa
+// geçiş ona denk gelmesin diye bitmesi beklenir (en çok ikinci süre kadar).
+const STEADY_FRAMES_TIMEOUT_MS = 1500;
+const STEADY_FRAMES_MAX_MS = 3000;
+// Girişsiz açılışta sekme, karşılama ekranı belirince hazırlanır; hesap yanıtı gecikirse en çok bu kadar beklenir.
+const GATE_WAIT_TIMEOUT_MS = 5000;
 const OKUMALAR_BACKGROUND_ASSETS = {
   statistics: {
     scripts: ['statistics.min.js'],
@@ -123,7 +129,7 @@ function hasInitialTabLoader() {
 
 function keepInitialTabLoaderVisible() {
   if (!hasInitialTabLoader()) return;
-  initialTabLoader.classList.remove('is-leaving');
+  initialTabLoader.classList.remove('is-leaving', 'is-uncovering');
   document.body.classList.add('initial-tab-loading');
   tabContent.classList.add('is-initial-loading');
 }
@@ -132,6 +138,44 @@ function waitForNextPaint() {
   return new Promise(resolve => {
     window.requestAnimationFrame(() => window.requestAnimationFrame(resolve));
   });
+}
+
+// Art arda üç kare zamanında gelene kadar bekler: ağır çizim sürerken başlayan solma, ekranda görünmeden biter.
+function waitForSteadyFrames() {
+  return new Promise(resolve => {
+    const startedAt = window.performance.now();
+    let previous = 0;
+    let steady = 0;
+    let done = false;
+    const finish = () => {
+      done = true;
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(finish, STEADY_FRAMES_MAX_MS);
+    const tick = () => {
+      if (done) return;
+      const now = window.performance.now();
+      const frame = previous ? now - previous : Infinity;
+      previous = now;
+      steady = frame < 50 ? steady + 1 : 0;
+      if (steady >= 3 || (now - startedAt > STEADY_FRAMES_TIMEOUT_MS && frame < 150)) finish();
+      else window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  });
+}
+// Giriş kapısı da (shared/auth-gate.js) aynı beklemeyi kullanır.
+window.waitForRoTaKipSteadyFrames = waitForSteadyFrames;
+
+// Sekme çok hızlı hazır olsa da Ro Ta Kip belirmesini tamamlar.
+async function waitForLoaderEntrance() {
+  const entrance = initialTabLoader?.querySelector('.route-loader')?.getAnimations() || [];
+  if (!entrance.length) return;
+  await Promise.race([
+    Promise.allSettled(entrance.map(animation => animation.finished)),
+    new Promise(resolve => { window.setTimeout(resolve, LOADER_FADE_TIMEOUT_MS); })
+  ]);
 }
 
 // Yükleyiciyi soldurur ve solma gerçekten bitince çözülür (süre shell.css'te). Sabit bir zamanlayıcı kullanılmaz:
@@ -216,8 +260,12 @@ async function revealRouteAfterLoader(view, options = {}) {
   if (options.useInitialTabLoader) {
     // Yükleyici solarken içerik de girer (çapraz geçiş); ardışık olursa aradaki ~1 sn boş beyaz ekran görünür.
     // Solma, içeriğin (ağır olan) ilk karesi çizildikten sonra başlar; yoksa o karede takılıp atlanır.
+    await waitForLoaderEntrance();
+    if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
     options.beforeReveal?.();
+    initialTabLoader?.classList.add('is-uncovering');
     await revealRouteContent(view, true);
+    await waitForSteadyFrames();
     return hideInitialTabLoader(options.sequence);
   }
   if (options.transitionLoader) await hideRouteTransitionLoader(options.transitionLoader);
@@ -1001,6 +1049,7 @@ window.prepareRoTaKipTab = name => warmGlobalTab(ROUTES[name]);
 window.refreshRoTaKipRoute = () => navigate(new URL(window.location.href), { fromPopState: true });
 
 async function start() {
+  const expectsGate = document.documentElement.classList.contains('auth-pending');
   initializeConnectivityMonitor();
   const redirectedPath = legacyRedirectPath(window.location.pathname, window.location.search);
   if (redirectedPath) history.replaceState(history.state, '', redirectedPath);
@@ -1041,8 +1090,11 @@ async function start() {
   window.addEventListener('rotakip:account-changed', event => {
     if (event.detail?.switched && event.detail.previousId) rememberSayfamTabPath('/sayfam');
   });
-  // Oturum yoksa giriş kapısı sayfa arkada hazırlanırken açılır.
-  window.RoTaKipAuthGate?.checkCurrentPage();
+  // Oturum yoksa önce giriş kapısı belirir, sayfa ondan sonra arkada hazırlanır (ikisi aynı anda olursa geçiş takılır).
+  const gateCheck = window.RoTaKipAuthGate?.checkCurrentPage();
+  if (expectsGate) {
+    await Promise.race([gateCheck, new Promise(resolve => { window.setTimeout(resolve, GATE_WAIT_TIMEOUT_MS); })]);
+  }
   await navigate(new URL(window.location.href), { fromPopState: true });
 }
 
