@@ -1163,6 +1163,19 @@ test('global sekmeler ilk geçişten önce içerikleriyle birlikte arka planda h
   assert.match(router, /isFirstWarmActivation = warmedViews\.delete\(activeView\) && warmedUrls\.get\(activeView\) === currentUrlKey\(\)/);
   assert.match(articles, /this\.ready = this\.init\(\)/);
   assert.match(articles, /async init\(\)[\s\S]*?await window\.articlesManager\.ready/);
+  // Sekmeler birer birer, kişi ekrana dokunmuyorken hazırlanır; ilk yerleşimleri de önceden ölçülür.
+  assert.match(router, /for \(const name of order\) \{[\s\S]*?if \(sequence !== navigationSequence\) return;[\s\S]*?WARMUP_STEP_MAX_MS[\s\S]*?await waitForQuiet\(\)/);
+  assert.match(router, /await waitForQuiet\(\);\s*measureBackgroundView\(view\)/);
+});
+
+test('sekme değişirken eski sayfa solar, yenisi görünmeden çizilip sonra belirir', () => {
+  const router = readPublic('app/shell-router.js');
+  // Dokunuşta eski sayfa başa sıçramaz: kaydırma ve sekmenin bırakılması solma bitince yapılır.
+  assert.match(router, /if \(leaving\) \{\s*await leaving\.finished;\s*if \(sequence !== navigationSequence\) return;\s*releaseCurrentTab\(\);/);
+  // Geri/ileri tuşunda tarayıcının geri yüklediği konum korunur: eski sayfa beklemeden kalkar.
+  assert.match(router, /changesTab && !options\.fromPopState \? leaveActiveTab\(\) : null/);
+  assert.match(router, /classList\.add\('is-staged'\);\s*await waitForSteadyFrames\(TAB_STEADY_FRAMES\)/);
+  assert.match(readClient('shell/shell.css'), /\.tab-view\.is-staged:not\(\.visible\)\s*\{[^}]*opacity:\s*0\.01;[^}]*visibility:\s*visible;/);
 });
 
 test('grup dizini shell içinde önbellekte tutularak sekmeler arasında yeniden yüklenmez', () => {
@@ -1713,10 +1726,10 @@ test('sekme girişleri rota türüne uygun animasyon kullanır', () => {
   assert.doesNotMatch(shellStyles, /@keyframes okumalar-tab-view-fade\s*\{[^}]*translateY/);
   assert.match(shellStyles, /\.tab-view-groups:not\(\.visible\)\s*\{[^}]*transform:\s*none;[^}]*animation:\s*none;[\s\S]*?\.tab-view-groups\.visible\s*\{[^}]*animation:\s*none;/);
   assert.match(shellStyles, /\.tab-view-videos:not\(\.visible\),[\s\S]*?\.tab-view-library:not\(\.visible\)\s*\{[^}]*opacity:\s*0;[^}]*visibility:\s*hidden;[^}]*transform:\s*none/);
-  assert.match(shellStyles, /\.tab-view-videos\.visible,[\s\S]*?\.tab-view-library\.visible\s*\{[^}]*global-tab-view-enter 0.7s cubic-bezier\(0\.22, 1, 0\.36, 1\) both/);
+  assert.match(shellStyles, /\.tab-view-videos\.visible,[\s\S]*?\.tab-view-library\.visible\s*\{[^}]*global-tab-view-enter 0\.34s cubic-bezier\(0\.33, 0, 0\.3, 1\) both/);
   assert.match(shellStyles, /\.tab-view-videos\.visible\.is-initial-route-reveal,[\s\S]*?\.tab-view-library\.visible\.is-initial-route-reveal\s*\{[^}]*animation-duration:\s*0\.9s/);
   assert.match(shellStyles, /@keyframes global-tab-view-enter\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}\s*\}/);
-  assert.match(readPublic('app/shell-router.js'), /view\.classList\.remove\('is-initial-route-reveal'\)[\s\S]*?activeView\.classList\.toggle\('is-initial-route-reveal', isInitialNavigation\)/);
+  assert.match(readPublic('app/shell-router.js'), /view\.classList\.remove\('is-initial-route-reveal', 'is-staged'\)[\s\S]*?activeView\.classList\.toggle\('is-initial-route-reveal', isInitialNavigation\)/);
   assert.match(indexStyles, /\.tab-view-groups:not\(\.visible\) \.app-page-header,[\s\S]*?\.groups-section\s*\{[^}]*opacity:\s*0;[^}]*transform:\s*none;[^}]*animation:\s*none;/);
   assert.match(indexStyles, /\.tab-view-groups\.visible \.app-page-header,[\s\S]*?\.groups-section\s*\{[^}]*groups-directory-section-enter 0\.7s cubic-bezier\(0\.22, 1, 0\.36, 1\) both;/);
   assert.match(indexStyles, /\.tab-view-groups\.visible \.actions-section\s*\{[^}]*animation-delay:\s*0\.06s;[\s\S]*?\.tab-view-groups\.visible \.groups-section\s*\{[^}]*animation-delay:\s*0\.12s;/);
@@ -1745,7 +1758,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.doesNotMatch(router, /PLACEHOLDER_DELAY_MS|PLACEHOLDER_MIN_VISIBLE_MS|preparePlaceholderGate/);
   assert.match(router, /function hasReadyCachedView\(route\)[\s\S]*?lifecycleCache\.has\(view\)/);
   assert.match(router, /const cachedView = viewCache\.get\(cacheKey\)[\s\S]*?const view = await cachedView[\s\S]*?viewCache\.set\(cacheKey, view\)/);
-  assert.match(router, /const useInitialTabLoader = hasInitialTabLoader\(\)[\s\S]*?const revealAfterLifecycle = useFullScreenLoader[\s\S]*?\|\| useInitialTabLoader[\s\S]*?\|\| useOkumalarTransitionLoader[\s\S]*?\|\| useGroupsTransitionLoader/);
+  assert.match(router, /const useInitialTabLoader = hasInitialTabLoader\(\)[\s\S]*?let revealAfterLifecycle = useFullScreenLoader[\s\S]*?\|\| useInitialTabLoader[\s\S]*?\|\| useOkumalarTransitionLoader[\s\S]*?\|\| useGroupsTransitionLoader/);
   assert.match(router, /const useOkumalarTransitionLoader = !useInitialTabLoader[\s\S]*?const useGroupsTransitionLoader = !useInitialTabLoader/);
   assert.match(router, /useOkumalarTransitionLoader[\s\S]*?!isInitialNavigation[\s\S]*?route\.name === 'okumalar'/);
   assert.match(router, /useGroupsTransitionLoader = !useInitialTabLoader[\s\S]*?&& !isInitialNavigation[\s\S]*?route\.name === 'groups'/);
@@ -1847,7 +1860,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.doesNotMatch(readClient('shell/shell.css'), /tesbihat-preparation/);
   // Tesbihat'ta dış sarmalayıcı kaymaz; kayma görünümlerin kendisinde (tek katman).
   assert.match(readClient('shell/shell.css'), /\.tab-view-tesbihat\.visible\s*\{[^}]*transform:\s*none;[^}]*animation:\s*none;/);
-  assert.match(readClient('features/tesbihat/tesbihat-base.css'), /\.tab-view-tesbihat\.visible \.tesbihat-page \.tesbihat-view:not\(\[hidden\]\)\s*\{[^}]*tesbihat-view-in 0.7s cubic-bezier\(0\.22, 1, 0\.36, 1\) both/);
+  assert.match(readClient('features/tesbihat/tesbihat-base.css'), /\.tab-view-tesbihat\.visible \.tesbihat-page \.tesbihat-view:not\(\[hidden\]\)\s*\{[^}]*tesbihat-view-in 0\.34s cubic-bezier\(0\.33, 0, 0\.3, 1\) both/);
   assert.match(readClient('features/tesbihat/tesbihat-base.css'), /@keyframes tesbihat-view-in\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}\s*\}/);
   // Eski giriş noktaları korunur; hepsi tek çizimi zamanlar, bölüm gizliyken çizim ertelenir.
   assert.match(stats, /window\.loadReadingStats = scheduleRender;[\s\S]*?window\.loadMonthlyCalendar = scheduleRender;[\s\S]*?window\.renderLongestSeries = scheduleRender;[\s\S]*?window\.refreshMonthlyCalendarForUser = scheduleRender;/);

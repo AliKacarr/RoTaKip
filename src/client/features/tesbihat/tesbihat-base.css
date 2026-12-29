@@ -69,8 +69,13 @@
     animation: none;
 }
 
+/* Sekmeye geçerken görünmeden önce çizilir; dış sarmalayıcı 0,01 opaklıktadır (shell.css `is-staged`). */
+.tab-view-tesbihat.is-staged:not(.visible) .tesbihat-page .tesbihat-view {
+    opacity: 1;
+}
+
 .tab-view-tesbihat.visible .tesbihat-page .tesbihat-view:not([hidden]) {
-    animation: tesbihat-view-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: tesbihat-view-in 0.34s cubic-bezier(0.33, 0, 0.3, 1) both;
 }
 
 /* Diğer sekmelerle aynı: sayfa ilk açıldığında giriş 0,9 sn sürer. */

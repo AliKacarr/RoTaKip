@@ -36,6 +36,20 @@ const STEADY_FRAMES_TIMEOUT_MS = 1500;
 const STEADY_FRAMES_MAX_MS = 3000;
 // Girişsiz açılışta sekme, karşılama ekranı belirince hazırlanır; hesap yanıtı gecikirse en çok bu kadar beklenir.
 const GATE_WAIT_TIMEOUT_MS = 5000;
+// Sekme değişirken eski sayfa bu sürede solar; o sırada yenisi hazırlanır. Yenisinin girişi shell.css'tedir.
+const TAB_LEAVE_MS = 140;
+// Yeni sekmenin ağır ilk çizimi en çok bu kadar beklenir (sonra giriş yine de başlar).
+const TAB_STEADY_FRAMES = Object.freeze({ count: 2, timeoutMs: 200 });
+// Arka planda henüz hazırlanmamış sekme bu sürede gelmezse Ro Ta Kip gösterilir.
+const SLOW_TAB_LOADER_MS = 500;
+// Sekmeler arka planda birer birer hazırlanır; ağı bekleyen sekme sıradakini en çok bu kadar tutar.
+const WARMUP_ORDER = Object.freeze(['okumalar', 'tesbihat', 'library', 'tefekkur', 'sayfam', 'videos', 'groups']);
+const WARMUP_STEP_MAX_MS = 1200;
+// Yavaş telefonda tarayıcı hiç boşta kalmayabilir; her adım en çok bu kadar bekler.
+const WARMUP_IDLE_MAX_MS = 600;
+// Arka plan hazırlığı, ekrana dokunulurken/kaydırılırken bekler (en çok ikinci süre kadar).
+const WARMUP_QUIET_MS = 400;
+const WARMUP_QUIET_MAX_MS = 6000;
 const OKUMALAR_BACKGROUND_ASSETS = {
   statistics: {
     scripts: ['statistics.min.js'],
@@ -63,6 +77,7 @@ document.body.appendChild(backgroundViewRoot);
 const viewCache = new Map();
 const lifecycleCache = new WeakMap();
 const warmedViews = new WeakSet();
+const measuredViews = new WeakSet();
 // Arka planda hazırlanan sekmenin hangi adreste hazırlandığı. Sekme o adrese göre çizilir; ilk açılışta adres
 // değişmişse (ör. /tesbihat'ta hazırlanan Tefekkür, /tefekkur?bolum=ayet olarak açılırsa) sekme yeniden senkronlanmalıdır.
 const warmedUrls = new WeakMap();
@@ -81,6 +96,9 @@ let groupOriginRouteName = null;
 window.RoTaKipGroupBackPath = () => (groupOriginRouteName === 'groups' ? '/gruplar' : '/sayfam');
 let navigationSequence = 0;
 let routeTransitionLoader = null;
+// Sekme değişirken solan görünüm: { view, animations, started, finished }.
+let leavingTab = null;
+let lastInputAt = 0;
 let okumalarStylesEnabled = false;
 
 window.invalidateRoTaKipGroupCache = function invalidateRoTaKipGroupCache(groupId) {
@@ -140,8 +158,8 @@ function waitForNextPaint() {
   });
 }
 
-// Art arda üç kare zamanında gelene kadar bekler: ağır çizim sürerken başlayan solma, ekranda görünmeden biter.
-function waitForSteadyFrames() {
+// Art arda `count` kare zamanında gelene kadar bekler: ağır çizim sürerken başlayan solma, ekranda görünmeden biter.
+function waitForSteadyFrames({ count = 3, timeoutMs = STEADY_FRAMES_TIMEOUT_MS, maxMs = STEADY_FRAMES_MAX_MS } = {}) {
   return new Promise(resolve => {
     const startedAt = window.performance.now();
     let previous = 0;
@@ -152,14 +170,14 @@ function waitForSteadyFrames() {
       window.clearTimeout(timer);
       resolve();
     };
-    const timer = window.setTimeout(finish, STEADY_FRAMES_MAX_MS);
+    const timer = window.setTimeout(finish, maxMs);
     const tick = () => {
       if (done) return;
       const now = window.performance.now();
       const frame = previous ? now - previous : Infinity;
       previous = now;
       steady = frame < 50 ? steady + 1 : 0;
-      if (steady >= 3 || (now - startedAt > STEADY_FRAMES_TIMEOUT_MS && frame < 150)) finish();
+      if (steady >= count || (now - startedAt > timeoutMs && frame < 150)) finish();
       else window.requestAnimationFrame(tick);
     };
     window.requestAnimationFrame(tick);
@@ -176,6 +194,35 @@ async function waitForLoaderEntrance() {
     Promise.allSettled(entrance.map(animation => animation.finished)),
     new Promise(resolve => { window.setTimeout(resolve, LOADER_FADE_TIMEOUT_MS); })
   ]);
+}
+
+// Açık sekmeyi (ve alt bilgisini) soldurur. Görünüm yerinde kalır; yerine yenisi, solma bitince konur. Ekran kartında
+// oynadığı için yeni sekme hazırlanırken takılmaz; `started`, ağır işin solmanın ilk karesini yutmaması için beklenir.
+function leaveActiveTab() {
+  const view = activeView;
+  if (leavingTab?.view === view) return leavingTab;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Henüz görünmemiş sekmeden vazgeçildiyse (art arda dokunma) ya da hata ekranı açıksa solacak sekme yoktur.
+  if (!view?.isConnected || !view.classList.contains('visible') || still || document.visibilityState !== 'visible') {
+    return { started: Promise.resolve(), finished: Promise.resolve() };
+  }
+  releaseLeavingTab();
+  const animations = [view, footerRoot].map(element => element.animate(
+    [{ opacity: window.getComputedStyle(element).opacity }, { opacity: 0 }],
+    { duration: TAB_LEAVE_MS, easing: 'ease-out', fill: 'forwards' }
+  ));
+  const settle = (key, timeoutMs) => Promise.race([
+    Promise.allSettled(animations.map(animation => animation[key])),
+    new Promise(resolve => { window.setTimeout(resolve, timeoutMs); })
+  ]);
+  leavingTab = { view, animations, started: settle('ready', 100), finished: settle('finished', TAB_LEAVE_MS * 3) };
+  return leavingTab;
+}
+
+// Solan görünüm yerinden kalkınca (ya da ona geri dönülünce) solma etkisi kaldırılır; alt bilgi yeni sekmeyle girer.
+function releaseLeavingTab() {
+  leavingTab?.animations.forEach(animation => animation.cancel());
+  leavingTab = null;
 }
 
 // Yükleyiciyi soldurur ve solma gerçekten bitince çözülür (süre shell.css'te). Sabit bir zamanlayıcı kullanılmaz:
@@ -268,6 +315,15 @@ async function revealRouteAfterLoader(view, options = {}) {
     await waitForSteadyFrames();
     return hideInitialTabLoader(options.sequence);
   }
+  if (options.crossfadeLoader) {
+    // Beklenen sekme (Kitaplık, Tefekkür…) yükleyicinin altında belirir; yükleyici boş ekrana solmaz.
+    options.transitionLoader.classList.add('is-uncovering');
+    await revealRouteContent(view, true);
+    await waitForSteadyFrames(TAB_STEADY_FRAMES);
+    if (options.sequence !== navigationSequence) return false;
+    await hideRouteTransitionLoader(options.transitionLoader);
+    return true;
+  }
   if (options.transitionLoader) await hideRouteTransitionLoader(options.transitionLoader);
   if (options.sequence !== undefined && options.sequence !== navigationSequence) return false;
   // Efekt, yükleyici kapandıktan sonra (içerik görünmeden hemen önce) kurulur; yoksa yükleyicinin arkasında oynayıp biter.
@@ -335,7 +391,7 @@ async function activateView(route, preparedView = null, options = {}) {
   const isPreparingGroupsFirstLoad = route.name === 'groups' && !lifecycleCache.has(view);
   view.classList.toggle('is-resuming', isReturningToOkumalar);
   view.classList.toggle('is-preparing-return', isPreparingGroupsFirstLoad);
-  view.classList.remove('is-initial-route-reveal');
+  view.classList.remove('is-initial-route-reveal', 'is-staged');
   // Sekme kendi içinde gezindiğinde (ör. Videolar: izleme → akış) görünüm zaten açıktır; sekme girişi
   // efekti (solma + kayma) yeniden oynatılmaz, geçişi sekmenin kendi görünümleri yönetir.
   if (!options.keepVisible) view.classList.remove('visible');
@@ -680,6 +736,37 @@ async function initGlobalTab(route) {
   return lifecycle || { destroy() {} };
 }
 
+['pointerdown', 'touchmove', 'wheel', 'scroll', 'keydown'].forEach(type => {
+  window.addEventListener(type, () => { lastInputAt = window.performance.now(); }, { passive: true, capture: true });
+});
+
+// Tarayıcı boşta ve kişi ekrana dokunmuyorken çözülür: hazırlık, açık sayfadaki kaydırmayı takıltmasın.
+async function waitForQuiet() {
+  const startedAt = window.performance.now();
+  await new Promise(resolve => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(resolve, { timeout: WARMUP_IDLE_MAX_MS });
+    else window.setTimeout(resolve, 200);
+  });
+  while (window.performance.now() - lastInputAt < WARMUP_QUIET_MS
+    && window.performance.now() - startedAt < WARMUP_QUIET_MAX_MS) {
+    await new Promise(resolve => { window.setTimeout(resolve, 150); });
+  }
+}
+
+// Gizli duran sekmenin yerleşimi hesaplanmaz; ilk dokunuşta yazı tipleri ve yazılar baştan ölçülürken ekran takılırdı.
+// Burada bir kez ölçülür: aynı anda açılıp kapandığı için ekrana hiçbir şey çizilmez.
+function measureBackgroundView(view) {
+  if (view.parentNode !== backgroundViewRoot || measuredViews.has(view)) return;
+  measuredViews.add(view);
+  const others = Array.from(backgroundViewRoot.children).filter(element => element !== view);
+  others.forEach(element => { element.hidden = true; });
+  backgroundViewRoot.style.cssText = `position:fixed;top:0;left:0;width:${tabContent.clientWidth}px;visibility:hidden;contain:layout style`;
+  backgroundViewRoot.hidden = false;
+  void view.offsetHeight;
+  backgroundViewRoot.hidden = true;
+  others.forEach(element => { element.hidden = false; });
+}
+
 function warmGlobalTab(route) {
   if (route.requiresGroup || route.name === 'groups') return Promise.resolve(null);
   const cachedView = viewCache.get(getViewCacheKey(route));
@@ -773,8 +860,12 @@ function revealRouteContent(view, waitForPaint = false) {
   if (!view) return Promise.resolve();
   return new Promise(resolve => {
     window.requestAnimationFrame(() => {
+      const entersAfterLeave = Boolean(leavingTab);
+      releaseLeavingTab();
+      view.classList.remove('is-staged');
       view.classList.add('visible');
       footerRoot.hidden = false;
+      if (entersAfterLeave) footerRoot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
       if (waitForPaint) window.requestAnimationFrame(resolve);
       else resolve();
     });
@@ -791,29 +882,44 @@ function connectionAllowsPrefetch() {
 
 function schedulePrefetch(route) {
   if (!connectionAllowsPrefetch()) return;
-  const order = Object.keys(ROUTES).filter(name => name !== route.name);
-  const run = () => order.filter(name => name !== route.name).forEach(name => {
-    const target = ROUTES[name];
-    preloadFragment(target.fragment);
-    const assets = ROUTE_ASSETS[name];
-    if (!assets) return;
-    assets.scripts.forEach(fileName => preloadBundle(fileName, 'script'));
-    assets.styles.forEach(fileName => preloadBundle(fileName, 'style'));
+  const sequence = navigationSequence;
+  const order = WARMUP_ORDER.filter(name => name !== route.name);
+  const prepare = async target => {
     if (target.requiresGroup) {
       const rememberedRoute = resolveRoute(getRememberedReadingPath());
       if (!rememberedRoute?.groupId) return;
-      prepareGroupTab(rememberedRoute).catch(error => {
-        console.warn(`${target.title} arka planda hazırlanamadı:`, error);
-      });
+      await prepareGroupTab(rememberedRoute);
       return;
     }
     if (target.name === 'groups') return;
-    warmGlobalTab(target).catch(error => {
-      console.warn(`${target.title} arka planda hazırlanamadı:`, error);
+    await warmGlobalTab(target);
+    const view = await getView(target);
+    if (view.parentNode !== backgroundViewRoot || measuredViews.has(view)) return;
+    await waitForQuiet();
+    measureBackgroundView(view);
+  };
+  const run = async () => {
+    await waitForQuiet();
+    // Menüdeki marka simgelerinin yazı tipi: ilk sekme değişiminde inerse tarayıcı bütün sayfayı yeniden ölçer.
+    document.fonts?.load('400 1em "Font Awesome 7 Brands"').catch(() => {});
+    // Dosyalar hep birlikte iner; asıl iş (betiğin çalışması, çizim) birer birer yapılır ki açık sayfa takılmasın.
+    order.forEach(name => {
+      preloadFragment(ROUTES[name].fragment);
+      ROUTE_ASSETS[name].scripts.forEach(fileName => preloadBundle(fileName, 'script').catch(() => {}));
+      ROUTE_ASSETS[name].styles.forEach(fileName => preloadBundle(fileName, 'style').catch(() => {}));
     });
-  });
-  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3500 });
-  else window.setTimeout(run, 1200);
+    for (const name of order) {
+      // Bu arada sekme değiştiyse kalanları yeni sekmenin hazırlığı tamamlar.
+      if (sequence !== navigationSequence) return;
+      const target = ROUTES[name];
+      const work = prepare(target).catch(error => {
+        console.warn(`${target.title} arka planda hazırlanamadı:`, error);
+      });
+      await Promise.race([work, new Promise(resolve => { window.setTimeout(resolve, WARMUP_STEP_MAX_MS); })]);
+      await waitForQuiet();
+    }
+  };
+  run();
 }
 
 async function navigate(url, options = {}) {
@@ -862,29 +968,62 @@ async function navigate(url, options = {}) {
   const useGroupsTransitionLoader = !useInitialTabLoader
     && !isInitialNavigation
     && route.name === 'groups';
-  const revealAfterLifecycle = useFullScreenLoader
+  // Başka sekmeye geçiş: eski sayfa solarken yenisi hazırlanır. Sekme içi gezinmeyi sekmenin kendi görünümleri canlandırır.
+  const changesTab = !useInitialTabLoader && !isInitialNavigation && activeView.dataset.view !== route.name;
+  if (!changesTab) releaseLeavingTab();
+  let revealAfterLifecycle = useFullScreenLoader
     || useInitialTabLoader
     || useOkumalarTransitionLoader
     || useGroupsTransitionLoader;
-  const transitionLoader = useOkumalarTransitionLoader || useGroupsTransitionLoader
+  configureNavigation(route, target => navigate(target));
+  // Geri/ileri tuşunda eski sayfa solmadan kalkar: tarayıcı kaldığı konumu hemen geri yükler, konum eski sayfaya uygulanmasın.
+  const leaving = changesTab && !options.fromPopState ? leaveActiveTab() : null;
+  if (leaving && (useOkumalarTransitionLoader || useGroupsTransitionLoader)) {
+    await leaving.finished;
+    if (sequence !== navigationSequence) return;
+  }
+  let transitionLoader = useOkumalarTransitionLoader || useGroupsTransitionLoader
     ? showRouteTransitionLoader(
       useGroupsTransitionLoader ? 'Gruplar hazırlanıyor' : 'Okumalar hazırlanıyor',
       { minimumVisibleMs: targetWasReady ? 0 : ROUTE_TRANSITION_MIN_VISIBLE_MS }
     )
     : null;
+  let crossfadeLoader = false;
   if (useFullScreenLoader) showStatus();
   else await hideStatus();
-  const deferScrollReset = options.fromPopState && activeLifecycle?.deferScrollReset === true;
-  if (activeLifecycle && typeof activeLifecycle.destroy === 'function') activeLifecycle.destroy();
-  activeLifecycle = null;
-  if (route.requiresGroup) setOkumalarStylesEnabled(true);
-  configureNavigation(route, target => navigate(target));
-  if (!deferScrollReset) resetRouteScroll();
+  // Eski sekme ekrandan kalkarken bırakılır: solarken başa sıçramaz, içeriği boşalmaz.
+  let currentTabReleased = false;
+  const releaseCurrentTab = () => {
+    currentTabReleased = true;
+    const deferScrollReset = options.fromPopState && activeLifecycle?.deferScrollReset === true;
+    if (activeLifecycle && typeof activeLifecycle.destroy === 'function') activeLifecycle.destroy();
+    activeLifecycle = null;
+    if (route.requiresGroup) setOkumalarStylesEnabled(true);
+    if (!deferScrollReset) resetRouteScroll();
+  };
+
+  if (!leaving) releaseCurrentTab();
 
   try {
     if (!route.requiresGroup && !isInitialNavigation && !hasReadyCachedView(route)) {
-      await warmGlobalTab(route);
+      await leaving?.started;
+      const slowTimer = changesTab && !transitionLoader ? window.setTimeout(() => {
+        if (sequence !== navigationSequence) return;
+        transitionLoader = showRouteTransitionLoader(`${route.title} hazırlanıyor`);
+        crossfadeLoader = true;
+        revealAfterLifecycle = true;
+      }, SLOW_TAB_LOADER_MS) : 0;
+      try {
+        await warmGlobalTab(route);
+      } finally {
+        window.clearTimeout(slowTimer);
+      }
       if (sequence !== navigationSequence) return;
+    }
+    if (leaving) {
+      await leaving.finished;
+      if (sequence !== navigationSequence) return;
+      releaseCurrentTab();
     }
     let groupContext = null;
     let groupViewPrepared = false;
@@ -972,6 +1111,13 @@ async function navigate(url, options = {}) {
         return;
       }
     }
+    // Yeni sekme görünmeden çizilir; giriş, ağır ilk kare bittikten sonra başlar (yoksa solma o karede geçip gider).
+    if (changesTab && !revealAfterLifecycle && !route.requiresGroup) {
+      activeView.classList.remove('is-preparing-return');
+      activeView.classList.add('is-staged');
+      await waitForSteadyFrames(TAB_STEADY_FRAMES);
+      if (sequence !== navigationSequence) return;
+    }
     if (!revealAfterLifecycle && !activeView.classList.contains('visible')) {
       await revealRouteContent(activeView, !resumeBeforeReveal);
     }
@@ -1002,7 +1148,7 @@ async function navigate(url, options = {}) {
       const beforeReveal = route.name === 'okumalar'
         ? () => window.RoTaKipOkumalarSections?.cascade?.()
         : undefined;
-      await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, sequence, beforeReveal });
+      await revealRouteAfterLoader(activeView, { useInitialTabLoader, transitionLoader, crossfadeLoader, sequence, beforeReveal });
     }
     window.revealPendingReadingMessagePanels?.(activeView);
     if (route.name === 'okumalar') {
@@ -1020,6 +1166,8 @@ async function navigate(url, options = {}) {
   } catch (error) {
     if (sequence !== navigationSequence) return;
     console.error('Route yükleme hatası:', error);
+    releaseLeavingTab();
+    if (!currentTabReleased) releaseCurrentTab();
     await hideStatus();
     await hideInitialTabLoader(sequence);
     removeRouteTransitionLoader(transitionLoader);

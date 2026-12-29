@@ -263,13 +263,19 @@ body.app-shell-body { padding-left: 100px; }
 .tab-view-tefekkur.visible,
 .tab-view-sayfam.visible,
 .tab-view-library.visible {
-  animation: global-tab-view-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: global-tab-view-enter 0.34s cubic-bezier(0.33, 0, 0.3, 1) both;
 }
 .tab-view-videos.visible.is-initial-route-reveal,
 .tab-view-tefekkur.visible.is-initial-route-reveal,
 .tab-view-sayfam.visible.is-initial-route-reveal,
 .tab-view-library.visible.is-initial-route-reveal {
   animation-duration: 0.9s;
+}
+/* Sekme değişirken yeni sayfa görünmeden önce çizilir (shell-router.js): opaklık 0 olsa tarayıcı çizimi girişe bırakır. */
+.tab-view.is-staged:not(.visible) {
+  opacity: 0.01;
+  visibility: visible;
+  pointer-events: none;
 }
 @keyframes global-tab-view-enter {
   from { opacity: 0; }
