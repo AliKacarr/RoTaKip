@@ -576,11 +576,13 @@
     }
 
     // Kitap okurken surenin sesli okuması (`no`: sure numarası): bölüm açılmaz, kayıt seçili okuyucudan köşedeki mini
-    // oynatıcıda, kaldığı yerden çalar. Sure zaten yüklüyse duraklatır ya da sürdürür.
+    // oynatıcıda, kaldığı yerden çalar; oynatıcı ses başlayınca sağ kenara çekilir. Sure zaten yüklüyse duraklatır ya da sürdürür.
     async function listen(no) {
         if (P.kindOf(state.playing.list) === 'sure' && currentItem()?.no === no) {
+            // Oynatıcı kurulamamışsa bu, baştan başlatmadır.
+            const tuck = !player.exists();
             togglePlayback();
-            if (!state.visible) player.dock();
+            if (!state.visible) player.dock({ tuck });
             return;
         }
         await loadData();
@@ -590,7 +592,7 @@
         if (index === -1) throw new Error('Surenin kaydı bulunamadı');
         setListView(list);
         playItem(list, index);
-        if (!state.visible) player.dock();
+        if (!state.visible) player.dock({ tuck: true });
     }
 
     function currentPath() {

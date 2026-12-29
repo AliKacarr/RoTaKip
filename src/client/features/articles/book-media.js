@@ -1,6 +1,6 @@
 // Bölümün başındaki ince "Dinle | İzle" satırı (Sözler, Mektubat, Lem'alar, Şualar).
 // Dinle, Tefekkür › Dinle › Risale-i Nur'un oynatıcısını kullanır (tefekkur-seri.js `listen`): kitaptan çıkılmaz, kayıt
-// köşedeki küçük oynatıcıda çalar. İzle, Nur Penceresi'nde bölümün ders videolarını açar ve kaldığınız videoyu başlatır.
+// köşedeki küçük oynatıcıda çalar, ses başlayınca oynatıcı sağ kenara çekilir. İzle, Nur Penceresi'nde bölümün ders videolarını açar ve kaldığınız videoyu başlatır.
 // Kur'an'da sure başlığının altında yalnız "Dinle" vardır; sureyi Tefekkür › Kur'an-ı Kerim'in oynatıcısı
 // (tefekkur-kuran.js `listen`) orada seçili okuyucudan çalar.
 // Bağlantılar GET /api/books/<slug>/media adresinden gelir. Metinle birlikte çizilsinler diye son yanıt cihazda tutulur;

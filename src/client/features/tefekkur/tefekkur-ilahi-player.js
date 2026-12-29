@@ -26,6 +26,8 @@
     const GROW_FRAME_MS = 34;
     // Açılan sayfada yer tutucu bu sürede görünmezse büyüme beklenmez.
     const GROW_WAIT_MS = 2500;
+    // Kitaptan başlatılan kayıt çalmaya başlayınca oynatıcı bu kadar görünür kalır, sonra sağ kenara yaslanır.
+    const TUCK_DELAY_MS = 1000;
 
     let apiPromise = null;
 
@@ -110,6 +112,8 @@
         let miniDragging = false;
         let miniPlacement = null; // sürükleme sırasındaki son yerleşim (bkz. RoTaKipMiniEdge.dragPlacement)
         let edgeTab = null;
+        let tuckArmed = false; // ses başlayınca kendiliğinden kenara yaslanacak (bkz. dock)
+        let tuckTimer = 0;
         let handlers = {};
         let info = { title: '', channel: '' };
         let color = '';
@@ -174,6 +178,10 @@
                 const action = event.target.closest('[data-mini]')?.dataset.mini;
                 if (action === 'close') handlers.onMiniClose?.();
                 else if (action === 'toggle') handlers.onMiniToggle?.();
+            });
+            // Çalan oynatıcıya dokunan onu kullanıyordur; elinin altından kaçmaz.
+            element.addEventListener('pointerdown', () => {
+                if (api.isPlaying()) disarmTuck();
             });
             applyInfo(element);
             bindDrag(element.querySelector('.tefekkur-ilahi-shield'), element.querySelector('.tefekkur-ilahi-mini-info'));
@@ -242,6 +250,7 @@
 
         function pullStart() {
             if (!stage || !miniEdge) return;
+            disarmTuck();
             const rect = stage.getBoundingClientRect();
             pullOrigin = {
                 left: miniEdge === 'right' ? edge.bounds().right : edge.bounds().left - rect.width,
@@ -274,8 +283,28 @@
             if (edgeTab) edge.settle(edgeTab.element);
         }
 
+        function disarmTuck() {
+            window.clearTimeout(tuckTimer);
+            tuckArmed = false;
+        }
+
+        // Ses gerçekten başlayınca süre işler; duraklar, takılır ya da hata verirse oynatıcı görünür kalır.
+        function scheduleTuck(playing) {
+            window.clearTimeout(tuckTimer);
+            if (playing && tuckArmed) tuckTimer = window.setTimeout(tuck, TUCK_DELAY_MS);
+        }
+
+        function tuck() {
+            disarmTuck();
+            if (mode !== 'mini' || miniEdge || miniDragging) return;
+            miniEdge = 'right';
+            settleAll();
+            applyMiniPosition();
+        }
+
         // Mini oynatıcı yeniden kurulurken önceki konum/yaslanma unutulur; varsayılan konum (sağ alt) kullanılır.
         function resetMiniPlacement() {
+            disarmTuck();
             miniPosition = null;
             miniEdge = null;
             miniDragging = false;
@@ -288,6 +317,7 @@
         // Kenardaki sekmeye dokununca oynatıcı o kenardan içeri açılır.
         function unfoldFromEdge() {
             if (!stage || !miniEdge) return;
+            disarmTuck();
             const width = stage.getBoundingClientRect().width;
             miniPosition = { left: edge.openLeft(miniEdge, width, MINI_MARGIN), top: (miniPosition || defaultMiniPosition()).top };
             miniEdge = null;
@@ -323,6 +353,7 @@
                     if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
                     dragged = true;
                     miniDragging = true;
+                    disarmTuck();
                     // Sol koordinat sınırlanmaz (ham); dikey sınırlanır.
                     miniPosition = { left: drag.left + dx, top: clampPosition(0, drag.top + dy).top };
                     applyMiniPosition();
@@ -505,10 +536,12 @@
                         onStateChange(event) {
                             setToggleIcon(event.data === STATES.PLAYING || event.data === STATES.BUFFERING);
                             if (event.data === STATES.PLAYING) playRequested = true;
+                            scheduleTuck(event.data === STATES.PLAYING);
                             handlers.onState?.(event.data);
                         },
                         onError(event) {
                             failed = event.data !== 'timeout';
+                            scheduleTuck(false);
                             handlers.onError?.(event.data, playRequested);
                         }
                     }
@@ -543,9 +576,11 @@
             syncToSlot();
         }
 
-        // Başka bir görünüm ya da sekme: sahne köşede küçülür.
-        function dock() {
+        // Başka bir görünüm ya da sekme: sahne köşede küçülür. `tuck`: kitaptan başlatılan kayıt; ses başlayınca
+        // metni kapatmasın diye kendiliğinden sağ kenara yaslanır (kullanıcı geri açarsa açık kalır).
+        function dock({ tuck: tuckOnPlay = false } = {}) {
             if (!stage) return;
+            if (tuckOnPlay) tuckArmed = true;
             const first = mode === 'full' && seenRect && canAnimate() ? seenRect : null;
             if (mode !== 'mini') stopMotion();
             seenRect = null;
@@ -575,6 +610,7 @@
         }
 
         function destroy() {
+            disarmTuck();
             stopSync();
             stopProgress();
             if (stage) stopMotion();

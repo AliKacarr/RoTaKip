@@ -765,12 +765,14 @@
     }
 
     // Kitap okurken bölümün sesli okuması (`videoIds`: bölümün parçaları): seri sayfası açılmaz, kayıt köşedeki mini
-    // oynatıcıda çalar. Bölüm zaten yüklüyse duraklatır ya da sürdürür. Yarım kalan parçadan, yoksa dinlenmemiş ilk
+    // oynatıcıda çalar; oynatıcı ses başlayınca sağ kenara çekilir. Bölüm zaten yüklüyse duraklatır ya da sürdürür. Yarım kalan parçadan, yoksa dinlenmemiş ilk
     // parçadan, hepsi dinlendiyse baştan başlar.
     async function listen(series, videoIds) {
         if (state.playing.series === series && videoIds.includes(currentItem()?.videoId)) {
+            // Oynatıcı kurulamamışsa bu, baştan başlatmadır.
+            const tuck = !player.exists();
             togglePlayback();
-            if (!state.visible) player.dock();
+            if (!state.visible) player.dock({ tuck });
             return;
         }
         await loadData(typeOf(series));
@@ -784,7 +786,7 @@
         state.series = series;
         state.query = '';
         playItem(series, items.findIndex(item => item.videoId === target));
-        if (!state.visible) player.dock();
+        if (!state.visible) player.dock({ tuck: true });
     }
 
     // --- Menü ve paylaşım ---------------------------------------------------------------------
