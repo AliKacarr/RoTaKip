@@ -31,6 +31,15 @@
     })();
   </script>
   <script>
+    // Tesbihat'ın ana ekran kısayolu (tesbihat-shortcut.js): adres baştan düzeltilir ki alt menüde Kitaplık seçili
+    // görünmesin. Uygulama açıkken aynısını route-config.js legacyRedirectPath yapar.
+    (() => {
+      const location = window.location;
+      if (location.pathname !== '/kitaplik' || new URLSearchParams(location.search).get('kitap') !== 'tesbihat-simdi') return;
+      window.history.replaceState(window.history.state, '', '/tesbihat?vakit=simdi');
+    })();
+  </script>
+  <script>
     // Android uygulaması her zaman /tesbihat ile açılır; en son açık bırakılan sekme varsa oraya geçilir.
     // Adres, aşağıdaki betikler ve shell-router okumadan önce değiştirilir (anahtar: navigation.js).
     (() => {
@@ -137,7 +146,7 @@
   <link rel="modulepreload" href="/app/navigation.js">
   <link rel="modulepreload" href="/app/scroll-manager.js">
   <!-- Ana paket manifest beklenmeden iner; sürümü build-assets.js yazar, shell-router aynı adresi yükler. -->
-  <link rel="preload" as="script" href="/shell.min.js?v=7e3bff6b3aab">
+  <link rel="preload" as="script" href="/shell.min.js?v=5f2995e82571">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

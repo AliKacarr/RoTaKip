@@ -148,6 +148,7 @@
             if (loaded) ns.writeStorage(LOCATION_STORAGE_KEY, locationId);
             return loaded;
         },
+        refresh: tick,
         subscribe(listener) {
             state.listeners.add(listener);
         },

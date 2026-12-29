@@ -64,7 +64,7 @@ function hideBanner() {
 
 // Android uygulamasında Tesbihat/Tefekkür/Kitaplık internetsiz de açılır (public/offline-worker.js);
 // bağlantı bandı gösterilmez. Capacitor köprüsü sayfaya en baştan eklenir, shell paketini beklemeye gerek yoktur.
-function isNativeApp() {
+export function isNativeApp() {
   const capacitor = window.Capacitor;
   if (capacitor && typeof capacitor.isNativePlatform === 'function') return capacitor.isNativePlatform();
   return /\bRoTaKipApp\b/.test(navigator.userAgent || '');

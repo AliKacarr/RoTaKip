@@ -1,5 +1,5 @@
 // Kitaplık'ta bir kitabın paneli: kartın sağ üstündeki üç noktaya basınca ya da kitaba uzun basınca açılır.
-// Kaldığı yerden devam, sayfaya git, fihrist, işaretler, notlar ve sık kullanılanlar buradadır. Fihrist, işaretler
+// Kaldığı yerden devam, sayfaya git, fihrist, işaretler, notlar, sık kullanılanlar ve ana ekrana ekle buradadır. Fihrist, işaretler
 // ve notlar okuyucudaki kitap menüsünü (book-drawer.js) kitap açmadan kullanır.
 (function () {
     'use strict';
@@ -155,6 +155,7 @@
         }, false);
         favorite.classList.add('is-separate');
         drawFavorite();
+        addShortcut();
         if (window.RoTaKipBookOffline.canDownload(slug)) addDownload();
 
         function drawFavorite() {
@@ -163,7 +164,24 @@
             favorite.children[1].textContent = added ? 'Sık kullanılanlardan çıkar' : 'Sık kullanılanlara ekle';
         }
 
-        // İnternetsiz okuma: indir, sıradan çıkar ya da telefondan kaldır (shared/book-downloads.js).
+        // Ana ekran kısayolu (shared/book-shortcut.js); desteklemeyen uygulama sürümünde ve web sitesinde satır görünmez.
+        function addShortcut() {
+            const shortcut = window.RoTaKipBookShortcut;
+            const button = row('fa-solid fa-house-medical', 'Ana ekrana ekle', async () => {
+                button.disabled = true;
+                const requested = await shortcut.pin(listed);
+                button.disabled = false;
+                if (!requested) library.showToast('Kısayol eklenemedi. Lütfen tekrar deneyin.');
+            }, false);
+            button.hidden = true;
+            shortcut.isSupported().then(supported => {
+                button.hidden = !supported;
+                if (supported) shortcut.preload();
+            });
+        }
+
+        // İnternetsiz okuma: indir ya da sıradan çıkar (shared/book-downloads.js). İnen kitapta satır kalkar; indirilenler
+        // Kitaplık'taki İndirmeler panelinden kaldırılır.
         function addDownload() {
             const downloads = window.RoTaKipBookDownloads;
             const busy = () => {
@@ -173,7 +191,6 @@
             const button = row('', '', () => {
                 if (busy()) return;
                 if (downloads.isQueued(slug)) downloads.cancel(slug);
-                else if (downloads.has(slug)) downloads.remove(slug, listed.title);
                 else downloads.start(slug, listed.title);
             }, false);
             window.RoTaKipBookOffline.follow(button, () => {
@@ -181,7 +198,7 @@
                 let [symbol, label] = ['fa-solid fa-download', downloads.withSize(navigator.onLine === false ? 'İnternet gelince indir' : 'Kitabı indir', slug)];
                 if (active) label = active.removing ? 'Kaldırılıyor…' : `İndiriliyor %${active.percent}`;
                 else if (downloads.isQueued(slug)) [symbol, label] = ['fa-regular fa-clock', downloads.active() || navigator.onLine ? 'Sırada · Vazgeç' : 'İnternet gelince inecek · Vazgeç'];
-                else if (downloads.has(slug)) [symbol, label] = ['fa-regular fa-trash-can', 'Telefondan kaldır'];
+                button.hidden = !active && downloads.has(slug);
                 button.firstElementChild.className = symbol;
                 button.children[1].textContent = label;
             });

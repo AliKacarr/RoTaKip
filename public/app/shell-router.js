@@ -1,5 +1,5 @@
 import { ROUTES, ROUTE_ASSETS, canonicalPath, legacyRedirectPath, resolveRoute } from './route-config.js';
-import { describeConnectionError, initializeConnectivityMonitor } from './connectivity.js';
+import { describeConnectionError, initializeConnectivityMonitor, isNativeApp } from './connectivity.js';
 import { createFragmentView, mountFragment, preloadFragment } from './fragment-loader.js';
 import { loadAssetManifest, loadBundleScripts, loadBundleStyles, preloadBundle } from './asset-loader.js';
 import {
@@ -933,6 +933,24 @@ function schedulePrefetch(route) {
   run();
 }
 
+// /tesbihat?vakit=… (ana ekran kısayolu, bildirim, araç, paylaşılan bağlantı) Kitaplık'taki Tesbihat kitabını açar.
+// Hedef, Tesbihat arkada hazırlanarak bulunur: ne Tesbihat ana görünümü ne Kitaplık araya girer. Kitap açılamıyorsa
+// (internetsiz ve indirilmemiş, vakitler yok) null döner; adresi Tesbihat sekmesi kendisi gösterir.
+async function resolveTesbihatBook(url) {
+  try {
+    const tab = await warmGlobalTab(ROUTES.tesbihat);
+    return await tab?.bookTarget?.(url.searchParams.get('vakit')) || null;
+  } catch (error) {
+    console.warn('Tesbihat kitabı hazırlanamadı:', error);
+    return null;
+  }
+}
+
+// Tesbihat'tan açılan kitapta alt menüde Tesbihat seçili kalır; okuyucu gelene kadar Kitaplık seçilmiş görünmez.
+function navigationRoute(route) {
+  return activityTabName(route) === 'tesbihat' ? ROUTES.tesbihat : route;
+}
+
 async function navigate(url, options = {}) {
   const redirectedPath = legacyRedirectPath(url.pathname, url.search);
   if (redirectedPath) {
@@ -957,6 +975,18 @@ async function navigate(url, options = {}) {
   if (!route) {
     window.location.assign(url.href);
     return;
+  }
+  if (route.path === ROUTES.tesbihat.path && url.searchParams.has('vakit')) {
+    // Geri tuşu kitaptan Tesbihat'a döner: kitabın altındaki geçmiş kaydı /tesbihat olur.
+    if (options.fromPopState) history.replaceState(history.state, '', route.path);
+    const book = await resolveTesbihatBook(url);
+    if (sequence !== navigationSequence) return;
+    if (book) {
+      if (!options.fromPopState) history.pushState({}, '', route.path);
+      await navigate(new URL(book.path, window.location.origin), { historyState: book.historyState });
+      return;
+    }
+    if (options.fromPopState) history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }
   const leavesMountedGroup = Boolean(mountedGroupId)
     && (!route.requiresGroup || route.groupId !== mountedGroupId);
@@ -986,7 +1016,7 @@ async function navigate(url, options = {}) {
     || useInitialTabLoader
     || useOkumalarTransitionLoader
     || useGroupsTransitionLoader;
-  configureNavigation(route, target => navigate(target));
+  configureNavigation(navigationRoute(route), target => navigate(target));
   // Geri/ileri tuşunda eski sayfa solmadan kalkar: tarayıcı kaldığı konumu hemen geri yükler, konum eski sayfaya uygulanmasın.
   const leaving = changesTab && !options.fromPopState ? leaveActiveTab() : null;
   if (leaving && (useOkumalarTransitionLoader || useGroupsTransitionLoader)) {
@@ -1208,11 +1238,22 @@ window.navigateRoTaKip = (path, { historyState } = {}) => {
 window.prepareRoTaKipTab = name => warmGlobalTab(ROUTES[name]);
 window.refreshRoTaKipRoute = () => navigate(new URL(window.location.href), { fromPopState: true });
 
+// Uygulama kitap kısayoluyla sıfırdan açıldıysa kitabın altına Kitaplık kaydı konur: geri tuşu uygulamadan çıkmaz,
+// Kitaplık'a döner. Sayfa yenilenince (geçmiş kaydının durumu doludur) ve web sitesinde yapılmaz.
+function placeLibraryUnderBook() {
+  if (!isNativeApp() || history.state !== null) return;
+  const { pathname, search, hash } = window.location;
+  if (resolveRoute(pathname)?.name !== 'library' || !new URLSearchParams(search).has('kitap')) return;
+  history.replaceState({}, '', ROUTES.library.path);
+  history.pushState({ rotakipArticles: true }, '', `${pathname}${search}${hash}`);
+}
+
 async function start() {
   const expectsGate = document.documentElement.classList.contains('auth-pending');
   initializeConnectivityMonitor();
   const redirectedPath = legacyRedirectPath(window.location.pathname, window.location.search);
   if (redirectedPath) history.replaceState(history.state, '', redirectedPath);
+  placeLibraryUnderBook();
   const route = resolveRoute(window.location.pathname);
   if (!route) {
     window.location.assign('/');

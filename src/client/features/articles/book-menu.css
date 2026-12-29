@@ -103,6 +103,10 @@ li:has(> .library-book-more) :is(.library-tile-text, .library-recent-text) {
   text-align: left;
 }
 
+.book-menu-row[hidden] {
+  display: none;
+}
+
 .book-menu-row + .book-menu-row,
 .book-menu-jump + .book-menu-row {
   border-top: 1px solid #eceef2;

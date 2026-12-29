@@ -729,11 +729,17 @@
         return changesPage(() => root.click());
     }
 
+    // WebView, ekrana hiç dokunulmadan eklenmiş geçmiş kayıtlarını `canGoBack` saymayabilir (kısayolla açılan kitabın
+    // altındaki Kitaplık/Tesbihat, shell-router.js); `rotakipArticles` işareti altta uygulamanın kendi sayfası olduğunu bildirir.
     function goBack(canGoBack) {
-        if (canGoBack) {
+        if (canGoBack || window.history.state?.rotakipArticles) {
             window.history.back();
             return;
         }
+        minimizeApp();
+    }
+
+    function minimizeApp() {
         const App = getPlugin('App');
         if (typeof App?.minimizeApp === 'function') App.minimizeApp().catch(() => App.exitApp?.());
         else App?.exitApp?.();
@@ -746,7 +752,7 @@
             const layer = topmostLayer();
             // Giriş kapısı gibi kapatılamayan tam ekran katmanlar: geri tuşu uygulamayı arka plana alır.
             if (layer?.closest('[data-back-minimizes]')) {
-                goBack(false);
+                minimizeApp();
                 return;
             }
             if (layer && closeLayer(layer)) return;

@@ -386,17 +386,7 @@
     function pickShortcut() {
         ns.shortcut.openPicker({
             async onSelect(book) {
-                if (!book) {
-                    pin('tesbihat');
-                    return;
-                }
-                let requested = false;
-                try {
-                    requested = await bridge().pin('kitap', await ns.shortcut.prepare(book));
-                } catch (error) {
-                    console.warn('Kısayol ikonu çizilemedi:', error);
-                }
-                if (requested) offerDownload(book);
+                if (await window.RoTaKipBookShortcut.pin(book)) offerDownload(book);
                 else ns.toast('Kısayol eklenemedi. Lütfen tekrar deneyin.', 'error');
             }
         });
@@ -405,7 +395,8 @@
     // Eklenen kitap telefonda değilse internetsiz de açılsın diye indirilmesi sorulur; onaylanmadan bir şey inmez.
     async function offerDownload(book) {
         const downloads = window.RoTaKipBookDownloads;
-        if (!downloads.isSupported()) return;
+        // Tesbihat kitabı uygulamada kendiliğinden iner (offline-worker.js AUTO_DOWNLOADED_BOOKS).
+        if (!downloads.isSupported() || book.kind === 'tesbihat') return;
         const article = book.kind === 'makale';
         const target = article ? 'makaleler' : book.slug;
         try {

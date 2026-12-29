@@ -75,8 +75,12 @@ export const ROUTE_ASSETS = Object.freeze({
 // kısayollar, paylaşılan bağlantılar) yeni yerine gider: /tesbihat?arac=… Sunucu da aynı yönlendirmeyi yapar (page.routes.js).
 export const TESBIHAT_TOOLS = Object.freeze(['zikirmatik', 'kible', 'imsakiye', 'camiler']);
 
+// Tesbihat'ın ana ekran kısayolu da bir kitap gibi eklenir (tesbihat-shortcut.js; uygulama her kısayolu
+// /kitaplik?kitap=… ile açar) ve o anki vaktin tesbihatına gider. Soğuk açılışta aynısını app-shell.html yapar.
 export function legacyRedirectPath(pathname, search = '') {
-  if (String(pathname).replace(/\/+$/, '').toLowerCase() !== '/tefekkur') return null;
+  const path = String(pathname).replace(/\/+$/, '').toLowerCase();
+  if (path === '/kitaplik' && new URLSearchParams(search).get('kitap') === 'tesbihat-simdi') return '/tesbihat?vakit=simdi';
+  if (path !== '/tefekkur') return null;
   const section = new URLSearchParams(search).get('bolum');
   return TESBIHAT_TOOLS.includes(section) ? `/tesbihat?arac=${section}` : null;
 }

@@ -424,6 +424,15 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(readClient('features/articles/articles.js'), /const DAILY_ARTICLE_KEY = 'gunun-makalesi';[\s\S]*?params\.get\('kitap'\) === DAILY_ARTICLE_KEY/);
   assert.match(readClient('features/readings/analytics/okumalar-stats.js'), /'\/kitaplik\?makale=gunun-makalesi'/);
   assert.match(readClient('features/tesbihat/tesbihat-shortcut.js'), /slug: 'gunun-makalesi'/);
+  // Kısayolun ikonu listedeki kapaktan üretilir (Tesbihat dahil); Tesbihat kısayolu o anki vakti açar.
+  assert.match(readClient('shared/book-shortcut.js'), /slug: 'tesbihat-simdi'[\s\S]*?async function drawIcon\(book\) \{[\s\S]*?window\.RoTaKipBookCover\.create\(book, 'shortcut'\)[\s\S]*?book\.kind === 'tesbihat' \? TESBIHAT : book/);
+  assert.match(readClient('features/tesbihat/tesbihat-shortcut.js'), /bookTile\(shortcut\.TESBIHAT\)/);
+  // Kitaplık'taki kitap paneli: "Ana ekrana ekle" vardır, inen kitabı kaldırma satırı yoktur.
+  assert.match(readClient('features/articles/book-menu.js'), /'Ana ekrana ekle'[\s\S]*?shortcut\.pin\(listed\)[\s\S]*?button\.hidden = !active && downloads\.has\(slug\);/);
+  assert.doesNotMatch(readClient('features/articles/book-menu.js'), /Telefondan kaldır|downloads\.remove/);
+  assert.match(readClient('features/tesbihat/tesbihat-settings.css'), /\.tesbihat-shortcut-tile \.library-cover \{\s*--cover-scale: 0\.3;/);
+  assert.match(readPublic('app/route-config.js'), /get\('kitap'\) === 'tesbihat-simdi'\) return '\/tesbihat\?vakit=simdi'/);
+  assert.match(readPublic('app-shell.html'), /get\('kitap'\) !== 'tesbihat-simdi'\) return;\s*window\.history\.replaceState\(window\.history\.state, '', '\/tesbihat\?vakit=simdi'\);/);
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-shortcut.js'), /RoTaKipBookDownloads|book-download/);
   assert.match(readClient('features/tesbihat/tesbihat-settings.js'), /const accepted = await ns\.confirmDialog\([\s\S]*?if \(accepted\) downloads\.start\(/);
   assert.equal((readClient('features/tesbihat/tesbihat-settings.js').match(/downloads\.start\(/g) || []).length, 1);
@@ -437,10 +446,15 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   // Araçlardaki Tesbihat kutusu Kitaplık'taki Tesbihat kitabını o vaktin sayfasında açar; okuyucudaki geri oku Tesbihat'a döner.
   assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /ns\.home\.openVakit\(vakit \|\| 'sabah'\)/);
   assert.match(readClient('features/tesbihat/tesbihat-home.js'), /if \(await ns\.tesbihatBookAvailable\(\)\) ns\.openTesbihatBook\(vakitKey\);\s*else ns\.navigate\(\{ view: 'reader', vakit: vakitKey, tur: ns\.preferredTur\(\) \}\);/);
-  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /`\/kitaplik\?kitap=tesbihat&sayfa=\$\{page\}`[\s\S]*?window\.navigateRoTaKip\(path, \{ historyState: \{ rotakipArticles: true, rotakipTesbihatVakit: vakitKey \} \}\)/);
-  // Bildirim, kısayol ve araçtan gelen /tesbihat?vakit= de kitabı açar; adres /tesbihat olur, kitap gezinme bitince açılır.
-  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /if \(route\.view === 'reader' && route\.fromUrl && await ns\.tesbihatBookAvailable\(\)\)[\s\S]*?openBookAfterNavigation\(route\.vakit, sequence\);\s*route = \{ view: 'home' \};\s*window\.history\.replaceState\(window\.history\.state, '', TAB_PATH\);/);
-  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /addEventListener\('rotakip:primary-content-ready'[\s\S]*?ns\.openTesbihatBook\(vakit\);[\s\S]*?\{ once: true \}/);
+  assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /`\/kitaplik\?kitap=tesbihat&sayfa=\$\{page\}`,\s*historyState: \{ rotakipArticles: true, rotakipTesbihatVakit: vakitKey \}[\s\S]*?window\.navigateRoTaKip\(target\.path, \{ historyState: target\.historyState \}\)/);
+  // Bildirim, kısayol ve araçtan gelen /tesbihat?vakit= de kitabı açar: kabuk, sekme göstermeden doğrudan kitaba gider.
+  assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /async bookTarget\(requested\) \{[\s\S]*?ns\.schedule\.refresh\(\);[\s\S]*?!await ns\.tesbihatBookAvailable\(\)\) return null;\s*return ns\.tesbihatBookTarget\(vakit\);/);
+  assert.doesNotMatch(readClient('features/tesbihat/tesbihat-tab.js'), /rotakip:primary-content-ready/);
+  const vakitRouter = readPublic('app/shell-router.js');
+  assert.match(vakitRouter, /if \(route\.path === ROUTES\.tesbihat\.path && url\.searchParams\.has\('vakit'\)\) \{[\s\S]*?await resolveTesbihatBook\(url\);\s*if \(sequence !== navigationSequence\) return;\s*if \(book\) \{[\s\S]*?await navigate\(new URL\(book\.path, window\.location\.origin\), \{ historyState: book\.historyState \}\);\s*return;[\s\S]*?const leaving = /);
+  assert.match(vakitRouter, /configureNavigation\(navigationRoute\(route\), target => navigate\(target\)\)/);
+  // Uygulama kitap kısayoluyla sıfırdan açılınca geri tuşu Kitaplık'a döner; web sitesinde geçmişe dokunulmaz.
+  assert.match(vakitRouter, /function placeLibraryUnderBook\(\) \{\s*if \(!isNativeApp\(\) \|\| history\.state !== null\) return;[\s\S]*?history\.replaceState\(\{\}, '', ROUTES\.library\.path\);\s*history\.pushState\(\{ rotakipArticles: true \}/);
   assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.DEFAULT_TUR = 'kisa';/);
   assert.match(tesbihat, /data-view="reader"[^>]*hidden[\s\S]*?class="tesbihat-reader-bar"[\s\S]*?id="tesbihatResetCounters"[\s\S]*?id="tesbihatReaderContent"/);
   assert.match(readClient('features/tesbihat/tesbihat-reader.css'), /\.tesbihat-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*12px;/s);
@@ -2381,7 +2395,9 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(readClient('features/videos/videos-tab.js'), /ns\.signedInFor\('Kanallara abone olmak'\)/);
   assert.match(readClient('features/videos/videos-comments.js'), /onFocusIn\(event\) \{[\s\S]*?ns\.signedInFor\('Yorum yazmak'\)/);
   const nativeApp = readClient('shared/native-app.js');
-  assert.match(nativeApp, /layer\?\.closest\('\[data-back-minimizes\]'\)[\s\S]*?goBack\(false\)/);
+  assert.match(nativeApp, /layer\?\.closest\('\[data-back-minimizes\]'\)[\s\S]*?minimizeApp\(\)/);
+  // Kısayolla açılan kitabın altındaki sayfayı WebView `canGoBack` saymasa da geri tuşu ona döner.
+  assert.match(nativeApp, /if \(canGoBack \|\| window\.history\.state\?\.rotakipArticles\) \{\s*window\.history\.back\(\);/);
   assert.match(nativeApp, /window\.rotakipGoogleSignIn = async function[\s\S]*?SocialLogin\.login\(\{ provider: 'google'/);
   assert.match(readClient('shared/auth-gate.css'), /\.auth-gate \{[^}]*z-index: 10040;/);
 

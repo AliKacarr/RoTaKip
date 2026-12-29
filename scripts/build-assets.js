@@ -135,6 +135,7 @@ const bundles = {
       '../../shared/share-studio.js',
       '../../shared/bottom-sheet.js',
       '../../shared/book-cover.js',
+      '../../shared/book-shortcut.js',
       // Arapça metnin durak ve hareke işaretleri Kitaplık ile ortaktır (shared/arabic-marks.js).
       '../../shared/arabic-marks.js',
       // 5te5 Namaz kaydı Kitaplık'taki Tesbihat kitabıyla ortaktır (shared/prayer-log.js).
@@ -233,7 +234,7 @@ const bundles = {
       'features/articles/book-selection.css', 'features/articles/book-collections.css', 'features/articles/book-saved.css', 'features/articles/book-menu.css', 'features/articles/book-search.css', 'features/articles/book-glossary.css', 'features/articles/book-appearance.css', 'features/articles/book-media.css'
     ],
     js: [
-      'shared/bottom-sheet.js', 'shared/arabic-marks.js', 'shared/book-cover.js', 'shared/prayer-log.js', 'shared/book-downloads.js', 'features/articles/book-offline.js',
+      'shared/bottom-sheet.js', 'shared/arabic-marks.js', 'shared/book-cover.js', 'shared/book-shortcut.js', 'shared/prayer-log.js', 'shared/book-downloads.js', 'features/articles/book-offline.js',
       'features/articles/book-glossary-data.js', 'features/articles/book-ibare.js', 'features/articles/book-glossary.js',
       'features/articles/book-collections.js', 'features/articles/book-drawer.js', 'features/articles/book-selection.js',
       'features/articles/book-reading.js', 'features/articles/book-gestures.js', 'features/articles/book-pinch.js', 'features/articles/book-search-sheet.js',

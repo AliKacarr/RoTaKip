@@ -226,14 +226,22 @@
 
     // Geçmiş kaydı Kitaplık'ın işaretini taşır: okuyucudaki geri oku Tesbihat'a döner (books.js `back`).
     // `rotakipTesbihatVakit`: etkinlik kaydı Kitaplık'a değil Tesbihat'a yazılır (shell-router.js, articles.js).
-    ns.openTesbihatBook = function openTesbihatBook(vakitKey) {
+    ns.tesbihatBookTarget = function tesbihatBookTarget(vakitKey) {
         const page = ns.tesbihatBookPage(vakitKey);
-        if (!page) return;
-        const path = `/kitaplik?kitap=tesbihat&sayfa=${page}`;
+        if (!page) return null;
+        return {
+            path: `/kitaplik?kitap=tesbihat&sayfa=${page}`,
+            historyState: { rotakipArticles: true, rotakipTesbihatVakit: vakitKey }
+        };
+    };
+
+    ns.openTesbihatBook = function openTesbihatBook(vakitKey) {
+        const target = ns.tesbihatBookTarget(vakitKey);
+        if (!target) return;
         if (typeof window.navigateRoTaKip === 'function') {
-            window.navigateRoTaKip(path, { historyState: { rotakipArticles: true, rotakipTesbihatVakit: vakitKey } });
+            window.navigateRoTaKip(target.path, { historyState: target.historyState });
         } else {
-            window.location.assign(path);
+            window.location.assign(target.path);
         }
     };
 })();
