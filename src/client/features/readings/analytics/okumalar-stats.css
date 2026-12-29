@@ -91,11 +91,45 @@
 }
 
 .ok-chart-switch[data-shown="cizelge"] > .ok-tracker-grid,
-.ok-chart-switch[data-shown="takvim"] > .ok-habit-calendar,
+.ok-chart-switch[data-shown="takvim"] > .ok-habit-calendar {
+  display: block;
+}
+
+/* Güç kartında üç grafik aynı ızgara gözünde üst üste durur, seçilmeyenler görünmez: kartın boyu en uzununa
+   göre belirlenir ve geçişte değişmez. Kalan boşluğu grafikler doldurur; en az boy, günlük özet cümlesi iki
+   satıra çıktığında da kartı aynı tutar. */
+.ok-chart-switch[data-chart-switch="guc"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ok-chart-switch[data-chart-switch="guc"] > .ok-stats-card {
+  display: flex;
+  grid-area: 2 / 1;
+  flex-direction: column;
+  min-height: 286px;
+  visibility: hidden;
+}
+
 .ok-chart-switch[data-shown="gunluk"] > .ok-power-weekday,
 .ok-chart-switch[data-shown="haftalik"] > .ok-power-trend,
 .ok-chart-switch[data-shown="yillik"] > .ok-heatmap {
-  display: block;
+  visibility: visible;
+}
+
+.ok-chart-switch > .ok-power-weekday .ok-chart {
+  flex: 1 0 148px;
+  height: auto;
+}
+
+/* Geniş telefonda / tablette çizgi grafik genişlikle birlikte uzayıp kartı büyütmesin. */
+.ok-chart-switch > .ok-power-trend .ok-line {
+  max-height: 220px;
+  margin-block: auto;
+}
+
+.ok-chart-switch > .ok-heatmap .ok-heat-scroll {
+  margin-block: auto;
 }
 
 .ok-stats-card .ok-card-head {
@@ -190,6 +224,7 @@
   height: 150px;
 }
 
+/* Gri zemin yalnız çubuğun alanıdır (%100); gün adı altındaki boşlukta, zeminin dışında yazar. */
 .ct-bar {
   position: relative;
   display: flex;
@@ -197,7 +232,7 @@
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
-  padding-bottom: 22px;
+  margin-bottom: 22px;
   border-radius: 8px;
   background: #f1f2f6;
 }
@@ -217,7 +252,7 @@
 .ct-bar-label {
   position: absolute;
   right: 0;
-  bottom: 2px;
+  bottom: -22px;
   left: 0;
   color: var(--ok-muted);
   font-size: 14px;
