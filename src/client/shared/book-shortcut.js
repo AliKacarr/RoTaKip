@@ -10,6 +10,8 @@
     const ICON_SIZE = 432; // Uyarlanabilir ikon tuvali: 108dp @ xxxhdpi, görünen alan ortadaki 72dp.
     // Kapağın tuvale göre yüksekliği: yuvarlak ikon kullanan telefonlarda da köşeleri kesilmeyen en büyük boy.
     const ICON_COVER_HEIGHT = 0.56;
+    // Xiaomi/POCO ana ekranı bu tuvalin kenar payını kesmez, tamamını ikona sığdırır; kapak orada tuvalde büyük çizilir.
+    const FULL_CANVAS_COVER_HEIGHT = 0.76;
     // Listedeki kapağın ölçüsü (features/tesbihat/tesbihat-settings.css .tesbihat-shortcut-tile): 200×320'nin 0,3'ü.
     const COVER_SCALE = 0.3;
     const COVER_WIDTH = 200 * COVER_SCALE;
@@ -28,6 +30,15 @@
             supported = Boolean(status?.canPin && status.bookShortcut);
         }
         return supported;
+    }
+
+    // Yeni derlemeler ana ekran uygulamasına bakıp bildirir (WidgetCellAlignment.java); 1.6.1'de telefonun markasına bakılır.
+    async function iconCoverHeight() {
+        const bridge = window.RoTaKipPrayerWidget;
+        const status = await bridge.status();
+        const fullCanvas = status?.fullShortcutIcon
+            ?? /xiaomi|redmi|poco/i.test((await bridge.health?.())?.manufacturer || '');
+        return fullCanvas ? FULL_CANVAS_COVER_HEIGHT : ICON_COVER_HEIGHT;
     }
 
     async function dataUrl(url) {
@@ -68,7 +79,7 @@
 
     // Beyaz zeminin ortasında listedeki kapak; tarayıcı aynı HTML ve CSS'i ikon boyunda çizer.
     async function drawIcon(book) {
-        const viewSize = COVER_HEIGHT / ICON_COVER_HEIGHT;
+        const viewSize = COVER_HEIGHT / await iconCoverHeight();
         const svg = document.createElementNS(SVG_NS, 'svg');
         svg.setAttribute('width', ICON_SIZE);
         svg.setAttribute('height', ICON_SIZE);

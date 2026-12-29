@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1x1 Zikirmatik aracının araç seçicideki önizlemesi (previewLayout). Araç ana ekranda widget_zikirmatik.xml'in
-     "yalnız halka" hâliyle çizilir (ZikirmatikWidgetRenderer). -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 1x1 Zikirmatik aracının araç seçicideki önizlemesi (previewLayout). Xiaomi/POCO araç seçicisi 1x1 ile 2x2'ye
+     aynı boyda (≈160 dp) alan verir; halka kartı doldurursa mini araç 2x2'den büyük görünür. Bu yüzden halka en çok
+     90 dp boyunda (2x2'dekine yakın) kartın ortasında durur, sayı onunla birlikte küçülür. Alan tek hücre kadarsa
+     halka araçtaki gibi kartı doldurur. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -12,9 +14,24 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_prayer_background" />
 
+    <!-- Görünmeyen ölçü karesi: halka izinin kendi boyu (100 dp), dar alanda alan kadar (wrap_content + adjustViewBounds). -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_zikirmatik_ring_track"
+        android:visibility="invisible" />
+
     <include
         layout="@layout/widget_zikirmatik_ring"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignStart="@id/widget_bg"
+        android:layout_alignTop="@id/widget_bg"
+        android:layout_alignEnd="@id/widget_bg"
+        android:layout_alignBottom="@id/widget_bg"
         android:layout_margin="5dp" />
-</FrameLayout>
+</RelativeLayout>

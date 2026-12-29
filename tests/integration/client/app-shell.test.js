@@ -426,6 +426,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(readClient('features/tesbihat/tesbihat-shortcut.js'), /slug: 'gunun-makalesi'/);
   // Kısayolun ikonu listedeki kapaktan üretilir (Tesbihat dahil); Tesbihat kısayolu o anki vakti açar.
   assert.match(readClient('shared/book-shortcut.js'), /slug: 'tesbihat-simdi'[\s\S]*?async function drawIcon\(book\) \{[\s\S]*?window\.RoTaKipBookCover\.create\(book, 'shortcut'\)[\s\S]*?book\.kind === 'tesbihat' \? TESBIHAT : book/);
+  assert.match(readClient('shared/book-shortcut.js'), /fullShortcutIcon\s*\?\? \/xiaomi\|redmi\|poco\/i[\s\S]*?COVER_HEIGHT \/ await iconCoverHeight\(\)/);
   assert.match(readClient('features/tesbihat/tesbihat-shortcut.js'), /bookTile\(shortcut\.TESBIHAT\)/);
   // Kitaplık'taki kitap paneli: "Ana ekrana ekle" vardır, inen kitabı kaldırma satırı yoktur.
   assert.match(readClient('features/articles/book-menu.js'), /'Ana ekrana ekle'[\s\S]*?shortcut\.pin\(listed\)[\s\S]*?button\.hidden = !active && downloads\.has\(slug\);/);

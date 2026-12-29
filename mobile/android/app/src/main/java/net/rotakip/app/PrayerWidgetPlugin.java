@@ -80,6 +80,9 @@ public class PrayerWidgetPlugin extends Plugin {
         result.put("shortcut", TesbihatShortcut.pinnedCount(getContext()));
         // Kısayol kartında Kitaplık'tan kitap seçilebilir (BookShortcut).
         result.put("bookShortcut", true);
+        // Xiaomi/POCO ana ekranı siteden gelen ikonun kenar payını kesmez; site kapağı ona göre büyük çizer
+        // (shared/book-shortcut.js). Bu alan yoksa site telefonun markasına bakar.
+        result.put("fullShortcutIcon", WidgetCellAlignment.isXiaomiLauncher(getContext()));
         // Alanın varlığı sitede Tefekkür araçları düğmelerini açar (Bir Ayet / Hadis / Vecize / Karışık).
         result.put("tefekkur", TefekkurWidgetRenderer.count(getContext()));
         // Alanın varlığı sitede "Alışkanlıklarım" aracı düğmelerini açar.
