@@ -209,8 +209,6 @@
   const GOAL_PRESETS = { dakika: [10, 15, 20, 30, 45, 60], sayfa: [5, 10, 20, 30, 50, 100] };
   const MAX_READING_GOAL = 1440;
 
-  const unitShort = unit => (unit === 'dakika' ? 'dk' : unit || '');
-
   function readingGoalOf(userId) {
     const goal = Number(store()?.getUserById(String(userId))?.readingGoal);
     return Number.isInteger(goal) && goal > 0 ? goal : null;
@@ -225,7 +223,7 @@
     }
     const today = cetele().readingOf(form.userId, metrics().todayKey());
     const done = today?.status === 'okudum' && Number(today.amount) >= goal;
-    const text = `${formatNumber(goal)} ${unitShort(cetele().readField()?.unit)}`.trim();
+    const text = `${formatNumber(goal)} ${cetele().readField()?.unit || ''}`.trim();
     return `<button type="button" class="ok-entry-goal${done ? ' is-done' : ''}" data-action="goal" aria-label="Günlük hedef: ${esc(text)}${done ? ', bugün tamamlandı' : ''}. Değiştir">`
       + `<i class="fa-solid ${done ? 'fa-circle-check' : 'fa-crosshairs'}" aria-hidden="true"></i>Hedef ${esc(text)}</button>`;
   }
@@ -256,7 +254,7 @@
     content.innerHTML = `
       <p class="ok-goal-intro">Her gün <strong>${esc(read.label || 'okuma')}</strong> için kendinize bir hedef koyun. Günlük okumanızı tamamlayarak serinizi ve liginizi artırabilirsiniz.</p>
       <div class="ok-goal-chips" role="group" aria-label="Hazır hedefler">
-        ${presets.map(value => `<button type="button" class="ok-goal-chip${value === current ? ' is-selected' : ''}" data-goal="${value}" aria-pressed="${value === current}">${formatNumber(value)} ${esc(unitShort(unit))}</button>`).join('')}
+        ${presets.map(value => `<button type="button" class="ok-goal-chip${value === current ? ' is-selected' : ''}" data-goal="${value}" aria-pressed="${value === current}">${formatNumber(value)} ${esc(unit)}</button>`).join('')}
       </div>
       <label class="ok-goal-field">
         <span>Kendi hedefin</span>
@@ -277,7 +275,7 @@
     });
     const sheet = window.RoTaKipBottomSheet.open({
       title: 'Günlük hedef',
-      subtitle: current ? `Şu an: ${formatNumber(current)} ${unitShort(unit)}`.trim() : 'Henüz hedef yok',
+      subtitle: current ? `Şu an: ${formatNumber(current)} ${unit}`.trim() : 'Henüz hedef yok',
       className: 'ok-sheet',
       content
     });
@@ -447,7 +445,7 @@
   }
 
   // Alt satır görünen haftayı anlatır: bu haftaysa "Bu hafta", değilse tarih aralığı.
-  function weekSummaryText(form, days) {
+  function weekSummaryMarkup(form, days) {
     const count = days.filter(date => cetele().readingOf(form.userId, date)?.status === 'okudum').length;
     const own = isOwnForm(form);
     const label = days.includes(metrics().todayKey()) ? 'Bu hafta' : 'O hafta';
@@ -455,7 +453,7 @@
       if (!days.includes(metrics().todayKey())) return `${label} okuma yok`;
       return own ? 'Bu hafta henüz okumadınız' : 'Bu hafta henüz okumadı';
     }
-    return own ? `${label} ${count}/7 gün okudunuz` : `${label} ${count}/7 gün okudu`;
+    return `${label} <strong>${count}/7</strong> gün ${own ? 'okudunuz' : 'okudu'}`;
   }
 
   // Şu an ekranda görünen hafta (kaydırıldıysa o); görünmüyorsa seçili günün haftası.
@@ -492,7 +490,7 @@
     const title = root.querySelector('[data-slot="week-title"]');
     if (title) title.innerHTML = weekHeadMarkup(days);
     const week = root.querySelector('[data-slot="week"]');
-    if (week) week.textContent = weekSummaryText(form, days);
+    if (week) week.innerHTML = weekSummaryMarkup(form, days);
     const strip = root.querySelector('.ok-days');
     if (!strip || !strip.clientWidth) return;
     const prev = root.querySelector('[data-action="week-prev"]');
@@ -594,7 +592,7 @@
           </div>`).join('')}
       </div>
       <div class="ok-week-foot">
-        <span class="ok-week-text" data-slot="week">${esc(weekSummaryText(form, weekOf(form.date)))}</span>
+        <span class="ok-week-text" data-slot="week">${weekSummaryMarkup(form, weekOf(form.date))}</span>
         <span class="ok-week-state" data-slot="day-state" aria-live="polite">${dayStateMarkup(form)}</span>
       </div>`;
   }
@@ -744,14 +742,15 @@
   }
 
   // Kayıt durumu Kaydet düğmesinin kendi yazısında gösterilir (uzun formda ayrı rozet görünmüyordu).
+  // "Kaydet" ve "Kaydediliyor…" yalnız yazıdır; ikon sonuç durumlarında (kaydedildi, hata, kilitli) çıkar.
   function saveButtonState(form) {
     const status = cetele().saveStateFor(form.userId, form.date);
     if (isLocked(form)) return { key: 'locked', icon: 'fa-lock', label: 'Yalnız görüntüleme', disabled: true, action: 'save' };
-    if (status === 'saving' || status === 'pending') return { key: 'saving', icon: 'fa-spinner fa-spin', label: 'Kaydediliyor…', disabled: true, action: 'save' };
-    if (isDirty(form)) return { key: 'dirty', icon: 'fa-check', label: 'Kaydet', disabled: false, action: 'save' };
+    if (status === 'saving' || status === 'pending') return { key: 'saving', label: 'Kaydediliyor…', disabled: true, action: 'save' };
+    if (isDirty(form)) return { key: 'dirty', label: 'Kaydet', disabled: false, action: 'save' };
     if (status === 'error') return { key: 'error', icon: 'fa-rotate-right', label: 'Kaydedilemedi · Tekrar dene', disabled: false, action: 'retry' };
-    if (status === 'saved') return { key: 'saved', icon: 'fa-check', label: 'Kaydedildi', disabled: true, action: 'save' };
-    return { key: 'idle', icon: 'fa-check', label: 'Kaydet', disabled: true, action: 'save' };
+    // Bekleyen değişiklik yokken varsayılan görünüm budur; bir şey değişince "Kaydet"e döner.
+    return { key: 'saved', icon: 'fa-check', label: 'Kaydedildi', disabled: true, action: 'save' };
   }
 
   // Sol düğme: kaydedilmemiş değişiklik varsa "Geri al" (taslağı atar), yoksa "Temizle" (günü boşaltır).
@@ -766,6 +765,7 @@
   }
 
   function saveButtonMarkup(state) {
+    if (!state.icon) return state.label;
     return `<i class="fa-solid ${state.icon}" aria-hidden="true"></i> ${state.label}`;
   }
 
@@ -865,13 +865,6 @@
     const root = form.root;
     if (form.pendingWeekScroll) scrollToSelectedWeek(form);
     const values = displayValues(form, form.date);
-    const reading = cetele().readingOf(form.userId, form.date);
-    const area = root.querySelector('.ok-extras');
-    if (area) {
-      // Yeşil/kırmızı zemin yalnız kaydedilmiş okuma durumunu gösterir; taslak anında renklendirmez.
-      area.classList.toggle('is-read', reading?.status === 'okudum');
-      area.classList.toggle('is-missed', reading?.status === 'okumadım');
-    }
     const streakSlot = root.querySelector('[data-slot="streak"]');
     if (streakSlot) {
       // Rozet varsa yalnız sayı değişir (artınca "+1" yükselip kaybolur); yoksa (ya da seri bittiyse) rozet eklenir/kaldırılır.

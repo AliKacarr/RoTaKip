@@ -28,7 +28,6 @@ const APP_MODULES = [
   '/app/scroll-manager.js'
 ];
 const SHELL_FRAGMENTS = [
-  '/fragments/footer.html',
   '/fragments/global-overlays.html',
   '/fragments/tesbihat.html',
   '/fragments/tefekkur.html',

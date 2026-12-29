@@ -262,7 +262,9 @@
       const monthIndex = metrics().parseKey(firstOfMonth || weekStart).getMonth();
       if (week === 0 && !firstOfMonth) lastMonth = monthIndex;
       if (firstOfMonth && monthIndex !== lastMonth) {
-        months.push(`<span style="grid-column: ${week + 1};">${SHORT_MONTHS[monthIndex]}</span>`);
+        // Ad, çizginin üst ucundan başlar: ay hafta ortasında başlıyorsa çizgi sütunun sağındadır.
+        const labelColumn = Math.min(week + (firstDay ? 2 : 1), weeks);
+        months.push(`<span style="grid-column: ${labelColumn};">${SHORT_MONTHS[monthIndex]}</span>`);
         lastMonth = monthIndex;
       }
       const cells = [];
@@ -533,6 +535,96 @@
       </article>`;
   }
 
+  // ---- Telefonda geçişli kartlar --------------------------------------------
+  // Telefonda aynı konuyu anlatan kartlar alt alta dizilmez: çizelge/takvim ve üç güç grafiği birer kartta
+  // toplanır, üstteki düğmelerle biri seçilir. Hepsi çizilidir, seçilmeyenler CSS ile gizlenir; kartlar kendi
+  // başlarına yeniden çizilebildiği için seçim kartlarda değil, saran kartta (data-shown) durur.
+
+  const SWITCH_STORAGE_KEY = 'rotakip:grafik-gorunumu';
+  const CHART_SWITCHES = {
+    kayit: { label: 'Alışkanlık kayıtları görünümü', names: { cizelge: 'Çizelge', takvim: 'Takvim' } },
+    guc: { label: 'Güç grafiği', names: { gunluk: 'Günlük', haftalik: 'Haftalık', yillik: 'Yıllık' } }
+  };
+
+  // Son seçilenler bu cihazda hatırlanır; seçim yoksa her kartın ilk görünümü açılır.
+  function readSwitchChoices() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(SWITCH_STORAGE_KEY) || '{}') || {};
+      return { ben: { ...saved.ben }, grup: { ...saved.grup } };
+    } catch (_error) {
+      return { ben: {}, grup: {} };
+    }
+  }
+
+  const switchChoices = readSwitchChoices();
+
+  function saveSwitchChoices() {
+    try {
+      window.localStorage.setItem(SWITCH_STORAGE_KEY, JSON.stringify(switchChoices));
+    } catch (_error) {
+      // Depolama kapalıysa seçim yalnız bu sayfa yüklemesinde geçerlidir.
+    }
+  }
+
+  // panes: { görünüm: { markup, card, config, draw, bind } }; card kartın seçicisi, draw/bind onu yeniden çizmek içindir.
+  function chartSwitchMarkup(name, choices, panes) {
+    const { label, names } = CHART_SWITCHES[name];
+    const keys = Object.keys(names).filter(key => panes[key].markup);
+    if (keys.length < 2) return keys.map(key => panes[key].markup).join('');
+    const shown = keys.includes(choices[name]) ? choices[name] : keys[0];
+    return `
+      <section class="ok-card ok-stats-wide ok-chart-switch" data-chart-switch="${name}" data-shown="${shown}">
+        <div class="ct-segment" role="group" aria-label="${label}">
+          ${keys.map(key => `<button type="button" class="ct-segment-btn${key === shown ? ' is-active' : ''}" data-chart-show="${key}" aria-pressed="${key === shown}">${names[key]}</button>`).join('')}
+        </div>
+        ${keys.map(key => panes[key].markup).join('')}
+      </section>`;
+  }
+
+  function bindChartSwitch(container, name, choices, panes) {
+    const root = container.querySelector(`[data-chart-switch="${name}"]`);
+    if (!root) return;
+    const buttons = [...root.querySelectorAll('[data-chart-show]')];
+    const show = key => {
+      if (key === root.dataset.shown) return;
+      const from = panes[root.dataset.shown].config.view;
+      const { card, config, draw, bind } = panes[key];
+      root.dataset.shown = key;
+      buttons.forEach(button => {
+        const active = button.dataset.chartShow === key;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      choices[name] = key;
+      saveSwitchChoices();
+      // Seçili alışkanlık yeni görünüme taşınır. Alışkanlık seçilmeyen kartta (kişinin çizelgesi) fieldKey boştur.
+      if (!from.fieldKey || !config.view.fieldKey || from.fieldKey === config.view.fieldKey) return;
+      config.view.fieldKey = from.fieldKey;
+      const holder = document.createElement('template');
+      holder.innerHTML = draw(config).trim();
+      const next = holder.content.firstElementChild;
+      if (!next) return;
+      swapCard(root.querySelector(card), next);
+      bind(next, config);
+    };
+    buttons.forEach(button => button.addEventListener('click', () => show(button.dataset.chartShow)));
+  }
+
+  function recordPanes(week, weekConfig, habit, habitConfig) {
+    return {
+      cizelge: { markup: week, card: '.ok-tracker-grid', config: weekConfig, draw: weekGridCard, bind: bindWeekGrid },
+      takvim: { markup: habit, card: '.ok-habit-calendar', config: habitConfig, draw: habitCalendarCard, bind: bindHabitCalendar }
+    };
+  }
+
+  function powerPanes(weekdays, weekdayConfig, trend, trendConfig, heatmap, heatConfig) {
+    return {
+      gunluk: { markup: weekdays, card: '.ok-power-weekday', config: weekdayConfig, draw: weekdayCard, bind: bindPowerCard },
+      haftalik: { markup: trend, card: '.ok-power-trend', config: trendConfig, draw: trendCard, bind: bindPowerCard },
+      yillik: { markup: heatmap, card: '.ok-heatmap', config: heatConfig, draw: heatmapCard, bind: bindHeatmap }
+    };
+  }
+
   // Bir üyenin tüm kişi grafikleri; ctx = { habit, rerender, beforeEdit } her çizim alanına (Bugün / alt panel) özeldir.
   function renderPersonal(container, user, ctx) {
     const list = [user];
@@ -547,13 +639,22 @@
     const heatConfig = { view: ctx.heat, user };
     const heatmap = heatmapCard(heatConfig);
     const badges = badgesCard({ user });
+    const records = recordPanes(week, weekConfig, habit, habitConfig);
+    const powers = powerPanes(weekdays, weekdayConfig, trend, trendConfig, heatmap, heatConfig);
 
     // Web'de Bugün sayfası iki sütundur: kartlar günlük kaydın (ctx.split) ve Özetim'in altına paylaştırılır.
-    // Aksi halde (telefon, alt panel) tek akışta çizilir.
+    // Telefonda aynı konudaki kartlar geçişli tek kartta toplanır; web'deki alt panelde tek akışta çizilir.
     if (ctx.split) {
       ctx.split.replaceChildren();
       ctx.split.insertAdjacentHTML('beforeend', [week, habit].join(''));
       container.innerHTML = [weekdays, trend, heatmap, badges].join('');
+    } else if (mobileQuery.matches) {
+      container.innerHTML = `
+        ${chartSwitchMarkup('kayit', ctx.choices, records)}
+        ${chartSwitchMarkup('guc', ctx.choices, powers)}
+        ${badges}`;
+      bindChartSwitch(container, 'kayit', ctx.choices, records);
+      bindChartSwitch(container, 'guc', ctx.choices, powers);
     } else {
       container.innerHTML = `
         ${week}
@@ -862,6 +963,18 @@
       </article>`;
   }
 
+  // Hafta sayısı farklı aya geçilince takvim boyu sıçramaz, yumuşakça değişir.
+  function animateCalendarHeight(grid, from) {
+    if (!grid || !from || typeof grid.animate !== 'function') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = grid.getBoundingClientRect().height;
+    if (!to || Math.abs(to - from) < 1) return;
+    grid.animate([
+      { height: `${from}px`, overflow: 'hidden' },
+      { height: `${to}px`, overflow: 'hidden' }
+    ], { duration: 220, easing: 'ease-out' });
+  }
+
   // Takvim kartının olaylarını bağlar; seçim ve ay değişince yalnız kart yeniden çizilir.
   function bindHabitCalendar(card, config) {
     if (!card) return;
@@ -871,7 +984,9 @@
       holder.innerHTML = habitCalendarCard(config).trim();
       const next = holder.content.firstElementChild;
       if (!next) return;
+      const previousHeight = card.querySelector('.ok-cal-days')?.getBoundingClientRect().height;
       swapCard(card, next);
+      animateCalendarHeight(next.querySelector('.ok-cal-days'), previousHeight);
       bindHabitCalendar(next, config);
       if (options.focus) next.querySelector(options.focus)?.focus({ preventScroll: true });
     };
@@ -942,8 +1057,6 @@
       prepareClone: clonedDocument => {
         clonedDocument.querySelectorAll('.ok-habit-body .ok-icon-btn').forEach(button => { button.style.display = 'none'; });
         clonedDocument.querySelectorAll('.ok-habit-caption').forEach(element => element.removeAttribute('hidden'));
-        // Ekranda boyu sabit tutan boş haftalar resimde yer kaplamaz.
-        clonedDocument.querySelectorAll('.ok-habit-body .ok-cal-days').forEach(grid => { grid.style.gridTemplateRows = 'none'; });
       }
     });
   }
@@ -1302,7 +1415,7 @@
           </div>
           <div ${revealAttrs('cizelge-gunler', loading, 'ok-tracker-body', 0.45)} aria-busy="${loading}">${rowsMarkup}</div>
         </div>
-        <div class="ok-cal-foot ok-tracker-foot${foot ? ' has-message' : ''}">
+        <div class="ok-cal-foot ok-tracker-foot">
           ${foot}
           <span class="ok-tracker-legend" aria-hidden="true" style="--ok-tracker-color: ${TRACKER_COLORS[0]};">
             <span class="ok-tracker-cell is-done${rowsMarkup.includes('has-amount') ? ' has-amount' : ''}"><span class="ok-tracker-mark">${ICON_CHECK}</span></span>${fields.length < 2 ? 'okundu' : 'yapıldı'}
@@ -1627,7 +1740,8 @@
       </article>`;
   }
 
-  // Son 30 gün: başlıkta grubun toplam okuması, çubuklar o gün okuma alışkanlığını yapan üyelerin oranı kadar yükselir.
+  // Son 30 gün: başlıkta grubun toplam okuması, çubuklar o gün okuyan üye sayısı kadar yükselir. En yüksek
+  // çubuk grafiği doldurur (Ben'deki gibi); tüm üyelere oranlansaydı az okunan grupta üstte boşluk kalırdı.
   function groupSparkMarkup(list) {
     const days = 30;
     const today = metrics().todayKey();
@@ -1641,12 +1755,14 @@
     const gap = 2;
     const barWidth = (width - gap * (days - 1)) / days;
     const labelBars = [];
+    const readerCounts = dates.map(date => maps.filter(map => map[date] === 'okudum').length);
+    const maxReaders = Math.max(1, ...readerCounts);
     const bars = dates.map((date, index) => {
-      const readers = maps.filter(map => map[date] === 'okudum').length;
+      const readers = readerCounts[index];
       const x = (index * (barWidth + gap)).toFixed(2);
       const title = `${esc(dayLabel(date))}: ${readers}/${list.length} üye`;
       if (!readers) return `<rect class="ok-spark-bar is-empty" x="${x}" y="${height - 2}" width="${barWidth.toFixed(2)}" height="2" rx="1"><title>${title}</title></rect>`;
-      const barHeight = Math.max(4, (readers / list.length) * (height - 6));
+      const barHeight = Math.max(4, (readers / maxReaders) * (height - 6));
       labelBars.push({ value: readers, x: (index * (barWidth + gap) + barWidth / 2) / width * 100, top: barHeight / height * 100 });
       return `<rect class="ok-spark-bar is-read" x="${x}" y="${(height - barHeight).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${barHeight.toFixed(2)}" rx="2"><title>${title}</title></rect>`;
     }).join('');
@@ -1662,7 +1778,7 @@
           <strong>${total > 0 ? `${formatNumber(total)} ${esc(amountUnit())}` : ''}</strong>
         </figcaption>
         <div class="rk-spark-plot">
-          <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde her gün okuma alışkanlığını yapan üye oranı">${bars}</svg>
+          <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Son 30 günde her gün okuma alışkanlığını yapan üye sayısı">${bars}</svg>
           ${window.RoTaKipSparkLabels.markup(labelBars, 'üye')}
         </div>
         <div class="ok-spark-axis" aria-hidden="true"><span>${esc(dayLabel(dates[0]))}</span><span>Bugün</span></div>
@@ -1719,6 +1835,16 @@
       panel.innerHTML = '<p class="ok-empty">Henüz üye yok.</p>';
       return;
     }
+    const week = weekGridCard(groupWeekConfig);
+    const habit = habitCalendarCard(groupHabitConfig);
+    const weekdays = weekdayCard(groupWeekdayConfig);
+    const trend = trendCard(groupTrendConfig);
+    const heatmap = heatmapCard(groupHeatConfig);
+    const records = recordPanes(week, groupWeekConfig, habit, groupHabitConfig);
+    const powers = powerPanes(weekdays, groupWeekdayConfig, trend, groupTrendConfig, heatmap, groupHeatConfig);
+    const charts = mobileQuery.matches
+      ? [chartSwitchMarkup('kayit', switchChoices.grup, records), chartSwitchMarkup('guc', switchChoices.grup, powers)]
+      : [week, habit, weekdays, trend, heatmap];
     const markup = `
       <article class="ok-card ok-stats-card ok-stats-wide">
         <div class="ok-card-head">
@@ -1728,11 +1854,7 @@
         ${groupTiles(list)}
         ${groupSparkMarkup(list)}
       </article>
-      ${weekGridCard(groupWeekConfig)}
-      ${habitCalendarCard(groupHabitConfig)}
-      ${weekdayCard(groupWeekdayConfig)}
-      ${trendCard(groupTrendConfig)}
-      ${heatmapCard(groupHeatConfig)}
+      ${charts.join('')}
       ${badgesCard(groupBadgeConfig)}`;
     window.drawWithReveal(panel, () => { panel.innerHTML = markup; });
     panel.querySelectorAll('[data-group-action]').forEach(button => {
@@ -1751,6 +1873,8 @@
     bindPowerCard(panel.querySelector('.ok-power-weekday'), groupWeekdayConfig);
     bindPowerCard(panel.querySelector('.ok-power-trend'), groupTrendConfig);
     bindHeatmap(panel.querySelector('.ok-heatmap'), groupHeatConfig);
+    bindChartSwitch(panel, 'kayit', switchChoices.grup, records);
+    bindChartSwitch(panel, 'guc', switchChoices.grup, powers);
   }
 
   // ---- Çizim döngüsü -------------------------------------------------------
@@ -1771,6 +1895,7 @@
     get heat() { return heatViews.own; },
     get trend() { return powerViews.ownTrend; },
     get weekday() { return powerViews.ownWeekday; },
+    choices: switchChoices.ben,
     get split() { return mobileQuery.matches ? null : document.getElementById('okumalarStatsPersonalMain'); },
     rerender: () => render()
   };
@@ -1880,6 +2005,7 @@
       heat: newHeatView(),
       trend: newPowerView(),
       weekday: newPowerView(),
+      choices: {},
       rerender: () => renderPersonal(content, user, ctx),
       beforeEdit: () => { if (sheet) sheet.close(); }
     };

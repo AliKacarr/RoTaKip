@@ -218,6 +218,23 @@
         markCurrent();
     }
 
+    // Vakitler gelene kadar ayın günleri hemen çizilir, saatlerin yerinde yer tutucu durur: tablo boş görünmez,
+    // veri gelince sayfa zıplamaz ve önceki ayın saatleri yeni ay başlığının altında kalmaz.
+    function renderPlaceholder() {
+        const { body } = state.elements;
+        const { year, month } = parseMonth(state.month);
+        const dayCount = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const cells = '<td><span class="tesbihat-imsakiye-placeholder" aria-hidden="true"></span></td>'.repeat(PERIODS.length);
+        state.rendered = null;
+        setStatus('');
+        body.setAttribute('aria-busy', 'true');
+        body.innerHTML = Array.from({ length: dayCount }, (_, index) => rowHtml(
+            `${state.month}-${String(index + 1).padStart(2, '0')}`,
+            cells
+        )).join('');
+        body.querySelector(`tr[data-date="${istanbulNow().dateKey}"]`)?.classList.add('is-today');
+    }
+
     function scrollToToday() {
         const row = state.elements.body.querySelector('tr.is-today');
         if (!row) return;
@@ -233,6 +250,7 @@
         const sequence = ++state.sequence;
         const locationId = activeLocationId();
         renderMonthBar();
+        if (state.rendered?.locationId !== locationId || state.rendered.month !== state.month) renderPlaceholder();
         try {
             let payload;
             try {
@@ -251,6 +269,7 @@
             state.rendered = { locationId, month: state.month };
             const times = Array.isArray(payload.times) ? payload.times : [];
             renderRows(times);
+            state.elements.body.removeAttribute('aria-busy');
             setStatus(times.length ? '' : 'Bu ay için vakitler henüz yayımlanmadı.');
             if (scroll) window.requestAnimationFrame(scrollToToday);
         } catch (error) {
@@ -258,6 +277,7 @@
             console.warn('İmsakiye yüklenemedi:', error);
             state.rendered = null;
             state.elements.body.innerHTML = '';
+            state.elements.body.removeAttribute('aria-busy');
             setStatus(error.message || 'Vakitler yüklenemedi.', { retry: true, tone: 'error' });
         }
         return undefined;

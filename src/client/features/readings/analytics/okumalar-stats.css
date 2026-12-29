@@ -63,6 +63,41 @@
   min-width: 0;
 }
 
+/* Telefonda geçişli kart (okumalar-stats.js chartSwitchMarkup): düğmeler üstte, seçilen grafik altında.
+   İçteki kartlar kendi çerçevesini bırakır; saran kart hepsinin yerine geçer. */
+.ok-chart-switch {
+  min-width: 0;
+}
+
+.ok-chart-switch > .ct-segment {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.ok-chart-switch > .ct-segment .ct-segment-btn {
+  flex: 1 1 0;
+  min-height: 38px;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+.ok-chart-switch > .ok-stats-card {
+  display: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ok-chart-switch[data-shown="cizelge"] > .ok-tracker-grid,
+.ok-chart-switch[data-shown="takvim"] > .ok-habit-calendar,
+.ok-chart-switch[data-shown="gunluk"] > .ok-power-weekday,
+.ok-chart-switch[data-shown="haftalik"] > .ok-power-trend,
+.ok-chart-switch[data-shown="yillik"] > .ok-heatmap {
+  display: block;
+}
+
 .ok-stats-card .ok-card-head {
   margin-bottom: 6px;
 }
@@ -317,9 +352,9 @@
   gap: 8px 5px;
 }
 
-/* Her ay altı hafta yer tutar (18px gün + 2px boşluk + kutu); ay değişince kartın boyu oynamaz. */
+/* Satır 18px gün + 2px boşluk + kutudur; ay kaç haftaysa o kadar satır yer tutar. */
 .ok-cal-days {
-  grid-template-rows: repeat(6, 58px);
+  grid-auto-rows: 58px;
 }
 
 .ok-cal-weekdays {
@@ -893,7 +928,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: 5px;
+  margin-left: auto;
   font-size: 14px;
 }
 
@@ -1143,7 +1178,8 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 .ok-line-month {
   stroke: var(--ok-muted);
   stroke-width: 1;
-  opacity: 0.45;
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
 }
 
 .ok-line-dot {
@@ -1277,7 +1313,7 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
   }
 
   .ok-cal-days {
-    grid-template-rows: repeat(6, 52px);
+    grid-auto-rows: 52px;
   }
 
   .ok-cal-mark {
@@ -1374,15 +1410,6 @@ button.ok-tracker-cell.is-pending:hover .ok-tracker-mark {
 
   .ok-tracker-corner.is-value strong {
     font-size: 25px;
-  }
-
-  .ok-tracker-legend {
-    display: none;
-  }
-
-  /* Açıklama gizliyken, mesajı da yoksa alt satır hiç yer kaplamaz. */
-  .ok-tracker-foot:not(.has-message) {
-    display: none;
   }
 }
 

@@ -39,11 +39,6 @@
   --library-muted: #6b7280;
 }
 
-/* Okuma ekranında alt bilgi (footer) gösterilmez. */
-body:has(.tab-view-library .articles-view[data-view="book-reader"]:not([hidden])) #footerRoot {
-  display: none;
-}
-
 .library-articles-panel[hidden],
 .library-settings-row[hidden] {
   display: none;

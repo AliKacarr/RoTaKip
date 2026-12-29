@@ -200,9 +200,9 @@ test('ilk dört sekme ve ortak alanlar mobilde taşmadan kompakt düzene geçer'
   assert.match(footer, /\.footer-section\.kurumsal h4\s*\{[^}]*display:\s*none;[\s\S]*?\.footer-section\.kurumsal ul\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*nowrap;[\s\S]*?\.footer-section\.kurumsal ul li \+ li::before\s*\{[^}]*content:\s*"•";/);
   assert.match(footer, /@media \(max-width:\s*768px\)[\s\S]*?\.footer-container\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[\s\S]*?\.footer-section\s*\{[^}]*min-width:\s*0;/);
   assert.match(footer, /@media \(max-width:\s*768px\)[\s\S]*?\.footer-section\.social-media\s*\{[^}]*order:\s*1;[\s\S]*?\.footer-section\.app-download\s*\{[^}]*order:\s*2;/);
-  assert.match(footer, /\.footer-section\.app-download\s*\{[^}]*--app-download-content-width:\s*350px;[^}]*grid-area:\s*app;/);
-  assert.match(footer, /\.social-link\s*\{[^}]*grid-template-columns:\s*54px minmax\(0, 1fr\) auto;[\s\S]*?\.social-link-action\s*\{[^}]*padding:\s*15px 30px;[\s\S]*?\.footer-section\.app-download \.social-contact-link\s*\{[^}]*width:\s*min\(100%, var\(--app-download-content-width\)\);[^}]*min-height:\s*48px;/);
-  assert.match(footer, /\.footer-section\.app-download \.app-download-row\s*\{[^}]*width:\s*min\(100%, var\(--app-download-content-width\)\);[^}]*align-items:\s*center;[^}]*height:\s*clamp\(76px, 10vw, 100px\);[^}]*margin:\s*5px auto 0;[\s\S]*?\.footer-section\.app-download \.app-icon-container\s*\{[^}]*height:\s*100%;[^}]*aspect-ratio:\s*1;[\s\S]*?\.footer-section\.app-download \.app-icon\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;/);
+  assert.match(footer, /\.footer-section\.app-download\s*\{[^}]*--app-download-content-width:\s*320px;[^}]*grid-area:\s*app;/);
+  assert.match(footer, /\.social-link\s*\{[^}]*grid-template-columns:\s*44px minmax\(0, 1fr\) auto;[\s\S]*?\.social-link-action\s*\{[^}]*padding:\s*12px 22px;[\s\S]*?\.footer-section\.app-download \.social-contact-link\s*\{[^}]*width:\s*min\(100%, var\(--app-download-content-width\)\);[^}]*min-height:\s*42px;/);
+  assert.match(footer, /\.footer-section\.app-download \.app-download-row\s*\{[^}]*width:\s*min\(100%, var\(--app-download-content-width\)\);[^}]*align-items:\s*center;[^}]*height:\s*84px;[^}]*margin:\s*5px auto 0;[\s\S]*?\.footer-section\.app-download \.app-icon-container\s*\{[^}]*height:\s*100%;[^}]*aspect-ratio:\s*1;[\s\S]*?\.footer-section\.app-download \.app-icon\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;/);
   assert.match(footer, /\.footer-section\.app-download \.app-buttons\s*\{[^}]*min-width:\s*0;[^}]*flex:\s*1 1 auto;[\s\S]*?\.footer-section\.app-download \.app-btn\s*\{[^}]*width:\s*100%;[^}]*box-sizing:\s*border-box;/);
   assert.doesNotMatch(footer, /\.footer-section\.social-media \.social-link:hover\s*\{[^}]*transform:/);
   assert.match(footer, /\.social-link-instagram \.social-link-action:hover\s*\{[^}]*background:\s*#007dcc;[^}]*transform:\s*translateY\(-1px\);[\s\S]*?\.social-link-youtube \.social-link-action:hover\s*\{[^}]*background:\s*#d90000;[^}]*transform:\s*translateY\(-1px\);[\s\S]*?\.social-link-spotify \.social-link-action:hover\s*\{[^}]*background:\s*#169c46;[^}]*transform:\s*translateY\(-1px\);/);
@@ -213,7 +213,7 @@ test('ilk dört sekme ve ortak alanlar mobilde taşmadan kompakt düzene geçer'
   assert.match(footerHtml, /class="social-contact-link" href="mailto:alikacardev@gmail\.com"[\s\S]*?İletişime Geç/);
   assert.match(footerHtml, /social-link-youtube[\s\S]*?social-brand-icon[\s\S]*?fab fa-youtube/);
   assert.match(footer, /\.social-link-youtube \.social-brand-icon\s*\{[^}]*color:\s*#ff0000;[^}]*background:\s*transparent;/);
-  assert.match(footer, /\.social-link-instagram \.social-brand-icon i\s*\{[^}]*font-size:\s*40px;/);
+  assert.match(footer, /\.social-link-instagram \.social-brand-icon i\s*\{[^}]*font-size:\s*32px;/);
   assert.match(footer, /\.social-link-spotify \.social-brand-icon\s*\{[^}]*color:\s*#1DB954;[^}]*background:\s*transparent;/);
   assert.match(footer, /\.footer-section\.app-download \.social-contact-link\s*\{[^}]*color:\s*#fff;[^}]*background:\s*#0095f6;[\s\S]*?\.footer-section\.app-download \.social-contact-link i\s*\{[^}]*display:\s*inline-flex;[^}]*align-items:\s*center;[^}]*color:\s*#fff;/);
   assert.doesNotMatch(footer, /@media \(min-width:\s*769px\)/);
@@ -933,7 +933,6 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(buildScript, /'shared\/bottom-sheet\.css'[\s\S]*?'features\/articles\/books\.css'[\s\S]*?'features\/articles\/book-tools\.css'/);
   assert.match(buildScript, /'shared\/bottom-sheet\.js'[\s\S]*?'shared\/book-downloads\.js', 'features\/articles\/book-offline\.js'[\s\S]*?'features\/articles\/book-glossary-data\.js'[\s\S]*?'features\/articles\/book-glossary\.js'[\s\S]*?'features\/articles\/book-drawer\.js'[\s\S]*?'features\/articles\/book-selection\.js'[\s\S]*?'features\/articles\/book-reading\.js'[\s\S]*?'features\/articles\/book-tools\.js'[\s\S]*?'features\/articles\/books\.js', 'features\/articles\/articles\.js'/);
 
-  assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="book-reader"\]:not\(\[hidden\]\)\) #footerRoot/);
   const pageStyles = readClient('features/articles/book-kuran.css');
   assert.match(pageStyles, /\.library-mushaf-text \{[^}]*text-align-last: center;/);
   assert.match(pageStyles, /\.library-lafz \{\s*color: var\(--library-holy-color\);/);
@@ -1103,7 +1102,6 @@ test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, inte
   assert.doesNotMatch(script, /reader\.content\.innerHTML/);
   assert.match(script, /keepVisibleInTab: true/);
 
-  assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="article"\]:not\(\[hidden\]\)\) #footerRoot\s*\{\s*display:\s*none;/);
   assert.match(styles, /\.articles-reader-content p\s*\{[^}]*white-space:\s*pre-line;/);
   assert.match(styles, /\.articles-reader-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*-1px;/);
 
@@ -1131,8 +1129,7 @@ test('makaleler kategori sayfası hazır olunca efektle açılır; makaleler ön
   assert.match(styles, /\.articles-loader span\s*\{[^}]*border-radius:\s*50%;[^}]*animation:\s*articles-loader-dot/s);
   // Makale sayısı başlığın sağında, parantez içinde ve yeşil değil nötr renkte yazar.
   assert.match(script, /\(\$\{total\} içerik\)/);
-  // Kategori sayfasında footer yoktur ve sayfa açılışı etkinlik kaydına yazılır.
-  assert.match(styles, /body:has\(\.tab-view-library \.articles-view\[data-view="category"\]:not\(\[hidden\]\)\) #footerRoot\s*\{\s*display:\s*none;/);
+  // Kategori sayfasının açılışı etkinlik kaydına yazılır.
   assert.match(script, /action: 'makaleler_kategori_görüntüleme',\s*view: 'category',\s*section: slug/);
   assert.match(script, /if \(options\.log !== false\) logCategoryView\(/);
   assert.match(script, /log: false \}\)/);
@@ -1340,10 +1337,8 @@ test('Videolar yorumları izleme sayfasında ve Shorts eylemlerinde açılır', 
   assert.match(css, /\.videos-comments-sheet\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*9100;/);
 });
 
-test('Videolar sekmesinde footer yoktur; menü ve bölüm sekmeleri kaydırmaya göre gizlenir', () => {
+test('Videolar sekmesinde menü ve bölüm sekmeleri kaydırmaya göre gizlenir', () => {
   const base = readClient('features/videos/videos-base.css');
-  // Seçici yalnızca açık sekmeyi hedefler (kabuğun arka planda ısıttığı görünüm #tabContent dışındadır).
-  assert.match(base, /body:has\(#tabContent > \.tab-view-videos\) #footerRoot\s*\{\s*display:\s*none;/);
   assert.match(base, /\.videos\.is-chrome-hidden \.videos-sections\s*\{[^}]*opacity:\s*0;[^}]*transform:\s*translateY\(calc\(-100% - 2px\)\)/);
   // Yapışkan çubukta bulanıklaştırma yoktur (kaydırırken içindeki sekmeler titrerdi); çubuk kendi katmanındadır.
   const sectionsRule = base.match(/\n\.videos-sections\s*\{[^}]*\}/)[0];
@@ -1751,7 +1746,13 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   const messagePanelStyles = readClient('features/readings/reading-message-panels.css');
   const okumalarInit = router.match(/async function initOkumalarTab\(\)[\s\S]*?(?=async function initGlobalTab)/)?.[0] || '';
   assert.match(router, /function revealRouteContent/);
-  assert.match(router, /view\.classList\.add\('visible'\);\s*footerRoot\.hidden = false;/);
+  assert.match(router, /view\.classList\.add\('visible'\);\s*footerRoot\.hidden = view\.dataset\.view !== 'okumalar';/);
+  // Footer yalnızca grup sayfasında yüklenir: kabukla ve çevrimdışı sekmelerle birlikte inmez, stili `okumalar` paketindedir.
+  assert.doesNotMatch(router.match(/async function ensureShellFragments\(\)[\s\S]*?\n\}/)[0], /footer/i);
+  assert.doesNotMatch(readPublic('offline-worker.js'), /footer\.html/);
+  const buildSource = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
+  assert.match(buildSource, /\n {2}okumalar: \{[\s\S]*?'shared\/footer\.css'[\s\S]*?\n {2}management: \{/);
+  assert.equal((buildSource.match(/shared\/footer\.css/g) || []).length, 1);
   assert.doesNotMatch(router, /classList\.contains\('initial-group-route-loading'\)\) showStatus\(\)/);
   assert.match(router, /function routeUsesFullScreenLoader\(\)\s*\{\s*return false;\s*\}/);
   assert.doesNotMatch(router, /route\.name === 'tesbihat'[\s\S]*?showStatus/);
@@ -1870,9 +1871,12 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(stats, /openOkumalarDaySheet\?\.\(date, \{ userId: view\.userId \}\)/);
   // Alışkanlık takvimi tek bileşendir: Bugün'de üye sabit, Grup'ta üye de seçilir; ikisinde de alışkanlık seçilir.
   assert.match(stats, /const habit = habitCalendarCard\(habitConfig\);[\s\S]*?bindHabitCalendar\(\(ctx\.split \|\| container\)\.querySelector\('\.ok-habit-calendar'\), habitConfig\)/);
-  assert.match(stats, /\$\{habitCalendarCard\(groupHabitConfig\)\}[\s\S]*?bindHabitCalendar\(panel\.querySelector\('\.ok-habit-calendar'\), groupHabitConfig\)/);
+  assert.match(stats, /const habit = habitCalendarCard\(groupHabitConfig\);[\s\S]*?bindHabitCalendar\(panel\.querySelector\('\.ok-habit-calendar'\), groupHabitConfig\)/);
   assert.match(stats, /const habitConfig = \{ view: ctx\.habit, pickUser: false, user, share: true/);
   assert.match(stats, /const groupHabitConfig = \{[\s\S]*?pickUser: true/);
+  // Telefonda çizelge/takvim ve güç grafikleri geçişli tek karttadır; ilk görünümler çizelge ve günlüktür.
+  assert.match(stats, /names: \{ cizelge: 'Çizelge', takvim: 'Takvim' \}[\s\S]*?names: \{ gunluk: 'Günlük', haftalik: 'Haftalık', yillik: 'Yıllık' \}/);
+  assert.match(stats, /const charts = mobileQuery\.matches\s*\? \[chartSwitchMarkup\('kayit', switchChoices\.grup, records\), chartSwitchMarkup\('guc', switchChoices\.grup, powers\)\]/);
   assert.match(stats, /data-habit-pick="user"[\s\S]*?data-habit-pick="field"/);
   // Son 63 gün çetele deposundan, daha eski aylar /api/cetele'den ay ay alınır.
   assert.match(stats, /const CETELE_STORE_DAYS = 63;/);
@@ -2033,8 +2037,8 @@ test('Ben bölümü oturuma bağlıdır; okuma alanı tek dokunuşla girilir ve 
   assert.match(today, /function secondaryButtonState[\s\S]*?isDirty\(form\)[\s\S]*?action: 'discard'[\s\S]*?label: 'Geri al'[\s\S]*?action: 'clear'/);
   assert.match(today, /function discardDraft\(form\)[\s\S]*?form\.drafts\.delete\(form\.date\)/);
   assert.doesNotMatch(today, /cetele\(\)\.setValue\(/);
-  // Yeşil/kırmızı zemin yalnız kaydedilmiş okuma durumundan gelir (taslak anında boyamaz).
-  assert.match(today, /area\.classList\.toggle\('is-read', reading\?\.status === 'okudum'\)/);
+  // Form alanının zemini okuma durumuna göre renk değiştirmez.
+  assert.doesNotMatch(readClient('features/readings/okumalar-today.css'), /\.ok-extras\.is-(read|missed)/);
   // Yazma yetkisi ve tarih politikası ortak kuraldan gelir; yalnız düzenlenebilen günler seçilebilir.
   assert.match(today, /function canWrite\(date\)[\s\S]*?checkSessionTimeout[\s\S]*?showReadingEditRestrictionInfo\?\.\('future'\)[\s\S]*?isEditable\(date\)/);
   assert.match(today, /function editableDays\(\)[\s\S]*?if \(isEditable\(date\)\) days\.push\(date\)/);

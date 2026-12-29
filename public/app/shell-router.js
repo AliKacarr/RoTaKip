@@ -67,6 +67,7 @@ const OKUMALAR_BACKGROUND_ASSETS = {
 
 const tabContent = document.getElementById('tabContent');
 const footerRoot = document.getElementById('footerRoot');
+const FOOTER_FRAGMENT = '/fragments/footer.html';
 const globalOverlayRoot = document.getElementById('globalOverlayRoot');
 const overlayRoot = document.getElementById('overlayRoot');
 const initialTabLoader = document.getElementById('initialTabLoader');
@@ -346,15 +347,23 @@ function renderError(error) {
     : '<a href="/gruplar">Gruplara dön</a>';
   tabContent.innerHTML = `<section class="route-error"${connection ? ' data-connection' : ''}><i class="fa-solid ${icon}" aria-hidden="true"></i><h1>${title}</h1><p>${escapeText(message)}</p>${actions}</section>`;
   tabContent.querySelector('[data-route-error-retry]')?.addEventListener('click', () => window.location.reload());
-  footerRoot.hidden = false;
+  footerRoot.hidden = true;
 }
 
 async function ensureShellFragments() {
-  await Promise.all([
-    mountFragment(footerRoot, '/fragments/footer.html'),
-    mountFragment(globalOverlayRoot, '/fragments/global-overlays.html')
-  ]);
+  await mountFragment(globalOverlayRoot, '/fragments/global-overlays.html');
   initializeScrollManager();
+}
+
+// Footer yalnızca grup sayfasındadır (stili `okumalar` paketinde); öteki sayfalarda aynı bağlantılar ☰ menüsündedir.
+async function ensureFooter() {
+  if (footerRoot.firstElementChild) return;
+  try {
+    await mountFragment(footerRoot, FOOTER_FRAGMENT);
+  } catch (error) {
+    // Footer inmese de grup sayfası açılır.
+    console.warn('Footer yüklenemedi:', error);
+  }
 }
 
 function getViewCacheKey(route) {
@@ -395,6 +404,7 @@ async function activateView(route, preparedView = null, options = {}) {
   // Sekme kendi içinde gezindiğinde (ör. Videolar: izleme → akış) görünüm zaten açıktır; sekme girişi
   // efekti (solma + kayma) yeniden oynatılmaz, geçişi sekmenin kendi görünümleri yönetir.
   if (!options.keepVisible) view.classList.remove('visible');
+  if (!route.requiresGroup) footerRoot.hidden = true;
   if (view.parentNode !== tabContent) tabContent.appendChild(view);
   activeView = view;
 }
@@ -817,7 +827,7 @@ function warmGroupRoute(route) {
   if (!route?.requiresGroup || !route.groupId) return;
   prefetchGroupData(route.groupId);
   preloadFragment(route.fragment);
-  preloadFragment('/fragments/common-overlays.html');
+  preloadFragment(['/fragments/common-overlays.html', FOOTER_FRAGMENT]);
   // İstatistik ve yönetim paketleri de baştan istenir; bölüm açılırken hazır olurlar.
   preloadOkumalarAssets().catch(() => {});
   const ceteleLoaded = window.RoTaKipCetele?.loaded === true && window.groupid === route.groupId;
@@ -838,7 +848,8 @@ function prepareGroupTab(route) {
   const warmup = Promise.all([
     resolveGroupContext(route.groupId),
     getView(route),
-    preloadOkumalarAssets()
+    preloadOkumalarAssets(),
+    preloadFragment(FOOTER_FRAGMENT)
   ]).then(async ([context, view]) => {
     const data = context.canRead ? await loadGroupData(context) : null;
     return { context, data, view };
@@ -864,8 +875,8 @@ function revealRouteContent(view, waitForPaint = false) {
       releaseLeavingTab();
       view.classList.remove('is-staged');
       view.classList.add('visible');
-      footerRoot.hidden = false;
-      if (entersAfterLeave) footerRoot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
+      footerRoot.hidden = view.dataset.view !== 'okumalar';
+      if (entersAfterLeave && !footerRoot.hidden) footerRoot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
       if (waitForPaint) window.requestAnimationFrame(resolve);
       else resolve();
     });
@@ -1037,6 +1048,7 @@ async function navigate(url, options = {}) {
         resolveGroupContext(route.groupId),
         loadOkumalarStyles(criticalStyles),
         viewPromise,
+        ensureFooter(),
         Promise.all(criticalScripts.map(fileName => preloadBundle(fileName, 'script')))
       ]);
       if (sequence !== navigationSequence) return;

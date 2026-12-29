@@ -187,6 +187,28 @@
     color: var(--section-dark);
 }
 
+/* Vakitler yüklenirken saatlerin yerinde duran yer tutucu. */
+.tesbihat-tool-page .tesbihat-imsakiye-placeholder {
+    display: block;
+    width: 70%;
+    max-width: 44px;
+    height: 12px;
+    margin: 0 auto;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--section-color) 16%, #fff);
+    animation: tesbihat-imsakiye-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes tesbihat-imsakiye-pulse {
+    to { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tesbihat-tool-page .tesbihat-imsakiye-placeholder {
+        animation: none;
+    }
+}
+
 /* Şimdiki vakit: bölüm renginde hap. */
 .tesbihat-tool-page .tesbihat-imsakiye-table tbody td.is-current {
     color: #fff;
@@ -250,7 +272,8 @@
     min-width: 0;
 }
 
-/* Başlıkta konum düğmesinin solunda il/ilçe adı; dar ekranda sığmazsa "…" ile kısalır. */
+/* Başlıkta konum düğmesinin solunda il/ilçe adı; dar ekranda sığmazsa "…" ile kısalır.
+   Ad yüklenmeden de yerini tutar, yoksa konum düğmesi başlığın yanına kayar. */
 .tesbihat-tool-page .tesbihat-imsakiye-place {
     flex: 1 1 0;
     min-width: 0;
@@ -261,10 +284,6 @@
     text-align: right;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.tesbihat-tool-page .tesbihat-imsakiye-place:empty {
-    display: none;
 }
 
 /* --- İmsakiye konum penceresi ------------------------------------------------------------ */

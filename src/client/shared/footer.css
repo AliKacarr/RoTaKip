@@ -1,7 +1,7 @@
 .site-footer {
   color: #222;
   padding-top: 15px;
-  font-size: 21px;
+  font-size: 16px;
   margin-top: 15px;
   border-top: 1px solid #44444430;
 }
@@ -29,7 +29,7 @@
 .footer-section h4 {
   color: #2b67c4;
   margin: 0 auto 10px auto;
-  font-size: 23px;
+  font-size: 18px;
   font-weight: bold;
   display: inline-block;
   border-bottom: 2px solid #2b67c4;
@@ -79,7 +79,7 @@
   transition: color 0.2s, border-bottom 0.2s;
   position: relative;
   padding-bottom: 2px;
-  font-size: 18px;
+  font-size: 15px;
   white-space: nowrap;
 }
 
@@ -119,10 +119,10 @@
 
 .footer-section.social-media .social-link {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 10px;
+  padding: 8px 10px;
   color: #111;
   border-radius: 16px;
   text-align: left;
@@ -135,13 +135,13 @@
 
 .footer-section.social-media .social-brand-icon {
   display: inline-flex;
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   align-items: center;
   justify-content: center;
-  border-radius: 15px;
+  border-radius: 12px;
   color: #fff;
-  font-size: 27px;
+  font-size: 23px;
 }
 
 .footer-section.social-media .social-link-instagram .social-brand-icon {
@@ -149,7 +149,7 @@
 }
 
 .footer-section.social-media .social-link-instagram .social-brand-icon i {
-  font-size: 40px;
+  font-size: 32px;
 }
 
 .footer-section.social-media .social-link-youtube .social-brand-icon {
@@ -158,7 +158,7 @@
 }
 
 .footer-section.social-media .social-link-youtube .social-brand-icon i {
-  font-size: 52px;
+  font-size: 42px;
 }
 
 .footer-section.social-media .social-link-spotify .social-brand-icon {
@@ -167,28 +167,27 @@
 }
 
 .footer-section.social-media .social-link-spotify .social-brand-icon i {
-  font-size: 52px;
+  font-size: 42px;
 }
 
 .footer-section.social-media .social-link-copy {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.35;
 }
 
 .footer-section.social-media .social-link-copy strong {
   overflow: hidden;
-  font-size: 20px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .footer-section.social-media .social-link-copy small {
   overflow: hidden;
-  margin-top: 3px;
   color: #555;
-  font-size: 16px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -198,11 +197,11 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding: 15px 30px;
+  padding: 12px 22px;
   border-radius: 999px;
   color: #fff;
   background: #0095F6;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
   text-align: center;
@@ -236,17 +235,17 @@
 .footer-section.app-download .social-contact-link {
   display: flex;
   width: min(100%, var(--app-download-content-width));
-  min-height: 48px;
+  min-height: 42px;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  margin: 25px auto 0;
+  margin: 16px auto 0;
   box-sizing: border-box;
   color: #fff;
   background: #0095f6;
   border: none;
   border-radius: 15px;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   transition: background-color 0.2s, transform 0.2s;
@@ -260,12 +259,12 @@
 
 .footer-section.app-download .social-contact-link i {
   display: inline-flex;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -281,14 +280,14 @@
   width: min(100%, var(--app-download-content-width));
   justify-content: center;
   align-items: center;
-  height: clamp(76px, 10vw, 100px);
+  height: 84px;
   gap: 10px;
   margin: 5px auto 0;
   box-sizing: border-box;
 }
 
 .footer-section.app-download {
-  --app-download-content-width: 350px;
+  --app-download-content-width: 320px;
 
   grid-area: app;
 }
@@ -333,19 +332,19 @@
   justify-content: center;
   background: #2b67c4;
   color: #fff;
-  padding: 13px;
+  padding: 9px 10px;
   border-radius: 22px;
   text-decoration: none;
   font-weight: bold;
   transition: background-color 0.2s ease, transform 0.2s ease;
-  font-size: 16px;
+  font-size: 15px;
   width: 100%;
   box-sizing: border-box;
 }
 
 .footer-section.app-download .app-btn i {
   margin-right: 8px;
-  font-size: 21px;
+  font-size: 18px;
 }
 
 .footer-section.app-download .app-btn:hover {
@@ -364,7 +363,7 @@
   display: flex;
   justify-content: center;
   text-align: center;
-  font-size: 20px;
+  font-size: 15px;
   color: #333;
   border-top: none;
   background: transparent;
@@ -396,7 +395,7 @@
   .footer-section h4 {
     margin-bottom: 8px;
     padding-bottom: 3px;
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .footer-bottom {
@@ -411,6 +410,8 @@
   }
 
   .footer-section.app-download {
+    --app-download-content-width: 350px;
+
     order: 2;
   }
 
@@ -485,6 +486,7 @@
 
   .footer-section.app-download .social-contact-link {
     min-height: 40px;
+    margin-top: 25px;
     font-size: 14px;
   }
 
@@ -495,7 +497,7 @@
   }
 
   .footer-section.app-download .app-download-row {
-    gap: 10px;
+    height: 76px;
   }
 
   .footer-section.app-download .app-buttons {

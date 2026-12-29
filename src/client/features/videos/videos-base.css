@@ -33,12 +33,6 @@
   text-decoration: none;
 }
 
-/* Videolar sekmesinde alt bilgi (footer) gösterilmez. Kabuğun arka planda ısıttığı görünüm
-   #tabContent dışında durduğundan seçici yalnızca açık olan sekmeyi hedefler. */
-body:has(#tabContent > .tab-view-videos) #footerRoot {
-  display: none;
-}
-
 /* ---------- Bölüm sekmeleri ---------- */
 
 /* Çubuk, alt menüdeki gibi (`inset: auto 0 -1px 0`) ekranın üst kenarından 1px taşar: alt piksel konumlarında

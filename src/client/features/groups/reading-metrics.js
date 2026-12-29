@@ -20,6 +20,8 @@
     { id: 'miktar-1000', amount: 1000, icon: '📚' },
     { id: 'miktar-10000', amount: 10000, icon: '🏛️' }
   ];
+  // Tek bir günde okunan miktar.
+  const DAY_AMOUNT_BADGE = { id: 'gunluk-100', amount: 100, icon: '⚡' };
 
   function dateKey(date) {
     const year = date.getFullYear();
@@ -198,7 +200,13 @@
       title: `${badge.amount.toLocaleString('tr-TR')} ${amountLabel}`,
       earned: amount >= badge.amount
     }));
-    return streakBadges.concat(amountBadges);
+    const dayBadge = {
+      id: DAY_AMOUNT_BADGE.id,
+      icon: DAY_AMOUNT_BADGE.icon,
+      title: `Bir günde ${DAY_AMOUNT_BADGE.amount} ${amountLabel}`,
+      earned: records.some(record => totalAmount([record]) >= DAY_AMOUNT_BADGE.amount)
+    };
+    return [...streakBadges, ...amountBadges, dayBadge];
   }
 
   window.RoTaKipReadingMetrics = Object.freeze({

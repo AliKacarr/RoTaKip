@@ -44,7 +44,6 @@ const bundles = {
     sourceRoot: clientSourcePath,
     css: [
       'shell/base.css',
-      'shared/footer.css',
       'shared/cookies.css',
       'shared/share-modal.css',
       'shared/page-header.css',
@@ -90,7 +89,9 @@ const bundles = {
       'features/readings/cetele.css',
       'shared/spark-labels.css',
       'features/readings/okumalar-announcements.css',
-      'features/daily-gift/daily-gift.css'
+      'features/daily-gift/daily-gift.css',
+      // Footer yalnızca grup sayfasında gösterilir.
+      'shared/footer.css'
     ],
     js: [
       'shared/bottom-sheet.js',

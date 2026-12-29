@@ -59,11 +59,6 @@
   outline-offset: 2px;
 }
 
-/* Başlık çubuğu olan sayfalarda footer gösterilmez; aynı bağlantılar ☰ menüsündedir. */
-.app-shell-container:has(.tab-view.visible .app-page-header) #footerRoot {
-  display: none;
-}
-
 .app-page-header-title {
   min-width: 0;
   flex: 1 1 auto;

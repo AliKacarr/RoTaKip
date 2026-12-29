@@ -664,6 +664,11 @@
   font-weight: 600;
 }
 
+.ok-week-text strong {
+  color: var(--ok-text);
+  font-weight: 700;
+}
+
 .ok-week-state {
   display: inline-flex;
   align-items: center;
@@ -693,21 +698,12 @@
   padding: 16px;
   border-radius: 16px;
   background: #f6f7fb;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* Gün değişince form yeniden kurulur; içerik yumuşakça belirir (okumalar-today.js is-switching ekler). */
 .ok-extras.is-switching,
 .ok-week-foot.is-switching {
   animation: ok-fade-up 0.26s ease-out both;
-}
-
-.ok-extras.is-read {
-  background: var(--ok-success-tint);
-}
-
-.ok-extras.is-missed {
-  background: var(--ok-danger-tint);
 }
 
 /* Temizle / Kaydet */
@@ -739,7 +735,7 @@
   cursor: default;
 }
 
-/* Kaydediliyor…: renk ve opaklık Kaydet ile aynı kalır, yalnız ikon döner */
+/* Kaydediliyor…: renk ve opaklık Kaydet ile aynı kalır, yalnız yazı değişir */
 .ok-entry-actions .ok-save-btn[data-state="saving"]:disabled {
   background: var(--ok-accent);
   color: #fff;
@@ -747,7 +743,7 @@
   cursor: progress;
 }
 
-/* İkon her durumda aynı kutuda durur (check / spinner / yenile); yazı ve düğme yüksekliği kaymaz */
+/* İkon yazıdan yüksek değildir; ikonlu ve ikonsuz durumlar arasında düğme yüksekliği değişmez */
 .ok-entry-actions .ok-btn i {
   display: inline-flex;
   align-items: center;
@@ -821,7 +817,7 @@
 
 .ok-stat-value {
   color: var(--ok-text);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.1;
 }
@@ -1872,7 +1868,7 @@
   }
 
   .ok-stat-value {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .ok-ladder-item {

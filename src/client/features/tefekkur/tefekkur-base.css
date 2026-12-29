@@ -71,11 +71,6 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Alt bilgi (footer) yalnızca Tefekkür ana listesinde görünür. */
-.app-shell-container:has(.tab-view-tefekkur.visible .tefekkur-view:not([data-view="home"]):not([hidden])) #footerRoot {
-    display: none;
-}
-
 .tefekkur-page .tefekkur-back {
     display: inline-flex;
     flex: 0 0 auto;
