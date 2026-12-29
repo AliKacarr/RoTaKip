@@ -81,6 +81,8 @@
             closeDrawer: () => library.hideSheet(drawer),
             closeBook: () => afterClose(closeBook),
             lookup: (word, options) => glossary.lookup(word, options),
+            findPassage: range => glossary.findPassage(body, range),
+            lookupPassage: passage => glossary.lookupPassage(passage),
             prepareText: root => glossary.decorate(root, library.settings.quick),
             openTools: () => openPanel('tools')
         };
@@ -551,13 +553,13 @@
                 document.addEventListener('selectionchange', refreshGlossary, { once: true });
                 return;
             }
-            if (active && library.settings.quick) selection.decorate(body);
+            if (active) selection.decorate(body);
         }
 
         function prepareGlossary() {
             const opened = book();
             glossary.prepare()?.then(loaded => {
-                if (loaded && active && opened === book() && library.settings.quick) refreshGlossary();
+                if (loaded && active && opened === book()) refreshGlossary();
             });
         }
 
@@ -635,9 +637,9 @@
                 }
                 if (target.closest('button, a')) return false;
                 const passage = target.closest('.book-passage');
-                if (library.settings.quick && passage && glossary.lookupPassage(passage)) return true;
+                if (passage && glossary.lookupPassage(passage)) return true;
                 const word = target.closest('.book-word');
-                if (library.settings.quick && word) {
+                if (word) {
                     glossary.lookup(word.textContent);
                     return true;
                 }

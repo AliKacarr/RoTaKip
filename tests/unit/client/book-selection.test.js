@@ -70,6 +70,7 @@ function setup(navigator = {}) {
   vm.runInNewContext(source, { window, document, navigator, AbortController, NodeFilter: { SHOW_TEXT: 4 } });
   const api = {
     host, body, items: () => items, toast, lookup: word => lookups.push(word),
+    findPassage: () => null, lookupPassage: () => false,
     position: () => ({ page: Number(page) }),
     save(item) {
       const update = items.find(entry => entry.id === item.id);
@@ -127,6 +128,24 @@ test('vurgu yalnızca seçilen sayfadaki ikinci eşleşmeye uygulanır ve deği�
   assert.equal(items.length, 0);
   assert.equal(tools.isOpen(), false);
   tools.detach();
+});
+
+test('Arapça ibarede basılı tutmak ibarenin anlamını açar, tek kelimeyi ayrıca aramaz', () => {
+  const { api, block, select, click, lookups, messages } = setup();
+  const opened = [];
+  api.book = () => ({ kind: 'risale' });
+  api.findPassage = () => 'ibare';
+  api.lookupPassage = passage => Boolean(opened.push(passage));
+  block.textContent = 'الْعَالَمٖينَ';
+  select(0, block.textContent.length);
+  assert.deepEqual([opened, lookups], [['ibare'], []]);
+  // Birden çok kelime seçiliyken düğme de ibareyi açar.
+  block.textContent = 'رَبِّ الْعَالَمٖينَ';
+  select(0, block.textContent.length);
+  click('Tümü');
+  click('Hızlı lügat');
+  assert.equal(opened.length, 3);
+  assert.deepEqual([lookups, messages], [[], []]);
 });
 
 test('Risale seçiminde tamlama tek madde olarak aranır, normal cümleler ve diğer kitaplar etkilenmez', () => {

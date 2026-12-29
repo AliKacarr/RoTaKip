@@ -453,6 +453,7 @@
         let timer;
         let listeners;
         let nativeSelection = false;
+        let passage = null;
 
         function decorate(root = body) {
             decorateBlocks(root, api.items(), api.prepareText);
@@ -547,6 +548,7 @@
                 button('Hızlı lügat', () => {
                     const risale = api.book?.()?.kind === 'risale';
                     const word = singleTerm(active.text, risale);
+                    if (!word && passage && api.lookupPassage(passage)) return place();
                     if (!word) return toast(risale ? 'Lügat için bir kelime veya tamlama seçin.' : 'Lügat için tek kelime seçin.');
                     api.lookup(word);
                     place();
@@ -632,16 +634,20 @@
             render('palette', modes, colors, controls);
         }
 
-        function show(quote, rect, native) {
+        function show(quote, rect, native, range) {
             active = quote;
             nativeSelection = native;
+            passage = range ? api.findPassage(range) : null;
             anchor = {
                 x: rect.left + rect.width / 2,
                 top: rect.top + window.scrollY,
                 bottom: rect.bottom + window.scrollY
             };
-            const word = singleTerm(quote.text, api.book?.()?.kind === 'risale');
-            if (word && native) api.lookup(word, { silent: true });
+            // Arapça ibarede basılı tutmak da dokunmak gibi ibarenin tamamının anlamını açar.
+            if (!passage || !api.lookupPassage(passage)) {
+                const word = singleTerm(quote.text, api.book?.()?.kind === 'risale');
+                if (word && native) api.lookup(word, { silent: true });
+            }
             actions();
         }
 
@@ -658,7 +664,7 @@
                 const range = selection.getRangeAt(0);
                 const quote = readSelection(api, range);
                 if (!quote) return close();
-                show(quote, range.getBoundingClientRect(), true);
+                show(quote, range.getBoundingClientRect(), true, range);
             }, 120);
         }
 

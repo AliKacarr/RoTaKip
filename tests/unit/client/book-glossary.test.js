@@ -119,7 +119,7 @@ test('Kapanış animasyonu sürerken açılan yeni kelime eski panelle birlikte 
 
 function decorateText({ glossary, document }, data) {
   const block = { dataset: {} };
-  const root = { querySelectorAll: () => [block] };
+  const root = { querySelectorAll: selector => selector === '[data-glossed]' && !block.dataset.glossed ? [] : [block] };
   let parts;
   document.createDocumentFragment = () => {
     parts = [];

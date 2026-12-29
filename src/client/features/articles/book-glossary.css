@@ -1,22 +1,26 @@
-.book-word {
-  color: #743194;
+/* Hızlı lügat kapalıyken Arapça ibare ve kelimeler düz metin gibi görünür, dokununca anlamları açılır. */
+.book-word,
+.book-passage {
   cursor: pointer;
 }
 
-.is-dark .book-word {
+.has-glossary .book-word {
+  color: #743194;
+}
+
+.has-glossary.is-dark .book-word {
   color: #e3b8ff;
 }
 
 /* Anlamı bilinen Arapça ibare (ayet alıntısı ya da açıklaması yazılmış ibare). Harekeler alt çizgiye değmesin. */
-.book-passage {
+.has-glossary .book-passage {
   color: #17695a;
-  cursor: pointer;
   text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .5em;
 }
 
-.is-dark .book-passage {
+.has-glossary.is-dark .book-passage {
   color: #8fdcc6;
 }
 

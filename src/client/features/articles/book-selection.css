@@ -64,13 +64,13 @@
 }
 
 /* Açık temada pembe/kırmızı zemin üzerinde mor ve yeşil okunaklı kalsın diye bir ton koyulaşır. */
-.library-reader:not(.is-dark) .book-mark[data-mode="fill"] .book-word,
-.library-reader:not(.is-dark) .book-word .book-mark[data-mode="fill"] {
+.library-reader.has-glossary:not(.is-dark) .book-mark[data-mode="fill"] .book-word,
+.library-reader.has-glossary:not(.is-dark) .book-word .book-mark[data-mode="fill"] {
   color: #5f2380;
 }
 
-.library-reader:not(.is-dark) .book-mark[data-mode="fill"] .book-passage,
-.library-reader:not(.is-dark) .book-passage .book-mark[data-mode="fill"] {
+.library-reader.has-glossary:not(.is-dark) .book-mark[data-mode="fill"] .book-passage,
+.library-reader.has-glossary:not(.is-dark) .book-passage .book-mark[data-mode="fill"] {
   color: #0f5446;
 }
 

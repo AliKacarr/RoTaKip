@@ -158,7 +158,7 @@ test('ibare: iskelet harekeleri, elif ve hemze yazımlarını, çift ya ile biti
     [['اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖينَ', 'uzun'], ['اَلْحَمْدُ لِلّٰهِ', 'kısa']]);
 });
 
-test('ibare: Risale sayfasında tanınan ibareler metni bozmadan işaretlenir, kapatılınca geri alınır', async () => {
+test('ibare: Risale sayfasında tanınan ibareler metni bozmadan işaretlenir, Hızlı lügat kapalıyken de dokunulabilir kalır', async () => {
   const reader = setup(PASSAGES);
   assert.equal(await reader.glossary.prepare(), true);
   const root = new Element();
@@ -178,9 +178,61 @@ test('ibare: Risale sayfasında tanınan ibareler metni bozmadan işaretlenir, k
     ['عَسٰٓى اَنْ تَكْرَهُوا ', 'شَيْئًا وَهُوَ', ' خَيْرٌ لَكُمْ', 'لَٓا اِلٰهَ اِلَّاهُوَ', 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖينَ']);
   assert.ok(passages.every(node => node.role === 'button' && node.tabIndex === 0));
   assert.deepEqual(root.querySelectorAll('.book-word').map(node => node.textContent), ['Elemden']);
+  const texts = passages.map(node => node.textContent);
+  // Hızlı lügat kapanınca Türkçe kelimeler bırakılır; ibareye dokunmak anlamını yine açar.
+  reader.glossary.decorate(root, false);
+  assert.equal(root.querySelectorAll('.book-word').length, 0);
+  const kept = root.querySelectorAll('.book-passage');
+  assert.deepEqual(kept.map(node => node.textContent), texts);
+  assert.deepEqual([first.textContent, second.textContent], before);
+  assert.equal(reader.glossary.lookupPassage(kept.at(-1)), true);
+  assert.equal(reader.find('title').textContent, 'Fâtiha Sûresi, 2. ayet');
+  reader.glossary.decorate(root, true);
+  assert.deepEqual(root.querySelectorAll('.book-word').map(node => node.textContent), ['Elemden']);
+  assert.equal(root.querySelectorAll('.book-passage').length, 5);
+});
+
+test('ibare: Hızlı lügat kapalıyken ibare dışındaki Arapça kelimeler de dokunulabilir, Türkçe kelimeler değil', async () => {
+  const reader = setup(PASSAGES);
+  await reader.glossary.prepare();
+  const root = new Element();
+  const block = new Element('p');
+  block.append('Elemden صحيفه ve لَٓا اِلٰهَ اِلَّا هُوَ');
+  root.append(block);
+  reader.glossary.decorate(root, false);
+  assert.deepEqual(root.querySelectorAll('.book-word').map(node => node.textContent), ['صحيفه']);
+  assert.equal(root.querySelectorAll('.book-passage').length, 1);
+});
+
+test('ibare: seçilen kelime içinde bulunduğu ibareyi bulur, ibareyi aşan ya da başka metin bulmaz', async () => {
+  const reader = setup(PASSAGES);
+  await reader.glossary.prepare();
+  const root = new Element();
+  const block = new Element('p');
+  block.append('اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖينَ ve لَٓا اِلٰهَ اِلَّا هُوَ');
+  root.append(block);
+  reader.glossary.decorate(root, false);
+  const [first, second] = root.querySelectorAll('.book-passage');
+  second.contains = node => node === second.childNodes[0];
+  const range = (text, ...nodes) => ({ startContainer: nodes.at(-1)?.childNodes[0], toString: () => text, intersectsNode: node => nodes.includes(node) });
+  assert.equal(reader.glossary.findPassage(root, range('الْعَالَمٖينَ ', first)), first);
+  assert.equal(reader.glossary.findPassage(root, range('اِلٰهَ', first, second)), second);
+  assert.equal(reader.glossary.findPassage(root, range('الْعَالَمٖينَ ve لَٓا', first, second)), null);
+  assert.equal(reader.glossary.findPassage(root, range(' ', first)), null);
+  assert.equal(reader.glossary.findPassage(root, range('اِلٰهَ')), null);
+});
+
+test('ibare: paket yüklenmeden ve Hızlı lügat kapalıyken metin işaretlenmez', () => {
+  const reader = setup(PASSAGES);
+  const root = new Element();
+  const block = new Element('p');
+  block.append('Elemden اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖينَ');
+  root.append(block);
+  reader.glossary.decorate(root, true);
+  assert.ok(root.querySelectorAll('.book-word').length > 0);
   reader.glossary.decorate(root, false);
   assert.equal(root.querySelectorAll('.book-passage').length + root.querySelectorAll('.book-word').length, 0);
-  assert.deepEqual([first.textContent, second.textContent], before);
+  assert.equal(root.querySelectorAll('[data-glossed]').length, 0);
 });
 
 test('ibare paneli: ayet parçasında sure, ayet ve meal; ayeti açar; elle yazılan ibarede açıklama', async () => {

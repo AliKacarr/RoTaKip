@@ -230,9 +230,13 @@
 
     // Cümleler bölündükten sonra, kişisel vurgular tekrar uygulanmadan önce çalışır.
     // Metin aynı kalır, notlar ve vurgular aynı karakter aralıklarını kullanır.
+    // Hızlı lügat (`enabled`) kapalıyken Risale'de yalnız Arapça ibareler ve kelimeler işaretlenir; görünüşleri
+    // düz metin gibidir (renk ve çizgi .has-glossary ile gelir), dokununca anlamları yine açılır.
     function decorate(root, enabled, dictionary) {
-        const version = dictionary === risale ? 'risale' : '1';
-        if (!enabled || (version === 'risale' && root.querySelector?.('[data-glossed="1"]'))) {
+        const passages = dictionary === risale ? risale?.passages : null;
+        let version = dictionary === risale ? 'arapca' : '';
+        if (enabled) version = dictionary === risale ? 'risale' : '1';
+        if (Array.from(root.querySelectorAll('[data-glossed]')).some(block => block.dataset.glossed !== version)) {
             const parents = new Set();
             for (const word of root.querySelectorAll('.book-word, .book-passage')) {
                 parents.add(word.parentNode);
@@ -240,15 +244,15 @@
             }
             for (const parent of parents) parent.normalize();
             for (const block of root.querySelectorAll('[data-glossed]')) delete block.dataset.glossed;
-            if (!enabled) return;
         }
+        if (!version) return;
         const matches = new Map();
-        const passages = dictionary === risale ? risale.passages : null;
         const blocks = '.library-page p, .library-ayah-ar, .library-ayah-meal, .library-mushaf-verse, .library-besmele, .tefekkur-pencere-text p';
         for (const block of root.querySelectorAll(blocks)) {
             if (block.dataset.glossed) continue;
             block.dataset.glossed = version;
             if (passages && /[\u0621-\u064A]/.test(block.textContent)) markPassages(block, passages);
+            if (!enabled && !/[\u0621-\u064A]/.test(block.textContent)) continue;
             const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
             const nodes = [];
             while (walker.nextNode()) {
@@ -260,7 +264,7 @@
                 let start = 0;
                 let fragment;
                 for (const match of text.matchAll(WORD)) {
-                    if (match.index < start) continue;
+                    if (match.index < start || (!enabled && !/^\p{Script=Arabic}/u.test(match[0]))) continue;
                     const word = markedTerm(text, match, dictionary, matches);
                     if (!word) continue;
                     fragment ||= document.createDocumentFragment();
@@ -560,8 +564,20 @@
             return true;
         }
 
+        // Seçimin (basılı tutma) içinde kaldığı ibare. Tarayıcı seçimin sonunu komşu düğüme koyabildiği için
+        // düğümlere değil, seçilen harflerin ibarenin parçası olmasına bakılır.
+        function findPassage(root, range) {
+            const text = range.toString();
+            const id = /\p{Script=Latin}/u.test(text) ? '' : window.RoTaKipBookIbare.keyOf(text);
+            if (!id) return null;
+            const matches = Array.from(root.querySelectorAll('.book-passage'))
+                .filter(node => range.intersectsNode(node) && passageOf.get(node)?.entry.key.includes(id));
+            // Yan yana iki ibarede aynı kelime geçebilir: seçimin başladığı ibare önceliklidir.
+            return matches.find(node => node.contains(range.startContainer)) || matches[0] || null;
+        }
+
         return {
-            prepare, lookup, lookupPassage, close, isOpen: () => Boolean(panel),
+            prepare, lookup, lookupPassage, findPassage, close, isOpen: () => Boolean(panel),
             decorate: (root, enabled) => decorate(root, enabled, current())
         };
     }
