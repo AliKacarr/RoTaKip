@@ -13,10 +13,8 @@
     // yeniliğini anlatan metin gösterilir. Boş bırakılırsa genel başlık kullanılır.
     const DEFAULT_UPDATE_TITLE = 'Uygulamanın yeni sürümü bulundu';
     const LATEST_APP_VERSION = Object.freeze({
-        code: 25,
-        name: '1.6.0',
-        title: 'Kitap okuma sayfasında yenilik',
-        text: 'Risale-i Nur ve Kur\'an-ı Kerim\'i okurken dinleyebilir, Risale derslerini izleyebilirsiniz.'
+        code: 27,
+        name: '1.6.2'
     });
 
     const native = window.isNativeApp?.();
