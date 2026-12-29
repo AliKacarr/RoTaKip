@@ -102,8 +102,23 @@
 }
 
 @media (hover: hover) {
+  /* Zemin iki yandan taşar, yazıya yapışmaz. Gölgedir: yer kaplamaz, satırlar kaymaz. Renk yumuşakça gelir ve gider. */
+  .library-reader [data-ayah][role="button"] {
+    --hover-gap: 8px;
+    --hover-color: transparent;
+    background-color: var(--hover-color);
+    box-shadow: var(--hover-gap) 0 var(--hover-color), calc(-1 * var(--hover-gap)) 0 var(--hover-color);
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+
+  .library-reader .library-mushaf-verse[data-ayah][role="button"] {
+    --hover-gap: 0.14em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
   .library-reader [data-ayah][role="button"]:hover {
-    background: var(--library-navigation-feedback);
+    --hover-color: var(--library-navigation-feedback);
   }
 }
 

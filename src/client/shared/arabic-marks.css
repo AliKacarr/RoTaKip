@@ -4,9 +4,12 @@
   white-space: nowrap;
 }
 
+/* Ayar, harfin yazısını komşusundan farklı kılar: yoksa tarayıcı ikisini tek çizimde birleştirir (لَهُ، سرّ), harfin
+   kutusu sıfır genişlikte kalır ve işaret yanına kayar. Görünüşü değiştirmez. */
 .arabic-letter {
   --sign-drop: 0;
   position: relative;
+  font-feature-settings: "kern" 1;
 }
 
 .arabic-letter.is-dotted {
@@ -59,6 +62,11 @@
   color: inherit;
 }
 
+/* Yazı tipi küçük elifi kutusunun sağına çizer; geri alınmazsa çeken esre önceki harfin esresine yaslanır. */
+.arabic-letter:not(.has-overlay) > .arabic-sign.is-kasra::after {
+  margin-left: -0.1em;
+}
+
 /* Lâm-elifin üstündeki küçük elif: elifin sola yatık tepesinin üstünde. */
 .arabic-sign.is-dagger {
   --sign-y: -0.68;
@@ -66,6 +74,36 @@
 
 .arabic-sign.is-dagger::after {
   left: 0;
+}
+
+/* Harekenin üstüne yükselen med, uzatma çizgisinin üstündeki hemze ve harekesi. Yeri arabic-marks.js verir:
+   --mark-y satır çizgisinden yükseklik (em), --mark-x harfin enindeki yer. İşaretlerin çizimi yaklaşık 0,24em enindedir. */
+.arabic-sign.is-mark::after {
+  position: absolute;
+  top: calc((1.123 - var(--mark-y) - 0.28) * 1em);
+  left: calc(var(--mark-x) - 0.12em);
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* İşaretli lâm-elif (لَٓا، الْاٰخِرَةِ): asıl metin yerini tutar (seçim ve vurgu onun üstünde çalışır), görünen çizim ::before'dadır. */
+.arabic-source {
+  color: transparent;
+}
+
+.arabic-letter.has-overlay::before {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  right: 0;
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* لِا۪يلَافِ: çeken esre, lâmın esresinin soluna geçer. */
+.arabic-letter.has-overlay.has-kasra > .arabic-sign.is-kasra::after {
+  left: 18%;
 }
 
 .arabic-sign.is-label {
