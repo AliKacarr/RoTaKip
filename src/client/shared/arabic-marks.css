@@ -1,0 +1,106 @@
+/* Türk mushafı işaretleri (arabic-marks.js). Yerler Osman Taha yazı tipinin ölçülerine göredir (em):
+   --sign-y, işaretin satır çizgisinin altına ne kadar ineceği; --sign-size, işaretin boyudur. */
+.arabic-word {
+  white-space: nowrap;
+}
+
+.arabic-letter {
+  --sign-drop: 0;
+  position: relative;
+}
+
+.arabic-letter.is-dotted {
+  --sign-drop: 0.2;
+}
+
+.arabic-letter.is-deep {
+  --sign-drop: 0.26;
+}
+
+/* Yazı tipi şedde ile esreyi tek çizimde birleştirip esreyi harfin üstüne koyar. Türk mushaflarında esre harfin altındadır. */
+.arabic-letter.has-split-kasra {
+  font-feature-settings: "liga" 0;
+}
+
+/* İşaretin kendi karakteri metinde kalır (arama, kopyalama, kayıtlı vurgular) ama çizilmez. */
+.arabic-sign-char {
+  font-size: 0;
+}
+
+.arabic-sign::after {
+  content: attr(data-sign);
+  color: var(--arabic-sign-color, #e2474c);
+  font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
+  font-weight: 400;
+  line-height: 0;
+  user-select: none;
+}
+
+.arabic-sign.is-kasra,
+.arabic-sign.is-dagger,
+.arabic-sign.is-label {
+  --sign-size: 1;
+  --sign-y: 0.36;
+}
+
+.arabic-sign.is-kasra::after,
+.arabic-sign.is-dagger::after,
+.arabic-sign.is-label::after {
+  position: absolute;
+  top: calc((1.123 + var(--sign-y) + var(--sign-drop)) / var(--sign-size) * 1em - 0.28em);
+  left: 50%;
+  font-size: calc(var(--sign-size) * 1em);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.arabic-sign.is-kasra::after,
+.arabic-sign.is-dagger::after {
+  color: inherit;
+}
+
+/* Lâm-elifin üstündeki küçük elif: elifin sola yatık tepesinin üstünde. */
+.arabic-sign.is-dagger {
+  --sign-y: -0.68;
+}
+
+.arabic-sign.is-dagger::after {
+  left: 0;
+}
+
+.arabic-sign.is-label {
+  --sign-size: 0.4;
+  --sign-y: 0.3;
+}
+
+.arabic-letter.has-kasra > .arabic-sign.is-label {
+  --sign-y: 0.5;
+}
+
+/* Sıfır genişlikli ayırıcı (200C) işareti harften koparır: yoksa son harf, ardından harf geliyormuş gibi çizilir. */
+.arabic-sign.is-pause::after {
+  content: "\200C" attr(data-sign) "\200C";
+  margin-inline: -0.1em 0;
+  font-size: 0.42em;
+  vertical-align: 1.95em;
+}
+
+.arabic-sign.is-pause.is-spaced::after {
+  margin-inline-start: 0.3em;
+}
+
+.arabic-sign.is-dots::after {
+  --dot: radial-gradient(circle, var(--arabic-sign-color, #e2474c) 62%, transparent 70%) no-repeat;
+  display: inline-block;
+  width: 0.2em;
+  height: 0.18em;
+  background: var(--dot) 50% 0 / 0.08em 0.08em, var(--dot) 0 100% / 0.08em 0.08em, var(--dot) 100% 100% / 0.08em 0.08em;
+  vertical-align: 0.8em;
+}
+
+/* Tenvinden sonraki kelimeye geçiş esresi (hayrunıtmeenne). */
+.arabic-sign.is-link::after {
+  color: inherit;
+  margin-inline: 0.12em;
+  vertical-align: -0.25em;
+}

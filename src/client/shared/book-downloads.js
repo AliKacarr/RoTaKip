@@ -212,7 +212,7 @@
             // İzin verilmezse indirme yine yapılır.
         }
         await run(target, isCollection(target)
-            ? { type: 'book-download-collection', collection: target }
+            ? { type: 'book-download-collection', collection: target, sizes: SIZES[target] }
             : { type: 'book-download', slug: target });
     }
 

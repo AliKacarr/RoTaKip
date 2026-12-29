@@ -456,6 +456,7 @@
 
         function decorate(root = body) {
             decorateBlocks(root, api.items(), api.prepareText);
+            window.RoTaKipArabicMarks?.decorate(root);
         }
 
         function close() {

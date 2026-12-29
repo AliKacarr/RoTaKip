@@ -404,3 +404,13 @@ test('işçi: günün makalesi internetsizken indirilmiş makalelerden seçilir 
   const { article } = await worker.request('/api/articles/daily');
   assert.equal(article.slug, slugs[dailyArticleIndex(2, day)]);
 });
+
+test('işçi: koleksiyonun yüzdesi kitap sayısına değil boyuta göre ilerler', async () => {
+  const progress = async sizes => (await loadWorker().message({ type: 'book-download-collection', collection: 'kuran', sizes }))
+    .filter(message => message.type === 'progress')
+    .map(message => Math.round((message.loaded / message.total) * 100));
+  const weighted = await progress({ 'kuran-i-kerim': 98, 'cevsen-i-kebir': 1, tesbihat: 1 });
+  assert.deepEqual([...new Set(weighted)], [0, 98, 99, 100]);
+  // Boyut göndermeyen eski sayfada kitaplar eşit sayılır.
+  assert.deepEqual([...new Set(await progress())], [0, 33, 67, 100]);
+});

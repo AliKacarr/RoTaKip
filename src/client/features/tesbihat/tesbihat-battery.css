@@ -1,0 +1,121 @@
+/* Tesbihat › pil kısıtlaması paneli (tesbihat-battery.js). */
+.tesbihat-tool-sheet.is-battery {
+    --section-color: #2b67c4;
+}
+
+.tesbihat-tool-sheet.is-battery .rk-sheet-title i {
+    color: #b45309;
+}
+
+.tesbihat-battery-text {
+    margin: 0 0 18px;
+    color: var(--tf-muted);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.tesbihat-battery-steps {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    counter-reset: battery-step;
+    list-style: none;
+}
+
+.tesbihat-battery-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--tf-text);
+    font-size: 16px;
+    line-height: 1.45;
+    counter-increment: battery-step;
+}
+
+.tesbihat-battery-steps li::before {
+    content: counter(battery-step);
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: var(--section-dark);
+    background: var(--section-tint);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tesbihat-battery-steps li > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.tesbihat-battery-steps small {
+    display: block;
+    margin-top: 4px;
+    color: var(--tf-muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tesbihat-battery-note {
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: #92400e;
+    background: #fef3e2;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tesbihat-tool-sheet.is-battery .rk-sheet-body button {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.tesbihat-tool-sheet.is-battery .rk-sheet-body button:focus-visible {
+    outline: 3px solid var(--section-color);
+    outline-offset: 2px;
+}
+
+.tesbihat-battery-open {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 20px;
+    border-radius: 14px;
+    color: #fff;
+    background: var(--section-color);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tesbihat-battery-open:active {
+    background: var(--section-dark);
+}
+
+.tesbihat-battery-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.tesbihat-battery-actions button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    color: var(--tf-muted);
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tesbihat-battery-actions button:active {
+    background: #f1f2f6;
+}

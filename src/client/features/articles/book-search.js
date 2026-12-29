@@ -480,6 +480,7 @@
                 text.classList.add('is-arabic');
             }
             appendMarked(text, hit.excerpt, hit.highlights);
+            window.RoTaKipArabicMarks?.decorate(text);
             open.append(meta, text);
             const preview = node('button', 'library-search-hit-preview');
             preview.type = 'button';
@@ -652,6 +653,7 @@
                 text.classList.add('is-arabic');
             }
             appendMarked(text, paragraph.excerpt, paragraph.highlights);
+            window.RoTaKipArabicMarks?.decorate(text);
             const actions = node('div', 'library-search-preview-actions');
             const openBook = node('button', 'library-search-sheet-button is-primary');
             openBook.type = 'button';

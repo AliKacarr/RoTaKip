@@ -2,8 +2,8 @@
 //
 //   node scripts/import-asri-serifler.js   # public/asri-serifler.json yazar
 //
-// Arapça metin ve meal, Kitaplık'taki Kur'an-ı Kerim'den (book_sections; Tanzil Uthmani metni ve Diyanet Vakfı
-// meali) olduğu gibi alınır. Okunuş, Tanzil'deki Türkçe çeviriyazıdır (Muhammet Abay, tr.transliteration; ticari
+// Arapça metin ve meal, Kitaplık'taki Kur'an-ı Kerim'den (book_sections; Türkiye mushaflarının imlâsı, Açık
+// Kuran, ve Diyanet Vakfı meali) olduğu gibi alınır. Okunuş, Tanzil'deki Türkçe çeviriyazıdır (Muhammet Abay, tr.transliteration; ticari
 // olmayan kullanım, kaynak bağlantısı görünümün altındadır). Çeviriyazının bilimsel harfleri (ḥ, ẕ, ṣ…)
 // Tesbihat'taki okunuşun yazımına çevrilir; kelimeler ve durak yerleri değişmez.
 // Listeye aşır eklenirse public/fragments/tesbihat.html'deki bağlantısı da eklenir.
@@ -103,7 +103,7 @@ async function buildData(sections) {
   return {
     // Eûzü de mushaftaki yazımıyla ayetlerden alınır (Bakara 67, Nahl 98), besmele Fâtiha 1'dir.
     opening: {
-ar: [`${pick(verse(2, 67), ['اعوذ', 'بالله'])} ${pick(verse(16, 98), ['من', 'الشيطن', 'الرجيم'])}`, verse(1, 1)],
+ar: [`${pick(verse(2, 67), ['اعوذ', 'بالله'])} ${pick(verse(16, 98), ['من', 'الشيطان', 'الرجيم'])}`, verse(1, 1)],
       okunus: ["Eûzü billâhi mine'ş-şeytâni'r-racîm.", 'Bismillâhirrahmânirrahîm.']
     },
     passages: PASSAGES.map(passage => {
@@ -143,4 +143,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { PASSAGES, toTurkishSpelling };
+module.exports = { PASSAGES, buildData, toTurkishSpelling };

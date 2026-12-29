@@ -247,6 +247,7 @@
         ns.store.sync();
         await render(readRoute());
         ns.schedule.start();
+        ns.battery.start();
     }
 
     window.RoTaKipTesbihatTab = {

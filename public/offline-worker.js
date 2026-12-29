@@ -874,7 +874,8 @@ function belongsToBookCollection(bookKind, collection) {
   return bookKind === collection || (collection === 'kuran' && ['cevsen', 'tesbihat'].includes(bookKind));
 }
 
-async function downloadBookCollection(collection, onProgress) {
+// `sizes`: sayfanın bildiği yaklaşık paket boyutları ({ slug: bayt }). Yüzde boyuta göre ilerler; yoksa kitaplar eşit sayılır.
+async function downloadBookCollection(collection, onProgress, sizes) {
   const response = await networkFirst('/api/books');
   if (!response.ok) throw new Error('Kitap listesi alınamadı');
   const data = await response.json();
@@ -885,15 +886,25 @@ async function downloadBookCollection(collection, onProgress) {
   let index = await readBooksIndex();
   const cache = await openBooksCache();
   const bases = [...new Set(books.map(book => book.contentOf || book.slug))];
-  onProgress(0, bases.length);
-  for (const [position, base] of bases.entries()) {
+  const known = bases.map(base => Number(sizes?.[base]) || 0).filter(Boolean);
+  const average = known.length ? known.reduce((sum, bytes) => sum + bytes, 0) / known.length : 1;
+  const weightOf = base => Number(sizes?.[base]) || average;
+  const total = bases.reduce((sum, base) => sum + weightOf(base), 0);
+  let done = 0;
+  onProgress(0, total);
+  for (const base of bases) {
     const group = books.filter(book => (book.contentOf || book.slug) === base);
     const current = group.every(book => {
       const entry = index.books[book.slug];
       return entry && entry.contentVersion === book.contentVersion;
     });
-    if (!current || !await cache.match(bookPackageKey(base))) index = await downloadBook(base);
-    onProgress(position + 1, bases.length);
+    if (!current || !await cache.match(bookPackageKey(base))) {
+      index = await downloadBook(base, (loaded, bytes) => {
+        if (bytes) onProgress(done + weightOf(base) * Math.min(1, loaded / bytes), total);
+      });
+    }
+    done += weightOf(base);
+    onProgress(done, total);
   }
 }
 
@@ -944,7 +955,7 @@ async function handleBookMessage(data, port) {
       if (!['kuran', 'risale', 'makaleler'].includes(collection)) throw new Error('Geçersiz koleksiyon');
       await queueDownload(() => {
         if (data.type === 'book-download-collection') {
-          return collection === 'makaleler' ? downloadArticles(progress) : downloadBookCollection(collection, progress);
+          return collection === 'makaleler' ? downloadArticles(progress) : downloadBookCollection(collection, progress, data.sizes);
         }
         return collection === 'makaleler' ? removeArticles() : removeBookCollection(collection);
       });

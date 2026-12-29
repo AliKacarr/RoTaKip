@@ -7,12 +7,14 @@
   --library-ayah-color: #2b4aa8;
   --library-holy-color: #d4232b;
   --library-note-color: #a24a1d;
+  --arabic-sign-color: #e2474c;
 }
 
 .library-reader.is-dark {
   --library-ayah-color: #a3b8ff;
   --library-holy-color: #ff8e86;
   --library-note-color: #e9a67b;
+  --arabic-sign-color: #ff8e86;
 }
 
 .library-ornament,

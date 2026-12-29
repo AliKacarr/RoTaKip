@@ -89,6 +89,7 @@
         const line = el('p', 'tesbihat-asir-ar', text);
         line.lang = 'ar';
         line.dir = 'rtl';
+        window.RoTaKipArabicMarks?.decorate(line);
         if (number) line.append('\u00a0', el('span', 'tesbihat-asir-no', `﴿${arabicDigits(number)}﴾`));
         return line;
     }

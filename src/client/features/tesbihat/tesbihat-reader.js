@@ -232,6 +232,7 @@
         block.lang = isArabic ? 'ar' : 'tr';
         block.dir = isArabic ? 'rtl' : 'ltr';
         block.innerHTML = lines.map(line => `<p class="tesbihat-line">${decorateLine(line)}</p>`).join('');
+        if (isArabic) window.RoTaKipArabicMarks?.decorate(block);
         return block;
     }
 
@@ -267,6 +268,7 @@
             label.dir = isArabic ? 'rtl' : 'ltr';
             label.classList.toggle('is-arabic', isArabic);
             label.textContent = text;
+            if (isArabic) window.RoTaKipArabicMarks?.decorate(label);
             wrapper.appendChild(label);
         }
         wrapper.appendChild(ring);

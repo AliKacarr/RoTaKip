@@ -12,8 +12,36 @@
     const HINT_KEY = 'rotakip:books:offline-hint';
     const HINT_PAGES = 3;
     const HINT_MAX = 3;
-    const COLLECTION_LABELS = { kuran: 'Tüm Kur\'an bölümü', risale: 'Tüm Risale-i Nur' };
+    // Şeritteki ikinci düğme. Kur'an bölümünde yoktur: tek düğme bölümün tamamını indirir.
+    const COLLECTION_LABELS = { risale: 'Tüm Risale-i Nur' };
     const COLLECTION_TITLES = { kuran: 'Kur\'an-ı Kerim bölümü', risale: 'Risale-i Nur', makaleler: 'Makaleler' };
+    // Şeritte kitabın adı "-i" ekiyle geçer; ek okunuşa göre değiştiğinden tek tek yazılır.
+    const TITLE_SUFFIXES = {
+        'kuran-i-kerim': 'i',
+        'mealli-kuran-i-kerim': 'i',
+        'cevsen-i-kebir': 'i',
+        sozler: 'i',
+        mektubat: 'ı',
+        lemalar: 'ı',
+        sualar: 'ı',
+        'asa-yi-musa': 'yı',
+        'barla-lahikasi': 'nı',
+        'kastamonu-lahikasi': 'nı',
+        'emirdag-lahikasi-1': 'i',
+        'emirdag-lahikasi-2': 'yi',
+        'iman-ve-kufur-muvazeneleri': 'ni',
+        'isaratul-icaz': 'ı',
+        'mesnevi-i-nuriye': 'yi',
+        muhakemat: 'ı',
+        'sikke-i-tasdik-i-gaybi': 'yi',
+        'tarihce-i-hayat': 'ı'
+    };
+
+    // Eki yazılmamış (yeni eklenen) kitapta genel cümle kalır.
+    function offerText({ slug, title }) {
+        const suffix = TITLE_SUFFIXES[slug];
+        return `${suffix && title ? `${title}'${suffix}` : 'Bu kitabı'} internetsiz de okuyabilirsiniz.`;
+    }
 
     function node(tag, className, text) {
         const element = document.createElement(tag);
@@ -130,9 +158,12 @@
             const text = node('p', '');
             text.setAttribute('role', 'status');
             const actions = node('div', 'book-offline-hint-actions');
-            const save = actionButton('is-main', downloads.withSize('İndir', target), () => downloads.start(target, book.title));
-            actions.append(save);
-            // Kitap koleksiyonun neredeyse tamamıysa (Kur'an) ikinci düğme aynı şeyi söylerdi.
+            // Kur'an, Mealli Kur'an ve Cevşen birlikte iner.
+            const [mainTarget, mainTitle] = collection === 'kuran'
+                ? [collection, COLLECTION_TITLES[collection]]
+                : [target, book.title];
+            actions.append(actionButton('is-main', downloads.withSize('İndir', mainTarget), () => downloads.start(mainTarget, mainTitle)));
+            // Koleksiyondan geriye neredeyse yalnız bu kitap kaldıysa ikinci düğme aynı şeyi söylerdi.
             if (COLLECTION_LABELS[collection] && downloads.size(collection) > downloads.size(target) * 1.2) {
                 actions.append(actionButton('', downloads.withSize(COLLECTION_LABELS[collection], collection),
                     () => downloads.start(collection, COLLECTION_TITLES[collection])));
@@ -157,7 +188,7 @@
                     return;
                 }
                 actions.hidden = loading;
-                text.textContent = loading ? `İndiriliyor %${active.percent}` : 'Bu kitabı internetsiz de okuyabilirsiniz.';
+                text.textContent = loading ? `İndiriliyor %${active.percent}` : offerText(book);
             });
         }
 
@@ -181,5 +212,5 @@
         };
     }
 
-    window.RoTaKipBookOffline = { AUTO_DOWNLOADED_BOOKS, COLLECTION_TITLES, canDownload, isMissing, createBox, createHint, follow };
+    window.RoTaKipBookOffline = { AUTO_DOWNLOADED_BOOKS, COLLECTION_TITLES, canDownload, isMissing, createBox, createHint, follow, offerText };
 })();
