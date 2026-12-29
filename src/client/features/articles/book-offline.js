@@ -20,6 +20,7 @@
         'kuran-i-kerim': 'i',
         'mealli-kuran-i-kerim': 'i',
         'cevsen-i-kebir': 'i',
+        'mealli-cevsen-i-kebir': 'i',
         sozler: 'i',
         mektubat: 'ı',
         lemalar: 'ı',
@@ -158,7 +159,7 @@
             const text = node('p', '');
             text.setAttribute('role', 'status');
             const actions = node('div', 'book-offline-hint-actions');
-            // Kur'an, Mealli Kur'an ve Cevşen birlikte iner.
+            // Kur'an ve Cevşen, mealli kitaplarıyla birlikte iner.
             const [mainTarget, mainTitle] = collection === 'kuran'
                 ? [collection, COLLECTION_TITLES[collection]]
                 : [target, book.title];

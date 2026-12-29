@@ -16,6 +16,7 @@ test('indirme şeridi kitabın adını doğru ekle yazar, bilinmeyen kitapta gen
     ['kuran-i-kerim', "Kur'an-ı Kerim", "Kur'an-ı Kerim'i"],
     ['mealli-kuran-i-kerim', "Mealli Kur'an-ı Kerim", "Mealli Kur'an-ı Kerim'i"],
     ['cevsen-i-kebir', 'Cevşen-i Kebîr', "Cevşen-i Kebîr'i"],
+    ['mealli-cevsen-i-kebir', 'Mealli Cevşen-i Kebîr', "Mealli Cevşen-i Kebîr'i"],
     ['barla-lahikasi', 'Barla Lâhikası', "Barla Lâhikası'nı"],
     ['emirdag-lahikasi-2', 'Emirdağ Lâhikası 2', "Emirdağ Lâhikası 2'yi"],
     ['yeni-kitap', 'Yeni Kitap', 'Bu kitabı']
@@ -72,7 +73,7 @@ async function openHint(slug, books = {}) {
 }
 
 test('Kur\'an, Mealli Kur\'an ve Cevşen şeridinde tek düğme vardır, bölümün tamamını indirir', async () => {
-  for (const slug of ['kuran-i-kerim', 'mealli-kuran-i-kerim', 'cevsen-i-kebir']) {
+  for (const slug of ['kuran-i-kerim', 'mealli-kuran-i-kerim', 'cevsen-i-kebir', 'mealli-cevsen-i-kebir']) {
     const hint = await openHint(slug, { tesbihat: {} });
     assert.deepEqual(hint.labels, ['İndir · 4,5 MB']);
     assert.equal(await hint.press(0), 'book-download-collection:kuran');

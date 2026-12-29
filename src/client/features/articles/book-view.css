@@ -1,0 +1,95 @@
+/* Okuyucunun görünüm düğmesi (book-view.js): Fihrist'in üstünde, onunla aynı biçimde. Menü düğmenin üstüne açılır. */
+.book-shortcuts-start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.book-view {
+  position: relative;
+}
+
+.book-shortcuts .book-view-toggle {
+  transform-origin: left center;
+}
+
+/* Fihrist'in çekildiği yerlerde (aşağı kaydırma, otomatik kaydırma) ve panel açıkken düğme de çekilir. */
+.is-quiet .book-shortcuts .book-view-toggle:not(:focus-visible),
+.has-autoscroll .book-shortcuts .book-view-toggle,
+.book-controls:has(.book-overlay:not([hidden], .is-closing)) .book-shortcuts .book-view-toggle {
+  transform: scale(.35, .86);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 0s, 0s, 0s, var(--shortcut-duration);
+}
+
+.book-view-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--book-surface);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 24%);
+  pointer-events: auto;
+  transform-origin: left bottom;
+  animation: book-view-in 160ms cubic-bezier(.2, .75, .25, 1);
+}
+
+@keyframes book-view-in {
+  from {
+    transform: scale(.9);
+    opacity: 0;
+  }
+}
+
+.library-reader:has(.book-selection:not([hidden])) .book-view-menu {
+  display: none;
+}
+
+.book-shortcuts .book-view-menu button {
+  justify-content: flex-start;
+  padding: 0 18px 0 12px;
+  border-radius: 13px;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.book-shortcuts .book-view-menu button[aria-pressed="true"] {
+  color: var(--book-accent);
+}
+
+.book-shortcuts .book-view-menu i {
+  color: inherit;
+  visibility: hidden;
+}
+
+.book-shortcuts .book-view-menu button[aria-pressed="true"] i {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .book-shortcuts .book-view-menu button:hover {
+    background: color-mix(in srgb, var(--book-muted) 12%, transparent);
+  }
+}
+
+/* İndirme önerisi iki düğmenin de üstünde durur. */
+.library-reader:has(.book-view:not([hidden])) .book-offline-hint {
+  bottom: calc(26px + 18px + 46px + 10px + 46px + 12px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-view-menu {
+    animation: none;
+  }
+}

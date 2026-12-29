@@ -26,8 +26,11 @@
         },
         makaleler: { makaleler: 34930000 }
     });
-    // Mealli Kur'an, Kur'an'ın paketini paylaşır: biri inince ikisi de iner.
-    const SHARED_PACKAGES = Object.freeze({ 'mealli-kuran-i-kerim': 'kuran-i-kerim' });
+    // Mealli Kur'an, Kur'an'ın; Mealli Cevşen, Cevşen'in paketini paylaşır: biri inince ikisi de iner.
+    const SHARED_PACKAGES = Object.freeze({
+        'mealli-kuran-i-kerim': 'kuran-i-kerim',
+        'mealli-cevsen-i-kebir': 'cevsen-i-kebir'
+    });
 
     let known = { books: {}, articles: null, ready: false };
     let active = null;

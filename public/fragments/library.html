@@ -215,21 +215,6 @@
         <button type="button" class="articles-reader-action" data-reader-tool="tabs" aria-label="Açık kitaplar" aria-haspopup="dialog" title="Açık kitaplar"><span class="book-tab-count">1</span></button>
       </div>
       <div id="libraryReaderSettings" class="library-reader-settings" role="group" aria-label="Okuma ayarları" hidden>
-        <label class="library-settings-row library-kuran-view-control" hidden>
-          Kur’an
-          <select data-book-kuran-view aria-label="Kur’an görünümü">
-            <option value="arapca">Mushaf</option>
-            <option value="ikisi">Arapça + Meal</option>
-            <option value="meal">Meal</option>
-          </select>
-        </label>
-        <label class="library-settings-row library-cevsen-view-control" hidden>
-          Cevşen
-          <select data-book-cevsen-view aria-label="Cevşen görünümü">
-            <option value="arapca">Arapça</option>
-            <option value="tam">Okunuş ve meal</option>
-          </select>
-        </label>
         <div class="book-setting-title">Açık</div>
         <div class="book-swatches" role="group" aria-label="Açık temalar">
           <button type="button" data-book-theme="sepya" title="Krem">Krem</button>
@@ -313,7 +298,13 @@
 
     <div class="book-controls" hidden>
       <div class="book-shortcuts">
-        <button type="button" data-book-toc aria-haspopup="dialog"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>Fihrist</span></button>
+        <div class="book-shortcuts-start">
+          <div class="book-view" hidden>
+            <div id="bookViewMenu" class="book-view-menu" role="group" aria-label="Görünüm" hidden></div>
+            <button type="button" class="book-view-toggle" aria-expanded="false" aria-controls="bookViewMenu"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i><span></span></button>
+          </div>
+          <button type="button" data-book-toc aria-haspopup="dialog"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>Fihrist</span></button>
+        </div>
         <button type="button" data-reader-tool="tools" aria-haspopup="dialog" aria-label="Araçlar"><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span class="book-shortcut-label"><span>Araçlar</span></span></button>
       </div>
       <div class="book-autoscroll" role="toolbar" aria-label="Otomatik kaydırma" data-mode="touch" data-state="paused" hidden>

@@ -853,9 +853,11 @@ async function refreshDownloadedBooks() {
     await downloadRisaleGlossary().catch(error => console.warn('Lügat güncellenemedi:', error));
   }
   const latest = new Map(books.map(book => [book.slug, book.contentVersion]));
+  // Paketi paylaşan yeni bir kitap eklenmişse (Mealli Cevşen) sürüm aynı kalsa da paket yeniden iner.
   const stale = bases.filter(base => {
     const version = latest.get(base);
-    return version && Object.values(index.books).some(entry => entry.base === base && entry.contentVersion !== version);
+    return version && (Object.values(index.books).some(entry => entry.base === base && entry.contentVersion !== version)
+      || books.some(book => book.contentOf === base && !index.books[book.slug]));
   });
   await runLimited(stale, 1, base => downloadBook(base));
 }

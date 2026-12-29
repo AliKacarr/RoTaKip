@@ -201,6 +201,7 @@
             const delta = window.scrollY - scrollY;
             if (Math.abs(delta) < 40 && window.scrollY > 0) return;
             resetScroll();
+            library.viewSwitch.close();
             // Kaydır açıkken düğmeler çekilmiş kalır; eğimle yukarı kayınca geri gelmesin.
             if (autoscroll.isActive() || !library.settingsMenu.hidden || selection.isOpen()) return;
             const quiet = scrollY > 50 && delta > 0;
@@ -249,6 +250,7 @@
         }
 
         function dismissTextTools() {
+            library.viewSwitch.close();
             selection.close();
             glossary.close();
             library.closeSettings();
@@ -580,6 +582,10 @@
         function handleClick(event) {
             const target = event.target;
             if (target.closest('.book-selection, .book-glossary, .book-drawer, [data-book-mark], [data-book-flag]')) return true;
+            if (library.viewSwitch.handleClick(target, body)) {
+                library.closeSettings();
+                return true;
+            }
             if (autoscroll.handleClick(target)) return true;
             if (target.closest('[data-book-back]')) {
                 // Üst çubuk açık panelin üstünde kalır: önce panel kapanır, sonra kitap kapanır.
@@ -648,6 +654,7 @@
         }
 
         function escape() {
+            if (library.viewSwitch.close()) return true;
             if (selection.isOpen()) selection.close();
             else if (glossary.isOpen()) glossary.close();
             else if (autoscroll.isActive()) autoscroll.exit();
@@ -686,6 +693,7 @@
         function detach() {
             if (!active) return;
             active = false;
+            library.viewSwitch.close();
             cancelGesture();
             disableAndroidGestures();
             window.removeEventListener('pageshow', enableAndroidGestures);

@@ -68,7 +68,7 @@
   --shortcut-duration: 240ms;
   --shortcut-easing: cubic-bezier(.2, .75, .25, 1);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   position: fixed;
   inset-inline: var(--book-side);

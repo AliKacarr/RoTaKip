@@ -70,6 +70,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 { title: "Kur'an-ı Kerim", kind: 'kuran' },
                 { title: "Mealli Kur'an-ı Kerim", kind: 'kuran', contentOf: 'kuran-i-kerim' },
                 { title: 'Cevşen-i Kebîr', kind: 'cevsen' },
+                { title: 'Mealli Cevşen-i Kebîr', kind: 'cevsen', contentOf: 'cevsen-i-kebir' },
                 { title: 'Tesbihat', kind: 'tesbihat' }
             ],
             match: book => ['kuran', 'cevsen', 'tesbihat'].includes(book.kind)
@@ -423,9 +424,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.readerTitle = this.page.querySelector('#libraryReaderTitle');
             this.readerSubtitle = this.page.querySelector('#libraryReaderSubtitle');
             this.readerStatus = this.page.querySelector('#libraryReaderStatus');
-            this.kuranViewSelect = this.page.querySelector('[data-book-kuran-view]');
             this.translationSelect = this.page.querySelector('[data-book-translation]');
-            this.cevsenViewSelect = this.page.querySelector('[data-book-cevsen-view]');
+            this.viewSwitch = window.RoTaKipBookView.create({
+                root: this.page.querySelector('.book-view'),
+                onSelect: view => this.setView(view)
+            });
             this.tesbihatControls = this.page.querySelector('.library-tesbihat-control');
             this.settingsMenu = this.page.querySelector('#libraryReaderSettings');
             this.tools = window.RoTaKipBookTools.create(this, MUSHAF_PAGE_COUNT);
@@ -437,9 +440,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
 
             this.page.addEventListener('click', event => this.handleClick(event));
             bookMenu.bindHold(this.page, slug => bookMenu.open(this, slug));
-            this.kuranViewSelect.addEventListener('change', () => this.setKuranView(this.kuranViewSelect.value));
             this.translationSelect?.addEventListener('change', () => this.setTranslation(this.translationSelect.value));
-            this.cevsenViewSelect?.addEventListener('change', () => this.setEvrad({ cevsen: this.cevsenViewSelect.value }));
             this.articlesPanel?.addEventListener('click', event => manager.handlePageClick(event));
 
             this.offlineHint = bookOffline.createHint(this.readerSection);
@@ -1304,9 +1305,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.reader = this.emptyReader();
             this.reader.fadeIn = Boolean(options?.animate) && !reducedMotion();
             this.closeSettings();
-            this.kuranViewSelect.parentElement.hidden = true;
+            this.viewSwitch.hide();
             if (this.translationSelect) this.translationSelect.parentElement.hidden = true;
-            if (this.cevsenViewSelect) this.cevsenViewSelect.parentElement.hidden = true;
             if (this.tesbihatControls) this.tesbihatControls.hidden = true;
             this.readerBody.replaceChildren(this.manager.createLoader());
             this.hideReaderStatus();
@@ -1466,7 +1466,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                     title: sectionTitleAt(book, section.index), prefs: this.evrad, appendArabic, appendMixedText
                 });
             } else if (book.kind === 'cevsen') {
-                evrad.renderCevsen(page, section, { view: this.evrad.cevsen, appendArabic, appendMixedText });
+                evrad.renderCevsen(page, section, { view: evrad.cevsenView(this.evrad, book), appendArabic, appendMixedText });
             } else {
                 (section.blocks || []).forEach((block, index) => {
                     let node;
@@ -1747,8 +1747,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const book = this.reader.book;
             this.reader.kuranView = view;
             this.readerSection.dataset.kuranView = view;
-            this.kuranViewSelect.value = view;
-            this.kuranViewSelect.parentElement.hidden = false;
+            this.viewSwitch.show(KURAN_VIEWS, view);
             if (target.page && !target.sure) {
                 await this.openPage(target.page, null, sequence);
                 return sequence === this.sequence;
@@ -2195,6 +2194,20 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
 
         // ---------- Okuma ayarları (Aa) ----------
 
+        // Fihrist'in üstündeki görünüm düğmesi (book-view.js).
+        setView(view) {
+            const { book } = this.reader;
+            this.closeSettings();
+            if (book?.kind === 'kuran') {
+                this.setKuranView(view);
+            } else if (book?.kind === 'cevsen') {
+                this.evrad.cevsen[book.slug] = view;
+                evrad.save(this.evrad);
+                this.viewSwitch.set(view);
+                this.redrawEvrad();
+            }
+        }
+
         // Görünüm değişince akış okunan ayetten yeniden çizilir; tercih ancak açılış başarılıysa saklanır.
         async setKuranView(view) {
             const { book, sure, currentAyah } = this.reader;
@@ -2210,15 +2223,15 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 const current = this.kuranView();
                 this.reader.kuranView = current;
                 this.readerSection.dataset.kuranView = current;
-                this.kuranViewSelect.value = current;
+                this.viewSwitch.set(current);
                 console.warn('Kur’an görünümü açılamadı:', error);
                 this.showToast('Okuma görünümü yüklenemedi.');
             }
         }
 
-        // Cevşen görünümü (Aa menüsü) ve Tesbihat'ın Kısa/Uzun, Türkçe/Arapça düğmeleri (üst çubuğun alt satırı) yalnız o kitapta görünür.
+        // Cevşen'in görünüm düğmesi ve Tesbihat'ın Kısa/Uzun, Türkçe/Arapça düğmeleri (üst çubuğun alt satırı) yalnız o kitapta görünür.
         setupEvradControls(book) {
-            if (this.cevsenViewSelect) this.cevsenViewSelect.parentElement.hidden = book.kind !== 'cevsen';
+            if (book.kind === 'cevsen') this.viewSwitch.show(evrad.CEVSEN_VIEWS, evrad.cevsenView(this.evrad, book));
             if (this.tesbihatControls) this.tesbihatControls.hidden = book.kind !== 'tesbihat';
             this.syncEvradControls();
         }
@@ -2229,21 +2242,23 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 const active = evradLength ? evradLength === this.evrad.length : evradLanguage === this.evrad.language;
                 button.setAttribute('aria-pressed', String(active));
             });
-            if (this.cevsenViewSelect) this.cevsenViewSelect.value = this.evrad.cevsen;
         }
 
-        // Görünüm değişince açık sayfa okunan satırdan yeniden çizilir.
+        // Tesbihat'ın uzunluğu ya da dili değişir.
         setEvrad(change) {
             if (Object.entries(change).every(([key, value]) => this.evrad[key] === value)) return;
             Object.assign(this.evrad, change);
             evrad.save(this.evrad);
             this.syncEvradControls();
+            if (this.reader.book?.kind !== 'tesbihat') return;
+            const language = this.evrad.language === 'ar' ? 'Arapça' : 'Türkçe';
+            this.showToast(`${language} ${this.evrad.length === 'kisa' ? 'kısa' : 'uzun'} tesbihat`);
+            this.redrawEvrad();
+        }
+
+        // Görünüm değişince açık sayfa okunan satırdan yeniden çizilir.
+        redrawEvrad() {
             const { book, currentPage, step } = this.reader;
-            if (!book || !['cevsen', 'tesbihat'].includes(book.kind)) return;
-            if (book.kind === 'tesbihat') {
-                const language = this.evrad.language === 'ar' ? 'Arapça' : 'Türkçe';
-                this.showToast(`${language} ${this.evrad.length === 'kisa' ? 'kısa' : 'uzun'} tesbihat`);
-            }
             const sequence = ++this.sequence;
             this.openPage(currentPage || book.firstPage, step ? step - 1 : null, sequence, { reveal: false }).catch(error => {
                 if (sequence !== this.sequence) return;

@@ -56,6 +56,10 @@
   --book-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h17m-7-7 7 7-7 7'/%3E%3C/svg%3E");
 }
 
+.library-reader .fa-arrow-right-arrow-left {
+  --book-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16m-4.5-4.5L20 8l-4.5 4.5M20 16H4m4.5-4.5L4 16l4.5 4.5'/%3E%3C/svg%3E");
+}
+
 .library-reader .fa-arrow-down {
   --book-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v17m-7-7 7 7 7-7'/%3E%3C/svg%3E");
 }

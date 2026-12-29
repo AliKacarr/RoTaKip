@@ -80,6 +80,9 @@ const CEVSEN_BOOK = {
   slug: 'cevsen-i-kebir', title: 'Cevşen-i Kebîr', kind: 'cevsen', unit: 'bab', firstPage: 1, lastPage: 101,
   sectionCount: 101, contentVersion: 'v1'
 };
+const MEALLI_CEVSEN = {
+  ...CEVSEN_BOOK, slug: 'mealli-cevsen-i-kebir', title: 'Mealli Cevşen-i Kebîr', contentOf: 'cevsen-i-kebir', defaultView: 'meal'
+};
 const PRAYER_BOOKS = [
   { slug: 'tesbihat', kind: 'tesbihat', unit: 'vakit', title: 'Tesbihat', sectionCount: 5, contentVersion: 'v1' }
 ];
@@ -116,12 +119,12 @@ function loadWorker() {
     }
     if (url.pathname === '/api/books/cevsen-i-kebir/package') {
       return Response.json({
-        success: true, base: CEVSEN_BOOK.slug, contentVersion: CEVSEN_BOOK.contentVersion, books: [CEVSEN_BOOK],
+        success: true, base: CEVSEN_BOOK.slug, contentVersion: CEVSEN_BOOK.contentVersion, books: [CEVSEN_BOOK, ...(state.mealliCevsen ? [MEALLI_CEVSEN] : [])],
         sections: [{ index: 101, blocks: [{ t: 'cevsen-line', arabic: 'نص', transliteration: 'Okunuş', translation: 'Kapanış Duası' }] }]
       });
     }
     if (url.pathname === '/api/books') {
-      return Response.json({ success: true, books: [...makePackage(state.listVersion).books, ...RISALE_BOOKS, CEVSEN_BOOK, ...PRAYER_BOOKS] });
+      return Response.json({ success: true, books: [...makePackage(state.listVersion).books, ...RISALE_BOOKS, CEVSEN_BOOK, ...(state.mealliCevsen ? [MEALLI_CEVSEN] : []), ...PRAYER_BOOKS] });
     }
     if (url.pathname === '/api/articles/offline') {
       return Response.json({ success: true, articles: [
@@ -296,6 +299,22 @@ test('işçi: Kur’an koleksiyonu Cevşen, Tesbihat ve tefsiri de indirir, Risa
   // Tesbihat kendiliğinden inen kitaptır (AUTO_DOWNLOADED_BOOKS): koleksiyonla birlikte silinmez.
   assert.deepEqual(Object.keys(removed.books).sort(), ['mektubat', 'sozler', 'tesbihat']);
   await assert.rejects(worker.request('/api/books/cevsen-i-kebir/sections?from=101'), /Failed to fetch/);
+});
+
+test('işçi: indirilmiş Cevşen, paketini paylaşan Mealli Cevşen eklenince bir kez yeniden iner', async () => {
+  const worker = loadWorker();
+  const downloads = () => worker.fetchLog.filter(url => url === '/api/books/cevsen-i-kebir/package').length;
+  await worker.message({ type: 'book-download', slug: 'cevsen-i-kebir' });
+  await worker.context.refreshDownloadedBooks();
+  assert.equal(downloads(), 1);
+  worker.state.mealliCevsen = true;
+  await worker.context.refreshDownloadedBooks();
+  await worker.context.refreshDownloadedBooks();
+  assert.equal(downloads(), 2);
+  worker.state.online = false;
+  assert.equal((await worker.request('/api/books/mealli-cevsen-i-kebir')).book.defaultView, 'meal');
+  const page = await worker.request('/api/books/mealli-cevsen-i-kebir/sections?from=101');
+  assert.equal(page.sections[0].blocks[0].translation, 'Kapanış Duası');
 });
 
 test('işçi: Tesbihat kitabı açılıştaki tazelemede kendiliğinden iner, bir kez iner ve internetsiz okunur', async () => {

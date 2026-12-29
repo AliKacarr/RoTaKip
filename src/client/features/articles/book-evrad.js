@@ -13,7 +13,8 @@
     const STORAGE_KEY = 'rotakip:books:evrad';
     const BESMELE = 'بسم الله الرحمن الرحيم';
     const CEVSEN_VIEWS = Object.freeze({ arapca: 'Arapça', tam: 'Okunuş ve meal' });
-    const DEFAULTS = Object.freeze({ length: 'uzun', language: 'ar', cevsen: 'arapca' });
+    const CEVSEN = 'cevsen-i-kebir';
+    const DEFAULTS = Object.freeze({ length: 'uzun', language: 'ar' });
 
     function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -42,8 +43,16 @@
         return {
             length: stored?.length === 'kisa' ? 'kisa' : DEFAULTS.length,
             language: stored?.language === 'tr' ? 'tr' : DEFAULTS.language,
-            cevsen: Object.hasOwn(CEVSEN_VIEWS, stored?.cevsen) ? stored.cevsen : DEFAULTS.cevsen
+            // Kitap başına görünüm: { <slug>: <görünüm> }. Eski kayıtta tek kitabın görünümü düz yazıydı.
+            cevsen: typeof stored?.cevsen === 'string' ? { [CEVSEN]: stored.cevsen } : { ...stored?.cevsen }
         };
+    }
+
+    // Mealli Cevşen, Cevşen'le aynı metindir; seçim yapılmadıysa okunuş ve mealle açılır.
+    function cevsenView(prefs, book) {
+        const view = prefs.cevsen[book.slug];
+        if (Object.hasOwn(CEVSEN_VIEWS, view)) return view;
+        return book.defaultView === 'meal' ? 'tam' : 'arapca';
     }
 
     function save(prefs) {
@@ -171,6 +180,6 @@
     }
 
     window.RoTaKipBookEvrad = {
-        CEVSEN_VIEWS, preferences, save, visibility, nearestVisible, needsLong, renderTesbihat, renderCevsen
+        CEVSEN_VIEWS, cevsenView, preferences, save, visibility, nearestVisible, needsLong, renderTesbihat, renderCevsen
     };
 })();
