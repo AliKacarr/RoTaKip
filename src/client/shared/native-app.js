@@ -334,21 +334,20 @@
     // ekran açılınca ve uygulamaya dönülünce okur (read). Bu yöntemleri bilmeyen eski derlemelerde tanımlanmaz.
     if (PrayerWidget && typeof PrayerWidget.zikirmatik === 'function') {
         window.RoTaKipZikirmatikWidget = {
-            // { state: JSON metni | null (hiç yazılmamış), vibration }; okunamazsa null.
+            // { state: JSON metni | null (hiç yazılmamış), fromApp }; okunamazsa null.
             async read() {
                 try {
-                    return await PrayerWidget.zikirmatik();
+                    const data = await PrayerWidget.zikirmatik();
+                    // Araç titremez; eski derlemelerde açık kalan titreşim ayarı kapatılır (yenileri bu alanı döndürmez).
+                    if (data?.vibration) PrayerWidget.saveZikirmatik({ vibration: false }).catch(() => {});
+                    return data;
                 } catch (_error) {
                     return null;
                 }
             },
             // state: localStorage'daki kaydın JSON metni. Çağrılar sırayla işlenir; araçlar hemen yeniden çizilir.
-            save(state, vibration) {
-                PrayerWidget.saveZikirmatik({ state, vibration: vibration !== false }).catch(() => {});
-            },
-            // Yalnız titreşim ayarı (sayaç kaydına dokunmaz).
-            setVibration(enabled) {
-                PrayerWidget.saveZikirmatik({ vibration: enabled === true }).catch(() => {});
+            save(state) {
+                PrayerWidget.saveZikirmatik({ state }).catch(() => {});
             },
             // Ana ekrana eklenebiliyorsa ve henüz eklenmiş bir Zikirmatik aracı yoksa true.
             async canOffer() {

@@ -24,7 +24,7 @@ function createStaticOptions(isMedia = false) {
       )) {
         res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate');
       } else if ([
-        '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf'
+        '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf', '.mp3'
       ].includes(extension)) {
         res.setHeader('Cache-Control', 'public, max-age=259200');
       } else {

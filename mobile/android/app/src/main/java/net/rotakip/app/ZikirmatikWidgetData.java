@@ -39,7 +39,6 @@ final class ZikirmatikWidgetData {
 
     private static final String PREFS = "rotakip_zikirmatik";
     private static final String KEY_STATE = "state";
-    private static final String KEY_VIBRATION = "vibration";
     // Site ortak kayda en az bir kez yazdıysa true. Değilse kayıt yalnız araçta sayılarak oluşmuştur (uygulama yeni
     // sürümde henüz açılmadan); site o zaman kendi sayacını bununla toplar, yerine koymaz.
     private static final String KEY_FROM_APP = "from_app";
@@ -102,29 +101,20 @@ final class ZikirmatikWidgetData {
     }
 
     // Sitenin gönderdiği kayıt (JSON metni) denetlenip sitedeki kurallarla düzeltilerek saklanır.
-    // Geçersizse false; vibration null ise titreşim ayarı değişmez.
-    static synchronized boolean saveRaw(Context context, String raw, Boolean vibration) {
+    // Geçersizse false.
+    static synchronized boolean saveRaw(Context context, String raw) {
         if (raw == null || raw.length() > MAX_RAW_LENGTH) return false;
         State state = new State();
         if (!parseInto(state, raw)) return false;
-        SharedPreferences.Editor editor = prefs(context).edit()
+        prefs(context).edit()
             .putString(KEY_STATE, serialize(state))
-            .putBoolean(KEY_FROM_APP, true);
-        if (vibration != null) editor.putBoolean(KEY_VIBRATION, vibration);
-        editor.apply();
+            .putBoolean(KEY_FROM_APP, true)
+            .apply();
         return true;
-    }
-
-    static synchronized void setVibration(Context context, boolean enabled) {
-        prefs(context).edit().putBoolean(KEY_VIBRATION, enabled).apply();
     }
 
     static synchronized boolean fromApp(Context context) {
         return prefs(context).getBoolean(KEY_FROM_APP, false);
-    }
-
-    static synchronized boolean vibration(Context context) {
-        return prefs(context).getBoolean(KEY_VIBRATION, true);
     }
 
     // Seçili zikri bir artırır. Hedefe ulaşıldıysa sayaç sıfırlanır, tur artar ve tamamlanan turun numarası

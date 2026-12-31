@@ -148,7 +148,7 @@ public class PrayerWidgetConfigActivity extends Activity {
                 (ZikirmatikWidgetRenderer.isMini(this, appWidgetId)
                     ? "Her dokunuş bir sayar. Zikri uygulamadan ya da aracı büyütünce çıkan oklarla değiştirebilirsiniz. "
                     : "Ortasına her dokunuş bir sayar; oklarla zikri değiştirin. ")
-                + "Sayaç uygulamadaki Zikirmatik ile ortaktır, titreşimi oradan açıp kapatabilirsiniz.");
+                + "Sayaç uygulamadaki Zikirmatik ile ortaktır.");
             return;
         }
         if (tefekkurType != null) {

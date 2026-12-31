@@ -241,7 +241,7 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- Namaz vakti aracı: açılışta vakit geçişi alarmını yeniden kurar (yerel bildirim eklentisi de ister). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Zikirmatik / tesbihat titreşimi (navigator.vibrate) -->
+    <!-- Tesbihat titreşimi (navigator.vibrate) ve "Yalnız titreşim" vakit uyarısı -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Paylaşım görseli "Galeriye kaydet" (Pictures/RoTaKip). Android 11+ kendi görsellerini izinsiz yazar. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />

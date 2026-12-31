@@ -3,13 +3,19 @@
 (function () {
     const ns = window.RoTaKipTesbihat;
     const STATE_STORAGE_KEY = 'rotakip:tefekkur-zikirmatik';
-    const VIBRATION_STORAGE_KEY = 'rotakip:tefekkur-vibration';
+    // Ses düğmesinin tercihi. Eskiden titreşim düğmesiydi; geri bildirimi kapatanların tercihi korunsun diye anahtar aynı.
+    const SOUND_STORAGE_KEY = 'rotakip:tefekkur-vibration';
+    // click: her sayım; period: tur tamamlanınca.
+    const SOUND_URLS = Object.freeze({ click: '/sounds/zikir-click.mp3', period: '/sounds/zikir-period.mp3' });
+    // Bundan geç hazır olan ses çalınmaz (yavaş bağlantıda dokunuşların sesi sonradan üst üste gelmesin).
+    const SOUND_MAX_DELAY_MS = 400;
+    // Sayım bitince ses çıkışı boşta açık kalmasın (pil).
+    const SOUND_IDLE_MS = 15000;
     // Ana ekrana ekleme önerisi kapatıldıysa '1'; öneri bu cihazda bir daha gösterilmez.
     const WIDGET_OFFER_DISMISSED_KEY = 'rotakip:zikirmatik-widget-offer-dismissed';
     const TARGETS = Object.freeze([33, 99, 100, 500, 1000, 0]);
     const CUSTOM_TEXT_MAX = 60;
-    // Serbest modda kullanıcı bir yazı girmediyse gösterilen hazır yazı.
-    const DEFAULT_CUSTOM_TEXT = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ';
+    const ARABIC_PATTERN = /[\u0600-\u06FF]/;
 
     // Henüz sunucuda zikir verisi yok; sık okunan zikirler hazır seçenek olarak sunulur.
     const PRESETS = Object.freeze([
@@ -27,7 +33,7 @@
 
     const state = {
         elements: null,
-        vibrationEnabled: true,
+        soundEnabled: true,
         preset: 'serbest',
         target: 33,
         count: 0,
@@ -73,7 +79,7 @@
             targets: Array.from(view.querySelectorAll('.tesbihat-zikir-targets [data-target]')),
             reset: document.getElementById('tesbihatZikirReset'),
             clear: document.getElementById('tesbihatZikirClear'),
-            vibration: document.getElementById('tesbihatZikirVibration'),
+            sound: document.getElementById('tesbihatZikirSound'),
             widget: document.getElementById('tesbihatZikirWidget'),
             widgetAdd: document.getElementById('tesbihatZikirWidgetAdd'),
             widgetDismiss: document.getElementById('tesbihatZikirWidgetDismiss')
@@ -157,7 +163,7 @@
         const serialized = serializeState();
         state.revision += 1;
         ns.writeStorage(STATE_STORAGE_KEY, serialized);
-        widgetBridge()?.save(serialized, state.vibrationEnabled);
+        widgetBridge()?.save(serialized);
     }
 
     // Araç, bu sürümde uygulamadaki Zikirmatik hiç açılmadan kullanıldıysa iki kayıt toplanır: ne bu cihazdaki eski
@@ -216,7 +222,7 @@
                     // Bozuk kayıt uygulanmaz; bir sonraki sayımda bu cihazdaki kayıt yazılır.
                 }
             } else {
-                bridge.save(serializeState(), state.vibrationEnabled);
+                bridge.save(serializeState());
             }
         }
         if (state.pendingPreset) selectPreset(state.pendingPreset);
@@ -254,8 +260,63 @@
         }
     }
 
-    function vibrate(pattern) {
-        if (state.vibrationEnabled && ns.canVibrate()) navigator.vibrate(pattern);
+    // Sesler Web Audio ile çalınır: hızlı sayımda gecikmez, üst üste binebilir ve açık radyoyu/videoyu durdurmaz.
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const soundFiles = {};
+    const soundBuffers = {};
+    let audioContext = null;
+    let soundIdleTimer = 0;
+
+    function loadSoundFile(name) {
+        soundFiles[name] ||= fetch(SOUND_URLS[name]).then(response => {
+            if (!response.ok) throw new Error(`Ses alınamadı (${response.status})`);
+            return response.arrayBuffer();
+        }).catch(error => {
+            // Sonraki dokunuşta yeniden denenir.
+            delete soundFiles[name];
+            throw error;
+        });
+        return soundFiles[name];
+    }
+
+    function loadSoundBuffer(name) {
+        soundBuffers[name] ||= loadSoundFile(name)
+            .then(data => new Promise((resolve, reject) => {
+                // Eski Safari yalnız geri çağırmalı biçimi bilir.
+                audioContext.decodeAudioData(data.slice(0), resolve, reject);
+            }))
+            .catch(error => {
+                delete soundBuffers[name];
+                throw error;
+            });
+        return soundBuffers[name];
+    }
+
+    // Görünüm açılınca dosyalar indirilir; ilk dokunuşun sesi beklemez.
+    function preloadSounds() {
+        if (!AudioContextClass || !state.soundEnabled) return;
+        Object.keys(SOUND_URLS).forEach(name => loadSoundFile(name).catch(() => {}));
+    }
+
+    async function playSound(name) {
+        if (!AudioContextClass || !state.soundEnabled) return;
+        const requestedAt = performance.now();
+        try {
+            // Tarayıcılar ses çıkışını ancak dokunuşla açtığı için ilk seste kurulur.
+            audioContext ||= new AudioContextClass();
+            window.clearTimeout(soundIdleTimer);
+            soundIdleTimer = window.setTimeout(() => audioContext.suspend().catch(() => {}), SOUND_IDLE_MS);
+            const resumed = audioContext.state === 'running' ? null : audioContext.resume();
+            const [buffer] = await Promise.all([loadSoundBuffer(name), resumed]);
+            if (performance.now() - requestedAt > SOUND_MAX_DELAY_MS) return;
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioContext.destination);
+            source.start();
+        } catch (error) {
+            // Ses çalınamasa da sayım yapılmıştır.
+            console.warn('Zikirmatik sesi çalınamadı:', error);
+        }
     }
 
     function renderPresets() {
@@ -276,8 +337,8 @@
             ? 'Serbest zikir'
             : `${preset.key === dailyPresetKey() ? 'Günün zikri: ' : ''}${preset.label}`;
         const isFree = preset.key === 'serbest';
-        const text = isFree ? (state.customText || DEFAULT_CUSTOM_TEXT) : preset.arabic;
-        const isArabicText = !isFree || /[\u0600-\u06FF]/.test(text);
+        const text = isFree ? state.customText : preset.arabic;
+        const isArabicText = !isFree || ARABIC_PATTERN.test(text);
         elements.arabic.textContent = text;
         elements.arabic.hidden = !text || state.editing;
         elements.arabic.lang = isArabicText ? 'ar' : 'tr';
@@ -286,8 +347,12 @@
         elements.edit.hidden = !isFree;
         elements.input.hidden = !(isFree && state.editing);
         elements.edit.classList.toggle('is-editing', state.editing);
-        elements.edit.setAttribute('aria-label', state.editing ? 'Zikir yazısını kaydet' : 'Zikir yazısını düzenle');
-        elements.edit.title = state.editing ? 'Kaydet' : 'Zikir yazısını düzenle';
+        // Yazı girilmemişse düğme "Zikrinizi yazın" yazılı geniş alandır; yazı varsa yanında yalnız kalem durur.
+        const isEmpty = isFree && !text && !state.editing;
+        const editLabel = state.editing ? 'Zikir yazısını kaydet' : isEmpty ? 'Zikrinizi yazın' : 'Zikir yazısını düzenle';
+        elements.edit.classList.toggle('is-empty', isEmpty);
+        elements.edit.setAttribute('aria-label', editLabel);
+        elements.edit.title = editLabel;
         elements.edit.firstElementChild.className = state.editing ? 'fa-solid fa-check' : 'fa-solid fa-pen';
         elements.presets.querySelectorAll('[data-preset]').forEach(button => {
             const active = button.dataset.preset === state.preset;
@@ -311,10 +376,10 @@
             ? `Sayaç: ${state.count} / ${state.target}, ${state.laps} tur. Saymak için dokunun.`
             : `Sayaç: ${state.count}. Saymak için dokunun.`);
 
-        elements.vibration.hidden = !ns.canVibrate();
-        elements.vibration.setAttribute('aria-pressed', String(state.vibrationEnabled));
-        elements.vibration.classList.toggle('is-off', !state.vibrationEnabled);
-        elements.vibration.title = state.vibrationEnabled ? 'Titreşim açık' : 'Titreşim kapalı';
+        elements.sound.hidden = !AudioContextClass;
+        elements.sound.setAttribute('aria-pressed', String(state.soundEnabled));
+        elements.sound.classList.toggle('is-off', !state.soundEnabled);
+        elements.sound.title = state.soundEnabled ? 'Ses açık' : 'Ses kapalı';
     }
 
     // Alt menü ekranın altındaki çubuk olduğunda (telefon/tablet) kart, menünün hemen üstüne kadar uzar:
@@ -361,11 +426,11 @@
         if (state.target > 0 && state.count >= state.target) {
             state.count = 0;
             state.laps += 1;
-            vibrate([60, 80, 60]);
+            playSound('period');
             pulse('is-lap');
             ns.toast(`${state.laps}. tur tamamlandı`);
         } else {
-            vibrate(12);
+            playSound('click');
             pulse('is-pulsing');
         }
         saveState();
@@ -379,7 +444,7 @@
             return;
         }
         state.count = 0;
-        vibrate(8);
+        playSound('click');
         saveState();
         render();
     }
@@ -403,11 +468,18 @@
         render();
     }
 
-    // Serbest modda sayaç kartındaki yazı, kalem ikonuyla yerinde düzenlenir (Arapça ya da Türkçe olabilir).
+    // Arapça yazılırken mushaf hattı, Türkçe yazıda ve örnek metinde sayfanın yazı tipi kullanılır.
+    function updateInputFont() {
+        const { input } = state.elements;
+        input.classList.toggle('is-latin', !ARABIC_PATTERN.test(input.value));
+    }
+
+    // Serbest modda sayaç kartındaki yazı yerinde düzenlenir (Arapça ya da Türkçe olabilir).
     function startEdit() {
         const { input } = state.elements;
         state.editing = true;
         input.value = state.customText;
+        updateInputFont();
         render();
         input.focus({ preventScroll: true });
         input.select();
@@ -447,7 +519,7 @@
     }
 
     function bindEvents() {
-        const { card, presets, targets, reset: resetButton, clear: clearButton, vibration, edit, input, widget, widgetAdd, widgetDismiss } = state.elements;
+        const { card, presets, targets, reset: resetButton, clear: clearButton, sound, edit, input, widget, widgetAdd, widgetDismiss } = state.elements;
         // Kartın her yeri sayar; halka düğmesinin tıklaması (klavye dahil) karta kabarcıklanır, tek sayılır.
         card.addEventListener('click', increment);
         // Düzenleme düğmesi ve yazı kutusu kartın içinde; tıklamaları sayaca eklenmemeli.
@@ -463,6 +535,7 @@
         widget?.addEventListener('click', event => event.stopPropagation());
         widgetAdd?.addEventListener('click', pinWidget);
         widgetDismiss?.addEventListener('click', dismissWidgetOffer);
+        input.addEventListener('input', updateInputFont);
         input.addEventListener('blur', () => finishEdit(true));
         input.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
@@ -482,13 +555,11 @@
         });
         resetButton.addEventListener('click', reset);
         clearButton.addEventListener('click', clearAll);
-        vibration.addEventListener('click', () => {
-            state.vibrationEnabled = !state.vibrationEnabled;
-            ns.writeStorage(VIBRATION_STORAGE_KEY, state.vibrationEnabled ? 'on' : 'off');
-            // Ana ekran aracı da bu ayara uyar.
-            widgetBridge()?.setVibration(state.vibrationEnabled);
+        sound.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            ns.writeStorage(SOUND_STORAGE_KEY, state.soundEnabled ? 'on' : 'off');
             render();
-            vibrate(20);
+            playSound('click');
         });
         // Ana ekrandan uygulamaya dönülünce araçta sayılanlar ekrana gelir; araç eklendiyse öneri gizlenir.
         if (widgetBridge()) {
@@ -503,7 +574,7 @@
     ns.zikirmatik = {
         init() {
             state.elements = queryElements();
-            state.vibrationEnabled = ns.readStorage(VIBRATION_STORAGE_KEY) !== 'off';
+            state.soundEnabled = ns.readStorage(SOUND_STORAGE_KEY) !== 'off';
             loadState();
             renderPresets();
             bindEvents();
@@ -519,6 +590,7 @@
                 else selectPreset(dailyPresetKey());
             }
             render();
+            preloadSounds();
             // Görünüm açılırken yerleşim oturduktan sonra ölçülür.
             fitCard();
             window.requestAnimationFrame(fitCard);

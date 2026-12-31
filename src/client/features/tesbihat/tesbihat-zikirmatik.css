@@ -59,20 +59,28 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Zikir yazısı ve yanındaki kalem; Serbest'te yazı yokken "Zikrinizi yazın" alanı, düzenlerken yazı kutusu. */
+.tesbihat-tool-page .tesbihat-zikir-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    /* Zikirler arasında geçişte ve düzenlerken kart yüksekliği değişmesin. */
+    min-height: var(--zikir-text-height);
+    /* "Zikrinizi yazın" alanı ile yazı kutusu aynı ölçüdedir; dokununca yalnız içi değişir. */
+    --zikir-field-width: 300px;
+    --zikir-field-height: 48px;
+}
+
 .tesbihat-tool-page .tesbihat-zikir-arabic {
+    min-width: 0;
     margin: 0;
     color: var(--section-dark);
     font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
     font-size: 34px;
     line-height: 1.6;
     text-align: center;
-    /* Zikirler arasında geçişte kart yüksekliği değişmesin: yazı alanı hep en az iki satır yüksekliğinde. */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-height: var(--zikir-text-height);
-    padding: 0 30px;
 }
 
 .tesbihat-tool-page .tesbihat-zikir-arabic[hidden] {
@@ -88,12 +96,11 @@
 }
 
 .tesbihat-tool-page .tesbihat-zikir-edit {
-    position: absolute;
-    top: 12px;
-    right: 12px;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     width: 38px;
     height: 38px;
     padding: 0;
@@ -105,7 +112,28 @@
     cursor: pointer;
 }
 
+.tesbihat-tool-page .tesbihat-zikir-edit span {
+    display: none;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-edit.is-empty {
+    flex: 0 1 var(--zikir-field-width);
+    height: var(--zikir-field-height);
+    padding: 0 14px;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--section-color) 55%, #fff);
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-edit.is-empty span {
+    display: inline;
+}
+
+/* Onay düğmesi yazı kutusunun içinde, sağ uçta durur (10px ara + 38px düğme + 5px kenar payı). */
 .tesbihat-tool-page .tesbihat-zikir-edit.is-editing {
+    margin: 0 5px 0 -53px;
     border-color: var(--section-color);
     color: #fff;
     background: var(--section-color);
@@ -113,11 +141,12 @@
 
 .tesbihat-tool-page .tesbihat-zikir-input {
     box-sizing: border-box;
-    width: 100%;
-    height: var(--zikir-text-height);
-    padding: 0 50px;
+    flex: 0 1 var(--zikir-field-width);
+    min-width: 0;
+    height: var(--zikir-field-height);
+    padding: 0 48px;
     border: 1.5px dashed color-mix(in srgb, var(--section-color) 55%, #fff);
-    border-radius: 16px;
+    border-radius: 999px;
     color: var(--section-dark);
     background: #fff;
     font-family: "KFGQPC Uthman Taha Naskh", "Amiri", "Noto Naskh Arabic", serif;
@@ -127,6 +156,16 @@
     user-select: text;
     -webkit-user-select: text;
     cursor: text;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-input.is-latin {
+    font-family: inherit;
+    font-size: 17px;
+}
+
+.tesbihat-tool-page .tesbihat-zikir-input::placeholder {
+    color: var(--tf-muted);
+    opacity: 0.8;
 }
 
 .tesbihat-tool-page .tesbihat-zikir-input:focus {

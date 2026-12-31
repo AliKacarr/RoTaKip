@@ -157,7 +157,7 @@ public class PrayerWidgetPlugin extends Plugin {
         call.resolve();
     }
 
-    // → { state: JSON metni | null (hiç yazılmamış), fromApp, vibration }. state null ise site kendi kaydını yazar;
+    // → { state: JSON metni | null (hiç yazılmamış), fromApp }. state null ise site kendi kaydını yazar;
     // fromApp false ise kayıt yalnız araçta sayılarak oluşmuştur, site kendi sayacıyla toplar.
     @PluginMethod
     public void zikirmatik(PluginCall call) {
@@ -165,22 +165,14 @@ public class PrayerWidgetPlugin extends Plugin {
         String state = ZikirmatikWidgetData.rawState(getContext());
         result.put("state", state == null ? JSObject.NULL : state);
         result.put("fromApp", ZikirmatikWidgetData.fromApp(getContext()));
-        result.put("vibration", ZikirmatikWidgetData.vibration(getContext()));
         call.resolve(result);
     }
 
-    // { state: JSON metni (sitedeki localStorage kaydı), vibration? }: ortak sayaç yazılır, araçlar yeniden çizilir.
-    // state verilmezse yalnız titreşim ayarı değişir (sayaç okunurken titreşim düğmesine basılırsa eski sayaç yazılmasın).
+    // { state: JSON metni (sitedeki localStorage kaydı) }: ortak sayaç yazılır, araçlar yeniden çizilir.
     @PluginMethod
     public void saveZikirmatik(PluginCall call) {
         String state = call.getString("state");
-        Boolean vibration = call.getBoolean("vibration");
-        if (state == null && vibration != null) {
-            ZikirmatikWidgetData.setVibration(getContext(), vibration);
-            call.resolve();
-            return;
-        }
-        if (!ZikirmatikWidgetData.saveRaw(getContext(), state, vibration)) {
+        if (!ZikirmatikWidgetData.saveRaw(getContext(), state)) {
             call.reject("Geçersiz zikirmatik verisi");
             return;
         }

@@ -256,7 +256,7 @@
           <p id="tesbihatZikirSubtitle">Serbest zikir</p>
         </div>
         <div class="tesbihat-tool-actions" role="group" aria-label="Zikirmatik ayarları">
-          <button type="button" id="tesbihatZikirVibration" aria-pressed="true" aria-label="Titreşim" title="Titreşim" hidden><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></button>
+          <button type="button" id="tesbihatZikirSound" aria-pressed="true" aria-label="Ses" title="Ses" hidden><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
           <button type="button" id="tesbihatZikirClear" aria-label="Tümünü sil" title="Tümünü sil"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
           <button type="button" id="tesbihatZikirReset" aria-label="Sayacı sıfırla" title="Sayacı sıfırla"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
         </div>
@@ -274,10 +274,12 @@
       </div>
 
       <div class="tesbihat-zikir-card">
-        <p id="tesbihatZikirArabic" class="tesbihat-zikir-arabic" lang="ar" dir="rtl" hidden></p>
-        <input type="text" id="tesbihatZikirInput" class="tesbihat-zikir-input" maxlength="60" dir="auto" aria-label="Zikir yazısı" autocomplete="off" hidden>
-        <button type="button" id="tesbihatZikirEdit" class="tesbihat-zikir-edit" aria-label="Zikir yazısını düzenle" title="Zikir yazısını düzenle" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-        
+        <div class="tesbihat-zikir-text">
+          <p id="tesbihatZikirArabic" class="tesbihat-zikir-arabic" lang="ar" dir="rtl" hidden></p>
+          <input type="text" id="tesbihatZikirInput" class="tesbihat-zikir-input" maxlength="60" dir="auto" placeholder="Örn. Yâ Şâfî, Salavat" aria-label="Zikir yazısı" autocomplete="off" enterkeyhint="done" hidden>
+          <button type="button" id="tesbihatZikirEdit" class="tesbihat-zikir-edit" hidden><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Zikrinizi yazın</span></button>
+        </div>
+
         <button type="button" id="tesbihatZikirTap" class="tesbihat-zikir-ring">
           <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
             <circle class="tesbihat-zikir-ring-track" cx="60" cy="60" r="54" />

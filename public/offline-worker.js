@@ -70,6 +70,8 @@ const ARTICLE_READER_FONTS = ['latin-400', 'latin-ext-400', 'latin-700', 'latin-
   .map(variant => `/fonts/share/lora-${variant}.woff2`);
 // Arapça metinlerin mushaf hattı (Aşr-ı Şerifler, Tesbihat, Tefekkür, Kitaplık); hiç açılmamış sayfada da hazır olsun.
 const ARABIC_FONT = '/fonts/uthman-taha-naskh-regular.ttf';
+// Zikirmatik'in sayım ve tur sesleri (tesbihat-zikirmatik.js SOUND_URLS).
+const ZIKIR_SOUNDS = ['/sounds/zikir-click.mp3', '/sounds/zikir-period.mp3'];
 // prayer-schedule.js ile aynı adres biçimi; ay boyu vakitler internetsiz de kullanılabilsin diye 31 gün istenir.
 const prayerTimesUrl = locationId => `/api/prayer-times?locationId=${encodeURIComponent(locationId)}&days=31`;
 // Tesbihat › İmsakiye ile aynı adres biçimi (tesbihat-imsakiye.js `loadMonth`): bu ayın tablosu internetsiz de açılsın.
@@ -116,6 +118,7 @@ const AUTO_DOWNLOADED_BOOKS = ['tesbihat'];
 const CACHE_FIRST_PATTERNS = [
   /^\/quotes\//,
   /^\/images\//,
+  /^\/sounds\//,
   // Paylaşım görseli yazı tipleri (fonts/share) ve Arapça yazı tipi; kullanıldıkça saklanır.
   /^\/fonts\//
 ];
@@ -979,6 +982,7 @@ async function warmOfflineContent({ prayerLocationId } = {}) {
     cacheIfMissing(ARTICLE_FALLBACK_IMAGE),
     ...ARTICLE_READER_FONTS.map(url => cacheIfMissing(url)),
     cacheIfMissing(ARABIC_FONT),
+    ...ZIKIR_SOUNDS.map(url => cacheIfMissing(url)),
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerTimesUrl(locationId)) : null,
     Number.isInteger(locationId) && locationId > 0 ? refresh(prayerMonthUrl(locationId, istanbulMonthKey())) : null,
     cacheFonts()
