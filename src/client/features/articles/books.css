@@ -1200,6 +1200,15 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   display: none;
 }
 
+/* Fihristte başlığın sayfa numarası başlığın sonunda durur (book-risale.js placePageRef). */
+.book-page-ref {
+  display: none;
+}
+
+.library-reader [data-page-ref]::after {
+  content: " " attr(data-page-ref);
+}
+
 .book-footnote-original:has([data-book-mark]) {
   display: inline;
 }

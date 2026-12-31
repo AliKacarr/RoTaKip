@@ -47,6 +47,20 @@ test('Satır içi hâşiye işareti eski metin konumlarını kaydırmaz, alınt�
   assert.equal(renderer.selectionParts(node, 12, 'çıklama').length, 0);
 });
 
+test('Fihrist sayfa numarası yalnızca başlık + numara kalıbında başlığa taşınır', () => {
+  const ref = (previous, block) => renderer.pageRefLength(previous, block);
+  const heading = { t: 'h', text: 'OTUZBİRİNCİ SÖZ:' };
+  assert.equal(ref(heading, { t: 'ar', text: '616 سُبْحَانَ' }), 3);
+  assert.equal(ref(heading, { t: 'p', text: '6 Hazret-i Yunus' }), 1);
+  assert.equal(ref({ t: 'p', text: 'Birinci Mebhas:' }, { t: 'ar', text: '288 اِنَّمَا' }), 3);
+  // Sıra numarası, tarih ve düz cümle devamı yerinde kalır.
+  assert.equal(ref({ t: 'p', text: 'Mesela:' }, { t: 'ar', text: '1- لَا حَوْلَ' }), 0);
+  assert.equal(ref({ t: 'p', text: 'değiştirilmez.' }, { t: 'ar', text: '5 مَنْ اٰمَنَ' }), 0);
+  assert.equal(ref({ t: 'p', text: '(5 Şubat' }, { t: 'ar', text: '1934) بِاسْمِهٖ' }), 0);
+  assert.equal(ref({ t: 'p', text: 'Şöyle ki:' }, { t: 'p', text: '3 kişi geldi' }), 0);
+  assert.equal(ref(undefined, { t: 'ar', text: '616 سُبْحَانَ' }), 0);
+});
+
 test('Ek açıklama blok sonuna bağlanır, panelde kaynağı belirtilir ve metin olarak çizilir', () => {
   const text = 'Bir başlık';
   const note = { start: text.length, end: text.length, text: 'Bir <örnek>', label: '4', credit: 'Kaynak' };

@@ -120,6 +120,13 @@ body.rk-sheet-open {
   opacity: 0;
 }
 
+/* Büyük içerik gizliyken yerleşir ve çizilir; sınıf kalkınca opaklıkla belirir (bottom-sheet.js reveal). */
+.rk-sheet.is-filling .rk-sheet-body {
+  opacity: 0;
+  transition: none;
+  will-change: opacity;
+}
+
 /* Açıldıktan sonra gelen içerik: panel yeni boyuna geçerken gizli, sonra opaklıkla belirir
    (bottom-sheet.js markEntering/revealEntering). Geçiş sırasında kaydırma çubuğu görünmesin. */
 .rk-sheet.is-resizing .rk-sheet-body {

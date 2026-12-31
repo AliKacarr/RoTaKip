@@ -87,6 +87,33 @@
         return root;
     }
 
+    // Fihrist sayfalarında başlığın sayfa numarası, kaynakta alttaki bloğun başına düşmüştür
+    // ("OTUZBİRİNCİ SÖZ:" / "616 سُبْحَانَ…"). Yalnız "başlık + sayfa numarası" kalıbı tanınır.
+    function pageRefLength(previous, block) {
+        if (!previous || !['p', 'ar'].includes(block.t)) return 0;
+        const label = previous.t === 'h' || (previous.t === 'p' && block.t === 'ar' && /:\s*$/.test(previous.text));
+        return label ? /^\d{1,3}(?=\s+\S)/.exec(block.text)?.[0].length || 0 : 0;
+    }
+
+    // Numara başlığın sonunda CSS ile çizilir, yerinde ise gizlenir: metin konumları (vurgu, not) değişmez.
+    function placePageRef(previousNode, node, previous, block) {
+        const length = pageRefLength(previous, block);
+        if (!length) return;
+        let parent = node;
+        while (parent.firstChild?.firstChild) parent = parent.firstChild;
+        const text = parent.firstChild;
+        if (!text || text.textContent.slice(0, length) !== block.text.slice(0, length)) return;
+        const rest = text.textContent.slice(length);
+        const hidden = document.createElement('span');
+        hidden.className = 'book-page-ref';
+        hidden.textContent = block.text.slice(0, length);
+        parent.insertBefore(hidden, text);
+        text.textContent = rest;
+        const target = previousNode.classList.contains('book-risale-block') ? previousNode.lastElementChild : previousNode;
+        target.dataset.pageRef = hidden.textContent;
+        ranges.set(node, [{ start: 0, end: length }, ...(ranges.get(node) || [])]);
+    }
+
     // DOM Range görünmeyen metni de içerir. Seçimi özgün ofsetlerle ayrı parçalara böl.
     function selectionParts(block, start, value) {
         const notes = ranges.get(block);
@@ -149,5 +176,5 @@
         }
     }
 
-    window.RoTaKipBookRisale = { render, selectionParts, open };
+    window.RoTaKipBookRisale = { render, pageRefLength, placePageRef, selectionParts, open };
 })();

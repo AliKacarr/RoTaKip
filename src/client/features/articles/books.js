@@ -862,9 +862,9 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             try {
                 const books = (await this.loadList()).filter(collection.match);
                 if (this.openSheet !== sheet) return;
-                sheet.body.replaceChildren(books.length
+                sheet.reveal(() => sheet.body.replaceChildren(books.length
                     ? this.createTileGrid(books)
-                    : el('p', 'articles-status', 'Bu koleksiyonda henüz kitap yok.'));
+                    : el('p', 'articles-status', 'Bu koleksiyonda henüz kitap yok.')));
             } catch (_error) {
                 if (this.openSheet !== sheet) return;
                 const retry = this.retryBox('Kitaplar yüklenemedi.', () => this.loadCollectionBooks(collection, sheet));
@@ -1486,7 +1486,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             } else if (book.kind === 'evrad') {
                 evrad.renderEvrad(page, section, { book, prefs: this.evrad, appendArabic, appendMixedText });
             } else {
-                (section.blocks || []).forEach((block, index) => {
+                let previousNode = null;
+                (section.blocks || []).forEach((block, index, blocks) => {
                     let node;
                     const layout = book.kind === 'risale' && section.risaleLayout?.[index];
                     if (layout && window.RoTaKipBookRisale) {
@@ -1511,6 +1512,10 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                     }
                     node.dataset.block = String(index);
                     page.appendChild(node);
+                    if (book.kind === 'risale' && previousNode) {
+                        window.RoTaKipBookRisale?.placePageRef(previousNode, node, blocks[index - 1], block);
+                    }
+                    previousNode = node;
                 });
             }
             if (!section.blocks?.length) {
@@ -1733,7 +1738,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                     appendMixedText(node, paragraph);
                     fragment.appendChild(node);
                 }
-                text.replaceChildren(fragment);
+                sheet.reveal(() => text.replaceChildren(fragment));
                 text.removeAttribute('aria-busy');
             } catch (error) {
                 if (sheet !== this.openSheet || !text.contains(loader)) return;

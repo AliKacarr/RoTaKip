@@ -918,6 +918,9 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(tools, /present\(drawer\);\s*drawer\.open\(\)/);
   assert.match(books, /this\.openLibrarySheet\(\{\s*title: collection\.title,[\s\S]*?className: 'library-collection-sheet',\s*onOpened: sheet => this\.fillCollectionSheet\(collection, sheet\)/);
   assert.match(styles, /\.library-collection-sheet\s*\{[^}]*height: min\(78dvh, 640px\);/);
+  // Kitaplar gizliyken yerleşir, belirme ondan sonra başlar; yoksa kare atlar ve panel titrer gibi görünür.
+  assert.match(books, /sheet\.reveal\(\(\) => sheet\.body\.replaceChildren\(books\.length/);
+  assert.match(readClient('shared/bottom-sheet.js'), /reveal\(\(\) => options\.onOpened\(api\)\)/);
   assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet, \{ stepBack: true \}\)/);
   assert.match(tools, /library\.trackSheet\(sheet\)/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);

@@ -5,6 +5,7 @@
  * Üstten açılan panellerde placement: 'top' sürükleme yönünü tersine çevirir.
  *   const sheet = window.RoTaKipBottomSheet.open({ title, subtitle, content, className, backdropClassName, onOpened, onClose });
  *   sheet.body   // içerik kapsayıcısı
+ *   sheet.reveal(() => sheet.body.replaceChildren(list))   // büyük içeriği gizliyken yerleştirir, hazır olunca belirtir
  *   sheet.close()
  */
 (function initializeBottomSheet() {
@@ -74,11 +75,27 @@
 
     let closed = false;
     let openingTimer = 0;
+    let fillGeneration = 0;
     const api = {
       element: sheet,
       body,
+      reveal,
       close
     };
+
+    // Büyük içerik (kitap listesi…) yerleşirken tarayıcı bir an takılır. Belirme aynı anda başlarsa kare atlar
+    // ve panel titrer gibi görünür: içerik önce gizliyken yerleşip çizilir, opaklık geçişi ondan sonra başlar.
+    function reveal(update) {
+      const generation = ++fillGeneration;
+      sheet.classList.add('is-filling');
+      try {
+        update();
+      } finally {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          if (generation === fillGeneration) sheet.classList.remove('is-filling');
+        }));
+      }
+    }
 
     function onKeyDown(event) {
       if (event.defaultPrevented || openSheets[openSheets.length - 1] !== api) return;
@@ -312,7 +329,7 @@
       sheet.removeEventListener('transitionend', onOpenTransitionEnd);
       window.clearTimeout(openingTimer);
       sheet.classList.add('is-ready');
-      if (typeof options.onOpened === 'function') options.onOpened(api);
+      if (typeof options.onOpened === 'function') reveal(() => options.onOpened(api));
     }
 
     function onOpenTransitionEnd(event) {
