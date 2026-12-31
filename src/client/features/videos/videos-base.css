@@ -384,6 +384,37 @@
   font-weight: 600;
 }
 
+/* "Tümünü seç" dolu kırmızı, "Tümünü kaldır" (.is-clear) sade gri; yazı değişince genişlik oynamaz. */
+.videos .videos-channel-toggle-all {
+  flex: 0 0 auto;
+  min-width: 128px;
+  height: 40px;
+  margin-right: 8px;
+  padding: 0 14px;
+  border: 1.5px solid var(--videos-accent);
+  border-radius: 20px;
+  background: var(--videos-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.videos .videos-channel-toggle-all:hover {
+  background: color-mix(in srgb, var(--videos-accent) 88%, #000);
+}
+
+.videos .videos-channel-toggle-all.is-clear {
+  border-color: color-mix(in srgb, var(--videos-text) 25%, transparent);
+  background: var(--videos-surface);
+  color: var(--videos-text);
+}
+
+.videos .videos-channel-toggle-all.is-clear:hover {
+  background: color-mix(in srgb, var(--videos-text) 8%, var(--videos-surface));
+}
+
 .videos-avatar-all {
   display: grid;
   place-items: center;
@@ -398,6 +429,7 @@
 .videos .videos-channel-select:focus-visible,
 .videos .videos-channel-option:focus-visible,
 .videos .videos-channel-check:focus-visible,
+.videos .videos-channel-toggle-all:focus-visible,
 .videos .videos-channel-cancel:focus-visible,
 .videos .videos-channel-save:focus-visible,
 .videos-subscribe:focus-visible {

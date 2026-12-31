@@ -339,8 +339,11 @@
             if (!menu) return;
             menu.querySelectorAll('[data-channel-toggle]').forEach(check => {
                 const state = this.draftState(check.dataset.channelToggle);
-                check.setAttribute('aria-checked', state);
-                if (!check.dataset.channelToggle) check.setAttribute('aria-label', state === 'true' ? 'Tüm seçimleri kaldır' : 'Tüm kanalları seç');
+                // "Tümü" satırında onay kutusu yerine ne yapacağını yazan düğme durur.
+                if (!check.dataset.channelToggle) {
+                    check.textContent = state === 'true' ? 'Tümünü kaldır' : 'Tümünü seç';
+                    check.classList.toggle('is-clear', state === 'true');
+                } else check.setAttribute('aria-checked', state);
             });
             const save = menu.querySelector('[data-channel-save]');
             if (save) save.disabled = !this.channelDraft.size || this.draftKey() === this.channelId;
@@ -369,11 +372,13 @@
 
         fillChannelMenu() {
             // Kanal satırı: satır düğmesi de sağdaki onay kutusu da taslağa ekleyip çıkarır; Kaydet uygular.
+            // "Tümü" satırının sağında "Tümünü seç" / "Tümünü kaldır" düğmesi vardır (yazısı: syncChannelDraft).
             const option = (id, name, avatar) => {
                 const selected = this.isChannelSelected(id, this.channelIds);
-                const checked = this.draftState(id);
-                const label = id ? `${name} seçime ekle` : 'Tüm kanalları seç';
-                return `<div class="videos-channel-item${id ? '' : ' videos-channel-item-all'}" role="presentation"><button type="button" role="option" class="videos-channel-option${selected ? ' is-selected' : ''}" data-channel-filter="${ns.escape(id)}" aria-selected="${selected ? 'true' : 'false'}">${avatar}<span class="videos-channel-option-name">${ns.escape(name)}</span></button><button type="button" class="videos-channel-check" role="checkbox" data-channel-toggle="${ns.escape(id)}" aria-checked="${checked}" aria-label="${ns.escape(label)}"><i class="fa-regular fa-square" aria-hidden="true"></i><i class="fa-solid fa-square-check" aria-hidden="true"></i></button></div>`;
+                const toggle = id
+                    ? `<button type="button" class="videos-channel-check" role="checkbox" data-channel-toggle="${ns.escape(id)}" aria-checked="${this.draftState(id)}" aria-label="${ns.escape(`${name} seçime ekle`)}"><i class="fa-regular fa-square" aria-hidden="true"></i><i class="fa-solid fa-square-check" aria-hidden="true"></i></button>`
+                    : '<button type="button" class="videos-channel-toggle-all" data-channel-toggle=""></button>';
+                return `<div class="videos-channel-item${id ? '' : ' videos-channel-item-all'}" role="presentation"><button type="button" role="option" class="videos-channel-option${selected ? ' is-selected' : ''}" data-channel-filter="${ns.escape(id)}" aria-selected="${selected ? 'true' : 'false'}">${avatar}<span class="videos-channel-option-name">${ns.escape(name)}</span></button>${toggle}</div>`;
             };
             const channelOptions = channels => channels
                 .map(channel => option(channel.id, ns.channelHandleLabel(channel.id, channel.name), ns.avatarHtml(channel.id, channel.name, 'videos-avatar-sm')))
