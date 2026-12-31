@@ -249,13 +249,16 @@ test('Risale lügati bir kez alınır, bütün başlıklar ve diğer yazımlar k
     ['umumî', 'umûmî'], ['daimî', 'dâimî'], ['şuunatına', 'şuûn'], ['surenin', 'sûre'],
     ['fehim', 'fehm'], ['fehîm', 'fehîm'], ['bidat', 'bid’a'], ['bîdâd', 'bîdâd'],
     ['âlemîn', 'âlemîn'], ['âlemin', 'âlem'], ['dâhî', 'dâhî'], ['hasta', 'hasta'],
-    ['عَدَاوَت', 'adâvet'], ['لسان حال', 'lisan-ı hâl'], ['حکیم', 'hakîm'], ['حاكم', 'hâkim']
+    ['عَدَاوَت', 'adâvet'], ['لسان حال', 'lisan-ı hâl'], ['حکیم', 'hakîm'], ['حاكم', 'hâkim'],
+    ['mehdi', 'mehdî'], ['safi', 'sâfî'], ['ümmiler', 'ümmî'], ['hususi', 'hususî'], ['tabına', 'tab'],
+    ['def’ine', 'def'], ['sâmi’lerin', 'sâmi'], ['evvelinde', 'evvel']
   ]) {
     assert.equal(glossary.lookup(word), true, word);
     assert.equal(find('title').textContent, expected, word);
   }
   for (const word of ['benim', 'beni', 'birinci', 'hakim', 'edip', 'yakın', 'süre', 'عالم', 'ملك',
-    'dahi', 'ali', 'su', 'yedi', 'yediye', 'adlı', 'zira', 'amma', 'atan', 'suriye']) {
+    'dahi', 'ali', 'su', 'yedi', 'yediye', 'adlı', 'zira', 'amma', 'atan', 'suriye',
+    'bazı', 'barla', 'hurma', 'aman', 'nemli', 'benden', 'hemen', 'kale', 'aynı', 'yarın', 'samimi']) {
     assert.equal(glossary.lookup(word, { silent: true }), false, word);
   }
   glossary.lookup('adâvet');

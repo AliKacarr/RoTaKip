@@ -40,7 +40,7 @@ function buildGlossary() {
   const source = {
     name: 'TurkOpenDataOrg / Ottoman2Turkish_dictionary',
     url: 'https://huggingface.co/datasets/TurkOpenDataOrg/Ottoman2Turkish_dictionary/tree/f8f1d49517592ba9435a461984e06662cd42ab34',
-    notice: 'RoTaKip, külliyata göre maddeleri seçti, yazım ve anlamları düzenledi. Yeni kelime ve terkip açıklamalarını RoTaKip hazırladı.',
+    notice: 'RoTaKip, külliyata göre maddeleri seçti, yazım ve anlamları düzenledi, yeni kelime ve terkipler ekledi.',
     frequencySource: {
       name: 'Ali Tekdemir / Risale-i Nur Kelime Frekansı',
       url: 'https://github.com/alitekdemir/Risale-i-Nur-Kelime-Frekans/tree/7a6617a4953bd553504e00ff9ffdcde4e2a9764e',

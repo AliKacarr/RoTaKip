@@ -10,10 +10,15 @@
         'âdem', 'âdet', 'âlem', 'sûre', 'yakîn', 'hayâ', 'cihât', 'şehîr', 'sânî',
         'âl', 'âlî', 'dâhî', 'dâr', 'hâlî', 'nâs', 'nâr', 'kâr', 'âb', 'sû', 'hû', 'cây',
         'benî', 'zîr', 'âmm', 'atâ', 'âlemîn', 'muhakkikîn', 'müslimîn', 'yakînî', 'surî',
-        'âyâ', 'asâ', 'fehîm', 'îma'
+        'âyâ', 'asâ', 'fehîm', 'îma', 'sâmi', 'yâr', 'râz', 'âmâ', 'hûr', 'sâtı', 'çâr', 'pîr',
+        'fâsıl', 'şefî', 'dâd', 'dâhiye', 'def’î', 'zıllî', 'evvelîn', 'mükellefîn', 'bâr', 'bâz', 'alâ'
     ]);
     // "yedi", "adlı", "inse" gibi sözcükler kısa köklerin çekimi sayılmasın.
-    const EXACT_FORMS = new Set(['yed', 'adl', 'ins', 'hat']);
+    const EXACT_FORMS = new Set([
+        'yed', 'adl', 'ins', 'hat', 'ayn', 'ber', 'bende', 'heme', 'kal', 'dem', 'tab', 'cûd', 'avn',
+        'sur', 'kut', 'sad', 'asm', 'ekl', 'elf', 'hayt', 'kalen', 'fevz', 'fer', 'ind', 'neml', 'teşri',
+        'keş', 'kayser', 'atid', 'ser', 'add'
+    ]);
     const GLOSSARY_URL = '/api/books/glossary/risale';
     let basic;
     let risale;
@@ -60,6 +65,8 @@
             for (const { word } of data.entries) {
                 if (!word.endsWith('î')) continue;
                 const id = simplify(key(word));
+                // Şapkasız yazılışı açıkça verilen madde (safi, ümmi) korunur.
+                if (index.get(id)?.aliases?.includes(id)) continue;
                 if (index.has(id.slice(0, -1)) && index.get(id)?.word === word) index.delete(id);
             }
         } else {
