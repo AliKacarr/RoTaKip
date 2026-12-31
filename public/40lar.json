@@ -1,0 +1,716 @@
+{
+  "guncelleme": "2026-12-30",
+  "seriler": {
+    "40-hadis": {
+      "baslik": "40 Hadis",
+      "kanalAdi": "Bekir Develi",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "XJzteueLxCY",
+          "baslik": "Hadislerin Efendimiz'i (a.s.m.) Tanımadaki Rolü",
+          "konu": "Kırk hadis geleneği ve sünnetin hayatımızdaki yeri",
+          "sureSaniye": 1609
+        },
+        {
+          "no": 2,
+          "videoId": "E81hVBaCmXM",
+          "baslik": "Hadisleri Hayatımızın Bir Parçası Yapmak",
+          "konu": "Günlük işleri kulluk niyetiyle ibadete dönüştürmek",
+          "sureSaniye": 1292
+        },
+        {
+          "no": 3,
+          "videoId": "e-4_URhew4g",
+          "baslik": "Bir Hadisi Başkasına Aktarmanın Fazileti",
+          "konu": "Hadisleri öğrenmek, korumak ve paylaşmak",
+          "sureSaniye": 1324
+        },
+        {
+          "no": 4,
+          "videoId": "-5dHxTcTO5k",
+          "baslik": "Helal ve Haram Çizgisinde Şüpheli Alanlar",
+          "konu": "Şüpheli olandan kaçınmanın önemi",
+          "sureSaniye": 1421
+        },
+        {
+          "no": 5,
+          "videoId": "N9SMkJcX91g",
+          "baslik": "Mâlâyâni Ne Demektir?",
+          "konu": "Kişiyi ilgilendirmeyen işlerden uzak durmak",
+          "sureSaniye": 1563
+        },
+        {
+          "no": 6,
+          "videoId": "j4k7rmrJZUk",
+          "baslik": "Komşuluk ve Misafir Hukuku",
+          "konu": "Komşu hakkı ve misafire ikram",
+          "sureSaniye": 1172
+        },
+        {
+          "no": 7,
+          "videoId": "NAXLBsh2pBM",
+          "baslik": "Hadislerle Efendimiz'in (a.s.m.) Nübüvveti",
+          "konu": "Nübüvvet binasının son kerpici",
+          "sureSaniye": 1175
+        },
+        {
+          "no": 8,
+          "videoId": "y91SaHufz4Q",
+          "baslik": "Hakikati Kabul Edenlerle Reddedenlerin Farkı",
+          "konu": "Kavmini uyaran elçi benzetmesi",
+          "sureSaniye": 1378
+        },
+        {
+          "no": 9,
+          "videoId": "QSscGrfvwp4",
+          "baslik": "Ateşe Atılmak mı, Işıktan Yararlanmak mı?",
+          "konu": "İnsanları ateşten koruyan kişi benzetmesi",
+          "sureSaniye": 879
+        },
+        {
+          "no": 10,
+          "videoId": "CmvT_hym03U",
+          "baslik": "Efendimiz'in (a.s.m.) Dünyaya Bakışı",
+          "konu": "Mal, ihtiyaç ve infak ahlakı",
+          "sureSaniye": 1487
+        },
+        {
+          "no": 11,
+          "videoId": "4SdqbNKADII",
+          "baslik": "Müslümanın Güvenilirliği Nasıl Anlaşılır?",
+          "konu": "Elinden ve dilinden emin olunan kimse",
+          "sureSaniye": 1337
+        },
+        {
+          "no": 12,
+          "videoId": "K9fyFbSy4W8",
+          "baslik": "Müslümanın Müslüman Üzerindeki Hakkı",
+          "konu": "Kardeşlik hukuku",
+          "sureSaniye": 1428
+        },
+        {
+          "no": 13,
+          "videoId": "HXaZ_C6gmWU",
+          "baslik": "Beslenmek de Bir Sorumluluk mu?",
+          "konu": "Yeme içmede ölçü ve bedenin hakkı",
+          "sureSaniye": 1358
+        },
+        {
+          "no": 14,
+          "videoId": "cyrF_eBwPWU",
+          "baslik": "Toplumsal İrşadın İncelikleri",
+          "konu": "Tebliğ ve davetin usulü",
+          "sureSaniye": 1892
+        },
+        {
+          "no": 15,
+          "videoId": "vYCK04bC19I",
+          "baslik": "Mü'min Hasleti: Ülfet",
+          "konu": "Anlayışlı ve geniş gönüllü davranmak",
+          "sureSaniye": 1202
+        },
+        {
+          "no": 16,
+          "videoId": "yA4_rbqTXRk",
+          "baslik": "Mü'minin Kıskançlığı",
+          "konu": "Hakikati koruma sorumluluğu",
+          "sureSaniye": 1162
+        },
+        {
+          "no": 17,
+          "videoId": "E54PXCuJuug",
+          "baslik": "Allah Duaya Nasıl İcabet Eder?",
+          "konu": "Duada samimiyet ve sıla-i rahim",
+          "sureSaniye": 1261
+        },
+        {
+          "no": 18,
+          "videoId": "hIFlvFXWgUU",
+          "baslik": "Gündelik İşler Nasıl İbadete Dönüşür?",
+          "konu": "Pişmanlık, rızık ve niyet",
+          "sureSaniye": 1102
+        }
+      ]
+    },
+    "40-hadise": {
+      "baslik": "40 Hadise",
+      "kanalAdi": "Bekir Develi",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "p7Io3Xy7Az4",
+          "baslik": "Dünyayı Değiştiren Hadiseler",
+          "konu": "Seriye giriş",
+          "sureSaniye": 1457
+        },
+        {
+          "no": 2,
+          "videoId": "f5OHtPYm7tQ",
+          "baslik": "Efendimiz'in (a.s.m.) Dünyayı Teşrifi",
+          "konu": "",
+          "sureSaniye": 1334
+        },
+        {
+          "no": 3,
+          "videoId": "7k579A-fQC8",
+          "baslik": "Efendimiz'in (a.s.m.) Çobanlık Yapması",
+          "konu": "",
+          "sureSaniye": 1388
+        },
+        {
+          "no": 4,
+          "videoId": "rCZHpFi4d3g",
+          "baslik": "Rahip Bahîrâ ile Karşılaşma",
+          "konu": "Efendimiz'in (a.s.m.) Bahîrâ ile görüşmesi ve yaşananlar",
+          "sureSaniye": 1402
+        },
+        {
+          "no": 5,
+          "videoId": "RRM9G-XZjjs",
+          "baslik": "Hilfü'l-Fudûl",
+          "konu": "Zulme karşı yapılan antlaşma",
+          "sureSaniye": 1326
+        },
+        {
+          "no": 6,
+          "videoId": "5HdGA0F8FtQ",
+          "baslik": "El-Emîn Lakabı Nasıl Verildi?",
+          "konu": "Düşmanlarının bile emin olduğu Peygamber (a.s.m.)",
+          "sureSaniye": 1351
+        },
+        {
+          "no": 7,
+          "videoId": "QYm1vRhONqc",
+          "baslik": "Hz. Hatice (r.a.) ile Evliliği 1",
+          "konu": "",
+          "sureSaniye": 1345
+        },
+        {
+          "no": 8,
+          "videoId": "ZFFzm3k-UVs",
+          "baslik": "Hz. Hatice (r.a.) ile Evliliği 2",
+          "konu": "",
+          "sureSaniye": 1426
+        },
+        {
+          "no": 9,
+          "videoId": "idt6LP4G-Ws",
+          "baslik": "Kâbe Hakemliği",
+          "konu": "Efendimiz'in (a.s.m.) adaleti",
+          "sureSaniye": 1369
+        },
+        {
+          "no": 10,
+          "videoId": "gL9ToDqZqMw",
+          "baslik": "Efendimiz'in (a.s.m.) Yalnızlığı",
+          "konu": "Tefekküre vesile olan yalnızlık",
+          "sureSaniye": 1270
+        },
+        {
+          "no": 11,
+          "videoId": "8ygg5MpKuDQ",
+          "baslik": "Tevhidi Arayan Dört Hanif",
+          "konu": "Putperestliğin ortasında hakikat arayışı",
+          "sureSaniye": 1438
+        },
+        {
+          "no": 12,
+          "videoId": "cCMHgVia3rM",
+          "baslik": "İlk Vahiy",
+          "konu": "\"Oku!\" emriyle başlayan değişim",
+          "sureSaniye": 1422
+        },
+        {
+          "no": 13,
+          "videoId": "Ds4O0rvQ8kc",
+          "baslik": "Habeşistan'a Hicret",
+          "konu": "Müslümanların ilk hicreti",
+          "sureSaniye": 1303
+        },
+        {
+          "no": 14,
+          "videoId": "aeHW-J3xJ58",
+          "baslik": "Boykot Günleri",
+          "konu": "Şi'b-i Ebî Tâlib'de üç yıl süren ambargo",
+          "sureSaniye": 1441
+        },
+        {
+          "no": 15,
+          "videoId": "VeM0HR4zraQ",
+          "baslik": "Vahyin Kesildiği Günler",
+          "konu": "En zor bekleyiş",
+          "sureSaniye": 1263
+        },
+        {
+          "no": 16,
+          "videoId": "forNAwLmMg4",
+          "baslik": "Taif Hadisesi",
+          "konu": "Kırılan kalpler ve yükselen dua",
+          "sureSaniye": 1387
+        },
+        {
+          "no": 17,
+          "videoId": "lGBUuqhCZG4",
+          "baslik": "Miraç",
+          "konu": "Efendimiz'in (a.s.m.) kutlu yolculuğu",
+          "sureSaniye": 1365
+        },
+        {
+          "no": 18,
+          "videoId": "xDy4SsJwivQ",
+          "baslik": "O Söylediyse Doğrudur!",
+          "konu": "Hz. Ebu Bekir'in (r.a.) sarsılmaz imanı",
+          "sureSaniye": 1608
+        },
+        {
+          "no": 19,
+          "videoId": "RIeab7UvOL8",
+          "baslik": "Akabe Biatları 1",
+          "konu": "Tarihi değiştiren biatlar",
+          "sureSaniye": 1363
+        },
+        {
+          "no": 20,
+          "videoId": "_Nh-s6VPBvs",
+          "baslik": "Akabe Biatları 2",
+          "konu": "Verilen sözler ve İslam devletine giden yol",
+          "sureSaniye": 1434
+        },
+        {
+          "no": 21,
+          "videoId": "LLe-qtt7R84",
+          "baslik": "Akabe Biatları 3",
+          "konu": "Sessiz ama sarsıcı bir değişim",
+          "sureSaniye": 1445
+        },
+        {
+          "no": 22,
+          "videoId": "npFOl9Vp8mo",
+          "baslik": "Hicrette Güvenilen Rehber",
+          "konu": "Yol gösteren müşrik: Abdullah bin Uraykıt",
+          "sureSaniye": 1309
+        },
+        {
+          "no": 23,
+          "videoId": "GKUlXWguCSM",
+          "baslik": "Kuba Mescidi'nde İlk Cuma",
+          "konu": "İlk toplu hitap ve ilk devlet ilanı",
+          "sureSaniye": 1336
+        },
+        {
+          "no": 24,
+          "videoId": "TQdWkquscME",
+          "baslik": "Medine Sözleşmesi",
+          "konu": "Birlikte yaşama düzeninin bilinmeyen yönü",
+          "sureSaniye": 1458
+        },
+        {
+          "no": 25,
+          "videoId": "EDOKyxwVJ5U",
+          "baslik": "Ensar ve Muhacir Kardeşliği",
+          "konu": "Toplumun yeniden inşası",
+          "sureSaniye": 1790
+        },
+        {
+          "no": 26,
+          "videoId": "va1QRHU-_HU",
+          "baslik": "Seriyeler Neyi Değiştirdi?",
+          "konu": "On beş kişiyle başlayan devlet",
+          "sureSaniye": 1596
+        },
+        {
+          "no": 27,
+          "videoId": "lDE5qslyIQ8",
+          "baslik": "Münafıklığı Ölçmenin Bir Formülü Var mı?",
+          "konu": "Nifak zihniyeti ve onunla mücadele",
+          "sureSaniye": 1999
+        },
+        {
+          "no": 28,
+          "videoId": "nx0Gfphv4uI",
+          "baslik": "İki Gün Açılmayan Mektup",
+          "konu": "Abdullah bin Cahş (r.a.) ve ilk gizli görev",
+          "sureSaniye": 1619
+        },
+        {
+          "no": 29,
+          "videoId": "mdWSUgO2ApY",
+          "baslik": "Bedir'e Giden Süreç",
+          "konu": "İstihbarat ve strateji",
+          "sureSaniye": 1340
+        },
+        {
+          "no": 30,
+          "videoId": "fz9HLyRgqpU",
+          "baslik": "Bedir Esirleri",
+          "konu": "Esirler hakkında verilen kararlar",
+          "sureSaniye": 1355
+        },
+        {
+          "no": 31,
+          "videoId": "6GrLe_ChmPw",
+          "baslik": "Cahiliye Geleneğini Yıkan Karar",
+          "konu": "Bedir ganimetlerinin paylaşımı ve ilk savaş hukuku",
+          "sureSaniye": 1333
+        },
+        {
+          "no": 32,
+          "videoId": "f-MkuimGpmc",
+          "baslik": "Medine Çarşısı'nda Neler Yaşandı?",
+          "konu": "Bedir'den sonra Benî Kaynuka'nın meydan okuması",
+          "sureSaniye": 1506
+        },
+        {
+          "no": 33,
+          "videoId": "H1nYowj6LuE",
+          "baslik": "Medine'nin Gizli Cepheleri",
+          "konu": "Bedir'den sonra kurulan gizli ittifaklar",
+          "sureSaniye": 1150
+        },
+        {
+          "no": 34,
+          "videoId": "cdKP4hk1JiA",
+          "baslik": "Uhud'un Kader Planı",
+          "konu": "Strateji ve görünmeyen ittifaklar",
+          "sureSaniye": 1151
+        },
+        {
+          "no": 35,
+          "videoId": "qizCu9oZJhM",
+          "baslik": "Benî Nadîr'in Sonu",
+          "konu": "Recî' ve Bi'r-i Maûne faciaları, Medine'nin gücü",
+          "sureSaniye": 1377
+        },
+        {
+          "no": 36,
+          "videoId": "aNUv2_JPXUo",
+          "baslik": "Kureyş Bedir Meydanından Neden Kaçtı?",
+          "konu": "Yayılan korku ve Efendimiz'in (a.s.m.) kararlılığı",
+          "sureSaniye": 1572
+        },
+        {
+          "no": 37,
+          "videoId": "H6y-xjR2Las",
+          "baslik": "Hendek'te İç İhanet",
+          "konu": "Benî Kureyza kuşatması",
+          "sureSaniye": 1509
+        },
+        {
+          "no": 38,
+          "videoId": "n_I3I3PxIpQ",
+          "baslik": "Hudeybiye Antlaşması",
+          "konu": "Sahabenin itaatte en çok zorlandığı an",
+          "sureSaniye": 1541
+        },
+        {
+          "no": 39,
+          "videoId": "qyGQfEvR5co",
+          "baslik": "Mekke'nin Fethi",
+          "konu": "Hz. Bilâl'in (r.a.) Kâbe'deki ezanı",
+          "sureSaniye": 1492
+        },
+        {
+          "no": 40,
+          "videoId": "MtJeufYH5ag",
+          "baslik": "Veda Hutbesi",
+          "konu": "Sahabeyi gözyaşlarına boğan büyük veda",
+          "sureSaniye": 1034
+        }
+      ]
+    },
+    "40-oncu": {
+      "baslik": "40 Öncü",
+      "kanalAdi": "Bekir Develi",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "ijnhdrm0dK0",
+          "baslik": "Sahabi Kimdir? Neden 40 Öncü?",
+          "konu": "Seriye giriş",
+          "sureSaniye": 1589
+        },
+        {
+          "no": 2,
+          "videoId": "kZNKHdok6Vo",
+          "baslik": "Hz. Hatice (r.a.)",
+          "konu": "Hepimizin üzerinde onun hakkı var",
+          "sureSaniye": 1574
+        },
+        {
+          "no": 3,
+          "videoId": "JlEBAuVPtC0",
+          "baslik": "Hz. Ebu Bekir (r.a.)",
+          "konu": "Efendimiz'in (a.s.m.) en sadık dostu",
+          "sureSaniye": 1584
+        },
+        {
+          "no": 4,
+          "videoId": "EGpsjlj84DM",
+          "baslik": "Hz. Ali (r.a.)",
+          "konu": "Hiçbir dünya nimetine tamah etmedi",
+          "sureSaniye": 1592
+        },
+        {
+          "no": 5,
+          "videoId": "jCcIcaA5PL0",
+          "baslik": "Hz. Talha bin Ubeydullah (r.a.)",
+          "konu": "77 okla vurulan sahabi",
+          "sureSaniye": 1366
+        },
+        {
+          "no": 6,
+          "videoId": "ajmOtGaiK6w",
+          "baslik": "Hz. Abdurrahman bin Avf (r.a.)",
+          "konu": "Cennetle müjdelenen sahabi",
+          "sureSaniye": 1660
+        },
+        {
+          "no": 7,
+          "videoId": "poQa78Xg6BU",
+          "baslik": "Hz. Zeyd bin Hârise (r.a.)",
+          "konu": "Kur'an'da adı geçen tek sahabi",
+          "sureSaniye": 1364
+        },
+        {
+          "no": 8,
+          "videoId": "U1TUTsdKVog",
+          "baslik": "Hz. Osman (r.a.)",
+          "konu": "Meleklerin bile hayâ ettiği sahabi",
+          "sureSaniye": 1588
+        },
+        {
+          "no": 9,
+          "videoId": "r1fcIcmlG6A",
+          "baslik": "Hz. Zübeyr bin Avvâm (r.a.)",
+          "konu": "Tek başına bir ordu",
+          "sureSaniye": 1584
+        },
+        {
+          "no": 10,
+          "videoId": "ZmcJneagHxE",
+          "baslik": "Hz. Sa'd bin Ebî Vakkâs (r.a.)",
+          "konu": "Tam bir İslam fedaisi",
+          "sureSaniye": 1636
+        },
+        {
+          "no": 11,
+          "videoId": "B5IQOVyZYZ8",
+          "baslik": "Hz. Ebu Ubeyde bin Cerrâh (r.a.)",
+          "konu": "Babasıyla bile savaştı",
+          "sureSaniye": 1589
+        },
+        {
+          "no": 12,
+          "videoId": "G7jI0JC71LA",
+          "baslik": "Hz. Hamza (r.a.)",
+          "konu": "Şehitlerin efendisi",
+          "sureSaniye": 1596
+        },
+        {
+          "no": 13,
+          "videoId": "xPXRg5G4pnw",
+          "baslik": "Hz. Saîd bin Zeyd (r.a.)",
+          "konu": "Tam bir iman eri",
+          "sureSaniye": 1654
+        },
+        {
+          "no": 14,
+          "videoId": "pH4YemcGZVo",
+          "baslik": "Hz. Habbâb bin Eret (r.a.)",
+          "konu": "İmanından hiç taviz vermedi",
+          "sureSaniye": 1682
+        },
+        {
+          "no": 15,
+          "videoId": "0QrRODJqVNA",
+          "baslik": "Hz. Bilâl (r.a.)",
+          "konu": "İslam'ın sadası olmak ona nasip oldu",
+          "sureSaniye": 1647
+        },
+        {
+          "no": 16,
+          "videoId": "ltMSVxJ5u2s",
+          "baslik": "Hz. Mus'ab bin Umeyr (r.a.)",
+          "konu": "Sarılacak kefeni bile olmadı",
+          "sureSaniye": 1512
+        },
+        {
+          "no": 17,
+          "videoId": "qajpInCtTjc",
+          "baslik": "Hz. Erkam bin Ebi'l-Erkam (r.a.)",
+          "konu": "Evi İslam'ın kalesi oldu",
+          "sureSaniye": 1651
+        },
+        {
+          "no": 18,
+          "videoId": "t2ncIH9MGi8",
+          "baslik": "Hz. Abdullah bin Mes'ûd (r.a.)",
+          "konu": "Ebu Cehil'i öldüren sahabi",
+          "sureSaniye": 1635
+        },
+        {
+          "no": 19,
+          "videoId": "52q3_3r62Bs",
+          "baslik": "Hz. Suheyb-i Rûmî (r.a.)",
+          "konu": "İmkânsızlıklar onu yıldırmadı",
+          "sureSaniye": 1547
+        },
+        {
+          "no": 20,
+          "videoId": "4F1Mq3blZNI",
+          "baslik": "Hz. Ammâr bin Yâsir (r.a.)",
+          "konu": "\"Seni azmışlar katledecek!\"",
+          "sureSaniye": 1700
+        },
+        {
+          "no": 21,
+          "videoId": "FdLp7Hz-1CU",
+          "baslik": "Hz. Mikdâd bin Amr (r.a.)",
+          "konu": "İnancı için her çileye razıydı",
+          "sureSaniye": 1639
+        },
+        {
+          "no": 22,
+          "videoId": "i3QrneBAoOs",
+          "baslik": "Hz. Abdullah bin Cahş (r.a.)",
+          "konu": "Hayatı ve şehadeti bambaşka",
+          "sureSaniye": 1628
+        },
+        {
+          "no": 23,
+          "videoId": "mdG1rUFWQpU",
+          "baslik": "Hz. Fâtıma (r.a.)",
+          "konu": "Çile ve adanmışlık dolu bir ömür",
+          "sureSaniye": 1685
+        },
+        {
+          "no": 24,
+          "videoId": "eyZBvqQoHJ0",
+          "baslik": "Hz. Esmâ (r.a.)",
+          "konu": "İki kuşak sahibi",
+          "sureSaniye": 1630
+        },
+        {
+          "no": 25,
+          "videoId": "ffJoVE5w8PU",
+          "baslik": "Hz. Hafsa bint Ömer (r.a.)",
+          "konu": "Bir İslam hanımefendisi",
+          "sureSaniye": 1579
+        },
+        {
+          "no": 26,
+          "videoId": "hU6McGdJJlg",
+          "baslik": "Hz. Zeyd bin Hattâb (r.a.)",
+          "konu": "İslam halifesinin kardeşi",
+          "sureSaniye": 1396
+        },
+        {
+          "no": 27,
+          "videoId": "zfZiy5ytlnk",
+          "baslik": "Hz. Ümmü Seleme (r.a.)",
+          "konu": "En son vefat eden annemiz",
+          "sureSaniye": 1666
+        },
+        {
+          "no": 28,
+          "videoId": "9GD_tbORR34",
+          "baslik": "Hz. Abdullah ibn Ümmü Mektûm (r.a.)",
+          "konu": "Âmâ müezzin",
+          "sureSaniye": 1693
+        },
+        {
+          "no": 29,
+          "videoId": "WO6swRBnOjQ",
+          "baslik": "Hz. Abdullah bin Huzâfe es-Sehmî (r.a.)",
+          "konu": "Korkusuz bir elçi",
+          "sureSaniye": 1653
+        },
+        {
+          "no": 30,
+          "videoId": "qaruTTAwyuE",
+          "baslik": "Hz. Osman bin Maz'ûn (r.a.)",
+          "konu": "İbadet ehli, derviş sahabi",
+          "sureSaniye": 1625
+        },
+        {
+          "no": 31,
+          "videoId": "zinKq8UJuUA",
+          "baslik": "Hz. Ubeyde bin Hâris (r.a.)",
+          "konu": "\"Evet, şehitsin ya Ubeyde\"",
+          "sureSaniye": 1432
+        },
+        {
+          "no": 32,
+          "videoId": "vzNF2h4BSQA",
+          "baslik": "Hz. Ümmü Eymen (r.a.)",
+          "konu": "Cennetle müjdelenen vefalı bakıcı",
+          "sureSaniye": 1435
+        },
+        {
+          "no": 33,
+          "videoId": "BGJxE_OfiMg",
+          "baslik": "Hz. Sâlim bin Ubeyd (r.a.)",
+          "konu": "\"Kur'an'ı en güzel o okuyor\"",
+          "sureSaniye": 1433
+        },
+        {
+          "no": 34,
+          "videoId": "xGJzadiofvo",
+          "baslik": "Hz. Ukkâşe bin Mihsan (r.a.)",
+          "konu": "\"En hayırlı süvari\"",
+          "sureSaniye": 1715
+        },
+        {
+          "no": 35,
+          "videoId": "n9vITDEmtn4",
+          "baslik": "Hz. Safiyye bint Abdülmuttalib (r.a.)",
+          "konu": "Kahraman hanım sahabi",
+          "sureSaniye": 1622
+        },
+        {
+          "no": 36,
+          "videoId": "_jo6cvjxqVg",
+          "baslik": "Hz. Şifâ bint Abdullah (r.a.)",
+          "konu": "Âlim hanım sahabi",
+          "sureSaniye": 1804
+        },
+        {
+          "no": 37,
+          "videoId": "iJBLaVkYC8o",
+          "baslik": "Hz. Ebu Zer el-Gıfârî (r.a.)",
+          "konu": "Zühdün ve sadeliğin timsali",
+          "sureSaniye": 1772
+        },
+        {
+          "no": 38,
+          "videoId": "_123Q4_yvyY",
+          "baslik": "Hz. İyâd bin Ganem (r.a.)",
+          "konu": "Cesaret ve cömertlik timsali",
+          "sureSaniye": 1551
+        },
+        {
+          "no": 39,
+          "videoId": "bHgUFDRjwZc",
+          "baslik": "Hz. Şürahbîl bin Hasene (r.a.)",
+          "konu": "Cihadın en güzel örneği",
+          "sureSaniye": 1530
+        },
+        {
+          "no": 40,
+          "videoId": "sYo4ILo2edk",
+          "baslik": "Hz. Abdullah bin Amr bin Âs (r.a.)",
+          "konu": "İbadete adanan ömür",
+          "sureSaniye": 1543
+        },
+        {
+          "no": 41,
+          "videoId": "TBuXSomEoKA",
+          "baslik": "Hz. Ömer (r.a.)",
+          "konu": "İslam devletinin cesur halifesi",
+          "sureSaniye": 1725
+        }
+      ]
+    }
+  }
+}

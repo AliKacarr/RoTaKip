@@ -1,0 +1,1547 @@
+{
+  "guncelleme": "2026-12-30",
+  "seriler": {
+    "riyazus-salihin": {
+      "baslik": "Riyazüs Salihin",
+      "kanalAdi": "Ebubekir Sifil",
+      "items": [
+        {
+          "no": 1,
+          "videoId": "yIvLVl95YNI",
+          "baslik": "Niyet ve Hicret",
+          "konu": "",
+          "etiket": "1. Ders",
+          "sureSaniye": 3244
+        },
+        {
+          "no": 2,
+          "videoId": "_vDlWOWrr3Y",
+          "baslik": "Niyet ve Cihad",
+          "konu": "",
+          "etiket": "2. Ders",
+          "sureSaniye": 3436
+        },
+        {
+          "no": 3,
+          "videoId": "DgnpiBW3Rp0",
+          "baslik": "Tövbe ve İstiğfar 1",
+          "konu": "",
+          "etiket": "3. Ders",
+          "sureSaniye": 3123
+        },
+        {
+          "no": 4,
+          "videoId": "Vxvj7SbbQD8",
+          "baslik": "Tövbe ve İstiğfar 2",
+          "konu": "",
+          "etiket": "4. Ders",
+          "sureSaniye": 3595
+        },
+        {
+          "no": 5,
+          "videoId": "Djlmo6n2uqY",
+          "baslik": "Cihada Gidememenin Hüznü",
+          "konu": "",
+          "etiket": "5. Ders",
+          "sureSaniye": 2773
+        },
+        {
+          "no": 6,
+          "videoId": "WdF7AWulG6I",
+          "baslik": "Tövbe ve İstiğfar 3",
+          "konu": "",
+          "etiket": "6. Ders",
+          "sureSaniye": 2806
+        },
+        {
+          "no": 7,
+          "videoId": "aSjQCabGBxo",
+          "baslik": "Tövbe ve İstiğfar 4",
+          "konu": "24 ve 25. hadisler",
+          "etiket": "7. Ders",
+          "sureSaniye": 3326
+        },
+        {
+          "no": 8,
+          "videoId": "w-2GMnVLl8Q",
+          "baslik": "Sabır mı, Tahammül mü?",
+          "konu": "26–29. hadisler",
+          "etiket": "8. Ders",
+          "sureSaniye": 3197
+        },
+        {
+          "no": 9,
+          "videoId": "lIMfS4ZfoQ8",
+          "baslik": "Sabretmek",
+          "konu": "30. hadis",
+          "etiket": "9. Ders",
+          "sureSaniye": 3331
+        },
+        {
+          "no": 10,
+          "videoId": "CAlXRdf-NJA",
+          "baslik": "Musibet Anında Sabretmek",
+          "konu": "32–35. hadisler",
+          "etiket": "10. Ders",
+          "sureSaniye": 3433
+        },
+        {
+          "no": 11,
+          "videoId": "WgXcmsGsoAg",
+          "baslik": "Mümine Gelen Sıkıntının Rahmet Oluşu 1",
+          "konu": "37–40. hadisler",
+          "etiket": "11. Ders",
+          "sureSaniye": 2992
+        },
+        {
+          "no": 12,
+          "videoId": "LrnCTmB2n_k",
+          "baslik": "Mümine Gelen Sıkıntının Rahmet Oluşu 2",
+          "konu": "41–43. hadisler",
+          "etiket": "12. Ders",
+          "sureSaniye": 3116
+        },
+        {
+          "no": 13,
+          "videoId": "bHLThJj2r1Y",
+          "baslik": "Mümine Gelen Sıkıntının Rahmet Oluşu 3",
+          "konu": "44–50. hadisler",
+          "etiket": "13. Ders",
+          "sureSaniye": 3400
+        },
+        {
+          "no": 14,
+          "videoId": "PUPfMR5CW1A",
+          "baslik": "Doğru Söz: Sıdk 1",
+          "konu": "52. hadis",
+          "etiket": "14. Ders",
+          "sureSaniye": 3024
+        },
+        {
+          "no": 15,
+          "videoId": "ZcyohqAMbVM",
+          "baslik": "Doğru Söz: Sıdk 2",
+          "konu": "53. hadis",
+          "etiket": "15. Ders",
+          "sureSaniye": 3048
+        },
+        {
+          "no": 0,
+          "videoId": "RzBDWK06lwg",
+          "baslik": "Kandil Geceleri",
+          "konu": "",
+          "etiket": "Özel Ders",
+          "sureSaniye": 3453
+        },
+        {
+          "no": 16,
+          "videoId": "tjcoLT3-QbM",
+          "baslik": "Doğru Söz: Sıdk 3",
+          "konu": "55–58. hadisler",
+          "etiket": "16. Ders",
+          "sureSaniye": 3305
+        },
+        {
+          "no": 17,
+          "videoId": "BTjp5U4g2hI",
+          "baslik": "Doğru Söz: Sıdk 4",
+          "konu": "59 ve 60. hadisler",
+          "etiket": "17. Ders",
+          "sureSaniye": 3121
+        },
+        {
+          "no": 18,
+          "videoId": "4nCdi4NP_SM",
+          "baslik": "Muharrem Ayı",
+          "konu": "",
+          "etiket": "18. Ders",
+          "sureSaniye": 2768
+        },
+        {
+          "no": 19,
+          "videoId": "MHXlh90QENc",
+          "baslik": "Murakabe 1",
+          "konu": "61–63. hadisler",
+          "etiket": "19. Ders",
+          "sureSaniye": 3620
+        },
+        {
+          "no": 20,
+          "videoId": "3NMW6eYgr68",
+          "baslik": "Murakabe 2",
+          "konu": "64 ve 65. hadisler",
+          "etiket": "20. Ders",
+          "sureSaniye": 2909
+        },
+        {
+          "no": 21,
+          "videoId": "qPC23f2UjT8",
+          "baslik": "Murakabe 3",
+          "konu": "",
+          "etiket": "21. Ders",
+          "sureSaniye": 3116
+        },
+        {
+          "no": 22,
+          "videoId": "cKvFrHe305A",
+          "baslik": "Salebe Kıssası",
+          "konu": "",
+          "etiket": "22. Ders",
+          "sureSaniye": 3543
+        },
+        {
+          "no": 23,
+          "videoId": "Qdpe2YeQD54",
+          "baslik": "Takva 1",
+          "konu": "67 ve 68. hadisler",
+          "etiket": "23. Ders",
+          "sureSaniye": 3385
+        },
+        {
+          "no": 24,
+          "videoId": "tCkDNRyULOg",
+          "baslik": "Takva 2",
+          "konu": "",
+          "etiket": "24. Ders",
+          "sureSaniye": 3239
+        },
+        {
+          "no": 25,
+          "videoId": "8ofFEmZHpas",
+          "baslik": "Takva 3",
+          "konu": "70–74. hadisler",
+          "etiket": "25. Ders",
+          "sureSaniye": 3922
+        },
+        {
+          "no": 26,
+          "videoId": "PABm2V8iXrc",
+          "baslik": "Yakîn ve Tevekkül 1",
+          "konu": "75 ve 76. hadisler",
+          "etiket": "26. Ders",
+          "sureSaniye": 3588
+        },
+        {
+          "no": 27,
+          "videoId": "0VGxmkmZkaQ",
+          "baslik": "Yakîn ve Tevekkül 2",
+          "konu": "77–80. hadisler",
+          "etiket": "27. Ders",
+          "sureSaniye": 3430
+        },
+        {
+          "no": 28,
+          "videoId": "Mx73K0Lj7nM",
+          "baslik": "Yakîn ve Tevekkül 3",
+          "konu": "81–85. hadisler",
+          "etiket": "28. Ders",
+          "sureSaniye": 3057
+        },
+        {
+          "no": 29,
+          "videoId": "fWWzkW9DUCg",
+          "baslik": "İstikamet",
+          "konu": "86 ve 87. hadisler",
+          "etiket": "29. Ders",
+          "sureSaniye": 2150
+        },
+        {
+          "no": 30,
+          "videoId": "Cl6a44xusiI",
+          "baslik": "Tefekkür 1",
+          "konu": "",
+          "etiket": "30. Ders",
+          "sureSaniye": 3499
+        },
+        {
+          "no": 31,
+          "videoId": "4ASB3Zb5VXA",
+          "baslik": "Kur'an ve Evrim",
+          "konu": "",
+          "etiket": "31. Ders",
+          "sureSaniye": 4174
+        },
+        {
+          "no": 32,
+          "videoId": "Q5iNyEzGMqo",
+          "baslik": "Tefekkür 2",
+          "konu": "",
+          "etiket": "32. Ders",
+          "sureSaniye": 1867
+        },
+        {
+          "no": 33,
+          "videoId": "tcjzz6nET20",
+          "baslik": "Hayırlı İşlere Koşmak 1",
+          "konu": "88–92. hadisler",
+          "etiket": "33. Ders",
+          "sureSaniye": 3513
+        },
+        {
+          "no": 34,
+          "videoId": "eDMfR82dfbE",
+          "baslik": "Hayırlı İşlere Koşmak 2",
+          "konu": "93–95. hadisler",
+          "etiket": "34. Ders",
+          "sureSaniye": 3400
+        },
+        {
+          "no": 35,
+          "videoId": "NO3WM1bvjHs",
+          "baslik": "Nefisle Mücadele: Mücâhede 1",
+          "konu": "96. hadis",
+          "etiket": "35. Ders",
+          "sureSaniye": 3732
+        },
+        {
+          "no": 36,
+          "videoId": "O4hxj51SrcM",
+          "baslik": "Nefisle Mücadele: Mücâhede 2",
+          "konu": "97–99. hadisler",
+          "etiket": "36. Ders",
+          "sureSaniye": 3138
+        },
+        {
+          "no": 37,
+          "videoId": "s-qt589Eu2c",
+          "baslik": "Nefisle Mücadele: Mücâhede 3",
+          "konu": "101–104. hadisler",
+          "etiket": "37. Ders",
+          "sureSaniye": 3386
+        },
+        {
+          "no": 38,
+          "videoId": "rjjt36my1c8",
+          "baslik": "Nefisle Mücadele: Mücâhede 4",
+          "konu": "106–111. hadisler",
+          "etiket": "38. Ders",
+          "sureSaniye": 3745
+        },
+        {
+          "no": 39,
+          "videoId": "5vUa1PKjtNc",
+          "baslik": "Nefisle Mücadele: Mücâhede 5",
+          "konu": "112. hadis",
+          "etiket": "39. Ders",
+          "sureSaniye": 2692
+        },
+        {
+          "no": 40,
+          "videoId": "i_5eDfRTXqY",
+          "baslik": "Ömrün Sonlarında Hayrı Artırmaya Teşvik",
+          "konu": "113–117. hadisler",
+          "etiket": "40. Ders",
+          "sureSaniye": 2394
+        },
+        {
+          "no": 41,
+          "videoId": "SjGLqMS_y4s",
+          "baslik": "Hayır Yollarının Çokluğu 1",
+          "konu": "118. hadis",
+          "etiket": "41. Ders",
+          "sureSaniye": 3219
+        },
+        {
+          "no": 42,
+          "videoId": "BDJpPQN-6L8",
+          "baslik": "Hayır Yollarının Çokluğu 2",
+          "konu": "119–121. hadisler",
+          "etiket": "42. Ders",
+          "sureSaniye": 2621
+        },
+        {
+          "no": 43,
+          "videoId": "GBBSJK-HC1o",
+          "baslik": "Hayır Yollarının Çokluğu 3",
+          "konu": "122–127. hadisler",
+          "etiket": "43. Ders",
+          "sureSaniye": 3484
+        },
+        {
+          "no": 44,
+          "videoId": "CgsBG2iztkI",
+          "baslik": "Hayır Yollarının Çokluğu 4",
+          "konu": "128–133. hadisler",
+          "etiket": "44. Ders",
+          "sureSaniye": 2759
+        },
+        {
+          "no": 45,
+          "videoId": "3Ps48O8pto8",
+          "baslik": "Hayır Yollarının Çokluğu 5",
+          "konu": "134–143. hadisler",
+          "etiket": "45. Ders",
+          "sureSaniye": 2998
+        },
+        {
+          "no": 46,
+          "videoId": "gs0A5vUpV4k",
+          "baslik": "Ölçülü Olmak 1",
+          "konu": "144–151. hadisler",
+          "etiket": "46. Ders",
+          "sureSaniye": 3736
+        },
+        {
+          "no": 47,
+          "videoId": "XErXWhRSKe4",
+          "baslik": "Ölçülü Olmak 2",
+          "konu": "152–154. hadisler",
+          "etiket": "47. Ders",
+          "sureSaniye": 2953
+        },
+        {
+          "no": 48,
+          "videoId": "XB1xUh3aQo8",
+          "baslik": "Salih Amellere Devam",
+          "konu": "155–157. hadisler",
+          "etiket": "48. Ders",
+          "sureSaniye": 3731
+        },
+        {
+          "no": 49,
+          "videoId": "yK17tiW_ZJQ",
+          "baslik": "Sünneti Korumak 1",
+          "konu": "",
+          "etiket": "49. Ders",
+          "sureSaniye": 3590
+        },
+        {
+          "no": 50,
+          "videoId": "Z0M5bViOU98",
+          "baslik": "Sünneti Korumak 2",
+          "konu": "",
+          "etiket": "50. Ders",
+          "sureSaniye": 3081
+        },
+        {
+          "no": 51,
+          "videoId": "lomwUQ0NUw4",
+          "baslik": "Sünneti Korumak 3",
+          "konu": "158 ve 159. hadisler",
+          "etiket": "51. Ders",
+          "sureSaniye": 4451
+        },
+        {
+          "no": 52,
+          "videoId": "C-w-bIHmzjY",
+          "baslik": "Sünneti Korumak 4",
+          "konu": "160–164. hadisler",
+          "etiket": "52. Ders",
+          "sureSaniye": 3638
+        },
+        {
+          "no": 53,
+          "videoId": "tKD_CP8PYHk",
+          "baslik": "Sünneti Korumak 5",
+          "konu": "165–169. hadisler",
+          "etiket": "53. Ders",
+          "sureSaniye": 3246
+        },
+        {
+          "no": 54,
+          "videoId": "l71zaHthtTE",
+          "baslik": "Allah'ın Hükmüne Boyun Eğmek",
+          "konu": "170. hadis",
+          "etiket": "54. Ders",
+          "sureSaniye": 2888
+        },
+        {
+          "no": 55,
+          "videoId": "L5lNKDbABQA",
+          "baslik": "Tarihselcilik: Fazlurrahman'ın Görüşleri",
+          "konu": "",
+          "etiket": "55. Ders",
+          "sureSaniye": 3222
+        },
+        {
+          "no": 57,
+          "videoId": "4XTr1HYkTl8",
+          "baslik": "Tarihselcilik: Mustafa Öztürk'ün Görüşleri 1",
+          "konu": "",
+          "etiket": "57. Ders",
+          "sureSaniye": 3872
+        },
+        {
+          "no": 58,
+          "videoId": "tb7T3hNt3h4",
+          "baslik": "Tarihselcilik: Mustafa Öztürk'ün Görüşleri 2",
+          "konu": "",
+          "etiket": "58. Ders",
+          "sureSaniye": 3022
+        },
+        {
+          "no": 59,
+          "videoId": "tYjW_ARMWGI",
+          "baslik": "Tarihselcilik: Mustafa Öztürk'ün Görüşleri 3",
+          "konu": "",
+          "etiket": "59. Ders",
+          "sureSaniye": 3200
+        },
+        {
+          "no": 60,
+          "videoId": "Vp-7BDxwmUo",
+          "baslik": "Tarihselcilik: Mustafa Öztürk'ün Görüşleri 4",
+          "konu": "",
+          "etiket": "60. Ders",
+          "sureSaniye": 2681
+        },
+        {
+          "no": 61,
+          "videoId": "ydxtDPJzjjc",
+          "baslik": "Bid'atlardan Sakınmak 1",
+          "konu": "171. hadis",
+          "etiket": "61. Ders",
+          "sureSaniye": 3682
+        },
+        {
+          "no": 62,
+          "videoId": "kEZl0Ps5zNw",
+          "baslik": "Bid'atlardan Sakınmak 2",
+          "konu": "172. hadis",
+          "etiket": "62. Ders",
+          "sureSaniye": 3286
+        },
+        {
+          "no": 63,
+          "videoId": "RxSJcvCjetE",
+          "baslik": "İyi veya Kötü Çığır Açmak",
+          "konu": "173 ve 174. hadisler",
+          "etiket": "63. Ders",
+          "sureSaniye": 2874
+        },
+        {
+          "no": 64,
+          "videoId": "sY9aJXbi4-E",
+          "baslik": "Hayra Vesile Olmak 1",
+          "konu": "175–177. hadisler",
+          "etiket": "64. Ders",
+          "sureSaniye": 2929
+        },
+        {
+          "no": 65,
+          "videoId": "9wX-hGdcmC4",
+          "baslik": "Hayra Vesile Olmak 2",
+          "konu": "178 ve 179. hadisler",
+          "etiket": "65. Ders",
+          "sureSaniye": 2567
+        },
+        {
+          "no": 66,
+          "videoId": "-eGfeSEcErk",
+          "baslik": "İyilik ve Takvada Yarışmak",
+          "konu": "180–185. hadisler",
+          "etiket": "66. Ders",
+          "sureSaniye": 2959
+        },
+        {
+          "no": 67,
+          "videoId": "UcH8v3ztSTg",
+          "baslik": "Emr-i Bi'l-Ma'ruf Nehy-i Ani'l-Münker 1",
+          "konu": "",
+          "etiket": "67. Ders",
+          "sureSaniye": 3402
+        },
+        {
+          "no": 68,
+          "videoId": "2uZp44paGZE",
+          "baslik": "Emr-i Bi'l-Ma'ruf Nehy-i Ani'l-Münker 2",
+          "konu": "186–188. hadisler",
+          "etiket": "68. Ders",
+          "sureSaniye": 2715
+        },
+        {
+          "no": 69,
+          "videoId": "cqcZeGhZUAA",
+          "baslik": "Emr-i Bi'l-Ma'ruf Nehy-i Ani'l-Münker 3",
+          "konu": "189–192. hadisler",
+          "etiket": "69. Ders",
+          "sureSaniye": 3236
+        },
+        {
+          "no": 70,
+          "videoId": "uFJk4MOzPtA",
+          "baslik": "Emr-i Bi'l-Ma'ruf Nehy-i Ani'l-Münker 4",
+          "konu": "193–198. hadisler",
+          "etiket": "70. Ders",
+          "sureSaniye": 2462
+        },
+        {
+          "no": 71,
+          "videoId": "oDepusm8E2U",
+          "baslik": "Emaneti Yerine Getirmek 1",
+          "konu": "202 ve 203. hadisler",
+          "etiket": "71. Ders",
+          "sureSaniye": 3381
+        },
+        {
+          "no": 72,
+          "videoId": "xFzud4yrz9A",
+          "baslik": "Emaneti Yerine Getirmek 2",
+          "konu": "204. hadis",
+          "etiket": "72. Ders",
+          "sureSaniye": 3251
+        },
+        {
+          "no": 73,
+          "videoId": "8Zu_noYWLeI",
+          "baslik": "Zulüm 1",
+          "konu": "205 ve 206. hadisler",
+          "etiket": "73. Ders",
+          "sureSaniye": 3206
+        },
+        {
+          "no": 74,
+          "videoId": "8_dQ1gmj-GU",
+          "baslik": "Zulüm 2",
+          "konu": "208 ve 209. hadisler",
+          "etiket": "74. Ders",
+          "sureSaniye": 2247
+        },
+        {
+          "no": 75,
+          "videoId": "u2sfKZjZxNI",
+          "baslik": "Zulüm 3",
+          "konu": "210. hadis",
+          "etiket": "75. Ders",
+          "sureSaniye": 2106
+        },
+        {
+          "no": 76,
+          "videoId": "T8EGW09A1Lc",
+          "baslik": "Zulüm 4",
+          "konu": "216–218. hadisler",
+          "etiket": "76. Ders",
+          "sureSaniye": 2679
+        },
+        {
+          "no": 77,
+          "videoId": "b6zn-cGZSL4",
+          "baslik": "Zulüm 5",
+          "konu": "219 ve 220. hadisler",
+          "etiket": "77. Ders",
+          "sureSaniye": 2691
+        },
+        {
+          "no": 78,
+          "videoId": "nDKSI5j5HsE",
+          "baslik": "Zulüm 6",
+          "konu": "",
+          "etiket": "78. Ders",
+          "sureSaniye": 2537
+        },
+        {
+          "no": 79,
+          "videoId": "8CNfA5pLLVM",
+          "baslik": "Zulüm 7",
+          "konu": "220–223. hadisler",
+          "etiket": "79. Ders",
+          "sureSaniye": 1916
+        },
+        {
+          "no": 80,
+          "videoId": "_tOv0p34ZDA",
+          "baslik": "Müslümanların Dokunulmaz Hakları 1",
+          "konu": "224–228. hadisler",
+          "etiket": "80. Ders",
+          "sureSaniye": 3391
+        },
+        {
+          "no": 81,
+          "videoId": "P_fi0xe0GAA",
+          "baslik": "Müslümanların Dokunulmaz Hakları 2",
+          "konu": "229–235. hadisler",
+          "etiket": "81. Ders",
+          "sureSaniye": 3204
+        },
+        {
+          "no": 82,
+          "videoId": "gcW5mINcTWY",
+          "baslik": "Müslümanların Dokunulmaz Hakları 3",
+          "konu": "236. hadis",
+          "etiket": "82. Ders",
+          "sureSaniye": 3113
+        },
+        {
+          "no": 83,
+          "videoId": "73xdrIlWmLQ",
+          "baslik": "Takva ve Kalp İlişkisi",
+          "konu": "",
+          "etiket": "83. Ders",
+          "sureSaniye": 2563
+        },
+        {
+          "no": 84,
+          "videoId": "DAfprnVNQWI",
+          "baslik": "Müslümanların Dokunulmaz Hakları 4",
+          "konu": "238–241. hadisler",
+          "etiket": "84. Ders",
+          "sureSaniye": 3021
+        },
+        {
+          "no": 85,
+          "videoId": "2Brvw84uFko",
+          "baslik": "Ayıpları Örtmek",
+          "konu": "241–245. hadisler",
+          "etiket": "85. Ders",
+          "sureSaniye": 3028
+        },
+        {
+          "no": 86,
+          "videoId": "kChOnVx7UiM",
+          "baslik": "Müslümanların İhtiyacını Karşılamak",
+          "konu": "246 ve 247. hadisler",
+          "etiket": "86. Ders",
+          "sureSaniye": 2625
+        },
+        {
+          "no": 87,
+          "videoId": "Ke5nyxgRTP8",
+          "baslik": "İnsanların Arasını Bulmak",
+          "konu": "248–251. hadisler",
+          "etiket": "87. Ders",
+          "sureSaniye": 3336
+        },
+        {
+          "no": 88,
+          "videoId": "D6j6Y2QSip8",
+          "baslik": "Şefaat Bahsi",
+          "konu": "252–254. hadisler",
+          "etiket": "88. Ders",
+          "sureSaniye": 3834
+        },
+        {
+          "no": 89,
+          "videoId": "R5f37R8lXm4",
+          "baslik": "Güçsüz Müslümanların Fazileti 1",
+          "konu": "255–259. hadisler",
+          "etiket": "89. Ders",
+          "sureSaniye": 3119
+        },
+        {
+          "no": 90,
+          "videoId": "_FT01DIAkTs",
+          "baslik": "Güçsüz Müslümanların Fazileti 2",
+          "konu": "261. hadis",
+          "etiket": "90. Ders",
+          "sureSaniye": 989
+        },
+        {
+          "no": 91,
+          "videoId": "qTZ7JzvH51U",
+          "baslik": "Güçsüz Müslümanların Fazileti 3",
+          "konu": "",
+          "etiket": "91. Ders",
+          "sureSaniye": 3099
+        },
+        {
+          "no": 92,
+          "videoId": "fnWiPaEc2B0",
+          "baslik": "Yetimleri, Kimsesizleri Korumak 1",
+          "konu": "262–266. hadisler",
+          "etiket": "92. Ders",
+          "sureSaniye": 3455
+        },
+        {
+          "no": 93,
+          "videoId": "4uNEhmv_S7w",
+          "baslik": "Yetimleri, Kimsesizleri Korumak 2",
+          "konu": "267–274. hadisler",
+          "etiket": "93. Ders",
+          "sureSaniye": 2299
+        },
+        {
+          "no": 94,
+          "videoId": "l98NWeBkwZE",
+          "baslik": "Ailenin Geçimini Sağlamak 1",
+          "konu": "291–296. hadisler",
+          "etiket": "94. Ders",
+          "sureSaniye": 3464
+        },
+        {
+          "no": 95,
+          "videoId": "WZMw4LiqT-E",
+          "baslik": "Ailenin Geçimini Sağlamak 2",
+          "konu": "297 ve 298. hadisler",
+          "etiket": "95. Ders",
+          "sureSaniye": 3104
+        },
+        {
+          "no": 96,
+          "videoId": "BHdoNhFrZ60",
+          "baslik": "Birr'e Ermek",
+          "konu": "299. hadis",
+          "etiket": "96. Ders",
+          "sureSaniye": 3056
+        },
+        {
+          "no": 97,
+          "videoId": "6X_egmrA6uo",
+          "baslik": "Komşu Hakkı 1",
+          "konu": "305–309. hadisler",
+          "etiket": "97. Ders",
+          "sureSaniye": 3335
+        },
+        {
+          "no": 98,
+          "videoId": "0ESE_xuumxI",
+          "baslik": "Komşu Hakkı 2",
+          "konu": "310–313. hadisler",
+          "etiket": "98. Ders",
+          "sureSaniye": 3335
+        },
+        {
+          "no": 99,
+          "videoId": "dKY0YZrpeIQ",
+          "baslik": "Anne-Babaya İyilik 1",
+          "konu": "",
+          "etiket": "99. Ders",
+          "sureSaniye": 2450
+        },
+        {
+          "no": 100,
+          "videoId": "QC5fkJkQlyo",
+          "baslik": "Anne-Babaya İyilik 2",
+          "konu": "314. hadis",
+          "etiket": "100. Ders",
+          "sureSaniye": 2330
+        },
+        {
+          "no": 101,
+          "videoId": "HzNLIAbxTHc",
+          "baslik": "Anne-Babaya İyilik 3",
+          "konu": "315–318. hadisler",
+          "etiket": "101. Ders",
+          "sureSaniye": 2674
+        },
+        {
+          "no": 102,
+          "videoId": "0OFgeawwhig",
+          "baslik": "Anne-Babaya İyilik 4",
+          "konu": "319–321. hadisler",
+          "etiket": "102. Ders",
+          "sureSaniye": 2466
+        },
+        {
+          "no": 103,
+          "videoId": "iCS0LtW1kKY",
+          "baslik": "Anne-Babaya İyilik 5",
+          "konu": "322–326. hadisler",
+          "etiket": "103. Ders",
+          "sureSaniye": 3380
+        },
+        {
+          "no": 104,
+          "videoId": "H2HLpe5T3Z0",
+          "baslik": "Anne-Babaya İyilik 6",
+          "konu": "327–329. hadisler",
+          "etiket": "104. Ders",
+          "sureSaniye": 2130
+        },
+        {
+          "no": 105,
+          "videoId": "dQ6qdfv_Xd8",
+          "baslik": "Anne-Babaya İyilik 7",
+          "konu": "330 ve 331. hadisler",
+          "etiket": "105. Ders",
+          "sureSaniye": 3738
+        },
+        {
+          "no": 106,
+          "videoId": "toRqM8JbHt8",
+          "baslik": "Anne-Babaya İyilik 8",
+          "konu": "333–337. hadisler",
+          "etiket": "106. Ders",
+          "sureSaniye": 3487
+        },
+        {
+          "no": 107,
+          "videoId": "PRhbFTlr-4Q",
+          "baslik": "Anne-Babaya Karşı Gelmemek 1",
+          "konu": "338–340. hadisler",
+          "etiket": "107. Ders",
+          "sureSaniye": 3458
+        },
+        {
+          "no": 108,
+          "videoId": "f4Tfp87wkoQ",
+          "baslik": "Anne-Babaya Karşı Gelmemek 2",
+          "konu": "341–343. hadisler",
+          "etiket": "108. Ders",
+          "sureSaniye": 2508
+        },
+        {
+          "no": 109,
+          "videoId": "VgydvQ7zLIQ",
+          "baslik": "Anne-Baba Dostlarına İkram",
+          "konu": "344 ve 345. hadisler",
+          "etiket": "109. Ders",
+          "sureSaniye": 2952
+        },
+        {
+          "no": 110,
+          "videoId": "jAFJpGgiMJQ",
+          "baslik": "Şiiliğin Tarihî Süreci",
+          "konu": "",
+          "etiket": "110. Ders",
+          "sureSaniye": 3887
+        },
+        {
+          "no": 111,
+          "videoId": "He42NGMHfQ8",
+          "baslik": "Şia'nın İmamet İnancına Cevaplar",
+          "konu": "",
+          "etiket": "111. Ders",
+          "sureSaniye": 4023
+        },
+        {
+          "no": 112,
+          "videoId": "2VX0-eIewPc",
+          "baslik": "Humeynî'nin Görüşleri",
+          "konu": "",
+          "etiket": "112. Ders",
+          "sureSaniye": 3786
+        },
+        {
+          "no": 113,
+          "videoId": "w6bQgo7ZNsM",
+          "baslik": "Ehl-i Beyt'e Hürmet ve Faziletleri",
+          "konu": "347 ve 348. hadisler",
+          "etiket": "113. Ders",
+          "sureSaniye": 3170
+        },
+        {
+          "no": 114,
+          "videoId": "XvXfNu-WSAs",
+          "baslik": "Âlimlere Hürmet 1",
+          "konu": "349–352. hadisler",
+          "etiket": "114. Ders",
+          "sureSaniye": 3199
+        },
+        {
+          "no": 115,
+          "videoId": "6sWsA_Ex32A",
+          "baslik": "Âlimlere Hürmet 2",
+          "konu": "353–358. hadisler",
+          "etiket": "115. Ders",
+          "sureSaniye": 3670
+        },
+        {
+          "no": 116,
+          "videoId": "ea_CIl95Uag",
+          "baslik": "Âlimlere Hürmet 3",
+          "konu": "359 ve 360. hadisler",
+          "etiket": "116. Ders",
+          "sureSaniye": 3091
+        },
+        {
+          "no": 117,
+          "videoId": "PMf1EmSwXGc",
+          "baslik": "Fazilet Sahiplerine Hürmet 1",
+          "konu": "361–364. hadisler",
+          "etiket": "117. Ders",
+          "sureSaniye": 3242
+        },
+        {
+          "no": 118,
+          "videoId": "9ZozshxpmL4",
+          "baslik": "Fazilet Sahiplerine Hürmet 2",
+          "konu": "366–371. hadisler",
+          "etiket": "118. Ders",
+          "sureSaniye": 2955
+        },
+        {
+          "no": 119,
+          "videoId": "Iw4i2C_DJBw",
+          "baslik": "Fazilet Sahiplerine Hürmet 3",
+          "konu": "372–375. hadisler",
+          "etiket": "119. Ders",
+          "sureSaniye": 3624
+        },
+        {
+          "no": 120,
+          "videoId": "3Ya_SgJ9Zn4",
+          "baslik": "Allah İçin Sevmek 1",
+          "konu": "",
+          "etiket": "120. Ders",
+          "sureSaniye": 3132
+        },
+        {
+          "no": 121,
+          "videoId": "H054VJGPwJg",
+          "baslik": "Allah İçin Sevmek 2",
+          "konu": "376 ve 377. hadisler",
+          "etiket": "121. Ders",
+          "sureSaniye": 3518
+        },
+        {
+          "no": 122,
+          "videoId": "oabF7tRnJ6Y",
+          "baslik": "Allah İçin Sevmek 3",
+          "konu": "377–381. hadisler",
+          "etiket": "122. Ders",
+          "sureSaniye": 3379
+        },
+        {
+          "no": 123,
+          "videoId": "CSIxmW0MqcE",
+          "baslik": "Allah İçin Sevmek 4",
+          "konu": "381–386. hadisler",
+          "etiket": "123. Ders",
+          "sureSaniye": 3169
+        },
+        {
+          "no": 124,
+          "videoId": "ONw6XTChOpw",
+          "baslik": "Allah İçin Sevmek 5",
+          "konu": "376. hadis",
+          "etiket": "124. Ders",
+          "sureSaniye": 3764
+        },
+        {
+          "no": 125,
+          "videoId": "7PvAV1qRM90",
+          "baslik": "Allah İçin Sevmek 6",
+          "konu": "377–379. hadisler",
+          "etiket": "125. Ders",
+          "sureSaniye": 3681
+        },
+        {
+          "no": 126,
+          "videoId": "0k4T8glajG8",
+          "baslik": "Allah İçin Sevmek 7",
+          "konu": "381–386. hadisler",
+          "etiket": "126. Ders",
+          "sureSaniye": 2685
+        },
+        {
+          "no": 127,
+          "videoId": "rvizIX6N-_c",
+          "baslik": "Allah'ın Kulunu Sevmesi",
+          "konu": "387 ve 388. hadisler",
+          "etiket": "127. Ders",
+          "sureSaniye": 3243
+        },
+        {
+          "no": 128,
+          "videoId": "eZIs0nzsXl4",
+          "baslik": "Salihlere Eziyet Etmemek",
+          "konu": "389 ve 390. hadisler",
+          "etiket": "128. Ders",
+          "sureSaniye": 3043
+        },
+        {
+          "no": 129,
+          "videoId": "sUoOvREb77E",
+          "baslik": "Görünüşe Göre Hüküm Vermek",
+          "konu": "391–394. hadisler",
+          "etiket": "129. Ders",
+          "sureSaniye": 2893
+        },
+        {
+          "no": 130,
+          "videoId": "poN0D-X8bAw",
+          "baslik": "Allah Korkusu 1",
+          "konu": "395. hadis",
+          "etiket": "130. Ders",
+          "sureSaniye": 3407
+        },
+        {
+          "no": 131,
+          "videoId": "XUEUXZ-sGyg",
+          "baslik": "Allah Korkusu 2",
+          "konu": "397–405. hadisler",
+          "etiket": "131. Ders",
+          "sureSaniye": 3229
+        },
+        {
+          "no": 132,
+          "videoId": "hD_AqZ66RMw",
+          "baslik": "Allah Korkusu 3",
+          "konu": "406–410. hadisler",
+          "etiket": "132. Ders",
+          "sureSaniye": 3356
+        },
+        {
+          "no": 133,
+          "videoId": "bUrzM1XBMMs",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 1",
+          "konu": "411–413. hadisler",
+          "etiket": "133. Ders",
+          "sureSaniye": 3338
+        },
+        {
+          "no": 134,
+          "videoId": "2WLoJwCpoI4",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 2",
+          "konu": "413–416. hadisler",
+          "etiket": "134. Ders",
+          "sureSaniye": 3394
+        },
+        {
+          "no": 135,
+          "videoId": "syiHCPaOeGk",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 3",
+          "konu": "417 ve 418. hadisler",
+          "etiket": "135. Ders",
+          "sureSaniye": 3198
+        },
+        {
+          "no": 136,
+          "videoId": "m5rO3A8RfBw",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 4",
+          "konu": "420–423. hadisler",
+          "etiket": "136. Ders",
+          "sureSaniye": 3452
+        },
+        {
+          "no": 137,
+          "videoId": "_X5sCpYLieU",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 5",
+          "konu": "424–428. hadisler",
+          "etiket": "137. Ders",
+          "sureSaniye": 3337
+        },
+        {
+          "no": 138,
+          "videoId": "PgMO5hBlT6Y",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 6",
+          "konu": "429–432. hadisler",
+          "etiket": "138. Ders",
+          "sureSaniye": 2916
+        },
+        {
+          "no": 139,
+          "videoId": "EbiaETll-Wg",
+          "baslik": "Allah'ın Rahmetini Ümit Etmek 7",
+          "konu": "433–440. hadisler",
+          "etiket": "139. Ders",
+          "sureSaniye": 4454
+        },
+        {
+          "no": 140,
+          "videoId": "O5W6zPpYQ4Y",
+          "baslik": "Allah'ın Rahmetini Ümit Etmenin Faydası",
+          "konu": "441–443. hadisler",
+          "etiket": "140. Ders",
+          "sureSaniye": 2757
+        },
+        {
+          "no": 141,
+          "videoId": "w2e7C3AEhcI",
+          "baslik": "Korku ve Ümit Üzere Olmak 1",
+          "konu": "444. hadis",
+          "etiket": "141. Ders",
+          "sureSaniye": 3313
+        },
+        {
+          "no": 142,
+          "videoId": "zEfqC7h7FpU",
+          "baslik": "Korku ve Ümit Üzere Olmak 2",
+          "konu": "445 ve 446. hadisler",
+          "etiket": "142. Ders",
+          "sureSaniye": 2685
+        },
+        {
+          "no": 143,
+          "videoId": "1bIOLhVO5HE",
+          "baslik": "Ağlamak 1",
+          "konu": "",
+          "etiket": "143. Ders",
+          "sureSaniye": 2944
+        },
+        {
+          "no": 144,
+          "videoId": "Ozt19dHB3Cc",
+          "baslik": "Ağlamak 2",
+          "konu": "447–449. hadisler",
+          "etiket": "144. Ders",
+          "sureSaniye": 3562
+        },
+        {
+          "no": 145,
+          "videoId": "5-DTeYQEO3E",
+          "baslik": "Ağlamak 3",
+          "konu": "450–454. hadisler",
+          "etiket": "145. Ders",
+          "sureSaniye": 2836
+        },
+        {
+          "no": 146,
+          "videoId": "A_w3oGwxZb4",
+          "baslik": "Ağlamak 4",
+          "konu": "455–457. hadisler",
+          "etiket": "146. Ders",
+          "sureSaniye": 2105
+        },
+        {
+          "no": 147,
+          "videoId": "s2-_7dMa1qY",
+          "baslik": "Zühd 1",
+          "konu": "",
+          "etiket": "147. Ders",
+          "sureSaniye": 1193
+        },
+        {
+          "no": 148,
+          "videoId": "HzLfQs-Ztgc",
+          "baslik": "Zühd 2",
+          "konu": "458 ve 459. hadisler",
+          "etiket": "148. Ders",
+          "sureSaniye": 3220
+        },
+        {
+          "no": 149,
+          "videoId": "nEtoGWd4riw",
+          "baslik": "Zühd 3",
+          "konu": "460–462. hadisler",
+          "etiket": "149. Ders",
+          "sureSaniye": 3399
+        },
+        {
+          "no": 150,
+          "videoId": "DXft0F59GR8",
+          "baslik": "Zühd 4",
+          "konu": "463–468. hadisler",
+          "etiket": "150. Ders",
+          "sureSaniye": 3639
+        },
+        {
+          "no": 151,
+          "videoId": "kRFN1WDJnCs",
+          "baslik": "Zühd 5",
+          "konu": "469–475. hadisler",
+          "etiket": "151. Ders",
+          "sureSaniye": 2774
+        },
+        {
+          "no": 152,
+          "videoId": "ak--_rtGfc0",
+          "baslik": "Zühd 6",
+          "konu": "476–483. hadisler",
+          "etiket": "152. Ders",
+          "sureSaniye": 3756
+        },
+        {
+          "no": 153,
+          "videoId": "1I7FCWGFMT0",
+          "baslik": "Zühd 7",
+          "konu": "484–488. hadisler",
+          "etiket": "153. Ders",
+          "sureSaniye": 3430
+        },
+        {
+          "no": 0,
+          "videoId": "OrcVuVVH9yM",
+          "baslik": "Tekfir Meselesi 1",
+          "konu": "",
+          "etiket": "Özel Ders",
+          "sureSaniye": 3603
+        },
+        {
+          "no": 154,
+          "videoId": "LGsxSKYiNnY",
+          "baslik": "Zühd 8",
+          "konu": "488–491. hadisler",
+          "etiket": "154. Ders",
+          "sureSaniye": 3672
+        },
+        {
+          "no": 155,
+          "videoId": "_WE-J4CsDnU",
+          "baslik": "Sadeliğin Fazileti 1",
+          "konu": "492–495. hadisler",
+          "etiket": "155. Ders",
+          "sureSaniye": 3282
+        },
+        {
+          "no": 156,
+          "videoId": "JO8WGd3NpCM",
+          "baslik": "Sadeliğin Fazileti 2",
+          "konu": "496–499. hadisler",
+          "etiket": "156. Ders",
+          "sureSaniye": 3668
+        },
+        {
+          "no": 157,
+          "videoId": "54kbL-LQm_I",
+          "baslik": "Sadeliğin Fazileti 3",
+          "konu": "500–503. hadisler",
+          "etiket": "157. Ders",
+          "sureSaniye": 3513
+        },
+        {
+          "no": 158,
+          "videoId": "OQOo7ypQC5g",
+          "baslik": "Sadeliğin Fazileti 4",
+          "konu": "504–509. hadisler",
+          "etiket": "158. Ders",
+          "sureSaniye": 3438
+        },
+        {
+          "no": 159,
+          "videoId": "EH5z5eRApbI",
+          "baslik": "Sadeliğin Fazileti 5",
+          "konu": "510. hadis",
+          "etiket": "159. Ders",
+          "sureSaniye": 3283
+        },
+        {
+          "no": 160,
+          "videoId": "2W4Y6FT-mtk",
+          "baslik": "Sadeliğin Fazileti 6",
+          "konu": "511–515. hadisler",
+          "etiket": "160. Ders",
+          "sureSaniye": 3284
+        },
+        {
+          "no": 0,
+          "videoId": "lILnyec3kL0",
+          "baslik": "Tekfir Meselesi 2",
+          "konu": "",
+          "etiket": "Özel Ders",
+          "sureSaniye": 3374
+        },
+        {
+          "no": 161,
+          "videoId": "SIAr6AsDXt0",
+          "baslik": "Sadeliğin Fazileti 7",
+          "konu": "517–520. hadisler",
+          "etiket": "161. Ders",
+          "sureSaniye": 2986
+        },
+        {
+          "no": 162,
+          "videoId": "uhaH5eeUavY",
+          "baslik": "Sadeliğin Fazileti 8",
+          "konu": "521. hadis",
+          "etiket": "162. Ders",
+          "sureSaniye": 3567
+        },
+        {
+          "no": 163,
+          "videoId": "_KEh1Y687-E",
+          "baslik": "Sadeliğin Fazileti 9",
+          "konu": "522. hadis",
+          "etiket": "163. Ders",
+          "sureSaniye": 4397
+        },
+        {
+          "no": 164,
+          "videoId": "e0PCbw4BX9M",
+          "baslik": "Kanaat ve Tokgözlülük 1",
+          "konu": "523. hadis",
+          "etiket": "164. Ders",
+          "sureSaniye": 2794
+        },
+        {
+          "no": 165,
+          "videoId": "AwGvMeK_Gf4",
+          "baslik": "Kanaat ve Tokgözlülük 2",
+          "konu": "524–526. hadisler",
+          "etiket": "165. Ders",
+          "sureSaniye": 2890
+        },
+        {
+          "no": 166,
+          "videoId": "FjMr92c1WX8",
+          "baslik": "Kanaat ve Tokgözlülük 3",
+          "konu": "527 ve 528. hadisler",
+          "etiket": "166. Ders",
+          "sureSaniye": 1855
+        },
+        {
+          "no": 167,
+          "videoId": "2I7K4WzdpAY",
+          "baslik": "Kanaat ve Tokgözlülük 4",
+          "konu": "529. hadis",
+          "etiket": "167. Ders",
+          "sureSaniye": 2352
+        },
+        {
+          "no": 168,
+          "videoId": "vAI4WUdeqZM",
+          "baslik": "Kanaat ve Tokgözlülük 5",
+          "konu": "530–535. hadisler",
+          "etiket": "168. Ders",
+          "sureSaniye": 3347
+        },
+        {
+          "no": 169,
+          "videoId": "MIhgyK3USqQ",
+          "baslik": "Kanaat ve Tokgözlülük 6",
+          "konu": "536–544. hadisler",
+          "etiket": "169. Ders",
+          "sureSaniye": 4230
+        },
+        {
+          "no": 170,
+          "videoId": "wsSSTcQPiHs",
+          "baslik": "Cömertlik ve İnfak 1",
+          "konu": "545–553. hadisler",
+          "etiket": "170. Ders",
+          "sureSaniye": 4326
+        },
+        {
+          "no": 171,
+          "videoId": "ISW7zZLETPQ",
+          "baslik": "Cömertlik ve İnfak 2",
+          "konu": "554–557. hadisler",
+          "etiket": "171. Ders",
+          "sureSaniye": 2867
+        },
+        {
+          "no": 172,
+          "videoId": "bdTxBRO4ros",
+          "baslik": "Cömertlik ve İnfak 3",
+          "konu": "558–560. hadisler",
+          "etiket": "172. Ders",
+          "sureSaniye": 2704
+        },
+        {
+          "no": 173,
+          "videoId": "03a4xhtPQw0",
+          "baslik": "Cömertlik ve İnfak 4",
+          "konu": "561–563. hadisler",
+          "etiket": "173. Ders",
+          "sureSaniye": 2044
+        },
+        {
+          "no": 174,
+          "videoId": "Hm6vHdAApxo",
+          "baslik": "Cimrilik ve Açgözlülük",
+          "konu": "564. hadis",
+          "etiket": "174. Ders",
+          "sureSaniye": 3312
+        },
+        {
+          "no": 175,
+          "videoId": "IGZYIaQx_Xw",
+          "baslik": "Başkasını Kendine Tercih Etmek",
+          "konu": "565–569. hadisler",
+          "etiket": "175. Ders",
+          "sureSaniye": 4278
+        },
+        {
+          "no": 176,
+          "videoId": "WtdashJXlkM",
+          "baslik": "Ahirete Hazırlanmak",
+          "konu": "570 ve 571. hadisler",
+          "etiket": "176. Ders",
+          "sureSaniye": 3494
+        },
+        {
+          "no": 177,
+          "videoId": "YYbW1rHzWiE",
+          "baslik": "Şükreden Zenginin Fazileti",
+          "konu": "572–574. hadisler",
+          "etiket": "177. Ders",
+          "sureSaniye": 3997
+        },
+        {
+          "no": 178,
+          "videoId": "bJueMAyPS14",
+          "baslik": "Ölümü Anmak 1",
+          "konu": "",
+          "etiket": "178. Ders",
+          "sureSaniye": 2968
+        },
+        {
+          "no": 179,
+          "videoId": "KAO1iEl0GSc",
+          "baslik": "Ölümü Anmak 2",
+          "konu": "575 ve 576. hadisler",
+          "etiket": "179. Ders",
+          "sureSaniye": 2778
+        },
+        {
+          "no": 180,
+          "videoId": "lrqGtBJC8uo",
+          "baslik": "Ölümü Anmak 3",
+          "konu": "577–579. hadisler",
+          "etiket": "180. Ders",
+          "sureSaniye": 2234
+        },
+        {
+          "no": 181,
+          "videoId": "MO2gcKw65Ng",
+          "baslik": "Ölümü Anmak 4",
+          "konu": "580 ve 581. hadisler",
+          "etiket": "181. Ders",
+          "sureSaniye": 2430
+        },
+        {
+          "no": 182,
+          "videoId": "Rhvlw7CUTGA",
+          "baslik": "Kabir Ziyareti",
+          "konu": "582–585. hadisler",
+          "etiket": "182. Ders",
+          "sureSaniye": 2275
+        },
+        {
+          "no": 183,
+          "videoId": "3WuzYtkeV-4",
+          "baslik": "Ölümü İstemeyin",
+          "konu": "586–588. hadisler",
+          "etiket": "183. Ders",
+          "sureSaniye": 2546
+        },
+        {
+          "no": 184,
+          "videoId": "JnLQotg4P2A",
+          "baslik": "Günahtan Sakınmak 1",
+          "konu": "589. hadis",
+          "etiket": "184. Ders",
+          "sureSaniye": 3082
+        },
+        {
+          "no": 185,
+          "videoId": "JjUq2qHsrdU",
+          "baslik": "Günahtan Sakınmak 2",
+          "konu": "590–592. hadisler",
+          "etiket": "185. Ders",
+          "sureSaniye": 3410
+        },
+        {
+          "no": 186,
+          "videoId": "KtsDs2Zf2uE",
+          "baslik": "Günahtan Sakınmak 3",
+          "konu": "593–596. hadisler",
+          "etiket": "186. Ders",
+          "sureSaniye": 3391
+        },
+        {
+          "no": 187,
+          "videoId": "V5iHFVYSQ5E",
+          "baslik": "Uzlete Çekilmek 1",
+          "konu": "597. hadis",
+          "etiket": "187. Ders",
+          "sureSaniye": 2462
+        },
+        {
+          "no": 188,
+          "videoId": "oimy8gruQqI",
+          "baslik": "Uzlete Çekilmek 2",
+          "konu": "598–602. hadisler",
+          "etiket": "188. Ders",
+          "sureSaniye": 3401
+        },
+        {
+          "no": 189,
+          "videoId": "j1Hj0wwVQ6I",
+          "baslik": "İnsanlarla Bir Arada Yaşamak",
+          "konu": "",
+          "etiket": "189. Ders",
+          "sureSaniye": 2794
+        },
+        {
+          "no": 190,
+          "videoId": "lEuKlrsmjpE",
+          "baslik": "Tevazu",
+          "konu": "",
+          "etiket": "190. Ders",
+          "sureSaniye": 3222
+        }
+      ]
+    }
+  }
+}

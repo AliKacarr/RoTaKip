@@ -2,15 +2,15 @@
     const ns = window.RoTaKipTefekkur = window.RoTaKipTefekkur || {};
     const P = ns.kuranProgress;
 
-    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Podcast, Risale-i Nur kitapları, Yaratılış Mucizeleri ve İmanın Şartları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
+    // Sıralı serilerin (Esmaül Hüsna, Siyer, Dört Halife, Riyazüs Salihin, Kırmızı Asa, Podcast, 40'lar, Risale-i Nur kitapları, Yaratılış Mucizeleri ve İmanın Şartları) kayıt kuralları (DOM'a dokunmaz; birim testlerle doğrulanır).
     // Konum, tamamlanma ve "kaldığın yer" kuralları Kur'an bölümüyle aynıdır (tefekkur-kuran-progress.js); burada
     // yalnız seri başına kayıt ve bölüm sayımı vardır.
-    //   - Seri anahtarı `?bolum=` değeridir (esma-izle, siyer, dort-halife, kirmizi-asa, podcast), Risale kitaplarında `risale-<kitap>`,
-    //     Yaratılış Mucizeleri'nin gruplarında `belgesel-<grup>`, İmanın Şartları'nda `iman-<şart>`, Kâinat Kitabı'nda `pencere-dersler`; kayıt
+    //   - Seri anahtarı `?bolum=` değeridir (esma-izle, kirmizi-asa, riyazus-salihin, podcast), Siyer'de `siyer` ve `dort-halife`, Risale kitaplarında `risale-<kitap>`,
+    //     Yaratılış Mucizeleri'nin gruplarında `belgesel-<grup>`, İmanın Şartları'nda `iman-<şart>`, Kâinat Kitabı'nda `pencere-dersler`, 40'lar'da serinin adı (`40-hadis`), Asr-ı Saadet'te `asr-bolumler`; kayıt
     //     `lists[<seri>]` altında durur.
     //   - Tanıtım videosu (`tanitim`) listede yer alır ama bölüm sayılmaz: numarası ve ilerlemeye katkısı yoktur.
     //     Adı "Fragman"dır; veride `etiket` varsa o yazar (Kırmızı Asa: "Tanıtım"; İmanın Şartları: "3. Video";
-    //     Yaratılış Mucizeleri'nde belgeselin adı ya da "3. Video", Esmaül Hüsna'da "3. İsim").
+    //     Yaratılış Mucizeleri'nde belgeselin adı ya da "3. Video", Esmaül Hüsna'da "3. İsim", Riyazüs Salihin'de "3. Ders").
     //   - Esmaül Hüsna'da birkaç ismi birlikte anlatan videonun isim numaraları `isimler` alanındadır ([69, 70]).
     const STORE_VERSION = 1;
     const SERIES_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -22,8 +22,28 @@
         [BOOK_SECTION]: { prefix: 'risale-', field: 'kitaplar' },
         belgesel: { prefix: 'belgesel-', field: 'gruplar' },
         'iman-sartlari': { prefix: 'iman-', field: 'sartlar' },
-        'kainat-kitabi': { prefix: 'pencere-', field: 'dersler' }
+        'kainat-kitabi': { prefix: 'pencere-', field: 'dersler' },
+        'asr-i-saadet': { prefix: 'asr-', field: 'seriler' },
+        '40lar': { prefix: '', field: 'seriler' },
+        siyer: { prefix: '', field: 'seriler' }
     });
+
+    // Saate bağlı ortak yayınlar (tefekkur-yayin.js): adreste `?bolum=<bölüm>&mod=canli`; ilerlemeleri tutulmaz.
+    const LIVE_MODE = 'canli';
+    const LIVE_SERIES = Object.freeze({
+        'asr-canli': 'asr-i-saadet',
+        'kuran-canli': 'kuran',
+        'risale-canli': BOOK_SECTION
+    });
+
+    function isLive(series) {
+        return typeof series === 'string' && Object.hasOwn(LIVE_SERIES, series);
+    }
+
+    // Bölümün yayını; yayını yoksa boş.
+    function liveSeriesOf(section) {
+        return Object.keys(LIVE_SERIES).find(series => LIVE_SERIES[series] === section) || '';
+    }
 
     function isSeriesKey(value) {
         return typeof value === 'string' && value.length <= MAX_SERIES_KEY_LENGTH && SERIES_KEY_PATTERN.test(value);
@@ -131,17 +151,19 @@
         return memberSeries(BOOK_SECTION, slug);
     }
 
-    // Serinin kitabı; kitap değilse boş ("risale-sozler" → "sozler", "siyer" → "").
+    // Serinin kitabı; kitap değilse boş ("risale-sozler" → "sozler", "podcast" → "").
     function bookOf(series) {
         const parent = parentOf(series);
         return parent?.section === BOOK_SECTION ? parent.slug : '';
     }
 
     function seriesOfRoute(route) {
+        if (route.mod === LIVE_MODE && liveSeriesOf(route.bolum)) return liveSeriesOf(route.bolum);
         return route.mod ? memberSeries(route.bolum, route.mod) : route.bolum;
     }
 
     function routeOf(series) {
+        if (isLive(series)) return { view: 'seri', bolum: LIVE_SERIES[series], mod: LIVE_MODE };
         const parent = parentOf(series);
         return parent ? { view: 'seri', bolum: parent.section, mod: parent.slug } : { view: 'seri', bolum: series };
     }
@@ -213,13 +235,21 @@
         return byTopic.length > 0 ? byTopic : pick(onPage);
     }
 
-    // Podcast'te bölüm araması: sayı bölüm numarasıdır ("23", "23. bölüm"), sözcükler başlıkta aranır ("kuran").
+    // Podcast'te, 40'lar'da, Asr-ı Saadet'te ve Riyazüs Salihin'de arama: sayı bölüm numarasıdır ("23", "23. bölüm", "23. ders"), sözcükler
+    // başlıkta ve konuda aranır ("kuran", "bedir"). Sözcükle birlikte yazılan ya da bölüm numarası olmayan sayı başlıkta ve konuda
+    // da aranır ("zühd 3", "545. hadis").
     function searchEpisodes(items, query) {
-        const tokens = P.foldTr(query).split(/[\s.,?!]+/).filter(token => token && token !== 'bolum');
-        return items.flatMap((item, index) => {
-            const text = P.foldTr(item.baslik);
-            return tokens.every(token => (/^\d+$/.test(token) ? Number(token) === item.no : text.includes(token))) ? [index] : [];
+        const words = P.foldTr(query).split(/[\s.,?!]+/).filter(token => token && token !== 'bolum');
+        const isNumber = token => /^\d+$/.test(token);
+        const tokens = words.some(isNumber) ? words.filter(token => token !== 'ders') : words;
+        const find = everywhere => items.flatMap((item, index) => {
+            const title = `${item.baslik} ${item.konu || ''}`;
+            const text = P.foldTr(title);
+            const known = everywhere ? numbersIn(title) : [];
+            return tokens.every(token => (isNumber(token) ? Number(token) === item.no || known.includes(Number(token)) : text.includes(token))) ? [index] : [];
         });
+        const found = find(!tokens.every(isNumber));
+        return found.length > 0 ? found : find(true);
     }
 
     // Esmaül Hüsna araması: sayı ismin sırasıdır ("70", "70. isim"), sözcükler isimlerde aranır ("rahman", "er rahman").
@@ -236,6 +266,7 @@
     }
 
     ns.seriProgress = Object.freeze({
+        LIVE_MODE,
         bookOf,
         bookSeries,
         emptyStore,
@@ -246,10 +277,12 @@
         countText,
         hasProgress,
         isBook,
+        isLive,
         isMember,
         isSeriesKey,
         itemUrl,
         latestSeries,
+        liveSeriesOf,
         memberSeries,
         membersOf,
         normalizeStore,

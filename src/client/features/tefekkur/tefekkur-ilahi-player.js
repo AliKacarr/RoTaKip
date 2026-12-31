@@ -2,7 +2,7 @@
     const ns = window.RoTaKipTefekkur;
     const edge = window.RoTaKipMiniEdge;
 
-    // Oynatıcı sahnesi fabrikası (`ns.createStage`): İlahiler, Kur'an-ı Kerim ve seriler (Siyer, Dört Halife, Kırmızı Asa,
+    // Oynatıcı sahnesi fabrikası (`ns.createStage`): İlahiler, Kur'an-ı Kerim ve seriler (Siyer, Dört Halife, Riyazüs Salihin, Kırmızı Asa,
     // Risale-i Nur kitapları, Podcast) birer örnek kullanır. Sahnenin içindeki oynatıcıyı `engine` kurar: varsayılanı aşağıdaki
     // YouTube'dur, Podcast'inki Spotify'dır (tefekkur-podcast-player.js).
     // Her örnek tek bir iframe'i, `document.body`'ye bağlı kalıcı bir "sahne" içinde yaşatır.
@@ -19,6 +19,7 @@
     const DRAG_THRESHOLD = 6;
     const EDGE_MARGIN = 8;
     const MINI_MARGIN = 12;
+    const APPEAR_MS = 320;
     const SHRINK_MS = 420;
     const SHRINK_EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
     const GROW_MS = 400;
@@ -64,7 +65,8 @@
 
     // Motor: `load()` oynatıcının betiğini yükler; `create()` oynatıcıyı `host` öğesinin yerine kurar ve YT.Player'ın
     // sahnede kullanılan yöntemlerini, olaylarını ve durum kodlarını taşıyan bir nesne döndürür.
-    const youtubeEngine = Object.freeze({
+    // `playerVars`: YouTube oynatıcısının değişen ayarları (yayında sarma çubuğu gösterilmez).
+    const youtubeEngine = playerVars => Object.freeze({
         load: loadApi,
         create(YT, host, { videoId, startSeconds, events }) {
             return new YT.Player(host, {
@@ -81,7 +83,8 @@
                     modestbranding: 1,
                     start: startSeconds,
                     enablejsapi: 1,
-                    origin: window.location.origin
+                    origin: window.location.origin,
+                    ...playerVars
                 },
                 events
             });
@@ -89,7 +92,7 @@
     });
 
     // `options`: id (sahne kimliği), className (renk vb. için ek sınıf), frameTitle, closeLabel, engine (yukarıda).
-    function createStage({ id, className = '', frameTitle, closeLabel, engine = youtubeEngine }) {
+    function createStage({ id, className = '', frameTitle, closeLabel, engine = youtubeEngine() }) {
         let stage = null;
         let player = null;
         let playerPromise = null;
@@ -562,6 +565,8 @@
                 ? stage.querySelector('.tefekkur-ilahi-frame').getBoundingClientRect()
                 : null;
             if (mode !== 'full') stopMotion();
+            // İlk kez görünüyorsa sayfayla birlikte yumuşakça belirir.
+            const appears = mode === 'hidden';
             if (first?.width) growth = { first, elapsed: 0, at: performance.now(), deadline: performance.now() + GROW_WAIT_MS };
             slot = slotElement;
             mode = 'full';
@@ -574,6 +579,7 @@
             stopProgress();
             stopSync();
             syncToSlot();
+            if (appears && canAnimate()) stage.animate([{ opacity: 0 }, {}], { duration: APPEAR_MS, easing: 'ease-out' });
         }
 
         // Başka bir görünüm ya da sekme: sahne köşede küçülür. `tuck`: kitaptan başlatılan kayıt; ses başlayınca
@@ -714,6 +720,7 @@
 
     ns.STAGE_STATES = STATES;
     ns.createStage = createStage;
+    ns.liveYoutubeEngine = youtubeEngine({ controls: 0, disablekb: 1, fs: 0 });
     ns.ilahiPlayer = createStage({
         id: 'tefekkurIlahiStage',
         frameTitle: 'İlahi oynatıcısı',

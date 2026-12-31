@@ -9,11 +9,16 @@
     //  - seri: sırayla izlenen video serisi (tefekkur-seri.js); videoları public/video-serileri.json dosyasında aynı anahtardadır.
     //    `tur: 'podcast'` aynı sayfada Spotify'dan dinlenir; bölümleri /api/tefekkur/podcast adresinden gelir.
     //    `tur: 'esma'` Esmaül Hüsna videolarıdır; public/esma-videolari.json dosyasındadır (kartları `esma` bölümünde okunur)
+    //    `tur: 'riyaz'` Riyazüs Salihin dersleridir; public/riyazus-salihin.json dosyasındadır
+    //  - seriler: birkaç serinin sekmeyle değiştiği tek sayfa (Dinle › 40'lar); `?mod=` açık olan seridir. Bölümleri /api/tefekkur/40lar
+    //    adresinden gelir (public/40lar.json ve kanalda sonradan çıkanlar). Dinle › Asr-ı Saadet'in iki sekmesi aynı bölümlerdir
+    //    (public/asr-i-saadet.json): `canli` saate bağlı ortak yayın (tefekkur-yayin.js), `bolumler` seçerek dinleme. İzle › Siyer'in
+    //    sekmeleri Siyer ve Dört Halife'dir (public/video-serileri.json)
     //  - canli: canlı yayınlar (tefekkur-canli.js); `?mod=` gösterilen yayındır, video kimlikleri /api/tefekkur/canli adresinden gelir
     //  - iman: İmanın Şartları; `?mod=` yoksa altı şarttan birinin seçildiği sayfa (tefekkur-iman.js), varsa o şartın videoları
     //    seri sayfasında açılır (public/iman-sartlari.json, `iman-<şart>`)
     //  - risale: sesli kitaplar; `?mod=` yoksa kitap listesi (tefekkur-risale.js), varsa o kitap seri sayfasında açılır.
-    //    Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
+    //    `?mod=canli` bütün kitapların sırayla okunduğu canlı yayındır. Kitap adresleri Kitaplık'takilerle aynıdır; bölümleri public/risale-dinle.json dosyasında `risale-<kitap>` anahtarındadır
     //  - belgesel: Yaratılış Mucizeleri; konularına göre belgesel ve kısa video grupları. `?mod=` yoksa grup listesi (tefekkur-belgesel.js), varsa o grup seri
     //    sayfasında açılır. Videoları public/belgeseller.json dosyasında `belgesel-<grup>` anahtarındadır
     //  - pencereler: Kâinat Kitabı; Otuz Üç Pencere. `?mod=` yoksa pencerelerin listesi, varsa o pencerenin metni (tefekkur-pencere.js,
@@ -60,11 +65,26 @@
             chip: 'index',
             emptyMessage: 'Esmaül Hüsna listesi yüklenemedi.'
         },
-        kuran: { label: 'Kur\'an-ı Kerim', kind: 'kuran' },
+        // `sekmeler`: sayfanın sekmeleri; `canli` seri görünümünde (tefekkur-seri.js), ötekiler Kur'an'ın kendi görünümündedir.
+        kuran: {
+            label: 'Kur\'an-ı Kerim',
+            kind: 'kuran',
+            sekmeler: Object.freeze({ canli: 'Canlı yayın', sure: 'Sureler', cuz: 'Cüzler', kayitli: 'Kaydedilenler' })
+        },
         ilahi: { label: 'İlahiler', kind: 'ilahi' },
         'kuran-radyo': { label: 'Diyanet Kur\'an Radyo', kind: 'radio', icon: 'fa-solid fa-tower-broadcast' },
         'risalet-radyo': { label: 'Diyanet Risalet Radyo', kind: 'radio', icon: 'fa-solid fa-radio' },
-        podcast: { label: 'Podcast', kind: 'seri', tur: 'podcast' },
+        'asr-i-saadet': {
+            label: 'Asr-ı Saadet',
+            kind: 'seriler',
+            seriler: Object.freeze({ canli: 'Canlı yayın', bolumler: 'Bölümler' })
+        },
+        podcast: { label: 'Ateizm Fikrine Cevaplar', kind: 'seri', tur: 'podcast' },
+        '40lar': {
+            label: '40\'lar',
+            kind: 'seriler',
+            seriler: Object.freeze({ '40-hadis': '40 Hadis', '40-hadise': '40 Hadise', '40-oncu': '40 Öncü' })
+        },
         'risale-dinle': {
             label: 'Risale-i Nur',
             kind: 'risale',
@@ -87,8 +107,12 @@
             })
         },
         'esma-izle': { label: 'Esmaül Hüsna', kind: 'seri', tur: 'esma' },
-        siyer: { label: 'Siyer', kind: 'seri' },
-        'dort-halife': { label: 'Dört Halife', kind: 'seri' },
+        siyer: {
+            label: 'Siyer',
+            kind: 'seriler',
+            seriler: Object.freeze({ siyer: 'Peygamberimiz (a.s.m.)', 'dort-halife': 'Dört Halife' })
+        },
+        'riyazus-salihin': { label: 'Riyazüs Salihin', kind: 'seri', tur: 'riyaz' },
         'kirmizi-asa': { label: 'Kırmızı Asa', kind: 'seri' },
         'iman-sartlari': {
             label: 'İmanın Şartları',

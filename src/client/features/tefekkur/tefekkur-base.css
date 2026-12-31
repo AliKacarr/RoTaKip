@@ -38,12 +38,14 @@
 .tefekkur-page [data-section="kuran"] { --section-color: #1e5a96; }
 .tefekkur-page [data-section="ilahi"] { --section-color: #8a46bc; }
 .tefekkur-page [data-section="kuran-radyo"] { --section-color: #4c9a2a; }
-.tefekkur-page [data-section="risalet-radyo"] { --section-color: #1b95c9; }
-.tefekkur-page [data-section="podcast"] { --section-color: #d1477f; }
+.tefekkur-page [data-section="risalet-radyo"] { --section-color: #d6406f; }
+.tefekkur-page [data-section="asr-i-saadet"] { --section-color: #b7791f; }
+.tefekkur-page [data-section="podcast"] { --section-color: #1b95c9; }
+.tefekkur-page [data-section="40lar"] { --section-color: #0f8a5f; }
 .tefekkur-page [data-section="risale-dinle"] { --section-color: #c4452d; }
 .tefekkur-page [data-section="esma-izle"] { --section-color: #0e8196; }
 .tefekkur-page [data-section="siyer"] { --section-color: #23803a; }
-.tefekkur-page [data-section="dort-halife"] { --section-color: #9d3c8c; }
+.tefekkur-page [data-section="riyazus-salihin"] { --section-color: #b98a3e; }
 .tefekkur-page [data-section="kirmizi-asa"] { --section-color: #c8323c; }
 .tefekkur-page [data-section="iman-sartlari"] { --section-color: #6b4fc0; }
 .tefekkur-page [data-section="belgesel"] { --section-color: #2c62b0; }
@@ -69,6 +71,17 @@
 @keyframes tefekkur-view-in {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* Üstünde büyük oynatıcı olan sayfalar kaymadan açılır: oynatıcı sayfanın dışında (body'de) durduğundan kayan
+   sayfayı bir kare geriden izler, ikisi titrerdi. */
+.tefekkur-page .tefekkur-view.is-entering:has(.tefekkur-ilahi-slot) {
+    animation-name: tefekkur-view-fade;
+}
+
+@keyframes tefekkur-view-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .tefekkur-page .tefekkur-back {

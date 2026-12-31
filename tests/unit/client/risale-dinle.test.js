@@ -61,9 +61,9 @@ test('risale-dinle: kitabın adresi ile kayıt anahtarı birbirine çevrilir', (
   assert.equal(seriProgress.isBook('sozler'), true);
   ['', 'metin', 'constructor', null, undefined].forEach(value => assert.equal(seriProgress.isBook(value), false));
   assert.equal(seriProgress.seriesOfRoute({ view: 'seri', bolum: 'risale-dinle', mod: 'sozler' }), 'risale-sozler');
-  assert.equal(seriProgress.seriesOfRoute({ view: 'seri', bolum: 'siyer' }), 'siyer');
+  assert.equal(seriProgress.seriesOfRoute({ view: 'seri', bolum: 'podcast' }), 'podcast');
   assert.deepEqual(plain(seriProgress.routeOf('risale-sozler')), { view: 'seri', bolum: 'risale-dinle', mod: 'sozler' });
-  assert.deepEqual(plain(seriProgress.routeOf('siyer')), { view: 'seri', bolum: 'siyer' });
+  assert.deepEqual(plain(seriProgress.routeOf('podcast')), { view: 'seri', bolum: 'podcast' });
   assert.equal(seriProgress.bookOf('risale-olmayan'), '');
 });
 

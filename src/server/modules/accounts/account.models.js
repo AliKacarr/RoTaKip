@@ -68,7 +68,7 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   'articles-saved': 400 * 1024,
   'tefekkur-kuran': 64 * 1024,
   'tefekkur-ilahi': 256 * 1024,
-  // Siyer, Dört Halife, Kırmızı Asa, Risale-i Nur kitapları ve Yaratılış Mucizeleri: 1300 kadar bölümün hepsi açılırsa 75 KB tutar.
+  // Siyer, Dört Halife, Riyazüs Salihin, Kırmızı Asa, Risale-i Nur kitapları ve Yaratılış Mucizeleri: 1500 kadar bölümün hepsi açılırsa 87 KB tutar.
   'tefekkur-seri': 128 * 1024,
   // Kâinat Kitabı: okunan pencereler (en çok 35 kayıt).
   'tefekkur-pencere': 8 * 1024,

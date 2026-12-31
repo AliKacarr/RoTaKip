@@ -102,5 +102,37 @@
         }
     };
 
-    ns.seriRows = Object.freeze({ izle, dinle });
+    // Canlı yayının akışı. İlk satır (`onAir`) yayındaki bölümdür ve düğmedir; ötekiler yalnız saatiyle bilgi verir.
+    // Yayındakinde geçen süre ve yüzde akar ("61. Bölüm · 6:12 / 15:08 · %41"), sıradakilerde bölümün süresi yazar. Risale-i Nur'da bölüm
+    // numarasının yerinde kitap ve konu durur ("Sözler · 3. Hakikat · 14:02").
+    // `row`: { item, time, onAir }; `update`: { item, seconds, playing }
+    function programmeLabel(item) {
+        return [S.episodeLabel(item), item.konu].filter(Boolean).join(' · ');
+    }
+
+    const yayin = {
+        status({ item, seconds }) {
+            return `${programmeLabel(item)} · ${partialText({ item, seconds })}`;
+        },
+        html({ item, time, onAir }) {
+            const text = `<span class="tefekkur-kuran-row-text"><strong>${window.escapeHtml(item.baslik)}</strong><small>${window.escapeHtml(`${programmeLabel(item)} · ${P.formatTime(item.sureSaniye)}`)}</small></span>`;
+            if (!onAir) return `<li class="tefekkur-kuran-row tefekkur-yayin-row"><time>${time}</time>${text}</li>`;
+            return `<li><button type="button" class="tefekkur-kuran-row tefekkur-yayin-row is-current" data-yayin aria-label="${window.escapeHtml(`Canlı yayın: ${item.baslik}, ${programmeLabel(item)}`)}">
+                <span class="tefekkur-yayin-badge" aria-hidden="true">CANLI</span>
+                ${text}
+                <span class="tefekkur-kuran-row-state" aria-hidden="true"><span class="tefekkur-kuran-eq"><span></span><span></span><span></span></span><i class="fa-solid fa-play"></i></span>
+                <span class="tefekkur-kuran-row-bar" aria-hidden="true"><span></span></span>
+            </button></li>`;
+        },
+        update(element, { item, seconds, playing }) {
+            const button = element.querySelector('[data-yayin]');
+            const elapsed = Math.min(item.sureSaniye, Math.max(0, seconds));
+            button.classList.toggle('is-playing', playing);
+            button.setAttribute('aria-pressed', String(playing));
+            setText(button.querySelector('small'), yayin.status({ item, seconds: elapsed }));
+            button.querySelector('.tefekkur-kuran-row-bar span').style.width = barWidth(elapsed / item.sureSaniye);
+        }
+    };
+
+    ns.seriRows = Object.freeze({ izle, dinle, yayin });
 })();

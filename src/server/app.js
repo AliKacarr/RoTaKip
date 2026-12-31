@@ -11,6 +11,7 @@ const dropboxService = require('./integrations/dropbox/dropbox.service');
 const { registerDropboxRoutes } = require('./integrations/dropbox/dropbox.routes');
 const oneSignalService = require('./integrations/onesignal/onesignal.service');
 const { createPodcastReader } = require('./integrations/spotify/podcast-reader');
+const { createEpisodeFinder } = require('./integrations/youtube/episode-finder');
 const { createLiveStreamFinder } = require('./integrations/youtube/live-stream-finder');
 const {
   configureCoreMiddleware,
@@ -61,6 +62,7 @@ const { registerInspirationRoutes } = require('./modules/inspiration/inspiration
 const { createIlahiService } = require('./modules/inspiration/ilahi.service');
 const { createLiveBroadcastService } = require('./modules/inspiration/canli-yayin.service');
 const { createNurPenceresiService } = require('./modules/inspiration/nur-penceresi.service');
+const { createKirklarService } = require('./modules/inspiration/kirklar.service');
 const { createPodcastService } = require('./modules/inspiration/podcast.service');
 const { registerTefekkurRoutes } = require('./modules/inspiration/tefekkur.routes');
 const { createTefekkurService } = require('./modules/inspiration/tefekkur.service');
@@ -121,6 +123,7 @@ const mosqueService = createMosqueService({ findProvinceMosques: createMosqueFin
 const tefekkurService = createTefekkurService({ models: inspirationModels, publicPath });
 const ilahiService = createIlahiService({ getCollection: getContentCollection });
 const podcastService = createPodcastService({ ...createPodcastReader(), getCollection: getContentCollection, publicPath });
+const kirklarService = createKirklarService({ ...createEpisodeFinder(), publicPath });
 const liveBroadcastService = createLiveBroadcastService(createLiveStreamFinder());
 const nurPenceresiService = createNurPenceresiService({ getCollection: getContentCollection });
 const bookMediaService = createBookMediaService({ getBook: bookService.getBook, listNurSections: nurPenceresiService.listNurSections, publicPath });
@@ -175,6 +178,7 @@ const routeDependencies = {
   ...habitWidgetService,
   ...ilahiService,
   ...podcastService,
+  ...kirklarService,
   ...liveBroadcastService,
   ...nurPenceresiService,
   ...mosqueService,

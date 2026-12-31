@@ -38,7 +38,7 @@ test('podcast.json: bölümler birden başlayıp eksiksiz sıralanır, kimlikler
 });
 
 test('podcast: seri sayfasında açılır, sunucuda izinlidir', () => {
-  assert.deepEqual(plain(SECTIONS.podcast), { label: 'Podcast', kind: 'seri', tur: 'podcast' });
+  assert.deepEqual(plain(SECTIONS.podcast), { label: 'Ateizm Fikrine Cevaplar', kind: 'seri', tur: 'podcast' });
   assert.equal(seriProgress.isSeriesKey('podcast'), true);
   assert.equal(TEFEKKUR_SECTIONS.has('podcast'), true);
   assert.deepEqual(plain(seriProgress.routeOf('podcast')), { view: 'seri', bolum: 'podcast' });

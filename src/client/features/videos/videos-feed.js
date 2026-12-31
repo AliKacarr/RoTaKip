@@ -26,7 +26,7 @@
     const SHELF_SIZE = 4;
     const LISTEN_AFTER = 6;
     const LISTEN_ITEMS = Object.freeze([
-        { section: 'ilahi', title: 'İlahiler', text: 'Huzur veren ilahiler', icon: 'fa-solid fa-music', tone: 'ilahi' },
+        { section: 'ilahi', title: 'İlahiler', text: 'Gönüllere dokunan ilahiler', icon: 'fa-solid fa-music', tone: 'ilahi' },
         { section: 'kuran-radyo', title: 'Kur\'an Radyo', text: 'Diyanet canlı yayın', icon: 'fa-solid fa-tower-broadcast', tone: 'kuran', live: true },
         { section: 'risalet-radyo', title: 'Risalet Radyo', text: 'Diyanet canlı yayın', icon: 'fa-solid fa-radio', tone: 'risalet', live: true }
     ]);

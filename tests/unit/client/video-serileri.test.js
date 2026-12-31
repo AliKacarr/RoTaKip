@@ -99,12 +99,18 @@ test('video-serileri.json: Siyer 11, Dört Halife 5, Kırmızı Asa 8 video; num
 });
 
 test('her serinin istemcide bölümü, ana listede kutusu ve sunucuda izinli kaydı vardır', () => {
-  const { TEFEKKUR_SECTIONS } = require('../../../src/server/modules/activity/activity.service');
+  const { TEFEKKUR_SECTIONS, TEFEKKUR_SIYER } = require('../../../src/server/modules/activity/activity.service');
   const fragment = fs.readFileSync(path.join(projectRoot, 'public/fragments/tefekkur.html'), 'utf8');
-  // Podcast aynı sayfayı kullanır ama verisi ayrıdır (podcast.test.js).
-  const keys = Object.keys(SECTIONS).filter(key => SECTIONS[key].kind === 'seri' && !SECTIONS[key].tur);
-  assert.deepEqual(keys, Object.keys(data.seriler));
-  keys.forEach(key => {
+  // Podcast aynı sayfayı kullanır ama verisi ayrıdır (podcast.test.js). Siyer ve Dört Halife tek bölümün iki sekmesidir.
+  const sections = Object.keys(SECTIONS).filter(key => key === 'siyer' || (SECTIONS[key].kind === 'seri' && !SECTIONS[key].tur));
+  const tabs = Object.keys(SECTIONS.siyer.seriler);
+  assert.deepEqual(sections.flatMap(key => (key === 'siyer' ? tabs : key)), Object.keys(data.seriler));
+  assert.deepEqual(TEFEKKUR_SIYER, tabs);
+  tabs.forEach(key => {
+    assert.deepEqual(plain(seriProgress.routeOf(key)), { view: 'seri', bolum: 'siyer', mod: key });
+    assert.equal(seriProgress.seriesOfRoute({ view: 'seri', bolum: 'siyer', mod: key }), key);
+  });
+  sections.forEach(key => {
     assert.equal(seriProgress.isSeriesKey(key), true, key);
     assert.equal(TEFEKKUR_SECTIONS.has(key), true, key);
     assert.match(fragment, new RegExp(`class="tefekkur-section-row" data-section="${key}"`));

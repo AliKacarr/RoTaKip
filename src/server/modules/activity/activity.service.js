@@ -43,7 +43,7 @@ const TESBIHAT_TURS = new Set(['kisa', 'uzun', 'arapca-kisa', 'arapca-uzun']);
 /** Tefekkür sekmesindeki .tefekkur-view[data-view] değerleri (ana liste 'home' kaydedilmez) */
 const TEFEKKUR_VIEWS = new Set(['slider', 'radio', 'ilahi', 'kuran', 'seri', 'risale', 'belgesel', 'iman', 'pencereler', 'pencere', 'canli', 'anlik', 'nur', 'nur-liste']);
 const TEFEKKUR_SECTIONS = new Set([
-  'kainat-kitabi', 'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'podcast', 'esma-izle', 'siyer', 'dort-halife',
+  'kainat-kitabi', 'ayet', 'hadis', 'dua', 'risale', 'esma', 'kuran', 'ilahi', 'kuran-radyo', 'risalet-radyo', 'asr-i-saadet', 'podcast', '40lar', 'esma-izle', 'siyer', 'dort-halife', 'riyazus-salihin',
   'kirmizi-asa', 'iman-sartlari', 'belgesel', 'mekke-medine', 'nur-penceresi', 'risale-dinle', 'anlik-tefekkur', 'kaydedilenler'
 ]);
 /** Dinle › Risale-i Nur kitapları (tefekkur-core.js 'risale-dinle' kitaplar anahtarlarıyla aynı kalmalıdır) */
@@ -60,8 +60,14 @@ const TEFEKKUR_DOCUMENTARIES = [
 ];
 /** İzle › İmanın Şartları (tefekkur-core.js 'iman-sartlari' sartlar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_TENETS = ['allah', 'melekler', 'kitaplar', 'peygamberler', 'ahiret', 'kader'];
-/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler, dinlenen Risale-i Nur kitabı, açılan belgesel grubu, iman şartı, Kâinat Kitabı'nın dersleri ve canlı yayın */
-const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', 'dersler', 'mekke', 'medine', ...TEFEKKUR_BOOKS, ...TEFEKKUR_DOCUMENTARIES, ...TEFEKKUR_TENETS]);
+/** Dinle › 40'lar (tefekkur-core.js '40lar' seriler anahtarlarıyla aynı kalmalıdır) */
+const TEFEKKUR_FORTIES = ['40-hadis', '40-hadise', '40-oncu'];
+/** Dinle › Asr-ı Saadet'in sekmeleri (tefekkur-core.js 'asr-i-saadet' seriler anahtarlarıyla aynı kalmalıdır) */
+const TEFEKKUR_SAADET = ['canli', 'bolumler'];
+/** İzle › Siyer'in sekmeleri (tefekkur-core.js 'siyer' seriler anahtarlarıyla aynı kalmalıdır) */
+const TEFEKKUR_SIYER = ['siyer', 'dort-halife'];
+/** Risale-i Nur Metin/Resim, Kur'an-ı Kerim Sureler/Cüzler, dinlenen Risale-i Nur kitabı, açılan belgesel grubu, iman şartı, 40'lar serisi, Kâinat Kitabı'nın dersleri ve canlı yayın */
+const TEFEKKUR_MODES = new Set(['metin', 'resim', 'sure', 'cuz', 'dersler', 'mekke', 'medine', ...TEFEKKUR_BOOKS, ...TEFEKKUR_DOCUMENTARIES, ...TEFEKKUR_TENETS, ...TEFEKKUR_FORTIES, ...TEFEKKUR_SAADET, ...TEFEKKUR_SIYER]);
 /** Kitaplık sekmesindeki .articles-view[data-view] değeri (kategori listesi 'home' kaydedilmez) */
 const ARTICLE_VIEWS = new Set(['category']);
 /** public/fragments/library.html içindeki kategori kartlarının data-slug değerleri; birebir aynı kalmalıdır. */
@@ -219,6 +225,9 @@ module.exports = {
   TEFEKKUR_BOOKS,
   TEFEKKUR_DOCUMENTARIES,
   TEFEKKUR_SECTIONS,
+  TEFEKKUR_FORTIES,
+  TEFEKKUR_MODES,
+  TEFEKKUR_SIYER,
   TEFEKKUR_TENETS,
   VIDEO_SECTION_ACTION,
   VIDEO_SECTIONS,

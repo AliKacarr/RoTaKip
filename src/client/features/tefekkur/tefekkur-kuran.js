@@ -56,6 +56,10 @@
         query: '',
         // Kaydedilenler görünümü açık mı; değilse seçili sure / cüz listesi görünür.
         savedView: false,
+        // Canlı yayındayken Kaydedilenler sekmesine dokunuldu; sayfa o görünümle açılır.
+        savedOnShow: false,
+        // Görünür kılınan son sekme düğmesi (`revealActiveTab`).
+        shownTab: null,
         // Oynatıcıya yüklü video.
         playing: { list: '', index: -1 },
         visible: false,
@@ -245,6 +249,19 @@
         const saved = state.elements.tabs.querySelector('[data-kuran-saved]');
         saved.setAttribute('aria-pressed', String(state.savedView));
         saved.classList.toggle('is-active', state.savedView);
+        revealActiveTab();
+    }
+
+    // Dar ekranda sekmeler yana taşar; seçilen sekme değişince tamamı görünür.
+    function revealActiveTab() {
+        const { tabs } = state.elements;
+        const active = tabs.querySelector('.is-active');
+        if (!state.visible || !active || active === state.shownTab) return;
+        state.shownTab = active;
+        const box = tabs.getBoundingClientRect();
+        const { left, right } = active.getBoundingClientRect();
+        if (right > box.right) tabs.scrollLeft += right - box.right;
+        else if (left < box.left) tabs.scrollLeft -= box.left - left;
     }
 
     function renderProgress() {
@@ -668,7 +685,8 @@
     }
 
     async function show(kind) {
-        if (!state.visible) state.savedView = false;
+        if (!state.visible) state.savedView = state.savedOnShow;
+        state.savedOnShow = false;
         state.visible = true;
         if (P.isKind(kind)) setListView(listOfKind(kind));
         renderAll();
@@ -700,6 +718,17 @@
         if (changed) window.history.replaceState(window.history.state, '', routeUrl(kind));
         if (changed && !state.started && state.data) cueResumeOf(list);
         else renderAll();
+    }
+
+    // Canlı yayın seri görünümündedir (tefekkur-seri.js); sekme değiştirmek geçmişe yeni kayıt eklemez, dinlenen ses köşede sürer.
+    function openLive() {
+        ns.navigate({ view: 'seri', bolum: 'kuran', mod: ns.seriProgress.LIVE_MODE }, { replace: true, keepScroll: true });
+    }
+
+    // Yayındaki sekmelerden dönüş (`tab`: sure | cuz | kayitli).
+    function openTab(tab) {
+        state.savedOnShow = !P.isKind(tab);
+        ns.navigate({ view: 'kuran', bolum: 'kuran', mod: P.isKind(tab) ? tab : P.kindOf(state.listView) || 'sure' }, { replace: true, keepScroll: true });
     }
 
     // Okuyucuyu değiştirir. Çalan (ya da hazır bekleyen) video aynı sure / cüzün yeni okuyucudaki videosuna geçer;
@@ -885,6 +914,10 @@
         menu.addEventListener('click', openMenuSheet);
         reciter.addEventListener('click', openReciterSheet);
         tabs.addEventListener('click', event => {
+            if (event.target.closest('[data-kuran-live]')) {
+                openLive();
+                return;
+            }
             if (event.target.closest('[data-kuran-saved]')) {
                 toggleSavedView();
                 return;
@@ -943,6 +976,8 @@
             renderAll();
         },
         show,
+        load: loadData,
+        openTab,
         listen,
         hide,
         leaveTab,

@@ -2,8 +2,13 @@
     const ns = window.RoTaKipTefekkur;
     const P = ns.kuranProgress;
     const S = ns.seriProgress;
+    const Y = ns.yayin;
 
-    // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa), Dinle › Podcast,
+    // Sıralı seriler: İzle'deki video serileri (`kind: 'seri'` bölümler: Esmaül Hüsna, Kırmızı Asa, Riyazüs Salihin), Dinle › Podcast,
+    // İzle › Siyer (`?bolum=siyer&mod=siyer|dort-halife`; iki seri sekmeyle değişir),
+    // Dinle › 40'lar (`?bolum=40lar&mod=40-hadis|40-hadise|40-oncu`; üç seri aynı sayfada sekmeyle değişir),
+    // Dinle › Asr-ı Saadet (`?bolum=asr-i-saadet&mod=canli|bolumler`; `canli` saate bağlı ortak yayındır, ilerlemesi yoktur),
+    // Kur'an-ı Kerim'in ve Risale-i Nur'un canlı yayınları (`?bolum=kuran|risale-dinle&mod=canli`),
     // Dinle › Risale-i Nur'un kitapları (`?bolum=risale-dinle&mod=<kitap>`; kitap listesi tefekkur-risale.js'tedir),
     // İzle › Yaratılış Mucizeleri'nin grupları (`?bolum=belgesel&mod=<grup>`; grup listesi tefekkur-belgesel.js'tedir) ve
     // İzle › İmanın Şartları (`?bolum=iman-sartlari&mod=<şart>`; seçim sayfası tefekkur-iman.js'tedir). Tek görünüm hepsine hizmet eder. Bölümler sırayla çalar, her seri kaldığı bölümde ve saniyede açılır.
@@ -20,9 +25,26 @@
     const PRELOADED_THUMBS = 4;
     // Mini oynatıcıdan açıldıktan hemen sonra gelebilecek istem dışı dokunuşlar yok sayılır.
     const OPEN_GUARD_MS = 500;
+    // Canlı yayınların türleri (`TYPES`); hangi bölümün yayında olduğu saatten hesaplanır (tefekkur-yayin.js).
+    const LIVE_TYPES = Object.freeze({ 'asr-canli': 'yayin', 'kuran-canli': 'hatim', 'risale-canli': 'kulliyat' });
+    const LIVE_TICK_MS = 1000;
+    // Bitince devamı olarak önerilen seri (aynı bölümün öteki sekmesi).
+    const FOLLOW_UPS = Object.freeze({ siyer: 'dort-halife' });
+    // Yayın akışında gösterilen bölüm sayısı (yayındaki dahil).
+    const LIVE_PROGRAMME = 8;
+    // Bundan uzun duraklatılan yayın kaldığı yerden değil, güncel andan sürer.
+    const LIVE_PAUSE_MS = 3000;
+    const LIVE_TEXT = Object.freeze({
+        player: 'yayin',
+        rows: ns.seriRows.dinle,
+        loadError: 'Yayın yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+        empty: 'Henüz bölüm eklenmedi.',
+        playError: 'Yayın şu an açılamıyor. Birazdan tekrar deneyin.'
+    });
     // Türler: verinin adresi, oynatıcı (`players`), satır biçimi, varsa bölüm araması ve metinler. `izle` video serileri, `esma` Esmaül Hüsna videoları, `belgesel` belgesel grupları, `iman` İmanın Şartları, `pencere` Kâinat Kitabı'nın dersleri,
     // `dinle` Risale-i Nur kitapları, `podcast` Spotify'daki podcast'tir (sarma çubuğu yalnız ondadır: videoların
-    // çubuğu kendi oynatıcısındadır, Spotify kartınınki telefonda kullanılamayacak kadar dardır).
+    // çubuğu kendi oynatıcısındadır, Spotify kartınınki telefonda kullanılamayacak kadar dardır). `yayin`, `hatim` ve `kulliyat` canlı
+    // yayınlardır: bölümlerini aynı içeriğin dosyasından `programme` ile çıkarırlar.
     const TYPES = Object.freeze({
         izle: {
             url: '/video-serileri.json',
@@ -49,6 +71,21 @@
             playError: 'Bu video şu an oynatılamıyor.',
             completed: () => 'Bütün isimlerin videolarını izlediniz.',
             resetMessage: () => 'Esmaül Hüsna\'da izlediğiniz videoların işaretleri ve kaldığınız yerler silinecek.'
+        },
+        riyaz: {
+            url: '/riyazus-salihin.json',
+            player: 'youtube',
+            rows: ns.seriRows.izle,
+            search: S.searchEpisodes,
+            searchHint: 'Ders ara (konu ya da hadis no)',
+            noResult: 'Aradığınız ders bulunamadı.',
+            unit: 'ders',
+            progressTitle: 'İzlediğiniz dersler',
+            loadError: 'Dersler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+            empty: 'Henüz ders eklenmedi.',
+            playError: 'Bu ders şu an oynatılamıyor.',
+            completed: () => 'Riyazüs Salihin derslerini tamamladınız.',
+            resetMessage: () => 'Riyazüs Salihin\'de izlediğiniz derslerin işaretleri ve kaldığınız yerler silinecek.'
         },
         belgesel: {
             url: '/belgeseller.json',
@@ -111,6 +148,51 @@
             playError: 'Bölüm başlatılamadı. Tekrar deneyin ya da Spotify kartındaki oynat düğmesine dokunun.',
             completed: () => 'Bütün bölümleri dinlediniz.',
             resetMessage: () => 'Podcast\'te dinlediğiniz bölümlerin işaretleri ve kaldığınız yerler silinecek.'
+        },
+        kirklar: {
+            url: '/api/tefekkur/40lar',
+            player: 'youtube',
+            rows: ns.seriRows.dinle,
+            search: S.searchEpisodes,
+            searchHint: 'Bölüm ara (ad ya da numara)',
+            progressTitle: 'Dinlediğiniz bölümler',
+            loadError: 'Bölümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+            empty: 'Henüz bölüm eklenmedi.',
+            playError: 'Bu bölüm şu an oynatılamıyor.',
+            completed: label => `${label} serisini tamamladınız.`,
+            resetMessage: label => `${label} serisinde dinlediğiniz bölümlerin işaretleri ve kaldığınız yerler silinecek.`
+        },
+        saadet: {
+            url: '/asr-i-saadet.json',
+            player: 'youtube',
+            rows: ns.seriRows.dinle,
+            search: S.searchEpisodes,
+            searchHint: 'Bölüm ara (ad ya da numara)',
+            progressTitle: 'Dinlediğiniz bölümler',
+            loadError: 'Bölümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+            empty: 'Henüz bölüm eklenmedi.',
+            playError: 'Bu bölüm şu an oynatılamıyor.',
+            completed: () => 'Asr-ı Saadet\'in bütün bölümlerini dinlediniz.',
+            resetMessage: () => 'Asr-ı Saadet\'te dinlediğiniz bölümlerin işaretleri ve kaldığınız yerler silinecek.'
+        },
+        yayin: {
+            ...LIVE_TEXT,
+            url: '/asr-i-saadet.json',
+            programme: data => data.seriler['asr-bolumler'],
+            shareText: 'Asr-ı Saadet radyo tiyatrosu, canlı yayın'
+        },
+        hatim: {
+            ...LIVE_TEXT,
+            // Dosyayı Kur'an-ı Kerim bölümü indirir (tefekkur-kuran.js).
+            load: () => ns.kuran.load(),
+            programme: data => ({ items: Y.khatmItems(data.listeler) }),
+            shareText: 'Kur\'an-ı Kerim, canlı yayın'
+        },
+        kulliyat: {
+            ...LIVE_TEXT,
+            url: '/risale-dinle.json',
+            programme: data => ({ items: Y.libraryItems(data.seriler, S.membersOf('risale-dinle')) }),
+            shareText: 'Risale-i Nur Külliyatı, canlı yayın'
         }
     });
 
@@ -121,6 +203,13 @@
             className: 'is-seri',
             frameTitle: 'Video oynatıcısı',
             closeLabel: 'Videoyu kapat'
+        }),
+        yayin: ns.createStage({
+            id: 'tefekkurYayinStage',
+            className: 'is-canli',
+            frameTitle: 'Canlı yayın oynatıcısı',
+            closeLabel: 'Yayını kapat',
+            engine: ns.liveYoutubeEngine
         }),
         spotify: ns.createStage({
             id: 'tefekkurPodcastStage',
@@ -133,7 +222,11 @@
     let player = players.youtube;
 
     // Alt listeleri olan bölümlerin türü.
-    const MEMBER_TYPES = Object.freeze({ 'risale-dinle': 'dinle', belgesel: 'belgesel', 'iman-sartlari': 'iman', 'kainat-kitabi': 'pencere' });
+    const MEMBER_TYPES = Object.freeze({ 'risale-dinle': 'dinle', belgesel: 'belgesel', 'iman-sartlari': 'iman', 'kainat-kitabi': 'pencere', '40lar': 'kirklar', 'asr-i-saadet': 'saadet', siyer: 'izle' });
+
+    // Aynı dosyadan beslenen türler ortak kaynağı kullanır.
+    const saadetSource = { data: null, promise: null, failed: false };
+    const booksSource = { data: null, promise: null, failed: false };
 
     const state = {
         elements: null,
@@ -141,11 +234,17 @@
         sources: {
             izle: { data: null, promise: null, failed: false },
             esma: { data: null, promise: null, failed: false },
+            riyaz: { data: null, promise: null, failed: false },
             belgesel: { data: null, promise: null, failed: false },
             iman: { data: null, promise: null, failed: false },
             pencere: { data: null, promise: null, failed: false },
-            dinle: { data: null, promise: null, failed: false },
-            podcast: { data: null, promise: null, failed: false }
+            dinle: booksSource,
+            kulliyat: booksSource,
+            hatim: { data: null, promise: null, failed: false },
+            podcast: { data: null, promise: null, failed: false },
+            kirklar: { data: null, promise: null, failed: false },
+            saadet: saadetSource,
+            yayin: saadetSource
         },
         // Sayfadaki bölüm araması; başka bir seri açılınca temizlenir.
         query: '',
@@ -166,6 +265,9 @@
         advanceTimer: 0,
         saveTimer: 0,
         tickTimer: 0,
+        // Yayının ne zamandan beri beklediği (hazır bekletildi, duraklatıldı ya da hata verdi); çalıyorsa ya da çalması istendiyse 0.
+        liveIdleSince: 0,
+        liveTimer: 0,
         errorStreak: 0,
         openedAt: 0
     };
@@ -184,7 +286,9 @@
             toggle: document.getElementById('tefekkurSeriToggle'),
             next: document.getElementById('tefekkurSeriNext'),
             menu: document.getElementById('tefekkurSeriMenu'),
+            tabs: document.getElementById('tefekkurSeriTabs'),
             progress: document.getElementById('tefekkurSeriProgress'),
+            followUp: document.getElementById('tefekkurSeriFollowUp'),
             searchWrap: document.getElementById('tefekkurSeriSearchWrap'),
             search: document.getElementById('tefekkurSeriSearch'),
             list: document.getElementById('tefekkurSeriList'),
@@ -212,14 +316,24 @@
         if (event.key === STORAGE_KEY) loadStore();
     });
 
+    const { isLive } = S;
+
     function typeOf(series) {
+        if (isLive(series)) return LIVE_TYPES[series];
         const parent = S.parentOf(series);
         if (parent) return MEMBER_TYPES[parent.section];
         return ns.findSection(series)?.tur || 'izle';
     }
 
+    // Yayınların bölümleri; dosya inince bir kez çıkarılır.
+    const programmes = {};
+
     function dataOf(series) {
-        return state.sources[typeOf(series)].data?.seriler?.[series] || null;
+        const type = typeOf(series);
+        const { data } = state.sources[type];
+        if (!isLive(series)) return data?.seriler?.[series] || null;
+        if (data && !programmes[series]) programmes[series] = TYPES[type].programme(data);
+        return programmes[series] || null;
     }
 
     function itemsOf(series) {
@@ -235,7 +349,20 @@
 
     function labelOf(series) {
         const { bolum, mod } = S.routeOf(series);
+        // Yayının, Asr-ı Saadet'in bölümlerinin ve Siyer'in ilk sekmesinin ayrı adı yoktur.
+        if (isLive(series) || typeOf(series) === 'saadet' || series === bolum) return ns.findSection(bolum).label;
         return (mod ? S.membersOf(bolum)[mod] : ns.findSection(bolum)?.label) || '';
+    }
+
+    // Serinin sekmeli bölümü (40'lar, Siyer, Asr-ı Saadet, Kur'an-ı Kerim'in yayını); sekmesi olmayan seride boş.
+    function tabbedSectionOf(series) {
+        const { bolum } = S.routeOf(series);
+        return tabsOf(bolum) ? bolum : '';
+    }
+
+    function tabsOf(section) {
+        const { sekmeler, kind, seriler } = ns.findSection(section) || {};
+        return sekmeler || (kind === 'seriler' ? seriler : null);
     }
 
     function seriesState(series) {
@@ -257,9 +384,10 @@
     function loadData(type) {
         const source = state.sources[type];
         if (!source.promise) {
-            source.promise = ns.fetchJson(TYPES[type].url)
+            const { load, url } = TYPES[type];
+            source.promise = (load ? load() : ns.fetchJson(url))
                 .then(data => {
-                    source.data = data && typeof data.seriler === 'object' ? data : { seriler: {} };
+                    source.data = load || (data && typeof data.seriler === 'object') ? data : { seriler: {} };
                     source.failed = false;
                     return source.data;
                 })
@@ -287,10 +415,30 @@
     // --- Çizim --------------------------------------------------------------------------------
 
     function renderAll() {
-        state.elements.heading.textContent = labelOf(state.series);
+        const section = tabbedSectionOf(state.series);
+        state.elements.heading.textContent = section ? ns.findSection(section).label : labelOf(state.series);
+        renderTabs(section);
+        // Yayının ilerlemesi ve seçeneği yoktur.
+        state.elements.menu.hidden = isLive(state.series);
         renderCurrent();
         renderProgress();
         renderList();
+    }
+
+    function renderTabs(section) {
+        const { tabs } = state.elements;
+        tabs.hidden = !section;
+        if (!section) return;
+        if (tabs.dataset.section !== section) {
+            tabs.dataset.section = section;
+            tabs.setAttribute('aria-label', `${ns.findSection(section).label} sekmeleri`);
+            tabs.innerHTML = Object.entries(tabsOf(section)).map(([slug, label]) => `<button type="button" data-seri-tab="${slug}">${window.escapeHtml(label)}</button>`).join('');
+        }
+        tabs.querySelectorAll('[data-seri-tab]').forEach(tab => {
+            const active = S.routeOf(state.series).mod === tab.dataset.seriTab;
+            tab.setAttribute('aria-pressed', String(active));
+            tab.classList.toggle('is-active', active);
+        });
     }
 
     function paintSeek(seconds, duration) {
@@ -344,10 +492,17 @@
         const { series, index } = state.playing;
         const item = currentItem();
         renderTitle(title, item);
-        meta.textContent = item ? `${S.episodeLabel(item)} · ${creditOf(series, item)}` : '';
+        // Sekmeli bölümde çalan seri, açık sekmedekinden başka olabilir; adı da yazılır. Sayfanın başlığıyla aynı olan ad yinelenmez.
+        const credit = item ? creditOf(series, item) : '';
+        const section = tabbedSectionOf(series);
+        const label = section && labelOf(series) !== ns.findSection(section).label ? labelOf(series) : '';
+        const live = isLive(series);
+        meta.textContent = item ? [live ? 'Canlı yayın' : label, S.episodeLabel(item), credit !== labelOf(series) && credit].filter(Boolean).join(' · ') : '';
         topic.textContent = item ? S.topicOf(item) : '';
-        player.setInfo(item ? item.baslik : '', item ? `${labelOf(series)} · ${S.episodeLabel(item)}` : '');
+        player.setInfo(item ? item.baslik : '', item ? `${labelOf(series)} · ${live ? 'Canlı yayın' : S.episodeLabel(item)}` : '');
         share.disabled = !item;
+        prev.hidden = live;
+        next.hidden = live;
         prev.disabled = !item || index <= 0;
         next.disabled = !item || index >= itemsOf(series).length - 1;
         renderToggle();
@@ -366,16 +521,34 @@
         const playing = player.isPlaying();
         toggle.setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
         toggle.disabled = !currentItem();
-        // Video beklerken kendi yükleniyor işaretini gösterir; Spotify kartında yoktur, düğmede gösterilir.
-        const loading = player === players.spotify && player.state() === player.STATES.BUFFERING;
+        // Video beklerken kendi yükleniyor işaretini gösterir; Spotify kartında ve yayında yoktur, düğmede gösterilir.
+        const loading = player === players.spotify ? player.state() === player.STATES.BUFFERING : isLiveLoading();
         toggle.querySelector('i').className = `fa-solid ${loading ? 'fa-spinner fa-spin' : playing ? 'fa-pause' : 'fa-play'}`;
         updateRow(state.playing.series, state.playing.index, player.isReady() && state.trackStarted ? player.currentTime() : undefined);
+        if (isLive(state.series)) renderProgramme();
         renderSeek();
+    }
+
+    // Serisini bitirene devamı önerilir ("Dört Halife ile devam edin"); devamı da bitince kart kalkar.
+    function renderFollowUp() {
+        const { followUp } = state.elements;
+        const series = FOLLOW_UPS[state.series];
+        const last = itemsOf(state.series).at(-1);
+        const items = series && last ? S.episodes(itemsOf(series)) : [];
+        const finished = Boolean(last) && entryOf(state.series, last.videoId)?.done === true;
+        followUp.hidden = !finished || items.length === 0 || P.completedCount(items, seriesState(series)) === items.length;
+        if (followUp.hidden) return;
+        followUp.dataset.series = series;
+        followUp.innerHTML = `
+            <span class="tefekkur-kuran-resume-icon"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+            <span class="tefekkur-kuran-resume-text"><small>${labelOf(state.series)} serisinin devamı</small><strong>${window.escapeHtml(labelOf(series))} ile devam edin</strong></span>
+        `;
     }
 
     function renderProgress() {
         const { progress } = state.elements;
-        const episodes = S.episodes(itemsOf(state.series));
+        renderFollowUp();
+        const episodes = isLive(state.series) ? [] : S.episodes(itemsOf(state.series));
         progress.hidden = episodes.length === 0;
         if (progress.hidden) return;
         const saved = seriesState(state.series)?.items || {};
@@ -416,6 +589,7 @@
         const type = typeOf(series);
         const items = itemsOf(series);
         const numbered = TYPES[type].rows === ns.seriRows.dinle;
+        if (!isLive(series)) delete list.dataset.programme;
         list.classList.toggle('tefekkur-ilahi-list', !numbered);
         list.classList.toggle('tefekkur-kuran-list', numbered);
         if (items.length === 0) {
@@ -424,6 +598,9 @@
             if (failed) list.innerHTML = `<li class="tefekkur-ilahi-empty">${TYPES[type].loadError}<button type="button" class="tefekkur-seri-retry" data-seri-retry>Tekrar dene</button></li>`;
             else if (data) list.innerHTML = `<li class="tefekkur-ilahi-empty">${TYPES[type].empty}</li>`;
             else list.innerHTML = '<li class="tefekkur-ilahi-empty tefekkur-seri-loading">Yükleniyor…</li>';
+            delete list.dataset.programme;
+        } else if (isLive(series)) {
+            renderProgramme();
         } else if (list.dataset.series === series) {
             // Aynı serinin satırları baştan kurulmaz; kurulsaydı bölüm değiştikçe küçük resimler gri yanıp sönerdi.
             items.forEach((_item, index) => refreshRow(series, index));
@@ -434,7 +611,34 @@
         renderSearch();
     }
 
-    // Arama yalnız kitaplarda, podcast'te ve Esmaül Hüsna'da vardır (bölümleri çoktur); uymayan satırlar gizlenir, liste yeniden kurulmaz.
+    function clockText(time) {
+        return new Date(time).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Yayın akışı: ilk satır yayındaki bölümdür (dokununca yayın başlar ya da durur), altında sıradakiler saatleriyle. Dinleyen bölüm
+    // geçişinde yayının biraz gerisinde olabilir; o zaman ilk satır onun duyduğu bölümdür.
+    function renderProgramme() {
+        const { list } = state.elements;
+        const { series } = state;
+        const items = itemsOf(series);
+        const onAir = Y.onAir(items, Date.now());
+        if (!onAir) return;
+        const listening = state.playing.series === series && player.isPlaying();
+        const entries = Y.programme(items, listening ? state.playing.index : onAir.index, Date.now(), LIVE_PROGRAMME);
+        const [{ index, item, startsAt }] = entries;
+        const key = `${series}:${index}`;
+        if (list.dataset.programme !== key) {
+            delete list.dataset.series;
+            list.dataset.programme = key;
+            list.innerHTML = entries.map((entry, offset) => ns.seriRows.yayin.html({ ...entry, time: clockText(entry.startsAt), onAir: offset === 0 })).join('');
+        }
+        // Dinleyen yayının biraz gerisinde olabilir (reklam, yavaş bağlantı); ona duyduğu yer gösterilir.
+        const heard = listening && state.trackStarted && player.state() === player.STATES.PLAYING;
+        const seconds = heard ? player.currentTime() : (Date.now() - startsAt) / 1000;
+        ns.seriRows.yayin.update(list.firstElementChild, { item, seconds, playing: listening });
+    }
+
+    // Arama yalnız kitaplarda, podcast'te, 40'lar'da, Asr-ı Saadet'te, Riyazüs Salihin'de ve Esmaül Hüsna'da vardır (bölümleri çoktur); uymayan satırlar gizlenir, liste yeniden kurulmaz.
     function renderSearch() {
         const { searchWrap, search, list, noResult } = state.elements;
         const items = itemsOf(state.series);
@@ -499,7 +703,7 @@
 
     function savePosition() {
         const item = currentItem();
-        if (!item || !state.trackStarted || !player.isReady()) return;
+        if (!item || !state.trackStarted || !player.isReady() || isLive(state.playing.series)) return;
         const { series, index } = state.playing;
         const before = entryOf(series, item.videoId);
         const next = P.recordPosition(before, player.currentTime(), player.duration() || item.sureSaniye, Date.now());
@@ -521,12 +725,13 @@
         clearAdvanceTimer();
         state.advanceTimer = window.setTimeout(() => {
             const { series, index } = state.playing;
-            if (index + 1 < itemsOf(series).length) playItem(series, index + 1);
+            if (isLive(series)) loadItem(series, (index + 1) % itemsOf(series).length, { autoplay: true });
+            else if (index + 1 < itemsOf(series).length) playItem(series, index + 1);
         }, delay);
     }
 
-    // Videoyu oynatıcıya yükler: `autoplay` ise çalar, değilse kaldığı saniyede hazır bekletir.
-    function loadItem(series, index, { autoplay }) {
+    // Videoyu oynatıcıya yükler: `autoplay` ise çalar, değilse hazır bekletir. Bölüm kaldığı saniyede açılır, yayında `liveSeconds`te.
+    function loadItem(series, index, { autoplay, liveSeconds = 0 }) {
         clearAdvanceTimer();
         const item = itemsOf(series)[index];
         if (!item) return;
@@ -537,7 +742,8 @@
         }
         state.playing = { series, index };
         state.trackStarted = false;
-        const startSeconds = P.resumeSeconds(entryOf(series, item.videoId), item.sureSaniye);
+        state.liveIdleSince = autoplay ? 0 : Date.now();
+        const startSeconds = isLive(series) ? liveSeconds : P.resumeSeconds(entryOf(series, item.videoId), item.sureSaniye);
         // Köşedeki mini oynatıcının ilerleme çizgisi serinin rengini alır.
         if (state.series === series) player.setColor(window.getComputedStyle(state.elements.view).getPropertyValue('--section-color').trim());
         if (player.exists()) {
@@ -563,8 +769,55 @@
         loadItem(series, index, { autoplay: true });
     }
 
+    // Yayını şu anki yerinden çalar. Aynı bölüm yüklüyse yalnız sarılır; yeniden yüklense arada yine reklam çıkabilirdi.
+    function tuneIn(series) {
+        const onAir = Y.onAir(itemsOf(series), Date.now());
+        if (!onAir) return;
+        const { STATES } = player;
+        if (isLoaded(series, onAir.index) && player.isReady() && [STATES.PLAYING, STATES.BUFFERING, STATES.PAUSED].includes(player.state())) {
+            state.liveIdleSince = 0;
+            player.seekTo(onAir.seconds);
+            player.play();
+            return;
+        }
+        savePosition();
+        stopSaving();
+        loadItem(series, onAir.index, { autoplay: true, liveSeconds: onAir.seconds });
+    }
+
+    // Yayının çalması istendi, ses henüz gelmedi.
+    function isLiveLoading() {
+        return isLive(state.playing.series) && player.exists() && state.liveIdleSince === 0 && player.state() !== player.STATES.PLAYING;
+    }
+
+    function cueLive(series) {
+        const onAir = Y.onAir(itemsOf(series), Date.now());
+        if (onAir) loadItem(series, onAir.index, { autoplay: false, liveSeconds: onAir.seconds });
+    }
+
+    // Yayın sayfası açıkken akış ilerler: çalmayan oynatıcı sırası gelen bölüme geçer.
+    function followLive() {
+        const { series } = state;
+        const waiting = state.playing.series === series && player.exists() && state.liveIdleSince > 0;
+        const onAir = Y.onAir(itemsOf(series), Date.now());
+        if (waiting && onAir && onAir.index !== state.playing.index && !state.advanceTimer) cueLive(series);
+        else renderProgramme();
+    }
+
+    function watchLive(active) {
+        window.clearInterval(state.liveTimer);
+        state.liveTimer = active ? window.setInterval(followLive, LIVE_TICK_MS) : 0;
+    }
+
     function togglePlayback() {
         clearAdvanceTimer();
+        if (isLive(state.playing.series)) {
+            if (player.exists() && player.isPlaying()) player.pause();
+            // Yüklenirken yeniden dokunmak yüklemeyi baştan başlatmaz.
+            else if (isLiveLoading()) player.play();
+            else tuneIn(state.playing.series);
+            return;
+        }
         // Oynatıcı kurulamadıysa (bağlantı koptu) Oynat yeniden dener.
         if (!player.exists()) loadItem(state.playing.series, state.playing.index, { autoplay: true });
         else if (player.isPlaying()) player.pause();
@@ -584,6 +837,11 @@
         if (!item) return;
         const { series, index } = state.playing;
         const items = itemsOf(series);
+        if (isLive(series)) {
+            const next = Y.after(items, index, Date.now());
+            loadItem(series, next.index, { autoplay: true, liveSeconds: next.seconds });
+            return;
+        }
         const episodes = S.episodes(items);
         const isLast = index === items.length - 1;
         state.trackStarted = false;
@@ -602,18 +860,27 @@
 
     function handlePlayerState(code) {
         const { STATES } = player;
+        // Düğme çizilmeden işaretlenir; yoksa duraklatılan yayın yükleniyormuş gibi görünürdü.
+        if (code === STATES.PAUSED && !state.liveIdleSince) state.liveIdleSince = Date.now();
         renderToggle();
         if (code === STATES.PLAYING) {
             clearAdvanceTimer();
             state.errorStreak = 0;
             state.started = true;
             const item = currentItem();
-            if (item && !state.trackStarted) {
+            const live = isLive(state.playing.series);
+            if (live) {
+                state.trackStarted = true;
+                // YouTube'un kendi düğmesiyle geç başlatılan ya da sürdürülen yayın güncel ana alınır.
+                const idle = state.liveIdleSince ? Date.now() - state.liveIdleSince : 0;
+                state.liveIdleSince = 0;
+                if (idle > LIVE_PAUSE_MS) tuneIn(state.playing.series);
+            } else if (item && !state.trackStarted) {
                 state.trackStarted = true;
                 seriesState(state.playing.series).current = item.videoId;
                 saveStore();
             }
-            startSaving();
+            if (!live) startSaving();
             // Tek ses kuralı: seri çalarken radyo susar; ilahi, Kur'an ve Videolar'ın mini oynatıcısı kapanır.
             if (ns.radio.activeKey()) ns.radio.stop();
             if (ns.ilahiPlayer.exists()) ns.ilahi?.dispose();
@@ -637,8 +904,10 @@
         stopSaving();
         state.trackStarted = false;
         state.errorStreak += 1;
+        state.liveIdleSince = Date.now();
+        renderToggle();
         ns.toast(TYPES[typeOf(state.playing.series)].playError, 'error');
-        if (requested && code !== 'timeout' && state.store.autoNext && state.errorStreak < MAX_ERROR_STREAK) scheduleAdvance(ERROR_NEXT_DELAY_MS);
+        if (requested && code !== 'timeout' && (state.store.autoNext || isLive(state.playing.series)) && state.errorStreak < MAX_ERROR_STREAK) scheduleAdvance(ERROR_NEXT_DELAY_MS);
     }
 
     // --- Yaşam döngüsü ------------------------------------------------------------------------
@@ -677,6 +946,7 @@
     // Sayfadan ayrılınca: çalmaya başlamışsa köşede mini oynatıcı kalır, başlamamışsa kaldırılır.
     function hide() {
         state.visible = false;
+        watchLive(false);
         if (!player.exists()) return;
         savePosition();
         if (state.started) player.dock();
@@ -684,6 +954,7 @@
     }
 
     function leaveTab() {
+        watchLive(false);
         if (currentPath() === VIDEOS_PATH) dispose();
         else hide();
     }
@@ -692,6 +963,11 @@
     function cueResume(series) {
         savePosition();
         stopSaving();
+        if (isLive(series)) {
+            state.started = false;
+            cueLive(series);
+            return;
+        }
         const index = P.resumeIndex(itemsOf(series), seriesState(series));
         if (index === -1) {
             dispose();
@@ -707,6 +983,7 @@
         if (state.series !== series) state.query = '';
         state.series = series;
         state.visible = true;
+        watchLive(false);
         renderAll();
         try {
             await loadData(type);
@@ -717,7 +994,11 @@
             return;
         }
         if (!state.visible || state.series !== series) return;
-        if (!player.exists() || state.playing.series !== series) cueResume(series);
+        if (isLive(series)) watchLive(true);
+        // Sekmeli bölümde başka sekmeye bakmak dinleneni kesmez; yeni seri, satırına dokununca başlar.
+        const section = tabbedSectionOf(series);
+        const keepsPlaying = section && (state.started || player.isPlaying() || player.isPendingPlay()) && tabbedSectionOf(state.playing.series) === section;
+        if (!player.exists() || (state.playing.series !== series && !keepsPlaying)) cueResume(series);
         else renderAll();
         if (player.exists()) player.attach(state.elements.slot);
     }
@@ -748,7 +1029,14 @@
         return { ...book, heard: Boolean(latest), item, start: item ? P.resumeSeconds(saved?.items?.[item.videoId], item.sureSaniye) : 0 };
     }
 
-    // Açık seriyi kaldığı yerden çalar (kitap ve grup listesindeki devam kartı).
+    // Yayında olan bölüm ve saniyesi (Risale-i Nur sayfasındaki kart); liste inmediyse null.
+    function onAirOf(series) {
+        const items = itemsOf(series);
+        const onAir = Y.onAir(items, Date.now());
+        return onAir && { item: items[onAir.index], seconds: onAir.seconds };
+    }
+
+    // Açık seriyi kaldığı yerden, yayını şu anki yerinden çalar (kitap ve grup listesindeki kartlar).
     function playCurrent() {
         if (state.visible && currentItem() && !player.isPlaying()) togglePlayback();
     }
@@ -762,6 +1050,13 @@
         if (index === -1 || !state.visible || state.series !== series) return;
         if (!isLoaded(series, index)) playItem(series, index);
         else if (!player.isPlaying()) togglePlayback();
+    }
+
+    // Biten serinin devamını kendi sekmesinde, kaldığı yerden çalar.
+    async function openFollowUp() {
+        const { series } = state.elements.followUp.dataset;
+        await ns.navigate(S.routeOf(series), { replace: true });
+        if (state.visible && state.series === series) playItem(series, P.resumeIndex(itemsOf(series), seriesState(series)));
     }
 
     // Kitap okurken bölümün sesli okuması (`videoIds`: bölümün parçaları): seri sayfası açılmaz, kayıt köşedeki mini
@@ -795,6 +1090,11 @@
         const item = currentItem();
         if (!item) return;
         const label = labelOf(state.playing.series);
+        if (isLive(state.playing.series)) {
+            const { bolum, mod } = S.routeOf(state.playing.series);
+            ns.share.shareLink({ title: label, text: TYPES[typeOf(state.playing.series)].shareText, url: `${window.location.origin}${TAB_PATH}?${new URLSearchParams({ bolum, mod })}`, label });
+            return;
+        }
         ns.share.shareLink({
             title: item.baslik,
             text: `${label} · ${S.episodeLabel(item)}: ${item.baslik}`,
@@ -873,6 +1173,11 @@
             show(state.series);
             return;
         }
+        if (event.target.closest('[data-yayin]')) {
+            if (state.playing.series === state.series) togglePlayback();
+            else tuneIn(state.series);
+            return;
+        }
         const row = event.target.closest('[data-index]');
         if (!row) return;
         const index = Number(row.dataset.index);
@@ -883,12 +1188,22 @@
     }
 
     function bindEvents() {
-        const { prev, toggle, next, seek, share, menu, search, list } = state.elements;
+        const { prev, toggle, next, seek, share, menu, tabs, followUp, search, list } = state.elements;
         prev.addEventListener('click', guarded(() => step(-1)));
         next.addEventListener('click', guarded(() => step(1)));
         toggle.addEventListener('click', guarded(togglePlayback));
         share.addEventListener('click', guarded(shareCurrent));
         menu.addEventListener('click', openMenuSheet);
+        // Sekme değiştirmek geçmişe yeni kayıt eklemez; geri tuşu yine ana listeye döner.
+        tabs.addEventListener('click', event => {
+            const slug = event.target.closest('[data-seri-tab]')?.dataset.seriTab;
+            if (!slug) return;
+            const { section } = tabs.dataset;
+            // Kur'an-ı Kerim'in öteki sekmeleri kendi görünümündedir (tefekkur-kuran.js).
+            if (section === 'kuran' && slug !== S.LIVE_MODE) ns.kuran.openTab(slug);
+            else ns.navigate({ view: 'seri', bolum: section, mod: slug }, { replace: true, keepScroll: true });
+        });
+        followUp.addEventListener('click', guarded(openFollowUp));
         // Sürüklerken yalnız süre yazısı ve dolgu değişir; bırakılınca bölüm o saniyeye sarılır.
         const range = seek.querySelector('input');
         range.addEventListener('input', () => {
@@ -947,6 +1262,15 @@
         resumeGroup: () => resumeMember('belgesel'),
         tenets: () => members('iman-sartlari'),
         resumeTenet: () => resumeMember('iman-sartlari'),
+        // Sekmeli bölüm çalan, yoksa en son dinlenen serisiyle açılır; dinlenmediyse ilkiyle. Asr-ı Saadet yayınla açılır.
+        latestMember(section) {
+            const keys = Object.keys(S.membersOf(section));
+            const playing = player.exists() ? S.parentOf(state.playing.series) : null;
+            if (playing?.section === section) return playing.slug;
+            if (MEMBER_TYPES[section] === 'saadet') return keys[0];
+            const latest = S.latestSeries(state.store, keys.map(slug => S.memberSeries(section, slug)));
+            return S.parentOf(latest)?.slug || keys[0];
+        },
         // Grubun kapağı veride seçilen, yoksa ilk videosunun küçük resmidir; liste inmediyse boştur.
         channelOf: series => dataOf(series)?.kanalAdi || '',
         coverColorOf: series => dataOf(series)?.renk || '',
@@ -954,6 +1278,7 @@
             const videoId = dataOf(series)?.kapak || itemsOf(series)[0]?.videoId;
             return videoId ? S.thumbUrl({ videoId }) : '';
         },
+        onAirOf,
         playCurrent,
         openItem,
         listen,
@@ -969,6 +1294,15 @@
         },
         loadTenets() {
             return loadData('iman');
+        },
+        loadForties() {
+            return loadData('kirklar');
+        },
+        loadSaadet() {
+            return loadData('saadet');
+        },
+        loadHadithLessons() {
+            return loadData('riyaz');
         },
         preload() {
             return Promise.all([

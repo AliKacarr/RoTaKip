@@ -95,6 +95,28 @@
     font-size: 14px;
 }
 
+/* Canlı yayın kartı: devam kartının biçimi, üstte CANLI etiketi ile akan süre, altta bölümün çubuğu. */
+.tefekkur-page .tefekkur-risale-live {
+    border-color: var(--section-color);
+    background: var(--section-tint);
+}
+
+.tefekkur-page .tefekkur-risale-live small {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tefekkur-page .tefekkur-risale-live .tefekkur-yayin-badge {
+    padding: 2px 7px;
+    font-size: 12px;
+}
+
+.tefekkur-page .tefekkur-risale-live .tefekkur-risale-bar {
+    margin-top: 6px;
+}
+
 /* Devam kartı tek satırdır; bölüm adı ve süre sonradan gelse de boyu değişmez. */
 .tefekkur-page .tefekkur-view[data-view="risale"] .tefekkur-kuran-resume-text strong {
     line-height: 1.3;

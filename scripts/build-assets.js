@@ -208,6 +208,7 @@ const bundles = {
       'tefekkur-kuran.js',
       'tefekkur-seri-progress.js',
       'tefekkur-seri-rows.js',
+      'tefekkur-yayin.js',
       'tefekkur-podcast-player.js',
       'tefekkur-seri.js',
       '../../shared/book-cover.js',

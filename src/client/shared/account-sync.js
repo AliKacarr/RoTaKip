@@ -21,7 +21,7 @@
         'rotakip:articles:saved': { remote: 'articles-saved', delayMs: 2000 },
         'rotakip:tefekkur-kuran': { remote: 'tefekkur-kuran', delayMs: 30000 },
         'rotakip:tefekkur-ilahi': { remote: 'tefekkur-ilahi', delayMs: 15000 },
-        // Esmaül Hüsna (izle), Siyer, Dört Halife, Kırmızı Asa, İmanın Şartları, Podcast, Risale-i Nur kitapları (Dinle) ve Yaratılış Mucizeleri'nde kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
+        // Esmaül Hüsna (izle), Siyer, Dört Halife, Riyazüs Salihin, Kırmızı Asa, İmanın Şartları, Podcast, Asr-ı Saadet, 40'lar, Risale-i Nur kitapları (Dinle) ve Yaratılış Mucizeleri'nde kalınan yer; features/tefekkur/tefekkur-seri.js yazar.
         'rotakip:tefekkur-seri': { remote: 'tefekkur-seri', delayMs: 30000 },
         // Kâinat Kitabı'nda okunan pencereler; features/tefekkur/tefekkur-pencere.js yazar.
         'rotakip:tefekkur-pencere': { remote: 'tefekkur-pencere', delayMs: 5000 },

@@ -78,13 +78,13 @@ test('belgeseller: grubun adresi ile kayıt anahtarı birbirine çevrilir', () =
   ['', 'sozler', 'constructor', null, undefined].forEach(value => assert.equal(seriProgress.isMember('belgesel', value), false));
   assert.equal(seriProgress.isMember('siyer', 'deniz'), false);
   assert.equal(seriProgress.parentOf('belgesel-olmayan'), null);
-  assert.equal(seriProgress.parentOf('siyer'), null);
+  assert.equal(seriProgress.parentOf('podcast'), null);
   assert.equal(seriProgress.bookOf('belgesel-deniz'), '');
 });
 
 test('belgeseller: bütün serilerin kaydı doğrulamadan geçer, hesaba eşitlenen boyutu aşmaz', () => {
   const store = seriProgress.emptyStore();
-  const all = ['belgeseller.json', 'risale-dinle.json', 'podcast.json', 'video-serileri.json', 'esma-videolari.json', 'iman-sartlari.json', 'otuz-uc-pencere.json'].flatMap(file => Object.entries(readJson(file).seriler));
+  const all = ['belgeseller.json', 'risale-dinle.json', 'podcast.json', 'video-serileri.json', 'esma-videolari.json', 'iman-sartlari.json', 'otuz-uc-pencere.json', '40lar.json', 'asr-i-saadet.json'].flatMap(file => Object.entries(readJson(file).seriler));
   all.forEach(([key, { items }]) => {
     const list = seriProgress.ensureSeries(store, key);
     items.forEach(item => { list.items[item.videoId] = { t: 1234, done: true, at: 1798000000000 }; });

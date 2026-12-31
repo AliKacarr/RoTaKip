@@ -6,6 +6,7 @@ const {
 } = require('./tefekkur.service');
 
 function registerTefekkurRoutes(app, {
+  getKirklar,
   getNurOverview,
   getTefekkurPodcast,
   ilahiReportLimiter,
@@ -73,6 +74,18 @@ function registerTefekkurRoutes(app, {
       return res.json({ success: true, seriler: { podcast } });
     } catch (error) {
       console.error('Podcast bölümleri yüklenemedi:', error);
+      return res.status(500).json({ success: false, message: 'Bölümler yüklenemedi' });
+    }
+  });
+
+  // 40'lar: üç serinin bölümleri, podcast ile aynı biçimde.
+  app.get('/api/tefekkur/40lar', async (req, res) => {
+    try {
+      const seriler = await getKirklar();
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.json({ success: true, seriler });
+    } catch (error) {
+      console.error('40\'lar bölümleri yüklenemedi:', error);
       return res.status(500).json({ success: false, message: 'Bölümler yüklenemedi' });
     }
   });

@@ -19,11 +19,15 @@
     const CARD_ID_PATTERN = /^[a-f0-9]{24}$/i;
 
     // URL biçimi: /tefekkur, /tefekkur?bolum=esma, /tefekkur?bolum=risale&mod=metin|resim, /tefekkur?bolum=kuran&mod=sure|cuz,
+    // /tefekkur?bolum=kuran&mod=canli, /tefekkur?bolum=risale-dinle&mod=canli (canlı yayınlar)
     // /tefekkur?bolum=risale-dinle (kitap listesi), /tefekkur?bolum=risale-dinle&mod=<kitap>
     // /tefekkur?bolum=belgesel (grup listesi), /tefekkur?bolum=belgesel&mod=<grup>
     // /tefekkur?bolum=iman-sartlari (altı şarttan seçim), /tefekkur?bolum=iman-sartlari&mod=<şart>
     // /tefekkur?bolum=kainat-kitabi (Otuz Üç Pencere), &mod=0…33|ihtar (metin; 0 giriştir), &mod=dersler (ders videoları)
     // /tefekkur?bolum=mekke-medine&mod=mekke|medine
+    // /tefekkur?bolum=40lar&mod=40-hadis|40-hadise|40-oncu (açık sekme)
+    // /tefekkur?bolum=asr-i-saadet&mod=canli|bolumler (açık sekme)
+    // /tefekkur?bolum=siyer&mod=siyer|dort-halife (açık sekme)
     // /tefekkur?bolum=anlik-tefekkur (Anlık Tefekkür: günün videosu ve ayeti), &mod=<key> (paylaşılan ya da Hediyelerim'den açılan tefekkür)
     // /tefekkur?bolum=nur-penceresi (kategoriler; `&mod=`, `&ara=` için bkz. tefekkur-nur-progress.js)
     // `&kart=<id>` (ana ekran aracına dokununca): okuyucu kaldığı yerden değil o karttan açılır. Kart anahtarı okuyucuya
@@ -53,7 +57,8 @@
 
     function parentRoute() {
         // Risale-i Nur kitabından bir üst görünüm kitap listesi, belgesel grubundan grup listesi, iman şartından seçim sayfasıdır.
-        if (currentRoute.view === 'seri' && currentRoute.mod) return routeForSection(currentRoute.bolum);
+        // 40'lar'ın, Siyer'in ve Asr-ı Saadet'in serileri ile Kur'an-ı Kerim'in yayını aynı sayfanın sekmeleridir, üstü ana listedir.
+        if (currentRoute.view === 'seri' && currentRoute.mod && !['seriler', 'kuran'].includes(ns.findSection(currentRoute.bolum).kind)) return routeForSection(currentRoute.bolum);
         if (currentRoute.view === 'pencere') return routeForSection(currentRoute.bolum);
         // Nur Penceresi'nde video listesinden bir üst görünüm kategorilerdir.
         if (currentRoute.view === 'nur-liste') return ns.nurProgress.parentOf(currentRoute);
@@ -63,9 +68,13 @@
     function routeForSection(key, requestedMode, query) {
         const section = ns.findSection(key);
         if (!section) return { view: 'home' };
+        if (requestedMode === ns.seriProgress.LIVE_MODE && ns.seriProgress.liveSeriesOf(key)) return { view: 'seri', bolum: key, mod: requestedMode };
         if (section.kind === 'radio') return { view: 'radio', bolum: key };
         if (section.kind === 'ilahi') return { view: 'ilahi', bolum: key };
         if (section.kind === 'seri') return { view: 'seri', bolum: key };
+        if (section.kind === 'seriler') {
+            return { view: 'seri', bolum: key, mod: ns.seriProgress.isMember(key, requestedMode) ? requestedMode : ns.seri.latestMember(key) };
+        }
         if (section.kind === 'canli') return { view: 'canli', bolum: key, mod: ns.canli.placeOf(requestedMode) };
         if (section.kind === 'anlik') return { view: 'anlik', bolum: key, ...(ns.anlik.isKey(requestedMode) && { mod: requestedMode }) };
         if (section.kind === 'nur') return ns.nurProgress.routeFor(requestedMode, query);
@@ -250,7 +259,7 @@
         } else {
             window.history.pushState({ [HISTORY_MARKER]: true }, '', routeUrl(route));
         }
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        if (!options.keepScroll) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         return render(route);
     };
 
@@ -336,6 +345,9 @@
         await ns.seri.loadBooks().catch(() => null);
         await ns.seri.loadGroups().catch(() => null);
         await ns.seri.loadTenets().catch(() => null);
+        await ns.seri.loadForties().catch(() => null);
+        await ns.seri.loadSaadet().catch(() => null);
+        await ns.seri.loadHadithLessons().catch(() => null);
         await ns.seri.loadWindows().catch(() => null);
         await ns.canli.preload();
         await ns.nur.preload();
@@ -392,6 +404,7 @@
             ns.nurListe.leaveTab();
             ns.canli.leaveTab();
             ns.anlik.hide();
+            ns.risale.hide();
         }
     };
 })();

@@ -549,8 +549,8 @@ test('global fragmentler grup içeriği taşımaz', () => {
     Array.from(tefekkur.matchAll(/class="tefekkur-section-row" data-section="([^"]+)"/g), match => match[1]),
     [
       'kainat-kitabi', 'ayet', 'hadis', 'dua', 'risale', 'kaydedilenler',
-      'kuran', 'kuran-radyo', 'risalet-radyo', 'podcast', 'ilahi', 'risale-dinle',
-      'esma-izle', 'siyer', 'dort-halife', 'kirmizi-asa', 'belgesel', 'iman-sartlari', 'nur-penceresi', 'mekke-medine'
+      'kuran', 'kuran-radyo', 'risalet-radyo', 'asr-i-saadet', 'ilahi', 'podcast', '40lar', 'risale-dinle',
+      'esma-izle', 'siyer', 'riyazus-salihin', 'kirmizi-asa', 'belgesel', 'iman-sartlari', 'nur-penceresi', 'mekke-medine'
     ]
   );
   assert.doesNotMatch(tefekkur, /<h3>Araçlar<\/h3>/);
@@ -643,18 +643,20 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /TOOLS\.filter\(tool => tool !== route\.tool\)\.forEach\(tool => ns\[tool\]\?\.hide\?\.\(\)\)/);
   assert.match(readClient('features/tesbihat/tesbihat-kible.js'), /removeEventListener\(state\.sensor\.type, state\.sensor\.handler\)/);
   // Kur'an-ı Kerim: aynı sahne düzeni; Sureler/Cüzler sekmeleri, ilerleme, devam kartı ve arama listeden önce gelir.
-  assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
-  // Siyer, Dört Halife ve Kırmızı Asa: tek "seri" görünümü; oynatıcı, konu, kontroller ve ilerleme bölüm listesinden önce gelir.
-  assert.match(tefekkur, /id="tefekkurSeriTitle"[\s\S]*?id="tefekkurSeriMenu"[\s\S]*?id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriTrackTitle"[\s\S]*?id="tefekkurSeriTrackTopic"[\s\S]*?id="tefekkurSeriShare"[\s\S]*?id="tefekkurSeriPrev"[\s\S]*?id="tefekkurSeriToggle"[\s\S]*?id="tefekkurSeriNext"[\s\S]*?id="tefekkurSeriProgress"[\s\S]*?id="tefekkurSeriSearch"[\s\S]*?id="tefekkurSeriList"[\s\S]*?id="tefekkurSeriNoResult"/);
+  assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-live>Canlı yayın<[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
+  // Siyer, Riyazüs Salihin ve Kırmızı Asa: tek "seri" görünümü; oynatıcı, konu, kontroller ve ilerleme bölüm listesinden önce gelir.
+  assert.match(tefekkur, /id="tefekkurSeriTitle"[\s\S]*?id="tefekkurSeriMenu"[\s\S]*?id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriTrackTitle"[\s\S]*?id="tefekkurSeriTrackTopic"[\s\S]*?id="tefekkurSeriShare"[\s\S]*?id="tefekkurSeriPrev"[\s\S]*?id="tefekkurSeriToggle"[\s\S]*?id="tefekkurSeriNext"[\s\S]*?id="tefekkurSeriProgress"[\s\S]*?id="tefekkurSeriFollowUp"[^>]* hidden>[\s\S]*?id="tefekkurSeriSearch"[\s\S]*?id="tefekkurSeriList"[\s\S]*?id="tefekkurSeriNoResult"/);
   // İzle › Esmaül Hüsna aynı seri sayfasında açılır; okuma kartları (`esma`) ⋯ menüsündedir.
   assert.match(readClient('features/tefekkur/tefekkur-core.js'), /'esma-izle': \{ label: 'Esmaül Hüsna', kind: 'seri', tur: 'esma' \}/);
   assert.doesNotMatch(tefekkur, /data-opens=/);
   assert.match(readClient('features/tefekkur/tefekkur-seri.js'), /data-action="cards"[\s\S]*?İsimleri kartlardan oku/);
   // Podcast: aynı görünümde sarma çubuğu kontrollerden önce gelir ve yalnız podcast'te açılır.
   assert.match(tefekkur, /id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriSeek"[^>]* hidden>[\s\S]*?type="range"[\s\S]*?id="tefekkurSeriShare"/);
+  // Seri sekmeleri oynatıcının altında, ilerleme kartının üstündedir ve yalnız sekmeli bölümlerde (40'lar gibi) açılır.
+  assert.match(tefekkur, /id="tefekkurSeriNext"[\s\S]*?<div id="tefekkurSeriTabs" class="tefekkur-ilahi-tabs" role="group" hidden><\/div>\s*<div id="tefekkurSeriProgress"/);
   // Dinle › Risale-i Nur: kitap listesi; kitabın bölümleri "seri" görünümünde açılır.
-  assert.match(tefekkur, /data-view="risale"[\s\S]*?data-back[\s\S]*?id="tefekkurRisaleTitle">Risale-i Nur<[\s\S]*?id="tefekkurRisaleResume"[\s\S]*?id="tefekkurRisaleBooks"/);
-  assert.match(readClient('features/tefekkur/tefekkur-core.js'), /siyer: \{ label: 'Siyer', kind: 'seri' \},\s*'dort-halife': \{ label: 'Dört Halife', kind: 'seri' \},\s*'kirmizi-asa': \{ label: 'Kırmızı Asa', kind: 'seri' \}/);
+  assert.match(tefekkur, /data-view="risale"[\s\S]*?data-back[\s\S]*?id="tefekkurRisaleTitle">Risale-i Nur<[\s\S]*?id="tefekkurRisaleLive"[\s\S]*?id="tefekkurRisaleResume"[\s\S]*?id="tefekkurRisaleBooks"/);
+  assert.match(readClient('features/tefekkur/tefekkur-core.js'), /siyer: \{\s*label: 'Siyer',\s*kind: 'seriler',\s*seriler: Object\.freeze\(\{ siyer: 'Peygamberimiz \(a\.s\.m\.\)', 'dort-halife': 'Dört Halife' \}\)\s*\},\s*'riyazus-salihin': \{ label: 'Riyazüs Salihin', kind: 'seri', tur: 'riyaz' \},\s*'kirmizi-asa': \{ label: 'Kırmızı Asa', kind: 'seri' \}/);
   // İzle › Yaratılış Mucizeleri: konu düğmeleri ve grup listesi; grubun videoları "seri" görünümünde açılır.
   assert.match(tefekkur, /data-view="belgesel"[\s\S]*?data-back[\s\S]*?id="tefekkurBelgeselTitle">Yaratılış Mucizeleri<[\s\S]*?id="tefekkurBelgeselResume"[^>]* hidden>[\s\S]*?id="tefekkurBelgeselFilters"[^>]*role="group"[\s\S]*?<ul id="tefekkurBelgeselGroups"/);
   // İzle › İmanın Şartları: önce şart seçilir; seçilen şartın videoları "seri" görünümünde açılır.

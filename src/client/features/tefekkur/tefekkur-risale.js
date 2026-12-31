@@ -4,9 +4,12 @@
     const S = ns.seriProgress;
     const AUTHOR = 'Bediüzzaman Said Nursi';
 
-    // Dinle › Risale-i Nur: kitap listesi. Kitaba dokununca seri sayfası açılır (tefekkur-seri.js, `?mod=<kitap>`);
+    const LIVE_SERIES = S.liveSeriesOf('risale-dinle');
+    const LIVE_TICK_MS = 1000;
+
+    // Dinle › Risale-i Nur: üstte canlı yayın (bütün kitaplar sırayla, tefekkur-yayin.js), altında kitap listesi. Kitaba dokununca seri sayfası açılır (tefekkur-seri.js, `?mod=<kitap>`);
     // ilerleme ve kaldığınız yer oradan okunur.
-    const state = { elements: null, visible: false };
+    const state = { elements: null, visible: false, liveTimer: 0 };
 
     // Kitaplık'taki kapağın aynısı (shared/book-cover.js).
     function coverHtml(book) {
@@ -32,6 +35,18 @@
         </button></li>`;
     }
 
+    // Yayın kartı o an okunan bölümü gösterir, süresi akar. Liste inmeden de aynı boydadır.
+    function renderLive() {
+        const { live } = state.elements;
+        const onAir = ns.seri.onAirOf(LIVE_SERIES);
+        const title = onAir ? `${S.episodeLabel(onAir.item)} · ${onAir.item.baslik}` : 'Risale-i Nur Külliyatı';
+        const time = onAir ? P.formatPartial(onAir.seconds, onAir.item.sureSaniye) : 'Canlı yayın';
+        live.querySelector('strong').textContent = title;
+        live.querySelector('[data-live-time]').textContent = time;
+        live.querySelector('.tefekkur-risale-bar span').style.width = `${onAir ? (onAir.seconds / onAir.item.sureSaniye) * 100 : 0}%`;
+        live.setAttribute('aria-label', `Canlı yayını dinleyin: ${title}`);
+    }
+
     // Devam kartı hep yerindedir: kitabın adı hemen yazılır, bölüm adı ve süre liste inince belirir (kartın boyu değişmez).
     function renderResume() {
         const { resume } = state.elements;
@@ -51,6 +66,7 @@
     // `arrived`: bölüm listesi görünüm açıkken indi; sonradan gelen yazılar yumuşakça belirir.
     function render(arrived = false) {
         state.elements.view.classList.toggle('is-arriving', arrived);
+        renderLive();
         renderResume();
         state.elements.books.innerHTML = ns.seri.books().map(bookHtml).join('');
     }
@@ -64,6 +80,8 @@
         state.visible = true;
         const ready = ns.seri.books()[0].count > 0;
         render();
+        window.clearInterval(state.liveTimer);
+        state.liveTimer = window.setInterval(renderLive, LIVE_TICK_MS);
         if (ready) return;
         ns.seri.loadBooks().then(() => {
             if (state.visible) render(true);
@@ -77,12 +95,17 @@
         init() {
             state.elements = {
                 view: document.querySelector('.tefekkur-view[data-view="risale"]'),
+                live: document.getElementById('tefekkurRisaleLive'),
                 resume: document.getElementById('tefekkurRisaleResume'),
                 books: document.getElementById('tefekkurRisaleBooks')
             };
             state.elements.books.addEventListener('click', event => {
                 const button = event.target.closest('[data-book]');
                 if (button) openBook(button.dataset.book);
+            });
+            state.elements.live.addEventListener('click', async () => {
+                await ns.navigate(S.routeOf(LIVE_SERIES));
+                ns.seri.playCurrent();
             });
             state.elements.resume.addEventListener('click', async () => {
                 await openBook(state.elements.resume.dataset.book);
@@ -96,6 +119,7 @@
         show,
         hide() {
             state.visible = false;
+            window.clearInterval(state.liveTimer);
         }
     };
 })();

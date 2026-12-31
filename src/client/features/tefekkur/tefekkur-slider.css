@@ -762,9 +762,16 @@
 
     /* Uzun grup adı ("Anadolu'nun Yaban Hayvanları") kesilmez, iki satıra iner. */
     .tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-slider-bar h4 {
+        /* Alt satırdaki "p, ğ" gibi harflerin kuyruğu kesilmesin. */
+        padding-bottom: 3px;
         line-height: 1.1;
         text-wrap: balance;
         white-space: normal;
+    }
+
+    /* "Ateizm Fikrine Cevaplar" tek satıra sığar. */
+    .tefekkur-page .tefekkur-view[data-section="podcast"] .tefekkur-slider-bar h4 {
+        font-size: 20px;
     }
 
     .tefekkur-page .tefekkur-slider-save {

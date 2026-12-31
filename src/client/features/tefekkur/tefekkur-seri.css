@@ -1,4 +1,4 @@
-/* --- Seri sayfası (Esmaül Hüsna, Siyer, Dört Halife, Kırmızı Asa, Risale-i Nur kitapları): sahne ve kontroller İlahiler'in, ilerleme kartı
+/* --- Seri sayfası (Esmaül Hüsna, Siyer, Dört Halife, Riyazüs Salihin, Kırmızı Asa, 40'lar, Risale-i Nur kitapları): sahne ve kontroller İlahiler'in, ilerleme kartı
    Kur'an-ı Kerim'in sınıflarını paylaşır. Satırlar videolarda İlahiler'inki, kitaplarda Kur'an'ınkidir. Burada
    yalnız farklar vardır. ----------------------------------------------------------------------------- */
 .tefekkur-page .tefekkur-ilahi-info .tefekkur-seri-topic {
@@ -50,7 +50,55 @@
     background: var(--section-color, var(--tf-accent));
 }
 
-/* Aramaya uymayan resimli satır (Esmaül Hüsna). */
+/* Canlı yayında önceki, sonraki ve seçenekler yoktur. */
+.tefekkur-page .tefekkur-view[data-view="seri"] .tefekkur-ilahi-transport button[hidden],
+.tefekkur-page #tefekkurSeriMenu[hidden] {
+    display: none;
+}
+
+/* Yayın akışı: solda saat, yayındaki bölümde CANLI etiketi. */
+.tefekkur-page .tefekkur-yayin-row {
+    box-sizing: border-box;
+    grid-template-columns: 56px minmax(0, 1fr) 32px;
+}
+
+.tefekkur-page .tefekkur-yayin-row .tefekkur-kuran-row-bar {
+    left: 74px;
+}
+
+.tefekkur-page li.tefekkur-yayin-row {
+    cursor: default;
+}
+
+.tefekkur-page li.tefekkur-yayin-row:hover {
+    background: transparent;
+}
+
+.tefekkur-page .tefekkur-yayin-row time {
+    color: #374151;
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.tefekkur-page .tefekkur-yayin-badge {
+    padding: 4px 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #d01f1f;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+/* Seri sekmeleri yalnız 40'lar'da, Siyer'de, Asr-ı Saadet'te ve Kur'an-ı Kerim'in yayınındadır. */
+.tefekkur-page .tefekkur-ilahi-tabs[hidden] {
+    display: none;
+}
+
+/* Aramaya uymayan resimli satır (Esmaül Hüsna, Riyazüs Salihin). */
 .tefekkur-page .tefekkur-ilahi-list > [hidden] {
     display: none;
 }
