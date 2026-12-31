@@ -111,12 +111,7 @@
     outline-offset: 2px;
 }
 
-/* Köşedeki mini hâl: Spotify kartının sığdığı en dar ölçü 320 x 152 pikseldir; toplam boy öteki mini oynatıcılarınkine
-   yakındır. Düğmeler kartın yazılarını örtmesin diye altındaki başlık satırının sağında durur. */
-.tefekkur-ilahi-stage.is-podcast.is-mini {
-    width: 320px;
-}
-
+/* Köşedeki mini hâl: Spotify kartının sığdığı en dar ölçü 320 x 152 pikseldir (öteki Tefekkür mini oynatıcılarıyla aynı en). Düğmeler kartın yazılarını örtmesin diye altındaki başlık satırının sağında durur. */
 .tefekkur-ilahi-stage.is-podcast.is-mini .tefekkur-ilahi-frame {
     height: 152px;
     background: #604040;
@@ -163,7 +158,7 @@
         font-size: 15px;
     }
 
-    /* Telefonda 320 piksel geniş kalır: kart o ölçüde çizilip küçültülür. */
+    /* Telefonda da kart 320 piksel eninde çizilip küçültülür; yazıları okunsun diye ötekilerden biraz geniştir. */
     .tefekkur-ilahi-stage.is-podcast.is-mini {
         width: 260px;
     }

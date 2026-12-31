@@ -10,7 +10,9 @@
     //   - Sonuna END_MARGIN_SECONDS kadar yaklaşılan video tamamlanmış sayılır (`done`) ve konumu sıfırlanır.
     //   - Son video tamamlanmış ve konumu sıfırsa açılışta sıradaki video hazırlanır.
     //   - Her sure / cüz kaydedilebilir (`saved`); ilerlemeyi sıfırlamak kayıtları silmez.
+    //   - Bölüm en son bakılan sekmeyle (`tab`) açılır; hiç bakılmadıysa canlı yayınla.
     const KINDS = Object.freeze(['sure', 'cuz']);
+    const LIVE_TAB = 'canli';
     const LIST_KEY_PATTERN = /^(sure|cuz)(-[a-z0-9]+)*$/;
     const MAX_LIST_KEY_LENGTH = 40;
     const MAX_LISTS = 20;
@@ -40,6 +42,7 @@
         return {
             v: STORE_VERSION,
             list: 'sure',
+            tab: LIVE_TAB,
             autoNext: true,
             // Türe göre seçili okuyucunun liste anahtarı; yoksa türün varsayılan listesi.
             reciters: {},
@@ -127,6 +130,14 @@
         return target;
     }
 
+    // En son bakılan sekme. `tab` alanı olmayan eski kayıtta: `sure` eskiden varsayılandı, hiç dinlenmediyse seçim sayılmaz.
+    function normalizeTab(tab, store, hasList) {
+        if (tab === LIVE_TAB || isKind(tab)) return tab;
+        if (!hasList) return LIVE_TAB;
+        const listened = Object.keys(store.lists[store.list]?.items || {}).length > 0;
+        return store.list !== 'sure' || listened ? kindOf(store.list) : LIVE_TAB;
+    }
+
     // localStorage'dan gelen veriyi doğrular; bozuk ya da eski biçimdeki alanlar varsayılana döner.
     function normalizeStore(raw) {
         const store = emptyStore();
@@ -141,6 +152,7 @@
         Object.keys(rawLists).filter(isListKey).slice(0, MAX_LISTS).forEach(key => {
             store.lists[key] = normalizeList(rawLists[key]);
         });
+        store.tab = normalizeTab(raw.tab, store, isListKey(raw.list));
         return store;
     }
 

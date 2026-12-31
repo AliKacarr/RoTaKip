@@ -100,7 +100,7 @@
     // Kenardaki sekmeye dokununca oynatıcı o kenardan içeri açılır.
     function unfoldFromEdge() {
         if (!stage || !edge || !position) return;
-        position = { left: edgeApi.openLeft(edge, stage.offsetWidth, EDGE_MARGIN_PX), top: position.top };
+        position = { left: edgeApi.openLeft(edge, stage.offsetWidth), top: position.top };
         edge = null;
         edgeApi.settle(stage);
         applyPosition();

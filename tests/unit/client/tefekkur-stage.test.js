@@ -90,6 +90,7 @@ async function setupTuck() {
     bounds: () => ({ left: 0, right: 400 }),
     hiddenLeft: side => { hidden.push(side); return 456; },
     openLeft: () => 200,
+    defaultPosition: () => ({ left: 200, top: 0 }),
     settle() {},
     createFlingTracker: () => ({ reset() {}, add() {}, side: () => null }),
     createTab: ({ onOpen }) => { openTab = onOpen; return { element: {}, show() {}, hide() {}, remove() {} }; }

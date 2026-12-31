@@ -18,7 +18,6 @@
     const STATES = Object.freeze({ UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 });
     const DRAG_THRESHOLD = 6;
     const EDGE_MARGIN = 8;
-    const MINI_MARGIN = 12;
     const APPEAR_MS = 320;
     const SHRINK_MS = 420;
     const SHRINK_EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
@@ -207,16 +206,10 @@
             };
         }
 
-        // Varsayılan konum sağ alttır; alt menü ekranın altındaysa (mobil) onun, kitap açıksa okuyucunun düğmelerinin üstünde durur.
+        // Varsayılan konum bütün mini oynatıcıların ortak köşesidir (sağ alt; bkz. mini-edge-tab.css).
         function defaultMiniPosition() {
-            const rect = stageSize();
-            let bottom = MINI_MARGIN;
-            const obstacles = [document.getElementById('appNavigation'), document.querySelector('.library-reader:not([hidden]) .book-shortcuts')];
-            obstacles.filter(Boolean).forEach(obstacle => {
-                const area = obstacle.getBoundingClientRect();
-                if (area.height > 0 && area.top > window.innerHeight / 2) bottom = window.innerHeight - area.top + MINI_MARGIN;
-            });
-            return { left: edge.bounds().right - rect.width - MINI_MARGIN, top: window.innerHeight - rect.height - bottom };
+            const { width, height } = stageSize();
+            return edge.defaultPosition(width, height);
         }
 
         function applyMiniPosition() {
@@ -322,7 +315,7 @@
             if (!stage || !miniEdge) return;
             disarmTuck();
             const width = stage.getBoundingClientRect().width;
-            miniPosition = { left: edge.openLeft(miniEdge, width, MINI_MARGIN), top: (miniPosition || defaultMiniPosition()).top };
+            miniPosition = { left: edge.openLeft(miniEdge, width), top: (miniPosition || defaultMiniPosition()).top };
             miniEdge = null;
             edge.settle(stage);
             applyMiniPosition();
@@ -714,6 +707,12 @@
         });
         // Alt menü ile kitabın alt düğmeleri farklı yüksekliktedir; sekme değişince varsayılan yer yeniden hesaplanır.
         window.addEventListener('rotakip:primary-content-ready', applyMiniPosition);
+        // "Yukarı çık" düğmesi belirince ya da gidince köşe değişir; taşınmamış oynatıcı da onunla kayar.
+        window.addEventListener('rotakip:mini-corner-change', () => {
+            if (mode !== 'mini' || miniPosition || miniEdge || miniDragging) return;
+            edge.settle(stage);
+            applyMiniPosition();
+        });
 
         return api;
     }

@@ -643,7 +643,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   assert.match(readClient('features/tesbihat/tesbihat-tab.js'), /TOOLS\.filter\(tool => tool !== route\.tool\)\.forEach\(tool => ns\[tool\]\?\.hide\?\.\(\)\)/);
   assert.match(readClient('features/tesbihat/tesbihat-kible.js'), /removeEventListener\(state\.sensor\.type, state\.sensor\.handler\)/);
   // Kur'an-ı Kerim: aynı sahne düzeni; Sureler/Cüzler sekmeleri, ilerleme, devam kartı ve arama listeden önce gelir.
-  assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-live>Canlı yayın<[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
+  assert.match(tefekkur, /id="tefekkurKuranMenu"[\s\S]*?id="tefekkurKuranSlot"[\s\S]*?id="tefekkurKuranReciter"[\s\S]*?<span id="tefekkurKuranReciterName"><\/span>[\s\S]*?id="tefekkurKuranSave"[\s\S]*?id="tefekkurKuranPrev"[\s\S]*?id="tefekkurKuranToggle"[\s\S]*?id="tefekkurKuranNext"[\s\S]*?data-kuran-live>Canlı yayın<[\s\S]*?data-kuran-list="sure"[\s\S]*?data-kuran-list="cuz"[\s\S]*?data-kuran-saved[\s\S]*?id="tefekkurKuranProgress"[\s\S]*?id="tefekkurKuranResume"[\s\S]*?id="tefekkurKuranSearch"[\s\S]*?id="tefekkurKuranList"/);
   // Siyer, Riyazüs Salihin ve Kırmızı Asa: tek "seri" görünümü; oynatıcı, konu, kontroller ve ilerleme bölüm listesinden önce gelir.
   assert.match(tefekkur, /id="tefekkurSeriTitle"[\s\S]*?id="tefekkurSeriMenu"[\s\S]*?id="tefekkurSeriSlot"[\s\S]*?id="tefekkurSeriTrackTitle"[\s\S]*?id="tefekkurSeriTrackTopic"[\s\S]*?id="tefekkurSeriShare"[\s\S]*?id="tefekkurSeriPrev"[\s\S]*?id="tefekkurSeriToggle"[\s\S]*?id="tefekkurSeriNext"[\s\S]*?id="tefekkurSeriProgress"[\s\S]*?id="tefekkurSeriFollowUp"[^>]* hidden>[\s\S]*?id="tefekkurSeriSearch"[\s\S]*?id="tefekkurSeriList"[\s\S]*?id="tefekkurSeriNoResult"/);
   // İzle › Esmaül Hüsna aynı seri sayfasında açılır; okuma kartları (`esma`) ⋯ menüsündedir.
@@ -1624,6 +1624,23 @@ test('İzleme sayfasındaki video aşağı çekilince mini oynatıcıya küçül
   assert.match(tab, /function leaveWatch\(\)[\s\S]*?window\.history\.go\(-steps\)/);
   assert.match(tab, /const first = ns\.mini\.capture\(\);[\s\S]*?ns\.pullMinimize\.growFrom\(first\)/);
   assert.match(tab, /base: OUTSIDE_BASE[\s\S]*?if \(!ns\.pullMinimize\.growOutside\(open\)\) open\(\);/);
+});
+
+test('Bütün mini oynatıcılar sağ altta aynı köşede açılır', () => {
+  const edge = readClient('shared/mini-edge-tab.css');
+  assert.match(edge, /--mini-bottom:\s*calc\(var\(--mini-base\) \+ var\(--mini-margin\)\);/);
+  const corner = /right:\s*var\(--mini-margin\);[^}]*bottom:\s*var\(--mini-bottom\);/;
+  assert.match(edge.match(/\.mini-corner\s*\{[^}]*\}/)[0], corner);
+  const videos = readClient('features/videos/videos-watch.css');
+  const stages = [...videos.matchAll(/\.videos\.has-mini-player \.videos-watch-stage\s*\{[^}]*\}/g)].map(match => match[0]);
+  assert.match(stages[0], corner);
+  // Bölüm sayfasındaki tam boy oynatıcı, başka bir mini oynatıcının üstüne çıkmaz.
+  const layer = (css, pattern) => Number(css.match(pattern)[1]);
+  const ilahi = readClient('features/tefekkur/tefekkur-ilahi.css');
+  assert.ok(layer(ilahi, /\.tefekkur-ilahi-stage\.is-full\s*\{[^}]*z-index:\s*(\d+)/) < layer(stages[0], /z-index:\s*(\d+)/));
+  // Dar ekran kuralları yalnız boyutu değiştirir; yer ortak değerlerden gelir.
+  stages.slice(1).forEach(rule => assert.doesNotMatch(rule, /\b(right|bottom):/));
+  assert.match(readClient('features/tefekkur/tefekkur-ilahi-player.js'), /function defaultMiniPosition\(\)[\s\S]{0,120}edge\.defaultPosition\(width, height\)/);
 });
 
 test('Mini oynatıcı sürüklenir, Shorts sesi açık başlar ve durdurulunca kırmızı daireli çubukla sarılır', () => {

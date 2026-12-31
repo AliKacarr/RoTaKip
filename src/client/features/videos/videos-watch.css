@@ -1307,13 +1307,13 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
 .videos.has-mini-player .videos-watch-stage {
   position: fixed;
   top: auto;
-  right: 20px;
-  bottom: 84px;
+  right: var(--mini-margin); /* ortak köşe: shared/mini-edge-tab.css */
+  bottom: var(--mini-bottom);
   left: auto;
   z-index: 8500;
-  width: min(400px, calc(100vw - 40px));
+  width: 400px;
   margin: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
   transition: bottom 0.45s ease;
 }
@@ -1418,24 +1418,22 @@ body:has(.tab-view-videos .videos[data-view="watch"]) .app-shell-container {
   outline-offset: -3px;
 }
 
+/* Kitap okurken Araçlar düğmesini örtmesin: öteki mini oynatıcıların eninde. */
+@media (min-width: 1024px) {
+  body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) .videos.has-mini-player .videos-watch-stage {
+    width: 320px;
+  }
+}
+
 @media (max-width: 1023px) {
   .videos.has-mini-player .videos-watch-stage {
-    right: 12px;
-    bottom: calc(81px + env(safe-area-inset-bottom, 0px) + 56px);
-    width: min(360px, 56vw);
-  }
-
-  /* Alt menü gizlenince mini oynatıcı da aşağı iner. */
-  body.videos-chrome-hidden .videos.has-mini-player .videos-watch-stage {
-    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    width: 360px;
   }
 }
 
 @media (max-width: 768px) {
   .videos.has-mini-player .videos-watch-stage {
-    bottom: calc(59px + env(safe-area-inset-bottom, 0px) + 52px);
-    width: 58vw;
-    border-radius: 12px;
+    width: min(320px, 58vw);
   }
 
   .videos .videos-mini-button {

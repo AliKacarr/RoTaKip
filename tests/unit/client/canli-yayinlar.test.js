@@ -30,10 +30,18 @@ test('canlı yayınlar: adres ile seri anahtarı birbirini tutar, kitap ve grup 
   assert.deepEqual(Object.keys(SECTIONS.kuran.sekmeler), ['canli', 'sure', 'cuz', 'kayitli']);
 });
 
-test('Kur\'an-ı Kerim yayını: otuz cüz sırayla, okuyucusuyla', () => {
-  const items = yayin.khatmItems(readData('kuran-videolari.json').listeler);
-  assert.deepEqual(plain(items.map(item => item.baslik)), Array.from({ length: 30 }, (_value, index) => `${index + 1}. Cüz`));
-  assert.ok(items.every(item => item.sureSaniye > 0 && item.videoId && item.kanalAdi && seriProgress.episodeLabel(item) === 'Hatim'));
+test('Kur\'an-ı Kerim yayını: cüzler sırayla, okuyucular cüz cüz değişerek', () => {
+  const { listeler } = readData('kuran-videolari.json');
+  const readers = Object.values(listeler).filter(list => list.tur === 'cuz');
+  const items = yayin.khatmItems(listeler);
+  assert.ok(readers.length > 1);
+  assert.deepEqual(plain(items.map(item => item.baslik)), readers.flatMap(() => Array.from({ length: 30 }, (_value, index) => `${index + 1}. Cüz`)));
+  // Her okuyucunun her cüzü döngüde bir kez, kendi adıyla yayınlanır.
+  const names = new Map(readers.flatMap(list => list.items.map(item => [item.videoId, list.okuyucu])));
+  assert.equal(new Set(items.map(item => item.videoId)).size, names.size);
+  assert.ok(items.every(item => item.sureSaniye > 0 && seriProgress.episodeLabel(item) === names.get(item.videoId)));
+  // Art arda iki cüz (hatim ve döngü geçişleri dahil) aynı okuyucudan gelmez.
+  assert.ok(items.every((item, index) => item.etiket !== items[(index + 1) % items.length].etiket));
   assert.deepEqual(plain(yayin.khatmItems(undefined)), []);
 });
 

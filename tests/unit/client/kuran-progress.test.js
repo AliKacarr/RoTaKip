@@ -228,3 +228,23 @@ test('kuran-videolari.json: her okuyucu için 114 sure ya da 30 cüz, sıralı v
   assert.equal(data.listeler.sure.items[35].baslik, 'Yâsîn Suresi');
   assert.equal(data.listeler.cuz.items[29].baslik, '30. Cüz');
 });
+
+test('import-kuran-videolari: numarasız listede yanlış sıra sure adından düzeltilir', () => {
+  const { assignNumbers } = require('../../../scripts/import-kuran-videolari');
+  const names = new Map([[1, 'Âl-i İmrân Suresi'], [2, 'Haşr Suresi'], [3, 'Mümtehine Suresi'], [4, 'Zümer Suresi']]);
+  const titles = ['Ali İmran Suresi - Nasser al Qatami', 'Mümtehine Suresi   Nasser al Qatami', 'Haşr Suresi | Nasser al Qatami', 'AFFEDER... | ZÜMER SURESİ - NASSER AL QATAMİ..'];
+  assert.deepEqual(assignNumbers(titles, names), { numbers: [1, 3, 2, 4], reordered: 2, confusing: false });
+  // Adlardan biri tanınmazsa listedeki sıra korunur; başlıktaki numaralar adlardan önce gelir.
+  assert.deepEqual(assignNumbers(['Bilinmeyen', ...titles.slice(1)], names).numbers, [1, 2, 3, 4]);
+  assert.deepEqual(assignNumbers(['2. Haşr', '1. Âl-i İmrân'], names).numbers, [2, 1]);
+});
+
+test('kuran-progress: en son bakılan sekme; hiç bakılmadıysa canlı yayın', () => {
+  const tabOf = raw => progress.normalizeStore(raw).tab;
+  assert.equal(tabOf(null), 'canli');
+  ['canli', 'sure', 'cuz'].forEach(tab => assert.equal(tabOf({ v: 1, list: 'cuz', tab }), tab));
+  // `tab` alanı olmayan eski kayıtlar: sure eskiden varsayılandı, dinlenmediyse seçim sayılmaz.
+  assert.equal(tabOf({ v: 1, list: 'sure', tab: 'bozuk' }), 'canli');
+  assert.equal(tabOf({ v: 1, list: 'sure', lists: { sure: { items: { abc: { t: 12 } } } } }), 'sure');
+  assert.equal(tabOf({ v: 1, list: 'cuz-ali-turan' }), 'cuz');
+});

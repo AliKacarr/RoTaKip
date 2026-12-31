@@ -29,6 +29,8 @@ const LISTS = Object.freeze([
   { key: 'sure', tur: 'sure', okuyucu: 'Diyanet Dijital', playlistId: 'PLbxwMdSNkTas619kRJo6H8OY0Y8GBAS5h', expected: 114 },
   { key: 'sure-muaiqly', tur: 'sure', okuyucu: 'Mahir al-Muaiqly', playlistId: 'PLt-MgciaKllK4r9glWhge4HuNuQC6JykW', expected: 114 },
   { key: 'sure-alafasy', tur: 'sure', okuyucu: 'Mishary Alafasy', playlistId: 'PLoqNzfHlA__knCeUoKUHjQfZpUL6mj64w', expected: 114 },
+  { key: 'sure-dosari', tur: 'sure', okuyucu: 'Yasser al-Dosari', playlistId: 'PLbLY1NdYG3QxONeSVCZo_aejD-sVmvDqp', expected: 114 },
+  { key: 'sure-qatami', tur: 'sure', okuyucu: 'Nasser al-Qatami', playlistId: 'PL7bcRH59hL6SwVmyq-l04_xFxSErNtQBT', expected: 114 },
   { key: 'cuz', tur: 'cuz', okuyucu: 'Diyanet Dijital', playlistId: 'PLtApkPE49w-vlMOD7acczvQ27V_sarxxh', expected: 30 },
   { key: 'cuz-ishak-danis', tur: 'cuz', okuyucu: 'İshak Danış', playlistId: 'PLVfxeZ0ETNT-78RT79rpkphZKaPBd2BAs', expected: 30 },
   { key: 'cuz-kerim-ozturk', tur: 'cuz', okuyucu: 'Kerim Öztürk', playlistId: 'PLLLoey-OufCCQn3adCFPr43aeLk26YlwI', expected: 30 },
@@ -59,15 +61,35 @@ function leadingNumber(rawTitle) {
   return match ? Number(match[1]) : 0;
 }
 
-// Her videonun sure / cüz numarası: başlıkların hepsi 1..n arasında birer numara taşıyorsa (liste yanlış sırada
-// olsa bile) o numaralar, aksi hâlde listedeki sıra kullanılır. Dönen `reordered` sıranın başlıktan düzeltildiği
-// video sayısıdır; `confusing` başlıkta numara olup sıraya uymayan ama düzeltilemeyen listeyi belirtir.
-function assignNumbers(titles) {
+// "Âl-i İmrân Suresi" ve "Ali İmran Suresi" → "aliimransuresi": yazım farkları karşılaştırmayı etkilemez.
+function foldName(text) {
+  return String(text || '')
+    .toLocaleLowerCase('tr')
+    .normalize('NFD')
+    .replace(/ı/g, 'i')
+    .replace(/[^a-z]/g, '');
+}
+
+// Numarasız Türkçe başlığın ("Haşr Suresi - Nasser al Qatami") sure numarası, varsayılan listedeki adlardan bulunur; yoksa 0.
+function numberFromName(rawTitle, numbersByName) {
+  const parts = String(rawTitle || '').split(/\||\s-\s|\s{2,}/);
+  return parts.map(part => numbersByName.get(foldName(part))).find(Boolean) || 0;
+}
+
+function isPermutation(numbers) {
+  return numbers.every(number => number >= 1 && number <= numbers.length) && new Set(numbers).size === numbers.length;
+}
+
+// Her videonun sure / cüz numarası: başlıkların hepsi 1..n arasında birer numara ya da bilinen birer sure adı
+// (`canonicalTitles`: numara → ad) taşıyorsa (liste yanlış sırada olsa bile) o numaralar, aksi hâlde listedeki
+// sıra kullanılır. Dönen `reordered` sıranın başlıktan düzeltildiği video sayısıdır; `confusing` başlıkta numara
+// olup sıraya uymayan ama düzeltilemeyen listeyi belirtir.
+function assignNumbers(titles, canonicalTitles = null) {
   const leading = titles.map(leadingNumber);
-  const unique = new Set(leading);
-  const isPermutation = leading.every(number => number >= 1 && number <= titles.length) && unique.size === titles.length;
-  if (isPermutation) {
-    return { numbers: leading, reordered: leading.filter((number, index) => number !== index + 1).length, confusing: false };
+  const numbersByName = new Map([...(canonicalTitles || [])].map(([no, name]) => [foldName(name), no]));
+  const fromTitles = [leading, titles.map(title => numberFromName(title, numbersByName))].find(isPermutation);
+  if (fromTitles) {
+    return { numbers: fromTitles, reordered: fromTitles.filter((number, index) => number !== index + 1).length, confusing: false };
   }
   const numbers = titles.map((_title, index) => index + 1);
   return { numbers, reordered: 0, confusing: leading.some((number, index) => number && number !== index + 1) };
@@ -115,7 +137,7 @@ async function buildList(list, apiKey, canonicalTitles) {
   const playlistItems = await fetchPlaylistItems(list.playlistId, apiKey);
   const videoIds = playlistItems.map(item => item.contentDetails?.videoId).filter(Boolean);
   const details = await fetchVideoDetails(videoIds, apiKey);
-  const { numbers, reordered, confusing } = assignNumbers(playlistItems.map(entry => entry.snippet?.title));
+  const { numbers, reordered, confusing } = assignNumbers(playlistItems.map(entry => entry.snippet?.title), canonicalTitles);
   const items = [];
   const skipped = [];
   playlistItems.forEach((entry, index) => {
@@ -135,7 +157,8 @@ async function buildList(list, apiKey, canonicalTitles) {
     items.push({ no, videoId, baslik: cleanTitle(list.tur, rawTitle, no, canonicalTitles?.get(no)), sureSaniye });
   });
   items.sort((a, b) => a.no - b.no);
-  const kanalAdi = String(playlistItems[0]?.snippet?.videoOwnerChannelTitle || playlistItems[0]?.snippet?.channelTitle || '').trim();
+  // Bazı kanallar adını süslü Unicode harfleriyle yazar ("𝗞𝗨𝗥𝗔𝗡"); NFKC bunları düz harfe çevirir.
+  const kanalAdi = String(playlistItems[0]?.snippet?.videoOwnerChannelTitle || playlistItems[0]?.snippet?.channelTitle || '').normalize('NFKC').trim();
   const built = { tur: list.tur, baslik: TUR_BASLIK[list.tur], okuyucu: list.okuyucu, kanalAdi, oynatmaListesi: list.playlistId, items };
   return { list: built, skipped, reordered, confusing };
 }
@@ -154,7 +177,7 @@ async function main() {
     if (list.key === 'sure') sureTitles = new Map(built.items.map(item => [item.no, item.baslik]));
     console.log(`${list.key}: ${built.items.length}/${list.expected} video (${built.okuyucu} · ${built.kanalAdi})`);
     skipped.forEach(text => console.warn(`  Oynatılamıyor, atlandı: ${text}`));
-    if (reordered > 0) console.log(`  ${reordered} video listede yanlış sırada; başlıktaki numaraya göre düzeltildi.`);
+    if (reordered > 0) console.log(`  ${reordered} video listede yanlış sırada; başlıktaki numaraya ya da sure adına göre düzeltildi.`);
     if (confusing) console.warn('  Uyarı: başlıklardaki numaralar listedeki sırayla uyuşmuyor ve düzeltilemedi.');
     if (built.items.length !== list.expected) console.warn(`  Uyarı: ${list.expected} video bekleniyordu.`);
   }

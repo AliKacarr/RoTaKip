@@ -19,6 +19,7 @@
    birlikte kendisi taşır. `fixed` + her karede konum eşitleme, kaydırma asenkron olduğu için sallanırdı. */
 .tefekkur-ilahi-stage.is-full {
     position: absolute;
+    z-index: 8498; /* başka bir mini oynatıcının (8500) ve kenar sekmesinin (8499) altında */
 }
 
 /* Tam hâl: sahne ilahi sayfasındaki yer tutucunun üstüne oturur, çerçeve sahneyi doldurur. */
@@ -50,7 +51,7 @@
 .tefekkur-ilahi-stage.is-mini {
     display: flex;
     flex-direction: column;
-    width: 260px;
+    width: 320px;
     border-radius: 12px;
     background: #fff;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08);
@@ -742,8 +743,9 @@
         font-size: 22px;
     }
 
+    /* Videolar'ın mini oynatıcısıyla aynı en. */
     .tefekkur-ilahi-stage.is-mini {
-        width: 240px;
+        width: min(320px, 58vw);
     }
 
     .tefekkur-page .tefekkur-ilahi-info {
@@ -782,12 +784,6 @@
 
     .tefekkur-page .tefekkur-ilahi-row-text small {
         font-size: 15px;
-    }
-}
-
-@media (max-width: 768px) {
-    .tefekkur-ilahi-stage.is-mini {
-        width: 208px;
     }
 }
 

@@ -61,10 +61,15 @@
         });
     }
 
-    // Kur'an-ı Kerim'in yayını hatimdir: varsayılan okuyucunun otuz cüzü (`listeler`: public/kuran-videolari.json).
+    // Kur'an-ı Kerim'in yayını hatimdir (`listeler`: public/kuran-videolari.json). Cüzler sırayla akar, okuyucular mukabeledeki gibi
+    // cüz cüz değişir. Döngüde okuyucu sayısı kadar hatim vardır ve her hatimde okuyucu sırası bir kayar: her okuyucunun
+    // otuz cüzü de birer kez yayınlanır.
     function khatmItems(listeler) {
-        const { items = [], okuyucu } = listeler?.cuz || {};
-        return items.map(item => ({ ...item, etiket: 'Hatim', kanalAdi: okuyucu }));
+        const readers = Object.values(listeler || {}).filter(({ tur, items }) => tur === 'cuz' && items.length > 0 && items.length === listeler.cuz?.items.length);
+        return readers.flatMap((_reader, khatm) => readers[0].items.map((_item, index) => {
+            const { items, okuyucu } = readers[(index + readers.length - khatm) % readers.length];
+            return { ...items[index], etiket: okuyucu };
+        }));
     }
 
     // Risale-i Nur'un yayını bütün kitaplardır, listedeki sırayla (`seriler`: public/risale-dinle.json). `birim` ve `sayfa` yalnız

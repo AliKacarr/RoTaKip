@@ -4,7 +4,7 @@
     --ilahi-color: #1e5a96;
 }
 
-/* Başlık satırı: solda sure / cüz adı ve okuyucu, sağdaki boş alanda "Okuyucu" düğmesi. */
+/* Başlık satırı: solda sure / cüz adı, sağda okuyucunun adını yazan ve değiştiren düğme. */
 .tefekkur-page .tefekkur-kuran-info {
     display: flex;
     align-items: flex-start;
@@ -22,6 +22,7 @@
     flex: 0 0 auto;
     align-items: center;
     gap: 7px;
+    max-width: 60%;
     height: 36px;
     padding: 0 12px;
     border: 0;
@@ -32,6 +33,12 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+}
+
+.tefekkur-page .tefekkur-kuran-reciter span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .tefekkur-page .tefekkur-kuran-reciter[hidden] {

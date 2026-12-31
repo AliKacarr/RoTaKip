@@ -88,10 +88,10 @@
             if (ns.seriProgress.isMember(key, requestedMode)) return { view: 'seri', bolum: key, mod: requestedMode };
             return ns.pencere.isChapter(requestedMode) ? { view: 'pencere', bolum: key, mod: requestedMode } : { view: 'pencereler', bolum: key };
         }
-        // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan tür açılır. Okuyucu adreste yoktur.
+        // Kur'an-ı Kerim: `mod` gösterilen türdür (sure | cuz); yoksa en son bakılan sekme, hiç bakılmadıysa canlı yayın açılır. Okuyucu adreste yoktur.
         if (section.kind === 'kuran') {
-            const kind = ns.kuranProgress.isKind(requestedMode) ? requestedMode : ns.kuran.preferredList();
-            return { view: 'kuran', bolum: key, mod: kind };
+            const tab = ns.kuranProgress.isKind(requestedMode) ? requestedMode : ns.kuran.preferredTab();
+            return { view: tab === ns.seriProgress.LIVE_MODE ? 'seri' : 'kuran', bolum: key, mod: tab };
         }
         // Kaydedilenler okuyucuda açılır; `mod` kaydı süzülen bölümdür (yoksa Tümü).
         if (section.kind === 'saved') {
@@ -228,6 +228,7 @@
         } else if (route.view === 'kuran') {
             await ns.kuran.show(route.mod);
         } else if (route.view === 'seri') {
+            if (route.bolum === 'kuran') ns.kuran.rememberTab(route.mod);
             await ns.seri.show(ns.seriProgress.seriesOfRoute(route));
         } else if (route.view === 'risale') {
             ns.risale.show();

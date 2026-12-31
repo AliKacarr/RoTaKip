@@ -81,6 +81,7 @@
             title: document.getElementById('tefekkurKuranTrackTitle'),
             meta: document.getElementById('tefekkurKuranTrackMeta'),
             reciter: document.getElementById('tefekkurKuranReciter'),
+            reciterName: document.getElementById('tefekkurKuranReciterName'),
             save: document.getElementById('tefekkurKuranSave'),
             prev: document.getElementById('tefekkurKuranPrev'),
             toggle: document.getElementById('tefekkurKuranToggle'),
@@ -179,7 +180,6 @@
 
     function renderAll() {
         renderCurrent();
-        renderReciter();
         renderTabs();
         renderProgress();
         renderResume();
@@ -190,11 +190,13 @@
         const { title, meta, prev, next } = state.elements;
         const item = currentItem();
         renderSaveButton(item);
+        renderReciter();
         const list = state.playing.list;
         title.textContent = item ? item.baslik : (state.data ? '' : 'Kur\'an-ı Kerim');
         meta.replaceChildren();
+        // Okuyucunun adı yandaki düğmede yazar; düğme gizliyse (tek okuyucu) bu satırda gösterilir.
         if (item) {
-            meta.append(`${textOf(list).meta(item)} · ${reciterNameOf(list)}`);
+            meta.append(state.elements.reciter.hidden ? `${textOf(list).meta(item)} · ${reciterNameOf(list)}` : textOf(list).meta(item));
         }
         player.setInfo(item ? item.baslik : '', item ? reciterNameOf(list) : 'Kur\'an-ı Kerim');
         prev.disabled = !item || state.playing.index <= 0;
@@ -231,13 +233,21 @@
         row?.classList.toggle('is-playing', playing);
     }
 
-    // Okuyucu düğmesi, çalan videonun (yoksa gösterilen listenin) türünde birden çok okuyucu varsa görünür.
+    // Okuyucu düğmesi çalan videonun (yoksa gösterilen listenin) okuyucusunu yazar; o türde birden çok okuyucu varsa görünür.
+    function reciterList() {
+        return currentItem() ? state.playing.list : state.listView;
+    }
+
     function reciterKind() {
-        return P.kindOf(currentItem() ? state.playing.list : state.listView);
+        return P.kindOf(reciterList());
     }
 
     function renderReciter() {
-        state.elements.reciter.hidden = P.reciterOptions(reciterKind(), state.data?.listeler).length < 2;
+        const { reciter, reciterName } = state.elements;
+        const name = reciterNameOf(reciterList());
+        reciter.hidden = P.reciterOptions(reciterKind(), state.data?.listeler).length < 2;
+        reciterName.textContent = name;
+        reciter.setAttribute('aria-label', `Okuyucu: ${name}. Değiştir`);
     }
 
     function renderTabs() {
@@ -662,6 +672,13 @@
         return true;
     }
 
+    // En son bakılan sekme (canli | sure | cuz): adreste tür yoksa bölüm bununla açılır.
+    function rememberTab(tab) {
+        if (state.store.tab === tab) return;
+        state.store.tab = tab;
+        saveStore();
+    }
+
     // Veri yüklenince: artık veri dosyasında olmayan bir okuyucu seçiliyse türün varsayılanına dönülür.
     function settleViews() {
         const lists = state.data?.listeler;
@@ -688,7 +705,10 @@
         if (!state.visible) state.savedView = state.savedOnShow;
         state.savedOnShow = false;
         state.visible = true;
-        if (P.isKind(kind)) setListView(listOfKind(kind));
+        if (P.isKind(kind)) {
+            setListView(listOfKind(kind));
+            rememberTab(kind);
+        }
         renderAll();
         try {
             await loadData();
@@ -714,6 +734,7 @@
         state.savedView = false;
         const list = listOfKind(kind);
         const changed = setListView(list);
+        rememberTab(kind);
         if (!changed && !leavingSaved) return;
         if (changed) window.history.replaceState(window.history.state, '', routeUrl(kind));
         if (changed && !state.started && state.data) cueResumeOf(list);
@@ -760,7 +781,7 @@
         const kind = reciterKind();
         const options = P.reciterOptions(kind, state.data?.listeler);
         if (options.length < 2) return;
-        const current = currentItem() ? state.playing.list : state.listView;
+        const current = reciterList();
         ns.openSheet({
             title: kind === 'cuz' ? 'Cüz okuyucusu' : 'Sure okuyucusu',
             titleIcon: 'fa-solid fa-microphone-lines',
@@ -982,10 +1003,8 @@
         hide,
         leaveTab,
         dispose,
-        // URL'de tür yoksa açılacak tür (sure | cuz): en son bakılan listenin türü.
-        preferredList() {
-            return P.kindOf(state.listView) || 'sure';
-        },
+        rememberTab,
+        preferredTab: () => state.store.tab,
         preload() {
             return loadData().catch(() => null);
         }

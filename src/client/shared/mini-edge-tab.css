@@ -1,3 +1,76 @@
+/* Mini oynatıcıların (Videolar, Tefekkür, Kitaplık'tan başlatılan kayıtlar) ortak köşesi: hepsi sağ altta aynı noktada
+   açılır. `--mini-base`: ekranın altında duran öğenin (alt menü, kitabın düğmeleri vb.) yüksekliği. Videolar bu değerleri
+   doğrudan CSS'te, Tefekkür sahnesi `RoTaKipMiniEdge.defaultPosition` ile kullanır. */
+body {
+    --mini-margin: 20px;
+    --mini-base: 0px;
+    --mini-bottom: calc(var(--mini-base) + var(--mini-margin));
+}
+
+/* "Yukarı çık" düğmesi (shell.css) görünürken onun üstüne çıkar. */
+body:has(> #scrollToTopBtn.show) {
+    --mini-base: 84px;
+}
+
+@media (max-width: 1023px) {
+    body {
+        --mini-margin: 12px;
+        --mini-base: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Videolar'da aşağı kaydırınca alt menü gizlenir; mini oynatıcı da köşeye iner. */
+    body.videos-chrome-hidden {
+        --mini-base: env(safe-area-inset-bottom, 0px);
+    }
+
+    body:has(> #scrollToTopBtn.show) {
+        --mini-base: calc(150px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 768px) {
+    body:not(.videos-chrome-hidden) {
+        --mini-base: calc(58px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body:has(> #scrollToTopBtn.show) {
+        --mini-base: calc(122px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Okuyucuda alt menü yoktur; kitapta Fihrist / Araçlar düğmelerinin (book-tools.css) üstünde durur. */
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden])) {
+    --mini-base: env(safe-area-inset-bottom, 0px);
+}
+
+body:has(#tabContent > .tab-view-library .library-reader:not([hidden]) .book-shortcuts) {
+    --mini-base: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 1023px) {
+    body:has(#tabContent > .tab-view-library .library-reader.has-autoscroll-bar:not([hidden]) .book-shortcuts) {
+        --mini-base: calc(155px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Geniş ekranda düğmeler sayfa sütununun içinde kalır, oynatıcı (320px) yanlarına sığar: köşeden yukarı çıkmaz. */
+@media (min-width: 1530px) {
+    body:has(#tabContent > .tab-view-library .library-reader:not([hidden]) .book-shortcuts) {
+        --mini-base: 0px;
+    }
+}
+
+/* Köşenin JS'te ölçülen görünmez işareti. */
+.mini-corner {
+    position: fixed;
+    right: var(--mini-margin);
+    bottom: var(--mini-bottom);
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
 /* Mini oynatıcı ekran kenarına yaslanınca kalan sekme (bkz. mini-edge-tab.js). */
 .mini-edge-tab {
     position: fixed;

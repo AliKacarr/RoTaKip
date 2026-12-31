@@ -1,7 +1,7 @@
 // Mini oynatıcıların (Tefekkür İlahi/Kur'an sahnesi, Videolar önizleme paneli) ekran kenarına yaslanması.
 // Oynatıcı kenara doğru yeterince sürüklenip bırakılırsa yarım görünmek yerine tamamen ekran dışına
 // kayar ve kenarda küçük bir sekme (chevron) kalır (kenara doğru fırlatılırsa da öyle); sekmeye dokununca oynatıcı geri açılır. Ses/video
-// durmaz. Oynatıcıya özel konum mantığı kendi dosyalarındadır; burada yalnız ortak ölçüler ve sekme var.
+// durmaz. Oynatıcıya özel konum mantığı kendi dosyalarındadır; burada yalnız ortak ölçüler, açılış köşesi ve sekme var.
 (function () {
     'use strict';
 
@@ -72,10 +72,31 @@
         return edge === 'left' ? area.left - (width + HIDE_EXTRA) : area.right + HIDE_EXTRA;
     }
 
-    // Sekmeye dokununca açılan oynatıcının sol koordinatı.
-    function openLeft(edge, width, margin) {
+    // Mini oynatıcıların ortak köşesi (sağ alt nokta); yeri mini-edge-tab.css'teki `--mini-*` değerleri belirler.
+    let cornerMark = null;
+
+    function corner() {
+        if (!cornerMark) {
+            cornerMark = document.createElement('div');
+            cornerMark.className = 'mini-corner';
+            cornerMark.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(cornerMark);
+        }
+        const rect = cornerMark.getBoundingClientRect();
+        return { x: rect.right, y: rect.bottom, margin: parseFloat(window.getComputedStyle(cornerMark).right) || 0 };
+    }
+
+    // Verilen boydaki oynatıcının açılış konumu.
+    function defaultPosition(width, height) {
+        const { x, y } = corner();
+        return { left: x - width, top: y - height };
+    }
+
+    // Sekmeye dokununca açılan oynatıcının sol koordinatı (kenara, köşedeki kadar uzak).
+    function openLeft(edge, width) {
         const area = bounds();
-        return edge === 'left' ? area.left + margin : area.right - width - margin;
+        const { x, margin } = corner();
+        return edge === 'left' ? area.left + margin : x - width;
     }
 
     // Kenar sekmesini oluşturur. `onOpen`: sekmeye dokunulunca (sürüklemeden) çağrılır. Sekme kenardan içeri
@@ -215,5 +236,5 @@
         element.miniSettleTimer = window.setTimeout(() => element.classList.remove('is-settling'), SETTLE_MS);
     }
 
-    window.RoTaKipMiniEdge = { bounds, clamp, dragPlacement, hiddenLeft, openLeft, createTab, createFlingTracker, settle };
+    window.RoTaKipMiniEdge = { bounds, clamp, defaultPosition, dragPlacement, hiddenLeft, openLeft, createTab, createFlingTracker, settle };
 })();

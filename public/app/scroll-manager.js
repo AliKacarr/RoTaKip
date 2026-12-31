@@ -22,9 +22,12 @@ function updateButtonVisibility() {
   const atBottom = window.scrollY > 160 && window.innerHeight + window.scrollY >= root.scrollHeight - 80;
   const enabled = routeEnabled || extraEnabled;
   const shouldShow = enabled && (extraShow || window.scrollY > 700 || atBottom);
+  const changed = button.classList.contains('show') !== shouldShow;
   button.hidden = !enabled;
   button.classList.toggle('show', shouldShow);
   button.classList.toggle('hidden', !shouldShow);
+  // Mini oynatıcı görünen düğmenin üstünde durur (mini-edge-tab.css).
+  if (changed) window.dispatchEvent(new Event('rotakip:mini-corner-change'));
 }
 
 export function initializeScrollManager() {
