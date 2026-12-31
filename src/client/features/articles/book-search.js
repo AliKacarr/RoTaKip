@@ -1,4 +1,4 @@
-// Kitaplık › Ara (`/kitaplik?arama=<sorgu>`): Risale-i Nur, Kur'an-ı Kerim, Cevşen, Tesbihat ve makalelerde
+// Kitaplık › Ara (`/kitaplik?arama=<sorgu>`): Risale-i Nur, Kur'an-ı Kerim, Cevşen, Tesbihat, evrad kitapları ve makalelerde
 // arama. Ana sayfadaki arama kutusu bu görünümü açar (books.js `openSearch`). Arama sunucudadır:
 // GET /api/books/search (src/server/modules/books/book-search.service.js), makaleler aynı anda
 // GET /api/articles/search ile (articles.js `searchArticles`).
@@ -13,7 +13,7 @@
     'use strict';
 
     const SETTINGS_KEY = 'rotakip:books:search-settings';
-    const SEARCH_KINDS = ['kuran', 'cevsen', 'tesbihat', 'risale'];
+    const SEARCH_KINDS = ['kuran', 'cevsen', 'tesbihat', 'evrad', 'risale'];
     const HISTORY_MARKER = 'rotakipArticles';
     const LIVE_DELAY_MS = 300;
     // Aynı istek (sorgu + ayarlar + kitap + sayfa) kısa süre yeniden sorulmaz: genel bakışa dönüş, kitaplar
@@ -35,7 +35,7 @@
     ];
     // Raflar: "Aranacak kitaplar" paneli ve sonuçların gruplanması.
     const SHELVES = [
-        { key: 'kuran', title: "Kur'an, Evrad ve Ezkâr", match: book => book.kind !== 'risale' && book.kind !== ARTICLES.kind },
+        { key: 'kuran', title: "Kur'an ve Evrad", match: book => book.kind !== 'risale' && book.kind !== ARTICLES.kind },
         { key: 'risale', title: 'Risale-i Nur Külliyatı', match: book => book.kind === 'risale' },
         { key: 'makaleler', title: 'Makaleler', match: book => book.kind === ARTICLES.kind }
     ];

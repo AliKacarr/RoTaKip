@@ -1,10 +1,10 @@
 // ==================== Kitaplık › Kitaplar ====================
-// Kitaplık ana sayfası koleksiyon kartlarından oluşur (Kur'an-ı Kerim, Risale-i Nur, Makaleler). Karta dokununca
+// Kitaplık ana sayfası koleksiyon kartlarından oluşur (Kur'an ve Evrad, Risale-i Nur, Makaleler). Karta dokununca
 // alttan bir panel açılır: kitapların kapakları ya da (Makaleler'de) kategoriler.
 // Kitaba dokununca doğrudan okuma ekranı açılır: kaldığı yerden, yoksa ilk sayfadan/sureden.
 //   `?kitap=<slug>&sayfa=<n>`            Risale sayfaları, Cevşen bâbları ve Kur'an'ın basılı sayfaları
 //                                        dikey akışta okunur (Kur'an ve Cevşen/Tesbihat: book-kuran.js, book-evrad.js).
-//   `?kitap=tesbihat&sayfa=<n>&adim=<m>` Vakit ve metin içindeki kaldığı adım.
+//   `?kitap=tesbihat&sayfa=<n>&adim=<m>` Vakit ve metin içindeki kaldığı adım (evrad kitaplarında bölüm ve satır).
 //   `?kitap=<slug>&sure=<n>[&ayet=<n>]`  Kur'an: o ayetin sayfasından akış açılır, ayete kaydırılır.
 //   `?kitap=<slug>`                      kaldığı yere (yoksa başa) yönlenir.
 // Kaldığı yer `rotakip:books:positions` (sayfa ve varsa adım ya da sure ve ayet) anahtarında tutulur ve girişli
@@ -60,7 +60,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
     const COLLECTIONS = Object.freeze([
         {
             key: 'kuran',
-            title: "Kur'an-ı Kerim",
+            title: "Kur'an ve Evrad",
             icon: 'fa-solid fa-book-quran',
             quote: '“Kur\'an\'ı hiç düşünmüyorlar mı?”',
             source: 'Nisâ, 82',
@@ -71,9 +71,14 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 { title: "Mealli Kur'an-ı Kerim", kind: 'kuran', contentOf: 'kuran-i-kerim' },
                 { title: 'Cevşen-i Kebîr', kind: 'cevsen' },
                 { title: 'Mealli Cevşen-i Kebîr', kind: 'cevsen', contentOf: 'cevsen-i-kebir' },
-                { title: 'Tesbihat', kind: 'tesbihat' }
+                { title: 'Tesbihat', kind: 'tesbihat' },
+                { title: "Hizbü'l-Hakaik", kind: 'evrad' },
+                { title: "Mealli Hizbü'l-Hakaik", kind: 'evrad', contentOf: 'hizbul-hakaik' },
+                { title: "Hizbü'l-Kur'an", kind: 'evrad' },
+                { title: 'Celcelûtiye', kind: 'evrad' },
+                { title: "Kenzü'l-Arş", kind: 'evrad' }
             ],
-            match: book => ['kuran', 'cevsen', 'tesbihat'].includes(book.kind)
+            match: book => ['kuran', 'cevsen', 'tesbihat', 'evrad'].includes(book.kind)
         },
         {
             key: 'risale',
@@ -120,6 +125,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         if (text !== undefined && text !== null) node.textContent = String(text);
         return node;
     }
+
+    const RISALE_CREDIT = 'Metin: RNK Neşriyat (rnk.com.tr)';
 
     function reducedMotion() {
         return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -306,6 +313,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         writeJson(POSITIONS_KEY, Object.fromEntries(kept));
     }
 
+    // Bölümleri uzun olan kitaplarda (Tesbihat, evrad) kaldığı yer bölümün içindeki satırla saklanır.
+    function keepsStep(book) {
+        return book?.unit === 'vakit' || book?.kind === 'evrad';
+    }
+
     // Kitabın açılacağı yer: kaldığı yer, yoksa Risale'de ilk sayfa, Kur'an'da Fâtiha.
     function startRoute(book) {
         const saved = readPositions()[book.slug];
@@ -317,7 +329,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
         }
         const page = positiveInt(saved?.page);
         if (!page || page < book.firstPage || page > book.lastPage) return { slug: book.slug, page: book.firstPage };
-        return { slug: book.slug, page, step: book.unit === 'vakit' ? positiveInt(saved.step) : null };
+        return { slug: book.slug, page, step: keepsStep(book) ? positiveInt(saved.step) : null };
     }
 
     // Son okunanlar kartındaki zaman: "Az önce", "8 dk önce", "3 saat önce", "Dün", "4 gün önce", "12 Mart".
@@ -1288,7 +1300,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             const reader = this.reader;
             const resuming = this.currentView() === 'book-reader';
             const samePage = route.page && reader.slug === route.slug && reader.currentPage === route.page
-                && (reader.book?.unit !== 'vakit' || (reader.step || null) === (route.step || null));
+                && (!keepsStep(reader.book) || (reader.step || null) === (route.step || null));
             const sameSure = route.sure && reader.slug === route.slug && reader.sure === route.sure
                 && reader.currentAyah === (route.ayet || 1);
             this.manager.setView('book-reader', options);
@@ -1303,13 +1315,14 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.detachReader();
             this.offlineHint.reset();
             this.reader = this.emptyReader();
-            this.reader.fadeIn = Boolean(options?.animate) && !reducedMotion();
+            this.reader.fadeIn = !reducedMotion();
             this.closeSettings();
             this.viewSwitch.hide();
             if (this.translationSelect) this.translationSelect.parentElement.hidden = true;
             if (this.tesbihatControls) this.tesbihatControls.hidden = true;
             this.readerBody.replaceChildren(this.manager.createLoader());
             this.hideReaderStatus();
+            // Üst çubuk yarım yazılmaz: kitap adı, sayfa ve başlık metinle birlikte belirir (book-tools.js refresh).
             this.readerTitle.textContent = '';
             this.readerSubtitle.textContent = '';
             try {
@@ -1320,7 +1333,6 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 if (target !== route) window.history.replaceState(window.history.state, '', routeUrl(target));
                 Object.assign(this.reader, { slug: route.slug, book, kind: book.kind });
                 if (book.unit === 'vakit') this.reader.batchSize = 1;
-                this.readerTitle.textContent = book.title;
                 this.readerSection.dataset.kind = book.kind;
                 this.appearance.apply();
                 if (book.kind === 'kuran') {
@@ -1337,6 +1349,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 console.warn('Kitap okunamadı:', error);
                 const missing = await bookOffline.isMissing(route.slug);
                 if (sequence !== this.sequence) return false;
+                if (!this.readerTitle.textContent) this.readerTitle.textContent = this.reader.book?.title || '';
                 this.readerBody.replaceChildren();
                 if (missing) this.showOfflineBox(route.slug);
                 else this.showReaderStatus('Sayfa yüklenemedi. İnternet bağlantınızı kontrol edin.');
@@ -1399,7 +1412,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                     this.showToast('Bu bölüm uzun tesbihatta; uzun tesbihat açıldı.');
                 }
                 // Dile göre çizilmeyen satırın yerine yanındaki (Arapçanın okunuşu ya da okunuşun Arapçası) açılır.
-                block = evrad.nearestVisible(evrad.visibility(book, section, this.evrad), block);
+                // Evradda gizli mealin yerine üstündeki Arapçası açılır.
+                block = evrad.nearestVisible(evrad.visibility(book, section, this.evrad), block, book.kind === 'evrad');
             }
             this.leaving?.();
             this.detachReader();
@@ -1417,7 +1431,9 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             // aşağıdaki kaydırma ölçümleri etkilenmez.
             if (this.reader.fadeIn) {
                 this.reader.fadeIn = false;
-                pages.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+                [pages, this.readerTitle, this.readerSubtitle].forEach(node => {
+                    node.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+                });
             }
             this.updateTopEdge();
             this.updateEnd();
@@ -1467,6 +1483,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 });
             } else if (book.kind === 'cevsen') {
                 evrad.renderCevsen(page, section, { view: evrad.cevsenView(this.evrad, book), appendArabic, appendMixedText });
+            } else if (book.kind === 'evrad') {
+                evrad.renderEvrad(page, section, { book, prefs: this.evrad, appendArabic, appendMixedText });
             } else {
                 (section.blocks || []).forEach((block, index) => {
                     let node;
@@ -1546,6 +1564,11 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             back.type = 'button';
             back.dataset.bookBack = '';
             end.appendChild(back);
+            // Evrad ve Risale-i Nur metinleri kaynağı belirtilerek kullanılır.
+            const { kind, sources } = this.reader.book;
+            const credits = kind === 'risale' ? [RISALE_CREDIT]
+                : kind === 'evrad' ? (sources || []).map(source => source.attribution).filter(Boolean) : [];
+            if (credits.length) end.append(el('p', 'library-reader-end-text library-reader-credits', credits.join('\n')));
         }
 
         async loadNextPages() {
@@ -1562,6 +1585,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                         const page = this.renderPage(section);
                         pages.appendChild(page);
                         this.tools.decorate(page);
+                        // Okur sona yükleme bitmeden vardıysa yeni metin bir anda belirmesin.
+                        if (!reducedMotion()) page.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
                     }
                 });
                 reader.last = data.to;
@@ -1873,7 +1898,12 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             }
             const number = Number(page.dataset.page);
             // Dinle / İzle satırının numarası yoktur; önündeki metin parçası sayılır.
-            const block = (items[first].dataset.bookMediaUnit ? items[first - 1] : items[first])?.dataset.block;
+            let item = items[first].dataset.bookMediaUnit ? items[first - 1] : items[first];
+            // Evradın Arapça görünümünde ayetler tek paragrafta akar; okuma çizgisindeki ayet sayılır.
+            if (item?.dataset.evradFlow) {
+                item = Array.from(item.children).find(ayah => ayah.getBoundingClientRect().bottom > line) || item.lastElementChild;
+            }
+            const block = item?.dataset.block;
             const step = block === undefined ? null : Number(block) + 1;
             if (number !== this.reader.currentPage || step !== this.reader.step) this.updateReaderPosition(number, step);
         }
@@ -1962,7 +1992,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 ? { slug: reader.slug, sure: reader.sure, ayet: reader.currentAyah > 1 ? reader.currentAyah : null }
                 : { slug: reader.slug, page: reader.currentPage };
             if (!route.sure && !route.page) return;
-            if (reader.book.unit === 'vakit' && reader.step) route.step = reader.step;
+            if (keepsStep(reader.book) && reader.step) route.step = reader.step;
             const { slug, ...position } = route;
             savePosition(slug, position);
             const url = routeUrl(route);
@@ -2136,8 +2166,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 const wanted = block !== null && block !== undefined;
                 const blockTarget = wanted ? this.page.querySelector(`#libraryPages [data-page="${page}"] [data-block="${block}"]`) : null;
                 const target = blockTarget || this.page.querySelector(`#libraryPages [data-page="${page}"]`);
-                // Tesbihatta seçili görünümde çizilmeyen bir satıra gidiliyorsa sayfa o satırla yeniden açılır.
-                if (target && !(wanted && !blockTarget && reader.kind === 'tesbihat')) {
+                // Tesbihatta ve evradda seçili görünümde çizilmeyen bir satıra gidiliyorsa sayfa o satırla yeniden açılır.
+                if (target && !(wanted && !blockTarget && ['tesbihat', 'evrad'].includes(reader.kind))) {
                     this.scrollToElement(target);
                     this.tools.resetScroll();
                     if (reader.kind === 'kuran') this.syncKuranPosition();
@@ -2200,7 +2230,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.closeSettings();
             if (book?.kind === 'kuran') {
                 this.setKuranView(view);
-            } else if (book?.kind === 'cevsen') {
+            } else if (book && evrad.viewsOf(book)) {
                 this.evrad.cevsen[book.slug] = view;
                 evrad.save(this.evrad);
                 this.viewSwitch.set(view);
@@ -2229,9 +2259,10 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             }
         }
 
-        // Cevşen'in görünüm düğmesi ve Tesbihat'ın Kısa/Uzun, Türkçe/Arapça düğmeleri (üst çubuğun alt satırı) yalnız o kitapta görünür.
+        // Cevşen'in ve evradın görünüm düğmesi ve Tesbihat'ın Kısa/Uzun, Türkçe/Arapça düğmeleri (üst çubuğun alt satırı) yalnız o kitapta görünür.
         setupEvradControls(book) {
-            if (book.kind === 'cevsen') this.viewSwitch.show(evrad.CEVSEN_VIEWS, evrad.cevsenView(this.evrad, book));
+            const views = evrad.viewsOf(book);
+            if (views) this.viewSwitch.show(views, evrad.cevsenView(this.evrad, book));
             if (this.tesbihatControls) this.tesbihatControls.hidden = book.kind !== 'tesbihat';
             this.syncEvradControls();
         }

@@ -23,21 +23,21 @@ const bundles = {
     js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'features/sayfam/sayfam-create-group.js', 'features/group-directory/group-directory.js']
   },
   'access-logs': {
-    sourceRoot: path.join(clientSourcePath, 'features', 'activity-logs'),
-    css: ['access-logs.css'],
-    js: ['access-logs.js'],
+    sourceRoot: clientSourcePath,
+    css: ['features/activity-logs/access-logs.css', 'features/activity-logs/log-skeleton.css'],
+    js: ['features/activity-logs/log-skeleton.js', 'features/activity-logs/access-logs.js'],
     html: ['access-logs.html']
   },
   'login-logs': {
-    sourceRoot: path.join(clientSourcePath, 'features', 'activity-logs'),
-    css: ['login-logs.css'],
-    js: ['login-logs.js'],
+    sourceRoot: clientSourcePath,
+    css: ['features/activity-logs/login-logs.css', 'features/activity-logs/log-skeleton.css'],
+    js: ['features/activity-logs/log-skeleton.js', 'features/activity-logs/login-logs.js'],
     html: ['login-logs.html']
   },
   'site-activity-admin': {
-    sourceRoot: path.join(clientSourcePath, 'features', 'site-activity-admin'),
-    css: ['site-activity-admin.css'],
-    js: ['site-activity-admin.js'],
+    sourceRoot: clientSourcePath,
+    css: ['features/site-activity-admin/site-activity-admin.css', 'features/activity-logs/log-skeleton.css'],
+    js: ['features/activity-logs/log-skeleton.js', 'features/site-activity-admin/site-activity-admin.js'],
     html: ['admin.html']
   },
   shell: {

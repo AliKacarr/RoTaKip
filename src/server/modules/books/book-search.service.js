@@ -1,7 +1,7 @@
 'use strict';
 
 // Kitaplık › Ara: kitapların metninde arama (Risale sayfaları ve hâşiyeleri, Kur'an ayetleri ve meali,
-// Cevşen, Tesbihat). Metinler sunucu açılınca bellekte toplanır; sürümü (contentVersion) değişen kitap tek
+// Cevşen, Tesbihat, evrad kitapları). Metinler sunucu açılınca bellekte toplanır; sürümü (contentVersion) değişen kitap tek
 // başına yeniden okunur, bu sırada aramalar eski dizinle sürer. Eşleşme özgün metin üzerinde aranır: sorgunun
 // her harfi, ayarlara göre denk sayılan harflerin sınıfına çevrilir (k → [kK], c → [cCçÇ], a → [aAâÂ] …).
 // Hız için her birimin bir de "anahtar" kopyası tutulur (küçük harf, işaretsiz, ç→c ı→i, tırnaksız): sorgu
@@ -9,7 +9,7 @@
 
 const { SECTIONS_COLLECTION } = require('./book.service');
 
-const SEARCHABLE_KINDS = new Set(['kuran', 'risale', 'cevsen', 'tesbihat']);
+const SEARCHABLE_KINDS = new Set(['kuran', 'risale', 'cevsen', 'tesbihat', 'evrad']);
 const MODES = new Set(['all', 'exact', 'any']);
 const MIN_QUERY_LETTERS = 2;
 const MAX_QUERY_LENGTH = 100;

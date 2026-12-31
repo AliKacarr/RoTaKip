@@ -14,8 +14,8 @@ const MAX_SECTIONS_PER_REQUEST = 20;
 const BOOKS_CACHE_MS = 5 * 60 * 1000;
 // İndirme paketleri sürümüyle bellekte tutulur; en son kullanılan bu kadarı kalır.
 const PACKAGE_CACHE_SIZE = 4;
-// Liste sırası: önce Kur'an, sonra Risale-i Nur (külliyat sırasıyla), sonra diğerleri.
-const KIND_ORDER = { kuran: 0, cevsen: 1, tesbihat: 2, risale: 3 };
+// Liste sırası: önce Kur'an rafı (Kur'an, Cevşen, Tesbihat, evrad), sonra Risale-i Nur (külliyat sırasıyla), sonra diğerleri.
+const KIND_ORDER = { kuran: 0, cevsen: 1, tesbihat: 2, evrad: 3, risale: 4 };
 const LIST_FIELDS = [
   'slug', 'title', 'author', 'kind', 'collection', 'order', 'unit', 'defaultView', 'contentOf',
   'sectionCount', 'ayahCount', 'pageCount', 'firstPage', 'lastPage', 'contentVersion'
@@ -49,7 +49,8 @@ function toListItem(book) {
 function compareBooks(a, b) {
   const kind = (KIND_ORDER[a.kind] ?? 9) - (KIND_ORDER[b.kind] ?? 9);
   if (kind) return kind;
-  if (Boolean(a.contentOf) !== Boolean(b.contentOf)) return a.contentOf ? 1 : -1;
+  // Aynı metnin mealli baskısı asıl kitaptan sonra gelir; evradda sırayı `order` belirler (Mealli Hizbü'l-Hakaik ikincidir).
+  if (a.kind !== 'evrad' && Boolean(a.contentOf) !== Boolean(b.contentOf)) return a.contentOf ? 1 : -1;
   return (a.order ?? 999) - (b.order ?? 999) || String(a.title).localeCompare(String(b.title), 'tr');
 }
 

@@ -27,7 +27,6 @@
     // kısayolu `?kitap=` ile açar, BookShortcut.java). Makale gelince adres makalenin kendi adresine çevrilir.
     const DAILY_ARTICLE_KEY = 'gunun-makalesi';
     const ARTICLE_CACHE_SIZE = 60;
-    const READER_MORE_COUNT = 3;
     // Tesbihat okuyucusundaki yazı boyutu paneliyle aynı basamaklar (tesbihat-reader.js).
     const READER_FONT_KEY = 'rotakip:articles:reader-font-scale';
     // Son açılan makaleler: [{ key, title, category, progress (0-1), at }], en yenisi başta. Kitaplık ana sayfasındaki
@@ -263,8 +262,6 @@
                 source: null,
                 sourceLink: null,
                 status: null,
-                more: null,
-                moreList: null,
                 saveButton: null,
                 fontButton: null,
                 key: null,
@@ -950,8 +947,6 @@
                 source: section.querySelector('#articlesReaderSource'),
                 sourceLink: section.querySelector('#articlesReaderSourceLink'),
                 status: section.querySelector('#articlesReaderStatus'),
-                more: section.querySelector('#articlesReaderMore'),
-                moreList: section.querySelector('#articlesReaderMoreList'),
                 saveButton: section.querySelector('[data-reader-save]'),
                 fontButton: section.querySelector('[data-reader-font]'),
                 fontMenu: section.querySelector('#articlesReaderFontMenu'),
@@ -1136,8 +1131,6 @@
             this.fillReaderHead(reader.summary);
             reader.status.hidden = true;
             reader.status.replaceChildren();
-            reader.more.hidden = true;
-            reader.moreList.replaceChildren();
             reader.content.replaceChildren(this.createLoader());
             reader.body.setAttribute('aria-busy', 'true');
             this.setView('article', { ...options, replay: changed && options.animate });
@@ -1274,7 +1267,6 @@
             reader.resumeUntil = Date.now() + 3000;
             this.applyResume();
             this.updateReaderProgress();
-            this.renderReaderMore(article).catch(error => console.warn('Benzer makaleler gösterilemedi:', error));
         }
 
         // İnternet yok ve makaleler telefonda değil: hata yerine indirme önerisi (book-offline.js).
@@ -1344,30 +1336,6 @@
             const next = this.saved.slice();
             next[index] = { ...toSavedArticle(article), savedAt: current.savedAt };
             if (writeSavedArticles(next)) this.saved = next;
-        }
-
-        // Metnin altında aynı kategoriden sıradaki makaleler (önizlemeden; en fazla 3).
-        async renderReaderMore(article) {
-            const reader = this.reader;
-            const key = reader.key;
-            let entry = this.entries.get(article.category);
-            if (!entry) {
-                try {
-                    await this.loadPreview();
-                } catch (_error) {
-                    return;
-                }
-                entry = this.entries.get(article.category);
-            }
-            if (reader.key !== key || this.currentView !== 'article' || !entry) return;
-            const list = entry.articles;
-            const index = list.findIndex(item => item.id === article.id);
-            const ordered = index >= 0
-                ? [...list.slice(index + 1), ...list.slice(0, index)]
-                : list.filter(item => item.id !== article.id);
-            const picks = ordered.filter(canReadInApp).slice(0, READER_MORE_COUNT);
-            reader.moreList.replaceChildren(...picks.map((item, position) => this.createArticleCard(item, position)));
-            reader.more.hidden = !picks.length;
         }
 
         // Okurken: üst çubuktaki ilerleme çizgisi.

@@ -137,6 +137,12 @@ test('okuma çizgisine göre sayfa ile aynı sayfadaki metin parçası birlikte 
   books.updateReaderPosition = (page, step) => updates.push([page, step]);
   books.updatePagePosition();
   assert.deepEqual(updates, [[241, 2]]);
+
+  // Evradın Arapça görünümünde ayetler tek paragrafta akar: çizgideki ayet sayılır.
+  const flow = { dataset: { evradFlow: 'true' }, children: [block(3, 60), block(5, 200)], getBoundingClientRect: () => ({ bottom: 200 }) };
+  pages[1].children = [block(0, 54), flow];
+  books.updatePagePosition();
+  assert.deepEqual(updates[1], [241, 6]);
 });
 
 function setupReaderSheet() {

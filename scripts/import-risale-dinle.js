@@ -77,17 +77,17 @@ const KITAPLAR = Object.freeze([
     expected: 101,
     adlar: { 3: 'Münacat Risalesi', 7: 'Âyetü\'l-Kübra Risalesi', 11: 'Meyve Risalesi', 15: 'Elhüccetü\'z-Zehra Risalesi' }
   },
-  { key: 'tarihce-i-hayat', baslik: 'Tarihçe-i Hayat', playlistId: 'PLrOka2-B5xm1LQsk6sK3D2ICnyUtp2Ca9', expected: 86 },
   { key: 'mesnevi-i-nuriye', baslik: 'Mesnevî-i Nuriye', playlistId: 'PLrOka2-B5xm2RG8e4zu73I1CUMCeP61Gx', expected: 27 },
   { key: 'isaratul-icaz', baslik: 'İşaratü\'l-İ\'caz', playlistId: 'PLrOka2-B5xm0ZmRPtgXY392zyu4iTjULy', expected: 42 },
-  { key: 'asa-yi-musa', baslik: 'Asâ-yı Mûsa', playlistId: 'PLrOka2-B5xm0tBFbzlst1xrCoH8cHUcNh', expected: 47 },
-  { key: 'sikke-i-tasdik-i-gaybi', baslik: 'Sikke-i Tasdik-i Gaybî', playlistId: 'PLrOka2-B5xm1Z2Jigt0FKndnaGdH5WPP9', expected: 27, duzelt: nameSikke },
   { key: 'barla-lahikasi', baslik: 'Barla Lâhikası', playlistId: 'PLrOka2-B5xm110no7eGPdEMBDGyWsH8nw', expected: 40 },
   { key: 'kastamonu-lahikasi', baslik: 'Kastamonu Lâhikası', playlistId: 'PLrOka2-B5xm0iHn55bVIiD6AZnYAgbUiq', expected: 26 },
   { key: 'emirdag-lahikasi-1', baslik: 'Emirdağ Lâhikası 1', playlistId: 'PLrOka2-B5xm3heK3Nd7hsT-O7WTxdCnVT', expected: 33 },
   { key: 'emirdag-lahikasi-2', baslik: 'Emirdağ Lâhikası 2', playlistId: 'PLrOka2-B5xm3zU6doKXZuxWPGlzNlWHMw', expected: 28 },
-  { key: 'muhakemat', baslik: 'Muhakemat', playlistId: 'PLrOka2-B5xm1udw7OpZjNeU6nCRu_Orve', expected: 22, okuyan: 'M.Akçay' },
-  { key: 'iman-ve-kufur-muvazeneleri', baslik: 'İman ve Küfür Muvazeneleri', playlistId: 'PLrOka2-B5xm2wj79Bfhov2CmiylLAFAGZ', expected: 33 }
+  { key: 'sikke-i-tasdik-i-gaybi', baslik: 'Sikke-i Tasdik-i Gaybî', playlistId: 'PLrOka2-B5xm1Z2Jigt0FKndnaGdH5WPP9', expected: 27, duzelt: nameSikke },
+  { key: 'tarihce-i-hayat', baslik: 'Tarihçe-i Hayat', playlistId: 'PLrOka2-B5xm1LQsk6sK3D2ICnyUtp2Ca9', expected: 86 },
+  { key: 'asa-yi-musa', baslik: 'Asâ-yı Mûsa', playlistId: 'PLrOka2-B5xm0tBFbzlst1xrCoH8cHUcNh', expected: 47 },
+  { key: 'iman-ve-kufur-muvazeneleri', baslik: 'İman ve Küfür Muvazeneleri', playlistId: 'PLrOka2-B5xm2wj79Bfhov2CmiylLAFAGZ', expected: 33 },
+  { key: 'muhakemat', baslik: 'Muhakemat', playlistId: 'PLrOka2-B5xm1udw7OpZjNeU6nCRu_Orve', expected: 22, okuyan: 'M.Akçay' }
 ]);
 
 const BIRLER = ['', 'Birinci', 'İkinci', 'Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı', 'Yedinci', 'Sekizinci', 'Dokuzuncu'];

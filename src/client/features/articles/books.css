@@ -1425,15 +1425,32 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 24px;
   min-height: 60px;
-  padding: 24px 0 40px;
+  padding: 24px 0;
 }
 
 .library-reader-end-text {
   margin: 0;
   color: var(--library-muted);
   font-size: 0.9em;
+}
+
+.library-reader-credits {
+  margin-top: 12px;
+  font-size: 0.75em;
+  line-height: 1.6;
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* Kaynak satırları sayfanın en altında, bilgi satırının hemen üstünde durur (araçlar düğmesi için boşluk ayrılmaz). */
+.library-reader-body:has(.library-reader-credits) {
+  padding-bottom: calc(var(--foot-height, 32px) + 16px);
+}
+
+.library-reader-end:has(.library-reader-credits) {
+  padding-bottom: 0;
 }
 
 /* Risale'de üst uç: görünür olunca önceki sayfalar yüklenir (düğme yok). Yüksekliği sabittir; yüklenirken

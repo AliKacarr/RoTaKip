@@ -100,7 +100,7 @@
             where = positiveInt(saved.ayet) ? `${saved.sure}. sure, ${saved.ayet}. ayet` : `${saved.sure}. sure`;
         } else if (positiveInt(saved.page)) {
             params.set('sayfa', String(saved.page));
-            if (book.unit === 'vakit' && positiveInt(saved.step)) params.set('adim', String(saved.step));
+            if ((book.unit === 'vakit' || book.kind === 'evrad') && positiveInt(saved.step)) params.set('adim', String(saved.step));
             if (book.unit === 'sayfa') where = `s. ${saved.page}`;
             else where = sectionTitleAt(book, saved.page) || (book.unit === 'vakit' ? `${saved.page}. vakit` : `Bölüm ${saved.page}`);
         }

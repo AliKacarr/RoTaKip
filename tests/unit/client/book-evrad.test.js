@@ -34,3 +34,20 @@ test('eski Cevşen görünüm tercihi korunur, Mealli Cevşen\'i etkilemez; bozu
   assert.equal(evrad.cevsenView(load({ cevsen: 'arapca' }).preferences(), MEALLI), 'tam');
   assert.equal(evrad.cevsenView(load({ cevsen: { [CEVSEN.slug]: 'yok' } }).preferences(), CEVSEN), 'arapca');
 });
+
+test('evrad: Arapça görünümde yalnız meal gizlenir, mealli baskı mealle açılır, mealsiz kitabın düğmesi yoktur', () => {
+  const evrad = load();
+  const prefs = evrad.preferences();
+  const book = { slug: 'hizbul-hakaik', kind: 'evrad', hasMeal: true };
+  const mealli = { ...book, slug: 'mealli-hizbul-hakaik', contentOf: 'hizbul-hakaik', defaultView: 'meal' };
+  const section = { blocks: [{ t: 'h' }, { t: 'ar' }, { t: 'meal' }, { t: 'meal' }, { t: 'not' }, { t: 'ar' }] };
+  const shown = evrad.visibility(book, section, prefs);
+  assert.deepEqual([...shown], [true, true, false, false, true, true]);
+  assert.ok(evrad.visibility(mealli, section, prefs).every(Boolean));
+  // Mealde bulunan sonuç, Arapça görünümde üstündeki Arapçada açılır.
+  assert.equal(evrad.nearestVisible(shown, 3, true), 1);
+  assert.equal(evrad.nearestVisible(shown, 3), 4);
+  assert.deepEqual(Object.values(evrad.viewsOf(book)), ['Arapça', 'Arapça ve meal']);
+  assert.equal(evrad.viewsOf({ slug: 'kenzul-ars', kind: 'evrad' }), null);
+  assert.equal(evrad.viewsOf({ slug: 'tesbihat', kind: 'tesbihat' }), null);
+});

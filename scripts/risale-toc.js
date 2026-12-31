@@ -7,6 +7,7 @@
 // sıra sayısı taşımayan başlık (Mukaddime, Hâtime, Zeyl, risale adı) kapsayıcıları kapatır.
 // Fihristte elle sadeleştirilmiş başlık aynı yerdeki sayfa başlığıyla eşleşirse kendi adını korur;
 // "1–3. Nokta" gibi aralık kayıtları kalkar, yerine tek tek başlıklar gelir.
+// Sayfada düz yazı olarak geçen başlıklar ve ana başlık düzeltmeleri scripts/data/risale-toc-edits.json'dadır.
 
 const MAX_LEVEL = 4;
 // Elle yazılmış kayıt, en çok bu kadar sonraki sayfadaki başlıkla eşleşir.
@@ -17,7 +18,8 @@ const CONTAINERS = [
 ];
 const ORDINAL = /(?:^|[\s'’])\S*(?:İNCİ|INCI|UNCU|ÜNCÜ)(?:Sİ|SI|SU|SÜ)?(?=$|[\s:,'’])/;
 const RANGE_TITLE = /^\d+\s*[–—-]\s*\d+\.\s/;
-const LOWER_WORDS = new Set(['ve', 'ile', 'ki']);
+const LISTING_ROOT = /^(?:Fihrist|İçindekiler)$/;
+const LOWER_WORDS = new Set(['ve', 'ile', 'ki', '(asm)', '(ra)', '(rh)']);
 
 const upper = text => String(text).toLocaleUpperCase('tr');
 
@@ -31,8 +33,9 @@ function containerRank(text) {
 function displayTitle(text) {
   const value = String(text).replace(/\s+/g, ' ').replace(/\s*:$/, '').trim();
   if (value !== upper(value)) return value;
+  // "(ÂYETÜ'L-KÜBRA)" gibi parantezle başlayan kelimede de ilk harf büyür.
   return value.toLocaleLowerCase('tr').split(' ').map((word, index) => (index && LOWER_WORDS.has(word)
-    ? word : word.charAt(0).toLocaleUpperCase('tr') + word.slice(1))).join(' ');
+    ? word : word.replace(/^[^\p{L}\p{N}]*\p{L}/u, letter => letter.toLocaleUpperCase('tr')))).join(' ');
 }
 
 // Sıra sayıları dışında ortak bir kelime kökü (ilk 4 harf): "Birinci Zeyl" ~ "…MÜHİM BİR ZEYLİ…".
@@ -69,6 +72,8 @@ function withoutRoot(text, rootTitle) {
 function headingLevels(heads) {
   const open = [];
   return heads.map(head => {
+    // Elle eklenen başlık (Mukaddime, Hâtime, mektup adı) kapsayıcıları açıp kapatmaz.
+    if (head.added) return Math.min(2 + open.length, MAX_LEVEL);
     const rank = containerRank(head.text);
     if (rank) {
       while (open.length && open.at(-1) >= rank) open.pop();
@@ -87,12 +92,39 @@ function headingLevels(heads) {
 const position = entry => [entry.page, entry.block || 0];
 const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
 
+// Ana başlık düzeltmeleri: `remove` [sayfa, ad] kayıtlarını çıkarır, `roots` [sayfa, blok|null, ad] ekler.
+function applyTocEdits(toc, { remove = [], roots = [] } = {}) {
+  let result = toc;
+  for (const [page, title] of remove) {
+    const rest = result.filter(entry => entry.page !== page || entry.title !== title);
+    if (rest.length !== result.length - 1) throw new Error(`Fihristten çıkarılacak kayıt bulunamadı: ${title} (s. ${page})`);
+    result = rest;
+  }
+  const added = roots.map(([page, block, title]) => ({ level: 1, title, page, ...(block === null ? {} : { block }) }));
+  return [...result, ...added].sort((a, b) => a.page - b.page || (a.block || 0) - (b.block || 0) || a.level - b.level);
+}
+
+// Elle eklenen `headings` [sayfa, blok, ad] ile sayfa başlıkları tek sırada birleşir.
+// `skip` başka başlığın parçası olan satırları ("BİRİNCİ KISIM" + "İLK HAYATI") listeden çıkarır.
+function mergeHeadings(heads, { headings = [], titles = {}, skip = [] } = {}) {
+  const known = new Set(heads.map(head => head.page + '/' + head.block));
+  return [
+    ...heads.filter(head => !skip.includes(head.page + '/' + head.block))
+      .map(head => ({ ...head, title: titles[head.page + '/' + head.block] })),
+    ...headings.filter(([page, block]) => !known.has(page + '/' + block))
+      .map(([page, block, title]) => ({ page, block, text: title, title, added: true }))
+  ].sort((a, b) => a.page - b.page || a.block - b.block);
+}
+
 /**
- * @param {Array<{level:number,title:string,page:number,block?:number}>} toc mevcut fihrist
- * @param {Array<{page:number,block:number,text:string}>} heads sayfa sırasıyla başlık blokları
+ * @param {Array<{level:number,title:string,page:number,block?:number}>} base mevcut fihrist
+ * @param {Array<{page:number,block:number,text:string}>} pageHeads sayfa sırasıyla başlık blokları
+ * @param {object} [edits] kitabın risale-toc-edits.json kaydı
  * @returns {Array} yeni fihrist; ana başlık yoksa mevcut fihrist
  */
-function buildRisaleToc(toc, heads) {
+function buildRisaleToc(base, pageHeads, edits = {}) {
+  const toc = applyTocEdits(base, edits);
+  const heads = mergeHeadings(pageHeads, edits);
   const roots = toc.filter(entry => entry.level === 1);
   if (!roots.length) return toc;
   // Bir kaydın ana başlığı: kendisinden önce başlayan son ana başlık. Blok numarası olmayan kayıt
@@ -109,24 +141,32 @@ function buildRisaleToc(toc, heads) {
       result.push(root, ...curated);
       return;
     }
-    const levels = headingLevels(sectionHeads);
+    // Kitabın kendi fihristindeki satırlar birbirinin altına girmez.
+    const levels = LISTING_ROOT.test(root.title) ? sectionHeads.map(() => 2) : headingLevels(sectionHeads);
     const children = sectionHeads.map((head, i) => {
-      const text = withoutRoot(head.text, root.title);
-      return { level: levels[i], title: displayTitle(text), page: head.page, block: head.block, heading: text };
+      const text = head.added ? head.text : withoutRoot(head.text, root.title);
+      return {
+        level: levels[i], title: head.title || displayTitle(text), page: head.page, block: head.block,
+        heading: text, added: head.added, fixed: Boolean(head.title)
+      };
     });
     for (const entry of curated) {
       if (RANGE_TITLE.test(entry.title)) continue;
       const from = position(entry);
-      const match = children.find(child => !child.curated && !before(position(child), from)
-        && (child.page === entry.page || (child.page - entry.page <= MATCH_PAGES && sharesStem(entry.title, child.heading))));
+      const near = child => !child.curated && !before(position(child), from) && child.page - entry.page <= MATCH_PAGES;
+      const match = children.find(child => !child.added && near(child)
+        && (child.page === entry.page || sharesStem(entry.title, child.heading)))
+        || children.find(child => child.added && !child.curated && child.page === entry.page && sharesStem(entry.title, child.heading));
       if (!match) children.push({ ...entry, level: 2, curated: true });
       else {
         match.curated = true;
-        if (!isSimpleHeading(match.heading)) match.title = entry.title;
+        if (!match.fixed && !isSimpleHeading(match.heading)) match.title = entry.title;
       }
     }
     children.sort((a, b) => a.page - b.page || (a.block ?? -1) - (b.block ?? -1));
-    result.push(root, ...children.map(({ curated: _curated, heading: _heading, ...child }) => child));
+    result.push(root, ...children.map(({ level, title, page, block }) => ({
+      level, title, page, ...(block === undefined ? {} : { block })
+    })));
   });
   return result;
 }

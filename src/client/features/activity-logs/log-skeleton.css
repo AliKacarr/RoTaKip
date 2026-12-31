@@ -1,0 +1,51 @@
+/* Kayıt sayfalarında ilk veriler gelene kadar görünen yer tutucu. */
+.log-skeleton {
+    pointer-events: none;
+}
+
+.log-skeleton-lines {
+    display: block;
+}
+
+.log-skeleton-bar {
+    display: block;
+    width: 70%;
+    height: 12px;
+    margin: 4px 0;
+    border-radius: 6px;
+    background-color: #d5dce8;
+}
+
+.log-skeleton-bar + .log-skeleton-bar {
+    width: 50%;
+}
+
+#paginationInfo .log-skeleton-bar {
+    width: 170px;
+}
+
+.log-skeleton-card {
+    padding: 15px;
+    background-color: rgb(245, 245, 245);
+    border-left: 4px solid #c3ccdb;
+    border-radius: 8px;
+    box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.15);
+}
+
+.log-skeleton-card .log-skeleton-bar {
+    margin: 0 0 16px;
+}
+
+.log-skeleton-card .log-skeleton-bar:last-child {
+    margin-bottom: 4px;
+}
+
+@media (max-width: 768px) {
+    .logs-table .log-skeleton td {
+        align-items: center;
+    }
+
+    #paginationInfo .log-skeleton-bar {
+        margin-inline: auto;
+    }
+}

@@ -17,7 +17,10 @@
     // Sıkıştırılmış indirme boyutları (bayt; /api/books/<slug>/package yanıtından ölçüldü). Yalnız düğmelerde yaklaşık
     // boyutu yazmak içindir; burada olmayan kitabın düğmesi boyutsuz çıkar.
     const SIZES = Object.freeze({
-        kuran: { 'kuran-i-kerim': 4494865, 'cevsen-i-kebir': 41635, tesbihat: 12768 },
+        kuran: {
+            'kuran-i-kerim': 4494865, 'cevsen-i-kebir': 41635, tesbihat: 12768,
+            'hizbul-hakaik': 157106, 'hizbul-kuran': 174053, celcelutiye: 23502, 'kenzul-ars': 5113
+        },
         risale: {
             sozler: 626260, mektubat: 419686, lemalar: 371391, sualar: 454834, 'mesnevi-i-nuriye': 214107,
             'isaratul-icaz': 217638, 'asa-yi-musa': 191398, 'sikke-i-tasdik-i-gaybi': 197135, 'barla-lahikasi': 305140,
@@ -26,10 +29,12 @@
         },
         makaleler: { makaleler: 34930000 }
     });
-    // Mealli Kur'an, Kur'an'ın; Mealli Cevşen, Cevşen'in paketini paylaşır: biri inince ikisi de iner.
+    // Mealli Kur'an, Kur'an'ın; Mealli Cevşen, Cevşen'in, Mealli Hizbü'l-Hakaik de
+    // Hizbü'l-Hakaik'in paketini paylaşır: biri inince ikisi de iner.
     const SHARED_PACKAGES = Object.freeze({
         'mealli-kuran-i-kerim': 'kuran-i-kerim',
-        'mealli-cevsen-i-kebir': 'cevsen-i-kebir'
+        'mealli-cevsen-i-kebir': 'cevsen-i-kebir',
+        'mealli-hizbul-hakaik': 'hizbul-hakaik'
     });
 
     let known = { books: {}, articles: null, ready: false };

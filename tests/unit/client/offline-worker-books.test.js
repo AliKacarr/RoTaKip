@@ -84,7 +84,8 @@ const MEALLI_CEVSEN = {
   ...CEVSEN_BOOK, slug: 'mealli-cevsen-i-kebir', title: 'Mealli Cevşen-i Kebîr', contentOf: 'cevsen-i-kebir', defaultView: 'meal'
 };
 const PRAYER_BOOKS = [
-  { slug: 'tesbihat', kind: 'tesbihat', unit: 'vakit', title: 'Tesbihat', sectionCount: 5, contentVersion: 'v1' }
+  { slug: 'tesbihat', kind: 'tesbihat', unit: 'vakit', title: 'Tesbihat', sectionCount: 5, contentVersion: 'v1' },
+  { slug: 'celcelutiye', kind: 'evrad', unit: 'bab', title: 'Celcelûtiye', sectionCount: 13, contentVersion: 'v1' }
 ];
 
 function loadWorker() {
@@ -262,14 +263,14 @@ test('işçi: bozuk sayfa sorgusu paketten yanıtlanmaz, bilinmeyen kitap isteğ
   assert.equal(badSlug.ok, false);
 });
 
-test('işçi: Kur’an koleksiyonu Cevşen, Tesbihat ve tefsiri de indirir, Risale kaldığı yerden tamamlanır', async () => {
+test('işçi: Kur’an koleksiyonu Cevşen, Tesbihat, evrad ve tefsiri de indirir, Risale kaldığı yerden tamamlanır', async () => {
   const worker = loadWorker();
   const download = collection => worker.message({ type: 'book-download-collection', collection });
   const list = async () => (await worker.message({ type: 'book-list' })).at(-1).books;
   assert.equal((await download('kuran')).at(-1).ok, true);
   assert.deepEqual(worker.fetchLog.filter(url => url.endsWith('/package')), [
     '/api/books/kuran-i-kerim/package', '/api/books/cevsen-i-kebir/package',
-    '/api/books/tesbihat/package'
+    '/api/books/tesbihat/package', '/api/books/celcelutiye/package'
   ]);
 
   worker.state.failPath = '/api/books/mektubat/package';
@@ -428,8 +429,8 @@ test('işçi: koleksiyonun yüzdesi kitap sayısına değil boyuta göre ilerler
   const progress = async sizes => (await loadWorker().message({ type: 'book-download-collection', collection: 'kuran', sizes }))
     .filter(message => message.type === 'progress')
     .map(message => Math.round((message.loaded / message.total) * 100));
-  const weighted = await progress({ 'kuran-i-kerim': 98, 'cevsen-i-kebir': 1, tesbihat: 1 });
-  assert.deepEqual([...new Set(weighted)], [0, 98, 99, 100]);
+  const weighted = await progress({ 'kuran-i-kerim': 97, 'cevsen-i-kebir': 1, tesbihat: 1, celcelutiye: 1 });
+  assert.deepEqual([...new Set(weighted)], [0, 97, 98, 99, 100]);
   // Boyut göndermeyen eski sayfada kitaplar eşit sayılır.
-  assert.deepEqual([...new Set(await progress())], [0, 33, 67, 100]);
+  assert.deepEqual([...new Set(await progress())], [0, 25, 50, 75, 100]);
 });

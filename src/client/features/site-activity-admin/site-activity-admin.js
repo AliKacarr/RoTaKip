@@ -426,6 +426,14 @@ function createRefreshButton(button) {
       let siteActivityRawLogs = null;
       /** Ana tabloda kullanıcı adı / IP filtresi (tam liste üzerinde) */
       let actorFilter = null;
+      /** Açık tarih tablosunu verilen kullanıcı adı / IP'ye göre baştan gösterir */
+      let showDateLogs = null;
+
+      // Görünen listenin tamamını süzer (yalnız ekrandaki sayfayı değil); actor boşsa bütün kayıtlar kalır.
+      function filterLogsByActor(logs, actor) {
+        if (!actor) return logs;
+        return logs.filter(log => (log.ipAddress || 'Bilinmiyor') === actor);
+      }
 
       const refreshAdminLogsButton = document.getElementById('refreshAdminLogsButton');
       const refresh = createRefreshButton(refreshAdminLogsButton);
@@ -462,7 +470,7 @@ function createRefreshButton(button) {
             if (!isSuccess || !isDateGroupVisible || !selectedDate) return;
             const dateCards = document.querySelectorAll('.date-summary-item');
             for (const card of dateCards) {
-              if (card.querySelector('h4').textContent.includes(selectedDate)) {
+              if (card.querySelector('h4').textContent === selectedDate) {
                 // Simulate a click on the date card to show that date's logs
                 card.click();
                 break;
@@ -510,6 +518,7 @@ function createRefreshButton(button) {
           if (refetch) {
             const response = await fetch('/api/site-activity-logs');
             const data = await response.json();
+            window.LogSkeleton.clear();
             const rawLogs = Array.isArray(data) ? data : (data.logs || []);
             rawLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
             siteActivityRawLogs = rawLogs;
@@ -518,13 +527,7 @@ function createRefreshButton(button) {
           }
 
           const logsAfterAction = getActionFilteredLogs();
-          let logs = logsAfterAction;
-          if (actorFilter) {
-            const af = String(actorFilter).trim();
-            logs = logs.filter(function (l) {
-              return (l.ipAddress || 'Bilinmiyor') === af;
-            });
-          }
+          const logs = filterLogsByActor(logsAfterAction, actorFilter);
 
           // Clear existing logs
           tableBody.innerHTML = '';
@@ -675,7 +678,9 @@ function createRefreshButton(button) {
             }
 
             dateCard.addEventListener('click', () => {
-              showDateGroup(dateKey, logsByDate[trYmd]);
+              // Süzgeç açıkken kart süzülmüş açılır; süzgeç kapatılınca günün tamamı gösterilebilsin diye tam liste verilir.
+              const dayLogs = getActionFilteredLogs().filter(log => getTurkeyYmdFromTimestamp(log.timestamp) === trYmd);
+              showDateGroup(dateKey, dayLogs, actorFilter);
               // Sayfanın en üstüne yavaşça kaydır
               window.scrollTo({
                 top: 0,
@@ -763,6 +768,7 @@ function createRefreshButton(button) {
 
         } catch (error) {
           console.error('Error loading logs:', error);
+          window.LogSkeleton.clear();
           document.getElementById('noLogs').textContent = 'Kayıtlar yüklenirken bir hata oluştu.';
           document.getElementById('noLogs').style.display = 'block';
           document.getElementById('dateSummaryContainer').style.display = 'none';
@@ -775,13 +781,12 @@ function createRefreshButton(button) {
       }
 
       // Function to show logs for a specific date
-      function showDateGroup(dateKey, dateGroup) {
-        // Clear any active IP filters when switching dates
+      function showDateGroup(dateKey, dateGroup, actor) {
+        // Ana tablodan gelen süzgeç sürer; yalnız önceki tarihe ait süzgeç temizlenir
         const filterContainer = document.getElementById('filterContainer');
-        if (filterContainer && filterContainer.innerHTML !== '') {
+        if (!actor && filterContainer) {
           filterContainer.innerHTML = '';
         }
-        actorFilter = null;
 
         // Hide the main logs table but keep the date summary visible
         const mainTable = document.querySelectorAll('.logs-table')[0]; // Get the first table
@@ -801,7 +806,7 @@ function createRefreshButton(button) {
           card.classList.remove('date-summary-item-active');
 
           // Add active class to the selected card
-          if (card.querySelector('h4').textContent.includes(dateKey)) {
+          if (card.querySelector('h4').textContent === dateKey) {
             card.classList.add('date-summary-item-active');
           }
         });
@@ -814,17 +819,18 @@ function createRefreshButton(button) {
 
         // Initialize pagination for date group
         const itemsPerPage = 10;
+        let visibleLogs = dateGroup;
         let currentPage = 1;
-        const totalPages = Math.ceil(dateGroup.length / itemsPerPage);
+        let totalPages = 1;
 
         // Function to display logs for current page
         function displayLogsForPage(page) {
           dateGroupTableBody.innerHTML = '';
           const startIndex = (page - 1) * itemsPerPage;
-          const endIndex = Math.min(startIndex + itemsPerPage, dateGroup.length);
+          const endIndex = Math.min(startIndex + itemsPerPage, visibleLogs.length);
 
           for (let i = startIndex; i < endIndex; i++) {
-            const log = dateGroup[i];
+            const log = visibleLogs[i];
             const row = document.createElement('tr');
 
             const date = new Date(log.timestamp);
@@ -853,7 +859,7 @@ function createRefreshButton(button) {
 
           // Update pagination info
           document.getElementById('dateGroupPaginationInfo').textContent =
-            `${startIndex + 1}-${endIndex} / ${dateGroup.length} kayıt gösteriliyor`;
+            `${startIndex + 1}-${endIndex} / ${visibleLogs.length} kayıt gösteriliyor`;
 
           // Update button states
           const prevBtn = document.getElementById('prevDatePageBtn');
@@ -880,9 +886,16 @@ function createRefreshButton(button) {
           }
         }
 
+        showDateLogs = actor => {
+          visibleLogs = filterLogsByActor(dateGroup, actor);
+          totalPages = Math.max(1, Math.ceil(visibleLogs.length / itemsPerPage));
+          currentPage = 1;
+          displayLogsForPage(currentPage);
+        };
+
         // Display first page
         try {
-          displayLogsForPage(currentPage);
+          showDateLogs(actor);
         } catch (error) {
           console.error('Error displaying logs:', error);
           dateGroupTableBody.innerHTML = '<tr><td colspan="5">Kayıtlar gösterilirken bir hata oluştu.</td></tr>';
@@ -965,9 +978,6 @@ function createRefreshButton(button) {
         }
 
         const isDateGroupVisible = document.getElementById('dateGroupContainer').style.display === 'block';
-        const selectedDateTitle = document.getElementById('selectedDateTitle').textContent;
-        const selectedDate = selectedDateTitle.replace(' Kayıtları', '');
-
         const normalized = String(ipAddress == null ? '' : ipAddress).trim();
 
         function mountClearBanner() {
@@ -983,35 +993,24 @@ function createRefreshButton(button) {
             e.stopPropagation();
             filterContainer.innerHTML = '';
             actorFilter = null;
+            // Tarih kartlarının sayıları da süzgeçsiz haline döner
+            loadLogs(false);
             if (document.getElementById('dateGroupContainer').style.display === 'block') {
+              const selectedDate = document.getElementById('selectedDateTitle').textContent.replace(' Kayıtları', '');
               const dateCards = document.querySelectorAll('.date-summary-item');
               for (const card of dateCards) {
-                if (card.querySelector('h4').textContent.includes(selectedDate)) {
+                if (card.querySelector('h4').textContent === selectedDate) {
                   card.click();
                   break;
                 }
               }
-            } else {
-              loadLogs(false);
             }
           });
         }
 
         if (isDateGroupVisible) {
           mountClearBanner();
-          const filteredRows = Array.from(document.querySelectorAll('#dateGroupTableBody tr')).filter(function (row) {
-            return row.querySelector('td:nth-child(2)').textContent.trim() === normalized;
-          });
-          document.querySelectorAll('#dateGroupTableBody tr').forEach(function (row) {
-            row.style.display = 'none';
-          });
-          filteredRows.forEach(function (row) {
-            row.style.display = '';
-          });
-          document.getElementById('dateGroupPaginationInfo').textContent =
-            '1-' + filteredRows.length + ' / ' + filteredRows.length + ' kayıt gösteriliyor';
-          document.getElementById('prevDatePageBtn').disabled = true;
-          document.getElementById('nextDatePageBtn').disabled = true;
+          showDateLogs(normalized);
           return;
         }
 

@@ -48,9 +48,9 @@ const TEFEKKUR_SECTIONS = new Set([
 ]);
 /** Dinle › Risale-i Nur kitapları (tefekkur-core.js 'risale-dinle' kitaplar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_BOOKS = [
-  'sozler', 'mektubat', 'lemalar', 'sualar', 'tarihce-i-hayat', 'mesnevi-i-nuriye', 'isaratul-icaz', 'asa-yi-musa',
-  'sikke-i-tasdik-i-gaybi', 'barla-lahikasi', 'kastamonu-lahikasi', 'emirdag-lahikasi-1', 'emirdag-lahikasi-2',
-  'muhakemat', 'iman-ve-kufur-muvazeneleri'
+  'sozler', 'mektubat', 'lemalar', 'sualar', 'mesnevi-i-nuriye', 'isaratul-icaz', 'barla-lahikasi', 'kastamonu-lahikasi',
+  'emirdag-lahikasi-1', 'emirdag-lahikasi-2', 'sikke-i-tasdik-i-gaybi', 'tarihce-i-hayat', 'asa-yi-musa',
+  'iman-ve-kufur-muvazeneleri', 'muhakemat'
 ];
 /** İzle › Yaratılış Mucizeleri grupları (tefekkur-core.js 'belgesel' gruplar anahtarlarıyla aynı kalmalıdır) */
 const TEFEKKUR_DOCUMENTARIES = [

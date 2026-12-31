@@ -17,6 +17,11 @@ test('indirme şeridi kitabın adını doğru ekle yazar, bilinmeyen kitapta gen
     ['mealli-kuran-i-kerim', "Mealli Kur'an-ı Kerim", "Mealli Kur'an-ı Kerim'i"],
     ['cevsen-i-kebir', 'Cevşen-i Kebîr', "Cevşen-i Kebîr'i"],
     ['mealli-cevsen-i-kebir', 'Mealli Cevşen-i Kebîr', "Mealli Cevşen-i Kebîr'i"],
+    ['hizbul-hakaik', "Hizbü'l-Hakaik", "Hizbü'l-Hakaik'i"],
+    ['mealli-hizbul-hakaik', "Mealli Hizbü'l-Hakaik", "Mealli Hizbü'l-Hakaik'i"],
+    ['hizbul-kuran', "Hizbü'l-Kur'an", "Hizbü'l-Kur'an'ı"],
+    ['celcelutiye', 'Celcelûtiye', "Celcelûtiye'yi"],
+    ['kenzul-ars', "Kenzü'l-Arş", "Kenzü'l-Arş'ı"],
     ['barla-lahikasi', 'Barla Lâhikası', "Barla Lâhikası'nı"],
     ['emirdag-lahikasi-2', 'Emirdağ Lâhikası 2', "Emirdağ Lâhikası 2'yi"],
     ['yeni-kitap', 'Yeni Kitap', 'Bu kitabı']
@@ -72,10 +77,10 @@ async function openHint(slug, books = {}) {
   };
 }
 
-test('Kur\'an, Mealli Kur\'an ve Cevşen şeridinde tek düğme vardır, bölümün tamamını indirir', async () => {
-  for (const slug of ['kuran-i-kerim', 'mealli-kuran-i-kerim', 'cevsen-i-kebir', 'mealli-cevsen-i-kebir']) {
+test('Kur\'an, Mealli Kur\'an, Cevşen ve evrad şeridinde tek düğme vardır, bölümün tamamını indirir', async () => {
+  for (const slug of ['kuran-i-kerim', 'mealli-kuran-i-kerim', 'cevsen-i-kebir', 'mealli-cevsen-i-kebir', 'mealli-hizbul-hakaik']) {
     const hint = await openHint(slug, { tesbihat: {} });
-    assert.deepEqual(hint.labels, ['İndir · 4,5 MB']);
+    assert.deepEqual(hint.labels, ['İndir · 4,9 MB']);
     assert.equal(await hint.press(0), 'book-download-collection:kuran');
   }
 });

@@ -172,7 +172,7 @@ function createRefreshButton(button) {
             if (!isSuccess || !isDateGroupVisible || !selectedDate) return;
             const dateCards = document.querySelectorAll('.date-summary-item');
             for (const card of dateCards) {
-              if (card.querySelector('h4').textContent.includes(selectedDate)) {
+              if (card.querySelector('h4').textContent === selectedDate) {
                 // Simulate a click on the date card to show that date's logs
                 card.click();
                 break;
@@ -206,6 +206,36 @@ function createRefreshButton(button) {
         loadLogs(activeGroupId);
       });
 
+      // Ana tablonun ve açık tarih tablosunun kayıtlarını (verilen kullanıcı adı / IP'ye göre) baştan gösterir
+      let showMainLogs = null;
+      let showDateLogs = null;
+
+      // Görünen listenin tamamını süzer (yalnız ekrandaki sayfayı değil); actor boşsa bütün kayıtlar kalır.
+      function filterLogsByActor(logs, actor) {
+        if (!actor) return logs;
+        return logs.filter(log => (log.ipAddress || 'Bilinmiyor') === actor);
+      }
+
+      function filterByIp(ipAddress) {
+        const isDateGroupVisible = document.getElementById('dateGroupContainer').style.display === 'block';
+        const showLogs = isDateGroupVisible ? showDateLogs : showMainLogs;
+        const filterContainer = document.getElementById('filterContainer');
+
+        filterContainer.innerHTML = '';
+        const ipFilterNotification = document.createElement('div');
+        ipFilterNotification.id = 'ipFilterNotification';
+        ipFilterNotification.innerHTML = '<span class="filter-text"></span><button id="clearIpFilter" type="button">×</button>';
+        ipFilterNotification.querySelector('.filter-text').textContent = `${ipAddress} için kayıtlar gösteriliyor`;
+        filterContainer.appendChild(ipFilterNotification);
+
+        document.getElementById('clearIpFilter').addEventListener('click', () => {
+          filterContainer.innerHTML = '';
+          showLogs(null);
+        });
+
+        showLogs(ipAddress);
+      }
+
       // Function to load logs
       async function loadLogs(groupId) {
         try {
@@ -215,6 +245,7 @@ function createRefreshButton(button) {
           // Fetch access logs with group filtering
           const response = await fetch(`/api/access-logs?groupId=${groupId}`);
           const data = await response.json();
+          window.LogSkeleton.clear();
 
           // Ensure logs is an array
           const logs = Array.isArray(data) ? data : (data.logs || []);
@@ -359,17 +390,18 @@ function createRefreshButton(button) {
 
           // Initialize pagination
           const itemsPerPage = 10;
+          let visibleLogs = logs;
           let currentPage = 1;
-          const totalPages = Math.ceil(logs.length / itemsPerPage);
+          let totalPages = 1;
 
           // Function to display logs for current page
           function displayLogsForPage(page) {
             tableBody.innerHTML = '';
             const startIndex = (page - 1) * itemsPerPage;
-            const endIndex = Math.min(startIndex + itemsPerPage, logs.length);
+            const endIndex = Math.min(startIndex + itemsPerPage, visibleLogs.length);
 
             for (let i = startIndex; i < endIndex; i++) {
-              const log = logs[i];
+              const log = visibleLogs[i];
               const row = document.createElement('tr');
 
 
@@ -410,15 +442,22 @@ function createRefreshButton(button) {
 
             // Update pagination info
             document.getElementById('paginationInfo').textContent =
-              `${startIndex + 1}-${endIndex} / ${logs.length} kayıt gösteriliyor`;
+              `${startIndex + 1}-${endIndex} / ${visibleLogs.length} kayıt gösteriliyor`;
 
             // Update button states
             document.getElementById('prevPageBtn').disabled = page === 1;
             document.getElementById('nextPageBtn').disabled = page === totalPages;
           }
 
+          showMainLogs = actor => {
+            visibleLogs = filterLogsByActor(logs, actor);
+            totalPages = Math.max(1, Math.ceil(visibleLogs.length / itemsPerPage));
+            currentPage = 1;
+            displayLogsForPage(currentPage);
+          };
+
           // Display first page
-          displayLogsForPage(currentPage);
+          showMainLogs(null);
 
           // Set up pagination button handlers
           document.getElementById('prevPageBtn').onclick = () => {
@@ -439,6 +478,7 @@ function createRefreshButton(button) {
 
         } catch (error) {
           console.error('Error loading logs:', error);
+          window.LogSkeleton.clear();
           document.getElementById('noLogs').textContent = 'Kayıtlar yüklenirken bir hata oluştu.';
           document.getElementById('noLogs').style.display = 'block';
           document.getElementById('dateSummaryContainer').style.display = 'none';
@@ -476,7 +516,7 @@ function createRefreshButton(button) {
           card.classList.remove('date-summary-item-active');
 
           // Add active class to the selected card
-          if (card.querySelector('h4').textContent.includes(dateKey)) {
+          if (card.querySelector('h4').textContent === dateKey) {
             card.classList.add('date-summary-item-active');
           }
         });
@@ -489,17 +529,18 @@ function createRefreshButton(button) {
 
         // Initialize pagination for date group
         const itemsPerPage = 10;
+        let visibleLogs = dateGroup;
         let currentPage = 1;
-        const totalPages = Math.ceil(dateGroup.length / itemsPerPage);
+        let totalPages = 1;
 
         // Function to display logs for current page
         function displayLogsForPage(page) {
           dateGroupTableBody.innerHTML = '';
           const startIndex = (page - 1) * itemsPerPage;
-          const endIndex = Math.min(startIndex + itemsPerPage, dateGroup.length);
+          const endIndex = Math.min(startIndex + itemsPerPage, visibleLogs.length);
 
           for (let i = startIndex; i < endIndex; i++) {
-            const log = dateGroup[i];
+            const log = visibleLogs[i];
             const row = document.createElement('tr');
 
             const date = new Date(log.timestamp);
@@ -527,7 +568,7 @@ function createRefreshButton(button) {
 
           // Update pagination info
           document.getElementById('dateGroupPaginationInfo').textContent =
-            `${startIndex + 1}-${endIndex} / ${dateGroup.length} kayıt gösteriliyor`;
+            `${startIndex + 1}-${endIndex} / ${visibleLogs.length} kayıt gösteriliyor`;
 
           // Update button states
           const prevBtn = document.getElementById('prevDatePageBtn');
@@ -554,9 +595,16 @@ function createRefreshButton(button) {
           }
         }
 
+        showDateLogs = actor => {
+          visibleLogs = filterLogsByActor(dateGroup, actor);
+          totalPages = Math.max(1, Math.ceil(visibleLogs.length / itemsPerPage));
+          currentPage = 1;
+          displayLogsForPage(currentPage);
+        };
+
         // Display first page
         try {
-          displayLogsForPage(currentPage);
+          showDateLogs(null);
         } catch (error) {
           console.error('Error displaying logs:', error);
           dateGroupTableBody.innerHTML = '<tr><td colspan="5">Kayıtlar gösterilirken bir hata oluştu.</td></tr>';
@@ -620,107 +668,3 @@ function createRefreshButton(button) {
         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
       return months[monthIndex];
     }
-
-    // Function to filter logs by IP address
-    window.filterByIp = function (ipAddress) {
-      // Create filter notification
-      const filterContainer = document.getElementById('filterContainer');
-      if (!filterContainer) {
-        // Create filter container if it doesn't exist
-        const refreshAdminLogsButtonContainer = document.querySelector('.refresh-button').parentElement;
-        const newFilterContainer = document.createElement('div');
-        newFilterContainer.id = 'filterContainer';
-        newFilterContainer.style.marginRight = '10px';
-        refreshAdminLogsButtonContainer.insertBefore(newFilterContainer, refreshAdminLogsButtonContainer.firstChild);
-      }
-
-      // Clear any existing filters
-      document.getElementById('filterContainer').innerHTML = '';
-
-      // Check if we're in date view
-      const isDateGroupVisible = document.getElementById('dateGroupContainer').style.display === 'block';
-      const selectedDateTitle = document.getElementById('selectedDateTitle').textContent;
-      const selectedDate = selectedDateTitle.replace(' Kayıtları', '');
-
-      // Create filter notification
-      const ipFilterNotification = document.createElement('div');
-      ipFilterNotification.id = 'ipFilterNotification';
-      ipFilterNotification.innerHTML = '<span class="filter-text"></span><button id="clearIpFilter">×</button>';
-      ipFilterNotification.querySelector('.filter-text').textContent = `${ipAddress} için kayıtlar gösteriliyor`;
-      document.getElementById('filterContainer').appendChild(ipFilterNotification);
-
-      // Add event listener to clear filter button
-      document.getElementById('clearIpFilter').addEventListener('click', function (e) {
-        e.stopPropagation(); // Prevent the click from bubbling up
-        document.getElementById('filterContainer').innerHTML = '';
-
-        if (isDateGroupVisible) {
-          // If we were in date view, go back to that date view
-          const dateCards = document.querySelectorAll('.date-summary-item');
-          for (const card of dateCards) {
-            if (card.querySelector('h4').textContent.includes(selectedDate)) {
-              // Simulate a click on the date card to show that date's logs
-              card.click();
-              break;
-            }
-          }
-        } else {
-          // Instead of manual reload, trigger the refresh button
-          refreshAdminLogsButton.click();
-        }
-      });
-
-      if (isDateGroupVisible) {
-        // We're in date view, filter the date group table
-        const filteredLogs = Array.from(document.querySelectorAll('#dateGroupTableBody tr')).filter(row => {
-          return row.querySelector('td:nth-child(2)').textContent.trim() === ipAddress;
-        });
-
-        // Hide all rows in date group table
-        document.querySelectorAll('#dateGroupTableBody tr').forEach(row => {
-          row.style.display = 'none';
-        });
-
-        // Show only filtered rows
-        filteredLogs.forEach(row => {
-          row.style.display = '';
-        });
-
-        // Update pagination info
-        document.getElementById('dateGroupPaginationInfo').textContent =
-          `1-${filteredLogs.length} / ${filteredLogs.length} kayıt gösteriliyor`;
-
-        // Disable pagination buttons
-        document.getElementById('prevDatePageBtn').disabled = true;
-        document.getElementById('nextDatePageBtn').disabled = true;
-      } else {
-        // We're in main view, filter the main table
-        const filteredLogs = Array.from(document.querySelectorAll('#logsTableBody tr')).filter(row => {
-          return row.querySelector('td:nth-child(2)').textContent.trim() === ipAddress;
-        });
-
-        // Hide date group container and show main table
-        document.getElementById('dateGroupContainer').style.display = 'none';
-        document.getElementById('dateGroupPaginationContainer').style.display = 'none';
-        document.querySelector('.logs-table').style.display = 'table';
-        document.getElementById('paginationContainer').style.display = 'flex';
-
-        // Hide all rows
-        document.querySelectorAll('#logsTableBody tr').forEach(row => {
-          row.style.display = 'none';
-        });
-
-        // Show only filtered rows
-        filteredLogs.forEach(row => {
-          row.style.display = '';
-        });
-
-        // Update pagination info
-        document.getElementById('paginationInfo').textContent =
-          `1-${filteredLogs.length} / ${filteredLogs.length} kayıt gösteriliyor`;
-
-        // Disable pagination buttons
-        document.getElementById('prevPageBtn').disabled = true;
-        document.getElementById('nextPageBtn').disabled = true;
-      }
-    };

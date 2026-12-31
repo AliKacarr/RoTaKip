@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildRisaleToc, displayTitle } = require('../../../scripts/risale-toc');
+const edits = require('../../../scripts/data/risale-toc-edits.json');
 
 const heads = (...items) => items.map(([page, block, text]) => ({ page, block, text }));
 const outline = toc => toc.map(entry => '  '.repeat(entry.level - 1) + entry.title);
@@ -44,8 +45,46 @@ test('Risale fihristi: elle yazılmış ad uzun başlığın yerine geçer, baş
   ]);
 });
 
+test('Risale fihristi: elle doğrulanmış düzeltmeler ana başlıkları ve düz yazıdaki başlıkları ekler', () => {
+  const toc = [
+    { level: 1, title: 'Birinci Makale', page: 11 },
+    { level: 1, title: 'İkinci Makale', page: 73 }
+  ];
+  const pages = heads([11, 2, 'BİRİNCİ MAKSAT'], [71, 1, 'İKİNCİ MAKALE'], [71, 3, 'BİRİNCİ MESELE'],
+    [140, 1, 'BİRİNCİ MAKSAT'], [140, 3, 'BİRİNCİ MESELE'], [140, 5, 'PRENS BISMARCK'], [141, 0, 'BİRİNCİ KISIM']);
+  const result = buildRisaleToc(toc, pages, {
+    remove: [[73, 'İkinci Makale']],
+    roots: [[71, 1, 'İkinci Makale'], [140, 0, 'Fihrist']],
+    headings: [[11, 4, 'Mukaddime'], [71, 3, 'Sayfada zaten başlık olan yer']],
+    titles: { '140/5': 'Prens Bismarck' },
+    skip: ['141/0']
+  });
+  assert.deepEqual(outline(result), [
+    'Birinci Makale', '  Birinci Maksat', '    Mukaddime',
+    'İkinci Makale', '  Birinci Mesele',
+    'Fihrist', '  Birinci Maksat', '  Birinci Mesele', '  Prens Bismarck'
+  ]);
+  assert.deepEqual(result[3], { level: 1, title: 'İkinci Makale', page: 71, block: 1 });
+  assert.throws(() => buildRisaleToc(toc, pages, { remove: [[72, 'İkinci Makale']] }), /bulunamadı/);
+});
+
+test('Risale fihristi düzeltmeleri: kayıtlar sıralı, tekrarsız ve adlıdır', () => {
+  for (const [slug, { roots = [], headings = [] }] of Object.entries(edits)) {
+    for (const list of [roots, headings]) {
+      const places = list.map(([page, block]) => page * 1000 + (block || 0));
+      assert.deepEqual(places, [...new Set(places)].sort((a, b) => a - b), slug);
+      for (const [page, block, title] of list) {
+        assert.ok(Number.isInteger(page) && (block === null || Number.isInteger(block)), slug + ' ' + title);
+        assert.ok(title && title === title.trim() && title.length <= 90, slug + ' ' + title);
+      }
+    }
+  }
+});
+
 test('Risale fihristi: ana başlığı olmayan kitap olduğu gibi kalır', () => {
   assert.deepEqual(buildRisaleToc([], heads([1, 0, 'BİRİNCİ MEKTUP'])), []);
   assert.equal(displayTitle('İKİNCİ MAKSAT\'IN HÂTİMESİ'), 'İkinci Maksat\'ın Hâtimesi');
   assert.equal(displayTitle('Yirmi Üçüncü Söz'), 'Yirmi Üçüncü Söz');
+  assert.equal(displayTitle("YEDİNCİ ŞUÂ (ÂYETÜ'L-KÜBRA)"), "Yedinci Şuâ (Âyetü'l-kübra)");
+  assert.equal(displayTitle("1950'DEN SONRA"), "1950'den Sonra");
 });

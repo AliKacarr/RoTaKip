@@ -160,6 +160,8 @@ test('düğme yazısı kalan boyutu gösterir; Mealli Kur\'an Kur\'an paketini p
   assert.equal(page.api.withSize('Tümünü indir', 'risale'), 'Tümünü indir · 3,8 MB');
   assert.equal(page.api.withSize('İndir', 'mealli-kuran-i-kerim'), page.api.withSize('İndir', 'kuran-i-kerim'));
   assert.equal(page.api.withSize('İndir', 'mealli-cevsen-i-kebir'), page.api.withSize('İndir', 'cevsen-i-kebir'));
+  assert.match(page.api.withSize('İndir', 'mealli-hizbul-hakaik'), /MB/);
+  assert.equal(page.api.withSize('İndir', 'mealli-hizbul-hakaik'), page.api.withSize('İndir', 'hizbul-hakaik'));
   assert.equal(page.api.withSize('İndir', 'yeni-kitap'), 'İndir');
   assert.equal(page.api.covers('risale', 'sozler'), true);
   assert.equal(page.api.covers('kuran', 'sozler'), false);

@@ -79,10 +79,10 @@
                     grid.append(...tiles);
                     return [heading, grid];
                 };
-                // Gruplar, sıra ve kapaklar Kitaplık'taki gibidir (books.js COLLECTIONS): Tesbihat, Kur'an-ı Kerim grubunun sonundadır.
+                // Gruplar, sıra ve kapaklar Kitaplık'taki gibidir (books.js COLLECTIONS): Tesbihat, Kur'an ve Evrad grubunun sonundadır.
                 const draw = (books, status) => {
                     const risale = books.filter(book => book.kind === 'risale');
-                    list.replaceChildren(...group('Kur\'an-ı Kerim', [
+                    list.replaceChildren(...group('Kur\'an ve Evrad', [
                         ...books.filter(book => book.kind !== 'risale').map(bookTile),
                         bookTile(shortcut.TESBIHAT)
                     ]));

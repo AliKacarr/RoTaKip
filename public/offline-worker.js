@@ -872,7 +872,7 @@ async function ensureAutoDownloadedBooks() {
 }
 
 function belongsToBookCollection(bookKind, collection) {
-  return bookKind === collection || (collection === 'kuran' && ['cevsen', 'tesbihat'].includes(bookKind));
+  return bookKind === collection || (collection === 'kuran' && ['cevsen', 'tesbihat', 'evrad'].includes(bookKind));
 }
 
 // `sizes`: sayfanın bildiği yaklaşık paket boyutları ({ slug: bayt }). Yüzde boyuta göre ilerler; yoksa kitaplar eşit sayılır.

@@ -277,6 +277,53 @@ div.library-cevsen-line .library-ar {
   font-style: italic;
 }
 
+/* ---------- Evrad kitapları (Hizbü'l-Hakaik, Hizbü'l-Kur'an, Celcelûtiye, Kenzü'l-Arş) ---------- */
+
+.library-reader[data-kind="evrad"] .library-ar {
+  margin: 0.25em 0 0.5em;
+  font-size: calc(1.5 * var(--book-arabic-size));
+  overflow-wrap: break-word;
+}
+
+/* Arapça görünümde ayetler Mushaf'taki gibi arka arkaya akar. */
+.library-reader[data-kind="evrad"] .library-ar.library-evrad-flow {
+  text-align: var(--book-align);
+  text-align-last: center;
+}
+
+.library-reader[data-kind="evrad"] .library-ar.is-besmele,
+.library-reader[data-kind="evrad"] .library-ar.is-besmele .library-lafz {
+  color: var(--library-holy-color);
+}
+
+/* Duanın kenar notu niteliğindeki harekesiz Arapça satırlar. */
+.library-reader[data-kind="evrad"] .library-ar.is-note {
+  color: var(--library-note-color);
+  font-size: calc(1.15 * var(--book-arabic-size));
+}
+
+.library-reader[data-kind="evrad"] .library-h.is-part {
+  margin: 0.45em 0 0.7em;
+  font-size: 1.4em;
+  line-height: 1.3;
+}
+
+.library-reader[data-kind="evrad"] .library-reader-body .library-evrad-meal {
+  margin-bottom: 1.1em;
+}
+
+.library-reader[data-kind="evrad"] .library-reader-body .library-evrad-meal:has(+ .library-evrad-meal) {
+  margin-bottom: 0.4em;
+}
+
+.library-reader[data-kind="evrad"] .library-reader-body .library-evrad-note {
+  margin: 0.6em 0;
+  color: var(--library-note-color);
+  font-size: 0.9em;
+  font-style: italic;
+  text-align: center;
+}
+
 /* ---------- Tesbihat: Kısa/Uzun, Türkçe/Arapça ---------- */
 
 /* Geniş ekranda tek satır: geri · başlık · bu düğmeler · Aa ve sekmeler. */

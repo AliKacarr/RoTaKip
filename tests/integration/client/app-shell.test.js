@@ -929,7 +929,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Kur'an ve Cevşen görünümü Aa menüsünde değil, Fihrist'in üstündeki düğmededir (book-view.js).
   assert.doesNotMatch(fragment, /data-book-(?:kuran|cevsen)-view/);
   assert.match(fragment, /class="book-shortcuts-start">\s*<div class="book-view" hidden>[\s\S]*?class="book-view-menu"[^>]*hidden><\/div>\s*<button[^>]*class="book-view-toggle"[\s\S]*?<\/div>\s*<button[^>]*data-book-toc[\s\S]*?Fihrist/);
-  assert.match(books, /this\.viewSwitch\.show\(KURAN_VIEWS, view\);[\s\S]*?if \(book\.kind === 'cevsen'\) this\.viewSwitch\.show\(evrad\.CEVSEN_VIEWS, evrad\.cevsenView\(this\.evrad, book\)\);/);
+  assert.match(books, /this\.viewSwitch\.show\(KURAN_VIEWS, view\);[\s\S]*?const views = evrad\.viewsOf\(book\);\s*if \(views\) this\.viewSwitch\.show\(views, evrad\.cevsenView\(this\.evrad, book\)\);/);
   assert.match(articles, /if \(books && \(params\.has\('kitap'\) \|\| books\.hasSavedRoute\(\) \|\| books\.hasSearchRoute\(\)\)\) return \{ view: 'books' \};/);
   // İşaretlerim / Toplamalarım: ☰ menüsü ve Sayfam kısayolları kitaplık ana sayfasında paneli açar.
   const savedLists = readClient('features/articles/book-saved.js');
@@ -1107,7 +1107,8 @@ test('makaleler uygulama içinde okunur: ?makale=<slug> okuma görünümü, inte
 
   // Üçüncü görünüm: sabit çubuk (geri, yazı boyutu, kaydet, paylaş, ilerleme), kapak, başlık, metin, kaynak.
   assert.match(articles, /data-view="category"[\s\S]*?data-view="article"[\s\S]*?class="articles-reader-bar"[\s\S]*?data-back[\s\S]*?data-reader-font[\s\S]*?data-reader-save[\s\S]*?data-reader-share[\s\S]*?id="articlesReaderFontMenu"[\s\S]*?data-reader-font-step="-1"[\s\S]*?data-reader-font-step="1"[\s\S]*?id="articlesReaderProgress"/);
-  assert.match(articles, /id="articlesReaderTitle"[\s\S]*?id="articlesReaderContent"[\s\S]*?id="articlesReaderSource"[\s\S]*?id="articlesReaderMore"/);
+  assert.match(articles, /id="articlesReaderTitle"[\s\S]*?id="articlesReaderContent"[\s\S]*?id="articlesReaderSource"/);
+  assert.doesNotMatch(articles, /articlesReaderMore/);
   assert.doesNotMatch(articles, /data-view="article"[\s\S]*?app-page-header/);
 
   // Kart tıklaması makaleyi başka sekmede açmaz; okuma görünümü sekme içinde açılır.
@@ -2188,6 +2189,11 @@ test('yönetim sayfaları bağımsız paketlenir ve shell tarafından ön yükle
     assert.match(html, new RegExp(`href="${bundleName}\\.min\\.css\\?v=[a-f0-9]{12}"`));
     assert.match(html, new RegExp(`src="${bundleName}\\.min\\.js\\?v=[a-f0-9]{12}"`));
     assert.doesNotMatch(html, /<script>(?:.|\n)*?<\/script>/);
+    // İlk veriler gelene kadar yer tutucu görünür; sahte kayıt sayısı yazmaz, sayfalama düğmeleri kapalıdır.
+    assert.doesNotMatch(html, /kayıt gösteriliyor/);
+    assert.match(html, /id="prevPageBtn"[^>]*disabled[\s\S]*?id="nextPageBtn"[^>]*disabled/);
+    const folder = bundleName === 'site-activity-admin' ? 'site-activity-admin' : 'activity-logs';
+    assert.equal(readClient(`features/${folder}/${bundleName}.js`).match(/LogSkeleton\.clear\(\)/g)?.length, 2);
   });
 
   const adminHtml = readPublic('admin.html');

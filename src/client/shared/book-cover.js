@@ -62,7 +62,8 @@
         const top = el('span', 'library-cover-group');
         const kicker = { risale: "Risale-i Nur Külliyatı'ndan", makale: 'Ateizm Fikrine Cevaplar', tesbihat: 'Beş Vakit' }[book.kind]
             || (book.kind === 'kuran' ? (book.contentOf ? 'Türkçe Meal' : 'Mushaf-ı Şerif') : '')
-            || (book.kind === 'cevsen' && book.contentOf ? 'Okunuş ve Meal' : '');
+            || (book.kind === 'cevsen' && book.contentOf ? 'Okunuş ve Meal' : '')
+            || (book.kind === 'evrad' ? (book.contentOf ? 'Arapça ve Meal' : 'Evrad ve Dua') : '');
         if (kicker) top.appendChild(smallCaps(el('span', 'library-cover-kicker'), kicker));
         top.appendChild(el('span', 'library-cover-ornament'));
         const bottom = el('span', 'library-cover-group');

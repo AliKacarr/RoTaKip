@@ -14,13 +14,18 @@
     const HINT_MAX = 3;
     // Şeritteki ikinci düğme. Kur'an bölümünde yoktur: tek düğme bölümün tamamını indirir.
     const COLLECTION_LABELS = { risale: 'Tüm Risale-i Nur' };
-    const COLLECTION_TITLES = { kuran: 'Kur\'an-ı Kerim bölümü', risale: 'Risale-i Nur', makaleler: 'Makaleler' };
+    const COLLECTION_TITLES = { kuran: 'Kur\'an ve Evrad bölümü', risale: 'Risale-i Nur', makaleler: 'Makaleler' };
     // Şeritte kitabın adı "-i" ekiyle geçer; ek okunuşa göre değiştiğinden tek tek yazılır.
     const TITLE_SUFFIXES = {
         'kuran-i-kerim': 'i',
         'mealli-kuran-i-kerim': 'i',
         'cevsen-i-kebir': 'i',
         'mealli-cevsen-i-kebir': 'i',
+        'hizbul-hakaik': 'i',
+        'mealli-hizbul-hakaik': 'i',
+        'hizbul-kuran': 'ı',
+        celcelutiye: 'yi',
+        'kenzul-ars': 'ı',
         sozler: 'i',
         mektubat: 'ı',
         lemalar: 'ı',

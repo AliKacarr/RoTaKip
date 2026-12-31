@@ -1,6 +1,6 @@
 // Okuyucunun görünüm düğmesi: Fihrist düğmesinin üstünde durur, açık görünümün adını yazar. Dokununca küçük
-// bir menü açılır; seçilen görünüm hemen uygulanır. Kur'an'da (Mushaf / Arapça + Meal / Meal) ve Cevşen'de
-// (Arapça / Okunuş ve meal) vardır. Görünümü uygulamak ve saklamak books.js'in işidir.
+// bir menü açılır; seçilen görünüm hemen uygulanır. Kur'an'da (Mushaf / Arapça + Meal / Meal) Cevşen'de
+// (Arapça / Okunuş ve meal) ve mealli evrad kitaplarında (Arapça / Arapça ve meal) vardır. Görünümü uygulamak ve saklamak books.js'in işidir.
 (function () {
     'use strict';
 

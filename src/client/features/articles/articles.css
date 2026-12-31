@@ -595,7 +595,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 32px;
+  margin-top: 30px;
   padding: 14px 18px;
   border-radius: 14px;
   background: #f3f6f9;
@@ -626,23 +626,6 @@
 
 .articles-reader-source a:hover {
   text-decoration: underline;
-}
-
-/* Okuma sütunuyla aynı genişlikte, tek sütun kartlar. */
-.articles-reader-more {
-  max-width: var(--reader-measure);
-  margin: 40px auto 10px;
-}
-
-.articles-reader-more .articles-container {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.articles-reader-more-title {
-  margin: 0 0 16px;
-  color: var(--articles-text);
-  font-size: 20px;
-  font-weight: 600;
 }
 
 /* ---------- Yükleme animasyonu ---------- */
@@ -1245,16 +1228,8 @@
   }
 
   .articles-reader-source {
-    margin-top: 28px;
+    margin-top: 25px;
     font-size: 14px;
-  }
-
-  .articles-reader-more {
-    margin-top: 32px;
-  }
-
-  .articles-reader-more-title {
-    font-size: 18px;
   }
 }
 

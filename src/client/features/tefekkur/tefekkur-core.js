@@ -93,17 +93,17 @@
                 mektubat: 'Mektubat',
                 lemalar: 'Lem\'alar',
                 sualar: 'Şualar',
-                'tarihce-i-hayat': 'Tarihçe-i Hayat',
                 'mesnevi-i-nuriye': 'Mesnevî-i Nuriye',
                 'isaratul-icaz': 'İşaratü\'l-İ\'caz',
-                'asa-yi-musa': 'Asâ-yı Mûsa',
-                'sikke-i-tasdik-i-gaybi': 'Sikke-i Tasdik-i Gaybî',
                 'barla-lahikasi': 'Barla Lâhikası',
                 'kastamonu-lahikasi': 'Kastamonu Lâhikası',
                 'emirdag-lahikasi-1': 'Emirdağ Lâhikası 1',
                 'emirdag-lahikasi-2': 'Emirdağ Lâhikası 2',
-                muhakemat: 'Muhakemat',
-                'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri'
+                'sikke-i-tasdik-i-gaybi': 'Sikke-i Tasdik-i Gaybî',
+                'tarihce-i-hayat': 'Tarihçe-i Hayat',
+                'asa-yi-musa': 'Asâ-yı Mûsa',
+                'iman-ve-kufur-muvazeneleri': 'İman ve Küfür Muvazeneleri',
+                muhakemat: 'Muhakemat'
             })
         },
         'esma-izle': { label: 'Esmaül Hüsna', kind: 'seri', tur: 'esma' },

@@ -1,13 +1,21 @@
 'use strict';
 
 // node scripts/import-risale-toc.js [--apply] [sozler mektubat …]
-// Risale fihristlerini sayfa başlıklarından kademeli olarak yeniden kurar (scripts/risale-toc.js).
+// Risale fihristlerini sayfa başlıklarından (scripts/risale-toc.js) ve
+// scripts/data/risale-toc-edits.json'daki elle doğrulanmış düzeltmelerden kademeli olarak yeniden kurar.
 // --apply olmadan yalnızca okur ve özet basar. İlk yazımda eski fihrist `risaleTocBase` alanına
 // saklanır; sonraki çalıştırmalar hep o tabandan kurar, böylece tekrar çalıştırmak güvenlidir.
 // Geri almak için: { $set: { toc: risaleTocBase }, $unset: { risaleTocBase: '' } }.
 require('dotenv').config({ quiet: true });
+const { createHash } = require('node:crypto');
 const { MongoClient } = require('mongodb');
 const { buildRisaleToc } = require('./risale-toc');
+const EDITS = require('./data/risale-toc-edits.json');
+
+// Telefona indirilmiş kitap, fihristi de içeren paketi ancak `contentVersion` değişince yeniler.
+function nextVersion(book, toc) {
+  return createHash('sha256').update('risale-toc-v1:' + book.contentVersion + JSON.stringify(toc)).digest('hex').slice(0, 16);
+}
 
 async function prepare(db, slugs) {
   const filter = { kind: 'risale', ...(slugs.length ? { slug: { $in: slugs } } : {}) };
@@ -26,7 +34,7 @@ async function prepare(db, slugs) {
         }
       });
     }
-    const toc = buildRisaleToc(base, heads);
+    const toc = buildRisaleToc(base, heads, EDITS[book.slug]);
     const levels = {};
     for (const entry of toc) levels[entry.level] = (levels[entry.level] || 0) + 1;
     const same = JSON.stringify(toc) === JSON.stringify(book.toc || []);
@@ -42,7 +50,7 @@ async function apply(db, changes) {
   for (const { book, base, toc } of changes) {
     const result = await db.collection('books').updateOne(
       { _id: book._id, slug: book.slug, kind: 'risale', contentVersion: book.contentVersion, toc: book.toc },
-      { $set: { toc, risaleTocBase: base, updatedAt } }
+      { $set: { toc, risaleTocBase: base, contentVersion: nextVersion(book, toc), updatedAt } }
     );
     if (result.matchedCount !== 1) throw new Error('Kitap eşzamanlı değişti: ' + book.slug);
     console.log('Fihrist kaydedildi:', book.slug);

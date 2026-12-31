@@ -1,10 +1,12 @@
-// ==================== Kitaplık › Cevşen ve Tesbihat sayfaları ====================
-// İki kitap da Risale gibi dikey akan sayfalarla okunur (Cevşen'de bâb, Tesbihat'ta vakit başına bir sayfa).
+// ==================== Kitaplık › Cevşen, Tesbihat ve evrad sayfaları ====================
+// Hepsi Risale gibi dikey akan sayfalarla okunur (Cevşen'de bâb, Tesbihat'ta vakit, evradda bölüm başına bir sayfa).
 //   Cevşen:   Arapça (satırlar ❁ ile akar, nakarat kırmızı) ya da Okunuş ve meal (her satırın altında).
 //   Tesbihat: Tesbihat sekmesindeki gibi Kısa/Uzun ve Arapça/Türkçe. Kısa tesbihat, uzun tesbihatın
 //             `long` işaretli (Kelime-i Tevhid/Salavât ve Esmâ-i Hüsnâ) blokları çıkarılmış hâlidir.
 //             Bölümler metinde başlıksızdır; yeni bölümün ilk blokları `start` ile * * * ayracı alır,
 //             alt başlıklar (Ecirna Duası, Haşir Suresinin Ahiri…) yalnız fihristtedir.
+//   Evrad:    (Hizbü'l-Hakaik, Hizbü'l-Kur'an, Celcelûtiye, Kenzü'l-Arş) Arapça ya da Arapça ve meal. Arapça
+//             görünümde ardışık ayetler tek paragrafta akar. Metni scripts/import-evrad.js yazar.
 // Kitabın blokları değişmez: gizlenen bloklar yalnız çizilmez, `data-block` sıra numaraları (kaldığı yer,
 // işaretler, arama sonuçları) her görünümde aynıdır. Tercihler `rotakip:books:evrad` anahtarındadır.
 (function () {
@@ -13,6 +15,7 @@
     const STORAGE_KEY = 'rotakip:books:evrad';
     const BESMELE = 'بسم الله الرحمن الرحيم';
     const CEVSEN_VIEWS = Object.freeze({ arapca: 'Arapça', tam: 'Okunuş ve meal' });
+    const EVRAD_VIEWS = Object.freeze({ arapca: 'Arapça', tam: 'Arapça ve meal' });
     const CEVSEN = 'cevsen-i-kebir';
     const DEFAULTS = Object.freeze({ length: 'uzun', language: 'ar' });
 
@@ -48,7 +51,14 @@
         };
     }
 
+    // Kitabın görünüm düğmesindeki seçenekler; düğmesi olmayan kitapta null (Kenzü'l-Arş'ın meali yoktur).
+    function viewsOf(book) {
+        if (book.kind === 'cevsen') return CEVSEN_VIEWS;
+        return book.kind === 'evrad' && book.hasMeal ? EVRAD_VIEWS : null;
+    }
+
     // Mealli Cevşen, Cevşen'le aynı metindir; seçim yapılmadıysa okunuş ve mealle açılır.
+    // Evrad kitaplarının görünümü de aynı kuralla (ve aynı `cevsen` haritasında) saklanır.
     function cevsenView(prefs, book) {
         const view = prefs.cevsen[book.slug];
         if (Object.hasOwn(CEVSEN_VIEWS, view)) return view;
@@ -66,6 +76,10 @@
     // Bloğun bu tercihlerle görünüp görünmediği.
     function visibility(book, section, prefs) {
         const blocks = section.blocks || [];
+        if (book.kind === 'evrad') {
+            const meal = cevsenView(prefs, book) === 'tam';
+            return blocks.map(block => meal || block.t !== 'meal');
+        }
         if (book.kind !== 'tesbihat') return blocks.map(() => true);
         return blocks.map(block => {
             if (block.long && prefs.length === 'kisa') return false;
@@ -76,8 +90,10 @@
     }
 
     // Gizli bir bloğa (dile göre) en yakın görünen blok: Arapça satırın okunuşu hemen ardındadır.
-    function nearestVisible(shown, index) {
+    // `before`: önce üsttekilere bakılır (evradda meal, Arapçasının altındadır).
+    function nearestVisible(shown, index, before = false) {
         if (!Number.isInteger(index) || shown[index]) return index;
+        if (before) for (let previous = index - 1; previous >= 0; previous--) if (shown[previous]) return previous;
         for (let next = index + 1; next < shown.length; next++) if (shown[next]) return next;
         for (let previous = index - 1; previous >= 0; previous--) if (shown[previous]) return previous;
         return null;
@@ -179,7 +195,51 @@
         });
     }
 
+    function evradBlock(block, { appendArabic, appendMixedText }) {
+        if (block.t === 'ar') {
+            const node = arabic(el('p', 'library-ar'));
+            node.classList.toggle('is-besmele', plain(block.text) === BESMELE);
+            node.classList.toggle('is-note', Boolean(block.note));
+            appendArabic(node, block.text);
+            return node;
+        }
+        const node = el('p', { h: 'library-h', meal: 'library-p library-evrad-meal' }[block.t] || 'library-p library-evrad-note');
+        if (block.t === 'h') {
+            node.classList.toggle('is-part', Boolean(block.part));
+            node.setAttribute('role', 'heading');
+            node.setAttribute('aria-level', block.part ? '2' : '3');
+        }
+        appendMixedText(node, block.text);
+        return node;
+    }
+
+    function renderEvrad(page, section, { book, prefs, appendArabic, appendMixedText }) {
+        const shown = visibility(book, section, prefs);
+        const flowing = cevsenView(prefs, book) === 'arapca';
+        let flow = null;
+        (section.blocks || []).forEach((block, index) => {
+            if (!shown[index]) return;
+            let node;
+            if (flowing && block.ayet) {
+                if (flow) {
+                    flow.append(' ');
+                } else {
+                    flow = arabic(el('p', 'library-ar library-evrad-flow'));
+                    flow.dataset.evradFlow = 'true';
+                    page.appendChild(flow);
+                }
+                node = appendArabic(el('span', 'library-evrad-ayah'), block.text);
+                flow.appendChild(node);
+            } else {
+                flow = null;
+                node = evradBlock(block, { appendArabic, appendMixedText });
+                page.appendChild(node);
+            }
+            node.dataset.block = String(index);
+        });
+    }
+
     window.RoTaKipBookEvrad = {
-        CEVSEN_VIEWS, cevsenView, preferences, save, visibility, nearestVisible, needsLong, renderTesbihat, renderCevsen
+        viewsOf, cevsenView, preferences, save, visibility, nearestVisible, needsLong, renderTesbihat, renderCevsen, renderEvrad
     };
 })();

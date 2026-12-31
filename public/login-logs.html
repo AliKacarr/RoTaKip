@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="images/favicon-crescent.webp" type="image/webp" />
   <title>Giriş Kayıtları</title>
-  <link rel="stylesheet" href="login-logs.min.css?v=c3e00eefc6ff">
+  <link rel="stylesheet" href="login-logs.min.css?v=c3e1a2a18381">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
 </head>
 
@@ -54,12 +54,12 @@
     <!-- Add pagination controls -->
     <div id="paginationContainer"
       class="logs-pagination">
-      <div id="paginationInfo">1-10 / 100 kayıt gösteriliyor</div>
+      <div id="paginationInfo"></div>
       <div class="logs-pagination-buttons">
-        <button id="prevPageBtn" class="refresh-button">
+        <button id="prevPageBtn" class="refresh-button" disabled>
           <span style="margin-right: 5px;">←</span> Önceki
         </button>
-        <button id="nextPageBtn" class="refresh-button">
+        <button id="nextPageBtn" class="refresh-button" disabled>
           Sonraki <span style="margin-left: 5px;">→</span>
         </button>
       </div>
@@ -93,7 +93,7 @@
       <!-- Add pagination controls for date group -->
       <div id="dateGroupPaginationContainer"
         class="logs-pagination" style="display: none;">
-        <div id="dateGroupPaginationInfo">1-10 / 100 kayıt gösteriliyor</div>
+        <div id="dateGroupPaginationInfo"></div>
         <div class="logs-pagination-buttons">
           <button id="prevDatePageBtn" class="refresh-button">
             <span style="margin-right: 5px;">←</span> Önceki
@@ -125,7 +125,7 @@
   </div>
 
 
-  <script src="login-logs.min.js?v=f7472c72ef16"></script>
+  <script src="login-logs.min.js?v=2a1541d22269"></script>
 </body>
 
 </html>

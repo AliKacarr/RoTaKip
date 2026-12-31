@@ -176,6 +176,19 @@ test('liste: Kur\'an önce, bağlı kitap kaynağından sonra; içindekiler ve t
   assert.deepEqual(books[0].attribution, ['Örnek metin']);
 });
 
+test('liste: evrad kitapları Tesbihat ile Risale arasında, kendi sırasıyla durur', async () => {
+  const books = [
+    { slug: 'sozler', title: 'Sözler', kind: 'risale', order: 1 },
+    { slug: 'hizbul-kuran', title: "Hizbü'l-Kur'an", kind: 'evrad', order: 3 },
+    { slug: 'mealli-hizbul-hakaik', title: "Mealli Hizbü'l-Hakaik", kind: 'evrad', order: 2, contentOf: 'hizbul-hakaik' },
+    { slug: 'hizbul-hakaik', title: "Hizbü'l-Hakaik", kind: 'evrad', order: 1 },
+    { slug: 'tesbihat', title: 'Tesbihat', kind: 'tesbihat' }
+  ];
+  const service = createBookService({ getCollection: async () => ({ find: () => ({ toArray: async () => books }) }) });
+  assert.deepEqual((await service.listBooks()).map(book => book.slug),
+    ['tesbihat', 'hizbul-hakaik', 'mealli-hizbul-hakaik', 'hizbul-kuran', 'sozler']);
+});
+
 test('kitap: Mealli Kur\'an, Kur\'an\'ın içindekileri ve cüzleriyle döner; liste önbelleklenir', async () => {
   const db = createFakeDb();
   const service = createBookService(db);
