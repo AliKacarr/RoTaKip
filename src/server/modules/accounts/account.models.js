@@ -26,8 +26,6 @@ const accountSchema = new mongoose.Schema({
   profileImage: { type: String, default: '/images/default.png' },
   // Site yönetimi (admin.html, erişim/giriş kayıtları).
   groups: { type: [accountGroupSchema], default: [] },
-  // Göçle eski bir users_<groupId> dokümanından oluşturulduysa o grup.
-  migratedFrom: { type: { groupId: String }, default: undefined, _id: false },
   // Kullanıcı adı en son ne zaman değişti (sık değişikliği sınırlamak için).
   usernameChangedAt: { type: Date, default: null },
   // Google ile ilk girişte kullanıcı adı kişiye onaylatılana kadar true.

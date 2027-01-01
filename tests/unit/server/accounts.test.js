@@ -76,7 +76,7 @@ test('göç planı her üyeliği _id korunarak ayrı hesap yapar, şifre özetin
   assert.equal(ali.usernameLower, 'ali');
   assert.deepEqual(ali.groups.map(group => group.groupId), ['a']);
   assert.equal('siteRole' in ali, false);
-  assert.deepEqual(ali.migratedFrom, { groupId: 'a' });
+  assert.equal('migratedFrom' in ali, false);
   assert.equal(plan.accountsToInsert.find(account => account._id === veliId).passwordHash, null);
   assert.equal(plan.stats.withoutPassword, 1);
 });

@@ -93,7 +93,6 @@ function buildAccountMigrationPlan({ groups, existingAccounts = [] }) {
       name: (typeof user.name === 'string' && user.name.trim()) || username,
       profileImage: user.profileImage || DEFAULT_PROFILE_IMAGE,
       groups: [{ groupId, joinedAt }],
-      migratedFrom: { groupId },
       usernameChangedAt: null,
       usernamePending: false,
       lastLoginAt: null,

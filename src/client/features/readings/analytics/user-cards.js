@@ -102,15 +102,14 @@
     return rows.slice(0, GUEST_LIMIT).map(guestRowMarkup).join('');
   }
 
-  // Misafir: sıralamanın üstünde bu ayın özeti (okuyan sayısı, toplam, günlük ortalama) ve katıl/giriş düğmeleri.
+  // Misafir: sıralamanın üstünde bu ayın özeti (üye sayısı, toplam, günlük ortalama) ve katıl/giriş düğmeleri.
   function renderGuestCta(guest, rows) {
     const card = document.getElementById('okumalarGuestCta');
     if (!card) return;
     card.hidden = !guest;
     if (!guest) return;
-    const readers = rows.filter(row => row.month.amount > 0);
-    const total = readers.reduce((sum, row) => sum + (Number(row.month.amount) || 0), 0);
-    document.getElementById('okumalarGuestReaders').textContent = String(readers.length);
+    const total = rows.reduce((sum, row) => sum + (Number(row.month.amount) || 0), 0);
+    document.getElementById('okumalarGuestReaders').textContent = String(rows.length);
     document.getElementById('okumalarGuestTotal').textContent = String(Math.round(total));
     document.getElementById('okumalarGuestAverage').textContent = guestAverage(total / Math.max(1, new Date().getDate()));
     // Düğme bir kez kurulur: katılma isteği gönderir, bekleyen istek varsa "Onay bekliyor" gösterir.
