@@ -14,7 +14,7 @@ import androidx.core.graphics.drawable.IconCompat;
 // Ana ekrandaki "Tesbihat" kısayolu: dokununca uygulama https://rotakip.net/tesbihat?vakit=simdi ile açılır
 // (MainActivity.appLinkUrl), site o anki vaktin tesbihatını açar (tesbihat-tab.js CURRENT_VAKIT).
 // Araç (widget) değil, gerçek kısayoldur: başlatıcı onu uygulama ikonları gibi çizer (aynı hiza ve boy) ve
-// klasörlere konabilir. İki yoldan eklenir: Bildirim ayarları › "Tesbihat kısayolu" (PrayerWidgetPlugin.pin →
+// klasörlere konabilir. İki yoldan eklenir: Tesbihat › Ana ekran araçları › "Tesbihat kısayolu" (PrayerWidgetPlugin.pin →
 // requestPin) ve başlatıcının araç listesi (TesbihatShortcutActivity, CREATE_SHORTCUT).
 // Önceki sürümlerdeki 1x1 araç (TesbihatShortcutProvider) eklenmiş olanlarda çalışmaya devam eder, listeden kalkar.
 final class TesbihatShortcut {

@@ -157,9 +157,21 @@
 }
 
 @media (max-width: 768px) {
+  /* Kapanış yumuşak başlar: hızlı başlayan eğride panel ilk karelerde yolun çoğunu alır ve bir anda
+     kaybolmuş gibi görünür. Süre bottom-sheet.js CLOSE_MS'i aşmamalı. */
   .rk-sheet-backdrop {
+    --sheet-slide: 0.32s cubic-bezier(0.4, 0, 0.6, 1);
     align-items: flex-end;
     padding: 0;
+  }
+
+  /* Açılış ve sürükleyip bırakma (panel zaten hareket hâlinde) hızlı başlar. */
+  .rk-sheet-backdrop:is(.is-open, .is-flung) {
+    --sheet-slide: 0.25s ease;
+  }
+
+  .rk-sheet-backdrop::before {
+    transition: opacity var(--sheet-slide);
   }
 
   .rk-sheet {
@@ -175,7 +187,7 @@
     box-shadow: none;
     opacity: 1;
     transform: translateY(100%);
-    transition: transform 0.25s ease, padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform var(--sheet-slide), padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   html[data-keyboard-open] .rk-sheet {

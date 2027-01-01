@@ -52,10 +52,17 @@
       </header>
       <!-- Koleksiyon kartları (Kur'an ve Evrad, Risale-i Nur, Makaleler): books.js çizer; dokununca alttan panel açılır. -->
       <div id="libraryCollections" class="library-collections"></div>
-      <button type="button" class="library-button library-downloads-button" data-open-library-downloads aria-haspopup="dialog" hidden>
-        <i class="fa-solid fa-download" aria-hidden="true"></i>
-        <span data-downloads-label>Kitapları indir</span>
-      </button>
+      <!-- Yalnız Android uygulamasında görünürler (books.js). -->
+      <div class="library-home-actions">
+        <button type="button" class="library-button library-home-button" data-open-book-shortcuts aria-haspopup="dialog" hidden>
+          <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+          <span>Kitap kısayolları</span>
+        </button>
+        <button type="button" class="library-button library-home-button" data-open-library-downloads aria-haspopup="dialog" hidden>
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          <span data-downloads-label>Kitapları indir</span>
+        </button>
+      </div>
     </section>
 
     <!-- Makale kategorileri: Makaleler kartının paneline taşınır (books.js), olayları articles.js'tedir. Makale araması Kitaplık › Ara'dadır (book-search.js). -->

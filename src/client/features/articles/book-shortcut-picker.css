@@ -1,0 +1,68 @@
+/* Kitaplık › Kitap kısayolları: seçim paneli ve indirme sorusu (book-shortcut-picker.js). */
+.library-shortcut-heading {
+  margin: 18px 0 8px;
+  color: #5b6472;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.library-shortcut-heading:first-child {
+  margin-top: 4px;
+}
+
+.library-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+
+.library-shortcut-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--articles-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.library-shortcut-tile:active {
+  background: color-mix(in srgb, var(--articles-accent) 12%, #ffffff);
+}
+
+.library-shortcut-tile:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--articles-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.library-shortcut-tile .library-cover {
+  --cover-scale: 0.3;
+}
+
+.library-shortcut-name {
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.library-shortcut-status {
+  margin: 16px 0 4px;
+  color: #5b6472;
+  font-size: 15px;
+  text-align: center;
+}
+
+.library-shortcut-offer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+}

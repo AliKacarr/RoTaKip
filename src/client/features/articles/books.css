@@ -22,6 +22,7 @@
 /* Paneller body altında açıldığından .articles renk değişkenlerini kendileri taşır. */
 .library-collection-sheet,
 .library-tafsir-sheet,
+.library-shortcut-sheet,
 .library-downloads-sheet {
   --articles-accent: #1a9948;
   --articles-text: #1f2430;
@@ -177,11 +178,16 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
-.library-recent-card:hover {
-  background: #d2e1dd;
+@media (hover: hover) {
+  .library-recent-card {
+    transition: background-color 0.2s ease;
+  }
+
+  .library-recent-card:hover {
+    background: #d2e1dd;
+  }
 }
 
 .library-recent-card:focus-visible {
@@ -281,7 +287,7 @@
 .library-collections {
   display: grid;
   gap: 18px;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 /* Koyu degrade kart: solda başlık, ayet ve sayı; sağda yelpaze gibi açılmış kapaklar; arkada soluk Arapça yazı. */
@@ -305,7 +311,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.3s ease;
 }
 
 .library-collection-kuran {
@@ -320,8 +325,16 @@
   --collection-bg: radial-gradient(120% 150% at 52% 45%, #2f6fd0 0%, #1f4f9c 52%, #10294f 100%);
 }
 
-.library-collection:hover {
-  background-color: rgba(0, 0, 0, 0.08);
+/* Üzerine gelme rengi yalnız fareyle: dokunmatikte karta basınca da uygulanır, zemin geçişi kartı her karede yeniden
+   boyatır ve aynı anda açılıp kapanan panel Android uygulamasında titrer. */
+@media (hover: hover) {
+  .library-collection {
+    transition: background-color 0.3s ease;
+  }
+
+  .library-collection:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
 }
 
 .library-collection:focus-visible {
@@ -514,14 +527,21 @@ html[data-keyboard-open] .library-collection-sheet {
   color: #202124;
   font-weight: 700;
   letter-spacing: 0;
-  transition: background-color 0.2s ease;
+  transition: none;
 }
 
+/* Genel kartın (articles.css) kayma ve gölge efektini her cihazda iptal eder. */
 .library-articles-panel .articles-category-card:hover {
   border: 0;
   background: #d9dce2;
   box-shadow: none;
   transform: none;
+}
+
+@media (hover: hover) {
+  .library-articles-panel .articles-category-card {
+    transition: background-color 0.2s ease;
+  }
 }
 
 .library-articles-panel .articles-saved-card {
@@ -576,15 +596,20 @@ html[data-keyboard-open] .library-collection-sheet {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
 .library-tile .library-cover {
   --cover-scale: 0.31;
 }
 
-.library-tile:hover {
-  background: #d9dce2;
+@media (hover: hover) {
+  .library-tile {
+    transition: background-color 0.2s ease;
+  }
+
+  .library-tile:hover {
+    background: #d9dce2;
+  }
 }
 
 .library-tile:focus-visible {
@@ -675,15 +700,31 @@ html[data-keyboard-open] .library-collection-sheet {
   background: rgba(31, 36, 48, 0.07);
 }
 
-.library-button.library-downloads-button {
+/* Ana sayfanın sonundaki düğmeler (Kitap kısayolları, Kitapları indir): yalnız uygulamada, satırı eşit paylaşırlar. */
+.library-home-actions {
   display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.library-button.library-home-button {
+  flex: 1 1 0;
   gap: 10px;
-  width: fit-content;
+  max-width: 260px;
   min-height: 48px;
-  margin: 0 auto 24px;
-  padding: 6px 24px;
+  margin: 0;
+  padding: 6px 12px;
   overflow: hidden;
   border-radius: 24px;
+  white-space: nowrap;
+}
+
+.library-button.library-home-button:not([hidden]) + .library-home-button {
+  margin-left: 10px;
+}
+
+.library-button.library-home-button[hidden] {
+  display: none;
 }
 
 .library-downloads-text {
@@ -697,10 +738,6 @@ html[data-keyboard-open] .library-collection-sheet {
   color: var(--library-muted);
   font-size: 13px;
   font-weight: 400;
-}
-
-.library-button.library-downloads-button[hidden] {
-  display: none;
 }
 
 .library-downloads-list {
@@ -1512,10 +1549,6 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
     padding-inline: calc(50vw - 50%);
   }
 
-  .library-collections {
-    gap: 16px;
-  }
-
   .library-collection {
     min-height: 132px;
     padding: 18px 16px 18px 20px;
@@ -1625,6 +1658,13 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 
   .library-collection-stack .library-cover:nth-last-child(3) {
     right: 38px;
+  }
+
+  /* Yazı yalnız çok dar telefonda küçülür; iki düğme hep tek satırdadır. */
+  .library-button.library-home-button {
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: min(15px, 4.2vw);
   }
 
   .library-tile-grid {

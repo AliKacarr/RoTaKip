@@ -31,7 +31,7 @@ import java.io.OutputStream;
 // Namaz vakti ana ekran aracının site köprüsü (native-app.js → window.RoTaKipPrayerWidget):
 // - save: Tesbihat sayfası vakitleri yükleyince seçili konum ve 31 günlük vakitler buraya verilir; araç bu
 //   kayıttan çizilir, konum sitede değişince araç da değişir.
-// - status / pin: Tesbihat › Bildirimler panelindeki "Ana ekran aracı" bölümü; pin, başlatıcının
+// - status / pin: Tesbihat › Ana ekran araçları ve Kitaplık › Kitap kısayolları; pin, başlatıcının
 //   "Ana ekrana ekle" penceresini açar (Android 8+, başlatıcı destekliyorsa).
 // - statusBar / setStatusBar: "Bildirim çubuğu" ayarı (PrayerStatusBar); açarken Android 13+'da bildirim izni istenir.
 // - alerts / setAlert / previewSound: vakit uyarıları (PrayerAlerts); açarken de bildirim izni istenir.

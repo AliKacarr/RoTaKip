@@ -418,25 +418,27 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.match(tesbihatHome, /closest\('\[data-open-location\]'\)\) ns\.navigate\(\{ view: 'location' \}\);/);
   assert.doesNotMatch(tesbihatHome, /notificationButton\.hidden = true/);
   assert.match(tesbihatHome, /countdownLabel\.textContent = 'Vaktin çıkmasına'/);
-  // Bildirimler sayfası: bildirim bölümleri, altta kapalı başlayan araçlar paneli ve kitap listesini açan satır.
-  assert.match(readClient('features/tesbihat/tesbihat-settings.js'), /title: 'Ana ekran araçları'[\s\S]*?data-action="shortcut-pick"[\s\S]*?title: 'Kitap kısayolları'[\s\S]*?root\.innerHTML = `\s*\$\{healthHtml\(\)\}[\s\S]*?\$\{toolPanelsHtml\(\)\}\s*`;/);
+  // Bildirimler sayfasında yalnız bildirim bölümleri vardır. Ana ekran araçları Günün Ayeti kartının altında kapalı başlar.
+  assert.doesNotMatch(readClient('features/tesbihat/tesbihat-settings.js'), /Ana ekran araçları|Kitap kısayolları|data-action="pin"/);
+  assert.match(tesbihat, /id="tesbihatDaily"[\s\S]*?<\/section>\s*<!--[^>]*-->\s*<section id="tesbihatWidgets"[^>]*hidden><\/section>\s*<\/section>/);
+  assert.match(readClient('features/tesbihat/tesbihat-widgets.js'), /data-action="panel" aria-expanded="false"[\s\S]*?Ana ekran araçları[\s\S]*?if \(!pin \|\| !root\.hidden\) return;/);
   // Günün makalesi: ana ekran kısayolu (?kitap=) ve gruptaki düğme (?makale=) aynı makaleyi açar. Kısayol eklenince indirme yalnız sorulur; onay olmadan başlamaz.
   assert.match(readClient('features/articles/articles.js'), /const DAILY_ARTICLE_KEY = 'gunun-makalesi';[\s\S]*?params\.get\('kitap'\) === DAILY_ARTICLE_KEY/);
   assert.match(readClient('features/readings/analytics/okumalar-stats.js'), /'\/kitaplik\?makale=gunun-makalesi'/);
-  assert.match(readClient('features/tesbihat/tesbihat-shortcut.js'), /slug: 'gunun-makalesi'/);
+  const shortcutPicker = readClient('features/articles/book-shortcut-picker.js');
+  assert.match(shortcutPicker, /slug: 'gunun-makalesi'/);
   // Kısayolun ikonu listedeki kapaktan üretilir (Tesbihat dahil); Tesbihat kısayolu o anki vakti açar.
   assert.match(readClient('shared/book-shortcut.js'), /slug: 'tesbihat-simdi'[\s\S]*?async function drawIcon\(book\) \{[\s\S]*?window\.RoTaKipBookCover\.create\(book, 'shortcut'\)[\s\S]*?book\.kind === 'tesbihat' \? TESBIHAT : book/);
   assert.match(readClient('shared/book-shortcut.js'), /fullShortcutIcon\s*\?\? \/xiaomi\|redmi\|poco\/i[\s\S]*?COVER_HEIGHT \/ await iconCoverHeight\(\)/);
-  assert.match(readClient('features/tesbihat/tesbihat-shortcut.js'), /bookTile\(shortcut\.TESBIHAT\)/);
+  assert.match(shortcutPicker, /\[\.\.\.others, shortcut\.TESBIHAT\]\.map\(tile\)/);
   // Kitaplık'taki kitap paneli: "Ana ekrana ekle" vardır, inen kitabı kaldırma satırı yoktur.
   assert.match(readClient('features/articles/book-menu.js'), /'Ana ekrana ekle'[\s\S]*?shortcut\.pin\(listed\)[\s\S]*?button\.hidden = !active && downloads\.has\(slug\);/);
   assert.doesNotMatch(readClient('features/articles/book-menu.js'), /Telefondan kaldır|downloads\.remove/);
-  assert.match(readClient('features/tesbihat/tesbihat-settings.css'), /\.tesbihat-shortcut-tile \.library-cover \{\s*--cover-scale: 0\.3;/);
+  assert.match(readClient('features/articles/book-shortcut-picker.css'), /\.library-shortcut-tile \.library-cover \{\s*--cover-scale: 0\.3;/);
   assert.match(readPublic('app/route-config.js'), /get\('kitap'\) === 'tesbihat-simdi'\) return '\/tesbihat\?vakit=simdi'/);
   assert.match(readPublic('app-shell.html'), /get\('kitap'\) !== 'tesbihat-simdi'\) return;\s*window\.history\.replaceState\(window\.history\.state, '', '\/tesbihat\?vakit=simdi'\);/);
-  assert.doesNotMatch(readClient('features/tesbihat/tesbihat-shortcut.js'), /RoTaKipBookDownloads|book-download/);
-  assert.match(readClient('features/tesbihat/tesbihat-settings.js'), /const accepted = await ns\.confirmDialog\([\s\S]*?if \(accepted\) downloads\.start\(/);
-  assert.equal((readClient('features/tesbihat/tesbihat-settings.js').match(/downloads\.start\(/g) || []).length, 1);
+  assert.match(shortcutPicker, /accept\.addEventListener\('click', \(\) => \{\s*library\.hideSheet\(\);\s*downloads\.start\(/);
+  assert.equal((shortcutPicker.match(/downloads\.start\(/g) || []).length, 1);
   // 5te5 Namaz: kayıt girişli hesaba eşitlenir; Kitaplık'taki Tesbihat kitabı da aynı kuralla işaretler.
   assert.match(readClient('shared/account-sync.js'), /'rotakip:namaz': \{ remote: 'namaz'/);
   assert.match(readServer('modules/accounts/account.models.js'), /\bnamaz: \d+ \* 1024/);
@@ -927,6 +929,9 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(sheetStyles, /@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*body\.rk-sheet-open\s*\{\s*overflow: hidden;/);
   assert.equal(sheetStyles.match(/body\.rk-sheet-open/g).length, 1);
   assert.doesNotMatch(sheetStyles, /transition:[^;]*background/);
+  // Dokunulan kartın zemin geçişi panelle aynı anda çalışmaz; kapanış da yumuşak başlar.
+  assert.match(readClient('features/articles/books.css'), /@media \(hover: hover\) \{\s*\.library-collection \{\s*transition: background-color[^}]*\}\s*\.library-collection:hover \{/);
+  assert.match(sheetStyles, /--sheet-slide: 0\.32s cubic-bezier\(0\.4, 0, 0\.6, 1\)/);
   assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet, \{ stepBack: true \}\)/);
   assert.match(tools, /library\.trackSheet\(sheet\)/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);
@@ -949,7 +954,7 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   assert.match(articles, /if \(route\.view === 'books'\) return window\.RoTaKipLibraryBooks\.show\(this, options\);/);
   assert.doesNotMatch(books, /innerHTML/);
   assert.equal((fragment.match(/data-open-library-downloads/g) || []).length, 1);
-  assert.match(fragment, /id="libraryCollections"[^>]*><\/div>\s*<button[^>]*data-open-library-downloads aria-haspopup="dialog" hidden/);
+  assert.match(fragment, /id="libraryCollections"[^>]*><\/div>\s*<!--[^>]*-->\s*<div class="library-home-actions">\s*<button[^>]*data-open-book-shortcuts aria-haspopup="dialog" hidden>[\s\S]*?Kitap kısayolları<\/span>\s*<\/button>\s*<button[^>]*data-open-library-downloads aria-haspopup="dialog" hidden/);
   // Düğme ilk karede kayıtlı duruma göre çizilir; indirmeler sonradan öğrenilince sayfa boyu değişmez.
   assert.match(books, /if \(downloads\.isSupported\(\)\) \{\s*this\.renderDownloadsButton\(\{ animate: false \}\);/);
   assert.match(books, /if \(!downloads\.data\(\)\.ready \|\| !this\.books\.length\) return this\.downloadsButtonState\.complete;/);
@@ -1877,7 +1882,7 @@ test('Okumalar tüm grup bileşenlerini başlatır, Tesbihat yükleme animasyonu
   assert.match(routeConfig, /tesbihat:\s*\{ scripts:\s*\['tesbihat\.min\.js'\], styles:\s*\['tesbihat\.min\.css'\] \}/);
   assert.match(router, /tesbihat:\s*window\.RoTaKipTesbihatTab/);
   const buildAssets = fs.readFileSync(path.join(projectRoot, 'scripts', 'build-assets.js'), 'utf8');
-  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['\.\.\/\.\.\/shared\/bottom-sheet\.css', '\.\.\/\.\.\/shared\/arabic-marks\.css', 'tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'tesbihat-tools\.css', 'tesbihat-tool-page\.css', '\.\.\/\.\.\/shared\/prayer-log\.css', 'tesbihat-namaz\.css', 'tesbihat-zikirmatik\.css', 'tesbihat-kible\.css', 'tesbihat-imsakiye\.css', 'tesbihat-camiler\.css', 'tesbihat-dini-gunler\.css', 'tesbihat-kazalar\.css', 'tesbihat-asri-serifler\.css', 'location-picker\.css', 'tesbihat-reader\.css', 'tesbihat-settings\.css', 'tesbihat-battery\.css', '\.\.\/\.\.\/shared\/book-cover\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'\.\.\/\.\.\/shared\/bottom-sheet\.js',\s*'\.\.\/\.\.\/shared\/book-cover\.js',[\s\S]*?'\.\.\/\.\.\/shared\/arabic-marks\.js',[\s\S]*?'\.\.\/\.\.\/shared\/prayer-log\.js',[\s\S]*?'\.\.\/\.\.\/shared\/book-downloads\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-shortcut\.js',\s*'tesbihat-settings\.js',\s*'tesbihat-health\.js',\s*'tesbihat-battery\.js',\s*'tesbihat-zikirmatik\.js',\s*'tesbihat-kible-math\.js',\s*'tesbihat-kible\.js',\s*'tesbihat-imsakiye\.js',\s*'tesbihat-camiler\.js',\s*'tesbihat-dini-gunler-data\.js',\s*'tesbihat-dini-gunler\.js',\s*'tesbihat-kazalar-data\.js',\s*'tesbihat-kazalar\.js',\s*'tesbihat-namaz\.js',\s*'tesbihat-asri-serifler\.js',\s*'tesbihat-tab\.js'/);
+  assert.match(buildAssets, /tesbihat:\s*\{[\s\S]*?css:\s*\['\.\.\/\.\.\/shared\/bottom-sheet\.css', '\.\.\/\.\.\/shared\/arabic-marks\.css', 'tesbihat-base\.css', 'tesbihat-home\.css', 'tesbihat-daily\.css', 'tesbihat-tools\.css', 'tesbihat-tool-page\.css', '\.\.\/\.\.\/shared\/prayer-log\.css', 'tesbihat-namaz\.css', 'tesbihat-zikirmatik\.css', 'tesbihat-kible\.css', 'tesbihat-imsakiye\.css', 'tesbihat-camiler\.css', 'tesbihat-dini-gunler\.css', 'tesbihat-kazalar\.css', 'tesbihat-asri-serifler\.css', 'location-picker\.css', 'tesbihat-reader\.css', 'tesbihat-settings\.css', 'tesbihat-widgets\.css', 'tesbihat-battery\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\][\s\S]*?'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'\.\.\/\.\.\/shared\/bottom-sheet\.js',[\s\S]*?'\.\.\/\.\.\/shared\/arabic-marks\.js',[\s\S]*?'\.\.\/\.\.\/shared\/prayer-log\.js',\s*'tesbihat-utils\.js',\s*'tesbihat-store\.js',\s*'prayer-schedule\.js',\s*'tesbihat-home\.js',\s*'tesbihat-daily\.js',\s*'tesbihat-widgets\.js',\s*'location-picker\.js',\s*'tesbihat-reader\.js',\s*'tesbihat-settings\.js',\s*'tesbihat-health\.js',\s*'tesbihat-battery\.js',\s*'tesbihat-zikirmatik\.js',\s*'tesbihat-kible-math\.js',\s*'tesbihat-kible\.js',\s*'tesbihat-imsakiye\.js',\s*'tesbihat-camiler\.js',\s*'tesbihat-dini-gunler-data\.js',\s*'tesbihat-dini-gunler\.js',\s*'tesbihat-kazalar-data\.js',\s*'tesbihat-kazalar\.js',\s*'tesbihat-namaz\.js',\s*'tesbihat-asri-serifler\.js',\s*'tesbihat-tab\.js'/);
   assert.match(buildAssets, /'tefekkur-core\.js',\s*'\.\.\/\.\.\/shared\/quote-card\.js',\s*'\.\.\/\.\.\/shared\/share-studio\.js',\s*'tefekkur-share\.js'/);
   assert.match(buildAssets, /'tefekkur-ilahi\.css', 'tefekkur-kuran\.css', 'tefekkur-seri\.css', 'tefekkur-podcast\.css', '\.\.\/\.\.\/shared\/book-cover\.css', 'tefekkur-risale\.css', 'tefekkur-belgesel\.css', 'tefekkur-iman\.css', '\.\.\/articles\/book-glossary\.css', 'tefekkur-pencere\.css', 'tefekkur-canli\.css', 'tefekkur-anlik\.css', 'tefekkur-nur\.css', '\.\.\/\.\.\/shared\/share-studio\.css'\]/);
   // Paylaş düğmesi ayarlı görsel penceresini açar; pencere kendi çiziminden kopyalar, kaydeder ve paylaşır.

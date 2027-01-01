@@ -1,5 +1,5 @@
-// Kitabın ana ekran kısayolu (yalnız Android uygulaması): Tesbihat › Bildirimler › Kitap kısayolları ve Kitaplık'taki
-// kitap paneli kullanır. İki pakette de vardır, ikinci kopya kendini atlar. Uygulama tarafı BookShortcut.java.
+// Kitabın ana ekran kısayolu (yalnız Android uygulaması): Kitaplık › Kitap kısayolları (book-shortcut-picker.js) ve kitap
+// paneli (book-menu.js) kullanır. Uygulama tarafı BookShortcut.java.
 // İkon, listedeki kapağın (book-cover.*) kendisinden burada üretilir: ana ekranda listedekiyle aynı görünür, yeni kitap
 // ya da kapak değişikliği için uygulama güncellemesi gerekmez.
 (function () {
@@ -12,7 +12,7 @@
     const ICON_COVER_HEIGHT = 0.56;
     // Xiaomi/POCO ana ekranı bu tuvalin kenar payını kesmez, tamamını ikona sığdırır; kapak orada tuvalde büyük çizilir.
     const FULL_CANVAS_COVER_HEIGHT = 0.76;
-    // Listedeki kapağın ölçüsü (features/tesbihat/tesbihat-settings.css .tesbihat-shortcut-tile): 200×320'nin 0,3'ü.
+    // Listedeki kapağın ölçüsü (features/articles/book-shortcut-picker.css .library-shortcut-tile): 200×320'nin 0,3'ü.
     const COVER_SCALE = 0.3;
     const COVER_WIDTH = 200 * COVER_SCALE;
     const COVER_HEIGHT = 320 * COVER_SCALE;

@@ -176,11 +176,11 @@
     // Namaz vakti ana ekran aracı (mobile/…/PrayerWidget*.java). Eklentisi olmayan eski uygulama sürümlerinde
     // tanımlanmaz; çağıranlar `window.RoTaKipPrayerWidget?.` ile sorar.
     // - update: Tesbihat sayfası vakitleri yükleyince (prayer-schedule.js) seçili konum ve 31 günlük vakitler araca verilir.
-    // - status / pin: Tesbihat › Bildirimler panelindeki "Ana ekran aracı" bölümü (tesbihat-home.js).
+    // - status / pin: Tesbihat › Ana ekran araçları (tesbihat-widgets.js) ve Kitaplık › Kitap kısayolları (book-shortcut.js).
     // - statusBar / setStatusBar: "Bildirim çubuğu" ayarı (açık mı, tema: seffaf | beyaz | siyah).
     // - alerts / setAlert / previewSound / openExactAlarmSettings: vakit uyarıları ve kesin alarm izni.
     // - pickSound / removeSound: cihazdan uyarı sesi ekleme ve silme.
-    // status/statusBar/alerts Tesbihat › Bildirim ayarları sayfasında kullanılır (tesbihat-settings.js).
+    // statusBar/alerts Tesbihat › Bildirim ayarları sayfasında kullanılır (tesbihat-settings.js).
     const PrayerWidget = window.Capacitor?.isPluginAvailable?.('PrayerWidget') ? getPlugin('PrayerWidget') : null;
     if (PrayerWidget && typeof PrayerWidget.save === 'function') {
         window.RoTaKipPrayerWidget = {

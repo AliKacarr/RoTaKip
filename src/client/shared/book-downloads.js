@@ -2,7 +2,7 @@
 // saklar. Hedef bir kitap (slug) ya da koleksiyondur: 'kuran' | 'risale' | 'makaleler'. İndirme yalnız kullanıcı isteyince
 // başlar; internet yokken istenirse sıraya yazılır ve bağlantı gelince (ya da uygulama yeniden açılınca) iner. Süren
 // indirme de bitene kadar sırada durur: uygulama yarıda kapatılırsa sonraki açılışta kendiliğinden yeniden başlar.
-// Kitaplık (features/articles/) ve Tesbihat'taki kitap kısayolları paylaşır; ikinci kopya kendini atlar.
+// Kitaplık (features/articles/) kullanır.
 // Durum değişince window'da `rotakip:book-downloads` olayı yayılır.
 (function () {
     'use strict';

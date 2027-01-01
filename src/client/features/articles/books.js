@@ -39,6 +39,7 @@
     const bookMenu = window.RoTaKipBookMenu;
     const downloads = window.RoTaKipBookDownloads;
     const bookOffline = window.RoTaKipBookOffline;
+    const shortcutPicker = window.RoTaKipBookShortcutPicker;
     const KURAN_VIEWS = kuranPages.VIEWS;
     const MUSHAF_PAGE_COUNT = 604;
     // Bir okuma akışında (önceki ve sonraki sayfalarla) birlikte tutulan sure sayısı.
@@ -456,6 +457,9 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             this.articlesPanel?.addEventListener('click', event => manager.handlePageClick(event));
 
             this.offlineHint = bookOffline.createHint(this.readerSection);
+            // Kitap kısayollarını bilmeyen uygulama sürümünde ve web sitesinde düğme gizli kalır.
+            this.shortcutsButton = this.page.querySelector('[data-open-book-shortcuts]');
+            shortcutPicker.isSupported().then(supported => { this.shortcutsButton.hidden = !supported; });
             this.downloadsButton = this.page.querySelector('[data-open-library-downloads]');
             this.downloadsButtonState = { hide: false, complete: false, ...readJson(DOWNLOADS_BUTTON_KEY, {}) };
             if (downloads.isSupported()) {
@@ -552,7 +556,7 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 mark.appendChild(icon('fa-solid fa-book-open'));
                 const text = el('span', 'library-recent-text');
                 text.append(
-                    el('span', 'library-recent-title', 'Henüz okunan yok'),
+                    el('span', 'library-recent-title', 'Henüz okunan bir kitap yok'),
                     el('span', 'library-recent-time', 'Bir kitap ya da makale açtığınızda kaldığınız yer burada durur.')
                 );
                 empty.append(mark, text);
@@ -964,7 +968,8 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
             writeJson(DOWNLOADS_BUTTON_KEY, this.downloadsButtonState);
         }
 
-        // Sayfa açıkken görünürlük değişirse yükseklik birden değil, yumuşak geçişle değişir.
+        // Sayfa açıkken görünürlük değişirse yer birden değil, yumuşak geçişle açılıp kapanır: düğme tek başınaysa yüksekliği,
+        // solunda Kitap kısayolları varsa satırdaki payı (flexGrow) değişir.
         showDownloadsButton(visible, animate) {
             if (visible === this.downloadsButtonVisible) return;
             this.downloadsButtonVisible = visible;
@@ -976,9 +981,12 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
                 button.hidden = !visible;
                 return;
             }
-            const { height, minHeight, marginBottom, paddingTop, paddingBottom, borderTopWidth, borderBottomWidth } = getComputedStyle(button);
-            const open = { height, minHeight, marginBottom, paddingTop, paddingBottom, borderTopWidth, borderBottomWidth, opacity: 1 };
-            const closed = Object.fromEntries(Object.keys(open).map(key => [key, key === 'opacity' ? 0 : '0px']));
+            const styles = getComputedStyle(button);
+            const sizes = this.shortcutsButton.hidden
+                ? ['height', 'minHeight', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth']
+                : ['flexGrow', 'marginLeft', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'];
+            const open = { ...Object.fromEntries(sizes.map(key => [key, styles[key]])), opacity: 1 };
+            const closed = Object.fromEntries(Object.keys(open).map(key => [key, '0']));
             const motion = button.animate(visible ? [closed, open] : [open, closed], { duration: 300, easing: 'ease' });
             this.downloadsButtonMotion = motion;
             motion.onfinish = () => { button.hidden = !visible; };
@@ -2345,6 +2353,10 @@ const BOLD_MARKED = /\u00BD([^\u00BD\n]{1,200})\u00BD/gu;
 
         handleClick(event) {
             const target = event.target;
+            if (target.closest('[data-open-book-shortcuts]')) {
+                shortcutPicker.open(this);
+                return;
+            }
             if (target.closest('[data-open-library-downloads]')) {
                 this.openDownloads();
                 return;

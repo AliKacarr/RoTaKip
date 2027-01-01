@@ -12,6 +12,8 @@
   if (window.RoTaKipBottomSheet) return;
 
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  // Kapanış animasyonu (bottom-sheet.css --sheet-slide) bitince panel kaldırılır; pay, geç başlayan ilk kare içindir.
+  const CLOSE_MS = 380;
   const openSheets = [];
   let sheetSequence = 0;
 
@@ -133,7 +135,7 @@
       window.setTimeout(() => {
         backdrop.remove();
         if (!openSheets.length) document.body.classList.remove('rk-sheet-open');
-      }, 260);
+      }, CLOSE_MS);
       if (previousFocus && typeof previousFocus.focus === 'function' && previousFocus.isConnected) {
         previousFocus.focus({ preventScroll: true });
       }
@@ -345,7 +347,10 @@
       const shouldClose = drag.offset > Math.min(120, sheet.offsetHeight * 0.3) || (drag.offset > 30 && drag.velocity > 0.5);
       // Satır içi stiller kalkınca CSS geçişi panelin bulunduğu yerden kapanışa ya da geri yerine akar.
       resetDragStyles();
-      if (shouldClose) close();
+      if (shouldClose) {
+        backdrop.classList.add('is-flung');
+        close();
+      }
     };
     sheet.addEventListener('touchend', endDrag);
     sheet.addEventListener('touchcancel', endDrag);

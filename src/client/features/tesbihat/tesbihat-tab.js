@@ -161,6 +161,7 @@
         if (route.view === 'home') {
             ns.home.render();
             ns.daily.render();
+            ns.widgets.render();
         } else if (route.view === 'reader') await ns.reader.showReader(route.vakit, route.tur);
         // Aşr-ı Şerifler'de liste ile aşır arasında gezinmek aracı yeniden açmak sayılmaz.
         const sameTool = route.view === 'tool' && previousRoute.tool === route.tool && previousRoute.item !== route.item;
@@ -203,6 +204,7 @@
     async function initialize() {
         ns.home.init();
         ns.daily.init();
+        ns.widgets.init();
         ns.locationPicker.init();
         ns.reader.init();
         ns.namaz.init();
