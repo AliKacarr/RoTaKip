@@ -1,6 +1,10 @@
 /* Alttan açılan panel (bottom sheet) */
-body.rk-sheet-open {
-  overflow: hidden;
+/* Arkadaki sayfa yalnız fareli cihazlarda böyle kilitlenir. Kaydırmanın kapanması bütün sayfayı yeniden
+   çizdirir ve Android uygulamasında panel takılır; dokunmatikte kilidi bottom-sheet.js (lockTouch) kurar. */
+@media (hover: hover) and (pointer: fine) {
+  body.rk-sheet-open {
+    overflow: hidden;
+  }
 }
 
 .rk-sheet-backdrop {
@@ -11,12 +15,22 @@ body.rk-sheet-open {
   align-items: center;
   justify-content: center;
   padding: 24px 24px calc(24px + var(--keyboard-inset, 0px));
-  background: rgba(17, 20, 38, 0);
-  transition: background 0.25s ease;
 }
 
-.rk-sheet-backdrop.is-open {
-  background: rgb(17 20 38 / calc(48% * var(--sheet-dimming, 1)));
+/* Karartma ayrı bir katmandır ve yalnız opaklığı değişir: zemin rengi canlandırılırsa bütün ekran her karede
+   yeniden boyanır ve panel uygulamada takılarak kayar. Rengi değiştirmek için --sheet-backdrop kullanılır. */
+.rk-sheet-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sheet-backdrop, rgb(17 20 38 / 48%));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: opacity;
+}
+
+.rk-sheet-backdrop.is-open::before {
+  opacity: var(--sheet-dimming, 1);
 }
 
 .rk-sheet {
@@ -120,9 +134,10 @@ body.rk-sheet-open {
   opacity: 0;
 }
 
-/* Büyük içerik gizliyken yerleşir ve çizilir; sınıf kalkınca opaklıkla belirir (bottom-sheet.js reveal). */
-.rk-sheet.is-filling .rk-sheet-body {
-  opacity: 0;
+/* Büyük içerik gizliyken yerleşir ve çizilir; sınıf kalkınca opaklıkla belirir (bottom-sheet.js reveal).
+   Opaklık tam 0 değildir: tarayıcı 0 olan katmanı çizmez, iş belirmenin ilk karesine kalır. */
+.rk-sheet.is-ready.is-filling .rk-sheet-body {
+  opacity: 0.01;
   transition: none;
   will-change: opacity;
 }
@@ -155,8 +170,12 @@ body.rk-sheet-open {
        dış boy değişmediği sürece bottom-sheet.js'in boy geçişi devreye girmez. */
     padding-bottom: var(--keyboard-inset, 0px);
     border-radius: 22px 22px 0 0;
+    /* Panel yalnız kayar. Opaklık 0'dan başlarsa içeriği ancak kayarken çizilir, geniş gölge de bu çizimi
+       ağırlaştırır; Android WebView ilk çizim bitene kadar kareleri bekletir ve açılış takılır. */
+    box-shadow: none;
+    opacity: 1;
     transform: translateY(100%);
-    transition: opacity 0.25s ease, transform 0.25s ease, padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.25s ease, padding-bottom 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   html[data-keyboard-open] .rk-sheet {
@@ -193,7 +212,7 @@ body.app-shell-body > .rk-sheet-backdrop {
 @media (prefers-reduced-motion: reduce) {
   .rk-sheet,
   .rk-sheet-body,
-  .rk-sheet-backdrop {
+  .rk-sheet-backdrop::before {
     transition: none;
   }
 }

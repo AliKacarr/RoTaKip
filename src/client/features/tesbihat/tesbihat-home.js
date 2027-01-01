@@ -70,6 +70,7 @@
             times: document.querySelectorAll('#tesbihatTimes [data-period]'),
             timesPanel: document.getElementById('tesbihatTimesPanel'),
             timesDrawer: document.getElementById('tesbihatTimesDrawer'),
+            timesMore: document.getElementById('tesbihatTimesMore'),
             extraTimes: document.querySelectorAll('#tesbihatTimesMore [data-extra-time]'),
             timesToggle: document.getElementById('tesbihatTimesToggle')
         };
@@ -180,10 +181,48 @@
         });
     }
 
+    // Kayan çekmecenin animasyonları; yarıda yeniden basılırsa bulundukları yerden geri döner.
+    let timesMotion = null;
+
+    // Çekmecenin yüksekliği canlandırılmaz: düzen açılışta başta, kapanışta sonda bir kez değişir; aradaki
+    // kareler yalnız transform'dur (ana iş parçacığını ve sayfa düzenini beklemez).
     function toggleExtraTimes() {
-        const open = elements.timesPanel.classList.toggle('is-open');
-        elements.timesToggle.setAttribute('aria-expanded', String(open));
-        elements.timesToggle.querySelector('span').textContent = open ? 'Namaz vakitlerini gör' : 'Tüm vakitleri gör';
+        const { timesPanel: panel, timesDrawer: drawer, timesMore: more, timesToggle: toggle } = elements;
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.querySelector('span').textContent = open ? 'Namaz vakitlerini gör' : 'Tüm vakitleri gör';
+        if (timesMotion) {
+            timesMotion.forEach(animation => animation.reverse());
+            return;
+        }
+
+        panel.classList.add('is-open');
+        const distance = more.offsetHeight;
+        const page = document.scrollingElement;
+        // Sayfa sonundayken kapanışta kaydırma konumu da kısalır; kayma bununla çakışıp sıçramasın.
+        const clamps = !open && page.scrollTop > page.scrollHeight - page.clientHeight - distance;
+        if (!distance || clamps || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            panel.classList.toggle('is-open', open);
+            return;
+        }
+
+        const moving = [drawer, document.getElementById('footerRoot')];
+        for (let node = panel.nextElementSibling; node; node = node.nextElementSibling) moving.push(node);
+        const closed = { transform: `translateY(${-distance}px)` };
+        const opened = { transform: 'translateY(0)' };
+        panel.classList.add('is-moving');
+        const motion = moving.filter(Boolean).map(node => node.animate(
+            open ? [closed, opened] : [opened, closed],
+            { duration: 320, easing: 'ease', fill: 'both' }
+        ));
+        timesMotion = motion;
+        motion[0].onfinish = () => {
+            // Son düzen ile kaymanın kalkması aynı karede olur.
+            panel.classList.toggle('is-open', toggle.getAttribute('aria-expanded') === 'true');
+            panel.classList.remove('is-moving');
+            motion.forEach(animation => animation.cancel());
+            timesMotion = null;
+        };
     }
 
     function renderStatus(snapshot) {

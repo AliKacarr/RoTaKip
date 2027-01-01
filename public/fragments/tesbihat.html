@@ -70,9 +70,9 @@
           <span class="tesbihat-times-value">--:--</span>
         </li>
       </ol>
-      <div id="tesbihatTimesDrawer" class="tesbihat-times-drawer" hidden>
-        <div id="tesbihatTimesMore" class="tesbihat-times-more">
-          <div class="tesbihat-times-more-body">
+      <div class="tesbihat-times-slot">
+        <div id="tesbihatTimesDrawer" class="tesbihat-times-drawer" hidden>
+          <div id="tesbihatTimesMore" class="tesbihat-times-more">
             <ul class="tesbihat-times-extra" aria-label="Nafile ve gece vakitleri">
               <li><span>İşrak</span><strong data-extra-time="israk"></strong></li>
               <li><span>Duha</span><strong data-extra-time="duha"></strong></li>
@@ -88,10 +88,10 @@
               <li><span>Akşam</span><strong data-extra-time="kerahatAksam"></strong></li>
             </ul>
           </div>
+          <button type="button" id="tesbihatTimesToggle" class="tesbihat-times-toggle" aria-expanded="false" aria-controls="tesbihatTimesMore">
+            <span>Tüm vakitleri gör</span> <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+          </button>
         </div>
-        <button type="button" id="tesbihatTimesToggle" class="tesbihat-times-toggle" aria-expanded="false" aria-controls="tesbihatTimesMore">
-          <span>Tüm vakitleri gör</span> <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
-        </button>
       </div>
     </div>
 

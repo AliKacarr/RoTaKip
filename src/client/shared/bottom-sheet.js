@@ -129,8 +129,11 @@
       if (resizeObserver) resizeObserver.disconnect();
       if (contentObserver) contentObserver.disconnect();
       backdrop.classList.remove('is-open');
-      if (!openSheets.length) document.body.classList.remove('rk-sheet-open');
-      window.setTimeout(() => backdrop.remove(), 260);
+      // Body sınıfı bütün sayfanın stilini yeniden hesaplatır; kapanış animasyonu bitince kaldırılır.
+      window.setTimeout(() => {
+        backdrop.remove();
+        if (!openSheets.length) document.body.classList.remove('rk-sheet-open');
+      }, 260);
       if (previousFocus && typeof previousFocus.focus === 'function' && previousFocus.isConnected) {
         previousFocus.focus({ preventScroll: true });
       }
@@ -234,6 +237,28 @@
         sheet.addEventListener('transitionend', onEnd);
       });
       resizeObserver.observe(sheet);
+    }
+
+    // Dokunmatikte arkadaki sayfa kaymasın: panelde kaydırılabilir bir yere dokunulmadıysa hareket yutulur.
+    // Kaydırılabilir yerlerde sınırı aşan hareket sayfaya geçmez (.rk-sheet-body overscroll-behavior).
+    let lockTouch = false;
+    backdrop.addEventListener('touchstart', event => {
+      lockTouch = event.touches.length === 1 && !canScrollInside(event.target);
+    }, { passive: true });
+    backdrop.addEventListener('touchmove', event => {
+      if (lockTouch && event.cancelable) event.preventDefault();
+    }, { passive: false });
+
+    function canScrollInside(target) {
+      if (!(target instanceof Element) || target.closest('input[type="range"]')) return true;
+      for (let node = target; node && node !== backdrop; node = node.parentElement) {
+        const tall = node.scrollHeight > node.clientHeight;
+        const wide = node.scrollWidth > node.clientWidth;
+        if (!tall && !wide) continue;
+        const { overflowX, overflowY } = window.getComputedStyle(node);
+        if ((tall && /auto|scroll/.test(overflowY)) || (wide && /auto|scroll/.test(overflowX))) return true;
+      }
+      return false;
     }
 
     closeButton.addEventListener('click', close);

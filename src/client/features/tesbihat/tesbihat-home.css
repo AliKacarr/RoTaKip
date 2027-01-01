@@ -214,9 +214,20 @@
     font-weight: 700;
 }
 
-/* Kartın altından çıkan çekmece: kapalıyken yalnız düğmesi görünür, açılınca aşağı doğru uzar. */
+/* Kartın altından çıkan çekmece: kapalıyken yalnız düğmesi görünür, açılınca kartın arkasından aşağı kayar.
+   Yükseklik canlandırılmaz (her karede bütün sayfa yeniden yerleşir, uygulamada takılır): düzen bir kerede
+   değişir, çekmece ve altındaki bölümler yalnız transform ile kayar (tesbihat-home.js toggleExtraTimes). */
+.tesbihat-page .tesbihat-times-slot {
+    margin-top: calc(var(--times-radius) * -1);
+    padding: 0 var(--times-inset);
+}
+
+/* Kayarken çekmecenin kartın üstünden taşan kısmı görünmesin. */
+.tesbihat-page .tesbihat-times-panel.is-moving .tesbihat-times-slot {
+    overflow: hidden;
+}
+
 .tesbihat-page .tesbihat-times-drawer {
-    margin: calc(var(--times-radius) * -1) var(--times-inset) 0;
     padding-top: var(--times-radius);
     border: 1.5px solid #c9daf5;
     border-top: 0;
@@ -229,21 +240,12 @@
 }
 
 .tesbihat-page .tesbihat-times-more {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    transition: grid-template-rows 0.32s ease, visibility 0.32s;
+    display: none;
+    text-align: center;
 }
 
 .tesbihat-page .tesbihat-times-panel.is-open .tesbihat-times-more {
-    grid-template-rows: 1fr;
-    visibility: visible;
-}
-
-.tesbihat-page .tesbihat-times-more-body {
-    min-height: 0;
-    overflow: hidden;
-    text-align: center;
+    display: block;
 }
 
 .tesbihat-page .tesbihat-times-extra {
@@ -319,7 +321,7 @@
     transition: transform 0.32s ease;
 }
 
-.tesbihat-page .tesbihat-times-panel.is-open .tesbihat-times-toggle i {
+.tesbihat-page .tesbihat-times-toggle[aria-expanded="true"] i {
     transform: rotate(180deg);
 }
 
@@ -329,13 +331,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tesbihat-page .tesbihat-times-more,
     .tesbihat-page .tesbihat-times-toggle i {
         transition: none;
     }
 }
 
 @media (max-width: 768px) {
+    /* Çekmeceyle birlikte kayan bölümler baştan ayrı katmandır: Android WebView ilk kez katman olan büyük
+       bir bölümü çizerken animasyonu bekletir. */
+    .tesbihat-page .tesbihat-times-drawer,
+    .tesbihat-page .tesbihat-times-panel ~ * {
+        will-change: transform;
+    }
+
     .tesbihat-page .tesbihat-hero {
         padding: 16px 16px 14px;
         border-radius: 16px;

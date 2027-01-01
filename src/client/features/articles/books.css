@@ -544,6 +544,12 @@ html[data-keyboard-open] .library-collection-sheet {
   display: none;
 }
 
+/* Ekranda görünmeyen kutucuklar kaydırılana kadar yerleştirilmez ve çizilmez; panel açılırken takılmaz. */
+.library-collection-sheet .library-tile-grid > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 132px;
+}
+
 /* Kitap kutucukları: iki sütun; solda kapak, sağda ad (ve varsa kaldığı yer). */
 .library-tile-grid {
   display: grid;
@@ -1214,12 +1220,9 @@ body.app-shell-body > .app-shell-container:has(#tabContent > .tab-view-library .
 }
 
 .book-footnote-backdrop.rk-sheet-backdrop {
+  --sheet-backdrop: rgb(0 0 0 / 30%);
   align-items: flex-start;
   padding-top: 0;
-}
-
-.book-footnote-backdrop.rk-sheet-backdrop.is-open {
-  background: rgb(0 0 0 / calc(30% * var(--sheet-dimming, 1)));
 }
 
 .book-footnote-sheet.rk-sheet {

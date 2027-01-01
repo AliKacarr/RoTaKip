@@ -572,6 +572,7 @@ test('global fragmentler grup içeriği taşımaz', () => {
   // Altındaki çekmece nafile, gece ve kerahat vakitlerini açar; içinde bulunulan vakit zemin/çerçeve almaz.
   assert.match(tesbihatTools, /id="tesbihatTimes"[\s\S]*?id="tesbihatTimesDrawer"[^>]*hidden>[\s\S]*?data-extra-time="israk"[\s\S]*?data-extra-time="seher"[\s\S]*?data-extra-time="kerahatAksam"[\s\S]*?id="tesbihatTimesToggle"[^>]*aria-expanded="false" aria-controls="tesbihatTimesMore"/);
   assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /\.tesbihat-times-item\.is-current[^{]*\{[^}]*(?:background|border)/s);
+  assert.doesNotMatch(readClient('features/tesbihat/tesbihat-home.css'), /transition:[^;]*(?:grid-template-rows|height)/);
   assert.match(tesbihatTools, /id="tesbihatTimes"[\s\S]*?class="tesbihat-tools"[\s\S]*?>Camiler<small>[\s\S]*?id="tesbihatDaily"/);
   assert.match(tesbihatTools, /<div class="tesbihat-view tesbihat-tool-page" data-view="tool" hidden>/);
   assert.deepEqual(
@@ -921,6 +922,11 @@ test('Kitaplık: koleksiyon kartları, alttan paneller ve kaldığı yerden aç�
   // Kitaplar gizliyken yerleşir, belirme ondan sonra başlar; yoksa kare atlar ve panel titrer gibi görünür.
   assert.match(books, /sheet\.reveal\(\(\) => sheet\.body\.replaceChildren\(books\.length/);
   assert.match(readClient('shared/bottom-sheet.js'), /reveal\(\(\) => options\.onOpened\(api\)\)/);
+  // Panel animasyonu Android WebView'da takılmasın: dokunmatikte sayfa overflow ile kilitlenmez, zemin rengi canlandırılmaz.
+  const sheetStyles = readClient('shared/bottom-sheet.css');
+  assert.match(sheetStyles, /@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*body\.rk-sheet-open\s*\{\s*overflow: hidden;/);
+  assert.equal(sheetStyles.match(/body\.rk-sheet-open/g).length, 1);
+  assert.doesNotMatch(sheetStyles, /transition:[^;]*background/);
   assert.match(books, /window\.RoTaKipBottomSheet\.open\(\{\s*\.\.\.options,\s*onClose: \(\) => this\.hideSheet\(sheet, \{ stepBack: true \}\)/);
   assert.match(tools, /library\.trackSheet\(sheet\)/);
   assert.match(books, /this\.articlesPanel\?\.addEventListener\('click', event => manager\.handlePageClick\(event\)\);/);
