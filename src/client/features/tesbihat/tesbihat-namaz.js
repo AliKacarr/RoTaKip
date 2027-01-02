@@ -11,12 +11,24 @@
     ];
     const RING_RADIUS = 15.5;
     const RING_GAP = 9;
+    // Sekmenin belirmesi (tesbihat-base.css) bitsin ve boş halka bir an görülsün; yoksa ilk yay belirirken dolup gider.
+    const FILL_DELAY_MS = 250;
+    // Bir yayın dolma süresi (MARK_ARC_MS kadar; tesbihat-namaz.css ile aynı) ve sıradakine geçerken boşlukta duraksama. Yayların yuvarlak uçları
+    // boşluğa taştığından görünen boşluk 8° kadardır (yay 54°); 65 ms, dolum onu da aynı hızla geçiyormuş gibi gösterir.
+    const FILL_ARC_MS = 450;
+    const FILL_GAP_MS = 65;
+    // Sonradan işaretlenen vaktin yayının dolma süresi (tesbihat-namaz.css `transition`).
+    const MARK_ARC_MS = 450;
 
     const weekdayFormatter = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', weekday: 'short' });
     const dayFormatter = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
     const dateOf = dateKey => new Date(`${dateKey}T00:00:00Z`);
 
     let button = null;
+    // Sayfanın ilk görünüşünde dolu yaylar birer birer dolar (tesbihat-namaz.css `is-filling`); sekme gizliyken ya da yükleyici
+    // açıkken başlamaz. Sayı sonradan da gelebilir (vakitler yüklenince imsaktan önce gün düne döner, hesaptan kayıt iner):
+    // dolum bitene ya da kişi paneli açana kadar giriş sayılır. Ondan sonra işaretlenen vakit beklemeden dolar.
+    let entering = true;
     let panel = null; // { body, close, dateKey, changed: az önce dokunulan vakit (yalnız o çizimde efekt alır) }
 
     // Şu anki namaz günü ve bugünün vakitleri. İmsaktan önce gün dündür; o günün saatleri elde olmadığından yazılmaz.
@@ -28,16 +40,16 @@
     }
 
     // ---------- Halka ----------
-    // Her vakit bir yay: sabah en üstten başlar, saat yönünde gider. Boş yayların üstünde yeşilleri durur.
+    // Beş yay, en üstten saat yönünde. Yay belli bir vakti göstermez: kılınan sayısı kadarı baştan dolar. Boş yayların üstünde yeşilleri durur.
     function ringSvg() {
         const step = 360 / log.PRAYERS.length;
         const point = angle => {
             const radians = (angle - 90) * Math.PI / 180;
             return `${(18 + RING_RADIUS * Math.cos(radians)).toFixed(2)} ${(18 + RING_RADIUS * Math.sin(radians)).toFixed(2)}`;
         };
-        const arcs = log.PRAYERS.map(({ key }, index) => {
+        const arcs = log.PRAYERS.map((_prayer, index) => {
             const arc = `d="M${point(index * step + RING_GAP)} A${RING_RADIUS} ${RING_RADIUS} 0 0 1 ${point((index + 1) * step - RING_GAP)}"`;
-            return `<path ${arc}/><path class="tesbihat-namaz-arc" data-arc="${key}" pathLength="1" ${arc}/>`;
+            return `<path ${arc}/><path class="tesbihat-namaz-arc" pathLength="1" style="animation-delay:${FILL_DELAY_MS + index * (FILL_ARC_MS + FILL_GAP_MS)}ms" ${arc}/>`;
         }).join('');
         return `<svg viewBox="0 0 36 36" focusable="false" aria-hidden="true">${arcs}</svg>`;
     }
@@ -45,21 +57,33 @@
     // Halka bir kez çizilir, sonra yalnız yayların sınıfı değişir: yeşil dolarak gelir, boşalarak gider (tesbihat-namaz.css).
     function drawRing(ring, state, dateKey) {
         if (!ring.firstElementChild) ring.innerHTML = `${ringSvg()}<b></b>`;
-        log.PRAYERS.forEach(({ key }) => {
-            ring.querySelector(`[data-arc="${key}"]`).classList.toggle('is-prayed', log.isPrayed(log.markOf(state, dateKey, key)));
-        });
         const count = log.countDay(state, dateKey);
         if (ring.dataset.count === String(count)) return;
+        // Birden çok vakit aynı anda gelirse (hesaptan inen kayıt) yaylar yine birbirini bekler.
+        const previous = Number(ring.dataset.count ?? count);
+        ring.querySelectorAll('.tesbihat-namaz-arc').forEach((arc, index) => {
+            arc.style.transitionDelay = index > previous && index < count ? `${(index - previous) * MARK_ARC_MS}ms` : '';
+            arc.classList.toggle('is-prayed', index < count);
+        });
         ring.dataset.count = count;
         ring.lastElementChild.outerHTML = count === log.PRAYERS.length ? '<span class="fa-solid fa-check"></span>' : `<b>${count}</b>`;
+    }
+
+    function endEntrance() {
+        entering = false;
+        button.classList.remove('is-filling');
     }
 
     function renderButton() {
         if (!button) return;
         const state = log.load();
         const { dateKey } = today();
+        const count = log.countDay(state, dateKey);
+        button.classList.toggle('is-filling', entering && count > 0);
         drawRing(button.querySelector('.tesbihat-namaz-ring'), state, dateKey);
-        const label = `5te5 Namaz: bugün ${log.countDay(state, dateKey)}/${log.PRAYERS.length} vakit`;
+        // Yazı yalnız bugün hiç vakit işaretlenmemişken durur (shared/page-header.js).
+        if (count && !button.classList.contains('is-collapsing')) button.classList.remove('is-labeled');
+        const label = `5te5 Namaz: bugün ${count}/${log.PRAYERS.length} vakit`;
         button.setAttribute('aria-label', label);
         button.title = label;
     }
@@ -184,6 +208,7 @@
 
     function open() {
         if (panel) return;
+        endEntrance();
         const { dateKey } = today();
         ns.openSheet({
             title: '5te5 Namaz',
@@ -216,6 +241,9 @@
             // Vakit girince düğme (imsakta yeni gün) ve açık panel yenilenir.
             ns.schedule.subscribe((reason, detail) => {
                 if (reason === 'times' || detail.periodChanged) refresh();
+            });
+            button.addEventListener('animationend', event => {
+                if (event.target === [...button.querySelectorAll('.tesbihat-namaz-arc.is-prayed')].at(-1)) endEntrance();
             });
             renderButton();
         },

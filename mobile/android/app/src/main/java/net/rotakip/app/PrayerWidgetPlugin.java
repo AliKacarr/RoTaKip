@@ -144,17 +144,85 @@ public class PrayerWidgetPlugin extends Plugin {
         if (HabitWidgetData.setAccount(getContext(), call.getString("accountId"))) {
             HabitWidgetRenderer.refreshInBackground(getContext(), null, null);
         }
+        // Uygulama her açılışta hesabı bildirir: telefonun sildiği hatırlatma alarmı da burada yeniden kurulur.
+        HabitReminders.schedule(getContext());
         call.resolve();
     }
 
-    // { groupId? }: uygulamada çetele kaydedildi; o grubu gösteren araç sunucudan tazelenir.
+    // { groupId? }: uygulamada çetele kaydedildi; o grubu gösteren araç ve hatırlatma sunucudan tazelenir.
     @PluginMethod
     public void habitRefresh(PluginCall call) {
-        if (HabitWidgetRenderer.widgetIds(getContext()).length > 0) {
+        if (!HabitWidgetRenderer.groups(getContext()).isEmpty()) {
             String groupId = call.getString("groupId");
             HabitWidgetRenderer.refreshInBackground(getContext(), null, groupId == null || groupId.isEmpty() ? null : groupId);
         }
         call.resolve();
+    }
+
+    // → { groups: { <groupId>: { time, text } } (açık olanlar), exact, canNotify, reason? }.
+    @PluginMethod
+    public void habitReminders(PluginCall call) {
+        call.resolve(remindersResult(null));
+    }
+
+    // { groupId, groupName?, enabled, time: "21:00", text } → habitReminders biçimi. Açarken izin yoksa istenir;
+    // verilmezse kaydedilmez ve reason: "permission" döner.
+    @PluginMethod
+    public void setHabitReminder(PluginCall call) {
+        String groupId = call.getString("groupId");
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled"));
+        if (!HabitReminders.isValidGroup(groupId) || (enabled && !HabitReminders.isValidTime(call.getString("time")))) {
+            call.reject("Geçersiz hatırlatma");
+            return;
+        }
+        if (!enabled) {
+            HabitReminders.remove(getContext(), groupId);
+            call.resolve(remindersResult(null));
+            return;
+        }
+        if (needsNotificationPermission()) {
+            requestPermissionForAlias(NOTIFICATIONS, call, "notificationPermissionResult");
+            return;
+        }
+        applyHabitReminder(call);
+    }
+
+    private void applyHabitReminder(PluginCall call) {
+        if (!PrayerStatusBar.canNotify(getContext())) {
+            call.resolve(remindersResult("permission"));
+            return;
+        }
+        String groupId = call.getString("groupId");
+        HabitReminders.set(getContext(), groupId, call.getString("groupName"), call.getString("time"), call.getString("text"));
+        // Oturum elimizdeyken grubun anahtarı alınır ve günün durumu çekilir: hatırlatma anında internet olmayabilir.
+        HabitWidgetRenderer.refreshInBackground(getContext(), null, groupId);
+        call.resolve(remindersResult(null));
+    }
+
+    // { groups: { <groupId>: { time, text } } }: saat ve metin hesaba eşitlenir (account-sync.js). Başka cihazda
+    // değiştirilenler yalnız bu telefonda zaten açık olan hatırlatmalara uygulanır.
+    @PluginMethod
+    public void syncHabitReminders(PluginCall call) {
+        JSObject groups = call.getObject("groups", new JSObject());
+        org.json.JSONObject current = HabitReminders.list(getContext());
+        for (String groupId : HabitReminders.groups(getContext())) {
+            org.json.JSONObject next = groups.optJSONObject(groupId);
+            org.json.JSONObject previous = current.optJSONObject(groupId);
+            if (next == null || previous == null || !HabitReminders.isValidTime(next.optString("time"))) continue;
+            if (next.optString("time").equals(previous.optString("time"))
+                && next.optString("text").trim().equals(previous.optString("text"))) continue;
+            HabitReminders.set(getContext(), groupId, null, next.optString("time"), next.optString("text"));
+        }
+        call.resolve();
+    }
+
+    private JSObject remindersResult(String reason) {
+        JSObject result = new JSObject();
+        result.put("groups", HabitReminders.list(getContext()));
+        result.put("exact", PrayerWidgetRenderer.canScheduleExact(getContext()));
+        result.put("canNotify", PrayerStatusBar.canNotify(getContext()));
+        if (reason != null) result.put("reason", reason);
+        return result;
     }
 
     // → { state: JSON metni | null (hiç yazılmamış), fromApp }. state null ise site kendi kaydını yazar;
@@ -208,13 +276,18 @@ public class PrayerWidgetPlugin extends Plugin {
         return Build.VERSION.SDK_INT >= 33 && getPermissionState(NOTIFICATIONS) != PermissionState.GRANTED;
     }
 
-    // setStatusBar ve setAlert açarken izin istendiyse buraya döner.
+    // setStatusBar, setAlert ve setHabitReminder açarken izin istendiyse buraya döner.
     @PermissionCallback
     private void notificationPermissionResult(PluginCall call) {
         boolean granted = getPermissionState(NOTIFICATIONS) == PermissionState.GRANTED;
         if ("setAlert".equals(call.getMethodName())) {
             if (granted) applyAlert(call);
             else call.resolve(alertsResult("permission"));
+            return;
+        }
+        if ("setHabitReminder".equals(call.getMethodName())) {
+            if (granted) applyHabitReminder(call);
+            else call.resolve(remindersResult("permission"));
             return;
         }
         if (granted) enableStatusBar(call);
@@ -434,6 +507,7 @@ public class PrayerWidgetPlugin extends Plugin {
     @PluginMethod
     public void health(PluginCall call) {
         PrayerAlerts.schedule(getContext());
+        HabitReminders.schedule(getContext());
         try {
             call.resolve(JSObject.fromJSONObject(NotificationHealth.check(getContext())));
         } catch (Exception error) {

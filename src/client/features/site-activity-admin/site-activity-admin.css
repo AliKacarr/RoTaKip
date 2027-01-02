@@ -5,6 +5,7 @@
 
 /* Bağımsız site etkinlik yönetimi sayfası; ana shell paketlerine dahil değildir. */
 body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
     background-image: url('/images/arkaplan.webp');
     background-size: cover;
     background-position: center;

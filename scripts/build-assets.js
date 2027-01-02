@@ -36,8 +36,8 @@ const bundles = {
   },
   'site-activity-admin': {
     sourceRoot: clientSourcePath,
-    css: ['features/site-activity-admin/site-activity-admin.css', 'features/activity-logs/log-skeleton.css'],
-    js: ['features/activity-logs/log-skeleton.js', 'features/site-activity-admin/site-activity-admin.js'],
+    css: ['features/site-activity-admin/site-activity-admin.css', 'features/site-activity-admin/admin-overview.css', 'features/activity-logs/log-skeleton.css'],
+    js: ['features/activity-logs/log-skeleton.js', 'features/site-activity-admin/admin-overview.js', 'features/site-activity-admin/site-activity-admin.js'],
     html: ['admin.html']
   },
   shell: {
@@ -89,6 +89,7 @@ const bundles = {
       'features/readings/cetele.css',
       'shared/spark-labels.css',
       'features/readings/okumalar-announcements.css',
+      'features/readings/okumalar-reminder.css',
       'features/daily-gift/daily-gift.css',
       // Footer yalnızca grup sayfasında gösterilir.
       'shared/footer.css'
@@ -106,6 +107,7 @@ const bundles = {
       'features/readings/okumalar-celebration.js',
       'features/readings/okumalar-today.js',
       'features/readings/okumalar-announcements.js',
+      'features/readings/okumalar-reminder.js',
       'features/readings/okumalar-tab.js'
     ]
   },

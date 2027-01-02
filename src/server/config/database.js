@@ -48,6 +48,21 @@ function isDatabaseConnected() {
   return mongoose.connection.readyState === 1;
 }
 
+const SYSTEM_DATABASES = new Set(['admin', 'config', 'local']);
+
+// Kümedeki her veritabanının koleksiyon sayısı ve kapladığı yer (Atlas'ın ücretsiz kümede saydığı gibi
+// sıkıştırılmamış veri + dizin). Atlas sınırları veritabanına değil kümenin toplamına uygulanır.
+async function getDatabaseUsage() {
+  const client = mongoose.connection.getClient();
+  const { databases } = await client.db().admin().listDatabases({ nameOnly: true });
+  return Promise.all(databases
+    .filter(({ name }) => !SYSTEM_DATABASES.has(name))
+    .map(async ({ name }) => {
+      const stats = await client.db(name).stats();
+      return { name, collections: stats.collections, bytes: stats.dataSize + stats.indexSize };
+    }));
+}
+
 async function closeDatabase() {
   if (mongoose.connection.readyState === 0) return;
   await mongoose.connection.close();
@@ -57,6 +72,7 @@ async function closeDatabase() {
 module.exports = {
   closeDatabase,
   connectDatabase,
+  getDatabaseUsage,
   isDatabaseConnected,
   mongooseOptions,
   registerDatabaseLifecycle

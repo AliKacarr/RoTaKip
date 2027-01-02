@@ -12,12 +12,14 @@ const {
 const {
   app,
   closeAppResources,
+  errorLogService,
   getRandomVecizeForPush,
   initializeDatabaseIndexes,
   initializeDropbox,
   refreshDropboxToken,
   refreshPodcast,
-  sendOneSignalNotification
+  sendOneSignalNotification,
+  trackJob
 } = require('./app');
 
 let activeServer = null;
@@ -49,6 +51,7 @@ function stopServer() {
       failures.push(error);
     }
 
+    await errorLogService.close();
     const resourceResults = await Promise.allSettled([
       closeAppResources(),
       closeDatabase()
@@ -89,17 +92,21 @@ async function startServer(options = {}) {
   const host = options.host || '0.0.0.0';
 
   registerShutdown();
+  // Geliştirme ortamı canlıyla aynı veritabanını kullanabilir; yerel hatalar ve işler canlı kayıtlara karışmasın.
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const track = isDevelopment ? (_name, task) => task : trackJob;
+  if (!isDevelopment) errorLogService.install();
   await connectDatabase();
   await initializeDatabaseIndexes();
   const dropboxInitialization = initializeDropbox();
   dropboxInitialization.catch(error => {
     console.error('Dropbox başlatılamadı:', error);
   });
-  scheduleTokenRefresh(refreshDropboxToken);
-  schedulePodcastRefresh(refreshPodcast);
+  scheduleTokenRefresh(track('dropbox-token', refreshDropboxToken));
+  schedulePodcastRefresh(track('podcast', refreshPodcast));
   scheduleDailyNotifications({
     getRandomNotification: getRandomVecizeForPush,
-    sendNotification: sendOneSignalNotification
+    sendNotification: track('daily-notification', sendOneSignalNotification)
   });
 
   const server = app.listen(port, host);

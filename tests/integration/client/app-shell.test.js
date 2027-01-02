@@ -324,7 +324,7 @@ test('asset manifesti shell ve sekme paketlerini ayrı tutar', () => {
   assert.match(okumalarBundle, /daily-gift\.css/);
   assert.match(okumalarBundle, /daily-gift\.js/);
   // Bölüm yöneticisi en sonda yüklenir; Ben ve kutlama ondan önce hazırdır.
-  assert.match(okumalarBundle, /'shared\/bottom-sheet\.js'[\s\S]*?'features\/readings\/okumalar-core\.js'[\s\S]*?'features\/readings\/cetele-store\.js'[\s\S]*?'features\/readings\/okumalar-celebration\.js',\s*'features\/readings\/okumalar-today\.js',\s*'features\/readings\/okumalar-announcements\.js',\s*'features\/readings\/okumalar-tab\.js'\s*\]/);
+  assert.match(okumalarBundle, /'shared\/bottom-sheet\.js'[\s\S]*?'features\/readings\/okumalar-core\.js'[\s\S]*?'features\/readings\/cetele-store\.js'[\s\S]*?'features\/readings\/okumalar-celebration\.js',\s*'features\/readings\/okumalar-today\.js',\s*'features\/readings\/okumalar-announcements\.js',\s*'features\/readings\/okumalar-reminder\.js',\s*'features\/readings\/okumalar-tab\.js'\s*\]/);
   assert.doesNotMatch(okumalarBundle, /group-management\.js/);
   assert.doesNotMatch(okumalarBundle, /group-management\.css/);
   assert.match(managementBundle, /group-management\.js/);
@@ -468,7 +468,7 @@ test('Okumalar haftalık ve analiz bileşenlerini birleştirir, Tesbihat namaz v
   assert.doesNotMatch(tesbihatReader, /tesbihat-ring-reset/);
   // Eski vakit satırları kalktı; vakitler #tesbihatTimes panelindedir.
   assert.doesNotMatch(tesbihat + readClient('features/tesbihat/tesbihat-home.js') + readClient('features/tesbihat/tesbihat-home.css'), /tesbihat-prayer-|tesbihatPrayerList/);
-  assert.doesNotMatch(tesbihat.slice(0, tesbihat.indexOf('tesbihat-tool-page')), /tesbihat-hero-art|<svg/);
+  assert.doesNotMatch(tesbihat.slice(0, tesbihat.indexOf('tesbihat-tool-page')), /tesbihat-hero-art|<svg(?! class="tesbihat-namaz-dashes")/);
   assert.match(tesbihatReader, /matchMedia\('\(pointer: coarse\)'\)/);
   assert.match(readClient('features/tesbihat/tesbihat-utils.js'), /ns\.confirmDialog[\s\S]*?role="alertdialog"[\s\S]*?document\.body\.appendChild\(backdrop\)/);
   assert.doesNotMatch(tesbihat, /<select|tesbihat-preparation|çok yakında/);
@@ -508,13 +508,15 @@ test('Tesbihat, Tefekkür ve Kitaplık ana sayfaları ortak sayfa başlığıyla
     assert.match(content, new RegExp(`data-view="home"[^>]*>\\s*<header class="app-page-header">\\s*<button type="button" class="app-page-header-menu" data-app-menu-open[^>]*aria-controls="appMenu"[\\s\\S]*?fa-bars[\\s\\S]*?<h2 class="app-page-header-title">${title}</h2>\\s*<div class="app-page-header-actions">`), file);
   });
   // Sağdaki düğmeler: 5te5 Namaz, anlık tefekkür ve Kitaplık'ta Tefeül.
-  // Son ikisinin görünüp ikona toplanan yazısı vardır; düğmeye bir kez basılınca bir daha gösterilmez (shared/page-header.js).
-  // 5te5 Namaz halkasının yazısı yoktur; toplanma efekti de olmaz.
-  assert.match(readPublic('fragments/tesbihat.html'), /<button type="button" id="tesbihatNamazButton"(?![^>]*data-header-hint)[^>]*aria-label="5te5 Namaz"[^>]*>\s*<i class="tesbihat-namaz-ring" aria-hidden="true"><\/i>\s*<\/button>/);
+  // Üçünün de görünüp toplanan yazısı vardır; Tefeül'de düğmeye bir kez basılınca,
+  // anlık tefekkürde günün hediyesi açılınca, 5te5 Namaz'da bir vakit işaretlenince (o gün) gösterilmez (shared/page-header.js).
+  // 5te5 Namaz'ın kesik çizgili hapı küçülerek halkaya döner.
+  assert.match(readPublic('fragments/tesbihat.html'), /<button type="button" id="tesbihatNamazButton"[^>]*data-header-hint="tesbihat-namaz"[^>]*aria-label="5te5 Namaz"[^>]*>\s*<svg class="tesbihat-namaz-dashes"[^>]*><rect data-header-dashes[^>]*pathLength="5"\/><\/svg>\s*<i class="tesbihat-namaz-ring" aria-hidden="true"><\/i>\s*<span class="app-page-header-action-label" aria-hidden="true">5te5 Namaz<\/span>\s*<\/button>/);
   assert.match(readPublic('fragments/tefekkur.html'), /id="tefekkurDailyButton" class="app-page-header-action" data-anlik-tefekkur data-header-hint="tefekkur-anlik"[\s\S]*?fa-solid fa-gift[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Anlık tefekkür</);
   assert.match(readPublic('fragments/library.html'), /id="articlesTefeulButton" class="app-page-header-action" data-library-tefeul data-header-hint="library-tefeul"[\s\S]*?fa-solid fa-fan[\s\S]*?class="app-page-header-action-label" aria-hidden="true">Tefeül</);
   assert.match(readClient('features/tefekkur/tefekkur-tab.js'), /closest\('\[data-anlik-tefekkur\]'\)[\s\S]*?ns\.anlik\.open\(\)/);
   assert.match(readClient('shared/page-header.js'), /'rotakip:page-header-hints-used'[\s\S]*?HINT_VISIBLE_MS = 3000[\s\S]*?localStorage/);
+  assert.match(readClient('shared/page-header.js'), /DAILY_HINTS = Object\.freeze\(\{\s*'tefekkur-anlik': isTodaysGiftOpened,\s*'tesbihat-namaz': isPrayerMarkedToday\s*\}\)/);
   assert.doesNotMatch(readClient('features/articles/articles.js'), /data-random-article|openRandomArticle/);
 
   // ☰ menüsü: global katmanlarda tek örnek, soldan kayan panel; footer bağlantılarını taşır.
@@ -2202,7 +2204,7 @@ test('grup sayfası cihaz genişliğinde açılır, Bugün kartları telefonda t
   assert.match(hero, /\.okumalar-hero\s*\{[^}]*min-height:\s*220px/);
   assert.match(hero, /\.okumalar-hero-cover\.has-image\s*\{[^}]*opacity/);
   const heroFragment = readPublic('fragments/group-header.html');
-  assert.match(heroFragment, /<header class="okumalar-hero"[\s\S]*?class="okumalar-hero-bar"[\s\S]*?class="showGroups[\s\S]*?id="okumalarAnnouncementsButton"[^>]*hidden[\s\S]*?id="okumalarInfoButton"[\s\S]*?id="okumalarMoreButton"[\s\S]*?id="okumalarInviteButton"[^>]*hidden/);
+  assert.match(heroFragment, /<header class="okumalar-hero"[\s\S]*?class="okumalar-hero-bar"[\s\S]*?class="showGroups[\s\S]*?id="okumalarReminderButton"[^>]*hidden[\s\S]*?id="okumalarAnnouncementsButton"[^>]*hidden[\s\S]*?id="okumalarInfoButton"[\s\S]*?id="okumalarMoreButton"[\s\S]*?id="okumalarInviteButton"[^>]*hidden/);
   assert.doesNotMatch(heroFragment, /profileButton/);
 });
 

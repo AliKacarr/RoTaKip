@@ -1,6 +1,6 @@
 /* Tesbihat › 5te5 Namaz (tesbihat-namaz.js): üst menüdeki düğme ve alttan açılan panel. */
 
-/* --- Halka (üst menü düğmesi ve son 7 gün): beş vakit için beş yay, ortasında kılınan sayısı --- */
+/* --- Halka (üst menü düğmesi ve son 7 gün): beş yaydan kılınan sayısı kadarı dolu, ortasında sayı --- */
 .tesbihat-namaz-ring {
     position: relative;
     display: inline-flex;
@@ -24,7 +24,7 @@
     stroke-linecap: round;
 }
 
-/* Kılınan vaktin yayı: dolarak gelir, boşalarak gider. Uçları yuvarlak olduğundan boşken nokta kalmasın diye saydamlaşır. */
+/* Dolu yay: dolarak gelir, boşalarak gider. Uçları yuvarlak olduğundan boşken nokta kalmasın diye saydamlaşır. */
 .tesbihat-namaz-ring .tesbihat-namaz-arc {
     stroke: #1a9948;
     stroke-dasharray: 1 2;
@@ -39,6 +39,23 @@
     transition: stroke-dashoffset 0.45s ease-out, opacity 0.12s ease;
 }
 
+/* Sayfanın ilk görünüşünde düğmedeki yaylar birer birer dolar; biri bitince öteki başlar (gecikmeleri tesbihat-namaz.js verir, süre oradaki FILL_ARC_MS). */
+.tesbihat-namaz-button.is-filling .tesbihat-namaz-arc.is-prayed {
+    animation: tesbihat-namaz-fill 0.45s linear backwards paused;
+    transition: none;
+}
+
+/* Yükleyici kalkıp sekme görünene kadar durur ama yaylar boştur; yoksa yükleyici solarken dolu görünüp sonra boşalırlardı. */
+body:not(.initial-tab-loading) .tab-view-tesbihat.visible .tesbihat-namaz-button.is-filling .tesbihat-namaz-arc.is-prayed {
+    animation-play-state: running;
+}
+
+@keyframes tesbihat-namaz-fill {
+    from { stroke-dashoffset: 1; opacity: 0; }
+    20% { opacity: 1; }
+    to { stroke-dashoffset: 0; opacity: 1; }
+}
+
 .tesbihat-namaz-ring b {
     font-size: 14px;
     font-weight: 700;
@@ -50,7 +67,7 @@
     font-size: 13px;
 }
 
-/* --- Üst menü düğmesi: halkanın kendisidir; ayrı kenarlığı, zemini ve toplanan yazısı yoktur.
+/* --- Üst menü düğmesi: halkanın kendisidir; ayrı kenarlığı ve zemini yoktur.
    Boyutu öteki üst menü düğmeleriyle aynıdır (shared/page-header.css) --- */
 .tesbihat-page .tesbihat-namaz-button {
     border: 0;
@@ -71,8 +88,59 @@
     font-size: 16px;
 }
 
+/* Bugün hiç vakit işaretlenmemişken düğme, beş kesik çizgiyle çevrili "5te5 Namaz" hapı olarak açılır ve küçülerek
+   halkaya döner (shared/page-header.js). Ölçüler halkanındır (36'lık çizimde yarıçap 15.5, kalınlık 2.8): hap yuvarlak
+   olunca çizgileri halkanın yaylarıyla üst üste gelir, geçiş belli olmaz. */
+.tesbihat-namaz-dashes {
+    display: none;
+}
+
+.tesbihat-page .tesbihat-namaz-button.is-labeled {
+    justify-content: center;
+    padding: 0 17px;
+}
+
+.tesbihat-namaz-button.is-labeled .tesbihat-namaz-dashes {
+    --dash-inset: calc(var(--ph-action-size) * 2.5 / 36);
+    position: absolute;
+    top: var(--dash-inset);
+    left: var(--dash-inset);
+    display: block;
+    width: calc(100% - 2 * var(--dash-inset));
+    height: calc(100% - 2 * var(--dash-inset));
+    overflow: visible;
+}
+
+.tesbihat-namaz-dashes rect {
+    rx: calc(var(--ph-action-size) * 15.5 / 36);
+    fill: none;
+    stroke: #c9d8f0;
+    stroke-width: calc(var(--ph-action-size) * 2.8 / 36);
+    stroke-linecap: round;
+    stroke-dasharray: 0.86, 0.14;
+    stroke-dashoffset: -0.07;
+}
+
+.tesbihat-page .tesbihat-namaz-button.is-labeled .app-page-header-action-label {
+    position: static;
+    flex: 0 0 auto;
+    transform: none;
+}
+
+/* Sayı, hap yeterince kısalana kadar görünmez; halkanın yerini o sırada kesik çizgiler tutar. */
+.tesbihat-page .tesbihat-namaz-button.is-labeled .tesbihat-namaz-ring {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+}
+
+.tesbihat-namaz-button.is-labeled .tesbihat-namaz-ring svg {
+    visibility: hidden;
+}
+
 /* Dokunmatik ekranda dokunuştan sonra koyu kalmasın. */
 @media (hover: hover) {
+    .tesbihat-namaz-button:hover .tesbihat-namaz-dashes rect,
     .tesbihat-namaz-button:hover .tesbihat-namaz-ring path:not(.tesbihat-namaz-arc) {
         stroke: #a9c2ea;
     }
@@ -333,6 +401,7 @@
     }
 
     .tesbihat-namaz-ring .tesbihat-namaz-arc {
+        animation: none !important;
         transition: none !important;
     }
 

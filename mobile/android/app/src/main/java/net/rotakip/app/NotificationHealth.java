@@ -102,6 +102,7 @@ final class NotificationHealth {
             }
             result.put("alertsEnabled", PrayerAlerts.anyEnabled(app));
             result.put("alertSound", alertSound);
+            result.put("habitReminders", HabitReminders.any(app));
             result.put("statusBar", PrayerStatusBar.isEnabled(app));
             result.put("channels", channels(app, manager));
 
@@ -127,7 +128,7 @@ final class NotificationHealth {
         return false;
     }
 
-    // Kullanılan kanallar: { id, name, kind: alert | daily | statusbar, blocked, silent }. Henüz hiç bildirim
+    // Kullanılan kanallar: { id, name, kind: alert | daily | habit | statusbar, blocked, silent }. Henüz hiç bildirim
     // gösterilmediği için açılmamış kanal listede olmaz (kapatılmış olamaz).
     private static JSONArray channels(Context context, NotificationManager manager) throws Exception {
         JSONArray list = new JSONArray();
@@ -144,6 +145,10 @@ final class NotificationHealth {
         }
         NotificationChannel daily = manager.getNotificationChannel(DAILY_CHANNEL_ID);
         if (daily != null) list.put(channel(daily, "daily", false, true));
+        if (HabitReminders.any(context)) {
+            NotificationChannel habit = manager.getNotificationChannel(HabitReminders.CHANNEL_ID);
+            if (habit != null) list.put(channel(habit, "habit", false, true));
+        }
         if (PrayerStatusBar.isEnabled(context)) {
             NotificationChannel bar = manager.getNotificationChannel(PrayerStatusBar.CHANNEL_ID);
             if (bar != null) list.put(channel(bar, "statusbar", false, false));

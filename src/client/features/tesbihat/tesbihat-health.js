@@ -68,7 +68,8 @@
     function buildItems(health, daily) {
         const items = [];
         const dailyOn = Boolean(daily?.enabled);
-        const anyScheduled = Boolean(health.alertsEnabled) || dailyOn;
+        const habitOn = Boolean(health.habitReminders);
+        const anyScheduled = Boolean(health.alertsEnabled) || dailyOn || habitOn;
 
         if (!health.notifications) {
             items.push({
@@ -137,7 +138,7 @@
             });
         }
 
-        if (health.alertSound || dailyOn) {
+        if (health.alertSound || dailyOn || habitOn) {
             const volume = Number(health.volume);
             const volumeMax = Number(health.volumeMax) || 0;
             if (health.ringerMode === 'silent') {

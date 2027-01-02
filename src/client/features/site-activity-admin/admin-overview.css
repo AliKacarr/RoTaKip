@@ -1,0 +1,479 @@
+/* Yönetim sayfasının üstündeki özet: tek satırlık şerit, altında yalnız varsa bekleyenler ve hatalar. */
+.admin-overview {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 4px;
+    color: #26324a;
+}
+
+.admin-overview p {
+    margin: 0;
+}
+
+.admin-overview [hidden] {
+    display: none;
+}
+
+.admin-panel {
+    min-width: 0;
+    padding: 12px 18px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(25, 54, 111, 0.12);
+}
+
+.admin-overview-error {
+    color: #b02a2a;
+    font-size: 15px;
+}
+
+/* ---------- Özet şeridi ---------- */
+.admin-summary > summary {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 46px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.admin-summary-cells {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+}
+
+.admin-summary-cell {
+    display: grid;
+    gap: 1px;
+}
+
+.admin-summary-label {
+    color: #66718a;
+    font-size: 13px;
+}
+
+.admin-summary-value {
+    color: #66718a;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.admin-summary-value strong {
+    color: #14264c;
+    font-size: 18px;
+}
+
+.admin-summary-cell[data-level="good"] strong {
+    color: #1b6e3c;
+}
+
+.admin-summary-cell[data-level="warning"] strong {
+    color: #8a5200;
+}
+
+.admin-summary-cell[data-level="danger"] strong {
+    color: #b3261e;
+}
+
+.admin-summary-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    color: #2456b0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-summary-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+    margin-top: 12px;
+    padding: 16px 0 6px;
+    border-top: 1px solid #e6eaf2;
+}
+
+.admin-section-wide {
+    grid-column: 1 / -1;
+}
+
+.admin-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #14264c;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-facts {
+    margin: 6px 0 0;
+    padding: 0;
+    font-size: 14px;
+    list-style: none;
+}
+
+.admin-fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    color: #55617a;
+    border-bottom: 1px solid #eef1f6;
+}
+
+.admin-fact:last-child {
+    border-bottom: 0;
+}
+
+.admin-fact span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-fact b {
+    color: #26324a;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* ---------- Paneller ---------- */
+.admin-panel-pending {
+    border-left: 4px solid #e9a23b;
+}
+
+.admin-panel-errors {
+    border-left: 4px solid #d64545;
+}
+
+.admin-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #14264c;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-panel-pending .admin-panel-heading > i {
+    color: #b36b00;
+}
+
+.admin-panel-errors .admin-panel-heading > i {
+    color: #c62828;
+}
+
+.admin-panel-count {
+    padding: 2px 10px;
+    color: #19366f;
+    font-size: 13px;
+    background-color: #e8eefa;
+    border-radius: 999px;
+}
+
+.admin-panel-pending .admin-panel-count {
+    color: #8a5200;
+    background-color: #ffeccc;
+}
+
+.admin-panel-errors .admin-panel-count {
+    color: #b3261e;
+    background-color: #fde3e1;
+}
+
+summary.admin-panel-heading {
+    cursor: pointer;
+    list-style: none;
+}
+
+.admin-overview summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-summary-toggle::after,
+summary.admin-panel-heading::after {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #66718a;
+    border-bottom: 2px solid #66718a;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    content: '';
+}
+
+summary.admin-panel-heading::after {
+    margin-left: auto;
+}
+
+.admin-summary[open] .admin-summary-toggle::after,
+details[open] > summary.admin-panel-heading::after {
+    transform: rotate(-135deg);
+}
+
+.admin-panel-list {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-panel-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    background-color: #f6f8fc;
+    border-radius: 12px;
+}
+
+.admin-panel-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: #19366f;
+    font-size: 16px;
+    background-color: #e8eefa;
+    border-radius: 10px;
+}
+
+.admin-panel-pending .admin-panel-icon {
+    color: #8a5200;
+    background-color: #ffeccc;
+}
+
+.admin-panel-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-panel-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: #14264c;
+    font-size: 15px;
+}
+
+.admin-panel-tags strong {
+    margin-right: 2px;
+}
+
+.admin-panel-chip {
+    padding: 2px 9px;
+    color: #45516b;
+    font-size: 13px;
+    background-color: #e6eaf2;
+    border-radius: 999px;
+}
+
+.admin-panel-text {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.admin-panel-text.is-expanded {
+    display: block;
+    white-space: pre-line;
+}
+
+.admin-panel-expand {
+    padding: 4px 0;
+    color: #2456b0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.admin-panel-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.admin-panel-meta {
+    min-width: 0;
+    color: #66718a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.admin-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-panel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 6px 14px;
+    box-sizing: border-box;
+    color: #19366f;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    background-color: #fff;
+    border: 1px solid #cdd6e6;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.admin-panel-button:hover {
+    background-color: #edf2fb;
+}
+
+.admin-panel-button.is-danger {
+    color: #b3261e;
+    border-color: #efc4c1;
+}
+
+.admin-panel-button.is-danger:hover {
+    background-color: #fdefee;
+}
+
+.admin-panel-button.is-primary {
+    color: #fff;
+    background-color: #19366f;
+    border-color: #19366f;
+}
+
+.admin-panel-button.is-primary:hover {
+    background-color: #234a95;
+}
+
+.admin-panel-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.admin-panel-button:focus-visible,
+.admin-panel-expand:focus-visible,
+.admin-overview summary:focus-visible {
+    outline: 2px solid #3f74c9;
+    outline-offset: 2px;
+}
+
+/* ---------- Arka plan işleri ---------- */
+.admin-jobs-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-job {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 2px 10px;
+    padding: 12px 14px;
+    background-color: #f6f8fc;
+    border-radius: 12px;
+}
+
+.admin-job strong {
+    color: #14264c;
+    font-size: 15px;
+}
+
+.admin-job .admin-panel-meta {
+    grid-column: 1 / -1;
+}
+
+.admin-job-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #1b6e3c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-job-state::before {
+    width: 8px;
+    height: 8px;
+    background-color: currentcolor;
+    border-radius: 50%;
+    content: '';
+}
+
+.admin-job[data-state="late"] .admin-job-state {
+    color: #8a5200;
+}
+
+.admin-job[data-state="failed"] .admin-job-state {
+    color: #b3261e;
+}
+
+@media (max-width: 768px) {
+    .admin-panel {
+        padding: 12px 14px;
+    }
+
+    .admin-summary > summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+    }
+
+    /* "Ayrıntılar" hücrelerle aynı ızgaraya girip son boş yere oturur. */
+    .admin-summary-cells {
+        display: contents;
+    }
+
+    .admin-summary-details,
+    .admin-jobs-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-panel-item {
+        padding: 12px;
+    }
+
+    .admin-panel-item .admin-panel-icon {
+        display: none;
+    }
+
+    .admin-panel-actions {
+        width: 100%;
+    }
+
+    .admin-panel-actions .admin-panel-button {
+        flex: 1;
+        min-height: 42px;
+        padding-inline: 8px;
+        white-space: nowrap;
+    }
+
+    .admin-panel-actions:empty {
+        display: none;
+    }
+}

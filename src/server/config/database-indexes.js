@@ -158,9 +158,22 @@ async function ensureActivityLogTtlIndexes() {
   }));
 }
 
+// Sunucu hata günlüğü (modules/system/error-log.service.js) 7 gün tutulur.
+async function ensureErrorLogIndexes() {
+  try {
+    await mongoose.connection.db.collection('server_errors').createIndex(
+      { lastAt: 1 },
+      { name: 'server_errors_ttl', expireAfterSeconds: 7 * 24 * 60 * 60 }
+    );
+  } catch (error) {
+    console.error('server_errors index hatası:', error.message);
+  }
+}
+
 async function initializeDatabaseIndexes() {
   await Promise.all([
     ensureActivityLogTtlIndexes(),
+    ensureErrorLogIndexes(),
     ensureAccountIndexes(),
     ensureArticleIndexes(),
     ensureIlahiIndexes(),

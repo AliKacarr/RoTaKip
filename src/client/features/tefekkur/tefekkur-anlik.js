@@ -164,6 +164,8 @@
         const { box, ayah, shelf } = state.elements;
         const today = dayKey();
         writeGift(state.item.key, { gun: readGifts()[state.item.key]?.gun || today, acildi: today });
+        // Bağlantıyla doğrudan gelindiyse üst çubuktaki düğmenin yazısı henüz açıktır; dönünce görünmesin (shared/page-header.js).
+        document.getElementById('tefekkurDailyButton')?.classList.remove('is-labeled');
         const reveal = () => {
             renderVerse();
             renderShelf();

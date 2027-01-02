@@ -85,6 +85,8 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   kazalar: 128 * 1024,
   // Tesbihat › 5te5 Namaz: son 7 günün işaretleri (gün başına en çok ~130 bayt).
   namaz: 4 * 1024,
+  // Alışkanlık hatırlatması: en çok 30 grubun saati ve metni (120 karakter).
+  'habit-reminders': 16 * 1024,
   'cookie-consent': 1024
 });
 

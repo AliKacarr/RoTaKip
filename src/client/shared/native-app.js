@@ -329,6 +329,41 @@
         });
     }
 
+    // Alışkanlık hatırlatması (HabitReminders.java): grup sayfasındaki zil (okumalar-reminder.js). Alarmı telefon kurar,
+    // internet gerekmez. Bu yöntemleri bilmeyen eski derlemelerde tanımlanmaz, zil gizli kalır.
+    if (PrayerWidget && typeof PrayerWidget.habitReminders === 'function') {
+        const HABIT_REMINDERS_KEY = 'rotakip:habit-reminders';
+        window.RoTaKipHabitReminders = {
+            // { groups: { <groupId>: { time, text } } (bu telefonda açık olanlar), exact, canNotify }; okunamazsa null.
+            async status() {
+                try {
+                    return await PrayerWidget.habitReminders();
+                } catch (_error) {
+                    return null;
+                }
+            },
+            // { groupId, groupName, enabled, time, text } → status() biçimi (+ reason: 'permission').
+            async set(options) {
+                try {
+                    return await PrayerWidget.setHabitReminder(options);
+                } catch (_error) {
+                    return null;
+                }
+            }
+        };
+        // Saat ve metin hesaptan geldi (account-sync.js): başka cihazdaki değişiklik bu telefonda açık olanlara uygulanır.
+        window.addEventListener('rotakip:account-synced', async () => {
+            try {
+                const groups = JSON.parse(window.localStorage.getItem(HABIT_REMINDERS_KEY) || 'null');
+                if (!groups || typeof groups !== 'object') return;
+                await PrayerWidget.syncHabitReminders({ groups });
+                window.dispatchEvent(new CustomEvent('rotakip:habit-reminders-changed'));
+            } catch (_error) {
+                // Telefondaki saat ve metin olduğu gibi kalır.
+            }
+        });
+    }
+
     // Zikirmatik ana ekran aracı (ZikirmatikWidget*.java): sayaç uygulamadaki Zikirmatik ile ortaktır. Asıl kayıt
     // uygulamadadır (ZikirmatikWidgetData); tesbihat-zikirmatik.js her değişiklikte kaydın tamamını yazar (save),
     // ekran açılınca ve uygulamaya dönülünce okur (read). Bu yöntemleri bilmeyen eski derlemelerde tanımlanmaz.

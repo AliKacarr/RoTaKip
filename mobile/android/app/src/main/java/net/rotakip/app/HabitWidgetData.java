@@ -112,7 +112,7 @@ final class HabitWidgetData {
         prefs(context).edit().putInt("page_" + widgetId, Math.max(0, page)).apply();
     }
 
-    // Araç kaldırıldı: grubu başka araç göstermiyorsa anahtarı da sunucuda silinir (ağ isteği; arka planda).
+    // Araç kaldırıldı: grubu başka araç göstermiyorsa (ve hatırlatması kapalıysa) anahtarı da sunucuda silinir (ağ isteği; arka planda).
     static void forgetWidget(Context context, int widgetId, int[] remainingIds) {
         String groupId = groupOf(context, widgetId);
         prefs(context).edit().remove("group_" + widgetId).remove("page_" + widgetId).apply();
@@ -120,6 +120,18 @@ final class HabitWidgetData {
         for (int id : remainingIds) {
             if (id != widgetId && groupId.equals(groupOf(context, id))) return;
         }
+        if (!HabitReminders.has(context, groupId)) dropGroup(context, groupId);
+    }
+
+    // Hatırlatma kapatıldı (HabitReminders): grubu gösteren araç da yoksa anahtarı silinir.
+    static void releaseGroup(Context context, String groupId) {
+        for (int id : HabitWidgetRenderer.widgetIds(context)) {
+            if (groupId.equals(groupOf(context, id))) return;
+        }
+        dropGroup(context, groupId);
+    }
+
+    private static void dropGroup(Context context, String groupId) {
         String token = prefs(context).getString("token_" + groupId, null);
         clearGroup(context, groupId);
         if (token != null) revokeInBackground(token);
@@ -149,6 +161,8 @@ final class HabitWidgetData {
             store.edit().putString("account", next).apply();
             return true;
         }
+        // Hatırlatmalar da önceki hesabındır.
+        HabitReminders.clear(context);
         List<String> tokens = new ArrayList<>();
         SharedPreferences.Editor editor = store.edit();
         for (String key : store.getAll().keySet()) {

@@ -775,6 +775,7 @@
       window.updateOkumalarHeroMeta();
       // Kapak ve Ben yeniden kuruldu: duyuru simgesi/şeridi eldeki veriyle çizilir, eskiyse yenilenir.
       void window.RoTaKipAnnouncements?.load();
+      void window.RoTaKipReminder?.load();
       return apply(sectionFromUrl(), { keepScroll: true, scrollTab: false });
     },
     syncFromUrl() {

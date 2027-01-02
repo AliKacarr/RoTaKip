@@ -290,12 +290,11 @@
     padding-top: 9px;
 }
 
+/* Ok yazının taban çizgisine oturur: flex ile ortalansa harfleri satır kutusunun altına yakın çizen yazı tiplerinde
+   (Segoe UI) yukarıda kalırdı. İçeriği düğmenin kendisi dikeyde ortalar. */
 .tesbihat-page .tesbihat-times-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     position: relative;
-    gap: 6px;
     width: 100%;
     height: 34px;
     margin: 0;
@@ -317,6 +316,7 @@
 }
 
 .tesbihat-page .tesbihat-times-toggle i {
+    margin-left: 2px;
     font-size: 0.8em;
     transition: transform 0.32s ease;
 }

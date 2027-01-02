@@ -9,7 +9,8 @@ const { isVideoId } = require('./video.service');
 // giriş gerekmez: kişi takma ad seçer, sunucu ona herkese açık bir yazar kimliği (`yazarId`) ve gizli bir
 // anahtar (token) verir. Token yalnız oluşturulduğunda bir kez döner; sunucuda yalnız SHA-256 özeti tutulur.
 // Kişi kendi yorumunu bu anahtarla düzenleyebilir ve silebilir; başkasının yorumunu bildirebilir (bildirimler
-// `video_yorum_bildirimleri`nde yalnız saklanır). Beğeni/beğenmeme tepkileri de yazar kimliğiyle tutulur.
+// `video_yorum_bildirimleri`nde saklanır; site yöneticisinin gizlediği yorum orada `gizli: true` olur ve
+// listelenmez, modules/activity/admin-overview.service.js). Beğeni/beğenmeme tepkileri de yazar kimliğiyle tutulur.
 const YOUTUBE_COMMENTS = 'video_yorumlari';
 const SITE_COMMENTS = 'video_kullanici_yorumlari';
 const REACTIONS = 'video_yorum_begenileri';
@@ -205,11 +206,20 @@ function createVideoCommentService({ getCollection, now = () => new Date() }) {
     return found;
   }
 
+  // Site yöneticisinin gizlediği yorumların kimlikleri. Yorum belgesinde tutulmaz: YouTube yorumlarını dışarıdaki
+  // süreç yeniden yazar.
+  async function findHiddenIds(videoId) {
+    const reports = await (await getCollection(REPORTS))
+      .find({ videoId, gizli: true }, { projection: { _id: 0, yorumId: 1 } })
+      .toArray();
+    return new Set(reports.map(report => report.yorumId));
+  }
+
   // Bir videonun YouTube ve site yorumları; yanıtlar üst yorumların içine gömülür. Sıralama istemcide yapılır
   // ("En popüler": YouTube sırası, "En yeni": tarih). Token verilirse kişinin kendi tepkileri işaretlenir.
   async function listComments(videoId, { token } = {}) {
     if (!isVideoId(videoId)) return null;
-    const [video, youtubeComments, siteComments, reactions, author] = await Promise.all([
+    const [video, allYoutubeComments, allSiteComments, reactions, author, hiddenIds] = await Promise.all([
       findVideo(videoId),
       getCollection(YOUTUBE_COMMENTS).then(collection => collection
         .find({ videoId }, { projection: YOUTUBE_PROJECTION })
@@ -224,9 +234,15 @@ function createVideoCommentService({ getCollection, now = () => new Date() }) {
       getCollection(REACTIONS).then(collection => collection
         .find({ videoId }, { projection: { _id: 0, yorumId: 1, yazarId: 1, deger: 1 } })
         .toArray()),
-      findAuthor(token)
+      findAuthor(token),
+      findHiddenIds(videoId)
     ]);
     if (!video) return { found: false };
+
+    // Gizlenen yorumun yanıtları da gizlenir.
+    const isVisible = (id, parentId) => !hiddenIds.has(id) && !hiddenIds.has(parentId);
+    const youtubeComments = allYoutubeComments.filter(document => isVisible(document.yorumId, document.ustYorumId));
+    const siteComments = allSiteComments.filter(document => isVisible(String(document._id), document.ustYorumId));
 
     const likeCounts = new Map();
     const mine = new Map();

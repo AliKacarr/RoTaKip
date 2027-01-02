@@ -5,7 +5,7 @@ const express = require('express');
 const { publicPath } = require('./config/env');
 
 const { initializeDatabaseIndexes } = require('./config/database-indexes');
-const { isDatabaseConnected } = require('./config/database');
+const { getDatabaseUsage, isDatabaseConnected } = require('./config/database');
 const { configureSession } = require('./config/session');
 const dropboxService = require('./integrations/dropbox/dropbox.service');
 const { registerDropboxRoutes } = require('./integrations/dropbox/dropbox.routes');
@@ -25,6 +25,8 @@ const { registerAccountRoutes } = require('./modules/accounts/account.routes');
 const activityModels = require('./modules/activity/activity.models');
 const { registerActivityRoutes } = require('./modules/activity/activity.routes');
 const { createActivityService } = require('./modules/activity/activity.service');
+const { createAdminOverviewService } = require('./modules/activity/admin-overview.service');
+const { createSiteActivityLogService } = require('./modules/activity/site-activity-log.service');
 const { registerAnnouncementRoutes } = require('./modules/announcements/announcement.routes');
 const { createAnnouncementService } = require('./modules/announcements/announcement.service');
 const { createAuthMiddleware } = require('./modules/auth/auth.middleware');
@@ -72,7 +74,9 @@ const { registerProtectedPageRoutes, registerPublicPageRoutes } = require('./mod
 const readingEditPolicy = require('./modules/readings/reading-edit-policy');
 const { registerReadingRoutes } = require('./modules/readings/reading.routes');
 const { createReadingSummaryService } = require('./modules/readings/reading-summary.service');
+const { createErrorLogService } = require('./modules/system/error-log.service');
 const { registerHealthRoutes } = require('./modules/system/health.routes');
+const { createJobStatusService } = require('./modules/system/job-status.service');
 const { createReverseGeocoder } = require('./integrations/geocoding/reverse-geocoder');
 const { createMosqueFinder } = require('./integrations/overpass/mosque-finder');
 const { registerTesbihatRoutes } =require('./modules/tesbihat/tesbihat.routes');
@@ -117,6 +121,23 @@ const activityService = createActivityService({
   getSessionAccount: authMiddleware.getSessionAccount,
   getArticle: articleService.getArticle,
   getBook: bookService.getBook
+});
+const siteActivityLogService = createSiteActivityLogService({
+  SiteActivityLog: activityModels.SiteActivityLog,
+  getTurkeyDayBoundsFromTrDateString: activityService.getTurkeyDayBoundsFromTrDateString
+});
+const errorLogService = createErrorLogService({ getCollection: getContentCollection });
+const jobStatusService = createJobStatusService({ getCollection: getContentCollection });
+const adminOverviewService = createAdminOverviewService({
+  Account: accountModule.Account,
+  SiteActivityLog: activityModels.SiteActivityLog,
+  UserGroup: groupModels.UserGroup,
+  activeUserQuery: userVisibility.activeUserQuery,
+  getCollection: getContentCollection,
+  getDatabaseUsage,
+  getGroupCollections: groupModels.getGroupCollections,
+  listJobs: jobStatusService.listJobs,
+  listRecentErrors: errorLogService.listRecentErrors
 });
 const tesbihatService = createTesbihatService({ reverseGeocode: createReverseGeocoder() });
 const mosqueService = createMosqueService({ findProvinceMosques: createMosqueFinder() });
@@ -164,6 +185,8 @@ const routeDependencies = {
   ...accountModule,
   ...activityModels,
   ...activityService,
+  ...adminOverviewService,
+  ...siteActivityLogService,
   ...announcementService,
   ...authMiddleware,
   bookService,
@@ -269,10 +292,12 @@ function closeAppResources() {
 module.exports = {
   app,
   closeAppResources,
+  errorLogService,
   getRandomVecizeForPush: inspirationService.getRandomVecizeForPush,
   initializeDatabaseIndexes,
   initializeDropbox: dropboxService.initializeDropbox,
   refreshDropboxToken: dropboxService.refreshDropboxToken,
   refreshPodcast: podcastService.refreshPodcast,
+  trackJob: jobStatusService.trackJob,
   sendOneSignalNotification: oneSignalService.sendOneSignalNotification
 };

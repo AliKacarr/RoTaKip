@@ -165,7 +165,7 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Sağdaki dört simge (duyuru, düzenle, bilgi, ⋮) 20px; geri oku 22px kalır. */
+/* Sağdaki simgeler (hatırlatma, duyuru, düzenle, bilgi, ⋮) 20px; geri oku 22px kalır. */
 .okumalar-bar-icon:not(.showGroups) {
     font-size: 20px;
 }

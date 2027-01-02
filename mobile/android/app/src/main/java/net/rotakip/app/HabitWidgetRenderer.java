@@ -77,7 +77,7 @@ final class HabitWidgetRenderer {
         return info != null && HabitWidgetProvider.class.getName().equals(info.provider.getClassName());
     }
 
-    // Önce eldekiyle çizer, sonra (yalnız `onlyGroup` ya da araçlardaki tüm gruplar için) taslağı gönderip
+    // Önce eldekiyle çizer, sonra (yalnız `onlyGroup` ya da groups() içindekilerin hepsi için) taslağı gönderip
     // bugünün durumunu çeker ve yeniden çizer.
     static void refreshInBackground(Context context, BroadcastReceiver.PendingResult pending, String onlyGroup) {
         Context app = context.getApplicationContext();
@@ -87,6 +87,7 @@ final class HabitWidgetRenderer {
                 for (String groupId : groups(app)) {
                     if (onlyGroup != null && !onlyGroup.equals(groupId)) continue;
                     HabitWidgetData.sync(app, groupId);
+                    HabitReminders.dismissIfRecorded(app, groupId);
                     updateAll(app);
                 }
             } finally {
@@ -96,8 +97,9 @@ final class HabitWidgetRenderer {
         }, "HabitWidgetRefresh").start();
     }
 
-    private static Set<String> groups(Context context) {
-        Set<String> groups = new HashSet<>();
+    // Günün durumu telefonda tutulan gruplar: araçların gösterdikleri ve hatırlatması açık olanlar.
+    static Set<String> groups(Context context) {
+        Set<String> groups = new HashSet<>(HabitReminders.groups(context));
         for (int id : widgetIds(context)) {
             String groupId = HabitWidgetData.groupOf(context, id);
             if (groupId != null) groups.add(groupId);

@@ -75,8 +75,10 @@ async function sendOneSignalNotification(message, source = 'vecize', sendName = 
       req.write(payload);
       req.end();
     });
+    return true;
   } catch (err) {
     console.error('Bildirim gönderme hatası ❌', err.message || err);
+    return false;
   }
 }
 

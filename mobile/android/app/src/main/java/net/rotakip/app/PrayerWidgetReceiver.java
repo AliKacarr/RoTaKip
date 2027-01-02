@@ -39,6 +39,8 @@ public class PrayerWidgetReceiver extends BroadcastReceiver {
             // Alışkanlık aracı: gün değişmiş olabilir (saat ayarı) ve gece yarısı alarmı açılışta silinir.
             HabitWidgetRenderer.updateAll(context.getApplicationContext());
         }
+        // Alışkanlık hatırlatması alarmı da açılışta silinir ve saat/izin değişince yeniden hesaplanmalıdır.
+        HabitReminders.schedule(context.getApplicationContext());
         PrayerWidgetRenderer.refreshInBackground(context, goAsync());
     }
 }

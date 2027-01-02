@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="images/favicon-crescent.webp" type="image/webp" />
   <title>Site Etkinlik Kayıtları</title>
-  <link rel="stylesheet" href="site-activity-admin.min.css?v=93a850a7f9eb">
+  <link rel="stylesheet" href="site-activity-admin.min.css?v=df44fa89e8b1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
 </head>
 
@@ -63,6 +63,46 @@
     </div>
 
     <div id="adminLogsScreen">
+
+      <section class="admin-overview" aria-label="Özet">
+        <p id="adminOverviewError" class="admin-overview-error" hidden>Özet yüklenemedi. Lütfen sayfayı yenileyip tekrar deneyin.</p>
+        <details id="adminSummary" class="admin-panel admin-summary">
+          <summary>
+            <span id="adminSummaryCells" class="admin-summary-cells"></span>
+            <span class="admin-summary-toggle">Ayrıntılar</span>
+          </summary>
+          <div class="admin-summary-details">
+            <div id="adminVisits" hidden>
+              <h2 class="admin-section-heading">Ziyaret ve hesaplar</h2>
+              <ul class="admin-facts"></ul>
+            </div>
+            <div id="adminDatabases" hidden>
+              <h2 class="admin-section-heading">Veritabanları</h2>
+              <ul class="admin-facts"></ul>
+            </div>
+            <div id="adminJobs" class="admin-section-wide" hidden>
+              <h2 class="admin-section-heading">Arka plan işleri</h2>
+              <ul class="admin-jobs-list"></ul>
+            </div>
+            <div id="adminInactiveGroups" class="admin-section-wide" hidden>
+              <h2 class="admin-section-heading">30 gündür kayıt girilmeyen gruplar<span class="admin-panel-count">0</span></h2>
+              <ul class="admin-panel-list"></ul>
+            </div>
+            <div id="adminHiddenComments" class="admin-section-wide" hidden>
+              <h2 class="admin-section-heading">Gizlenen yorumlar<span class="admin-panel-count">0</span></h2>
+              <ul class="admin-panel-list"></ul>
+            </div>
+          </div>
+        </details>
+        <details id="adminPending" class="admin-panel admin-panel-pending" hidden>
+          <summary class="admin-panel-heading"><i class="fa-solid fa-inbox" aria-hidden="true"></i>İnceleme bekleyenler<span class="admin-panel-count">0</span></summary>
+          <ul class="admin-panel-list"></ul>
+        </details>
+        <details id="adminErrors" class="admin-panel admin-panel-errors" hidden>
+          <summary class="admin-panel-heading"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Son 24 saatteki sunucu hataları<span class="admin-panel-count">0</span></summary>
+          <ul class="admin-panel-list"></ul>
+        </details>
+      </section>
 
       <div class="table-wrapper">
         <table class="logs-table">
@@ -157,7 +197,7 @@
 
 
   <script src="/env.js"></script>
-  <script src="site-activity-admin.min.js?v=032de34df6b9"></script>
+  <script src="site-activity-admin.min.js?v=3d4bfb79cb75"></script>
 </body>
 
 </html>

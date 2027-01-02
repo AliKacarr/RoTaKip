@@ -67,7 +67,9 @@ public class MainActivity extends BridgeActivity {
     // Soğuk açılışta gerek yok: uygulama zaten /tesbihat ile açılır (capacitor.config.json → server.url).
     // Uygulama açıkken bir rotakip.net linkine (App Links) basılırsa o adrese geçilir: shell sayfasındaysa
     // window.navigateRoTaKip ile sayfa yenilenmeden (shell'in bilmediği /katil/… gibi adreslerde router
-    // kendisi tam yükleme yapar), değilse (ör. çevrimdışı sayfası) adres doğrudan yüklenir.
+    // kendisi tam yükleme yapar), değilse (ör. çevrimdışı sayfası) adres doğrudan yüklenir. Arka planda kapatılmış
+    // uygulama geri gelirken sayfa henüz boştur ve Capacitor açılış adresini yüklemektedir: sayfanın içinden
+    // (location.href) yapılan geçiş ona yenilir, loadUrl onun yerine geçer.
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -78,9 +80,11 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(
                 "(function(u){try{var t=new URL(u);"
                     + "if(location.origin===t.origin&&typeof window.navigateRoTaKip==='function'){"
-                    + "window.navigateRoTaKip(t.pathname+t.search+t.hash);return;}}catch(e){}"
-                    + "location.href=u;})(" + target + ");",
-                null));
+                    + "window.navigateRoTaKip(t.pathname+t.search+t.hash);return true;}}catch(e){}"
+                    + "return false;})(" + target + ");",
+                handled -> {
+                    if (!"true".equals(handled)) getBridge().getWebView().loadUrl(deepLink);
+                }));
             return;
         }
         if (intent == null || !PrayerWidgetRenderer.ACTION_OPEN_TESBIHAT.equals(intent.getAction())) return;

@@ -185,6 +185,10 @@
         <receiver
             android:name=".HabitWidgetReceiver"
             android:exported="false" />
+        <!-- Alışkanlık hatırlatması (HabitReminders): yalnız uygulamanın kendi alarmı tetikler. -->
+        <receiver
+            android:name=".HabitReminderReceiver"
+            android:exported="false" />
         <!-- Araçta "+" ya da not alışkanlığına dokununca açılan küçük giriş penceresi (uygulama açılmaz). -->
         <activity
             android:name=".HabitWidgetInputActivity"

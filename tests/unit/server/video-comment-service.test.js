@@ -324,6 +324,21 @@ test('kişi başkasının yorumunu bildirir; kendi yorumunu bildiremez ve bildir
   assert.deepEqual(reports.map(item => [item.kaynak, item.neden]), [['site', 'taciz'], ['youtube', 'diger']]);
 });
 
+test('yöneticinin gizlediği yorum yanıtlarıyla birlikte listelenmez', async () => {
+  const { collections, service } = createDb();
+  const site = await service.createComment({ videoId: VIDEO_ID, text: 'Site yorumu', name: 'Ali' });
+  await service.createComment({ videoId: VIDEO_ID, text: 'Yanıt', name: 'Veli', parentId: 'Ugx_first' });
+  const before = await service.listComments(VIDEO_ID);
+  collections.video_yorum_bildirimleri.items.push(
+    { yorumId: 'Ugx_first', videoId: VIDEO_ID, gizli: true },
+    { yorumId: site.comment.id, videoId: VIDEO_ID, gizli: true },
+    { yorumId: 'Ugy_second', videoId: VIDEO_ID, gizli: false }
+  );
+  const after = await service.listComments(VIDEO_ID);
+  assert.deepEqual(after.comments.map(comment => comment.id), ['Ugy_second']);
+  assert.equal(before.count - after.count, 2);
+});
+
 test('ad değişince yazarın eski yorumlarındaki ad da güncellenir', async () => {
   const { service } = createDb();
   const created = await service.createComment({ videoId: VIDEO_ID, text: 'Selam', name: 'Ali' });

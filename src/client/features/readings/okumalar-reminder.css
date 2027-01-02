@@ -1,0 +1,219 @@
+/* Alışkanlık hatırlatması paneli (okumalar-reminder.js). Kapaktaki zil features/groups/admin-modal.css'teki ortak simgedir. */
+/* Satırlar panel başlığıyla aynı hizada başlar (.rk-sheet-body kenar boşluğu 20px). */
+.ok-reminder-sheet {
+  margin-inline: calc(var(--panel-head-pad-x) - 20px);
+}
+
+.ok-reminder-form {
+  display: grid;
+  gap: 14px;
+}
+
+.ok-reminder-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ok-reminder-fields:disabled {
+  opacity: 0.45;
+}
+
+.ok-reminder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+}
+
+.ok-reminder-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ok-reminder-form strong {
+  color: var(--ok-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ok-reminder-row-text small,
+.ok-reminder-counter {
+  color: var(--ok-muted);
+  font-size: 13px;
+}
+
+.ok-reminder-switch {
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 50px;
+  height: 30px;
+  margin: 0;
+  border-radius: 999px;
+  background: #c5cad6;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ok-reminder-switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(20, 26, 50, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.ok-reminder-switch:checked {
+  background: var(--ok-accent);
+}
+
+.ok-reminder-switch:checked::before {
+  transform: translateX(20px);
+}
+
+.ok-reminder-time,
+.ok-reminder-text textarea {
+  border: 1px solid var(--ok-border);
+  border-radius: 12px;
+  background: var(--ok-surface);
+  color: var(--ok-text);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.ok-reminder-time {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 0 12px;
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ok-reminder-text {
+  display: grid;
+  gap: 6px;
+}
+
+.ok-reminder-text-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ok-reminder-counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.ok-reminder-text textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.45;
+  resize: none;
+}
+
+.ok-reminder-preview {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--ok-bg);
+}
+
+.ok-reminder-preview-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #16805a;
+  color: #fff;
+  font-size: 14px;
+}
+
+.ok-reminder-preview-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ok-muted);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ok-reminder-preview-body strong {
+  font-size: 14px;
+}
+
+.ok-reminder-exact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff8e6;
+  color: #8a5300;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ok-reminder-exact[hidden] {
+  display: none;
+}
+
+.ok-reminder-exact button,
+.ok-reminder-help {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ok-accent-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ok-reminder-exact button {
+  flex: 0 0 auto;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ok-reminder-submit {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ok-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ok-reminder-submit:disabled {
+  opacity: 0.6;
+}
+
+.ok-reminder-form :is(input, textarea, button):focus-visible {
+  outline: 3px solid var(--ok-accent);
+  outline-offset: 2px;
+}

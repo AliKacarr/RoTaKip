@@ -7,15 +7,20 @@ function registerActivityRoutes(app, dependencies) {
     ISTANBUL_TIME_ZONE,
     SiteActivityLog,
     UserGroup,
+    listSiteActivityDays,
+    listSiteActivityLogs,
     buildDeviceInfo,
+    getAdminOverview,
     getTurkeyDayBoundsFromTrDateString,
     hasLogInSameTurkeyMinute,
     isSafeGroupId,
     logSiteActivity,
+    markPendingReviewed,
     publicLogLimiter,
     requireGroupAdmin,
     requireSiteActivityAdmin,
-    resolveLogActor
+    resolveLogActor,
+    setCommentHidden
   } = dependencies;
 
   // Yetkisiz erişim logu endpoint'i
@@ -164,20 +169,62 @@ function registerActivityRoutes(app, dependencies) {
   });
 
 
-  // Site activity logs endpoint
+  // Site etkinlik kayıtları sayfa sayfa; eylem, kişi (kullanıcı adı / IP) ve güne göre süzülür
   app.get('/api/site-activity-logs', requireSiteActivityAdmin, async (req, res) => {
     try {
-      const { action } = req.query;
-      const query = {};
-      if (action) {
-        query.action = action;
-      }
-
-      const logs = await SiteActivityLog.find(query).sort({ timestamp: -1 }).lean();
-      res.json(logs);
+      const { action, actor, trDate, page, until } = req.query;
+      res.json(await listSiteActivityLogs({ action, actor, trDate, page, until }));
     } catch (error) {
       console.error('Error fetching site activity logs:', error);
       res.status(500).json({ error: 'Server error' });
+    }
+  });
+
+  // Kayıtların gün gün özeti (kayıt ve farklı kişi sayısı)
+  app.get('/api/site-activity-logs/days', requireSiteActivityAdmin, async (req, res) => {
+    try {
+      const { action, actor } = req.query;
+      res.json({ days: await listSiteActivityDays({ action, actor }) });
+    } catch (error) {
+      console.error('Etkinlik günleri alınamadı:', error);
+      res.status(500).json({ error: 'Kayıt günleri yüklenemedi' });
+    }
+  });
+
+  // Yönetim sayfasının özeti: veritabanı sınırları, bekleyen ilahi önerileri ve bildirimler
+  app.get('/api/site-activity-overview', requireSiteActivityAdmin, async (req, res) => {
+    try {
+      res.json(await getAdminOverview());
+    } catch (error) {
+      console.error('Yönetim özeti hazırlanamadı:', error);
+      res.status(500).json({ error: 'Özet yüklenemedi' });
+    }
+  });
+
+  app.post('/api/site-activity-overview/review', requireSiteActivityAdmin, async (req, res) => {
+    try {
+      const { type, id, seenAt } = req.body || {};
+      if (!(await markPendingReviewed({ type, id, seenAt }))) {
+        return res.status(404).json({ error: 'Kayıt bulunamadı' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Kayıt incelendi olarak işaretlenemedi:', error);
+      res.status(500).json({ error: 'Kayıt güncellenemedi' });
+    }
+  });
+
+  // Bildirilen video yorumunu sitede gizler ya da yeniden gösterir
+  app.post('/api/site-activity-overview/comment-visibility', requireSiteActivityAdmin, async (req, res) => {
+    try {
+      const { id, hidden } = req.body || {};
+      if (!(await setCommentHidden({ id, hidden }))) {
+        return res.status(404).json({ error: 'Yorum bulunamadı' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Yorumun görünürlüğü değiştirilemedi:', error);
+      res.status(500).json({ error: 'Yorum güncellenemedi' });
     }
   });
 
