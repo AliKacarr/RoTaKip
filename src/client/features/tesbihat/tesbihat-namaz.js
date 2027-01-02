@@ -12,7 +12,7 @@
     const RING_RADIUS = 15.5;
     const RING_GAP = 9;
     // Sekmenin belirmesi (tesbihat-base.css) bitsin ve boş halka bir an görülsün; yoksa ilk yay belirirken dolup gider.
-    const FILL_DELAY_MS = 250;
+    const FILL_DELAY_MS = 300;
     // Bir yayın dolma süresi (MARK_ARC_MS kadar; tesbihat-namaz.css ile aynı) ve sıradakine geçerken boşlukta duraksama. Yayların yuvarlak uçları
     // boşluğa taştığından görünen boşluk 8° kadardır (yay 54°); 65 ms, dolum onu da aynı hızla geçiyormuş gibi gösterir.
     const FILL_ARC_MS = 450;
