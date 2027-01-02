@@ -273,7 +273,7 @@
     }
 
     // Satır özeti (HTML döner): üye sayısı · kişisel güncel seri · bu ayki kişisel miktar.
-    // Web'de üç değer sabit genişlikli sütunlardır (boş olan yer tutucuyla), telefonda adın altında noktayla ayrılır.
+    // Web'de üç değer sabit genişlikli sütunlardır (boş olan yer tutucuyla), telefonda adın altında noktayla ayrılır ve ay adı gizlenir.
     function groupMetaHtml(group, detail) {
         if (!group.active) return 'Pasif üyelik · yöneticinle iletişime geç';
         const mine = stats()?.forGroup(group.groupId);
@@ -284,7 +284,7 @@
         const items = [
             ['members', memberCount ? `<i class="fa-solid fa-users" aria-hidden="true"></i> ${memberCount} üye` : ''],
             ['streak', streak > 0 ? `<i class="fa-solid fa-fire" aria-hidden="true"></i> ${streak.toLocaleString('tr-TR')} gün` : ''],
-            ['month', monthAmount > 0 ? `<i class="fa-regular fa-calendar" aria-hidden="true"></i> ${monthAmount.toLocaleString('tr-TR')} ${(mine.amountType || detail?.amountType) === 'dakika' ? 'dk' : 'sayfa'} (${monthName})` : '']
+            ['month', monthAmount > 0 ? `<i class="fa-regular fa-calendar" aria-hidden="true"></i> ${monthAmount.toLocaleString('tr-TR')} ${(mine.amountType || detail?.amountType) === 'dakika' ? 'dk' : 'sayfa'}<span class="sayfam-meta-month-name"> (${monthName})</span>` : '']
         ];
         if (!items.some(([, html]) => html)) return escapeHtml(group.visibility === 'private' ? 'Gizli grup' : 'Grup');
         let hasPrevious = false;
@@ -315,7 +315,7 @@
                 ? 'Davetiniz onayınızı bekliyor. Yukarıdan katılabilirsiniz.'
                 : (pending.requests || []).length
                     ? 'Katılma isteğiniz onay bekliyor. Onaylanınca grubunuz burada görünür.'
-                    : 'Henüz bir grupta değilsiniz. Gruplara göz atın, davet linkiyle katılın ya da grup kurun.';
+                    : 'Henüz bir grupta değilsiniz. Gruplara göz atın, davet linkiyle katılın ya da yeni bir grup kurun.';
             list.innerHTML = `
                 <div class="sayfam-empty">
                     <i class="fa-solid fa-users" aria-hidden="true"></i>

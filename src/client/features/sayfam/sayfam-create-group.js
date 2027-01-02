@@ -84,7 +84,7 @@
             <div class="sayfam-avatar-grid" aria-label="Hazır grup resimleri" aria-busy="true">${'<span class="sayfam-avatar-option is-group" aria-hidden="true"></span>'.repeat(12)}</div>
             <p class="sayfam-form-message" role="alert" hidden></p>
             <button type="submit" class="sayfam-submit">Grubu kur</button>`;
-        const sheet = window.RoTaKipBottomSheet.open({ className: 'sayfam-sheet', title: 'Yeni grup kur', content: form });
+        const sheet = window.RoTaKipBottomSheet.open({ className: 'sayfam-sheet sayfam-create-group-sheet', title: 'Yeni grup kur', content: form });
         if (!sheet) return;
 
         const preview = form.querySelector('.sayfam-group-preview');

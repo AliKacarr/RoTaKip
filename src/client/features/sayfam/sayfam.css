@@ -501,7 +501,8 @@ a.sayfam-row:focus-visible {
     padding-left: 0;
   }
 
-  .sayfam-group-row .sayfam-meta-item.is-empty {
+  .sayfam-group-row .sayfam-meta-item.is-empty,
+  .sayfam-group-row .sayfam-meta-month-name {
     display: none;
   }
 
@@ -620,6 +621,41 @@ a.sayfam-row:focus-visible {
   --sf-accent: #1a71ff;
   --sf-tint: #eaf2ff;
   --sf-muted: #5b6472;
+}
+
+/* Yeni grup kur: klavye açılınca panel yukarı kaymaz ve boyu değişmez; ortak alt panelin --keyboard-inset
+   dolgusu burada kullanılmaz. Klavyenin örttüğü kısım formun altına yalnız kaydırma payı olarak eklenir
+   (mutlak konumlu olduğu için paneli büyütmez); böylece alttaki alanlar ve düğme klavyenin üstüne kaydırılabilir. */
+.rk-sheet-backdrop:has(> .sayfam-create-group-sheet) {
+  padding-bottom: 24px;
+}
+
+.sayfam-create-group-sheet .sayfam-form {
+  position: relative;
+}
+
+.sayfam-create-group-sheet .sayfam-form::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 1px;
+  height: calc(20px + var(--keyboard-inset, 0px));
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .rk-sheet-backdrop:has(> .sayfam-create-group-sheet) {
+    padding-bottom: 0;
+  }
+
+  .sayfam-create-group-sheet.rk-sheet {
+    padding-bottom: 0;
+  }
+
+  html[data-keyboard-open] .sayfam-create-group-sheet.rk-sheet {
+    max-height: 88vh;
+  }
 }
 
 .sayfam-settings {

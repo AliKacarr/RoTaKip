@@ -1292,7 +1292,7 @@
     const content = document.createElement('div');
     content.className = 'ok-ladder';
     content.innerHTML = `
-      <p class="ok-ladder-intro"><strong>${esc(read.label)}</strong> alışkanlığını tamamladıkça toplam okuma gününüz artar ve daha üst liglere yükselebilirsiniz.</p>
+      <p class="ok-ladder-intro"><strong>${esc(read.label)}</strong> alışkanlığını tamamladıkça daha üst liglere yükselebilirsiniz.</p>
       <ol class="ok-ladder-list">
         ${leagues.map((league, index) => {
           const isCurrent = current && league.name === current.name;
