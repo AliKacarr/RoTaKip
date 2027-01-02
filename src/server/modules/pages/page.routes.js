@@ -16,7 +16,8 @@ const SITE_ORIGIN = 'https://rotakip.net';
 // okuduğundan bunlar rota başına sunucuda yazılır (istemci shell-router.js sonradan aynı başlığı atar).
 const SHELL_PAGE_META = Object.freeze({
   // Ana sayfa: Google (OAuth marka doğrulaması, arama sonucundaki site adı) uygulama adını burada arar,
-  // bu yüzden başlık yalnızca "RoTaKip"tir. Tarayıcıda adres app-shell.html'deki ilk betikle /tesbihat olur.
+  // bu yüzden başlık yalnızca "RoTaKip"tir. Tarayıcıda adres app-shell.html'deki ilk betikle /tesbihat,
+  // girişli kişide /sayfam olur.
   '/': {
     title: 'RoTaKip',
     description: 'RoTaKip, kitap okuma gruplarının günlük okuma ve alışkanlıklarını birlikte takip ettiği platformdur. Tesbihat, Tefekkür, Videolar ve Kitaplık tek yerde.'

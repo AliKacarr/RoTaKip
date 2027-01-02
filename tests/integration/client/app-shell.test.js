@@ -2158,7 +2158,7 @@ test('sunucu Okumalar ve bağımsız sekme adreslerini sunar', () => {
   assert.match(server, /'\/': \{\s*title: 'RoTaKip',/);
   const shell = readPublic('app-shell.html');
   assert.match(shell, /"@type": "WebSite",\s*"name": "RoTaKip"/);
-  assert.match(shell, /location\.pathname !== '\/'\) return;\s*window\.history\.replaceState\(window\.history\.state, '', `\/tesbihat/);
+  assert.match(shell, /location\.pathname !== '\/'\) return;\s*let home = '\/tesbihat';[\s\S]*?window\.history\.replaceState\(window\.history\.state, '', `\$\{home\}/);
   assert.match(server, /app\.get\('\/gruplar',[\s\S]*?sendAppShell\(res, publicPath, '\/gruplar', SHELL_PAGE_META\['\/gruplar'\]\)/);
   assert.doesNotMatch(server, /gruplar-embedded/);
   assert.match(server, /app\.get\('\/grup\/:groupId\/', \(req, res\) =>/);
@@ -2391,6 +2391,9 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(gate, /path === '\/kitaplik' && params\.has\('makale'\)/);
   assert.match(gate, /path === '\/videolar' && \(params\.has\('izle'\) \|\| \(params\.get\('bolum'\) === 'shorts' && params\.has\('v'\)\)\)/);
   assert.match(gate, /element\.dataset\.backMinimizes = 'true'/);
+  // Girişten sonra varsayılan sekme Sayfam'dır; belirli bir adres ya da yarım kalan işlem varsa kişi yerinde kalır.
+  assert.match(gate, /returnTo \|\| \(onDefaultPage && !actionLead \? SIGNED_IN_HOME : null\)/);
+  assert.match(readPublic('app-shell.html'), /if \(!location\.search && window\.localStorage\.getItem\('rotakip:account'\)\) home = '\/sayfam';/);
   // Karşılama → giriş / hesap oluşturma görünümleri; formda geri düğmesi ve Esc (Android geri tuşu) karşılamaya döner.
   assert.match(gate, /data-show-view="register">Hesap oluştur<\/button>\s*<button[^>]*data-show-view="login">Zaten hesabım var<\/button>/);
   assert.match(gate, /class="auth-gate-back" aria-label="Geri" hidden/);
@@ -2398,7 +2401,7 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(gate, /if \(isFormView\(\) \|\| \(currentView === 'welcome' && \(guest \|\| actionLead\)\)\) delete gate\.dataset\.backMinimizes/);
   // Çıkışta Sayfam, kapı üstünü örtmeden boşalmaz; sayılar gelene kadar özet kutularının yeri ayrılır.
   assert.match(readClient('features/sayfam/sayfam.js'), /if \(!event\.detail\?\.account && window\.RoTaKipAuthGate\?\.afterCover\) window\.RoTaKipAuthGate\.afterCover\(render\);/);
-  assert.match(readClient('features/sayfam/sayfam.js'), /else if \(stats\(\)\?\.isPending\(\)\) \{\s*items\.push\(\s*pendingItem\(/);
+  assert.match(readClient('features/sayfam/sayfam.js'), /else if \(summary\(\)\?\.isPending\(\)\) \{\s*items\.push\(\s*pendingItem\(/);
   // Grup bölümü: hareketsiz iskelet solarak çekilir, eksik toplamla sıralama gösterilmez, beklenen değerler yumuşakça açılır.
   assert.match(readClient('features/readings/okumalar-tab.js'), /if \(wasPending\) dismissSkeleton\(panel\);/);
   assert.match(readClient('features/readings/analytics/user-cards.js'), /list\.classList\.toggle\('is-waiting', waiting\);[\s\S]*?if \(waiting\) return;/);
@@ -2406,7 +2409,6 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.match(readClient('shell/base.css'), /img\.rk-fade:not\(\.is-loaded\) \{\s*opacity: 0;/);
   // Kutular kendi renginde boş bekler, sayılar gelince içerik yumuşakça açılır.
   assert.match(readClient('features/sayfam/sayfam.js'), /window\.drawWithReveal\(page\(\), \(\) => \{\s*renderProfile\(current\);/);
-  assert.match(readClient('features/sayfam/sayfam-stats.js'), /window\.drawWithReveal\(body, /);
   // Yer tutucular hiçbir sekmede hareketli gri değildir; resimler inince yalnız saydamlıkla açılır.
   [
     'shell/base.css', 'shared/share-studio.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css',
@@ -2448,6 +2450,10 @@ test('Sayfam sekmesi ve giriş kapısı: kişisel hesap katmanı her sekmede yü
   assert.equal((sayfam.match(/class="app-page-header"/g) || []).length, 1);
   assert.match(sayfam, /id="sayfamSettingsButton"[^>]*aria-label="Ayarlar"/);
   assert.match(sayfam, /id="sayfamGroupList"/);
+  // Zinciri Kırma tek karttır: önce bireysel, sonra grup alışkanlıkları; giriş serisi paneli ayrı ad taşır.
+  assert.match(sayfam, /id="sayfamPending"[\s\S]*?<\/section>\s*<section class="sayfam-card sayfam-habits"[\s\S]*?<i class="fa-solid fa-link" aria-hidden="true"><\/i> Zinciri Kırma<\/h3>\s*<section id="sayfamChain"[\s\S]*?>Bireysel alışkanlıklarım [\s\S]*?<\/section>\s*<section [^>]*aria-labelledby="sayfamGroupsTitle"[\s\S]*?>Grup alışkanlıklarım /);
+  assert.match(readClient('features/sayfam/sayfam-streak.js'), /title: 'Giriş serisi'/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../../../scripts/build-assets.js'), 'utf8'), /'features\/sayfam\/sayfam-chain-data\.js', 'features\/sayfam\/sayfam-chain-shapes\.js', 'features\/sayfam\/sayfam-chain\.js'[^\]]*'features\/sayfam\/sayfam\.js'/);
   assert.match(sayfam, /href="\/gruplar" data-sayfam-route/);
   assert.match(sayfam, /href="\/tefekkur\?bolum=kaydedilenler" data-sayfam-route[\s\S]*?href="\/videolar\?bolum=hesabim" data-sayfam-route[\s\S]*?href="\/kitaplik\?kategori=kaydedilenler" data-sayfam-route/);
   assert.match(readClient('features/sayfam/sayfam.css'), /\.tab-view-sayfam \.app-page-header \{\s*--ph-accent: #1a71ff;/);

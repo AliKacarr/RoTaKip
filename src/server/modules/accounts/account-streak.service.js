@@ -4,7 +4,7 @@ const { istanbulDateKey, istanbulYesterdayKey, shiftDateKey } = require('../../s
 
 // Hesabın tek giriş serisi (gruplardan bağımsız). Sayfam açıldığında günde bir kez sayılır:
 // dün de sayıldıysa seri bir artar, arada gün kaçtıysa (ya da ilk kez) 1'den başlar.
-// Ayrıca en uzun seri ve son sayılan günler (Zinciri Kırma panelindeki son 7 gün) tutulur.
+// Ayrıca en uzun seri ve son sayılan günler (Giriş serisi panelindeki son 7 gün) tutulur.
 
 const LOGIN_DAYS_MAX = 14;
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;

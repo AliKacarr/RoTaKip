@@ -1,0 +1,897 @@
+/* Sayfam › Zinciri Kırma (sayfam-chain.js): kart, ayrıntı ve seçim panelleri, yıllık resimler (sayfam-chain-shapes.js).
+   --chain-color alışkanlığın rengidir; gökkuşağı resimlerinde ayın rengi --c ile gelir. */
+
+/* ---------- Kart ---------- */
+.sayfam-chain-add {
+  min-height: 32px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sayfam-chain-add.sayfam-card-link {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sayfam-chain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ayrıntıyı açan düğme satırın tamamını kaplar; "Yaptım" düğmesi onun son sütununun üstünde durur. */
+.sayfam-chain-row {
+  --check-width: 102px;
+  display: grid;
+  align-items: center;
+}
+
+.sayfam-chain-row + .sayfam-chain-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sf-border);
+}
+
+.sayfam-chain-open,
+.sayfam-chain-check {
+  grid-area: 1 / 1;
+}
+
+.sayfam-chain-open {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 330px var(--check-width);
+  align-items: center;
+  gap: 14px 12px;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sayfam-chain-open:focus-visible {
+  background: #f4f6fa;
+}
+
+@media (hover: hover) {
+  .sayfam-chain-open:hover {
+    background: #f4f6fa;
+  }
+}
+
+.sayfam-chain-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sayfam-chain-text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sayfam-chain-text small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 2px;
+  color: var(--sf-muted);
+  font-size: 14px;
+}
+
+.sayfam-chain-text small i {
+  font-size: 12px;
+}
+
+.sayfam-chain-text .is-streak i {
+  color: #f97316;
+}
+
+.sayfam-chain-text .is-closed {
+  color: color-mix(in srgb, var(--chain-color) 85%, #000);
+  font-weight: 600;
+}
+
+/* Giriş serisi panelindeki hafta gibi: gün adı üstte, halkası altta. */
+.sayfam-chain-week {
+  --dot: 36px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  isolation: isolate;
+}
+
+.sayfam-chain-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sayfam-chain-day-name {
+  color: #5b6472;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sayfam-chain-day.is-today .sayfam-chain-day-name {
+  color: var(--sf-text);
+  font-weight: 800;
+}
+
+/* Bir önceki günün halkasına uzanan bağ: iki gün de yapıldıysa renkli ve bitişik, değilse kısa gri bir çizgi. */
+.sayfam-chain-day + .sayfam-chain-day::before {
+  content: '';
+  position: absolute;
+  right: calc(50% + var(--dot) / 2 + 3px);
+  bottom: calc(var(--dot) / 2 - 1.5px);
+  left: calc(-50% + var(--dot) / 2 + 3px);
+  height: 3px;
+  background: #e3e7ee;
+}
+
+.sayfam-chain-day + .sayfam-chain-day.is-linked::before {
+  right: 50%;
+  left: -50%;
+  background: var(--chain-color);
+}
+
+.sayfam-chain-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  border: 2px solid #e3e7ee;
+  border-radius: 50%;
+  background: #fff;
+  color: #cfd5de;
+  font-size: 14px;
+}
+
+/* Başladıktan sonra işaretlenmeyen gün; gelmemiş günler ve ilk işaretten öncesi soluk simgeli halkadır. */
+.sayfam-chain-day.is-missed .sayfam-chain-dot {
+  border-color: #fde4e4;
+  background: #fdeeee;
+  color: #e9a3a3;
+}
+
+.sayfam-chain-day.is-today .sayfam-chain-dot {
+  border-style: dashed;
+  border-color: var(--chain-color);
+  color: color-mix(in srgb, var(--chain-color) 45%, #fff);
+}
+
+.sayfam-chain-day.is-done .sayfam-chain-dot {
+  border-style: solid;
+  border-color: var(--chain-color);
+  background: var(--chain-color);
+  color: #fff;
+}
+
+/* 5te5 Namaz'daki "Kıldım" düğmesinin alışkanlık rengindeki eşi. */
+.sayfam-chain-check {
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  box-sizing: border-box;
+  width: var(--check-width);
+  min-height: 40px;
+  margin-right: 8px;
+  padding: 0 0 0 9px;
+  border: 1.5px solid color-mix(in srgb, var(--chain-color) 45%, #fff);
+  border-radius: 999px;
+  background: #fff;
+  color: color-mix(in srgb, var(--chain-color) 85%, #000);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.sayfam-chain-check > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid color-mix(in srgb, var(--chain-color) 45%, #fff);
+  border-radius: 50%;
+  color: transparent;
+  font-size: 12px;
+}
+
+.sayfam-chain-check[aria-pressed="true"] {
+  border-color: var(--chain-color);
+  background: var(--chain-color);
+  color: #fff;
+}
+
+.sayfam-chain-check[aria-pressed="true"] > span {
+  border-color: #fff;
+  background: #fff;
+  color: var(--chain-color);
+}
+
+.sayfam-chain-check:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--chain-color) 35%, #fff);
+  outline-offset: 2px;
+}
+
+#sayfamChainBody .sayfam-empty small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.sayfam-chain-start {
+  width: 100%;
+  margin-top: 4px;
+}
+
+@keyframes sayfam-chain-pop {
+  0% { transform: scale(0.6); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* Dokunma efektleri 5te5 Namaz'dakiyle aynı. Kart her değişiklikte yeniden çizildiğinden, yalnız az önce dokunulan
+   satıra (.is-changed) eski hâlden başlayan canlandırma verilir. */
+@keyframes sayfam-chain-check-on {
+  from {
+    border-color: color-mix(in srgb, var(--chain-color) 45%, #fff);
+    background: #fff;
+    color: color-mix(in srgb, var(--chain-color) 85%, #000);
+    transform: scale(0.94);
+  }
+}
+
+@keyframes sayfam-chain-check-off {
+  from {
+    border-color: var(--chain-color);
+    background: var(--chain-color);
+    color: #fff;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes sayfam-chain-tick {
+  from { opacity: 0; transform: scale(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sayfam-chain-check:active {
+    transform: scale(0.94);
+  }
+
+  .sayfam-chain-row.is-changed .sayfam-chain-check,
+  .sayfam-chain-row.is-changed .is-today .sayfam-chain-dot {
+    animation: sayfam-chain-check-off 0.3s ease-out;
+  }
+
+  .sayfam-chain-row.is-changed.is-done-today .sayfam-chain-check,
+  .sayfam-chain-row.is-changed.is-done-today .is-today .sayfam-chain-dot {
+    animation-name: sayfam-chain-check-on;
+  }
+
+  .sayfam-chain-row.is-changed.is-done-today .sayfam-chain-check .fa-check {
+    animation: sayfam-chain-tick 0.3s ease-out both;
+  }
+
+  .sc-cell.is-popped {
+    animation: sayfam-chain-pop 0.42s ease-out;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Dar ekranda hafta, adın ve düğmenin altına iner; satır boyunca yayılır. */
+  .sayfam-chain-row {
+    align-items: start;
+  }
+
+  .sayfam-chain-open {
+    grid-template-columns: 44px minmax(0, 1fr) var(--check-width);
+    align-items: start;
+  }
+
+  .sayfam-chain-text {
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .sayfam-chain-text strong {
+    -webkit-line-clamp: 3;
+  }
+
+  .sayfam-chain-week {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .sayfam-chain-check {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sayfam-chain-open {
+    padding-inline: 0;
+  }
+
+  .sayfam-chain-check {
+    margin-right: 0;
+  }
+}
+
+/* ---------- Paneller ---------- */
+.sayfam-chain-sheet {
+  --panel-width: 620px;
+  --sf-text: #1f2430;
+  --sf-border: #e3e7ee;
+}
+
+.sayfam-chain-icons,
+.sayfam-chain-colors {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sayfam-chain-icons button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: #f1f3f7;
+  color: #5b6472;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.sayfam-chain-icons button[aria-pressed="true"] {
+  border-color: var(--chain-color);
+  background: color-mix(in srgb, var(--chain-color) 12%, #fff);
+  color: var(--chain-color);
+}
+
+.sayfam-chain-colors button {
+  justify-self: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px #e3e7ee;
+  cursor: pointer;
+}
+
+.sayfam-chain-colors button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2.5px var(--swatch);
+}
+
+.sayfam-chain-shapes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sayfam-chain-shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 2px solid #e3e7ee;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2430;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sayfam-chain-shape[aria-pressed="true"] {
+  border-color: var(--chain-color);
+  background: color-mix(in srgb, var(--chain-color) 7%, #fff);
+}
+
+.sayfam-chain-shape strong {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sayfam-chain-shape small {
+  margin-top: 2px;
+  color: #5b6472;
+  font-size: 12.5px;
+}
+
+.sayfam-chain-source {
+  margin: 0;
+  color: #5b6472;
+  font-size: 13px;
+  text-align: center;
+}
+
+.sayfam-chain-source a {
+  color: inherit;
+}
+
+@media (max-width: 480px) {
+  .sayfam-chain-shapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* ---------- Ayrıntı ---------- */
+.sayfam-chain-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sayfam-chain-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sayfam-chain-nav strong {
+  min-width: 130px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sayfam-chain-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f7;
+  color: #3b4252;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sayfam-chain-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sayfam-chain-rule,
+.sayfam-chain-note {
+  margin: 10px 0 0;
+  color: #5b6472;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.sayfam-chain-note {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--chain-color) 8%, #fff);
+  color: #3d4452;
+}
+
+.sayfam-chain-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sayfam-chain-tile {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 12px 10px;
+  min-height: 116px;
+  padding: 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--tile-color) 8%, #fff);
+}
+
+.sayfam-chain-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tile-color) 16%, #fff);
+  color: var(--tile-color);
+  font-size: 14px;
+}
+
+.sayfam-chain-tile-label {
+  color: var(--sf-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sayfam-chain-tile-value {
+  grid-column: 1 / -1;
+  color: var(--sf-text);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+  .sayfam-chain-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sayfam-chain-tile {
+    min-height: 104px;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sayfam-chain-tile-value {
+    font-size: 20px;
+  }
+}
+
+/* Ayarların ilk satırıyla açılıp kapanan ay takvimi. */
+.sayfam-chain-calendar-box {
+  padding: 12px 8px 16px;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.sayfam-chain-calendar-toggle[aria-expanded="true"] {
+  border-bottom: 0;
+}
+
+.sayfam-chain-calendar-toggle[aria-expanded="true"] > i:last-child {
+  transform: rotate(180deg);
+}
+
+.sayfam-chain-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 400px;
+  margin: 0 auto;
+  justify-items: center;
+}
+
+.sayfam-chain-calendar abbr {
+  color: #5b6472;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sayfam-chain-calendar > span,
+.sayfam-chain-calendar button {
+  width: 40px;
+  height: 40px;
+}
+
+.sayfam-chain-calendar button {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: #f1f3f7;
+  color: #1f2430;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.sayfam-chain-calendar button.is-today {
+  border-color: var(--chain-color);
+}
+
+.sayfam-chain-calendar button[aria-pressed="true"] {
+  background: var(--chain-color);
+  color: #fff;
+}
+
+.sayfam-chain-calendar button:disabled {
+  background: none;
+  color: #a4abb7;
+  cursor: default;
+}
+
+.sayfam-chain-calendar-status {
+  min-height: 20px;
+  margin: 0 0 12px;
+  color: #5b6472;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.sayfam-chain-calendar-status span {
+  display: inline-block;
+}
+
+.sayfam-chain-calendar-status .is-saved {
+  color: #14803b;
+  font-weight: 600;
+}
+
+@keyframes sayfam-chain-status-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sayfam-chain-calendar button:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .sayfam-chain-calendar button.is-changed {
+    animation: sayfam-chain-check-off 0.3s ease-out;
+  }
+
+  .sayfam-chain-calendar button.is-changed[aria-pressed="true"] {
+    animation-name: sayfam-chain-check-on;
+  }
+
+  .sayfam-chain-calendar-status span {
+    animation: sayfam-chain-status-in 0.25s ease-out;
+  }
+}
+
+/* ---------- Yıllık resimler ---------- */
+.sc-picture {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* Uzun resimler geniş ekranda panel boyunca büyümez. */
+.sc-picture:is([data-shape="kivrilan"], [data-shape="boncuk"], [data-shape="tablo"], [data-shape="on-uc-ay"]) {
+  max-width: 430px;
+}
+
+.sc-picture text {
+  font-family: inherit;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.sc-text {
+  fill: #5b6472;
+}
+
+.sc-text.is-year,
+.sc-text.is-name {
+  fill: #1f2430;
+  font-weight: 800;
+}
+
+.sc-cell {
+  --fill: var(--c, var(--chain-color));
+}
+
+.sc-cell > circle,
+.sc-cell > path {
+  fill: #fff;
+  stroke: color-mix(in srgb, var(--fill) 45%, #fff);
+  stroke-width: 1;
+}
+
+.sc-cell > text {
+  fill: color-mix(in srgb, var(--fill) 45%, #5b6472);
+  text-anchor: middle;
+}
+
+.sc-cell.is-alt > path {
+  fill: #f4f5f8;
+}
+
+.sc-cell.is-done > circle,
+.sc-cell.is-done > path {
+  fill: var(--fill);
+  stroke: var(--fill);
+}
+
+.sc-cell.is-done > text {
+  fill: #fff;
+}
+
+.sc-cell.is-current > circle,
+.sc-cell.is-current > path {
+  stroke: #1f2430;
+  stroke-width: 2;
+}
+
+/* Zaman haritası: bölgeler birbirinden beyaz çizgiyle ayrılır. */
+.sc-cell.is-map > path {
+  fill: color-mix(in srgb, var(--fill) 16%, #fff);
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.sc-cell.is-map.is-done > path {
+  fill: var(--fill);
+}
+
+.sc-cell.is-map.is-current > path {
+  stroke: #1f2430;
+  stroke-width: 1.6;
+}
+
+/* Boncuk: hafta sonu ve ayın ilki hafif renklidir. */
+.sc-cell.is-bead > circle {
+  fill: #eef0f4;
+  stroke: #d5dae3;
+}
+
+.sc-cell.is-bead.is-alt > circle {
+  fill: color-mix(in srgb, var(--fill) 12%, #fff);
+}
+
+.sc-cell.is-bead.is-first > circle {
+  fill: color-mix(in srgb, var(--fill) 32%, #fff);
+}
+
+.sc-cell.is-bead.is-done > circle {
+  fill: var(--fill);
+  stroke: color-mix(in srgb, var(--fill) 75%, #000);
+}
+
+.sc-cell.is-bead.is-current > circle {
+  stroke: #1f2430;
+}
+
+.sc-shine {
+  fill: #fff;
+  opacity: 0.55;
+}
+
+/* Sonsuzluk / kum saati: dört dilimli hafta halkası. */
+.sc-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--chain-color) 35%, #cfd4dd);
+  stroke-width: 1.2;
+}
+
+.sc-cell.is-week > .sc-week-face {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.sc-cell.is-week.is-done > .sc-week-face {
+  fill: var(--chain-color);
+}
+
+.sc-cell.is-week > .sc-week-part,
+.sc-cell.is-week > .sc-week-ray {
+  fill: none;
+  stroke: color-mix(in srgb, var(--chain-color) 30%, #cfd4dd);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.sc-cell.is-week > .sc-week-part.is-on,
+.sc-cell.is-week > .sc-week-ray.is-on {
+  stroke: color-mix(in srgb, var(--chain-color) 70%, #000);
+  stroke-width: 2.2;
+}
+
+.sc-cell.is-week.is-current > .sc-week-face {
+  fill: color-mix(in srgb, var(--chain-color) 18%, #fff);
+}
+
+.sc-cell.is-week.is-current.is-done > .sc-week-face {
+  fill: var(--chain-color);
+}
+
+/* 13 aylı takvim sütunu, petek ve hayat ağacı zemini. */
+.sc-band {
+  fill: color-mix(in srgb, var(--c) 24%, #fff);
+}
+
+.sc-comb {
+  fill: #fff;
+  stroke: #cfd4dd;
+  stroke-width: 1.2;
+}
+
+.sc-comb.is-inner {
+  fill: color-mix(in srgb, var(--chain-color) 7%, #fff);
+}
+
+.sc-tree-rim { fill: #5f9670; }
+.sc-tree-field { fill: #f5f1df; }
+.sc-tree-core { fill: #e9dcc3; stroke: #8a5a44; stroke-width: 2; }
+.sc-tree-leaf { fill: #7fae85; opacity: 0.85; }
+
+.sc-tree-edge,
+.sc-tree-vine {
+  fill: none;
+  stroke: #d8d0b0;
+  stroke-width: 1;
+}
+
+.sc-tree-vine {
+  stroke: #8fb694;
+  stroke-width: 1.2;
+}
+
+.sc-tree-trunk {
+  fill: none;
+  stroke: #8a5a44;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+[data-shape="hayat-agaci"] .sc-cell > path {
+  stroke-width: 0.7;
+}
+
+[data-shape="hayat-agaci"] .sc-cell.is-current > path {
+  stroke-width: 1.8;
+}
+
+/* ---------- Seçim ekranındaki küçük örnek ---------- */
+.sc-thumb {
+  display: block;
+  width: 100%;
+  height: 92px;
+}
+
+.sc-thumb-cell {
+  fill: color-mix(in srgb, var(--c, var(--chain-color)) 16%, #fff);
+}
+
+.sc-thumb-cell.is-done {
+  fill: var(--c, var(--chain-color));
+}
+
+[data-shape="zaman-haritasi"] .sc-thumb-cell {
+  stroke: #fff;
+  stroke-width: 3;
+}

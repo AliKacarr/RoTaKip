@@ -23,11 +23,16 @@
   </script>
   <script>
     // Kök adres (/) sunucuda "RoTaKip" başlığıyla 200 döner (Google bu sayfada uygulama adını arar);
-    // tarayıcıda varsayılan sekme Tesbihat'tır, adres shell-router okumadan önce değiştirilir.
+    // tarayıcıda varsayılan sekme girişli kişide Sayfam, diğerlerinde Tesbihat'tır. Adres shell-router okumadan
+    // önce değiştirilir; parametreli adres (ör. ?vakit=) her zaman Tesbihat'a gider.
     (() => {
       const location = window.location;
       if (location.pathname !== '/') return;
-      window.history.replaceState(window.history.state, '', `/tesbihat${location.search}${location.hash}`);
+      let home = '/tesbihat';
+      try {
+        if (!location.search && window.localStorage.getItem('rotakip:account')) home = '/sayfam';
+      } catch (_error) { /* localStorage kapalıysa Tesbihat açılır */ }
+      window.history.replaceState(window.history.state, '', `${home}${location.search}${location.hash}`);
     })();
   </script>
   <script>
@@ -146,7 +151,7 @@
   <link rel="modulepreload" href="/app/navigation.js">
   <link rel="modulepreload" href="/app/scroll-manager.js">
   <!-- Ana paket manifest beklenmeden iner; sürümü build-assets.js yazar, shell-router aynı adresi yükler. -->
-  <link rel="preload" as="script" href="/shell.min.js?v=95c24aa4d08b">
+  <link rel="preload" as="script" href="/shell.min.js?v=c1d425d6fe3b">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

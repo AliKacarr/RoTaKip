@@ -44,6 +44,8 @@
         'rotakip:kazalar': { remote: 'kazalar', delayMs: 3000 },
         // 5te5 Namaz: işaretlenen vakitler ve tesbihatla işaretleme tercihi (shared/prayer-log.js).
         'rotakip:namaz': { remote: 'namaz', delayMs: 3000 },
+        // Sayfam › Zinciri Kırma: kişisel alışkanlıklar ve yapılan günler; features/sayfam/sayfam-chain-data.js yazar.
+        'rotakip:zincir': { remote: 'zincir', delayMs: 2000 },
         // Alışkanlık hatırlatmasının grup başına saati ve metni; features/readings/okumalar-reminder.js yazar.
         'rotakip:habit-reminders': { remote: 'habit-reminders', delayMs: 1000 },
         // Çerez onayı kararı ({ consent, date }); shared/cookies.js yazar ve dinler.

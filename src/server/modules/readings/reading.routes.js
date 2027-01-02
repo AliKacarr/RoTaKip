@@ -20,7 +20,7 @@ function registerReadingRoutes(app, dependencies) {
     safeUser
   } = dependencies;
 
-  // Sayfam › İstatistiklerim: hesabın gruplarındaki kişisel okuma özeti (reading-summary.service.js).
+  // Sayfam: hesabın gruplarındaki kişisel okuma özeti (reading-summary.service.js).
   app.get('/api/my-groups/summary', async (req, res) => {
     try {
       // Hesabın aktif üyelikleri (pasif ve silinmiş olanlar özette yer almaz; hesabın grup
@@ -28,9 +28,9 @@ function registerReadingRoutes(app, dependencies) {
       const account = await getSessionAccount(req);
       const accountId = account ? String(account._id) : null;
       const memberships = Object.fromEntries((account?.groups || []).map(({ groupId }) => [groupId, { userId: accountId }]));
-      const { groups, today, overall } = await readingSummaryService.summarizeMemberships(memberships);
+      const { groups } = await readingSummaryService.summarizeMemberships(memberships);
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ today: today || null, groups, overall: overall || null });
+      res.json({ groups });
     } catch (error) {
       console.error('Okuma özeti alınamadı:', error);
       res.status(500).json({ error: 'Okuma özeti alınamadı' });

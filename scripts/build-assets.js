@@ -10,11 +10,11 @@ const clientSourcePath = path.join(projectRoot, 'src', 'client');
 const legacyAssetFiles = ['index.min.css', 'index.min.js'];
 
 const bundles = {
-  // Sayfam: hesap, gruplarım, kaydettiklerim. Ortak panel ve davet kodu paneli diğer paketlerde de var (kopya kendini atlar).
+  // Sayfam: hesap, kişisel alışkanlıklar (Zinciri Kırma), gruplarım, kaydettiklerim. Ortak panel ve davet kodu paneli diğer paketlerde de var (kopya kendini atlar).
   sayfam: {
     sourceRoot: clientSourcePath,
-    css: ['shared/bottom-sheet.css', 'shared/group-membership.css', 'shared/spark-labels.css', 'features/sayfam/sayfam.css', 'features/sayfam/sayfam-streak.css'],
-    js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'shared/spark-labels.js', 'features/sayfam/sayfam-stats.js', 'features/sayfam/sayfam-streak.js', 'features/sayfam/sayfam-create-group.js', 'features/sayfam/sayfam.js']
+    css: ['shared/bottom-sheet.css', 'shared/group-membership.css', 'features/sayfam/sayfam.css', 'features/sayfam/sayfam-streak.css', 'features/sayfam/sayfam-chain.css'],
+    js: ['shared/bottom-sheet.js', 'shared/group-membership.js', 'features/sayfam/sayfam-summary.js', 'features/sayfam/sayfam-streak.js', 'features/sayfam/sayfam-chain-data.js', 'features/sayfam/sayfam-chain-shapes.js', 'features/sayfam/sayfam-chain.js', 'features/sayfam/sayfam-create-group.js', 'features/sayfam/sayfam.js']
   },
   'groups-directory': {
     sourceRoot: clientSourcePath,

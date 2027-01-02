@@ -28,30 +28,35 @@
       <div id="sayfamPendingList" class="sayfam-group-list"></div>
     </section>
 
-    <section class="sayfam-card" aria-labelledby="sayfamGroupsTitle">
-      <div class="sayfam-card-head">
-        <h3 id="sayfamGroupsTitle" class="sayfam-card-title">Gruplarım <span id="sayfamGroupCount" class="sayfam-card-count" hidden></span></h3>
-        <a class="sayfam-card-link" href="/gruplar" data-sayfam-route>Tüm gruplar <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-      </div>
-      <div id="sayfamGroupList" class="sayfam-group-list">
-        <div class="sayfam-row" aria-hidden="true"></div>
-        <div class="sayfam-row" aria-hidden="true"></div>
-      </div>
-      <div class="sayfam-group-actions">
-        <button type="button" id="sayfamInviteCodeButton" class="sayfam-action-button">
-          <i class="fa-solid fa-link" aria-hidden="true"></i> Davet linkim var
-        </button>
-        <button type="button" id="sayfamCreateGroupButton" class="sayfam-action-button is-primary">
-          <i class="fa-solid fa-plus" aria-hidden="true"></i> Grup kur
-        </button>
-      </div>
-    </section>
+    <section class="sayfam-card sayfam-habits" aria-labelledby="sayfamHabitsTitle">
+      <h3 id="sayfamHabitsTitle" class="sayfam-card-title"><i class="fa-solid fa-link" aria-hidden="true"></i> Zinciri Kırma</h3>
 
-    <section id="sayfamStats" class="sayfam-card sayfam-stats" aria-labelledby="sayfamStatsTitle" hidden>
-      <div class="sayfam-card-head">
-        <h3 id="sayfamStatsTitle" class="sayfam-card-title">İstatistiklerim</h3>
-      </div>
-      <div id="sayfamStatsBody" class="sayfam-stats-body" aria-live="polite"></div>
+      <section id="sayfamChain" class="sayfam-habit-part" aria-labelledby="sayfamChainTitle">
+        <div class="sayfam-card-head">
+          <h4 id="sayfamChainTitle" class="sayfam-part-title">Bireysel alışkanlıklarım <span id="sayfamChainCount" class="sayfam-card-count" hidden></span></h4>
+          <button type="button" id="sayfamChainAdd" class="sayfam-card-link sayfam-chain-add" data-chain-add hidden><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekle</button>
+        </div>
+        <div id="sayfamChainBody"></div>
+      </section>
+
+      <section class="sayfam-habit-part" aria-labelledby="sayfamGroupsTitle">
+        <div class="sayfam-card-head">
+          <h4 id="sayfamGroupsTitle" class="sayfam-part-title">Grup alışkanlıklarım <span id="sayfamGroupCount" class="sayfam-card-count" hidden></span></h4>
+          <a class="sayfam-card-link" href="/gruplar" data-sayfam-route>Tüm gruplar <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <div id="sayfamGroupList" class="sayfam-group-list">
+          <div class="sayfam-row" aria-hidden="true"></div>
+          <div class="sayfam-row" aria-hidden="true"></div>
+        </div>
+        <div class="sayfam-group-actions">
+          <button type="button" id="sayfamInviteCodeButton" class="sayfam-action-button">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> Davet linkim var
+          </button>
+          <button type="button" id="sayfamCreateGroupButton" class="sayfam-action-button is-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Grup kur
+          </button>
+        </div>
+      </section>
     </section>
 
     <section class="sayfam-card" aria-labelledby="sayfamShortcutsTitle">

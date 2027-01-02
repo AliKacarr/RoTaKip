@@ -1,6 +1,6 @@
 // ==================== Sayfam ====================
-// Kişisel hesabın sayfası (/sayfam): profil kartı (hesabın giriş serisiyle), Bekleyenler, Gruplarım (hesabın grupları; aktif olanlarda
-// üye sayısı ve bu ayki toplam), İstatistiklerim (sayfam-stats.js), Kısayollar (☰ menüsüyle aynı altı bağlantı) ve dişli düğmesiyle açılan Ayarlar paneli
+// Kişisel hesabın sayfası (/sayfam): profil kartı (hesabın giriş serisiyle), Bekleyenler, Zinciri Kırma (Bireysel alışkanlıklarım: sayfam-chain.js; Grup alışkanlıklarım: hesabın grupları, aktif olanlarda
+// üye sayısı ve bu ayki toplam), Kısayollar (☰ menüsüyle aynı altı bağlantı) ve dişli düğmesiyle açılan Ayarlar paneli
 // (profili düzenle, kullanıcı adı, şifre, Google hesabı, çıkış, hesabı silme).
 // Hesap verisi window.RoTaKipAccount'tan (shared/account-store.js) gelir; `rotakip:account-changed`
 // olayında yeniden çizilir. Paneller ortak alttan açılan paneli (shared/bottom-sheet.js) kullanır.
@@ -47,7 +47,7 @@
     function profileStatsHtml(current) {
         const number = value => (Number(value) || 0).toLocaleString('tr-TR');
         const unitOf = group => (group.amountType === 'dakika' ? 'dk' : 'sayfa');
-        // Seri kutusu düğmedir: Zinciri Kırma panelini açar (sayfam-streak.js).
+        // Seri kutusu düğmedir: Giriş serisi panelini açar (sayfam-streak.js).
         const item = (name, icon, value, label, color, groupName = '', extraClass = '', attrs = '') => {
             const tag = attrs ? 'button' : 'div';
             return `
@@ -56,6 +56,7 @@
                 <strong>${value}</strong>
                 <span>${label}</span>
                 ${groupName ? `<small title="${escapeHtml(groupName)}">${escapeHtml(groupName)}</small>` : ''}
+                ${attrs ? '<i class="fa-solid fa-chevron-right sayfam-profile-stat-arrow" aria-hidden="true"></i>' : ''}
             </${tag}>`;
         };
         // Sayılar gelene kadar kutunun aynı boyda yer tutucusu: kart sonradan uzayıp alttakileri itmez.
@@ -65,18 +66,18 @@
                 <i class="${icon}"></i>
                 <strong>000 sayfa</strong>
                 <span>${label}</span>
-                ${groupLine ? '<small>Grup adı</small>' : ''}
+                ${groupLine ? '<small>Grup adı</small>' : '<i class="fa-solid fa-chevron-right sayfam-profile-stat-arrow"></i>'}
             </div>`;
         const items = [];
         if (current.groups.some(group => group.active)) {
-            const month = stats()?.topGroup('monthAmount');
-            const total = stats()?.topGroup('totalAmount');
+            const month = summary()?.topGroup('monthAmount');
+            const total = summary()?.topGroup('totalAmount');
             if (month?.me && total?.me) {
                 items.push(
                     item('month', 'fa-regular fa-calendar', `${number(month.me.monthAmount)} ${unitOf(month)}`, 'Bu ay en çok', 'var(--sf-accent)', month.groupName),
                     item('total', 'fa-solid fa-book-open', `${number(total.me.totalAmount)} ${unitOf(total)}`, 'Toplam en çok', '#16a34a', total.groupName)
                 );
-            } else if (stats()?.isPending()) {
+            } else if (summary()?.isPending()) {
                 items.push(
                     pendingItem('month', 'fa-regular fa-calendar', 'Bu ay en çok', 'var(--sf-accent)'),
                     pendingItem('total', 'fa-solid fa-book-open', 'Toplam en çok', '#16a34a')
@@ -87,13 +88,13 @@
         // kartın sağ üstündeki rozet (profileStreakBadgeHtml); telefonda bu kutu CSS ile gizlenir.
         const streak = loginStreakValue(current.account);
         const onlyStreak = !items.length;
-        if (streak > 0) items.push(item('streak', 'fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak', 'data-sayfam-streak aria-haspopup="dialog"'));
+        if (streak > 0) items.push(item('streak', 'fa-solid fa-fire', `${number(streak)} gün`, 'Giriş serisi', '#f97316', '', ' is-streak', 'data-sayfam-streak aria-haspopup="dialog" title="Giriş serinizi görün"'));
         else if (isLoginStreakPending(current.account)) items.push(pendingItem('streak', 'fa-solid fa-fire', 'Giriş serisi', '#f97316', { extraClass: ' is-streak', groupLine: false }));
         return items.length ? `<div class="sayfam-profile-stats${onlyStreak ? ' is-streak-only' : ''}">${items.join('')}</div>` : '';
     }
 
     // Telefonda adın ve özet kutularının arasındaki ince şerit: ikon + "N gün seri" (webde gizli; web özet kutusu kullanır).
-    // Dokununca Zinciri Kırma paneli açılır (sayfam-streak.js).
+    // Dokununca Giriş serisi paneli açılır (sayfam-streak.js).
     function profileStreakBadgeHtml(user) {
         const streak = loginStreakValue(user);
         if (streak <= 0 && isLoginStreakPending(user)) {
@@ -116,7 +117,7 @@
     // ---------- Giriş serisi ----------
     // Hesabın tek giriş serisi (gruplardan bağımsız): Sayfam açıldıkça sunucu günde bir kez sayar.
     // Günün ilk sayımında (isNewDay) karşılama bildirimi çıkar; aynı gün tekrar açınca çıkmaz.
-    // Sunucunun son yanıtı: güncel ve en uzun seri, son sayılan günler, İstanbul'a göre bugün (Zinciri Kırma paneli).
+    // Sunucunun son yanıtı: güncel ve en uzun seri, son sayılan günler, İstanbul'a göre bugün (Giriş serisi paneli).
     const EMPTY_LOGIN_STREAK = { accountId: null, value: null, longest: 0, days: [], today: null };
     let loginStreak = EMPTY_LOGIN_STREAK;
     let loginStreakPromise = null;
@@ -195,7 +196,7 @@
                 };
                 render();
                 // Bildirim yalnız Sayfam ekrandayken gösterilir (istek sürerken başka sekmeye geçildiyse çıkmaz).
-                // Zinciri Kırma panelindeki "Her gün ilk açılışta göster" kapalıysa bildirim çıkmaz (varsayılan açık).
+                // Giriş serisi panelindeki "Her gün ilk açılışta göster" kapalıysa bildirim çıkmaz (varsayılan açık).
                 const toastEnabled = window.RoTaKipSayfamStreak?.isDaily() ?? true;
                 if (data.isNewDay && toastEnabled && page()?.isConnected && page().offsetParent !== null) {
                     showStreakToast(current.name || current.username, loginStreak.value);
@@ -211,7 +212,7 @@
         return loginStreakPromise;
     }
 
-    // Sayfam açılırken kart birkaç kez çizilir (hesap, seri, istatistik yanıtları); resim aynıysa öğesi
+    // Sayfam açılırken kart birkaç kez çizilir (hesap, seri, okuma özeti yanıtları); resim aynıysa öğesi
     // yerinde kalır, yalnız yanındaki bilgiler yenilenir. Yoksa resim her çizimde yanıp söner.
     function renderProfile(current) {
         const container = document.getElementById('sayfamProfile');
@@ -256,7 +257,7 @@
             </div>` : ''}`);
     }
 
-    // ---------- Gruplarım ----------
+    // ---------- Zinciri Kırma › Grup alışkanlıklarım ----------
     function loadGroupDetails() {
         if (!groupDetailsPromise) {
             groupDetailsPromise = fetch('/api/auth/memberships', { cache: 'no-store' })
@@ -276,7 +277,7 @@
     // Web'de üç değer sabit genişlikli sütunlardır (boş olan yer tutucuyla), telefonda adın altında noktayla ayrılır ve ay adı gizlenir.
     function groupMetaHtml(group, detail) {
         if (!group.active) return 'Pasif üyelik · yöneticinle iletişime geç';
-        const mine = stats()?.forGroup(group.groupId);
+        const mine = summary()?.forGroup(group.groupId);
         const memberCount = mine?.memberCount || detail?.memberCount;
         const streak = Number(mine?.me?.streak) || 0;
         const monthAmount = Number(mine?.me?.monthAmount) || 0;
@@ -301,7 +302,7 @@
         const countLabel = document.getElementById('sayfamGroupCount');
         const activeCount = current.account ? current.groups.filter(group => group.active).length : 0;
         if (countLabel) {
-            countLabel.textContent = `(${activeCount} grup)`;
+            countLabel.textContent = `(${activeCount})`;
             countLabel.hidden = !activeCount;
         }
         if (!current.account) {
@@ -326,7 +327,7 @@
         window.setHtmlKeepingImages(list, groups.map(group => {
             const detail = groupDetails.get(group.groupId);
             // Özet gelene kadar satırın alt yazısı yer tutar, görünmez; önce "Grup" yazıp sonra değişmez.
-            const waiting = group.active && stats()?.isPending();
+            const waiting = group.active && summary()?.isPending();
             const role = group.authority === 'admin' ? '<span class="sayfam-badge">Yönetici</span>' : '';
             return `
                 <a class="sayfam-row sayfam-group-row${group.active ? '' : ' is-passive'}" href="/grup/${encodeURIComponent(group.groupId)}/" data-sayfam-route ${group.active ? '' : 'data-passive="true"'}>
@@ -437,13 +438,13 @@
         window.drawWithReveal(page(), () => {
             renderProfile(current);
             renderPending();
+            window.RoTaKipSayfamChain?.render();
             renderGroups(current);
         });
-        stats()?.render(current);
     }
 
-    function stats() {
-        return window.RoTaKipSayfamStats;
+    function summary() {
+        return window.RoTaKipSayfamSummary;
     }
 
     async function refresh() {
@@ -458,7 +459,7 @@
             window.RoTaKipGroupMembership?.openLinkCode(code);
         }
         render();
-        await Promise.all([loadGroupDetails(), loadPending(), stats()?.load(), recordLoginStreak()]);
+        await Promise.all([loadGroupDetails(), loadPending(), summary()?.load(), recordLoginStreak()]);
         render();
     }
 
@@ -925,26 +926,26 @@
         if (!initialized) {
             initialized = true;
             page()?.addEventListener('click', onPageClick);
-            if (page()) stats()?.bind(page(), render);
+            window.RoTaKipSayfamChain?.bind();
             window.addEventListener('rotakip:account-changed', event => {
                 if (event.detail?.switched) {
                     groupDetails = new Map();
                     pending = { invitations: [], requests: [] };
-                    stats()?.reset();
+                    summary()?.reset();
                     loginStreak = EMPTY_LOGIN_STREAK;
                     loginStreakFailed = false;
                 }
                 // Çıkışta sayfa, giriş kapısı üstünü örtmeden boşalmaz.
                 if (!event.detail?.account && window.RoTaKipAuthGate?.afterCover) window.RoTaKipAuthGate.afterCover(render);
                 else render();
-                if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), stats()?.load(), recordLoginStreak()]).then(render);
+                if (event.detail?.account) Promise.all([loadGroupDetails(), loadPending(), summary()?.load(), recordLoginStreak()]).then(render);
                 if (event.detail?.account && pendingJoinCode) {
                     const code = pendingJoinCode;
                     pendingJoinCode = null;
                     window.RoTaKipGroupMembership?.openLinkCode(code);
                 }
             });
-            window.addEventListener('rotakip:membership-changed', () => Promise.all([loadPending(), stats()?.load()]).then(render));
+            window.addEventListener('rotakip:membership-changed', () => Promise.all([loadPending(), summary()?.load()]).then(render));
         }
         return refresh();
     }

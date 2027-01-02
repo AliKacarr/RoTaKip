@@ -6,11 +6,8 @@ const assert = require('node:assert/strict');
 const {
   createReadingSummaryService,
   currentStreak,
-  longestStreak,
-  summarizeMemberReadings,
-  summarizeOverall
+  summarizeMemberReadings
 } = require('../../../src/server/modules/readings/reading-summary.service');
-const { getCeteleConfig } = require('../../../src/server/modules/cetele/cetele.service');
 const { shiftDateKey } = require('../../../src/server/shared/date-time');
 
 const TODAY = '2026-11-27';
@@ -38,39 +35,12 @@ test('seri bugün okumadım ise sıfırlanır, bugün boşsa dünden sayılır',
   assert.equal(run([]), 0);
 });
 
-test('özet bugünkü durumu, miktarı, son 7/30 günü, toplamları ve okunan günü verir; bozuk tarihleri atlar', () => {
+test('özet seriyi, bu ayki ve toplam miktarı verir; bozuk kayıtları atlar', () => {
   const summary = summarizeMemberReadings(
     [...days([0, 'okudum', 12], [1, 'okumadım'], [2, 'okudum'], [30, 'okudum', 5]), { date: 'x', status: 'okudum' }, { date: TODAY, status: 'bilinmiyor' }, null],
     { today: TODAY, shiftDateKey }
   );
-  assert.equal(summary.status, 'okudum');
-  assert.equal(summary.amount, 12);
-  assert.equal(summary.streak, 1);
-  assert.equal(summary.previousStreak, 0);
-  assert.equal(summary.readDays, 3);
-  assert.equal(summary.week.length, 7);
-  assert.equal(summary.week[6].date, TODAY);
-  assert.equal(summary.week[0].date, shiftDateKey(TODAY, -6));
-  assert.deepEqual(summary.week.slice(4).map(day => day.status), ['okudum', 'okumadım', 'okudum']);
-  assert.equal(summary.recent.length, 30);
-  assert.deepEqual(summary.recent[29], { date: TODAY, status: 'okudum', amount: 12 });
-  assert.equal(summary.recent[0].date, shiftDateKey(TODAY, -29));
-  assert.equal(summary.totalAmount, 17);
-  assert.equal(summary.monthAmount, 12);
-  assert.equal(summary.longestStreak, 1);
-  assert.equal(summary.firstDate, shiftDateKey(TODAY, -30));
-});
-
-test('en uzun seri ardışık okunan günlerin en uzun koşusudur', () => {
-  const dates = days([0], [1], [2], [5], [6], [7], [8], [20]).map(item => item.date);
-  assert.equal(longestStreak(dates, shiftDateKey), 4);
-  assert.equal(longestStreak([], shiftDateKey), 0);
-});
-
-test('gruplar arası ortak sayılar okunan günlerin birleşimidir', () => {
-  const groupA = days([0], [1], [3]).map(item => item.date);
-  const groupB = days([1], [2], [10]).map(item => item.date);
-  assert.deepEqual(summarizeOverall([groupA, groupB], { today: TODAY, shiftDateKey }), { readDays: 5, streak: 4, longestStreak: 4 });
+  assert.deepEqual(summary, { streak: 1, monthAmount: 12, totalAmount: 17 });
 });
 
 function createFakeGroups() {
@@ -91,11 +61,8 @@ function createFakeGroups() {
     { userId: USER_B, date: TODAY, status: 'okudum' },
     { userId: USER_PASSIVE, date: TODAY, status: 'okudum' }
   ];
-  const idsOf = filter => (filter.userId && filter.userId.$in) || [String(filter.userId)];
   const model = documents => ({
-    find: filter => queryOf(documents.filter(item => idsOf(filter).includes(item.userId) && item.date >= (filter.date?.$gte || ''))),
-    countDocuments: async filter => documents.filter(item => idsOf(filter).includes(item.userId)
-      && item.date === filter.date && (!filter.status || item.status === filter.status)).length
+    find: filter => queryOf(documents.filter(item => item.userId === String(filter.userId)))
   });
   return {
     getGroupCollections(groupId) {
@@ -103,7 +70,7 @@ function createFakeGroups() {
       return {
         users: {
           findById: id => queryOf(list.find(user => user._id === String(id)) || null),
-          find: () => queryOf(list.filter(user => user.visibility !== 'pasif'))
+          countDocuments: async () => list.filter(user => user.visibility !== 'pasif').length
         },
         readingStatuses: model(readings)
       };
@@ -111,22 +78,20 @@ function createFakeGroups() {
   };
 }
 
-test('üyelik özeti grupları okuma alanına göre özetler; pasif üyeleri ve silinmiş grupları eler', async () => {
+test('üyelik özeti grupları özetler; pasif üyeleri ve silinmiş grupları eler', async () => {
   const { getGroupCollections } = createFakeGroups();
   const groups = [
-    { groupId: 'okuma', groupName: 'Okuma Grubu', amountType: 'dakika', readingEditPolicy: 'today' },
+    { groupId: 'okuma', groupName: 'Okuma Grubu', amountType: 'dakika' },
     { groupId: 'cetele', groupName: 'Çok alanlı grup', ceteleFields: [{ key: 'kitap', label: 'Kitap okuma', type: 'sayi', unit: 'sayfa', step: 1 }] },
     { groupId: 'pasif', groupName: 'Pasif Üyelik' }
   ];
   const { readingSummaryService } = createReadingSummaryService({
     UserGroup: { find: () => ({ lean: async () => groups }) },
     activeUserQuery: () => ({}),
-    getCeteleConfig,
     getGroupCollections,
     isActiveUser: user => user.visibility !== 'pasif',
     istanbulDateKey: () => TODAY,
     normalizeAmountType: value => (value === 'dakika' ? 'dakika' : 'sayfa'),
-    normalizeReadingEditPolicy: value => value || 'all',
     shiftDateKey
   });
 
@@ -137,27 +102,14 @@ test('üyelik özeti grupları okuma alanına göre özetler; pasif üyeleri ve 
     silinmis: { userId: USER_A }
   });
 
-  assert.equal(result.today, TODAY);
   assert.deepEqual(result.groups.map(group => group.groupId), ['okuma', 'cetele']);
   assert.deepEqual(result.staleGroupIds.sort(), ['pasif', 'silinmis']);
 
-  const reading = result.groups[0];
-  assert.equal(reading.memberCount, 2);
-  assert.equal(reading.readToday, 2);
-  assert.equal(reading.amountType, 'dakika');
-  assert.equal(reading.readingEditPolicy, 'today');
-  assert.equal(reading.me.status, 'okudum');
-  assert.equal(reading.me.amount, 10);
-  assert.equal(reading.me.streak, 2);
-  assert.equal(reading.me.previousStreak, 1);
-  assert.equal('readDates' in reading.me, false);
-  assert.equal(result.overall.readDays, 2);
-
-  // Her grupta "okudum" bilgisi okuma alanının (ilk alanın) kayıtlarından gelir.
-  const multiField = result.groups[1];
-  assert.equal('trackingMode' in multiField, false);
-  assert.equal(multiField.readToday, 2);
-  assert.equal(multiField.me.status, 'okudum');
+  assert.deepEqual(result.groups[0], {
+    groupId: 'okuma', groupName: 'Okuma Grubu', amountType: 'dakika', memberCount: 2,
+    me: { streak: 2, monthAmount: 10, totalAmount: 10 }
+  });
+  assert.equal(result.groups[1].me.streak, 1);
 });
 
 test('oturumda üyelik yoksa sorgu yapılmaz', async () => {

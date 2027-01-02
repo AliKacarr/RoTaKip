@@ -1,4 +1,4 @@
-/* Sayfam › Zinciri Kırma paneli (sayfam-streak.js). Ölçüler Sayfam'ınkilerle aynıdır: metin 16px, ikincil
+/* Sayfam › Giriş serisi paneli (sayfam-streak.js). Ölçüler Sayfam'ınkilerle aynıdır: metin 16px, ikincil
    metin 14px, kutu köşeleri 14–18px, düğme 48px; vurgu giriş serisinin turuncusudur (#f97316 ailesi). */
 .sayfam-streak-sheet {
   --streak-accent: #ea580c;

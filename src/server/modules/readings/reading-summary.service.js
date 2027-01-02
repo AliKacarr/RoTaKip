@@ -1,18 +1,15 @@
 'use strict';
 
 /*
- * Sayfam › İstatistiklerim için üyelik özeti (GET /api/my-groups/summary).
- * Hesabın her aktif grubu için: kişinin bugünkü durumu, son 7 ve 30 gün, güncel/en uzun seri, bu ayki ve
- * tüm zamanlardaki miktar, okunan gün ve grubun bugünkü katılımı. Birimler (sayfa/dakika) gruptan gruba
- * değiştiği için miktarlar toplanmaz; gruplar arası tek ortak sayı "okunan gün"dür (`overall`).
+ * Sayfam için üyelik özeti (GET /api/my-groups/summary): profil kartının "en çok" kutuları ve grup satırları.
+ * Hesabın her aktif grubu için kişinin güncel serisi, bu ayki ve tüm zamanlardaki miktarı ile üye sayısı.
+ * Birimler (sayfa/dakika) gruptan gruba değiştiği için miktarlar toplanmaz.
  * Hesaplar saf fonksiyonlardır (birim testli); servis yalnız sorguları toplar.
  */
 
 const mongoose = require('mongoose');
 
 const MAX_GROUPS = 30;
-const WEEK_DAYS = 7;
-const RECENT_DAYS = 30;
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 // Haftalık tablodaki seri kuralı: bugün okumadım ise 0; bugün boşsa dünden geriye sayılır.
@@ -28,25 +25,6 @@ function currentStreak(statusByDate, today, shiftDateKey) {
   return streak;
 }
 
-function longestStreak(readDates, shiftDateKey) {
-  const sorted = Array.from(readDates).sort();
-  let best = 0;
-  let run = 0;
-  let previous = null;
-  sorted.forEach(date => {
-    run = previous && shiftDateKey(previous, 1) === date ? run + 1 : 1;
-    best = Math.max(best, run);
-    previous = date;
-  });
-  return best;
-}
-
-function daysBack(count, today, shiftDateKey, mapDay) {
-  const list = [];
-  for (let offset = count - 1; offset >= 0; offset--) list.push(mapDay(shiftDateKey(today, -offset)));
-  return list;
-}
-
 function summarizeMemberReadings(records, { today, shiftDateKey }) {
   const statusByDate = new Map();
   const amountByDate = new Map();
@@ -59,7 +37,6 @@ function summarizeMemberReadings(records, { today, shiftDateKey }) {
     }
   });
 
-  const readDates = Array.from(statusByDate.keys()).filter(date => statusByDate.get(date) === 'okudum');
   const month = today.slice(0, 7);
   let monthAmount = 0;
   let totalAmount = 0;
@@ -67,48 +44,16 @@ function summarizeMemberReadings(records, { today, shiftDateKey }) {
     totalAmount += amount;
     if (date.startsWith(month)) monthAmount += amount;
   });
-  const firstDate = Array.from(statusByDate.keys()).sort()[0] || null;
 
-  return {
-    status: statusByDate.get(today) || '',
-    amount: amountByDate.has(today) ? amountByDate.get(today) : null,
-    week: daysBack(WEEK_DAYS, today, shiftDateKey, date => ({ date, status: statusByDate.get(date) || '' })),
-    recent: daysBack(RECENT_DAYS, today, shiftDateKey, date => ({
-      date,
-      status: statusByDate.get(date) || '',
-      amount: amountByDate.has(date) ? amountByDate.get(date) : null
-    })),
-    streak: currentStreak(statusByDate, today, shiftDateKey),
-    // Bugünkü işarete bağlı olmayan seri (dünden geriye); istemci anında işaretlemede kullanır.
-    previousStreak: currentStreak(statusByDate, shiftDateKey(today, -1), shiftDateKey),
-    longestStreak: longestStreak(readDates, shiftDateKey),
-    readDays: readDates.length,
-    monthAmount,
-    totalAmount,
-    firstDate,
-    readDates
-  };
-}
-
-// Gruplar arası ortak sayılar: herhangi bir grupta okunan gün ve bu günlerin serisi.
-function summarizeOverall(readDateLists, { today, shiftDateKey }) {
-  const statusByDate = new Map();
-  readDateLists.forEach(list => list.forEach(date => statusByDate.set(date, 'okudum')));
-  return {
-    readDays: statusByDate.size,
-    streak: currentStreak(statusByDate, today, shiftDateKey),
-    longestStreak: longestStreak(statusByDate.keys(), shiftDateKey)
-  };
+  return { streak: currentStreak(statusByDate, today, shiftDateKey), monthAmount, totalAmount };
 }
 
 function createReadingSummaryService({
   activeUserQuery,
-  getCeteleConfig,
   getGroupCollections,
   isActiveUser,
   istanbulDateKey,
   normalizeAmountType,
-  normalizeReadingEditPolicy,
   shiftDateKey,
   UserGroup
 }) {
@@ -116,32 +61,20 @@ function createReadingSummaryService({
     const memberId = String(membership.userId || '');
     const { users, readingStatuses } = getGroupCollections(group.groupId);
     const user = mongoose.Types.ObjectId.isValid(memberId)
-      ? await users.findById(memberId).select('_id authority visibility').lean()
+      ? await users.findById(memberId).select('_id visibility').lean()
       : null;
     if (!user || !isActiveUser(user)) return null;
 
-    const activeUsers = await users.find(activeUserQuery()).select('_id').lean();
-    const activeIds = activeUsers.map(item => String(item._id));
+    const memberCount = await users.countDocuments(activeUserQuery());
     const records = await readingStatuses.find({ userId: memberId })
       .select('date status amount -_id').lean();
-    const readToday = await readingStatuses.countDocuments({ userId: { $in: activeIds }, date: today, status: 'okudum' });
-
-    // İstatistikler grubun okuma alışkanlığı (ilk açık alışkanlık) içindir; adı kartta gösterilir.
-    const { fields, readField } = getCeteleConfig(group);
-    const habitName = fields.find(field => field.key === readField)?.label || '';
 
     return {
       groupId: group.groupId,
       groupName: group.groupName,
-      habitName,
-      groupImage: group.groupImage || null,
-      authority: user.authority,
       amountType: normalizeAmountType(group.amountType),
-      readingEditPolicy: normalizeReadingEditPolicy(group.readingEditPolicy),
-      memberCount: activeIds.length,
-      readToday,
-      me: summarizeMemberReadings(records, { today, shiftDateKey }),
-      userId: memberId
+      memberCount,
+      me: summarizeMemberReadings(records, { today, shiftDateKey })
     };
   }
 
@@ -166,11 +99,7 @@ function createReadingSummaryService({
       }
     }));
 
-    const groups = results.filter(Boolean);
-    const overall = summarizeOverall(groups.map(item => item.me.readDates), { today, shiftDateKey });
-    // Tarih listeleri yalnız ortak hesap içindir; yanıta girmez.
-    groups.forEach(item => { delete item.me.readDates; });
-    return { groups, staleGroupIds, today, overall };
+    return { groups: results.filter(Boolean), staleGroupIds };
   }
 
   return { readingSummaryService: { summarizeMemberships } };
@@ -178,10 +107,7 @@ function createReadingSummaryService({
 
 module.exports = {
   MAX_GROUPS,
-  RECENT_DAYS,
   createReadingSummaryService,
   currentStreak,
-  longestStreak,
-  summarizeMemberReadings,
-  summarizeOverall
+  summarizeMemberReadings
 };

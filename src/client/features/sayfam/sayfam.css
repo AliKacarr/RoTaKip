@@ -151,7 +151,7 @@
   background: color-mix(in srgb, var(--stat-color) 8%, #fff);
 }
 
-/* Seri kutusu düğmedir (Zinciri Kırma panelini açar). */
+/* Seri kutusu düğmedir (Giriş serisi panelini açar). */
 button.sayfam-profile-stat {
   border: 0;
   color: inherit;
@@ -164,10 +164,28 @@ button.sayfam-profile-stat:hover {
   background: color-mix(in srgb, var(--stat-color) 14%, #fff);
 }
 
+button.sayfam-profile-stat:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--stat-color) 45%, #fff);
+  outline-offset: 2px;
+}
+
+.sayfam-profile-stat.is-streak {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-right: 12px;
+}
+
 .sayfam-profile-stat i {
   grid-row: 1 / span 3;
   color: var(--stat-color);
   font-size: 18px;
+}
+
+/* Sağdaki ok, kutunun panel açtığını gösterir (telefondaki şeritle aynı). */
+.sayfam-profile-stat .sayfam-profile-stat-arrow {
+  grid-column: 3;
+  margin-left: 4px;
+  color: #c2410c;
+  font-size: 13px;
 }
 
 .sayfam-profile-stat strong {
@@ -262,12 +280,7 @@ button.sayfam-profile-stat:hover {
    resimlerdeki gibi yalnız saydamlıkla açılır (shared/third-party.js, `drawWithReveal`). */
 .sayfam-profile-stat.is-pending > *,
 .sayfam-profile-streak.is-pending > *,
-.sayfam-group-row small.is-pending,
-.sayfam-stats-pending .sayfam-stats-tile > *,
-.sayfam-stats-pending .sayfam-stats-chart > *,
-.sayfam-stats-pending .sayfam-stats-more { visibility: hidden; }
-
-.sayfam-stats-pending { display: contents; }
+.sayfam-group-row small.is-pending { visibility: hidden; }
 
 /* Sayfam'daki bütün resimler: inene kadar görünmez (yeri ayrılıdır), inince Tefekkür'deki gibi yalnız saydamlıkla
    açılır. Sınıfları ve açılışı shared/third-party.js yönetir. */
@@ -309,7 +322,49 @@ span.sayfam-avatar-option {
   font-weight: 700;
 }
 
-/* "Gruplarım" yanındaki üye olunan grup sayısı. */
+/* Kartın adının solundaki zincir simgesi. */
+.sayfam-habits > .sayfam-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sayfam-habits > .sayfam-card-title i {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--sf-tint);
+  color: var(--sf-accent);
+  font-size: 16px;
+}
+
+/* Zinciri Kırma kartının iki bölümü: Bireysel alışkanlıklarım ve Grup alışkanlıklarım (üye olunan gruplar). */
+.sayfam-habits {
+  overflow: hidden;
+}
+
+.sayfam-habit-part {
+  padding-top: 14px;
+}
+
+.sayfam-habit-part:not([hidden]) + .sayfam-habit-part {
+  /* Alışkanlık satırlarının çizgisinden farklı olarak kartın iki kenarına kadar uzanır. */
+  margin: 16px -16px 0;
+  padding: 20px 16px 0;
+  border-top: 1px solid var(--sf-border);
+}
+
+.sayfam-part-title {
+  margin: 0;
+  color: var(--sf-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Bölüm adının yanındaki alışkanlık ve grup sayısı. */
 .sayfam-card-count {
   margin-left: 4px;
   color: var(--sf-muted);
@@ -926,222 +981,6 @@ a.sayfam-row:focus-visible {
   font-size: 15px;
 }
 
-/* ---------- İstatistiklerim (sayfam-stats.js) ---------- */
-.sayfam-stats-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* Web: gruplar sığmayınca alt satıra geçer. Telefonda tek satırlık yatay kaydırmalı şerit. */
-.sayfam-stats-groups {
-  position: relative; /* düğmelerin offsetLeft'i şeride göre ölçülsün */
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0 -4px;
-  padding: 2px 4px 4px;
-}
-
-@media (max-width: 768px) {
-  .sayfam-stats-groups {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .sayfam-stats-groups::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@media (hover: hover) {
-  .sayfam-stats-group img {
-    -webkit-user-drag: none;
-    user-select: none;
-  }
-}
-
-@media (hover: hover) and (max-width: 768px) {
-  .sayfam-stats-groups {
-    cursor: grab;
-  }
-
-  .sayfam-stats-groups.is-dragging {
-    cursor: grabbing;
-    user-select: none;
-  }
-
-  .sayfam-stats-groups.is-dragging .sayfam-stats-group {
-    pointer-events: none;
-  }
-}
-
-.sayfam-stats-group {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-  max-width: 220px;
-  min-height: 38px;
-  padding: 5px 14px 5px 6px;
-  border: 1px solid var(--sf-border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--sf-text);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.sayfam-stats-group img {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.sayfam-stats-group span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sayfam-stats-group[aria-pressed="true"] {
-  border-color: var(--sf-accent);
-  background: var(--sf-tint);
-  color: var(--sf-accent-dark);
-}
-
-.sayfam-stats-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.sayfam-stats-tile {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  align-content: start;
-  align-items: center;
-  column-gap: 10px;
-  row-gap: 12px;
-  min-height: 116px;
-  padding: 18px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--tile-color, var(--sf-accent)) 8%, #fff);
-}
-
-.sayfam-stats-tile.sayfam-skeleton-row {
-  background-color: #eef1f6;
-}
-
-.sayfam-stats-tile-icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--tile-color, var(--sf-accent)) 16%, #fff);
-  color: var(--tile-color, var(--sf-accent));
-  font-size: 14px;
-}
-
-.sayfam-stats-tile-label {
-  color: var(--sf-muted);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.sayfam-stats-tile-value,
-.sayfam-stats-tile-note {
-  grid-column: 1 / -1;
-}
-
-.sayfam-stats-tile-note {
-  margin-top: -8px;
-}
-
-.sayfam-stats-tile-value {
-  color: var(--sf-text);
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.sayfam-stats-tile-note {
-  color: var(--sf-muted);
-  font-size: 12px;
-}
-
-.sayfam-stats-chart {
-  margin: 0;
-  padding: 18px 18px 14px;
-  border: 1px solid var(--sf-border);
-  border-radius: 18px;
-}
-
-.sayfam-stats-chart figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-  color: var(--sf-muted);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.sayfam-stats-chart figcaption strong {
-  color: var(--sf-text);
-}
-
-.sayfam-stats-chart svg {
-  display: block;
-  width: 100%;
-  height: 96px;
-}
-
-.sayfam-stats-chart .is-read {
-  fill: var(--sf-accent);
-}
-
-.sayfam-stats-chart .is-read.is-plain {
-  fill: color-mix(in srgb, var(--sf-accent) 55%, #fff);
-}
-
-.sayfam-stats-chart .is-missed {
-  fill: #e5484d;
-}
-
-.sayfam-stats-chart .is-empty {
-  fill: #d7dce4;
-}
-
-.sayfam-stats-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  color: var(--sf-muted);
-  font-size: 12px;
-}
-
-.sayfam-stats-more {
-  align-self: flex-end;
-  /* Grup adı uzunsa bağlantı alt satıra geçer (taşmaz). */
-  max-width: 100%;
-  white-space: normal;
-  text-align: right;
-}
-
-.sayfam-stats-message {
-  margin: 0;
-  color: var(--sf-muted);
-  font-size: 16px;
-}
-
 @media (max-width: 768px) {
   .sayfam-page {
     padding: 0;
@@ -1150,10 +989,6 @@ a.sayfam-row:focus-visible {
   .sayfam-profile-stats {
     order: 4;
     flex: 1 0 100%;
-  }
-  /* Ad satırının üstü, fotoğraf halkasının üstüyle aynı hizada başlar (satır ortalaması yerine üste yaslı). */
-  .sayfam-profile-text {
-    align-self: flex-start;
   }
   /* Telefonda giriş serisi özet kutusu değil, ad ile özet kutuları arasındaki şerittir. */
   .sayfam-profile-stat.is-streak,
@@ -1197,20 +1032,6 @@ a.sayfam-row:focus-visible {
     max-width: none;
     padding: 10px 12px;
   }
-  .sayfam-stats-body {
-    gap: 12px;
-  }
-  .sayfam-stats-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .sayfam-stats-tile {
-    min-height: 104px;
-    padding: 14px;
-  }
-  .sayfam-stats-chart {
-    padding: 14px 14px 12px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -1226,9 +1047,6 @@ a.sayfam-row:focus-visible {
   }
   .sayfam-group-actions {
     grid-template-columns: 1fr;
-  }
-  .sayfam-stats-tile-value {
-    font-size: 20px;
   }
 }
 

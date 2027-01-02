@@ -28,6 +28,8 @@
     const GUEST_KEY = 'rotakip:guest';
     // Misafir hesaba bağlı bir sayfada kapıdan vazgeçerse buraya gider.
     const GUEST_HOME = '/tesbihat';
+    // Site varsayılan adresiyle (Tesbihat ana ekranı) açıldıysa girişten sonra bu sekme açılır.
+    const SIGNED_IN_HOME = '/sayfam';
     const DEFAULT_LEAD = 'Manevi yolculuğunuzu takip edin';
 
     // Karşılamanın açıklaması DEFAULT_LEAD'dir; kapı bir işlem için açıldıysa işleme özeldir (actionLead).
@@ -744,14 +746,17 @@
         window.dispatchEvent(new CustomEvent('rotakip:auth-gate-entered', { detail: { cookiesAccepted } }));
     }
 
-    // Giriş yapıldı: kapı kapanır, bekleyen adrese gidilir; açık sayfa grup verisine bağlıysa yenilenir.
+    // Giriş yapıldı: kapı kapanır, bekleyen adrese gidilir; yoksa varsayılan açılış sayfasından Sayfam'a geçilir.
+    // Belirli bir içerik, araç ya da yarım kalan işlem (requireAccount) açıksa kişi yerinde kalır; grup verisine
+    // bağlı sayfa yenilenir.
     function onSignedIn() {
         notifyEntered();
-        const target = returnTo;
+        const { pathname: path, search, hash } = window.location;
+        const onDefaultPage = path.replace(/\/+$/, '') === GUEST_HOME && !search && !hash;
+        const target = returnTo || (onDefaultPage && !actionLead ? SIGNED_IN_HOME : null);
         returnTo = null;
         close();
         updateBar();
-        const path = window.location.pathname;
         if (target) {
             window.navigateRoTaKip?.(target);
         } else if (/^\/(?:sayfam|gruplar|grup\/)/.test(path)) {

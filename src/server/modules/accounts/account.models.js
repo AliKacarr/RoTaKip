@@ -35,7 +35,7 @@ const accountSchema = new mongoose.Schema({
   // (İstanbul saatine göre YYYY-MM-DD). account-streak.service.js günceller.
   loginStreak: { type: Number, default: 0 },
   loginStreakDate: { type: String, default: null },
-  // En uzun giriş serisi ve son sayılan günler (en fazla 14, eskiden yeniye; Sayfam'daki Zinciri Kırma paneli).
+  // En uzun giriş serisi ve son sayılan günler (en fazla 14, eskiden yeniye; Sayfam'daki Giriş serisi paneli).
   longestLoginStreak: { type: Number, default: 0 },
   loginDays: { type: [String], default: undefined },
   createdAt: { type: Date, default: Date.now }
@@ -85,6 +85,8 @@ const ACCOUNT_DATA_LIMITS = Object.freeze({
   kazalar: 128 * 1024,
   // Tesbihat › 5te5 Namaz: son 7 günün işaretleri (gün başına en çok ~130 bayt).
   namaz: 4 * 1024,
+  // Sayfam › Zinciri Kırma: 10 alışkanlığın her günü işaretlense yılda ~13 KB tutar.
+  zincir: 128 * 1024,
   // Alışkanlık hatırlatması: en çok 30 grubun saati ve metni (120 karakter).
   'habit-reminders': 16 * 1024,
   'cookie-consent': 1024

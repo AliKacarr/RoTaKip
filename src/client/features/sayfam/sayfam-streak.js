@@ -1,4 +1,4 @@
-// ==================== Sayfam › Zinciri Kırma paneli ====================
+// ==================== Sayfam › Giriş serisi paneli ====================
 // Profil kartındaki giriş serisi rozetine (.sayfam-profile-streak) ya da webdeki seri kutusuna dokununca alttan açılır:
 // hesabın giriş serisi, en uzun seri, son 7 günün zinciri, bir söz, "Her gün ilk açılışta göster" anahtarı ve
 // kitaplıkta kaldığı yere dönen düğme. Veri POST /api/account/login-streak yanıtıdır (sayfam.js verir):
@@ -186,14 +186,14 @@
     function open(data, pending = null) {
         if (!window.RoTaKipBottomSheet || openSheet) return;
         const sheet = window.RoTaKipBottomSheet.open({
-            title: 'Zinciri Kırma',
+            title: 'Giriş serisi',
             className: 'sayfam-sheet sayfam-streak-sheet',
             content: '<div class="sayfam-streak"></div>',
             onClose: () => { openSheet = null; }
         });
         openSheet = sheet;
         const icon = document.createElement('i');
-        icon.className = 'fa-solid fa-link sayfam-streak-title-icon';
+        icon.className = 'fa-solid fa-fire sayfam-streak-title-icon';
         icon.setAttribute('aria-hidden', 'true');
         sheet.element.querySelector('.rk-sheet-title')?.prepend(icon);
         bind(sheet);

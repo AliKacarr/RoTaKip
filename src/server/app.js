@@ -37,7 +37,7 @@ const { registerBookRoutes } = require('./modules/books/book.routes');
 const { createBookMediaService } = require('./modules/books/book-media.service');
 const { createBookService } = require('./modules/books/book.service');
 const { registerCeteleRoutes } = require('./modules/cetele/cetele.routes');
-const { createCeteleService, getCeteleConfig } = require('./modules/cetele/cetele.service');
+const { createCeteleService } = require('./modules/cetele/cetele.service');
 const { registerHabitWidgetRoutes } = require('./modules/habit-widget/habit-widget.routes');
 const { createHabitWidgetService } = require('./modules/habit-widget/habit-widget.service');
 const { recordGroupVisit } = require('./modules/auth/group-visit.service');
@@ -165,11 +165,10 @@ const announcementService = createAnnouncementService({
 const readingSummaryService = createReadingSummaryService({
   UserGroup: groupModels.UserGroup,
   activeUserQuery: userVisibility.activeUserQuery,
-  getGroupCollections: groupModels.getGroupCollections, getCeteleConfig,
+  getGroupCollections: groupModels.getGroupCollections,
   isActiveUser: userVisibility.isActiveUser,
   istanbulDateKey: dateTime.istanbulDateKey,
   normalizeAmountType: groupSettings.normalizeAmountType,
-  normalizeReadingEditPolicy: readingEditPolicy.normalizeReadingEditPolicy,
   shiftDateKey: dateTime.shiftDateKey
 });
 
