@@ -4,7 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildRisaleToc, displayTitle, readTocRows } = require('../../../scripts/risale-toc');
 const edits = require('../../../scripts/data/risale-toc-edits.json');
-const sozler = require('../../../scripts/data/risale-toc/sozler.json');
+const READY_TOCS = ['sozler', 'mektubat', 'lemalar', 'sualar', 'muhakemat', 'iman-ve-kufur-muvazeneleri', 'tarihce-i-hayat',
+  'mesnevi-i-nuriye', 'isaratul-icaz', 'asa-yi-musa', 'sikke-i-tasdik-i-gaybi']
+  .map(slug => [slug, require(`../../../scripts/data/risale-toc/${slug}.json`)]);
 
 const heads = (...items) => items.map(([page, block, text]) => ({ page, block, text }));
 const outline = toc => toc.map(entry => '  '.repeat(entry.level - 1) + entry.title);
@@ -103,14 +105,29 @@ test('Hazır fihrist dosyası: satırlar kayda çevrilir, yeri tutmayan kayıt a
   assert.throws(() => readTocRows([[1, 'Birinci Söz', 6, 0], [3, 'Birinci Nokta', 6, 1]], pages), /kademe atlanmış/);
 });
 
-test('Sözler fihristi: iç içe başlıklar yerinde, adlar kitabın yazımıyla', () => {
-  const path = [];
-  const paths = sozler.map(([level, title]) => {
-    path.splice(level - 1, path.length, title);
-    return path.join(' › ');
-  });
-  assert.equal(sozler.filter(([level]) => level === 1).length, 37);
-  assert.ok(paths.includes('Birinci Söz › On Dördüncü Lem\'anın İkinci Makamı › Birinci Sır'));
-  assert.ok(paths.includes('Onuncu Söz (Haşir Bahsi) › On İki Hakikat › Altıncı Hakikat › Birinci Esas'));
-  for (const [, title] of sozler) assert.doesNotMatch(title, /’|:$|Mes'ele|Suâl|Esâs|(?:^|\s)(?:On|Yirmi|Otuz)(?:bir|iki|üç|dör|beş|altı|yedi|sekiz|dokuz)/);
+test('Hazır Risale fihristleri: iç içe başlıklar yerinde, adlar kitabın yazımıyla', () => {
+  const expected = {
+    sozler: [37, 'Birinci Söz › On Dördüncü Lem\'anın İkinci Makamı › Birinci Sır', 'Onuncu Söz (Haşir Bahsi) › On İki Hakikat › Altıncı Hakikat › Birinci Esas'],
+    mektubat: [39, 'Yirminci Mektup › İkinci Makam › Dördüncü Kelime › Birinci Fıkra', 'Dua'],
+    lemalar: [36, 'On Dördüncü Lem\'a › İkinci Makam › Birinci Sır', 'Yirmi Üçüncü Lem\'a › Hâtime › Birinci Sual'],
+    sualar: [18, 'Yedinci Şua › Âyetü\'l-Kübra › Birinci Bab (Berahin-i Uluhiyet) › Üçüncü Mertebe (Küre-i Arz)', 'Birinci Şua › İkinci Sual › Yirmi Beşinci Âyet'],
+    muhakemat: [7, 'Üçüncü Makale (Unsuru\'l-Akîde) › İkinci Maksat › Birinci Meslek'],
+    'iman-ve-kufur-muvazeneleri': [37, 'On Yedinci Söz › Zeyl › Kalbime Bu İki Levha Hutur Etti › İkinci Levha'],
+    'tarihce-i-hayat': [14, 'Dördüncü Kısım: Kastamonu Hayatı › Âyetü\'l-Kübra › Birinci Mertebe (Semavat)'],
+    'mesnevi-i-nuriye': [17, 'Onuncu Risale › On Dördüncü Reşha › Üçüncü Katre › Birinci Nokta'],
+    'isaratul-icaz': [8, 'Sure-i Bakara › 9-10. Âyetlerin Tefsiri', 'Sure-i Bakara › 4. Âyetin Tefsiri › Delail-i Haşr › Onuncu Bürhan'],
+    'asa-yi-musa': [4, 'İkinci Kısım (Hüccetullahi\'l-Bâliğa Risalesi) › Birinci Hüccet-i İmaniye (Âyetü\'l-Kübra) › Birinci Bab (Berahin-i Uluhiyet)'],
+    'sikke-i-tasdik-i-gaybi': [11, 'Birinci Şuâ › İkinci Sual › Yirmi Dördüncü Âyet ve Âyetler › İhtar › Beşinci Nokta › Birincisi']
+  };
+  for (const [slug, rows] of READY_TOCS) {
+    const path = [];
+    const paths = rows.map(([level, title]) => {
+      path.splice(level - 1, path.length, title);
+      return path.join(' › ');
+    });
+    const [rootCount, ...samples] = expected[slug];
+    assert.equal(rows.filter(([level]) => level === 1).length, rootCount, slug);
+    for (const sample of samples) assert.ok(paths.includes(sample), slug + ' ' + sample);
+    for (const [, title] of rows) assert.doesNotMatch(title, /[’“”]|:$|Mes'ele|Suâl|Esâs|Fâide|(?:^|\s)(?:On|Yirmi|Otuz)(?:bir|iki|üç|dör|beş|altı|yedi|sekiz|dokuz)/);
+  }
 });
