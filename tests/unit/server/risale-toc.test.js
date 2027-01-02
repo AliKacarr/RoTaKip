@@ -2,8 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildRisaleToc, displayTitle } = require('../../../scripts/risale-toc');
+const { buildRisaleToc, displayTitle, readTocRows } = require('../../../scripts/risale-toc');
 const edits = require('../../../scripts/data/risale-toc-edits.json');
+const sozler = require('../../../scripts/data/risale-toc/sozler.json');
 
 const heads = (...items) => items.map(([page, block, text]) => ({ page, block, text }));
 const outline = toc => toc.map(entry => '  '.repeat(entry.level - 1) + entry.title);
@@ -87,4 +88,29 @@ test('Risale fihristi: ana başlığı olmayan kitap olduğu gibi kalır', () =>
   assert.equal(displayTitle('Yirmi Üçüncü Söz'), 'Yirmi Üçüncü Söz');
   assert.equal(displayTitle("YEDİNCİ ŞUÂ (ÂYETÜ'L-KÜBRA)"), "Yedinci Şuâ (Âyetü'l-kübra)");
   assert.equal(displayTitle("1950'DEN SONRA"), "1950'den Sonra");
+});
+
+test('Hazır fihrist dosyası: satırlar kayda çevrilir, yeri tutmayan kayıt aktarımı durdurur', () => {
+  const pages = [{ index: 6, blocks: [{}, {}] }, { index: 9, blocks: [{}] }];
+  assert.deepEqual(readTocRows([[1, 'Birinci Söz', 6], [2, 'Birinci Sır', 6, 1], [1, 'İkinci Söz', 9, 0]], pages), [
+    { level: 1, title: 'Birinci Söz', page: 6 },
+    { level: 2, title: 'Birinci Sır', page: 6, block: 1 },
+    { level: 1, title: 'İkinci Söz', page: 9, block: 0 }
+  ]);
+  assert.throws(() => readTocRows([[1, 'Birinci Söz', 6, 2]], pages), /yeri metinde yok/);
+  assert.throws(() => readTocRows([[1, 'Birinci Söz', 7]], pages), /yeri metinde yok/);
+  assert.throws(() => readTocRows([[1, 'İkinci Söz', 9, 0], [1, 'Birinci Söz', 6, 0]], pages), /sırası bozuk/);
+  assert.throws(() => readTocRows([[1, 'Birinci Söz', 6, 0], [3, 'Birinci Nokta', 6, 1]], pages), /kademe atlanmış/);
+});
+
+test('Sözler fihristi: iç içe başlıklar yerinde, adlar kitabın yazımıyla', () => {
+  const path = [];
+  const paths = sozler.map(([level, title]) => {
+    path.splice(level - 1, path.length, title);
+    return path.join(' › ');
+  });
+  assert.equal(sozler.filter(([level]) => level === 1).length, 37);
+  assert.ok(paths.includes('Birinci Söz › On Dördüncü Lem\'anın İkinci Makamı › Birinci Sır'));
+  assert.ok(paths.includes('Onuncu Söz (Haşir Bahsi) › On İki Hakikat › Altıncı Hakikat › Birinci Esas'));
+  for (const [, title] of sozler) assert.doesNotMatch(title, /’|:$|Mes'ele|Suâl|Esâs|(?:^|\s)(?:On|Yirmi|Otuz)(?:bir|iki|üç|dör|beş|altı|yedi|sekiz|dokuz)/);
 });

@@ -3,14 +3,25 @@
 // node scripts/import-risale-toc.js [--apply] [sozler mektubat …]
 // Risale fihristlerini sayfa başlıklarından (scripts/risale-toc.js) ve
 // scripts/data/risale-toc-edits.json'daki elle doğrulanmış düzeltmelerden kademeli olarak yeniden kurar.
+// scripts/data/risale-toc/<slug>.json varsa o kitabın fihristi doğrudan bu dosyadan gelir
+// (başlık yapısı erisale.com'un menüsü, yazım kitabın kendi metni; satır: [kademe, ad, sayfa, blok?]).
 // --apply olmadan yalnızca okur ve özet basar. İlk yazımda eski fihrist `risaleTocBase` alanına
 // saklanır; sonraki çalıştırmalar hep o tabandan kurar, böylece tekrar çalıştırmak güvenlidir.
 // Geri almak için: { $set: { toc: risaleTocBase }, $unset: { risaleTocBase: '' } }.
 require('dotenv').config({ quiet: true });
 const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const { MongoClient } = require('mongodb');
-const { buildRisaleToc } = require('./risale-toc');
+const { buildRisaleToc, readTocRows } = require('./risale-toc');
 const EDITS = require('./data/risale-toc-edits.json');
+
+const TOC_DIR = path.join(__dirname, 'data', 'risale-toc');
+
+function readTocFile(slug) {
+  const file = path.join(TOC_DIR, `${slug}.json`);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
 
 // Telefona indirilmiş kitap, fihristi de içeren paketi ancak `contentVersion` değişince yeniler.
 function nextVersion(book, toc) {
@@ -34,7 +45,8 @@ async function prepare(db, slugs) {
         }
       });
     }
-    const toc = buildRisaleToc(base, heads, EDITS[book.slug]);
+    const rows = readTocFile(book.slug);
+    const toc = rows ? readTocRows(rows, pages) : buildRisaleToc(base, heads, EDITS[book.slug]);
     const levels = {};
     for (const entry of toc) levels[entry.level] = (levels[entry.level] || 0) + 1;
     const same = JSON.stringify(toc) === JSON.stringify(book.toc || []);

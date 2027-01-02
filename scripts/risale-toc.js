@@ -171,4 +171,24 @@ function buildRisaleToc(base, pageHeads, edits = {}) {
   return result;
 }
 
-module.exports = { buildRisaleToc, displayTitle, headingLevels };
+/**
+ * Hazır fihrist dosyasının satırlarını kayda çevirir; metinde olmayan yer, bozuk sıra ya da atlanan
+ * kademe varsa durur (kitap metni değişmişse yanlış yere giden fihrist yazılmasın).
+ * @param {Array<[number, string, number, number?]>} rows [kademe, ad, sayfa, blok?]
+ * @param {Array<{index:number, blocks?:Array}>} pages kitabın sayfaları
+ */
+function readTocRows(rows, pages) {
+  const blockCounts = new Map(pages.map(page => [page.index, page.blocks?.length || 0]));
+  let previous = { level: 0, page: 0 };
+  return rows.map(([level, title, page, block]) => {
+    const entry = { level, title, page, ...(block === undefined ? {} : { block }) };
+    const where = `${title} (s. ${page})`;
+    if (!blockCounts.has(page) || (block || 0) >= blockCounts.get(page)) throw new Error(`Fihrist kaydının yeri metinde yok: ${where}`);
+    if (before(position(entry), position(previous))) throw new Error(`Fihrist sırası bozuk: ${where}`);
+    if (level < 1 || level > previous.level + 1) throw new Error(`Fihristte kademe atlanmış: ${where}`);
+    previous = entry;
+    return entry;
+  });
+}
+
+module.exports = { buildRisaleToc, displayTitle, headingLevels, readTocRows };

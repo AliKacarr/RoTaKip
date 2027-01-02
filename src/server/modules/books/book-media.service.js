@@ -37,10 +37,24 @@ function findVideos(categories, title) {
   return found && found.sayi > 0 ? { key: found.anahtar, count: found.sayi } : null;
 }
 
+// "Onuncu Söz (Haşir Bahsi)" → "onuncu soz": kayıtlar bölümün kısa adını taşır.
+function unitName(title) {
+  return foldText(title.replace(/\s*\([^)]*\)/g, ''));
+}
+
 function buildUnits({ toc, audioItems, categories }) {
   const audio = groupAudio(audioItems);
-  return toc.filter(({ level }) => (level || 1) === 1).flatMap(unit => {
-    const title = foldText(unit.title);
+  const isRoot = ({ level }) => (level || 1) === 1;
+  const roots = new Set(toc.filter(isRoot).map(({ title }) => unitName(title)));
+  const nested = new Set();
+  return toc.flatMap(unit => {
+    const title = unitName(unit.title);
+    // Başka bölümün altında duran ama kendi ses kaydı olan başlık (Birinci Söz › On Dördüncü Lem'anın İkinci Makamı).
+    // "Mukaddime", "Zeyl" gibi yalın adlar her bölümde geçer; onlar bölüm sayılmaz.
+    if (!isRoot(unit)) {
+      if (roots.has(title) || nested.has(title) || !audio.has(title) || title.split(' ').length < 3) return [];
+      nested.add(title);
+    }
     if (SKIPPED.has(title)) return [];
     const sound = audio.get(title) || null;
     const video = findVideos(categories, title);

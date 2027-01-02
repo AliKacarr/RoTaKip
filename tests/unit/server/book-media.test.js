@@ -35,6 +35,26 @@ test('bölümler ses kaydı ve ders videolarıyla adlarından eşleşir', () => 
   ]);
 });
 
+test('başka bölümün altındaki kayıtlı başlık ve ayraçlı bölüm adı da eşleşir', () => {
+  const units = buildUnits({
+    toc: [
+      { level: 1, title: 'Birinci Söz', page: 6, block: 0 },
+      { level: 2, title: 'On Dördüncü Lem\'anın İkinci Makamı', page: 9, block: 0 },
+      { level: 2, title: 'Mukaddime', page: 10, block: 0 },
+      { level: 1, title: 'Onuncu Söz (Haşir Bahsi)', page: 53, block: 0 },
+      { level: 1, title: 'Fihrist', page: 846, block: 0 },
+      { level: 2, title: 'Birinci Söz', page: 846, block: 1 },
+      { level: 2, title: 'On Dördüncü Lem\'anın İkinci Makamı', page: 846, block: 3 }
+    ],
+    audioItems: ['Birinci Söz', 'On Dördüncü Lem\'anın İkinci Makamı', 'Mukaddime', 'Onuncu Söz']
+      .map((baslik, index) => ({ videoId: String(index), baslik, sureSaniye: 10 })),
+    categories: []
+  });
+  assert.deepEqual(units.map(({ title, page }) => [title, page]), [
+    ['Birinci Söz', 6], ['On Dördüncü Lem\'anın İkinci Makamı', 9], ['Onuncu Söz (Haşir Bahsi)', 53]
+  ]);
+});
+
 test('videolar alınamazsa ses bağlantıları kalır; desteklenmeyen kitapta bağlantı yoktur', async t => {
   t.mock.method(console, 'warn', () => {});
   const service = createBookMediaService({
